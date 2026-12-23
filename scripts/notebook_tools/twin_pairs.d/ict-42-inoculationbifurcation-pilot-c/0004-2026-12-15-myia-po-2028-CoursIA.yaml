@@ -1,0 +1,11 @@
+date: '2026-12-15'
+by: myia-po-2028:CoursIA
+python_sha: a9aafe431aa22fa949fe5bcfc396d91664e53a9c
+csharp_sha: 6980ea11b35309a5ec59f2fb187a7434716fb37e
+content_python_sha: ef514fa4e46ba6473ca60337803ce863c75b0941fa2a6c840375e3106e9c65fe
+content_csharp_sha: b4a6d4a8c6c08aa1a03fe2eef883a9fc4d8c2531611a8f0d8eae3c1f4868e8b1
+reason: 'Revue #31799 points 3-6 : lecture appariee alignee entre jumeaux, cellule
+  15 C# compacte, libelles CITE retires, plage ×2.88 a ×3.87 et prompts corriges.
+  Deux carnets re-executes 13/13 sans erreur, sorties numeriques identiques ; bandiere
+  et chemins papermill normalises avant commit.'
+audit_kind: measured

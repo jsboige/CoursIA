@@ -1,6 +1,6 @@
 # Compteurs de notebooks — catalogue / outil / disque
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 **Date** : 2026-08-07
 **Issue** : [#9857](https://github.com/jsboige/CoursIA/issues/9857)
@@ -40,7 +40,7 @@
 
 **Source** : [`scripts/notebook_tools/count_notebooks_by_series.py`](../../scripts/notebook_tools/count_notebooks_by_series.py).
 
-**Compte** : tout `.ipynb` sous `MyIA.AI.Notebooks/` dont le **segment racine** (`parts[0]`) est l'une des 11 séries reconnues (`GenAI`, `Search`, `ML`, `SymbolicAI`, `QuantConnect`, `GameTheory`, `Sudoku`, `Probas`, `IIT`, `RL`, `EPF`), après application des exclusions. Les notebooks hors de ces 11 séries (ex. `CaseStudies/`) tombent dans la ligne `(other)` — **comptés dans le TOTAL mais pas rattachés à une série**.
+**Compte** : tout `.ipynb` sous `MyIA.AI.Notebooks/` dont le **segment racine** (`parts[0]`) est l'une des 11 séries reconnues (`GenAI`, `Search`, `ML`, `SymbolicAI`, `QuantConnect`, `GameTheory`, `Sudoku`, `Probas`, `Physique`, `SciencesCalcul`, `IIT`), après application des exclusions. Les notebooks hors de ces 11 séries (ex. `CaseStudies/`) tombent dans la ligne `(other)` — **comptés dans le TOTAL mais pas rattachés à une série**.
 
 **Exclut** deux ensembles distincts (cf code lignes 30-43) :
 
@@ -227,7 +227,7 @@ le nombre qui compte pour la pédagogie est le **215**.
 Le « 25 » qui a circulé ne sort d'aucun instrument. Au même SHA :
 
 - **Versionnés = catalogue : 20** — `git ls-files 'MyIA.AI.Notebooks/GenAI/SemanticKernel/*.ipynb'` compte 20 fichiers, cohérent avec le marqueur `SemanticKernel=20` du `CATALOG-STATUS` GenAI.
-- **Parcours : 15** — la page parcours en retient 15 ; les 5 non listés sont des gabarits/jumeaux (`Notebook-Template`, `Workbook-Template`, `Workbook-Template-Python`, `10a`-batch, `fort-boyard-csharp`). Ce n'est pas un bug : deux périmètres, deux nombres.
+- **Parcours : 15** — la page parcours en retient 15 ; les 5 non listés sont des gabarits/jumeaux (`SemanticKernel-90-Notebook-Template-Python`, `SemanticKernel-91-Workbook-Template-CSharp`, `SemanticKernel-91-Workbook-Template-Python`, `10a`-batch, `SemanticKernel-14-Fort-Boyard-CSharp`). Ce n'est pas un bug : deux périmètres, deux nombres.
 
 ### Le « 224 » ne se reproduit pas
 

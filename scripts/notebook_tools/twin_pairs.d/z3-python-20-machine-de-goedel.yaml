@@ -6,5 +6,6 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux versions prouvent les mêmes théorèmes et exécutent les mêmes simulations avec les bindings natifs Z3, Python et Microsoft.Z3 .NET.
   known_differences:
+    - "2026-12-17 : la cellule d'introduction du carnet Python gagne un lien de navigation vers Z3-21 (carnet Python sans jumeau C#) ; le contenu du jumeau C# n'est pas modifié, les expériences restent identiques."
     - Les générateurs aléatoires Python et .NET produisent des échantillons différents ; leurs tailles et distributions sont conservées.
     - Les figures C# sont des SVG statiques ; les figures Python utilisent Matplotlib.

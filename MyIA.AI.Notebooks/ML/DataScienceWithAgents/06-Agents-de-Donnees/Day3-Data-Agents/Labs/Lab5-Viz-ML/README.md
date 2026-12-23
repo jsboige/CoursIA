@@ -27,7 +27,7 @@ L'étape de **modélisation** change de jeu de données, et le carnet dit pourqu
 
 ## Notebook
 
-- [Lab5-Viz-ML.ipynb](Lab5-Viz-ML.ipynb) — notebook étudiant (exemple guidé + exercices : prix moyen par catégorie et classification binaire « alcool élevé », distribution des prix en histogramme et boîte à moustaches, matrice de confusion et rapport de classification, courbe ROC sur la cible binaire)
+- [AgD-05-Viz-ML-Python.ipynb](AgD-05-Viz-ML-Python.ipynb) — notebook étudiant (exemple guidé + exercices : prix moyen par catégorie et classification binaire « alcool élevé », distribution des prix en histogramme et boîte à moustaches, matrice de confusion et rapport de classification, courbe ROC sur la cible binaire)
 
 ## Suite
 

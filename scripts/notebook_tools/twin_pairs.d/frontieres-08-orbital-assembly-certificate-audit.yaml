@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets invoquent OR-Tools CP-SAT directement, chacun dans son langage : `cp_model` / `CpSolver` cote Python, `CpModel` / `CpSolver` de Google.OrTools cote C#. Aucun pont PythonNet, aucune reimplementation du solveur. L'auditeur externe, la regle de repartition et les tests apparies restent ecrits dans chaque langage, hors solveur."
   known_differences:
+    - "2026-12-17 (myia-po-2027:CoursIA-2) : le cote Python a gagne des commentaires (densite #26782, 32/887 vers 72/887) et ses sorties ont ete re-executees (papermill 15/15, 0 erreur) ; le jumeau C# est inchange par la PR. Les commentaires ne changent pas le comportement : la parite semantique est preservee (attestation 0005, audit manuel avec raison)."
     - "Les artefacts sont ecrits dans `data/app30-orbital-assembly-audit/csharp/` : les fichiers de la source Python ne sont ni relus ni ecrases. Le texte des tables alignees remplace les DataFrame pandas, et une figure SVG ecrite a la main remplace le rendu matplotlib."
     - "Les empreintes d'identite des instances sont identiques (`sha256` d'une serialisation canonique ecrite a la main dans les deux cas) : le generateur LCG de 61 bits reproduit exactement la meme suite. Seule la forme des fichiers JSON differe (indentation et ordre des cles du conteneur exterieur)."
     - "Les temps murs dependent du systeme et ne se comparent pas ; ils sont reportes par encodage et par instance. Les statuts, makespans, ergols, economies et compteurs d'audit doivent coincider."

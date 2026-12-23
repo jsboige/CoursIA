@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 0437e08d75116a65570790c5404ec79fd6c71d18
+csharp_sha: e1f28271aaa705e589ec08561bb8d9dd968919e4
+content_python_sha: 371dbbd88ad8b04e118b4b3b4fae859583875c9fabcf25447f2fbf16b7216748
+content_csharp_sha: 75f20334bc2939c6a9990f660402e2e4b87f2fada091504bf7e6bcf454b6ffdc
+rust_sha: 1739bc11ccfbef27bbf71fe3d37d5cb8eb2516e5
+content_rust_sha: 4d3e245524ddd86dbae99855dd9b59ff177e47854ad70a559878a7c0f01b53fd
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Coalitions-07-Core-LP-Nucleole-Rust.ipynb,
+  kernel evcxr, 58 cellules, 21 de code, execute de bout en bout (0 erreur). Référence
+  Python exécutée ; même moteur HiGHS, sans tirage aléatoire. Les supports duaux dégénérés
+  et les représentations graphiques diffèrent ; le commentaire erroné d''un exercice
+  est signalé. Cote Python : seul le lien jumeau Rust de la navigation est ajoute
+  (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

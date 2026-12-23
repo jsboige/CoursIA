@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: c035ea34e77c26ffe9266556e55f439096d08d63
+csharp_sha: ff83b53a93d9d3888c8096a5f9705497272e142e
+content_python_sha: 86c4d2c12177fe18552aef8b560da3c26a95ffdb6a1c0331a154034d947df8ea
+content_csharp_sha: 9cd5fc3ed487175f0118d24f0ece593cc6edb2b7df876c560ef3da693cb317d5
+reason: 'Figure du taux d''entropie portee dans le jumeau C# : cellule de figure SVG
+  natif (MIME image/svg+xml) tracee a partir des courbes deja calculees par les cellules
+  6 et 9 ; cellule 8 alignee sur le jumeau Python. Execution reelle papermill noyau
+  .net-csharp : 8 cellules de code, 0 erreur.'
+audit_kind: manual

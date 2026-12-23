@@ -4,7 +4,7 @@
 series: ML-ML.Net
 pedagogical_count: 31
 breakdown: ML.Net=31
-maturity: BETA=29, DRAFT=2
+maturity: BETA=29, ALPHA=2
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
@@ -366,6 +366,9 @@ dotnet interactive jupyter install
 
 # 3. Vérification
 jupyter kernelspec list  # doit montrer .net-csharp
+
+# 4. Paquets des jumeaux Python (depuis la racine du dépôt)
+python -m pip install -r MyIA.AI.Notebooks/ML/ML.Net/requirements.txt
 ```
 
 ## Dépendances (packages NuGet)
@@ -581,4 +584,4 @@ Le [socle Python](ML-05b-Series-Temporelles-Classiques-Python.ipynb) et son [jum
 
 Les identifiants sémantiques ont leur parcours [Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb) et leur [jumeau C#](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb). Le C# construit le corpus et calcule profils, scores PMI, classements et bootstrap ; il appelle les vrais SVD/KMeans scikit-learn via Python.NET, et confronte McNemar MathNet à SciPy. Les paramètres et budgets sont communs ; les générateurs aléatoires diffèrent, donc les scores aussi. La SVD collaborative est calculée en float32, puis son produit est accumulé en double C#. Les bits affichés mesurent les codes idéaux, hors livres et stockage réel.
 
-Le C# requiert CPython accessible à Python.NET (`PYTHONNET_PYDLL`, et si nécessaire `PYTHONHOME`/`PYTHONPATH`) avec NumPy, SciPy et scikit-learn ; le Python utilise aussi pandas. Environnement exécuté : CPython 3.13.16, NumPy 2.4.4, SciPy 1.17.0, scikit-learn 1.9.1, pandas 3.0.2 ; packages NuGet MathNet.Numerics 5.0.0 et PythonNet 3.0.5. Les exercices restent ouverts et leurs réponses sont contrôlées ; un score froid nul n'implique pas une impossibilité générale de hit.
+Le C# requiert un CPython avec NumPy, SciPy et scikit-learn : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe scikit-learn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Le Python utilise aussi pandas. Environnement exécuté : CPython 3.13.16, NumPy 2.4.4, SciPy 1.17.0, scikit-learn 1.9.1, pandas 3.0.2 ; packages NuGet MathNet.Numerics 5.0.0 et PythonNet 3.0.5. Les exercices restent ouverts et leurs réponses sont contrôlées ; un score froid nul n'implique pas une impossibilité générale de hit.

@@ -112,7 +112,8 @@ def _methods(source: str):
 def test_every_rule_is_classified_once_and_vocabulary_is_closed() -> None:
     table = rp.rule_table(_SOURCE)
     assert list(table) == list(InferenceSolver.RULE_ORDER)
-    assert len(table) == 28
+    assert len(table) == 30
+    assert table["bug_plus_one"].klass == "uniqueness"
     assert {entry.klass for entry in table.values()} <= set(rp.CLASSES)
     for rule, entry in table.items():
         assert entry.rule == rule
@@ -399,9 +400,9 @@ def test_renders_name_every_rule_once() -> None:
     rendered = rp.render_table(table, rp.search_verdict(_SOURCE))
     for rule in InferenceSolver.RULE_ORDER:
         assert rendered.count(f"`{rule}`") == 1
-    assert "pure 14/28" in rendered
-    assert "enumerative 11/28" in rendered
-    assert "uniqueness 3/28" in rendered
+    assert "pure 15/30" in rendered
+    assert "enumerative 11/30" in rendered
+    assert "uniqueness 4/30" in rendered
     assert "**none**" in rendered
     # la table renvoie a ses limites publiees : qui ne lit qu'elle ne croit
     # pas a une frontiere sans exception

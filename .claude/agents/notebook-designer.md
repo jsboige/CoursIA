@@ -49,7 +49,7 @@ Arguments:
 |-----------|------|-------------|---------|
 | `topic` | string | Sujet du notebook | `"Reinforcement Learning - Q-Learning"` |
 | `domain` | string | Domaine technique | `ML`, `Probas`, `GameTheory`, `Optimization`, `Logic` |
-| `output_path` | string | Chemin de sortie, au nom canonique `<Prefixe>-<NN><lettre?>-<Titre>-<Noyau>.ipynb` (règle `notebook-accretion-numbering` §1 : suffixe de noyau obligatoire et dernier) | `MyIA.AI.Notebooks/RL/RL-<NN>-QLearning-Intro-Python.ipynb` |
+| `output_path` | string | Chemin de sortie, au nom canonique `<Prefixe>-<NN><lettre?>-<Titre>-<Noyau>.ipynb` (règle `notebook-accretion-numbering` §1 : suffixe de noyau obligatoire et dernier) | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-<NN>-QLearning-Intro-Python.ipynb` |
 | `kernel` | string | Kernel Jupyter | `python3`, `.net-csharp`, `.net-fsharp` |
 | `level` | string | Niveau cible | `intro`, `intermediate`, `advanced` |
 | `objectives` | list | Objectifs pédagogiques | `["Comprendre Q-learning", "Implémenter l'algorithme"]` |

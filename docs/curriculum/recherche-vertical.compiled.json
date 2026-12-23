@@ -6,7 +6,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
           "title": "Embeddings from scratch — word2vec skip-gram, la géométrie avant l'API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -19,7 +19,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
           "title": "Tokenisation from scratch — l'unité de compte de tout le dépôt",
           "duration_minutes": 30,
           "kernel": "Python (coursia-ml-training)",
@@ -65,7 +65,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
           "title": "SL-12 : Differentiable Logic Gate Networks",
           "duration_minutes": 45,
           "kernel": "Python (difflogic-sl12)",
@@ -78,7 +78,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
           "title": "SL-12c-PavlovDLS-Reproduction-Python — artefact Pavlov (DLS Sinkhorn)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -91,7 +91,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-13-Discover-TPR-Python.ipynb",
           "title": "SL-13 : DISCOVER léger — diagnostic de structure TPR émergente",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -104,7 +104,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-13b-TPR-SAE-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-13b-TPR-SAE-Python.ipynb",
           "title": "SL-13b : TPR x SAE — deux lectures des mêmes états cachés",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -117,7 +117,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
           "title": "SL-14 — AI Feynman : découvrir des équations",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -130,7 +130,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-15-LearnedConjectures-Solver-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb",
           "title": "SL-15 — Conjectures apprises pour un vérificateur symbolique",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",
@@ -235,7 +235,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -248,7 +248,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -486,7 +486,7 @@
       ],
       "notebooks": [
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
           "title": "SL-01 - Apprentissage Logique : CBH Search et Version Space",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -499,7 +499,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-Python.ipynb",
           "title": "SL-04 --- Programmation Logique Inductive (ILP)",
           "duration_minutes": 45,
           "kernel": "Python 3 (WSL)",
@@ -512,7 +512,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb",
           "title": "SL-05 --- Resolution Inverse et Progol (ILP bottom-up)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -525,7 +525,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-06-ModernILP-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb",
           "title": "SL-06 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP",
           "duration_minutes": 30,
           "kernel": "Python 3 (WSL)",
@@ -538,7 +538,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-07-NeuroSymbolic-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-07-NeuroSymbolic-Python.ipynb",
           "title": "SL-07 : Integration Neuro-Symbolique",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -560,7 +560,7 @@
       ],
       "notebooks": [
         {
-          "path": "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
           "title": "PPO (Proximal Policy Optimization) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -573,7 +573,7 @@
           }
         },
         {
-          "path": "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
           "title": "SAC (Soft Actor-Critic) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -586,7 +586,7 @@
           }
         },
         {
-          "path": "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
           "title": "GRPO (Group Relative Policy Optimization) depuis zero",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -599,7 +599,7 @@
           }
         },
         {
-          "path": "RL/RL-04-Bandits-Manchots-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
           "title": "RL-04 : Bandits Manchots et le Compromis Exploration-Exploitation",
           "duration_minutes": 60,
           "kernel": "Python 3",

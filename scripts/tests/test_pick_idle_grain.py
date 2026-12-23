@@ -3407,6 +3407,19 @@ def test_file_saturation_requires_at_least_one_required_check():
     ])
     assert pig.file_saturation_cause(s, 30.0, 24.0) is None
 
+
+def test_33415_infer_genre_notebook_rust_borne_au_mot() -> None:
+    r"""#33415 (Q46, reserve ai-01) : la regle `notebook-rust` borne `rust` au mot
+    entier et passe avant la regle generique `notebook`.
+
+    Sans la borne, « trust region » (methode d'optimisation) contient `rust`
+    et un carnet Python etait infere `notebook-rust`.
+    """
+    assert pig.infer_genre("notebook Rust", []) == "notebook-rust"
+    assert pig.infer_genre("CSP-10-Optimisation-Z3-Rust.ipynb : notebook jumeau", []) == "notebook-rust"
+    assert pig.infer_genre("notebook trust region", []) == "notebook-python"
+
+
 # ---------------------------------------------------------------------------
 def test_13972_authoritative_genre_returns_docs_when_body_says_docs() -> None:
     """#13972 : body qui dit Grain: MED/docs -> auteur a declare META.
@@ -6207,3 +6220,61 @@ def test_check_claims_nomme_le_grain_sans_lancer_d_enfant(monkeypatch):
         named_worktrees.reset()
     assert verdicts[24823][0] == pig.CLAIM_CODE_FREE_NAMED
     assert verdicts[11111][0] == pig.CLAIM_CODE_FREE
+
+
+# --------------------------------------------------------------------------
+# #32479 -- la propagation du motif du grain du CHECK-RUN (reserve du
+# coordinateur du 2026-12-17 07:32Z).
+# --------------------------------------------------------------------------
+#: La sequence REELLE du 16/12/2026, jouee par le VRAI organe (seul
+#: `_gh_json` est remplace) : les runs de `main` sont `cancelled` (le grain
+#: des runs ne voit aucune couleur) et une jambe `Scripts Tests (CPU) (3)`
+#: est TERMINEE en `failure` dans un run encore `queued` (le grain du
+#: check-run la voit).
+def _fetch_32479_sequence_reelle(path):
+    if path == "repos/jsboige/CoursIA":
+        return {"default_branch": "main"}
+    if ("actions/workflows/scripts-tests.yml/runs" in path):
+        return {"workflow_runs": [
+            {"id": 37225475490, "name": "Scripts & Notebook-Tools Tests",
+             "conclusion": "cancelled", "created_at": "2026-12-16T10:18:00Z",
+             "html_url": "https://github.com/o/r/actions/runs/37225475490"}]}
+    if path == "repos/jsboige/CoursIA/commits?sha=main&per_page=20":
+        return [{"sha": "b0584ae3fcc4d"}]
+    if path == ("repos/jsboige/CoursIA/commits/b0584ae3fcc4d/check-runs"
+                "?per_page=100"):
+        return {"check_runs": [
+            {"name": "Scripts Tests (CPU) (3)", "conclusion": "failure",
+             "status": "completed", "started_at": "2026-12-16T10:15:45Z",
+             "id": 42}]}
+    raise AssertionError("chemin inattendu: " + path)
+
+
+def test_enrich_probe_sequence_reelle_marque_la_jambe_rouge(monkeypatch):
+    """Le motif du grain du check-run nomme le CHECK (`Scripts Tests (CPU)
+    (3)`), pas le `display_name` du workflow : sans propagation par le check
+    nomme, la jambe rouge partait en `infra_rerun` -- c'est-a-dire « vert
+    corrobore » sur un `main` ROUGE.
+
+    Temoin : avant la correction, `red_keys` ne contenait pas la jambe ;
+    apres, il la contient.
+    """
+    from ci import merge_dwell
+
+    monkeypatch.setattr(merge_dwell, "_gh_json", _fetch_32479_sequence_reelle)
+    probe = _probe(main_names=["Scripts Tests (CPU) (3)", "Quarto Pages"])
+    enriched = pig._enrich_probe_with_workflow_runs(probe, repo="jsboige/CoursIA")
+    assert enriched is not None
+    assert "Scripts Tests (CPU) (3)" in enriched["red_keys"]
+    # Les checks que le motif ne nomme pas ne sont pas touches.
+    assert "Quarto Pages" not in enriched["red_keys"]
+    assert enriched["names"] == probe["names"]
+    # Et la CLASSE : la jambe rouge part dans `base` (heritage), jamais dans
+    # `infra_rerun` -- le rejeu d'un vert, sur un `main` qui est rouge.
+    base, infra, _undecided = pig.split_base_corroboration(
+        {"Scripts Tests (CPU) (3)": [101]},
+        {"Scripts Tests (CPU) (3)": {"Scripts Tests (CPU) (3)"}},
+        enriched,
+    )
+    assert "Scripts Tests (CPU) (3)" in base
+    assert "Scripts Tests (CPU) (3)" not in infra

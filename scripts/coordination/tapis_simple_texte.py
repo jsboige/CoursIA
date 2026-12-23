@@ -10,6 +10,17 @@ rend ``tapis_simple.tirer`` -- etat, ordre, historique, couverture,
 monoculture, journal du tampon, grains, conteneurs -- sans lecture ni horloge :
 au meme rapport correspond le meme texte.
 """
+try:
+    import tapis_couverture
+except ImportError:  # importe en paquet : coordination.tapis_simple_texte
+    from coordination import tapis_couverture
+
+try:
+    # Les files d'actions par role (D.5, #29540 T4-a) : rendu par le frere pur,
+    # sur le bloc ``files_actions`` que ``tapis_simple.main`` a pose (T4-b).
+    import tapis_files
+except ImportError:  # importe en paquet : coordination.tapis_simple_texte
+    from coordination import tapis_files
 
 
 def texte(r: dict) -> str:
@@ -43,6 +54,10 @@ def texte(r: dict) -> str:
               (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
                f"en tete : {top}."),
               ""]
+    # La ligne de couverture D.7 (#29540, T5) : metriques et seuils, apres la
+    # ligne de couverture historique, avant la monoculture.
+    if c.get("d7"):
+        lignes.insert(4, tapis_couverture.ligne(c["d7"]))
     # L'alarme de monoculture (#29540, T3-b) : ses motifs et ses exclusions ne
     # sont jamais silencieux, comme un tampon ecarte.
     al = r.get("alarme")
@@ -54,6 +69,12 @@ def texte(r: dict) -> str:
     for j in (r.get("tampons") or {}).get("journal") or ():
         lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "
                       f"{j['quand'] or '?'}) : {j['motif']}")
+    # Les files d'actions par role (D.5, #29540 T4-b) : avant les grains, pour
+    # que la tete bloquee ait son action avant sa ligne de detail.
+    fa = r.get("files_actions")
+    if fa:
+        lignes.append(tapis_files.texte(fa))
+        lignes.append("")
     for titre, liste in (("Grains (files des workers)", r["grains"]),
                          ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
         lignes.append(titre + " :")

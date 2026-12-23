@@ -241,7 +241,7 @@ _FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 # live INSIDE a blockquote (`> ```bash` ... `> ````) and its content still
 # renders verbatim -- CommonMark keeps the fenced block within the quote.
 # _FENCE_RE alone is blind to the prefix, so `_inside_fence_lines` strips it
-# before matching (Search-10-SymbolicAutomata c23: `> # Windows` bash comments
+# before matching (Search-10-SymbolicAutomata-Python c23: `> # Windows` bash comments
 # inside a blockquoted fence were flagged heading_in_list, a scanner FP).
 _BQ_PREFIX_RE = re.compile(r"^\s{0,3}(?:>\s?){1,3}")
 
@@ -664,7 +664,7 @@ def _is_yaml_block_open_no_close(lines, fenced: set[int]) -> bool:
     oversized setext heading. Reproduced 2026-08-18 on
     ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb`` (descended into GenAI/ via tranche 1 of #13581; was ``MyIA.AI.Notebooks/FallacyDetection/`` pre-2026-08-30)
     pre-#11629 (8 cells ``---\\n### Dataset N -- ...``) AND on
-    ``SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb`` (15 cells
+    ``ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb`` (15 cells
     ``---\\n\\n## Titre`` -- the SECOND outage, 20:27Z, after #11629).
 
     The earlier claim that a blank line after the opening ``---`` made it a

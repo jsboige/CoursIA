@@ -651,7 +651,7 @@ class TestAccretionEndToEnd(unittest.TestCase):
     def test_depth_is_reported_while_the_exit_code_stays_zero(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            base = _init_repo(repo, [SERIES + "/Search-03-Informed.ipynb",
+            base = _init_repo(repo, [SERIES + "/Search-03-Informed-Python.ipynb",
                                      SERIES + "/Search-03f-Reparer.ipynb"])
             _write(repo, SERIES + "/Search-03g-Neuf.ipynb")
             _commit(repo)
@@ -725,6 +725,9 @@ class TestSelfTestTable(unittest.TestCase):
 # SHA est celui du commit qui AJOUTE le carnet : la base est son parent, donc le
 # temoin ne depend pas de l'etat courant de `main` (un `main` qui avance ne peut
 # pas lui faire perdre son sens -- seulement un clone superficiel, qui se DIT).
+# Le chemin attendu est le NOM HISTORIQUE au commit du temoin, jamais le nom
+# courant apres renommage : aligner un temoin sur un renommage casse le temoin
+# (incident #32015, commit 9ba947d3cc).
 _HISTORY_CASES = [
     ("520539d70f05a824bed946ec46d6ce5ae5aab1ce", "DEPTH",
      "GameTheory-06g-Simulation-Based-Program-Equilibria.ipynb"),
@@ -987,9 +990,9 @@ class ScanMainCollisionTests(unittest.TestCase):
     def test_scan_slot_collapses_accented_letter(self):
         # SL-12b (avec lettre d'accretion 'b') produit un slot qui inclut
         # la lettre : SL-12b, pas SL-12.
-        a = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-PavlovDLS-Reproduction-Python.ipynb"
+        a = "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-PavlovDLS-Reproduction-Python.ipynb"
         slot = csr._scan_slot(a)
-        self.assertEqual(slot, ("MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning", "SL-12b"))
+        self.assertEqual(slot, ("MyIA.AI.Notebooks/ML/ApprentissageSymbolique", "SL-12b"))
 
     def test_same_item_scan_matches_compound_lang_suffix(self):
         # FT-01-...-Python et FT-01-...-Python_en sont le MEME item ;
@@ -1042,7 +1045,7 @@ class ScanMainCollisionTests(unittest.TestCase):
     # merges retenus). Le contrat teste reste le meme : sur un arbre de
     # cette forme, le balayage DOIT remonter la collision.
     _ICT_DIR = "MyIA.AI.Notebooks/IIT/ICT-Series"
-    _SL_DIR = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    _SL_DIR = "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     _FROZEN_TREE = "\n".join([
         # Etat de `main` avant #26757 : deux sujets au slot ICT-48.
         _ICT_DIR + "/ICT-47-PainAxisDistillation-Python.ipynb",
@@ -1088,7 +1091,7 @@ class ScanMainCollisionTests(unittest.TestCase):
         collisions = self._scan_frozen_tree()
         sl12b = [c for c in collisions
                  if c["slot"] == "SL-12b"
-                 and c["dir"].endswith("SymbolicAI/SymbolicLearning")]
+                 and c["dir"].endswith("ML/ApprentissageSymbolique")]
         self.assertEqual(len(sl12b), 1, "SL-12b doit remonter comme collision documentee")
         self.assertEqual(sl12b[0]["paths"], [
             self._SL_DIR + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb",
@@ -1275,7 +1278,7 @@ class TestOpenPrAgeRule(unittest.TestCase):
 # ------------------------------------------- collision preexistante de la base (#27576)
 
 APP = "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
-SL = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+SL = "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
 
 
 class TestPreexistingBaseCollision(unittest.TestCase):
@@ -1422,7 +1425,7 @@ class TestPapermillOutputIsNotAnItem(unittest.TestCase):
     definition d'item : un carnet source.
     """
 
-    DIR = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    DIR = "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
     OLD = DIR + "/SL-12b-PavlovDLS-Reproduction.ipynb"
     OLD_OUT = DIR + "/SL-12b-PavlovDLS-Reproduction-output.ipynb"
     NEW = DIR + "/SL-12c-PavlovDLS-Reproduction.ipynb"
@@ -1603,7 +1606,7 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
 
     def test_single_level_series_keep_their_reading(self):
         """Non-regression : une serie a un seul niveau garde `<series>-<number>`."""
-        sl = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+        sl = "MyIA.AI.Notebooks/ML/ApprentissageSymbolique"
         ict = "MyIA.AI.Notebooks/IIT/ICT-Series"
         self.assertEqual(
             csr._scan_slot(sl + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb"),
@@ -1695,7 +1698,7 @@ class TestTwoLevelSeriesSlots(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             old = AUD + "/02-2-XTTS-Voice-Cloning.ipynb"
-            new = AUD + "/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"
+            new = AUD + "/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb"
             base = _init_repo(repo, [old])
             _git(repo, "mv", old, new)
             _commit(repo, "prefixe de serie pose")

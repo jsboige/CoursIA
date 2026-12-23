@@ -1,6 +1,6 @@
 # Gabarit de spécification de portage Rust — un seul format, deux producteurs
 
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-22
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 3** [#27098](https://github.com/jsboige/CoursIA/issues/27098), points 3 (« la crate pédagogique partagée ») et 4 (« le gabarit de spécification de portage »). Le pli 1 a livré la table de correspondance : [rust-ecosystem-map.md](rust-ecosystem-map.md). Le pli 0 a livré la chaîne d'outils : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -37,7 +37,7 @@ La forme de référence est donc **celle des specs C# en production**, lue sur `
 | **Interdits** | ce qui est interdit dans le carnet produit |
 | **Livraison** | forme de la PR, attestations, citations exigées |
 
-## 2. Les neuf sections, et ce que la version Rust y ajoute
+## 2. Les dix sections, et ce que la version Rust y ajoute
 
 | # | Section | Ce qu'elle porte | Ce que la version Rust ajoute | Source de vérité |
 |---|---|---|---|---|
@@ -47,6 +47,7 @@ La forme de référence est donc **celle des specs C# en production**, lue sur `
 | 4 | Exercices | ≥ 3 exercices, stubs C.1 | les stubs Rust ne lèvent pas d'erreur ; la valeur neutre est explicite | CLAUDE.md §C.1 |
 | 5 | Attendus testables | valeurs et verdicts | **une tolérance par cellule numérique** (absolue ou relative) | registre `scripts/notebook_tools/rust_conformance.d/` (point 2 du pli) |
 | 6 | Crates cibles | paquet, version, précédent | crate, version **épinglée**, licence, feature, verdict natif/pont/brut ; `:dep` en **tête** de carnet | carte d'écosystème + crates.io/docs.rs au jour de la spec |
+| 6 bis | Amorce du spécifieur | (absente de la spec C#) | les 2 ou 3 déclarations et lignes clés qui ouvrent l'usage de la crate ou du pont : `:dep` épinglés, types centraux, premier appel. Le spécifieur les compile et les **exécute une fois sous evcxr** avant de confier la page ; la sortie observée et les pages de documentation d'API utiles sont citées | qualification des bibliothèques (#32250) + l'exécution du spécifieur |
 | 7 | Écueils de traduction | (absent de la spec C# : même écosystème) | emprunts et durées de vie, absence de surcharge d'opérateurs, aléatoire **graine par graine**, `ndarray` ≠ `numpy`, cellule autonome | retour d'expérience cité par l'Epic (#26510) |
 | 8 | Temps attendus | (porté par `metadata.papermill.duration`) | le carnet Rust **n'a pas** de traducteur papermill : les durées viennent du bloc committé, jamais d'une mesure murale ; timeout : **15 ×** le temps attendu en cache cargo chaud, **300 s au plus** (cette marge couvre aussi le premier run, cache froid) | [kernels-runtime.md](kernels-runtime.md#timings--timeouts) |
 | 9 | Interdits + Livraison | interdits, forme de PR | s'ajoutent : pas de `:dep` ailleurs qu'en tête, pas de pont Python (`pyo3`) sans verdict écrit, pas de sortie fabriquée, CI = **validation structurelle seule**, exécution réelle locale obligatoire | pli 0 (décisions écrites) |
@@ -126,6 +127,18 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
     enveloppée dans `{ … }` produit un `execute_result "()"` ; un `;` final après l'accolade
     le supprime.
 
+## Amorce du spécifieur
+
+Écrite et exécutée une fois sous evcxr par le spécifieur, **avant** que la page parte au codeur.
+
+- `:dep` de tête, épinglés : <les lignes exactes>
+- Types centraux : <2 ou 3 déclarations (struct, enum, alias de type) avec leur signature>
+- Premier appel : <la ou les lignes qui ouvrent l'usage de la crate ou du pont> — sortie observée : <sortie>
+- Documentation d'API : <pages docs.rs ou du dépôt amont utiles au codeur>
+- Pont, si le verdict est « pont » : <pont, sens de l'appel, sortie du re-test dans evcxr>
+
+Les champs `:dep` et pont s'écrivent « sans objet » quand le carnet n'en a pas besoin : bibliothèque standard seule (`std`), ou réécriture sans dépendance décidée à la qualification. L'amorce garde alors ses types centraux et son premier appel, exécutés de la même façon.
+
 ## Écueils de traduction
 
 - <emprunts / durées de vie> — <ce que cela change dans le plan des cellules>
@@ -146,7 +159,8 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Sortie fabriquée ou hand-editée : chaque cellule code est exécutée sous le kernelspec `rust`, sorties réelles committées (C.2)
 - Carnet committé sans exécution complète ; aucun `execution_count` null
 - `:dep` hors de la tête de carnet ; pont `pyo3` sans verdict écrit dans la page
-- Aucun appel réseau, aucune clé d'API, aucun GPU
+- Aucun appel réseau, aucune clé d'API. Aucune **dépendance du carnet à un GPU** : le carnet se valide
+  sur CPU sur tout siège doté de la toolchain ; l'exécution GPU est **complémentaire** (voir « Livraison »)
 
 ## Livraison
 
@@ -156,6 +170,14 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Citer les durées des blocs committés dans le body de PR, jamais une durée murale locale
 - CI = validation structurelle seule ; l'exécution réelle est **locale** (règle F), sur le siège
   qui a la toolchain Rust épinglée
+- **Exécution GPU complémentaire.** Le rédacteur livre les sorties CPU. Une **lane autorisée par la
+  carte device** du ledger ([gpu-reservation.md § Cartes device mesurées](../coordination/gpu-reservation.md#cartes-device-mesurées))
+  ré-exécute le même carnet sur
+  GPU, joint la parité CPU↔GPU à la PR et pose sa ligne `[OBS]` au ledger `gpu-reservation`
+  (`held` **publié avant** le lancement, `released` après). Une lane sans GPU ne s'exempte pas de
+  cette étape : elle la **confie** par le ledger.
+  Champ d'application : tout carnet dont la source s'exécute sur GPU ou utilise `torch`. Hors champ :
+  les carnets « Rust std » et les carnets sklearn sans noyau GPU.
 - **Si le crate lie le solveur Z3** (`z3`) : la feature à déclarer dépend du toolchain de l'hôte —
   elle se choisit avant d'écrire la page (§ 3 ter)
 ```
@@ -267,6 +289,7 @@ Toolchain et exécution : [kernels-runtime.md § Rust](kernels-runtime.md#rust-n
 4. **Les écueils sont les arguments de la page.** Ils n'expliquent pas une décision, ils la bornent : si la page n'explique pas pourquoi la cellule 7 est réécrite plutôt que traduite, la cellule 7 est une invention.
 5. **Le lot, pas le carnet.** Une page est fille d'un carnet du lot ; c'est le lot qui donne son périmètre à la PR.
 6. **L'absence d'un jumeau se mesure, elle ne se suppose pas.** `jumeau C# : aucun` est une référence au même titre qu'un chemin : elle cite l'instrument qui l'établit (glob du dépôt, registre `twin_pairs.d/`) et son motif. Une page qui écrit `aucun` sur une impression trompe l'agent qui la lira seule — c'est précisément le cas que le gabarit existe pour empêcher.
+7. **La cible se fixe en amont, l'amorce précède le portage.** La crate, le pont ou la réécriture de chaque bibliothèque se décide à la qualification ([#32250](https://github.com/jsboige/CoursIA/issues/32250)), par le spécifieur et sous arbitrage du coordinateur, jamais par le codeur. Avant de confier la page, le spécifieur étudie le contexte du carnet et écrit l'amorce (section « Amorce du spécifieur »), exécutée sous evcxr. Le codeur, petit modèle compris, part de cette amorce, puis affine avec la documentation d'API et les messages du compilateur. Une page sans amorce exécutée ne part pas au codeur.
 
 ## 5. Ce qui est vérifié après coup — les validateurs
 

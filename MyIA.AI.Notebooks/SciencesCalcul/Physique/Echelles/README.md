@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les carnets 02 à 10 constituent le parcours prévu ; leurs questions et dépendances sont posées ici pour que la sous-série ait un arc cohérent. Ils seront construits et vérifiés séparément avant d'être présentés comme des résultats acquis.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 08 à 10 restent à construire.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -39,6 +39,10 @@ Les carnets 02 à 10 constituent le parcours prévu ; leurs questions et dépend
 
 [Échelles-05 — Nombres sans dimension](Echelles-05-Nombres-Sans-Dimension-Python.ipynb) prend le rapport de deux effets de même nature — nombre de Mach, nombre de Reynolds, constante de structure fine — et le contrôle par deux voies : l'algèbre des dimensions, qui doit refuser un rapport mal construit, et le changement d'unités, qui doit signaler une grandeur dimensionnée. Il distingue trois natures de nombre sans dimension — une constante publiée, un nombre qui dépend des conditions, un nombre qui dépend d'un choix — et dit ce que prouve, et ne prouve pas, l'accord de deux calculs. Il comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
+[Échelles-06 — Analyse dimensionnelle](Echelles-06-Analyse-Dimensionnelle-Python.ipynb) construit une matrice d'exposants pour retrouver une échelle de temps et des groupes sans dimension. Un changement d'unités et deux lois jouets de traînée distinguent l'homogénéité d'une prédiction physique : les dimensions ne fixent ni le facteur numérique ni la fonction du nombre de Reynolds. Le carnet comporte trois exercices non résolus ; ses sorties correspondent à une exécution réelle.
+
+[Échelles-07 — Lois d'échelle et exposants](Echelles-07-Lois-Echelle-Exposants-Python.ipynb) compare une puissance globale à deux ajustements de régime sur des données synthétiques réservées. Les résidus et un contrôle par différences finies distinguent l'exposant ajusté de la pente locale de la loi jouet. Le carnet comporte trois exercices non résolus ; il utilise NumPy et Matplotlib.
+
 ## Approfondissements
 
 Les grandeurs de cette sous-série se retrouvent ailleurs dans Physique. [Numérique](../Numerique/README.md) travaille les ordres de grandeur d'un solveur ; [Intégrales](../Integrales/README.md) pratique la comparaison de plusieurs voies de calcul avant d'interpréter un nombre. Le carnet Échelles-01 signale ses propres limites : une position sur un axe n'est pas une mesure, et un accord numérique n'établit que lui-même.
@@ -55,4 +59,4 @@ Le carnet 04 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 13
 
 Le carnet 05 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, la constante de structure fine et sa note sur `Q²`, l'énergie de Rydberg, les deux longueurs de l'électron de l'exercice 3 et la pression d'une atmosphère). Aucune publication de mécanique des fluides n'est archivée : les grandeurs de l'air et de l'eau y sont des hypothèses de travail, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 05 n'utilisent que la bibliothèque standard (`math`).
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Le carnet 07 nécessite Python 3.10 ou plus récent, `numpy` et `matplotlib`.

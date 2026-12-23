@@ -50,7 +50,7 @@ import translate_csv as t3  # noqa: E402
 
 
 def _git(repo: Path, *args: str) -> str:
-    r = subprocess.run(["git"] + list(args), cwd=str(repo), capture_output=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + list(args), cwd=str(repo), capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise AssertionError("git %s -> %s" % (" ".join(args), r.stderr[:200]))
@@ -1770,6 +1770,25 @@ class TestRebaseHelper(unittest.TestCase):
             self.assertEqual(
                 frozen.read_text(encoding="utf-8"),
                 "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane")
+
+    def test_append_ledger_rend_un_chemin_posix(self):
+        """Le chemin du registre passe a `git add` : sur Windows, une forme
+        `docs\\reference\\...` est lue par git comme un pathspec echappe et
+        l'entree est refusee (constate sur la tranche SMT #31812, PR #33184).
+
+        Le chemin rendu doit donc etre POSIX, quel que soit le systeme.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            rel = rn.append_ledger([("C", "D")], "lane-x", repo,
+                                   slug="x", date="2026-12-06")
+            rendered = str(rel)
+            self.assertNotIn("\\", rendered)
+            self.assertTrue(rendered.startswith("docs/"))
+            self.assertTrue(rendered.endswith(".tsv"))
+            # le fichier existe bien a l'emplacement rendu (chemin resolu)
+            self.assertTrue((repo / rel).is_file())
 
 
 class TestPropose(unittest.TestCase):

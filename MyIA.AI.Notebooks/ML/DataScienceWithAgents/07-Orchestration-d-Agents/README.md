@@ -63,26 +63,26 @@ Ce track utilise une **couche d'abstraction provider** permettant de brancher n'
 │   └── llm_client.py          # Client LLM unifié
 │
 ├── Day4-Foundations/          # Introduction à l'agentique
-│   ├── Lab8-ADK-Introduction.ipynb
-│   └── Lab9-First-ADK-Agent.ipynb
+│   ├── OA-08-ADK-Introduction-Python.ipynb
+│   └── OA-09-First-ADK-Agent-Python.ipynb
 │
 ├── Day5-DS-Star/              # DS-STAR (Data Science autonome)
-│   ├── Lab10-File-Analyzer.ipynb
-│   ├── Lab11-Planner-Coder-Loop.ipynb
-│   ├── Lab12-DS-Star-Workshop.ipynb
-│   ├── Lab12b-Sequential-Orchestration.ipynb
-│   ├── Lab12c-Agent-Handoff.ipynb
-│   ├── Lab12d-Token-Usage.ipynb
-│   └── Lab12e-Session-Persistence.ipynb
+│   ├── OA-10-File-Analyzer-Python.ipynb
+│   ├── OA-11-Planner-Coder-Loop-Python.ipynb
+│   ├── OA-12-DS-Star-Workshop-Python.ipynb
+│   ├── OA-12b-Sequential-Orchestration-Python.ipynb
+│   ├── OA-12c-Agent-Handoff-Python.ipynb
+│   ├── OA-12d-Token-Usage-Python.ipynb
+│   └── OA-12e-Session-Persistence-Python.ipynb
 │
 ├── Day6-MLE-Star/             # MLE-STAR (ML Engineering)
-│   ├── Lab13-Web-Search-SOTA.ipynb
-│   ├── Lab14-Ablation-Refinement.ipynb
-│   └── Lab15-Kaggle-Challenge.ipynb
+│   ├── OA-13-Web-Search-SOTA-Python.ipynb
+│   ├── OA-14-Ablation-Refinement-Python.ipynb
+│   └── OA-15-Kaggle-Challenge-Python.ipynb
 │
 └── Day7-Production/           # Intégration GCP
-    ├── Lab16-Data-Science-Agent.ipynb
-    └── Lab17-Final-Project.ipynb
+    ├── OA-16-Data-Science-Agent-Python.ipynb
+    └── OA-17-Final-Project-Python.ipynb
 ```
 
 ## Comment lire ce README
@@ -101,8 +101,8 @@ Introduction au framework ADK et configuration multi-provider.
 
 | Lab | Notebook | Objectif |
 |-----|----------|----------|
-| 8 | [ADK-Introduction](Day4-Foundations/Lab8-ADK-Introduction.ipynb) | Architecture ADK, configuration providers |
-| 9 | [First-ADK-Agent](Day4-Foundations/Lab9-First-ADK-Agent.ipynb) | Premier agent pour Data Science |
+| 8 | [ADK-Introduction](Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb) | Architecture ADK, configuration providers |
+| 9 | [First-ADK-Agent](Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb) | Premier agent pour Data Science |
 
 ### Day 5 - DS-STAR (Labs 10-12)
 
@@ -110,9 +110,9 @@ Data Science autonome avec l'architecture Planner-Coder-Verifier. Le parcours pr
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 10 | [File-Analyzer](Day5-DS-Star/Lab10-File-Analyzer.ipynb) | Analyse de fichiers hétérogènes | Data Scientists connaissant Python | — |
-| 11 | [Planner-Coder-Loop](Day5-DS-Star/Lab11-Planner-Coder-Loop.ipynb) | Boucle itérative multi-agents | Data Scientists connaissant Python | — |
-| 12 | [DS-Star-Workshop](Day5-DS-Star/Lab12-DS-Star-Workshop.ipynb) | Application complète | Data Scientists connaissant Python | [12b](#autour-du-lab-12-désignation-et-handoff) · [12c](#autour-du-lab-12-désignation-et-handoff) · [12e](#autour-du-lab-12-persistance-et-usage) · [12d](#autour-du-lab-12-persistance-et-usage) |
+| 10 | [File-Analyzer](Day5-DS-Star/OA-10-File-Analyzer-Python.ipynb) | Analyse de fichiers hétérogènes | Data Scientists connaissant Python | — |
+| 11 | [Planner-Coder-Loop](Day5-DS-Star/OA-11-Planner-Coder-Loop-Python.ipynb) | Boucle itérative multi-agents | Data Scientists connaissant Python | — |
+| 12 | [DS-Star-Workshop](Day5-DS-Star/OA-12-DS-Star-Workshop-Python.ipynb) | Application complète | Data Scientists connaissant Python | [12b](#autour-du-lab-12-désignation-et-handoff) · [12c](#autour-du-lab-12-désignation-et-handoff) · [12e](#autour-du-lab-12-persistance-et-usage) · [12d](#autour-du-lab-12-persistance-et-usage) |
 
 ## Approfondissements
 
@@ -122,8 +122,8 @@ Ces labs séparent deux façons de choisir le prochain agent : l'orchestrateur f
 
 | Lab | Notebook | Ce qu'il ajoute | Prérequis conseillé | Contrat et provenance |
 |---|---|---|---|---|
-| 12b | [Sequential-Orchestration](Day5-DS-Star/Lab12b-Sequential-Orchestration.ipynb) | Contrat C4 : désignation séquentielle, orchestrateur explicite (#14058) | Labs 10-12 pour les rôles du pipeline DS-STAR | Registre EPITA #14058 |
-| 12c | [Agent-Handoff](Day5-DS-Star/Lab12c-Agent-Handoff.ipynb) | Contrat C5 : handoff entre agents câblé et observable (#14058) | Lab 12b pour comparer le handoff à la désignation C4 | Registre EPITA #14058 |
+| 12b | [Sequential-Orchestration](Day5-DS-Star/OA-12b-Sequential-Orchestration-Python.ipynb) | Contrat C4 : désignation séquentielle, orchestrateur explicite (#14058) | Labs 10-12 pour les rôles du pipeline DS-STAR | Registre EPITA #14058 |
+| 12c | [Agent-Handoff](Day5-DS-Star/OA-12c-Agent-Handoff-Python.ipynb) | Contrat C5 : handoff entre agents câblé et observable (#14058) | Lab 12b pour comparer le handoff à la désignation C4 | Registre EPITA #14058 |
 
 ### Autour du Lab 12: persistance et usage
 
@@ -131,8 +131,8 @@ La persistance C1b donne à une conversation un historique durable entre ses tou
 
 | Lab | Notebook | Ce qu'il ajoute | Prérequis conseillé | Contrat et provenance |
 |---|---|---|---|---|
-| 12e | [Session-Persistence](Day5-DS-Star/Lab12e-Session-Persistence.ipynb) | Contrat C1b : conversation multi-tours persistante (#14058), avec isolation C1 entre conversations | Lab 12 pour le runtime ADK et les tours d'agent | Corpus EPITA #14058 ; le notebook vérifie aussi les tests `test_c1b_history_reaches_next_turn` et `test_c1b_conversations_still_isolate` |
-| 12d | [Token-Usage](Day5-DS-Star/Lab12d-Token-Usage.ipynb) | Contrat C6 : traçabilité de la consommation LLM (#14058) | Lab 12e pour la relation entre historique persistant et coût en jetons | Grain #14687 ; registre EPITA #14058 ; `See #14687, #14058` |
+| 12e | [Session-Persistence](Day5-DS-Star/OA-12e-Session-Persistence-Python.ipynb) | Contrat C1b : conversation multi-tours persistante (#14058), avec isolation C1 entre conversations | Lab 12 pour le runtime ADK et les tours d'agent | Corpus EPITA #14058 ; le notebook vérifie aussi les tests `test_c1b_history_reaches_next_turn` et `test_c1b_conversations_still_isolate` |
+| 12d | [Token-Usage](Day5-DS-Star/OA-12d-Token-Usage-Python.ipynb) | Contrat C6 : traçabilité de la consommation LLM (#14058) | Lab 12e pour la relation entre historique persistant et coût en jetons | Grain #14687 ; registre EPITA #14058 ; `See #14687, #14058` |
 
 ### Day 6 - MLE-STAR (Labs 13-15)
 
@@ -140,9 +140,9 @@ ML Engineering automatisé style Kaggle.
 
 | Lab | Notebook | Objectif |
 |-----|----------|----------|
-| 13 | [Web-Search-SOTA](Day6-MLE-Star/Lab13-Web-Search-SOTA.ipynb) | Recherche de modèles SOTA |
-| 14 | [Ablation-Refinement](Day6-MLE-Star/Lab14-Ablation-Refinement.ipynb) | Optimisation ciblée |
-| 15 | [Kaggle-Challenge](Day6-MLE-Star/Lab15-Kaggle-Challenge.ipynb) | Compétition Kaggle |
+| 13 | [Web-Search-SOTA](Day6-MLE-Star/OA-13-Web-Search-SOTA-Python.ipynb) | Recherche de modèles SOTA |
+| 14 | [Ablation-Refinement](Day6-MLE-Star/OA-14-Ablation-Refinement-Python.ipynb) | Optimisation ciblée |
+| 15 | [Kaggle-Challenge](Day6-MLE-Star/OA-15-Kaggle-Challenge-Python.ipynb) | Compétition Kaggle |
 
 ### Day 7 - Production (Labs 16-17)
 
@@ -150,8 +150,8 @@ Intégration GCP et projet final.
 
 | Lab | Notebook | Objectif |
 |-----|----------|----------|
-| 16 | [Data-Science-Agent](Day7-Production/Lab16-Data-Science-Agent.ipynb) | Agent BigQuery/BQML |
-| 17 | [Final-Project](Day7-Production/Lab17-Final-Project.ipynb) | Projet intégré |
+| 16 | [Data-Science-Agent](Day7-Production/OA-16-Data-Science-Agent-Python.ipynb) | Agent BigQuery/BQML |
+| 17 | [Final-Project](Day7-Production/OA-17-Final-Project-Python.ipynb) | Projet intégré |
 
 ## Installation
 

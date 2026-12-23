@@ -35,7 +35,7 @@ Le décompte exact des cas (cas standard sub-threshold + leur répartition par v
 | 8 | `PostTraining/PT-09-rloo_from_scratch_toy_env-Python.ipynb` | 1 | 4 (c24 intro + c25, c27, c29) | 3 (c26, c28, c30) | **Faux négatif (correction c.55)** — **3 exercices distincts** : c25 entête "Exercice 1 : mesurer l'effet de G sur RLOO vs GRPO" → c26 stub `# TODO étudiant : bouclez sur G in [4, 8, 16], result_g_sweep = None` ; c27 entête "Exercice 2 : baseline médiane" → c28 stub `result_median = None` ; c29 entête "Exercice 3 : biais GRPO G=2" → c30 stub `result_g2_analysis = None`. La premiere qualification disait "un seul stub reel" — c'etait une lecture incomplete (c.33 n'avait verifie que la cellule 23 de K08 voisine, pas les cellules 25-30 de PT_09). Compteur en voit 1 (rate 2). Cause technique probable : les entêtes utilisent `## Exercice 1` (niveau 2), c26 utilise `# TODO etudiant :` (pas `# Exercice`), c28 et c30 utilisent `result_X = None` sans mot `Exercice` dans le source → compteur les rate. |
 | 9 | `PostTraining/PT-11c-rlvr_model_scale-Python.ipynb` | 2 | 4 | 3 | **Faux négatif** — stubs présents, compteur en voit 2. Localisation hors périmètre. |
 | 10 | `PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb` | 1 | 1 | 1 | **Vrai trou assumé** — un stub, intention déclarée par le body de l'issue #18741 (carnet mono-exercice de calibration). |
-| 11 | `SemanticKernel/Notebook-Generated.ipynb` | 0 | 0 | 0 | **Hors corpus** — artefact généré, double-compté en standard + template. |
+| 11 | `SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb` | 0 | 0 | 0 | **Hors corpus** — artefact généré, double-compté en standard + template. |
 | 12 | `Texte/09b_Prompt_Security_RedTeam.ipynb` | 2 | 5 | 3 | **Faux négatif** — stubs présents, plus quelques cellules markdown « consigne », compteur en voit 2. Localisation hors périmètre. |
 | 13 | `Texte/TransformerVariants/TV-03-Internalisation-CoT.ipynb` | 0 | 0 | 0 | **Vrai trou** — aucune section d'exercice. Body #18741 demande : statut démonstration déclaré OU ajout de tâches. |
 | 14 | `Video/02-Advanced/02-6-MiniMax-H3-Architecture-Licensing.ipynb` | 2 | 5 | 3 | **Faux négatif** — stubs, compteur en voit 2. |
@@ -45,7 +45,7 @@ Le décompte exact des cas (cas standard sub-threshold + leur répartition par v
 **Répartition corrigée** (c.55) sur les 13 cas in-corpus :
 - **Faux négatifs** : 10 (Audio 06-3, FT-00d, Aspire 01, Orleans 01, Orleans 02, OWUI 05, OWUI 06, **PT_09** corrigé, PT_11c, Texte 09b, Video 02-6) — 11 si on inclut les 11 cas
 - **Vrais trous** : 2 (PT_17 assumé, TV-03)
-- **Hors corpus** : 1 (SemanticKernel Notebook-Generated)
+- **Hors corpus** : 1 (SemanticKernel SemanticKernel-99-Notebook-Generated-Python)
 
 Soit **11 faux négatifs + 2 vrais trous + 1 hors corpus = 14 cas** (conforme à la table d'origine).
 

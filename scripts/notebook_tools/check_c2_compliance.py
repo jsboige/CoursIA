@@ -10,6 +10,7 @@ Usage:
     python check_c2_compliance.py --maturity PRODUCTION  # PRODUCTION notebooks only
     python check_c2_compliance.py --serie Search         # Single serie
     python check_c2_compliance.py --path <file.ipynb>    # Single notebook
+    python check_c2_compliance.py <file.ipynb>           # Single notebook (positionnel)
     python check_c2_compliance.py --fix                  # Show fix suggestions
     python check_c2_compliance.py --json                 # JSON output
 
@@ -300,6 +301,9 @@ def main():
                         help="Filter by maturity level")
     parser.add_argument("--path", type=str, default=None,
                         help="Check a single notebook file")
+    parser.add_argument("notebook", nargs="?", default=None,
+                        help="Check a single notebook file (forme positionnelle, "
+                             "equivalent a --path)")
     parser.add_argument("--exclude-broken", action="store_true",
                         help="Skip BROKEN notebooks")
     parser.add_argument("--no-catalog", action="store_true",
@@ -309,6 +313,15 @@ def main():
     parser.add_argument("--json", action="store_true",
                         help="JSON output for scripts")
     args = parser.parse_args()
+
+    # Contrat CLI commun (#31733) : le carnet se donne en positionnel OU par
+    # --path. Les deux formes coexistent ; les donner toutes deux avec des
+    # chemins differents est une erreur d'appel, pas un choix silencieux.
+    if args.notebook and args.path and Path(args.notebook) != Path(args.path):
+        parser.error("carnet donne deux fois avec des chemins differents : "
+                     "n'utiliser que le positionnel ou --path")
+    if args.notebook and not args.path:
+        args.path = args.notebook
 
     targets = get_target_notebooks(args)
     if not targets:

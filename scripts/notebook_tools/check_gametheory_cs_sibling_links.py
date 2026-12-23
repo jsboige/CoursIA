@@ -116,7 +116,7 @@ def _git_env():
 def _git(ref: str, *args: str):
     """Exécute Git dans le dépôt même si le processus parent utilise un autre arbre."""
     proc = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), *args],
         capture_output=True, text=True, encoding="utf-8", errors="replace", env=_git_env(),
     )
     return proc.returncode, proc.stderr if proc.returncode else proc.stdout

@@ -1,5 +1,7 @@
 # Tutoriel GitHub — soumettre une correction d'exercice pas à pas
 
+> REFERENCE — vivante — dernière révision 2026-12-22
+
 Ce tutoriel s'adresse à ceux qui n'ont **jamais utilisé GitHub** et doivent rendre une correction d'exercice d'un notebook de ce dépôt ([CoursIA](https://github.com/jsboige/CoursIA)). Il couvre tout le parcours : créer un compte, récupérer le notebook, le travailler, et ouvrir la Pull Request. Suivez les étapes dans l'ordre ; chacune prend quelques minutes. Le parcours de base est **100 % navigateur** : aucune ligne de commande, aucune installation de Git — seulement l'outil que vous utilisez déjà pour les notebooks (Jupyter ou Google Colab). Ceux qui préfèrent travailler dans **VS Code** (extensions Jupyter ou Polyglot Notebooks) trouveront en fin de page la [variante locale](#variante-vs-code--travailler-localement-avec-les-extensions-jupyter-ou-polyglot), elle aussi sans ligne de commande.
 
 Le flux général et les conventions du dépôt sont décrits dans [CONTRIBUTING.md](../CONTRIBUTING.md) ; ce tutoriel en est la version « clic par clic » pour débutants. Votre cours peut préciser des consignes supplémentaires (notebooks autorisés, échéance, travail en groupe) : suivez-les en priorité.
@@ -202,6 +204,40 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 5. L'ouverture de la Pull Request (étape 8) se fait toujours dans le navigateur : le bandeau *Compare & pull request* apparaît après votre premier envoi.
 
 À la première synchronisation, VS Code demande de vous identifier : suivez l'invite *Sign in with GitHub* (un clic).
+
+## Clone léger — facultatif, en ligne de commande (Git installé)
+
+Le dépôt est volumineux : l'arbre complet de `main` pèse **1 779 Mio, soit 1,74 Gio** (mesure du 21/12 : somme des tailles de blobs de `main` au commit `53998a9` ; 1 Mio = 1 048 576 octets) et l'historique hébergé plus de **5 Go** (champ `size` de l'API GitHub : 5 507 657 Ko le 21/12). Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
+
+1. **Clone superficiel, sans les blobs** — on récupère l'état courant de `main` sans l'historique, et le contenu des fichiers est téléchargé au moment où on en a besoin :
+
+   ```bash
+   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/votre-compte/CoursIA.git coursia
+   ```
+
+   Mesure du 21/12 sur ce dépôt, sous Windows : **0,9 Mio** transférés, dossier `.git` **1,0 Mio**. L'option `--no-checkout` est essentielle : sans elle, le clone écrit aussitôt tout l'arbre et télécharge tous les fichiers, ce qui annule le filtre `blob:none`. En contrepartie, `git log` ne remonte qu'un commit et l'historique n'est pas là.
+
+2. **Une seule série sur le disque** (`sparse-checkout`) — on ne garde que le répertoire de votre cours :
+
+   ```bash
+   cd coursia
+   git sparse-checkout set MyIA.AI.Notebooks/GameTheory
+   git checkout
+   ```
+
+   Mesure du 21/12 avec la série `GameTheory` : **71,41 Mio** sur le disque au total, contre 1 779 Mio pour l'arbre complet — soit environ **25 fois moins**. Le total surprend : même avec une seule série, `sparse-checkout` garde aussi les fichiers placés à la racine du dépôt et ceux placés directement dans les répertoires parents de la série. Le détail, qui additionne exactement :
+
+   | Partie | Taille sur le disque |
+   |---|---|
+   | dossier `.git` (historique superficiel et contenu compressé des fichiers retenus) | 20,51 Mio |
+   | série `MyIA.AI.Notebooks/GameTheory` | 40,04 Mio |
+   | fichiers à la racine du dépôt (surtout le catalogue des cours généré) | 10,73 Mio |
+   | fichiers directement dans `MyIA.AI.Notebooks/` | 0,13 Mio |
+   | **Total** | **71,41 Mio** |
+
+L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait — avec `--no-checkout`, c'est l'étape 2 qui écrit les fichiers sur le disque. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série : ouvrez le dossier `MyIA.AI.Notebooks/` du dépôt, chaque sous-dossier est une série.
+
+Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique : `git fetch --unshallow` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
 
 ## Pièges classiques
 

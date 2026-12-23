@@ -13,6 +13,8 @@ Ce que ce module decide
 * la FORME du message « plancher non ecoule » et son inverse
   (`parse_pending_message`) ;
 * le MOTIF d'un rouge sur la branche par defaut (`main_red_motif`) ;
+* le MOTIF d'un rouge au grain du CHECK-RUN (`main_red_checkrun_motif`) et le
+  nom DECLARE du job que ce motif nomme (`main_red_declared_check`) ;
 * les ORGANES ROUGES qu'une PR repare (`red_organs`, `repair_motif`) ;
 * la MORT d'une racine shallow (`prune_next_measure`, `prune_verdict`) ;
 * le PARCOURS d'ascendance lisible (`ancestry_state`, `ancestry_step`,
@@ -32,6 +34,8 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
+
+from matrix_legs import leg_matches
 
 
 #: Label qui leve le plancher sur une PR donnee.
@@ -96,6 +100,29 @@ MAIN_RED_WORKFLOWS = (
 #: hors des deux tuples -- se sautent (#19069).
 MAIN_RED_CONCLUSIONS = ("failure", "timed_out", "startup_failure")
 MAIN_VERDICT_CONCLUSIONS = ("success",) + MAIN_RED_CONCLUSIONS
+
+#: Nom DECLARE du job qui porte le verdict du workflow de `MAIN_RED_WORKFLOWS`
+#: (#32470). Un job en matrice rend ses check-runs sous un nom suffixe
+#: (`Scripts Tests (CPU) (1)`, `(2)`, `(3)`) : la reconnaissance passe par
+#: `matrix_legs.leg_matches`, jamais par un `startswith` recopie.
+MAIN_RED_CHECK_NAMES = {
+    "scripts-tests.yml": "Scripts Tests (CPU)",
+}
+
+#: Les noms DECLARES que la lecture au grain du check-run doit reconnaitre,
+#: deduits de `MAIN_RED_WORKFLOWS` : un workflow ajoute n'est lu au grain du
+#: check-run que si son nom de job est declare ici.
+MAIN_RED_DECLARED_CHECKS = tuple(
+    MAIN_RED_CHECK_NAMES[yml]
+    for yml, _display in MAIN_RED_WORKFLOWS
+    if yml in MAIN_RED_CHECK_NAMES
+)
+
+#: Borne de la remontee dans l'historique de la branche par defaut (#32470) :
+#: la meme borne que la sentinelle `main-red`
+#: (`merge_ready.MAIN_RED_HISTORY_LIMIT`). Au-dela, la couleur est
+#: illisible -- fail-closed, aucune derogation.
+MAIN_RED_HISTORY_LIMIT = 20
 
 #: Les mesures que l'organe prend sur une racine shallow, dans l'ordre. Une
 #: MESURE n'est jamais une decision : le module decide ce qu'il faut
@@ -281,6 +308,150 @@ def main_red_motif(branch: str, workflow_runs: list) -> "str | None":
         branch,
         (latest.get("html_url") or "").rsplit("/", 1)[-1] or "?",
     )
+
+
+def main_red_checkrun_motif(branch: str, commits: list) -> "str | None":
+    """#32470 : rouge de main au GRAIN DU CHECK-RUN -- le grain de la
+    sentinelle `main-red` (`merge_ready._scripts_tests_check`).
+
+    Ce que le grain des runs ne voit pas
+    -----------------------------------
+    Un run n'est lisible que s'il est `completed`. Mesure du 2026-12-16
+    (#32470) : a 10:16Z la sentinelle pose la retenue globale
+    `0 main-red-sentinel sha=b0584ae3fcc` -- elle lit le check-run `Scripts
+    Tests (CPU) (3)` en `failure`, un job TERMINE dans un run encore
+    `queued` (saturation des runners). A 10:23Z, le rejeu de la porte DWELL
+    repond « label present mais condition non remplie (main vert, rouge non
+    repare par cette PR, ou couleur illisible) : plancher applique » : le
+    grain des runs ne voyait que des runs `cancelled` (concurrence du
+    workflow en passe de merge), donc aucune couleur, et la PR qui reparait
+    `main` attendait son plancher de 120 min pendant que la sentinelle
+    retenait le pool entier. Les deux organes se bloquaient mutuellement.
+
+    Ce qui est juge, et comment (les memes bornes que la sentinelle)
+    -----------------------------------------------------------------
+    1. On remonte l'historique de la branche par defaut jusqu'au dernier
+       commit qui porte un VERDICT TERMINE de `Scripts Tests (CPU)`, et on
+       juge celui-la. Un commit dont la jambe est EN COURS n'est pas un
+       refus : on remonte (#24828, decision ai-01 du 2026-12-06).
+    2. Seul `failure` est un ROUGE. `cancelled`, `skipped`, `timed_out` et
+       les conclusions sans verdict de code sont de l'INFRA (runner perdu,
+       annulation en rafale) : le verdict remonte au commit precedent,
+       comme dans la sentinelle.
+    3. Une jambe VERTE sur le commit juge ferme la lecture : le verdict le
+       plus frais l'emporte, `main` est vert au grain du check-run.
+    4. Seule une jambe **TERMINEE** (`status == completed`) peut etre rouge :
+       une lecture qui porterait `conclusion: failure` sur une jambe en
+       cours n'est pas un verdict, c'est un etat transitoire -- le code se
+       conformait a sa docstring (« le dernier commit qui porte un verdict
+       TERMINE ») avant correction (reserve Hermes du 16/12, P3).
+    5. Un commit dont la lecture est **IMPOSSIBLE** arrete la remontee : on
+       ne remonte pas vers un commit plus ancien, sinon un vieux rouge
+       ouvrirait la derogation sur une lecture perdue (reserve du
+       coordinateur du 2026-12-17 07:32Z).
+
+    Limite assumee : la porte du DWELL reste MOINS stricte que la
+    sentinelle. Celle-ci ecarte une `failure` d'infrastructure (checkout
+    rate, runner perdu en cours d'etape, mort de session pytest-xdist) en
+    lisant les etapes et le log du job ; le DWELL ne lit que le verdict.
+    L'exposition est la MEME qu'au grain des runs (un run dont le job a
+    rate le checkout se conclut `failure` lui aussi) : la derogation leve
+    un PLANCHER de 120 min sur une PR PORTEUR du label, elle ne retient
+    pas le pool.
+
+    Une couleur ILLISIBLE ne vaut PAS rouge : None. Fail-closed, comme le
+    grain des runs : la derogation ne franchit jamais sur une absence de
+    preuve.
+
+    :param branch: la branche par defaut (celle dont la couleur est jugee).
+    :param commits: les MESURES de l'organe -- la liste ordonnee des
+        commits de la branche, du plus recent au plus ancien. Chaque
+        element est le couple ``(sha, runs)`` ou ``runs`` est le dict des
+        check-runs de ce commit (nom -> check-run), ou ``None`` quand la
+        lecture de ce commit a ete IMPOSSIBLE.
+    :returns: le motif du rouge (``main rouge: check `...` en echec sur ...``)
+        ou None si `main` est verte au grain du check-run.
+    """
+    for sha, runs in commits:
+        if runs is None:
+            # Lecture IMPOSSIBLE de ce commit : sa couleur est ILLISIBLE.
+            # Fail-closed : on NE remonte PAS vers un commit plus ancien --
+            # un vieux rouge n'ouvre pas la derogation sur une lecture
+            # perdue (reserve du coordinateur du 2026-12-17 07:32Z : « une
+            # lecture API impossible sur le commit recent ne laisse pas un
+            # vieux rouge ouvrir la derogation »).
+            return None
+        legs = [
+            (name, run) for name, run in runs.items()
+            if any(leg_matches(name, declared)
+                   for declared in MAIN_RED_DECLARED_CHECKS)
+        ]
+        if not legs:
+            # Ce commit ne porte pas le check (poussee hors paths) : pas de
+            # signal, on remonte.
+            continue
+        red = [
+            (name, run) for name, run in legs
+            if str(run.get("status") or "").lower() == "completed"
+            and str(run.get("conclusion") or "").lower() == "failure"
+        ]
+        if red:
+            name = max(
+                red, key=lambda item: str(item[1].get("started_at") or "")
+            )[0]
+            return (
+                "main rouge: check `{}` en echec sur {} (commit {})".format(
+                    name, branch, sha[:9]
+                )
+            )
+        if any(str(run.get("status") or "").lower() != "completed"
+               for _name, run in legs):
+            # Une jambe EN COURS : le commit n'est pas juge, on remonte
+            # (decision ai-01 du 2026-12-06, #24828).
+            continue
+        if any(str(run.get("conclusion") or "").lower() == "success"
+               for _name, run in legs):
+            # Verdict VERT sur le commit juge : le plus frais l'emporte.
+            return None
+        # Toutes les jambes sont terminees sans verdict de code
+        # (`cancelled`, `skipped`) : c'est de l'INFRA, on remonte.
+    return None
+
+
+#: Le motif du grain du CHECK-RUN nomme le check qui a echec, entre accents
+#: graves : « main rouge: check `Scripts Tests (CPU) (3)` en echec sur main
+#: (commit …) ». Ce RECOGNAISSEUR permet a un consommateur (le picker) de
+#: propager le rouge AU CHECK NOMME, sans recopier le format du motif :
+#: l'organe en reste l'unique auteur du vocabulaire.
+MAIN_RED_CHECKRUN_MOTIF_RE = re.compile(r"check\s+`([^`]+)`")
+
+
+def main_red_declared_check(motif: "str | None") -> "str | None":
+    """Le nom DECLARE du job que le motif du grain du check-run nomme.
+
+    Pourquoi (reserve du coordinateur du 2026-12-17 07:32Z) : le motif du
+    grain du check-run nomme le **check** (`Scripts Tests (CPU) (3)`), pas
+    le `display_name` du workflow. Un consommateur qui filtrait le motif sur
+    le `display_name` ne propageait donc **rien**, et la jambe rouge
+    partait en `infra_rerun` -- c'est-a-dire « vert corrobore » sur un
+    `main` qui etait rouge. Cette fonction rend le nom DECLARE du job, que
+    l'appelant rapproche des jambes qu'il observe.
+
+    :param motif: le motif rendu par `main_red_checkrun_motif`, ou None.
+    :returns: le nom DECLARE du job (`Scripts Tests (CPU)`) quand le motif
+        nomme une jambe de ce job ; None sinon (motif d'un autre grain,
+        motif illisible, job non declare).
+    """
+    if not motif:
+        return None
+    match = MAIN_RED_CHECKRUN_MOTIF_RE.search(motif)
+    if not match:
+        return None
+    name = match.group(1)
+    for declared in MAIN_RED_DECLARED_CHECKS:
+        if leg_matches(name, declared):
+            return declared
+    return None
 
 
 def red_organs(branch: str, main_latest: dict, earlier_reds: dict) -> dict:

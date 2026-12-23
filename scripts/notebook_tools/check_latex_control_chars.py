@@ -54,6 +54,7 @@ Exit codes:
 Usage:
     python check_latex_control_chars.py                       # whole repo
     python check_latex_control_chars.py --path <file.ipynb>   # single notebook
+    python check_latex_control_chars.py <file.ipynb>          # single notebook (positionnel)
     python check_latex_control_chars.py --pr-diff BASE HEAD   # PR diff scope
     python check_latex_control_chars.py --json                # JSON output
 """
@@ -303,8 +304,17 @@ def main(argv=None) -> int:
     scope.add_argument("--path", metavar="FILE", help="single notebook")
     scope.add_argument("--pr-diff", nargs=2, metavar=("BASE", "HEAD"),
                        help="notebooks changed in BASE...HEAD")
+    p.add_argument("notebook", nargs="?", metavar="FILE", default=None,
+                   help="single notebook (forme positionnelle, equivalent a --path)")
     p.add_argument("--json", action="store_true", help="JSON output")
     args = p.parse_args(argv)
+
+    # Contrat CLI commun (#31733) : le carnet se donne en positionnel OU par
+    # --path, jamais avec --pr-diff en meme temps.
+    if args.notebook:
+        if args.path or args.pr_diff:
+            p.error("le carnet positionnel s'utilise seul (ni --path ni --pr-diff)")
+        args.path = args.notebook
 
     if args.path:
         targets = [Path(args.path)]

@@ -7,16 +7,14 @@ echec **introduit par la PR**. Les deux se lisent comme « la PR est rouge »,
 donc chaque lane re-derive le defaut a la main -- un rejeu local de 150 s
 par PR, sur une cause qui ne lui appartient pas.
 
-Chaine de causalite mesuree le 16/12 (preuve dans le corps de la PR) :
-
-* sur `main` (`85aa3f72b0a85`), ``pytest scripts/notebook_tools/tests/
-  test_check_lib_versions.py -q`` rend **2 failed, 155 passed** -- une
-  divergence fantome (CsvHelper 27.1.1) ;
-* sur la tete de #32293 (`f0b2a188`), qui **ne touche aucun de ces fichiers**,
-  le shard `Scripts Tests (CPU) (1)` echoue sur **exactement les deux memes
-  tests** (2 failed, 13 027 passed) ;
-* le `PR gate` herite alors le rouge, et la lane voit une PR rouge alors que
-  son diff est innocent.
+Chaine de causalite mesuree le 16/12 (preuve dans le corps de la PR) : sur
+`main` (`85aa3f72b0a85`), ``pytest scripts/notebook_tools/tests/
+test_check_lib_versions.py -q`` rend **2 failed, 155 passed** -- une divergence
+fantome (CsvHelper 27.1.1) ; sur la tete de #32293 (`f0b2a188`), qui **ne
+touche aucun de ces fichiers**, le shard `Scripts Tests (CPU) (1)` echoue sur
+**exactement les deux memes tests** (2 failed, 13 027 passed) ; le `PR gate`
+herite alors le rouge, et la lane voit une PR rouge alors que son diff est
+innocent.
 
 Ce que fait cet organe
 ----------------------
@@ -36,6 +34,12 @@ La reponse est donnee par deux lectures, jamais par une intuition :
    test est rejoue dans un worktree jetable a la base. C'est le discriminant
    de reference quand le run de la base est muet.
 
+Le **mode « run »** (`--run <run_id>`) repond a la meme question pour un
+**run de workflow** plutot qu'une PR : « quels tests ont echoue dans ce
+shard, et la base les echoue-t-elle aussi ? » (#32169). La base est alors le
+run du meme workflow sur la branche de base **anterieur** au run analyse :
+l'etat d'avant, pas l'etat d'apres.
+
 Sortie
 ------
 Chaque test en echec de la PR est classe :
@@ -46,23 +50,25 @@ Chaque test en echec de la PR est classe :
 ``candidat_introduit_par_la_pr``
     le test echoue ici et n'apparait pas dans les echecs de la base. Ce n'est
     **pas** encore une preuve : la base a pu ne pas exercer ce fichier. Avec
-    ``--replay``, le rejeu sur la base tranche.
+    ``--replay``, le même identifiant doit réussir sur la base, de la
+    préparation au nettoyage du test.
 ``inconnu``
-    ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
+    la comparaison ne permet pas de conclure. Un fichier manquant, une
+    collecte interrompue ou un test ignoré lors du rejeu laissent le
+    verdict ouvert, même si le fichier ne signale aucun échec.
 ``infra_pas_contenu``
     le rouge **n'est pas** un echec de contenu : le gate nomme un check mort
     sans verdict (mur de temps declare, annulation, runner perdu). Mesure du
     2026-12-16 sur le rouge reel de #32389 : « checks that hit their declared
     timeout-minutes: Scripts Tests (CPU) (2) (cancelled, 47m29s, declared
-    timeout-minutes: 44) » — aucun test n'y est nomme, et un organe limite aux
-    identifiants pytest y reste muet. Le remede est alors celui que le gate
-    lui-meme ecrit : relancer la jambe **enfant**, jamais le gate (#15905).
+    timeout-minutes: 44) » — aucun test n'y est nomme. Le remede est alors
+    celui que le gate lui-meme ecrit : relancer la jambe **enfant**, jamais le
+    gate (#15905).
 ``dwell_minuteur``
     le rouge n'est pas un defaut : le gate annonce son plancher d'age de tete
-    (« DWELL -- tete du ..., 42 min -- plancher 120 min, reste 78 min »).
-    Mesure du 2026-12-16 sur le rouge reel de #32390. Le gate y ecrit « rien a
-    corriger dans le code : cette jambe est un minuteur » : la lane enchaîne
-    un autre grain, la candidate attend.
+    (« DWELL -- tete du ..., 42 min -- plancher 120 min, reste 78 min »), et
+    ecrit « rien a corriger dans le code : cette jambe est un minuteur » :
+    la lane enchaîne un autre grain, la candidate attend.
 
 Chaque ligne porte aussi le **REMEDE** (``remede`` en JSON) : ce qu'il faut
 faire quand le gate est rouge. Pour ``herite_de_la_base``, le remede n'est pas
@@ -81,18 +87,23 @@ Le verdict par defaut est **sans consequence** : l'organe mesure et nomme, il
 ne pose aucune retenue et ne bloque aucun merge (``--strict`` ne fait que
 changer le code de sortie).
 
-Deux moities
--------------
+Cinq moities
+------------
 La **lecture et le classement** vivent dans le module pur
 ``scripts/ci/pr_gate_red_classify.py`` : il lit un texte (le verdict du gate,
 un journal pytest) et rend des donnees -- il ne parle ni au reseau, ni au
-disque, ni a l'horloge, ni au journal, et n'importe jamais l'organe. L'organe
-garde les **effets** : lecture des check-runs, rejeu local, rapport, code de
-sortie.
+disque, ni a l'horloge, ni au journal, et n'importe jamais l'organe. Le
+**rejeu local** (worktree jetable + pytest) est isole dans
+``scripts/ci/pr_gate_red_replay.py`` : il ecrit sur le depot, la ou l'organe
+ne fait que lire GitHub. Le **choix de la base**, le **mode run**, la
+**lecture paginee des jambes** et le **rendu en texte** ont chacun leur
+module (`pr_gate_red_base.py`, `pr_gate_red_run.py`, `pr_gate_red_jobs.py`,
+`pr_gate_red_report.py`). L'organe garde le reste : lecture des check-runs
+et des runs, calcul, code de sortie.
 
 La scission est nee du **cliquet de taille** : l'organe mesurait 960 lignes,
-au-dela du plafond des scripts neufs (800 lignes). Les deux moities restent
-sous le plafond, sans epinglage (`scripts/tests/test_script_size_ratchet.py`).
+au-dela du plafond des scripts neufs (800 lignes). Les moities restent sous
+le plafond, sans epinglage (`scripts/tests/test_script_size_ratchet.py`).
 
 Usage
 -----
@@ -100,6 +111,7 @@ Usage
     python scripts/ci/classify_pr_gate_red.py --pr 32293 --json
     python scripts/ci/classify_pr_gate_red.py --pr 32293 --replay
     python scripts/ci/classify_pr_gate_red.py --pr 32293 --base-ref origin/main
+    python scripts/ci/classify_pr_gate_red.py --run 48505715726
 
 Sortie : 0 = lecture faite ; 1 = ``--strict`` et au moins un candidat non
  tranche ; 2 = instrument incomplet (reseau, GH_TOKEN, API).
@@ -110,19 +122,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
 
 REPO = "jsboige/CoursIA"
 #: Borne de travail : combien de jambes rouges de la base on ouvre.
 MAX_BASE_JOBS = 6
-#: Borne de travail : combien de runs candidats de la base on essaie.
-MAX_BASE_RUNS = 4
 #: Delai d'un rejeu local, en secondes.
 REPLAY_TIMEOUT = 1800
-
 
 
 def _add_sibling_paths() -> None:
@@ -152,6 +159,17 @@ try:
 except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
     from scripts.ci import pr_gate_red_classify as _pur  # type: ignore[no-redef]
 
+# --------------------------------------------------------------------------
+# Les DECISIONS : jambes rouges, rejeu sur la base (module pur)
+# --------------------------------------------------------------------------
+# #26364 (cible T7) : les decisions sortent dans un module pur ; l'organe
+# garde les EFFETS (appels `gh`, rejeu local, rapport, code de sortie). Le
+# module n'importe JAMAIS l'organe : la dependance va dans un seul sens.
+try:
+    import pr_gate_red_decide as _decide
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_decide as _decide  # type: ignore[no-redef]
+
 #: Les noms publics du module pur, reexportes tels quels : les tests et les
 #: appelants existants ne changent pas d'adresse.
 ANSI = _pur.ANSI
@@ -173,8 +191,52 @@ _named_checks = _pur._named_checks
 classify = _pur.classify
 classify_checks = _pur.classify_checks
 classify_dwell = _pur.classify_dwell
+classify_legs = _pur.classify_legs
+classify_population_tronquee = _pur.classify_population_tronquee
 classify_unreadable = _pur.classify_unreadable
+
+#: Le choix de la base est **partage** par le mode PR et le mode run : il vit
+#: dans son module, comme le mode run. L'organe ne fait que le relayer en
+#: passant ses lectures -- la dependance va dans un seul sens.
+try:
+    import pr_gate_red_base as _base
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_base as _base  # type: ignore[no-redef]
+
+#: Borne de travail : combien de runs candidats de la base on essaie.
+MAX_BASE_RUNS = _base.MAX_BASE_RUNS
+
+#: La lecture des jambes d'un run est **paginee** et isolee : elle vit dans
+#: son module, comme le choix de la base et le mode run. L'organe ne fait
+#: que le relayer en passant ses lectures -- la dependance va dans un seul
+#: sens.
+try:
+    import pr_gate_red_jobs as _jobs
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_jobs as _jobs  # type: ignore[no-redef]
+
+#: Le rendu en texte est isole : l'organe lit GitHub et rend des donnees,
+#: le module de rendu les imprime. La dependance va dans un seul sens.
+try:
+    import pr_gate_red_report as _report
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_report as _report  # type: ignore[no-redef]
+#: Le rejeu local (worktree jetable + pytest) est isole : il ecrit sur le
+#: depot, la ou l'organe ne fait que lire GitHub. Le module est **importe**,
+#: jamais recopie.
+try:
+    import pr_gate_red_replay as _replay
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_replay as _replay  # type: ignore[no-redef]
+
+#: La lecture des check-runs est **paginee** : elle vit dans son module,
+#: pour la meme raison de plafond que les autres moities.
+try:
+    import pr_gate_red_checks as _checks
+except ImportError:  # pragma: no cover - repli quand l'organe est importe en paquet
+    from scripts.ci import pr_gate_red_checks as _checks  # type: ignore[no-redef]
 parse_dwell = _pur.parse_dwell
+
 parse_failing_tests = _pur.parse_failing_tests
 parse_gate_checks = _pur.parse_gate_checks
 parse_job_id = _pur.parse_job_id
@@ -182,16 +244,50 @@ parse_run_id = _pur.parse_run_id
 summarize = _pur.summarize
 
 
+#: `gh` refuse d'afficher un journal qui porte des sequences d'echappement
+#: terminal sans `--allow-escape-sequences` (mesure du 2026-12-16 sur gh
+#: 2.106.0) ; les versions plus anciennes ne connaissent pas le drapeau et
+#: le refusent. On le tente, on **retombe sans lui** quand `gh` le refuse,
+#: et on ne le retentera plus (le support est memorise pour le process).
+GH_ESCAPE_FLAG = "--allow-escape-sequences"
 
-def _gh(args: list[str]) -> str:
-    """Un appel `gh api` en texte. Erreur -> RuntimeError (rc 2 au final)."""
-    proc = subprocess.run(
-        ["gh", "api", *args],
+#: None = inconnu, True = version qui connait le drapeau, False = version
+#: qui l'ignore.
+_GH_ESCAPE_SUPPORT: bool | None = None
+
+
+def _gh_once(args: list[str], with_escape: bool) -> subprocess.CompletedProcess:
+    """Un appel `gh api`, avec ou sans le drapeau d'echappement."""
+    prefix = ["gh", "api", GH_ESCAPE_FLAG] if with_escape else ["gh", "api"]
+    return subprocess.run(
+        [*prefix, *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
     )
+
+
+def _gh(args: list[str]) -> str:
+    """Un appel `gh api` en texte. Erreur -> RuntimeError (rc 2 au final).
+
+    Le drapeau d'echappement est passe quand la version de `gh` du siege le
+    connait ; sur une version plus ancienne, l'appel est rejoue sans lui --
+    c'est le message d'erreur de `gh` qui le dit, jamais une supposition sur
+    la version.
+    """
+    global _GH_ESCAPE_SUPPORT
+    if _GH_ESCAPE_SUPPORT is False:
+        proc = _gh_once(args, False)
+    else:
+        proc = _gh_once(args, True)
+        if proc.returncode != 0 and "unknown flag" in (proc.stderr or ""):
+            # `gh` ne connait pas le drapeau : on rejoue sans, et on ne le
+            # retentera plus sur ce process.
+            _GH_ESCAPE_SUPPORT = False
+            proc = _gh_once(args, False)
+        elif proc.returncode == 0:
+            _GH_ESCAPE_SUPPORT = True
     if proc.returncode != 0:
         raise RuntimeError(
             f"gh api {' '.join(args[:4])}... -> {proc.returncode}: {proc.stderr[:200]}"
@@ -204,20 +300,12 @@ def _gh_json(args: list[str]) -> object:
     return json.loads(_gh(args))
 
 
-
-
 # --------------------------------------------------------------------------
 # Lecture reseau
 # --------------------------------------------------------------------------
 def read_check_runs(sha: str) -> list[dict]:
-    """Check-runs d'une tete, en REST."""
-    payload = _gh_json(
-        [f"repos/{REPO}/commits/{sha}/check-runs?per_page=100"]
-    )
-    if not isinstance(payload, dict):
-        raise RuntimeError("check-runs : reponse inattendue")
-    runs = payload.get("check_runs") or []
-    return [run for run in runs if isinstance(run, dict)]
+    """Check-runs d'une tete, **paginees** (la population entiere)."""
+    return _checks.read_check_runs(sys.modules[__name__], sha)
 
 
 def fold_latest(legs: list[dict]) -> dict[str, dict]:
@@ -256,6 +344,19 @@ def read_job_log(job_id: int) -> str:
     return ANSI_ANY.sub("", _gh([f"repos/{REPO}/actions/jobs/{job_id}/logs"]))
 
 
+def read_job_payload(job_id: int) -> dict:
+    """Charge utile d'un job : elle porte les `steps[]` de la jambe.
+
+    C'est la que se lit le **pas** qui a echoue. Le journal, lui, ne dit pas
+    dans quel pas l'echec a eu lieu -- il ne donne que la commande (mesure du
+    2026-12-18 sur #32802 : le rouge des trois jambes « Scripts Tests (CPU) »
+    etait porte par le pas « Recensement des lectures hors filtre (#31204) »,
+    invisible dans le journal).
+    """
+    payload = _gh_json([f"repos/{REPO}/actions/jobs/{job_id}"])
+    return payload if isinstance(payload, dict) else {}
+
+
 def read_run(run_id: int) -> dict:
     """Metadonnees d'un run (dont le chemin de workflow)."""
     payload = _gh_json([f"repos/{REPO}/actions/runs/{run_id}"])
@@ -265,18 +366,18 @@ def read_run(run_id: int) -> dict:
 
 
 def read_run_jobs(run_id: int) -> list[dict]:
-    """Jambes d'un run.
+    """Jambes d'un run, lues **page par page**.
 
-    L'endpoint « get a workflow run » ne rend **pas** la liste des jambes :
+    L'endpoint "get a workflow run" ne rend **pas** la liste des jambes :
     il faut l'endpoint dedie aux jobs. Sans lui, la base parait muette.
+
+    La lecture est paginee : l'endpoint rend 100 jobs par page, et une
+    lecture sans pagination perdait les jambes au-dela -- avec elles,
+    l'echec qu'elles portaient (revue du coordinateur sur #32409, 2026-12-17 :
+    "un seul echec en 101e position disparait"). Au-dela de la borne, la
+    troncature est **signalee** : l'inventaire n'est pas rendu comme complet.
     """
-    payload = _gh_json(
-        [f"repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100"]
-    )
-    if not isinstance(payload, dict):
-        return []
-    jobs = payload.get("jobs") or []
-    return [job for job in jobs if isinstance(job, dict)]
+    return _jobs.read_run_jobs(sys.modules[__name__], run_id)
 
 
 def failing_tests_of_run(run_id: int, max_jobs: int = MAX_BASE_JOBS) -> tuple[set[str], bool]:
@@ -300,81 +401,46 @@ def run_evidence(
     Les trois lectures partagent **un seul** passage de journaux : un shard de
     200 Ko n'est pas lu deux fois pour la meme question.
 
-    ``errors`` receoit, si on le fournit, la raison pour laquelle un journal
-    n'a pas pu etre lu : la base dit alors « je n'ai pas pu lire », jamais
-    « il n'y avait rien » (la branche PR doit dire la meme chose -- mesurage
+    ``errors`` recoit, si on le fournit, la raison pour laquelle un journal
+    n'a pas pu etre lu : la base dit alors "je n'ai pas pu lire", jamais
+    "il n'y avait rien" (la branche PR doit dire la meme chose -- mesurage
     du 2026-12-16 sur la revue Hermes de #32384).
+
+    Un inventaire **tronque** ne rend aucun verdict : les jambes non lues
+    peuvent porter l'echec, donc le silence du run ne prouve rien.
     """
-    jobs = read_run_jobs(run_id)
-    verdict = bool(jobs)
-    tests: set[str] = set()
-    checks: dict[str, list[dict]] = {"failing": [], "timed_out": [], "unconcluded": []}
-    for job in [job for job in jobs if (job.get("conclusion") or "") in RED][:max_jobs]:
-        job_id = job.get("id")
-        if not job_id:
-            continue
-        try:
-            log = read_job_log(int(job_id))
-        except RuntimeError as exc:
-            verdict = False
-            if errors is not None:
-                errors.append(f"job {job_id} : {exc}")
-            break
-        tests.update(parse_failing_tests(log))
-        parsed = parse_gate_checks(log)
-        for key in checks:
-            checks[key].extend(parsed[key])
-    return tests, verdict, checks
-
-
-def _base_reason(read_errors: list[str]) -> str:
-    """Pourquoi la base n'a pas rendu de verdict exploitable.
-
-    La base dit **« je n'ai pas pu lire »**, jamais « il n'y avait rien » :
-    c'est la meme regle que la branche PR (revue Hermes de #32384 : les deux
-    branches doivent rendre le meme verdict d'illisibilite).
-    """
-    if read_errors:
-        return "aucun journal de la base lisible : " + " ; ".join(read_errors)
-    return "aucun verdict exploitable dans les runs candidats"
-
-
-def base_runs_for(workflow_path: str, base_branch: str) -> list[int]:
-    """Runs candidats du workflow donne sur la branche de base, par ordre de preference.
-
-    On privilegie les runs **rouges** conclus (ceux qui portent un echec de
-    contenu a comparer), puis les verts (un run vert rend un verdict : rien
-    n'y echoue, c'est une base exploitable). Un run en cours n'a pas de
-    verdict, un run `cancelled` non plus -- le gate lui-meme le dit : une
-    annulation n'est pas un echec.
-
-    La liste est **ordonnee** et l'analyse la parcourt jusqu'a trouver un run
-    lisible : un run ancien peut avoir perdu ses jobs (mesure du 2026-12-16 :
-    le run `48505715726`, du 2026-12-10, ne rend **aucune** jambe -- l'API
-    ne sert plus ses enregistrements), et s'arreter sur lui ferait dire
-    « base absente » alors qu'un run plus recent, lui, est lisible.
-    """
-    payload = _gh_json(
-        [
-            f"repos/{REPO}/actions/workflows/{workflow_path}/runs"
-            f"?branch={base_branch}&per_page=20"
-        ]
+    return _jobs.run_evidence(
+        sys.modules[__name__], run_id, max_jobs=max_jobs, errors=errors
     )
-    if not isinstance(payload, dict):
-        return []
-    runs = payload.get("workflow_runs") or []
-    reds: list[int] = []
-    greens: list[int] = []
-    for run in runs:
-        if not isinstance(run, dict):
-            continue
-        if run.get("status") != "completed":
-            continue
-        if run.get("conclusion") in RED:
-            reds.append(int(run["id"]))
-        elif run.get("conclusion") in GREEN:
-            greens.append(int(run["id"]))
-    return reds + greens
+
+
+#: La raison d'une base muette : « je n'ai pas pu lire », jamais « il n'y avait
+#: rien » (revue Hermes de #32384 -- les deux branches doivent rendre le meme
+#: verdict d'illisibilite). Le module de base porte la formulation ; l'organe
+#: et le mode run ne font que la relayer.
+_base_reason = base_reason = _base.base_reason
+
+
+def base_runs_for(
+    workflow_path: str,
+    base_branch: str,
+    before: str | None = None,
+    exclude_run_id: int | None = None,
+    exclude_head_sha: str | None = None,
+) -> list[int]:
+    """Runs candidats du workflow donne sur la branche de base.
+
+    La selection vit dans `scripts/ci/pr_gate_red_base.py` : elle est
+    partagee par le mode PR et le mode run.
+    """
+    return _base.base_runs_for(
+        sys.modules[__name__],
+        workflow_path,
+        base_branch,
+        before=before,
+        exclude_run_id=exclude_run_id,
+        exclude_head_sha=exclude_head_sha,
+    )
 
 
 def base_run_for(workflow_path: str, base_branch: str) -> int | None:
@@ -383,56 +449,38 @@ def base_run_for(workflow_path: str, base_branch: str) -> int | None:
     return candidates[0] if candidates else None
 
 
+def pick_base_run(
+    workflow: str,
+    base_branch: str,
+    before: str | None = None,
+    errors: list[str] | None = None,
+    exclude_run_id: int | None = None,
+    exclude_head_sha: str | None = None,
+) -> tuple[tuple[set[str], bool, dict] | None, int | None, list[int]]:
+    """Choisit le run de base **lisible** : (preuves, run retenu, candidats)."""
+    return _base.pick_base_run(
+        sys.modules[__name__],
+        workflow,
+        base_branch,
+        before=before,
+        errors=errors,
+        exclude_run_id=exclude_run_id,
+        exclude_head_sha=exclude_head_sha,
+    )
+
+
 # --------------------------------------------------------------------------
 # Rejeu local sur la base
 # --------------------------------------------------------------------------
 def replay_on_base(base_ref: str, test_files: list[str]) -> dict[str, list[str]]:
     """Rejoue des fichiers de test dans un worktree jetable a la base.
 
-    Rend un dictionnaire ``fichier de test -> identifiants en echec sur la
-    base``. Le worktree est **retire** a la fin, sans `--force` : un worktree
-    sale signifie que le rejeu a modifie l'arbre, et il faut le dire plutot
-    que de le vider de force.
+    Le rejeu **ecrit** sur le depot (worktree jetable) : il est isole dans
+    `scripts/ci/pr_gate_red_replay.py`, qui tient le plafond de taille des
+    scripts neufs et separe la preoccupation « rejeu local » de la lecture
+    GitHub. Le module est **importe**, jamais recopie.
     """
-    if not test_files:
-        return {}
-    worktree = tempfile.mkdtemp(prefix="classify-pr-gate-red-")
-    shutil.rmtree(worktree, ignore_errors=True)
-    created = False
-    try:
-        add = subprocess.run(
-            ["git", "worktree", "add", "--detach", worktree, base_ref],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        if add.returncode != 0:
-            raise RuntimeError(f"git worktree add -> {add.returncode}: {add.stderr[:200]}")
-        created = True
-        out: dict[str, list[str]] = {}
-        for test_file in test_files:
-            proc = subprocess.run(
-                [sys.executable, "-m", "pytest", test_file, "-q"],
-                cwd=worktree,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=REPLAY_TIMEOUT,
-            )
-            out[test_file] = parse_failing_tests(proc.stdout or "")
-        return out
-    finally:
-        if created:
-            subprocess.run(
-                ["git", "worktree", "remove", worktree],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
-        shutil.rmtree(worktree, ignore_errors=True)
+    return _replay.replay_on_base(base_ref, test_files, timeout=REPLAY_TIMEOUT)
 
 
 # --------------------------------------------------------------------------
@@ -453,62 +501,25 @@ def analyse(
     if not sha:
         raise RuntimeError(f"PR {pr} : tete introuvable")
 
-    legs = fold_latest(read_check_runs(sha))
-    reds = {
-        name: leg
-        for name, leg in legs.items()
-        if (leg.get("conclusion") or "").lower() in RED
-    }
-
-    pr_tests: list[str] = []
-    pr_jobs: list[dict] = []
-    pr_checks: dict[str, list[dict]] = {
-        "failing": [],
-        "timed_out": [],
-        "unconcluded": [],
-    }
-    for name, leg in sorted(reds.items()):
-        job_id = parse_job_id(leg.get("details_url") or "")
-        run_id = parse_run_id(leg.get("details_url") or "")
-        failing: list[str] = []
-        log = ""
-        log_error = ""
-        checks: dict[str, list[dict]] = {
-            "failing": [],
-            "timed_out": [],
-            "unconcluded": [],
-        }
-        if job_id:
-            try:
-                log = read_job_log(job_id)
-            except RuntimeError as exc:
-                # Une lecture qui echoue ne se lit PAS comme « rien » : la
-                # jambe est muette, pas verte (revue Hermes de #32384,
-                # 2026-12-16 : l'organe rendait « aucun test ni check en echec
-                # releve » sur une PR qui portait deux jambes rouges).
-                log = ""
-                log_error = str(exc)
-        else:
-            log_error = "aucun identifiant de job dans l'URL du check-run"
-        failing = parse_failing_tests(log)
-        checks = parse_gate_checks(log)
-        pr_tests.extend(failing)
-        for key in pr_checks:
-            pr_checks[key].extend(checks[key])
-        dwell = parse_dwell(log)
-        pr_jobs.append(
-            {
-                "name": name,
-                "job_id": job_id,
-                "run_id": run_id,
-                "failing_tests": failing,
-                "gate_checks": checks,
-                "dwell": dwell,
-                "journal_illisible": bool(log_error),
-                "raison_illisible": log_error,
-                "url": leg.get("details_url") or "",
-            }
-        )
+    # La population des check-runs peut etre **tronquee** a la borne de
+    # lecture : les check-runs non lus peuvent porter le rouge. La troncature
+    # est **declaree** (elle porte les check-runs lus), jamais absorbée en
+    # silence : une population partielle ne se lit pas comme une population
+    # entiere (revue du coordinateur sur #32409, 2026-12-17).
+    population = ""
+    try:
+        check_runs = read_check_runs(sha)
+    except _checks.PopulationTronquee as exc:
+        check_runs = list(exc.runs)
+        population = str(exc)
+    legs = fold_latest(check_runs)
+    # Les decisions sur les jambes rouges ou annulees vivent dans le module
+    # pur `pr_gate_red_decide.py`. Celui-ci delegue la lecture des journaux et
+    # des charges utiles a `pr_gate_red_jobs.py` ; l'organe garde les effets
+    # (lectures GitHub, rejeu, rapport, code de sortie) (#26364, T7).
+    pr_tests, pr_checks, pr_jobs, annulees = _decide.collect_red_legs(
+        legs, read_job_log, read_job_payload
+    )
 
     # La base : pour chaque workflow porte par une jambe rouge de la PR, le
     # run le plus recent sur la branche de base. Les jeux d'echecs de la base
@@ -518,6 +529,7 @@ def analyse(
     base_tests: set[str] = set()
     base_verdict = False
     base_sources: list[dict] = []
+    base_read_errors: list[str] = []
     base_checks: dict[str, list[dict]] = {
         "failing": [],
         "timed_out": [],
@@ -556,28 +568,18 @@ def analyse(
             if name not in workflows:
                 workflows.append(name)
     for path in workflows:
-        candidates = base_runs_for(path, base_branch)
-        if not candidates:
-            base_sources.append({"workflow": path, "run": None, "verdict": False})
-            continue
-        # On parcourt les candidats jusqu'a trouver un run **lisible** : un run
-        # ancien peut avoir perdu ses jobs, et s'arreter sur lui ferait dire
-        # « base absente » alors qu'un run plus recent est lisible.
-        used: tuple[set[str], bool, dict] | None = None
-        used_run: int | None = None
-        tried: list[int] = []
         read_errors: list[str] = []
-        for candidate in candidates[:MAX_BASE_RUNS]:
-            tried.append(candidate)
-            tests, verdict, checks = run_evidence(candidate, errors=read_errors)
-            if verdict or tests or checks["failing"] or checks["timed_out"]:
-                used = (tests, verdict, checks)
-                used_run = candidate
-                break
+        used, used_run, tried = pick_base_run(path, base_branch, errors=read_errors)
+        # Les lectures perdues sont portees jusqu'au classement : une base
+        # qui a rendu un verdict mais perdu une lecture candidate ne couvre
+        # pas la lecture perdue -- imputer « candidat » sur ce silence
+        # serait accuser la PR d'un echec que la base n'a pas pu montrer.
+        base_read_errors.extend(read_errors)
         if used is None:
             base_sources.append(
                 {"workflow": path, "run": None, "verdict": False,
                  "candidates": tried,
+                 "read_errors": list(read_errors),
                  "raison": _base_reason(read_errors)}
             )
             continue
@@ -591,11 +593,27 @@ def analyse(
              "failing_tests": sorted(tests),
              "gate_checks": checks,
              "candidates": tried,
-             "raison": _base_reason(read_errors)}
+             "read_errors": list(read_errors),
+             "raison": _base_reason(read_errors, verdict)}
         )
 
-    classification = classify(pr_tests, base_tests, base_verdict)
-    classification += classify_checks(pr_checks, base_checks, base_verdict)
+    classification = classify(pr_tests, base_tests, base_verdict, base_read_errors)
+    classification += classify_checks(
+        pr_checks, base_checks, base_verdict, base_read_errors
+    )
+    # Un rouge porte par un **PAS** du workflow (un script qui sort en 1) ne
+    # porte ni identifiant de test ni clause de gate : sans cette ligne, il
+    # disparaissait du verdict, et la lane le rediagnostiquait a la main
+    # (mesure du 2026-12-18 sur #32802).
+    base_green = bool(
+        base_verdict and not base_tests and not any(base_checks.values())
+    )
+    classification += _pur.classify_steps(pr_jobs, base_green)
+    # Une jambe ANNULEE n'est pas un rouge : elle est nommee quand la PR
+    # n'a aucun rouge de contenu, pour que le silence de l'organe ne se
+    # lise pas comme « rien a corriger » la ou `gh pr checks` rend `fail`.
+    for row in annulees:
+        classification.append(_pur.classify_cancelled(row["name"], row["log"]))
     # Le DWELL n'est ni un test ni un check : c'est un minuteur annonce par le
     # gate. Il passe avant tout, car il dit explicitement qu'il n'y a rien a
     # corriger dans le code.
@@ -610,6 +628,11 @@ def analyse(
             classification.insert(
                 0, classify_unreadable(job["name"], job["raison_illisible"])
             )
+    # Une population de check-runs tronquee sort en `inconnu` : les
+    # check-runs non lus peuvent porter le rouge, donc la population lue ne
+    # prouve ni l'absence ni la presence d'un echec.
+    if population:
+        classification.insert(0, classify_population_tronquee(population))
 
     replay: dict[str, list[str]] = {}
     if with_replay:
@@ -620,79 +643,70 @@ def analyse(
             and row.get("kind") == "test"
         }
         replay = replay_on_base(base_ref, sorted(candidates))
-        for row in classification:
-            if row["verdict"] == "herite_de_la_base":
-                continue
-            if row.get("kind") != "test":
-                # Un check n'a pas de fichier de test a rejouer : le rejeu ne
-                # peut rien dire de lui (il est tranche par la lecture du gate).
-                continue
-            base_failures = replay.get(row["test"].split("::", 1)[0], [])
-            if row["test"] in base_failures:
-                row["verdict"] = "herite_de_la_base"
-                row["raison"] = "le rejeu sur la base reproduit le meme echec"
-                row["remede"] = REMEDES["herite_de_la_base"]
-            elif row["verdict"] == "candidat_introduit_par_la_pr":
-                row["raison"] = (
-                    "le rejeu sur la base ne reproduit pas l'echec : le test "
-                    "echoue seulement avec la PR"
-                )
+        _decide.apply_replay(classification, replay)
 
     return {
         "pr": pr,
         "head": sha,
         "red_jobs": pr_jobs,
+        "annules": [
+            {
+                "name": row["name"],
+                "job_id": row["job_id"],
+                "starved": _pur.parse_starved(row["log"]),
+                "journal_illisible": row["journal_illisible"],
+            }
+            for row in annulees
+        ],
         "base_branch": base_branch,
         "base_sources": base_sources,
         "base_failing_tests": sorted(base_tests),
         "base_verdict": base_verdict,
+        "base_read_errors": base_read_errors,
+        "base_lecture": "incomplete" if base_read_errors else "lisible",
+        "population_check_runs": {
+            "tronquee": bool(population),
+            "raison": population,
+        },
         "classification": classification,
         "counts": summarize(classification),
         "replay": replay,
     }
 
 
-def _print_report(result: dict) -> None:
-    counts = result["counts"]
-    print(f"PR #{result['pr']} — tete {result['head'][:12]}")
-    print(f"base : branche {result['base_branch']}")
-    for source in result["base_sources"]:
-        print(
-            f"  workflow {source['workflow']} — run {source['run']} — "
-            + ("verdict rendu" if source["verdict"] else "aucun verdict lisible")
-            + (
-                f" ({source['raison']})"
-                if source.get("raison") and not source["verdict"]
-                else ""
-            )
-        )
-    print(
-        "verdict de la base : "
-        + ("rendu" if result["base_verdict"] else "ABSENT (aucune base exploitable)")
-    )
-    if not result["classification"]:
-        print(
-            "aucun test ni check en echec releve sur les jambes rouges de la PR"
-        )
-        return
-    for row in result["classification"]:
-        print(f"  [{row['verdict']}] {row['test']}")
-        print(f"      {row['raison']}")
-        print(f"      {row.get('remede') or REMEDES.get(row['verdict'], '')}")
-    print(
-        "compte : "
-        + ", ".join(f"{key} = {value}" for key, value in counts.items())
-    )
+def analyse_run(run_id: int, base_branch: str) -> dict:
+    """Analyse complete d'un **run** de workflow (mode « run »).
+
+    Le corps du mode run vit dans `scripts/ci/pr_gate_red_run.py` : reunis
+    dans un seul fichier, les deux modes depassaient le plafond des scripts
+    neufs (800 lignes, `scripts/tests/test_script_size_ratchet.py`). Le
+    module **recoit** les lectures -- il n'importe jamais l'organe, et la
+    dependance va dans un seul sens.
+    """
+    from pr_gate_red_run import analyse_run as _analyse_run
+
+    return _analyse_run(run_id, base_branch, sys.modules[__name__])
+
+
+#: Le rendu en texte est isole dans son module ; le nom public reste le
+#: meme (les tests et les appelants existants ne changent pas d'adresse).
+_print_report = _report.print_report
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Classe les tests en echec d'une PR : herites de la base ou "
-            "introduits par la PR (rejeu local en option)."
+            "Classe les tests en echec : herites de la base ou introduits par "
+            "la PR (rejeu local en option). Le mode « run » vise un run de "
+            "workflow plutot qu'une PR."
         )
     )
-    parser.add_argument("--pr", required=True, help="numero de la PR")
+    parser.add_argument("--pr", type=int, help="numero de la PR (mode PR)")
+    parser.add_argument(
+        "--run",
+        type=int,
+        help="identifiant du run de workflow a analyser (mode run)",
+    )
     parser.add_argument(
         "--base-branch", default="main", help="branche de base (defaut : main)"
     )
@@ -714,13 +728,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    try:
-        result = analyse(
-            pr=int(args.pr),
-            base_branch=args.base_branch,
-            base_ref=args.base_ref,
-            with_replay=bool(args.replay),
+    if bool(args.pr) == bool(args.run):
+        parser.error("il faut exactement un de --pr et --run")
+    if args.run and (args.replay or args.base_ref != "origin/main"):
+        # Un drapeau ignore en silence est un mensonge : le mode run compare
+        # a un run de la base, il ne rejoue rien en local.
+        parser.error(
+            "--replay et --base-ref ne s'appliquent qu'au mode --pr : le mode "
+            "run compare a un run de base, il ne rejoue aucun test en local"
         )
+
+    try:
+        if args.run:
+            result = analyse_run(
+                run_id=int(args.run),
+                base_branch=args.base_branch,
+            )
+        else:
+            result = analyse(
+                pr=int(args.pr),
+                base_branch=args.base_branch,
+                base_ref=args.base_ref,
+                with_replay=bool(args.replay),
+            )
     except RuntimeError as exc:
         print(f"ERREUR instrument : {exc}", file=sys.stderr)
         return 2

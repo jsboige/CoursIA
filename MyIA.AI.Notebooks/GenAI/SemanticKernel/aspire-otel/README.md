@@ -2,7 +2,7 @@
 
 Ce dossier contient un **AppHost Aspire minimal** qui sert de **backend
 d'observabilité OTLP** au notebook Python
-[`../04-SemanticKernel-Filters-Observability.ipynb`](../04-SemanticKernel-Filters-Observability.ipynb)
+[`../SemanticKernel-04-Filters-Observability-Python.ipynb`](../SemanticKernel-04-Filters-Observability-Python.ipynb)
 (section 6, « OpenTelemetry »).
 
 ## Rôle
@@ -83,4 +83,4 @@ externe sans provisionnement de clé.
 
 - Issue [#10474](https://github.com/jsboige/CoursIA/issues/10474) — grain SK-4 §6.
 - Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473) — série *The Unexpected AI Stack: C#/.NET*.
-- Notebook [`04-SemanticKernel-Filters-Observability.ipynb`](../04-SemanticKernel-Filters-Observability.ipynb) — consommateur OTLP.
+- Notebook [`SemanticKernel-04-Filters-Observability-Python.ipynb`](../SemanticKernel-04-Filters-Observability-Python.ipynb) — consommateur OTLP.

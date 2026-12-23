@@ -63,6 +63,12 @@ EXPRESSION_RE = re.compile(r"\$\{\{\s*([^{}]+?)\s*\}\}")
 BASE_ENV_LINE = "MERGE_BASE_SHA: " + MERGE_BASE_OUTPUT
 APPLICABILITY_IF = "steps.applicability.outputs.applicable == 'true'"
 
+# Bornes de sous-processus (#32709) : un `subprocess.run` sans timeout laisse
+# le worker muet indefiniment. Le budget d'un test de bout en bout vit dans
+# `test_naming_canon_workflow_base_anchor_e2e.py` et se partage par `borne`.
+TIMEOUT_GIT_S = 60.0
+TIMEOUT_ETAPE_S = 120.0
+
 
 # --- la FORME du workflow -------------------------------------------------------
 
@@ -321,7 +327,8 @@ def _render(template: str, values: dict[str, str]) -> str:
 def _github_context(api_url: str, pr_number: int, event_base: str) -> dict[str, str]:
     """Le contexte `github` d'un evenement `pull_request`."""
     return {
-        "github.event.pull_request.number": str(pr_number),
+        # Le numero vient de l'evenement de PR, ou de l'entree d'une relance manuelle.
+        "github.event.pull_request.number || inputs.pr_number": str(pr_number),
         "github.event.pull_request.base.sha": event_base,
         "github.token": "fake-token",
         "github.repository": "o/r",
@@ -336,6 +343,7 @@ def _run_steps(
     steps: list[dict],
     values: dict[str, str],
     env: dict[str, str] | None = None,
+    borne: "_Borne | None" = None,
 ) -> list[subprocess.CompletedProcess]:
     """Joue des etapes du workflow dans un bash, comme le runner les jouerait.
 
@@ -343,7 +351,8 @@ def _run_steps(
     `subprocess` colle les retours a la ligne de l'argument). Chaque etape
     recoit son `GITHUB_OUTPUT` ; les lignes `nom=valeur` ecrites la nourrissent
     le contexte des etapes suivantes. La chaine s'arrete a la premiere etape
-    en echec, comme le job.
+    en echec, comme le job. Avec `borne`, chaque etape recoit au plus le
+    temps restant et un depassement echoue en nommant l'etape (#32709).
     """
     results: list[subprocess.CompletedProcess] = []
     script = work / "_step.sh"
@@ -367,11 +376,17 @@ def _run_steps(
         step_env["GITHUB_OUTPUT"] = output.as_posix()
         step_env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + step_env.get("PATH", "")
         cwd = _render(step["working-directory"], values) if step.get("working-directory") else work
-        completed = subprocess.run(
-            [bash, "--noprofile", "--norc", "-e", "-o", "pipefail", script.as_posix()],
-            cwd=str(cwd), env=step_env, capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-        )
+        argv = [bash, "--noprofile", "--norc", "-e", "-o", "pipefail", script.as_posix()]
+        phase = "etape %r" % (step.get("name") or step.get("id") or "?")
+        if borne is not None:
+            completed = borne.lancer(
+                argv, cwd=str(cwd), env=step_env, timeout=TIMEOUT_ETAPE_S, phase=phase
+            )
+        else:
+            completed = subprocess.run(
+                argv, cwd=str(cwd), env=step_env, capture_output=True,
+                text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_ETAPE_S,
+            )
         for line in output.read_text(encoding="utf-8").splitlines():
             name, _, value = line.partition("=")
             values["steps.%s.outputs.%s" % (step.get("id"), name)] = value
@@ -445,9 +460,11 @@ class _FakeGitHubAPI:
                 pass
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(
+        self._ferme = False
+        self._thread = threading.Thread(
             target=self._server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
-        ).start()
+        )
+        self._thread.start()
 
     @property
     def url(self) -> str:
@@ -473,7 +490,18 @@ class _FakeGitHubAPI:
         }, {}
 
     def close(self) -> None:
-        self._server.shutdown()
+        """Arrete le serveur sans pouvoir bloquer le teardown (#32709).
+
+        `shutdown()` attend que `serve_forever` pose l'evenement de fin : un
+        fil de service jamais demarre ou deja mort ferait attendre pour
+        toujours. L'arret part dans un fil borne, puis la socket est fermee.
+        """
+        if self._ferme:
+            return
+        self._ferme = True
+        arret = threading.Thread(target=self._server.shutdown, daemon=True)
+        arret.start()
+        arret.join(timeout=5.0)
         self._server.server_close()
 
 
@@ -499,11 +527,15 @@ def fake_api_factory():
 # --- git, isole du poste --------------------------------------------------------
 
 
-def _git(cwd: Path, env: dict[str, str], *args: str) -> str:
-    completed = subprocess.run(
-        ["git", *args], cwd=str(cwd), env=env, capture_output=True,
-        text=True, encoding="utf-8", errors="replace",
-    )
+def _git(cwd: Path, env: dict[str, str], *args: str, borne: "_Borne | None" = None) -> str:
+    argv = ["git", *args]
+    if borne is not None:
+        completed = borne.lancer(argv, cwd=str(cwd), env=env, timeout=TIMEOUT_GIT_S)
+    else:
+        completed = subprocess.run(
+            argv, cwd=str(cwd), env=env, capture_output=True,
+            text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_GIT_S,
+        )
     if completed.returncode != 0:
         raise AssertionError(
             "git %s -> rc=%d : %s" % (" ".join(args), completed.returncode, completed.stderr.strip())
@@ -534,24 +566,43 @@ def _sandbox_env(work: Path, rules: str = "") -> dict[str, str]:
     )
 
 
-def _has_commit(repo: Path, sha: str) -> bool:
+def _has_commit(repo: Path, sha: str, borne: "_Borne | None" = None) -> bool:
     """Le commit est-il dans le depot du checkout -- SANS fetch paresseux.
 
-    L'objet store LOCAL est enumere, jamais interroge : dans un clone
+    L'objet store LOCAL est **interroge**, jamais enumere : dans un clone
     partiel, `git cat-file -e <sha>` va chercher l'objet manquant chez son
     promisor et repond « present » pour n'importe quel commit du depot distant
     (mesure : le meme sonde rend 128 avec `GIT_NO_LAZY_FETCH=1`, puis 0 sans,
     puis 128->0 definitivement -- l'objet a ete rapporte). Un temoin qui
     repond toujours oui ne mesure rien.
+
+    `GIT_NO_LAZY_FETCH=1` neutralise cette fuite : l'objet absent du store
+    local reste absent, et le code de retour de la sonde **dit** la
+    reponse. L'enumeration O(store) (`git cat-file --batch-all-objects
+    --batch-check`) disait la meme chose, mais en un cout proportionnel au
+    magasin d'objets : sur le clone de CI elle a lu 1 151 objets en 30,8 s
+    sans finir (mesure du 18/12, ce clone) et 255 849 objets en 120,7 s sur
+    le clone de la CI -- de quoi faire franchir la borne du test de bout en
+    bout et de faire rougir des PR dont le diff ne touche pas ce fichier
+    (#32709). La sonde O(1) rend en 2,8 s quand l'objet est present et en
+    0,040 s quand il est absent.
     """
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
-    completed = subprocess.run(
-        ["git", "cat-file", "--batch-all-objects", "--batch-check=%(objectname) %(objecttype)"],
-        cwd=str(repo), env=env, capture_output=True, text=True, encoding="utf-8",
-        errors="replace",
-    )
-    assert completed.returncode == 0, completed.stderr
-    return any(line.split()[:1] == [sha] for line in completed.stdout.splitlines())
+    argv = ["git", "cat-file", "-e", sha]
+    if borne is not None:
+        completed = borne.lancer(
+            argv, cwd=str(repo), env=env, timeout=TIMEOUT_GIT_S,
+            phase="controle des commits du checkout (git cat-file)",
+        )
+    else:
+        completed = subprocess.run(
+            argv, cwd=str(repo), env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=TIMEOUT_GIT_S,
+        )
+    # Code 0 = l'objet est dans le store local ; code non nul = il n'y est
+    # pas (l'objet manquant d'un clone partiel n'est PAS rapporte : le fetch
+    # paresseux est neutralise par l'environnement).
+    return completed.returncode == 0
 
 
 def _stale_repo(root: Path) -> dict[str, str]:

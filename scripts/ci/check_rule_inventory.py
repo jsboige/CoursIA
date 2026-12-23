@@ -73,6 +73,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from git_batch_blobs import git_blobs as _git_blobs  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 RULES_DIR = Path(".claude/rules")
@@ -269,74 +273,19 @@ def collect(repo_root: Path) -> dict:
 # --------------------------------------------------------------------------
 
 def _git(root: Path, args: list[str]) -> tuple[int, str]:
-    """Execute une commande git dans `root`. Retourne (rc, sortie)."""
+    """Execute une commande git dans `root`. Retourne (rc, sortie).
+
+    `core.quotePath=false` est pose sur la commande elle-meme : les
+    commandes qui emettent des chemins (`ls-tree --name-only`) doivent
+    rendre le chemin brut, pas sa forme citee (octets non ASCII echappes
+    entre guillemets).
+    """
     proc = subprocess.run(
-        ["git", *args], cwd=str(root), capture_output=True, text=True,
+        ["git", "-c", "core.quotePath=false", *args], cwd=str(root),
+        capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     return proc.returncode, proc.stdout
-
-
-def _git_blobs(root: Path, ref: str, paths: list[str]) -> dict[str, str]:
-    """Contenu des fichiers `paths` a la revision `ref`, en un seul `git`.
-
-    `git cat-file --batch` lit tous les blobs en un processus : une commande
-    par fichier serait 38 processus pour une regle, un depot, un cycle.
-
-    Le flux est lu en **BINAIRE** : git annonce les tailles en OCTETS, et
-    decouper une chaine decodee decale le curseur des que le fichier contient
-    un caractere multi-octets (les docs du depot sont accentues).
-
-    Retourne un dictionnaire chemin -> contenu. Un blob absent de la revision
-    est absent du dictionnaire (la regle n'existait pas a la base).
-    """
-    if not paths:
-        return {}
-    requetes = "".join(f"{ref}:{p}\n" for p in paths)
-    proc = subprocess.run(
-        ["git", "cat-file", "--batch"], cwd=str(root),
-        input=requetes.encode("utf-8"), capture_output=True,
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(
-            f"git cat-file en echec : {proc.stderr.decode('utf-8', 'replace').strip()}")
-    out: dict[str, str] = {}
-    for path, content in zip(paths, _split_batch(proc.stdout, len(paths))):
-        if content is not None:
-            out[path] = content
-    return out
-
-
-def _split_batch(stdout: bytes, expected: int) -> list[str | None]:
-    """Decoupe la sortie de `git cat-file --batch` en contenus de blobs.
-
-    Format par entree : `<sha> <type> <taille>\\n<contenu>\\n`. Un objet
-    absent produit une ligne d'en-tete SANS taille : le contenu vaut alors
-    `None` et rien n'est a consommer dans le flux.
-
-    Le mot de type n'est pas lu : git le traduit selon la locale de la
-    machine (mesure : `blob` rendu `sortie` sur une session francaise), et
-    un parseur qui attend `blob` echoue sur un depot sain. Seul le dernier
-    jeton, numerique, fait foi.
-    """
-    chunks: list[str | None] = []
-    pos = 0
-    for _ in range(expected):
-        end = stdout.find(b"\n", pos)
-        if end == -1:
-            chunks.append(None)
-            break
-        header = stdout[pos:end]
-        pos = end + 1
-        parts = header.split()
-        if len(parts) < 3 or not parts[-1].isdigit():
-            # entree manquante : rien a consommer dans le flux
-            chunks.append(None)
-            continue
-        size = int(parts[-1])
-        chunks.append(stdout[pos:pos + size].decode("utf-8", "replace"))
-        pos += size + 1  # le contenu est suivi d'un retour a la ligne
-    return chunks
 
 
 def collect_base(root: Path, ref: str) -> dict:

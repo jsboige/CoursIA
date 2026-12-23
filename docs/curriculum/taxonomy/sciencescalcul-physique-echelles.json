@@ -1,0 +1,1883 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Echelles",
+      "decimal_path": "1.1.4",
+      "depth": 2,
+      "label_fr": "Échelles — des grandeurs physiques aux lois d'échelle"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/01",
+      "decimal_path": "1.1.4.1",
+      "depth": 3,
+      "label_fr": "L'échelle des longueurs, de Planck à l'univers observable — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/02",
+      "decimal_path": "1.1.4.2",
+      "depth": 3,
+      "label_fr": "Les échelles de temps en physique — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/02-Rust",
+      "decimal_path": "1.1.4.3",
+      "depth": 3,
+      "label_fr": "Les échelles de temps en physique — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/03",
+      "decimal_path": "1.1.4.4",
+      "depth": 3,
+      "label_fr": "Les masses et les énergies, de l'électron à l'étoile — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/03-Rust",
+      "decimal_path": "1.1.4.5",
+      "depth": 3,
+      "label_fr": "Les masses et les énergies, de l'électron à l'étoile — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/04",
+      "decimal_path": "1.1.4.6",
+      "depth": 3,
+      "label_fr": "Unités naturelles et constantes fondamentales — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/04-Rust",
+      "decimal_path": "1.1.4.7",
+      "depth": 3,
+      "label_fr": "Unités naturelles et constantes fondamentales — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/05",
+      "decimal_path": "1.1.4.8",
+      "depth": 3,
+      "label_fr": "Nombres sans dimension — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/06",
+      "decimal_path": "1.1.4.9",
+      "depth": 3,
+      "label_fr": "Analyse dimensionnelle et similitude — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "L'échelle des longueurs, de Planck à l'univers observable",
+      "label_en": "The scale of lengths, from Planck to the observable universe",
+      "definition_fr": "Le carnet recalcule une chaîne de longueurs à partir de constantes nommées et sourcées, affiche l'écart au chiffre publié, confronte des grandeurs de même nature et lit l'axe des longueurs comme une grille de décades calculée, où une position se distingue d'une mesure.",
+      "definition_en": "The notebook recomputes a chain of lengths from named and sourced constants, displays the gap to the published figure, compares quantities of the same nature and reads the axis of lengths as a computed grid of decades, where a position differs from a measurement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "fc9a8856"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-constantes-nommees-sourcees",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Constantes nommées et sourcées",
+      "label_en": "Named and sourced constants",
+      "definition_fr": "Aucune valeur n'est écrite seule dans le corps du calcul : chaque constante porte son nom, sa valeur et la page d'où elle vient. Un écart se mesure contre une valeur nommée, jamais contre une valeur supposée.",
+      "definition_en": "No value is written on its own in the body of the calculation: each constant carries its name, its value and the page it comes from. A gap is measured against a named value, never against an assumed one.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "43a114c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "75fe07f9"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a"
+      ],
+      "matches": [
+        {
+          "concept": "b805c574-f9e4-43b9-a533-57feb7e024d4",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a3abad78-746d-5662-a8d0-62ed56834beb",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-regle-de-nature",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Règle de nature",
+      "label_en": "Rule of nature",
+      "definition_fr": "Une confrontation n'a de sens que si les deux grandeurs sont de même nature : on compare un rayon à un rayon, un diamètre à un diamètre, jamais une constante de Hubble à une taille. Chaque ligne de résultat indique donc la nature de la grandeur confrontée.",
+      "definition_en": "A comparison only makes sense if both quantities have the same nature: a radius is compared with a radius, a diameter with a diameter, never a Hubble constant with a size. Each result line therefore states the nature of the quantity compared.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "fc9a8856"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "91edf553"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "e9243d9d"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7cf00df6-e9d7-5991-a61a-0d88572018be",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-planck-et-univers-observable",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Longueur de Planck, univers observable et plancher de décade",
+      "label_en": "Planck length, observable universe and decade floor",
+      "definition_fr": "Le carnet recalcule la longueur de Planck, sqrt(ħ G_N/c^3), et le rayon comobile de l'univers observable, (c/H_0) fois une intégrale évaluée par la règle du trapèze en géométrie plate ; la fiche du site, posée sur la décade inférieure, subit le plancher de décade, effet de la forme de l'axe.",
+      "definition_en": "The notebook recomputes the Planck length, sqrt(ħ G_N/c^3), and the comoving radius of the observable universe, (c/H_0) times an integral evaluated by the trapezoid rule in flat geometry; the site's card, set on the lower decade, undergoes the decade floor, an effect of the axis shape.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "35a6dfb6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "91edf553"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "d5413de0"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+        "a3abad78-746d-5662-a8d0-62ed56834beb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "05bc5dc2-458b-5679-963f-01345e0a2511",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-terre-et-proton-nature-de-la-position",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Terre et proton : la nature de la grandeur change le résultat",
+      "label_en": "Earth and proton: the nature of the quantity changes the result",
+      "definition_fr": "La position 10^7,1 m de la fiche Terre correspond au diamètre, non au rayon : la confronter au rayon ferait lire un facteur 2. Pour un noyau dans un atome « 100 m across », un diamètre, prendre 100 m pour un rayon double le résultat : la nature de la grandeur est énoncée, pas supposée.",
+      "definition_en": "The 10^7.1 m position of the Earth card matches the diameter, not the radius: comparing it with the radius would read a factor of 2. For a nucleus in an atom 100 m across, a diameter, taking 100 m as a radius doubles the result: the nature of the quantity is stated, not assumed.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "9f3ced71"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "2c359722"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "1db9199a"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "a3abad78-746d-5662-a8d0-62ed56834beb",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d4c5780f-147e-50a7-9d18-1a335fc110ae",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-grille-decades-positions-symboliques",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Grille de décades et positions symboliques",
+      "label_en": "Grid of decades and symbolic positions",
+      "definition_fr": "L'axe du site place 64 fiches entre 10^-35 m et 10^41 m : le carnet en calcule l'étendue, 76,0 décades, la hauteur des fiches recalculables par rapport à leur décade (deux valeurs : +0,20851 décade pour la longueur de Planck ; 26,93447 contre 26,9 pour le diamètre de l'univers observable), et sépare les fiches à taille mesurée (46) des positions symboliques (18). Une position sur un axe est un repère de discussion, pas une mesure.",
+      "definition_en": "The site's axis places 64 cards between 10^-35 m and 10^41 m: the notebook computes the extent, 76.0 decades, the height of the recomputable cards relative to their decade (two values: +0.20851 decade for the Planck length; 26.93447 against 26.9 for the diameter of the observable universe), and separates cards with a measured size (46) from symbolic positions (18). A position on an axis is a discussion marker, not a measurement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "eb94ea2c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "a4986fee"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "6a0d5d13"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "b10e91bd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "bffbc7c8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "35a6dfb6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "4637ef79"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bd172a09-bbb1-5089-a7b6-3d478c549b68",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-niveau-de-preuve",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Niveau de preuve, source indépendante et objection",
+      "label_en": "Level of evidence, independent source and objection",
+      "definition_fr": "Le site affecte à chaque fiche un niveau de preuve en quatre degrés, Established, Well supported, Debated, Speculative ; ce libellé est le jugement du site, pas un résultat du carnet, qui donne pour les niveaux 1 et 2 une source indépendante et exhibe, par cette source, une objection au libellé du site (un consensus déclaré là où le PDG enregistre une tension non résolue).",
+      "definition_en": "The site assigns each card a level of evidence in four degrees, Established, Well supported, Debated, Speculative; this label is the site's judgement, not a result of the notebook, which gives an independent source for levels 1 and 2 and exhibits, through that source, an objection to the site's label (a consensus declared where the PDG records an unresolved tension).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "5ec5645d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "603e6a5e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "9af90075"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+        "d4c5780f-147e-50a7-9d18-1a335fc110ae"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5822cea8-95b5-5c5b-910a-02dfc4307ede",
+      "path": "sciencescalcul/longueur-echelle-des-longueurs/longueur-temoin-negatif",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Témoin négatif : écart exhibé ou relais sans écart",
+      "label_en": "Negative control: an exhibited gap or relays without gap",
+      "definition_fr": "Le carnet nomme un témoin négatif en deux formes : la liste des relais recalculés sans écart, et un écart exhibé — un atome agrandi à la taille de l'univers observable fait passer la longueur de Planck à 160 m, hauteur d'un immeuble et non d'un grand arbre. Un nombre donné comme arrondi n'est pas compté comme un écart.",
+      "definition_en": "The notebook names a negative control in two forms: the list of recomputed relays without gap, and an exhibited gap — an atom enlarged to the size of the observable universe brings the Planck length to 160 m, the height of a building, not of a tall tree. A number given as rounded is not counted as a gap.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "de313edb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+          "cell_id": "a5d2259d"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "a3abad78-746d-5662-a8d0-62ed56834beb",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+        "7cf00df6-e9d7-5991-a61a-0d88572018be",
+        "05bc5dc2-458b-5679-963f-01345e0a2511"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+      "path": "sciencescalcul/temps-echelles-de-temps",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Les échelles de temps en physique",
+      "label_en": "The scales of time in physics",
+      "definition_fr": "Le carnet recalcule des durées à partir de constantes nommées et sourcées, les range sur l'axe log10(durée en secondes) et conserve pour chacune sa nature, sa source et son domaine d'application, parce que la nature des durées n'est pas uniforme.",
+      "definition_en": "The notebook recomputes durations from named and sourced constants, ranks them on the log10(duration in seconds) axis and keeps for each its nature, its source and its domain of application, because the nature of durations is not uniform.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "93c9551d-d20f-5622-8912-36a60320d315",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-trois-natures-de-duree",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Trois natures de durée : mesure, temps caractéristique, sortie de modèle",
+      "label_en": "Three natures of duration: measurement, characteristic time, model output",
+      "definition_fr": "Trois natures de durée : une mesure (une demi-vie mesurée), un temps caractéristique (une durée tirée d'une formule), un modèle (une durée qui n'existe que dans un ajustement). L'âge de la Terre et la température de Fermi de l'échelle nucléaire sont, eux, des hypothèses de travail annoncées comme telles.",
+      "definition_en": "Three natures of duration: a measurement (a measured half-life), a characteristic time (a duration drawn from a formula), a model (a duration that exists only in a fit). The age of the Earth and the Fermi temperature of the nuclear scale are, themselves, working hypotheses stated as such.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-000"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-020"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "a3abad78-746d-5662-a8d0-62ed56834beb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8fec2cd4-1e6b-5158-8dab-12cb2b307651",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-temps-de-planck",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Temps de Planck",
+      "label_en": "Planck time",
+      "definition_fr": "Le temps de Planck t_P = sqrt(ħ G_N/c^5) ne décrit aucun phénomène : c'est le temps mis par l'univers pour parcourir une longueur de Planck à la vitesse de la lumière. Recalculé, il s'écarte de 1,48e-8 de la durée de référence dite de même nature, la longueur de Planck publiée divisée par c ; sur quarante-trois décades, l'écart d'un chiffre se voit.",
+      "definition_en": "The Planck time t_P = sqrt(ħ G_N/c^5) describes no phenomenon: it is the time the universe takes to cover a Planck length at the speed of light. Recomputed, it differs by 1.48e-8 from the reference duration said to be of the same nature, the published Planck length divided by c; over forty-three decades, a one-digit gap shows.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+        "7cf00df6-e9d7-5991-a61a-0d88572018be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "56c3015d-86f1-5373-ab16-dbbde7acd27a",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-temps-de-compton",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Temps de Compton",
+      "label_en": "Compton time",
+      "definition_fr": "Le temps de Compton τ_e = ħ/(m_e c²) est le temps mis par la lumière pour parcourir la longueur d'onde de Compton réduite de l'électron : c'est une échelle, et non une durée de vie. Deux chemins indépendants mènent au même nombre ; l'écart mesure d'abord la source, ensuite la formule.",
+      "definition_en": "The Compton time τ_e = ħ/(m_e c²) is the time light takes to cover the reduced Compton wavelength of the electron: it is a scale, not a lifetime. Two independent routes lead to the same number; the gap measures the source first, then the formula.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-014"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65",
+        "93c9551d-d20f-5622-8912-36a60320d315"
+      ],
+      "matches": []
+    },
+    {
+      "id": "41bccf33-b59f-54d0-a659-08a65cf7570a",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-periode-de-bohr-et-de-rydberg",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Période de Bohr et période de Rydberg",
+      "label_en": "Bohr period and Rydberg period",
+      "definition_fr": "La période de Bohr, temps mis par l'électron pour boucler sa première orbite, vaut la moitié de la période du photon de la transition limite : ce n'est pas une coïncidence, c'est une identité, les deux durées se déduisant de la même énergie E_R = m_e c² α²/2. Deux durées d'un facteur deux (rapport 0,5000000003), une seule décade sur l'axe : log10 = −15,818 pour la période de Bohr, −15,517 pour celle de Rydberg.",
+      "definition_en": "The Bohr period, the time the electron takes to complete its first orbit, is half the period of the photon of the limit transition: this is not a coincidence but an identity, both durations following from the same energy E_R = m_e c² α²/2. Two durations in a factor-two ratio (ratio 0.5000000003), a single decade on the axis: log10 = −15.818 for the Bohr period, −15.517 for the Rydberg period.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c000c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c001a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-025"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15d6d4bd-0287-5141-a639-2bc04fcf497c",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-trois-ages-un-seul-jeu-de-donnees",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Trois âges de l'univers pour un seul jeu de données",
+      "label_en": "Three ages of the universe from one data set",
+      "definition_fr": "Avec les mêmes constantes publiées, le carnet produit trois âges : le temps de Hubble 1/H_0, l'âge 2/(3 H_0 √Ω_m) d'un univers purement matièriel, et l'âge ΛCDM publié ; ils s'écartent de plus d'un quart et occupent pourtant la même décade. Même donnée, trois modèles : l'âge de l'univers n'est pas une mesure.",
+      "definition_en": "From the same published constants the notebook produces three ages: the Hubble time 1/H_0, the age 2/(3 H_0 √Ω_m) of a purely matter universe, and the published ΛCDM age; they differ by more than a quarter yet occupy the same decade. Same data, three models: the age of the universe is not a measurement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0016"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0018"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "93c9551d-d20f-5622-8912-36a60320d315"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7051d769-856b-575f-a8d1-4f783f333df3",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-axe-logarithmique-des-durees",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Axe logarithmique des durées",
+      "label_en": "Logarithmic axis of durations",
+      "definition_fr": "Comme Échelles-01 pour les longueurs, le carnet trace en texte, décade par décade, l'axe des onze durées manipulées : chaque position, calculée comme log10 de la durée en secondes, est une position et non une mesure ; c'est la nature inscrite à côté — formule, mesure, hypothèse, modèle, définition — qui dit ce qu'elle vaut.",
+      "definition_en": "As Échelles-01 did for lengths, the notebook plots in text, decade by decade, the axis of the eleven durations it handled: each position, computed as log10 of the duration in seconds, is a position and not a measurement; the nature written beside it — formula, measurement, hypothesis, model, definition — says what it is worth.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c0019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c001a"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "d4c5780f-147e-50a7-9d18-1a335fc110ae",
+        "93c9551d-d20f-5622-8912-36a60320d315"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7b76d8a4-c0e4-53a4-9c1a-58a2c71e9728",
+      "path": "sciencescalcul/temps-echelles-de-temps/temps-confrontation-refusee",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Témoin négatif : la confrontation refusée",
+      "label_en": "Negative control: the refused comparison",
+      "definition_fr": "Le témoin négatif du carnet est une confrontation refusée : la fonction confronter répond REFUS si les unités diffèrent (une durée contre une longueur) ou si les natures diffèrent (une demi-vie mesurée contre un temps de formule). Une confrontation illégitime doit s'annoncer, jamais se calculer en silence.",
+      "definition_en": "The notebook's negative control is a refused comparison: the confronter function answers REFUS if the units differ (a duration against a length) or if the natures differ (a measured half-life against a formula time). An illegitimate comparison must announce itself, never compute in silence.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c001d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+          "cell_id": "cell-029"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+          "cell_id": "e02c001e"
+        }
+      ],
+      "prerequisites": [
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "93c9551d-d20f-5622-8912-36a60320d315",
+        "a3abad78-746d-5662-a8d0-62ed56834beb",
+        "5822cea8-95b5-5c5b-910a-02dfc4307ede"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "399dba6c-d74f-5675-87de-baad9c7ced92",
+      "path": "sciencescalcul/masse-masses-et-energies",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Les masses et les énergies, de l'électron à l'étoile",
+      "label_en": "Masses and energies, from the electron to the star",
+      "definition_fr": "Le carnet recalcule des masses et des énergies à partir de constantes nommées et sourcées, vérifie une conversion par un second chemin indépendant, distingue trois natures de masse et refuse de confronter une masse à une énergie, ou une masse mesurée à une masse de modèle.",
+      "definition_en": "The notebook recomputes masses and energies from named and sourced constants, checks a conversion by an independent second route, distinguishes three natures of mass and refuses to compare a mass with an energy, or a measured mass with a model mass.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "720ea4d8-f2db-5431-9247-f7b342916cec",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-unites-de-masse-et-conversion-mc2",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Unité de masse atomique et conversion masse-énergie",
+      "label_en": "Atomic mass unit and mass-energy conversion",
+      "definition_fr": "L'unité de masse atomique u est la douzième partie de la masse d'un atome de carbone 12 ; sa valeur en énergie vient de la conversion E = m c² : une énergie en MeV, là où la masse s'écrit en MeV/c². Recalculé par un second chemin, 1 u c² s'écarte de 3,1e-12 du publié : cet écart mesure la précision de la publication.",
+      "definition_en": "The atomic mass unit u is one twelfth of the mass of a carbon 12 atom; its energy value comes from the conversion E = m c²: an energy in MeV, where the mass is written in MeV/c². Recomputed by a second route, 1 u c² differs by 3.1e-12 from the published figure: this gap measures the precision of the publication.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0011"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65"
+      ],
+      "matches": []
+    },
+    {
+      "id": "37d81a4f-bf95-5dfa-a06d-c8120a372b57",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-rapports-de-masses-propagation",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Rapports de masses et propagation des arrondis",
+      "label_en": "Mass ratios and propagation of roundings",
+      "definition_fr": "Un rapport n'est pas une grandeur plus simple que ses termes : il ne crée aucune information nouvelle et propage la précision de ses termes. Le rapport m_n/m_p amortit l'incertitude relative, ses deux chemins s'accordant à 2,1e-12 ; le rapport m_mu/m_e, lui, propage l'écart de 7,9e-9 du muon.",
+      "definition_en": "A ratio is not a simpler quantity than its terms: it creates no new information and propagates the precision of its terms. The ratio m_n/m_p damps the relative uncertainty, its two routes agreeing to 2.1e-12; the ratio m_mu/m_e, by contrast, propagates the muon's 7.9e-9 gap.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-016"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0017"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "720ea4d8-f2db-5431-9247-f7b342916cec"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4dcbc62b-35f1-5987-aa15-2375b1ad05d9",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-produit-gm-et-rayon-de-schwarzschild",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Masses astronomiques depuis GM et rayon de Schwarzschild",
+      "label_en": "Astronomical masses from GM and the Schwarzschild radius",
+      "definition_fr": "Pour le Soleil et la Terre, la grandeur mesurée n'est pas la masse mais le produit G_N M : la masse se reconstitue en divisant par G_N, ce qui recoupe deux mesures indépendantes. Le rayon de Schwarzschild r_s = 2 G M/c² est publié comme tel ; l'écart au recalcul, 1,5e-16 ou 8,9e-8, mesure l'écriture, pas le calcul.",
+      "definition_en": "For the Sun and the Earth, what is measured is not the mass but the product G_N M: the mass is rebuilt by dividing by G_N, which cross-checks two independent measurements. The Schwarzschild radius r_s = 2 G M/c² is published as such; the recomputation gap, 1.5e-16 or 8.9e-8, measures the writing, not the calculation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0023"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "dd51e135-d58a-5c33-abc5-e2d2325bfb65"
+      ],
+      "matches": []
+    },
+    {
+      "id": "dea48bf2-cfb3-58c7-89bc-3e80b2800ace",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-trois-natures-de-masse",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Trois natures de masse : mesure, masse de modèle, masse effective",
+      "label_en": "Three natures of mass: measurement, model mass, effective mass",
+      "definition_fr": "La masse du proton est une mesure ; la masse de Chandrasekhar est une masse de modèle, qui n'existe qu'une fois fixé μ, le poids moléculaire moyen par électron ; la masse de Planck est une masse effective, construite par une formule à partir de constantes qui n'ont rien de particulaire.",
+      "definition_en": "The proton mass is a measurement; the Chandrasekhar mass is a model mass, which exists only once μ, the mean molecular weight per electron, is fixed; the Planck mass is an effective mass, built by a formula from constants that have nothing particulate.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-025"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0026"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "93c9551d-d20f-5622-8912-36a60320d315"
+      ],
+      "matches": []
+    },
+    {
+      "id": "73f7be99-5f34-5b45-b992-736d0a770b6c",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-axe-des-masses-en-decades",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Axe des masses en décades",
+      "label_en": "Axis of masses in decades",
+      "definition_fr": "Un axe logarithmique se lit en décades : log10(m/kg) donne le numéro d'ordre de grandeur et l'écart de décades entre deux lignes dit combien de fois l'une est plus grande que l'autre. Chaque position, calculée, porte la nature de la grandeur qu'elle place, sans quoi une hypothèse prendrait l'apparence d'une mesure.",
+      "definition_en": "A logarithmic axis reads in decades: log10(m/kg) gives the order-of-magnitude number, and the gap in decades between two lines says how many times one is larger than the other. Each computed position carries the nature of the quantity it places, otherwise a hypothesis would take the appearance of a measurement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0029"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "dea48bf2-cfb3-58c7-89bc-3e80b2800ace",
+        "7051d769-856b-575f-a8d1-4f783f333df3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "68c3ca85-ad03-534c-858c-224d96ff0fb7",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-fonction-qui-refuse-de-confronter",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Témoin négatif : la fonction qui refuse de confronter",
+      "label_en": "Negative control: the function that refuses to compare",
+      "definition_fr": "Un tableau de confrontation honnête porte l'unité et la nature de chaque ligne : la fonction confronter refuse une énergie face à une masse, même si m c² donne le même nombre, et une mesure face à une masse de modèle ou à une hypothèse. Elle dit si les confronter a un sens, pas si deux nombres sont proches.",
+      "definition_en": "An honest comparison table carries the unit and the nature of each line: the confronter function refuses an energy facing a mass, even if m c² gives the same number, and a measurement facing a model mass or a hypothesis. It does not say whether two numbers are close, but whether comparing them makes sense.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0030"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+          "cell_id": "e03c0032"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "720ea4d8-f2db-5431-9247-f7b342916cec",
+        "dea48bf2-cfb3-58c7-89bc-3e80b2800ace",
+        "a3abad78-746d-5662-a8d0-62ed56834beb",
+        "7b76d8a4-c0e4-53a4-9c1a-58a2c71e9728"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "b151ec01-0c75-5254-8e73-ae453e2003be",
+      "path": "sciencescalcul/masse-masses-et-energies/masse-portage-rust-formatage-et-ordre",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Portage Rust : formatage de Python et ordre d'insertion",
+      "label_en": "Rust port: Python formatting and insertion order",
+      "definition_fr": "Le jumeau Rust suit le jumeau Python cellule par cellule, sans aucune crate : le formatage `{:g}` et `{:e}` de Python est porté par les fonctions `fmt_g`, `fmt_e` et `py_format`, recopiées dans chaque cellule qui formate, et le tableau `CONSTANTES` devient 24 tuples dans l'ordre d'insertion, jamais un `HashMap`.",
+      "definition_en": "The Rust twin follows the Python twin cell by cell, without any crate: Python's `{:g}` and `{:e}` formatting is carried by the `fmt_g`, `fmt_e` and `py_format` functions, copied into every cell that formats, and the `CONSTANTES` table becomes an array of 24 tuples in insertion order, never a `HashMap`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-038"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fe20f6df-0777-5f97-994b-06403347a4cc",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Unités naturelles et constantes fondamentales",
+      "label_en": "Natural units and fundamental constants",
+      "definition_fr": "Le carnet passe au cas où l'on choisit les unités pour que certaines constantes fondamentales valent 1 : le système obtenu s'appelle « unités naturelles ». Il y pose trois questions : que vaut « mettre ħ = c = 1 », que devient une dimension dans ce système, et la conversion inverse retrouve-t-elle la valeur de départ.",
+      "definition_en": "The notebook turns to the case where units are chosen so that some fundamental constants equal 1: the resulting system is called “natural units”. It asks three questions: what does “setting ħ = c = 1” mean, what becomes of a dimension in this system, and does the inverse conversion recover the starting value.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "399dba6c-d74f-5675-87de-baad9c7ced92"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b93b5e82-87e6-50c1-9bd3-434d2302eccb",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-valeur-numerique-et-dimension",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Valeur numérique et dimension",
+      "label_en": "Numerical value and dimension",
+      "definition_fr": "La valeur numérique d'une grandeur dépend de l'unité ; sa dimension, non : elle s'écrit à part, comme exposants des grandeurs de base (M masse, L longueur, T temps, I intensité de courant), et ne change pas quand on change d'unité. Dans la table des constantes, α est la seule ligne déjà sans unité.",
+      "definition_en": "The numerical value of a quantity depends on the unit; its dimension does not: it is written separately, as exponents of the base quantities (M mass, L length, T time, I current), and does not change under a change of unit. In the table of constants, α is the only line already free of unit.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1b20fd64-7232-500e-8edd-d4edde3544fe",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-algebre-des-dimensions",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Algèbre des dimensions",
+      "label_en": "Algebra of dimensions",
+      "definition_fr": "Une dimension est un dictionnaire d'exposants : {\"M\": 1, \"L\": 2, \"T\": -2}, soit [1, 2, -2, 0] en Rust, est celle d'une énergie. Les exposants s'additionnent pour un produit, se retranchent pour un quotient, se multiplient pour une puissance ; deux grandeurs sont de même dimension si leurs exposants coïncident.",
+      "definition_en": "A dimension is a dictionary of exponents: {\"M\": 1, \"L\": 2, \"T\": -2}, or [1, 2, -2, 0] in Rust, is the dimension of an energy. Exponents are added for a product, subtracted for a quotient, multiplied for a power; two quantities have the same dimension when their exponents coincide.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "b93b5e82-87e6-50c1-9bd3-434d2302eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d7b3cb1b-ceb0-5ca8-9e97-42691d3189c2",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-systeme-hbar-c-egal-1",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Le système « ħ = c = 1 »",
+      "label_en": "The “ħ = c = 1” system",
+      "definition_fr": "Écrire « ħ = c = 1 » ne dit pas que ħ et c sont des nombres sans dimension : c'est choisir l'unité pour que la grandeur ait la valeur numérique 1 ; les nombres changent, les dimensions restent. Le choix usuel prend l'unité d'énergie égale à 1 eV : la masse se lit en eV/c², la longueur en ħc/eV, le temps en ħ/eV.",
+      "definition_en": "Writing “ħ = c = 1” does not say that ħ and c are dimensionless numbers: it means choosing the unit so that the quantity has numerical value 1; the numbers change, the dimensions remain. The usual choice sets the energy unit to 1 eV: mass is read in eV/c², length in ħc/eV, time in ħ/eV.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "1b20fd64-7232-500e-8edd-d4edde3544fe",
+        "720ea4d8-f2db-5431-9247-f7b342916cec"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c314c973-a2ca-5b54-85c2-5b7ed96d384d",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-conversion-reversible",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Conversion réversible",
+      "label_en": "Reversible conversion",
+      "definition_fr": "Les dimensions traversent la conversion sans bouger : masse, longueur et temps reconstitués sont conformes. Elle doit être inversible : revenir en arrière doit redonner la valeur de départ, sinon c'est une perte d'information. Réversible au sens de la précision des données, elle est bornée par les constantes.",
+      "definition_en": "The dimensions cross the conversion without moving: the reconstituted mass, length and time are consistent. It must be invertible: going back must return the starting value, otherwise information is lost. Reversible in the sense of the data precision, it is bounded by the constants.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-012"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "d7b3cb1b-ceb0-5ca8-9e97-42691d3189c2",
+        "720ea4d8-f2db-5431-9247-f7b342916cec",
+        "37d81a4f-bf95-5dfa-a06d-c8120a372b57"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6720dd07-83a2-5a03-b54d-79a30906097b",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-cas-negatif-verificateur-angle-mort",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Le cas négatif : vérificateur dimensionnel et angle mort",
+      "label_en": "The negative case: dimensional checker and blind spot",
+      "definition_fr": "Le témoin fonctionne : la bonne équation passe, la mauvaise, E = m c, est refusée, et le refus nomme les deux dimensions en présence. Mais en unités ħ = c = 1, E = m c et E = m c² donnent le même nombre : le système naturel efface l'information de dimension sans l'annuler, et on garde les dimensions SI à côté.",
+      "definition_en": "The negative witness works: the correct equation passes, the wrong one, E = m c, is refused, and the refusal names the two dimensions. But in ħ = c = 1 units, E = m c and E = m c² give the same number: the natural system erases dimension information without cancelling it, and SI dimensions are kept alongside.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "1b20fd64-7232-500e-8edd-d4edde3544fe",
+        "d7b3cb1b-ceb0-5ca8-9e97-42691d3189c2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ba98fa84-68ef-5b13-b1f9-a888fc5606e3",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-planck",
+      "decimal_path": "4.6",
+      "depth": 1,
+      "label_fr": "Unités de Planck",
+      "label_en": "Planck units",
+      "definition_fr": "On peut aller plus loin : choisir les unités pour que ħ = c = G_N = 1 donne les unités de Planck, qui ne concernent que la gravitation. La longueur de Planck est la racine de ħ G_N / c³, le temps l_P / c et la masse la racine de ħ c / G_N ; ces grandeurs sont publiées et servent de contrôle indépendant.",
+      "definition_en": "One can go further: choosing units so that ħ = c = G_N = 1 gives the Planck units, which concern gravitation only. The Planck length is the square root of ħ G_N / c³, the Planck time l_P / c and the Planck mass the square root of ħ c / G_N; these quantities are published and serve as an independent check.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-022"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "d7b3cb1b-ceb0-5ca8-9e97-42691d3189c2",
+        "7cf00df6-e9d7-5991-a61a-0d88572018be",
+        "8fec2cd4-1e6b-5158-8dab-12cb2b307651",
+        "dea48bf2-cfb3-58c7-89bc-3e80b2800ace"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5176d8ad-ab61-5fdf-b64f-9674b1d0312c",
+      "path": "sciencescalcul/unites-naturelles-constantes-fondamentales/unites-precision-constante-moins-precise",
+      "decimal_path": "4.7",
+      "depth": 1,
+      "label_fr": "Précision du résultat et constante la moins précise",
+      "label_en": "Result precision and the least precise constant",
+      "definition_fr": "Les trois longueurs de l'électron, liées par la constante de structure fine α, l'énergie de Rydberg, la section efficace de Thomson et les grandeurs de Planck se recalculent depuis leur formule et se confrontent aux chiffres publiés : la précision du résultat est celle de la constante la moins précise.",
+      "definition_en": "The three lengths of the electron, linked by the fine-structure constant α, the Rydberg energy, the Thomson cross-section and the Planck quantities are recomputed from their formula and confronted with the published figures: the precision of a result is that of the least precise constant.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0025"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-030"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+          "cell_id": "e04c0031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+          "cell_id": "cell-023"
+        }
+      ],
+      "prerequisites": [
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "d7b3cb1b-ceb0-5ca8-9e97-42691d3189c2",
+        "720ea4d8-f2db-5431-9247-f7b342916cec",
+        "37d81a4f-bf95-5dfa-a06d-c8120a372b57",
+        "41bccf33-b59f-54d0-a659-08a65cf7570a",
+        "ba98fa84-68ef-5b13-b1f9-a888fc5606e3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "192dc151-f749-587f-86b0-02c73a41e281",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Nombres sans dimension",
+      "label_en": "Dimensionless numbers",
+      "definition_fr": "Un nombre sans dimension est le rapport de deux effets de même nature — deux vitesses, deux temps, deux énergies. Il ne porte pas d'unité, et sa valeur ne change pas quand on change d'unités. Le carnet le fait voir sur trois exemples : la constante de structure fine α, le nombre de Mach et le nombre de Reynolds.",
+      "definition_en": "A dimensionless number is the ratio of two effects of the same kind — two speeds, two times, two energies. It carries no unit, and its value does not change when units are changed. The notebook makes this visible on three examples: the fine-structure constant α, the Mach number and the Reynolds number.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "a92ac405"
+        }
+      ],
+      "prerequisites": [
+        "b93b5e82-87e6-50c1-9bd3-434d2302eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c6ffc908-f9e5-5439-be4b-cd29d77fff1f",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-trois-nombres-trois-natures",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Trois nombres, trois natures",
+      "label_en": "Three numbers, three natures",
+      "definition_fr": "Diviser une grandeur par une autre de même nature donne un nombre qui se compare à 1 et dit lequel des deux effets l'emporte ; la valeur 1 marque le plus souvent un changement de régime. α n'est la propriété ni d'un objet ni d'une situation ; M dépend du gaz et de sa température, Re de la longueur choisie.",
+      "definition_en": "Dividing one quantity by another of the same kind gives a number to be compared with 1, which tells which of the two effects wins; the value 1 most often marks a change of regime. α is the property of neither an object nor a situation; M depends on the gas and its temperature, Re on the chosen length.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "18969e8d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "a92ac405"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f526cc71-c7ea-559e-a5b2-9c374f15097e",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-rapport-sans-dimension",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Un rapport est-il sans dimension ?",
+      "label_en": "Is a ratio dimensionless?",
+      "definition_fr": "Un rapport n'est sans dimension que si les exposants se compensent : une vitesse divisée par une vitesse laisse le dictionnaire vide, seule preuve qu'un rapport soit sans dimension. Le vérificateur compare des dictionnaires, pas des nombres, et nomme ce qui reste. La charge électrique porte deux bases, I et T.",
+      "definition_en": "A ratio is dimensionless only if the exponents cancel: a speed divided by a speed leaves the empty dictionary, the only proof that a ratio is dimensionless. The checker compares dictionaries, not numbers, and names what remains. Electric charge carries two bases, I and T.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "848001ea"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "428a53e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "1a822dc0"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "1b20fd64-7232-500e-8edd-d4edde3544fe"
+      ],
+      "matches": []
+    },
+    {
+      "id": "19683312-fb35-52cd-abdd-0d516de0b9ea",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-refus-nomme-ce-qui-reste",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Un refus nomme ce qui reste",
+      "label_en": "A refusal names what remains",
+      "definition_fr": "Les refus sont la partie instructive : un refus nomme ce qui reste. Dans le Reynolds écrit avec μ à la place de ν, il reste M^-1 L^3. Une formule refusée n'est pas une formule à jeter, elle dit autre chose : à α il manque c, et ce qui restait quand on oubliait c, c'est la vitesse α c.",
+      "definition_en": "Refusals are the instructive part: a refusal names what remains. In the Reynolds number written with μ instead of ν, M^-1 L^3 remains. A refused formula is not a formula to throw away, it says something else: α written without c lacks c, and what remained when c was forgotten is the speed α c.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "e77086cd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "dc26d37b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "7ea59064"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "549fd641-3fea-56f6-8cc2-5da78bc2f009",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-test-invariance-changement-unites",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Test d'invariance par changement d'unités",
+      "label_en": "Invariance test under a change of units",
+      "definition_fr": "Second contrôle, qui ne compare pas de dimensions : le facteur d'une unité s'écrit avec la seule dimension, on convertit chaque entrée dans d'autres systèmes d'unités puis on refait le calcul. Un nombre sans dimension doit ressortir identique ; le test doit signaler une vitesse toute seule et le Reynolds mal écrit.",
+      "definition_en": "A second check, which compares no dimensions: the factor of a unit is written from the dimension alone, each input is converted into other unit systems and the computation is redone. A dimensionless number must come out identical; the test must flag a lone speed and the badly written Reynolds number.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "d7ac217f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "29ce96bd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "bc90f288"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e",
+        "b93b5e82-87e6-50c1-9bd3-434d2302eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7401c2d6-83b9-532c-9d68-b228cdf65be4",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-nombre-de-mach",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "Nombre de Mach",
+      "label_en": "Mach number",
+      "definition_fr": "Le nombre de Mach M = v / a compare la vitesse d'un objet à celle du son dans le gaz où il se trouve : un air plus froid augmente le Mach. La vitesse du son s'écrit a = √(γ R T / M), M la masse molaire, ou a = √(γ p / ρ), formules égales pour un gaz parfait : leur accord mesure la cohérence des hypothèses.",
+      "definition_en": "The Mach number M = v / a compares the speed of an object with the speed of sound in the gas around it: colder air raises the Mach number. The speed of sound is written a = √(γ R T / M), M the molar mass, or a = √(γ p / ρ), formulas equal for an ideal gas: their agreement measures the consistency of the hypotheses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "a92ac405"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "d7ac217f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "96d2ee93"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "848168b3-8edb-5aae-b143-2e101d29b4df",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-nombre-de-reynolds",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Nombre de Reynolds",
+      "label_en": "Reynolds number",
+      "definition_fr": "Le nombre de Reynolds s'écrit Re = ρ v L / μ ou Re = v L / ν : c'est aussi un rapport de deux temps, celui que met la viscosité à étaler une perturbation sur la longueur L et celui que met l'écoulement à la traverser. Rien ne fixe L : celui qui décrit l'écoulement la choisit.",
+      "definition_en": "The Reynolds number is written Re = ρ v L / μ or Re = v L / ν: it is also a ratio of two times, the time viscosity takes to spread a perturbation over the length L and the time the flow takes to cross it. Nothing fixes L: the person describing the flow chooses it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "96d2ee93"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "c2b9b4d4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "5edbdc8e"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "73d6f2f4-6340-5763-8bd6-706776d017ef",
+      "path": "sciencescalcul/sans-dimension-nombres-sans-dimension/sans-dimension-structure-fine-deux-voies",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "La constante de structure fine par deux voies",
+      "label_en": "The fine-structure constant by two routes",
+      "definition_fr": "α se recompose par la formule de la table, e² / (4π ε₀ ħ c), ou par deux énergies, α = √(2 E_R / (m_e c²)). Toutes deux retrouvent α publié. Leur accord prouve que les valeurs ont été recopiées et combinées correctement, pas que α soit mieux connu : deux voies qui lisent la même table ne sont pas deux mesures.",
+      "definition_en": "α is recomposed from the table's formula, e² / (4π ε₀ ħ c), or from two published energies, α = √(2 E_R / (m_e c²)). Their agreement proves that the values were correctly copied and combined, not that α is better known: two routes reading the same table are not two measurements.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "dc26d37b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+          "cell_id": "7ea59064"
+        }
+      ],
+      "prerequisites": [
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e",
+        "41bccf33-b59f-54d0-a659-08a65cf7570a",
+        "720ea4d8-f2db-5431-9247-f7b342916cec"
+      ],
+      "matches": []
+    },
+    {
+      "id": "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude",
+      "decimal_path": "6",
+      "depth": 0,
+      "label_fr": "Analyse dimensionnelle et similitude",
+      "label_en": "Dimensional analysis and similarity",
+      "definition_fr": "Là où Échelles-05 contrôlait la dimension de rapports donnés, ce carnet cherche les rapports possibles à partir d'une liste d'ingrédients. Il construit une matrice d'exposants, résout un cas à la main, vérifie indépendamment les résultats, puis étudie deux lois de traînée admissibles mais distinctes.",
+      "definition_en": "Where Échelles-05 checked the dimension of given ratios, this notebook looks for the possible ratios starting from a list of ingredients. It builds an exponent matrix, solves one case by hand, verifies the results independently, then studies two admissible but distinct drag laws.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06intro"
+        }
+      ],
+      "prerequisites": [
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "78cb941b-ae13-5823-b0ce-7993b4485445",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-dimension-comme-vecteur",
+      "decimal_path": "6.1",
+      "depth": 1,
+      "label_fr": "Une dimension comme vecteur",
+      "label_en": "A dimension as a vector",
+      "definition_fr": "Dans les bases masse M, longueur L et temps T, chaque grandeur est une colonne d'exposants : une accélération L T⁻² s'écrit (0, 1, -2). Multiplier des grandeurs revient à additionner leurs colonnes, après multiplication par les exposants choisis ; le résultat nul désigne un produit sans dimension.",
+      "definition_en": "In the bases mass M, length L and time T, each quantity is a column of exponents: an acceleration L T⁻² is written (0, 1, -2). Multiplying quantities amounts to adding their columns, after multiplication by the chosen exponents; a zero result designates a dimensionless product.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06model"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06matrix"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "1b20fd64-7232-500e-8edd-d4edde3544fe"
+      ],
+      "matches": []
+    },
+    {
+      "id": "470bc34c-6028-58e0-a1fb-5f5996acc12f",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-echelle-temps-pendule",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "Déduire une échelle de temps",
+      "label_en": "Deriving a time scale",
+      "definition_fr": "Si la période d'un pendule idéal ne dépend que de L et de g, en L^a g^b, a + b = 0 et -2b = 1 imposent a = 1/2 et b = -1/2. L'analyse dimensionnelle fixe la puissance de L et de g, pas le facteur numérique : le modèle 2π√(L/g) ajoute une loi dynamique et une approximation qui ne viennent pas de la matrice.",
+      "definition_en": "If the period of an ideal pendulum depends only on L and g, as L^a g^b, a + b = 0 and -2b = 1 impose a = 1/2 and b = -1/2. Dimensional analysis fixes the power of L and g, not the numerical factor: the model 2π√(L/g) adds a dynamical law and an approximation that do not come from the matrix.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06pend"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read2"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ebb0c0d-ec9d-5de2-a55e-10cfbb3ff05a",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-conversion-coherente-des-unites",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "Changer d'unités sans changer de phénomène",
+      "label_en": "Changing units without changing the phenomenon",
+      "definition_fr": "Un même pendule se décrit en mètres et secondes ou en centimètres et secondes : on convertit les deux entrées, L et g, puis on compare le nombre de secondes. Oublier de convertir g est un contre-témoin : le résultat est dix fois plus grand, mais il décrit d'autres entrées, pas une divergence de la physique.",
+      "definition_en": "The same pendulum can be described in metres and seconds or in centimetres and seconds: both inputs, L and g, are converted, then the number of seconds is compared. Forgetting to convert g is a counter-witness: the result is ten times larger, but it describes other inputs, not a divergence of the physics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06units"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read3"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f",
+        "549fd641-3fea-56f6-8cc2-5da78bc2f009"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2faaa999-637e-5d6d-937f-bf0cb9a3c598",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-groupes-sans-dimension-trainee",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "Groupes sans dimension de la traînée",
+      "label_en": "Dimensionless groups of drag",
+      "definition_fr": "Plusieurs ingrédients (traînée F, densité ρ, vitesse v, longueur L, viscosité dynamique μ) laissent un degré de liberté : on vérifie deux produits sans dimension, Π₁ = F / (ρ v² L²) et Π₂ = ρ v L / μ, le nombre de Reynolds. Une relation de similitude peut s'écrire Π₁ = f(Π₂) : les dimensions ne choisissent pas f.",
+      "definition_en": "Several ingredients (drag force F, density ρ, speed v, length L, dynamic viscosity μ) leave a degree of freedom: two dimensionless products are verified, Π₁ = F / (ρ v² L²) and Π₂ = ρ v L / μ, the Reynolds number. A similarity relation can be written Π₁ = f(Π₂): the dimensions do not choose f.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06groups"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "848168b3-8edb-5aae-b143-2e101d29b4df"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4eee9bb3-683e-5967-b47a-0e2d81e61f5d",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-deux-modeles-memes-dimensions",
+      "decimal_path": "6.5",
+      "depth": 1,
+      "label_fr": "Deux modèles, mêmes dimensions, prédictions différentes",
+      "label_en": "Two models, same dimensions, different predictions",
+      "definition_fr": "Deux fonctions jouets, f₁(Re) = 1 et f₂(Re) = 1 + 1/Re, donnent des forces homogènes pour les mêmes entrées, mais des valeurs différentes. En cm, g et s, le nombre de Reynolds reste le même et les forces retrouvent les valeurs SI ; pourtant une vérification d'unités réussie ne permet pas de choisir le modèle.",
+      "definition_en": "Two positive toy functions, f₁(Re) = 1 and f₂(Re) = 1 + 1/Re, give homogeneous forces for the same inputs, but different values. After switching to cm, g and s, the Reynolds number stays the same and the forces recover the SI values; yet a successful unit check does not allow the model to be chosen.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06models"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "f126ded1"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598",
+        "8ebb0c0d-ec9d-5de2-a55e-10cfbb3ff05a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "398fd567-9d7a-5f7c-b791-bceb717ea568",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-verification-independante-equations-scalaires",
+      "decimal_path": "6.6",
+      "depth": 1,
+      "label_fr": "Vérification indépendante par les équations scalaires",
+      "label_en": "Independent verification through scalar equations",
+      "definition_fr": "Les résultats de l'organe matriciel sont vérifiés une seconde fois par les équations scalaires écrites base par base, sans cet organe. Un contre-témoin les accompagne : omettre une puissance de vitesse laisse L T⁻¹, une grandeur dimensionnée, et ne passe pas.",
+      "definition_en": "The results of the matrix organ are verified a second time by scalar equations written base by base, without that organ. A counter-witness goes with them: omitting a power of speed leaves L T⁻¹, a dimensioned quantity, and does not pass.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06pend"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06groups"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read4"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598"
+      ],
+      "matches": []
+    },
+    {
+      "id": "09a47e1d-2cbc-5cbb-936a-05b0682966c8",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-limites-homogeneite",
+      "decimal_path": "6.7",
+      "depth": 1,
+      "label_fr": "Limites : la matrice ne vérifie que l'homogénéité",
+      "label_en": "Limits: the matrix checks homogeneity only",
+      "definition_fr": "La matrice ne vérifie que l'homogénéité : les exposants donnés, ni l'exhaustivité des groupes possibles ni la validité expérimentale d'une loi. Le choix des variables, l'existence d'une relation, le régime et les données de validation restent des hypothèses ou des questions physiques distinctes.",
+      "definition_en": "The matrix checks only homogeneity: the given exponents, neither the exhaustiveness of the possible groups nor the experimental validity of a law. The choice of variables, the existence of a relation, the regime and the validation data remain hypotheses or distinct physical questions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "e06read4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "0c779121"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f",
+        "398fd567-9d7a-5f7c-b791-bceb717ea568"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a1803fa2-2659-4991-8412-6249026b85a2",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-resolution-exacte-systeme-exposants",
+      "decimal_path": "6.8",
+      "depth": 1,
+      "label_fr": "Résolution exacte d'un système d'exposants",
+      "label_en": "Exact resolution of an exponent system",
+      "definition_fr": "Pour une forme F = k ρ^a v^b L^c, les exposants inconnus sont résolus par élimination de Gauss-Jordan en fractions exactes : la solution (a, b, c) = (1, 2, 2) donne F ∝ ρ v² L² et se vérifie par les trois équations scalaires écrites base par base. Le solveur rend la solution, le rang et le nombre de degrés de liberté.",
+      "definition_en": "For a form F = k ρ^a v^b L^c, the unknown exponents are solved by Gauss-Jordan elimination in exact fractions: the solution (a, b, c) = (1, 2, 2) yields F ∝ ρ v² L² and is checked against the three scalar equations written base by base. The solver returns the solution, the rank and the number of degrees of freedom.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3dd1f325"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "87a01b97"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "1069a6ac"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445"
+      ],
+      "matches": []
+    },
+    {
+      "id": "200e07cb-7919-467f-b342-112e6c843b34",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-degre-liberte-rang-inferieur",
+      "decimal_path": "6.9",
+      "depth": 1,
+      "label_fr": "Degré de liberté quand le rang est inférieur au nombre d'inconnues",
+      "label_en": "Degree of freedom when the rank is below the number of unknowns",
+      "definition_fr": "Avec deux longueurs L et L' et l'accélération g, le système d'exposants a un rang de 2 pour 3 inconnues : il reste un degré de liberté. Deux solutions de même dimension — un temps — diffèrent par le partage de la puissance entre L et L' : les dimensions disent qu'un produit a la bonne dimension, pas quelles grandeurs portent l'échelle ; choisir est une hypothèse physique.",
+      "definition_en": "With two lengths L and L' and the acceleration g, the exponent system has rank 2 for 3 unknowns: one degree of freedom remains. Two solutions of the same dimension — a time — differ by how the power is shared between L and L': the dimensions say that a product has the right dimension, not which quantities carry the scale; choosing is a physical hypothesis.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "1069a6ac"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "87a01b97"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "a1803fa2-2659-4991-8412-6249026b85a2",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d7dce4f9-86a5-4c76-b2f3-cee2af64b286",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-rang-matrice-compte-groupes",
+      "decimal_path": "6.10",
+      "depth": 1,
+      "label_fr": "Rang de la matrice des dimensions et compte des groupes",
+      "label_en": "Rank of the dimension matrix and count of the groups",
+      "definition_fr": "Le rang exact de la matrice des exposants, calculé en fractions, fixe le nombre de groupes sans dimension : n grandeurs et r degrés de liberté dimensionnels donnent un espace de groupes de dimension n − r, et une base de cet espace est tous les groupes possibles. Pour F, ρ, v, L et μ, le rang vaut 3 pour 5 grandeurs : Π₁ et Π₂ sont indépendants et en forment une base, il n'existe pas d'autre groupe. L'exercice 4 demande de compter les groupes d'un autre jeu de grandeurs.",
+      "definition_en": "The exact rank of the exponent matrix, computed in fractions, fixes the number of dimensionless groups: n quantities and r dimensional degrees of freedom give a group space of dimension n − r, and a basis of this space is all the possible groups. For F, ρ, v, L and μ, the rank is 3 for 5 quantities: Π₁ and Π₂ are independent and form a basis, no other group exists. Exercise 4 asks to count the groups of another set of quantities.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "ff5dbeb3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b31477dc"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ee82930c-7cff-430d-8215-b21f527568cf",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-grandeur-ajoutee-degre-liberte",
+      "decimal_path": "6.11",
+      "depth": 1,
+      "label_fr": "Ajouter une grandeur n'ajoute un groupe que si elle ajoute un degré de liberté",
+      "label_en": "Adding a quantity adds a group only if it adds a degree of freedom",
+      "definition_fr": "Pour le jeu vitesse, pression, masse volumique et tension superficielle, passer de trois à quatre grandeurs ne change pas le nombre de groupes : il reste 1, car le rang passe de 2 à 3. Le groupe trouvé a un exposant nul pour la tension superficielle : une grandeur peut entrer dans la liste sans figurer dans le résultat.",
+      "definition_en": "For the set speed, pressure, density and surface tension, going from three to four quantities does not change the number of groups: it stays 1, because the rank goes from 2 to 3. The group found has a zero exponent for surface tension: a quantity can enter the list without appearing in the result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "ff5dbeb3"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "d7dce4f9-86a5-4c76-b2f3-cee2af64b286"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0985ae07-4f2c-4649-87d8-7cc757b129bf",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-similitude-geometrique-invariants",
+      "decimal_path": "6.12",
+      "depth": 1,
+      "label_fr": "Similitude géométrique : groupes sans dimension invariants",
+      "label_en": "Geometric similarity: dimensionless groups are invariant",
+      "definition_fr": "Une similitude est une transformation qui conserve l'aspect d'un système : sous une similitude géométrique de facteur λ — L et v multipliés par λ, la viscosité μ par λ² — le nombre de Reynolds et Π₁ restent inchangés. Contre-témoin : multiplier la longueur seule change Re et donne un rapport de forces qui n'est ni λ⁴ ni une puissance simple de λ, marque d'une transformation qui n'est pas une similitude.",
+      "definition_en": "A similarity is a transformation that preserves the aspect of a system: under a geometric similarity of factor λ — L and v multiplied by λ, the viscosity μ by λ² — the Reynolds number and Π₁ remain unchanged. Counter-witness: multiplying the length alone changes Re and gives a force ratio that is neither λ⁴ nor a simple power of λ, the mark of a transformation that is not a similarity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "74392e4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3655a83c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "a8a8d7f3"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "2faaa999-637e-5d6d-937f-bf0cb9a3c598",
+        "d7dce4f9-86a5-4c76-b2f3-cee2af64b286"
+      ],
+      "matches": []
+    },
+    {
+      "id": "48686e1b-847c-49e9-868e-c220ac3980dc",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-loi-echelle-force-lambda-quatre",
+      "decimal_path": "6.13",
+      "depth": 1,
+      "label_fr": "Loi d'échelle : force en λ⁴, période en √λ",
+      "label_en": "Scaling law: force in λ⁴, period in √λ",
+      "definition_fr": "Sous la similitude géométrique de facteur λ, la relation Π₁ = f(Π₂) impose une loi d'échelle : le rapport des forces de traînée vaut exactement λ⁴, et la période du modèle de pendule, d'exposant 1/2, est multipliée par √λ. L'exercice 6 demande la transformation de (L, g) qui laisse la période inchangée, puis le rapport des périodes quand L est multipliée par 10.",
+      "definition_en": "Under the geometric similarity of factor λ, the relation Π₁ = f(Π₂) imposes a scaling law: the ratio of drag forces is exactly λ⁴, and the period of the pendulum model, of exponent 1/2, is multiplied by √λ. Exercise 6 asks for the transformation of (L, g) that leaves the period unchanged, then for the period ratio when L is multiplied by 10.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "74392e4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "3655a83c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "7c8aa384"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "0985ae07-4f2c-4649-87d8-7cc757b129bf",
+        "470bc34c-6028-58e0-a1fb-5f5996acc12f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3982e3d6-47c3-4b1a-b8b7-2e79701a7dc3",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-audit-dimensionnel-accepte-refuse",
+      "decimal_path": "6.14",
+      "depth": 1,
+      "label_fr": "Audit dimensionnel : accepter ou refuser en nommant les dimensions",
+      "label_en": "Dimensional audit: accept or refuse while naming the dimensions",
+      "definition_fr": "Un vérificateur accepte une expression si la dimension de son produit de puissances est exactement celle attendue, et la refuse sinon en nommant la dimension obtenue et la dimension attendue. Six expressions homogènes sont acceptées (E = m c², p = F / S, P = F v, τ = F d, Ec = m v², F = ρ v² L²) et trois sont refusées : F = ρ v L (viscosité), P = F / t, p = F L (couple). L'exercice 5 demande d'auditer quatre autres expressions.",
+      "definition_en": "A checker accepts an expression when the dimension of its power product is exactly the expected one, and refuses it otherwise, naming the dimension obtained and the expected one. Six homogeneous expressions are accepted (E = m c², p = F / S, P = F v, τ = F d, Ec = m v², F = ρ v² L²) and three are refused: F = ρ v L (viscosity), P = F / t, p = F L (torque). Exercise 5 asks to audit four other expressions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "5c19de1d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b5cde933"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "c4b0973b"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "78cb941b-ae13-5823-b0ce-7993b4485445",
+        "6720dd07-83a2-5a03-b54d-79a30906097b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "25df46bf-e1c3-4f8d-bf30-5d56bb6d8512",
+      "path": "sciencescalcul/analyse-dimensionnelle-similitude/analyse-dimensionnelle-audit-forme-pas-verite",
+      "decimal_path": "6.15",
+      "depth": 1,
+      "label_fr": "Un audit dimensionnel vérifie la forme d'une loi, pas sa vérité",
+      "label_en": "A dimensional audit checks the form of a law, not its truth",
+      "definition_fr": "Un audit dimensionnel ne valide pas une loi : il vérifie qu'une expression a la forme d'une loi. La fonction f de Π₁ = f(Π₂), le facteur numérique, le régime et les données restent hors de sa portée — deux modèles de traînée aux dimensions identiques et aux prédictions différentes le montrent.",
+      "definition_en": "A dimensional audit does not validate a law: it checks that an expression has the form of a law. The function f of Π₁ = f(Π₂), the numerical factor, the regime and the data remain beyond its reach — two drag models with identical dimensions and different predictions show it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "b5cde933"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+          "cell_id": "0c779121"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "3982e3d6-47c3-4b1a-b8b7-2e79701a7dc3",
+        "09a47e1d-2cbc-5cbb-936a-05b0682966c8",
+        "4eee9bb3-683e-5967-b47a-0e2d81e61f5d"
+      ],
+      "matches": []
+    }
+  ]
+}

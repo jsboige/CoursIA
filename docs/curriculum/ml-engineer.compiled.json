@@ -102,7 +102,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
           "title": "Régression en grande dimension — quand p >> n : ridge, PCR, PLS",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -115,7 +115,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
           "title": "Modèle gaussien, frontière LDA / QDA",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -128,7 +128,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
           "title": "2.4 — Arbres de décision, forêts aléatoires et boosting",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -150,7 +150,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -211,7 +211,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -224,7 +224,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
           "title": "2.5c — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -237,7 +237,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
           "title": "2.5d — Dérive de distribution au déploiement : détecter, corriger, savoir quand on ne peut pas",
           "duration_minutes": 45,
           "kernel": "Python 3.11 (coursia-drift)",
@@ -394,7 +394,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
           "title": "2.7 — Modèles non paramétriques : SVM et k plus proches voisins",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -407,7 +407,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
           "title": "2.8 — Théorie de l'apprentissage : PAC et dimension de Vapnik-Chervonenkis",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -420,7 +420,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb",
           "title": "2.8b - Théorie PAC en Lean : l'arc du lake learning_theory_lean",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
@@ -433,7 +433,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
           "title": "2.8c — Borne + Témoin extrémal + Concentration : ce que learning_theory_lean sait déjà faire",
           "duration_minutes": 15,
           "kernel": "Python (coursia-ml-training)",
@@ -446,7 +446,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb",
           "title": "Novikoff : la convergence du perceptron, démontrée et rejouée",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
@@ -568,7 +568,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
           "title": "2.6 — Clustering (KMeans) et réduction de dimension (PCA)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -629,7 +629,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
           "title": "2.7b — SMO from scratch : SVM soft-margin, boucle de Platt, KKT et gap de dualité",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -642,7 +642,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb",
           "title": "2.7c — SVM SOTA : LIBSVM sous le capot de sklearn.svm.SVC",
           "duration_minutes": 30,
           "kernel": "Python 3",

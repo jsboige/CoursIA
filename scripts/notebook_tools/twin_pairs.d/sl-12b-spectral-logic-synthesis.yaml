@@ -1,7 +1,7 @@
 - name: SL-12b Spectral Logic Synthesis
-  family: SymbolicAI/SymbolicLearning
-  python: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-SpectralLogicSynthesis-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12b-SpectralLogicSynthesis-CSharp.ipynb
+  family: ML/ApprentissageSymbolique
+  python: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux carnets implémentent les mécanismes pédagogiques de Walsh, Sinkhorn et recherche discrète avec les mêmes instances et budgets ; Math.NET effectue les moindres carrés du port C#.

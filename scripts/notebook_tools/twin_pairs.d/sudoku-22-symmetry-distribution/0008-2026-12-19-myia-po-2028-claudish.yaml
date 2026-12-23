@@ -1,0 +1,11 @@
+date: '2026-12-19'
+by: myia-po-2028:claudish
+python_sha: 6d849cdbf993fc0b1563e9212e4e3c574f560d4d
+csharp_sha: bdd2b0ed95f754c8ba0a21ffd817df81c20c5b29
+content_python_sha: aa0dc136bce935ce9939995b495f395867e27b41dbb11339f2fdd7f4cf97532d
+content_csharp_sha: c04e5d86fdd1f175fa0e93835cb130c2504ed83c0136f3377863a6bdb7a9e75d
+reason: 'Relecture independante des 34 cellules et sorties enregistrees des deux carnets
+  ; seul ajout au Python : lien de navigation Rust ; CSharp inchange. Sorties des
+  six corpus concordantes ; ecarts preexistants de formulation et limites des empreintes
+  releves, sans nouvelle execution.'
+audit_kind: manual

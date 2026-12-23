@@ -200,10 +200,10 @@ try:
     # qui n'est plus celui du job declare dans le YAML. `matrix_legs` resout
     # l'observation vers son job declare, pour que l'annotation « a atteint
     # son plafond declare » reste exacte sur une jambe de matrice.
-    from matrix_legs import base_leg_name
+    from matrix_legs import CONTEXTE_DU_LOT, base_leg_name, sans_jambes_jugees_par_le_lot
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
-    from matrix_legs import base_leg_name
+    from matrix_legs import CONTEXTE_DU_LOT, base_leg_name, sans_jambes_jugees_par_le_lot
 try:
     # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
     # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
@@ -233,6 +233,15 @@ try:
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import pr_gate_verdict
+try:
+    # #32688 : la DETECTION du marqueur de saut de CI est un module voisin,
+    # scripts/ci/pr_gate_skip_token.py -- des fonctions pures (chaine en,
+    # reponse out). Le canary de la regle 8 s'en sert pour NOMMER la cause
+    # quand le message du commit de tete la porte (sujet OU corps).
+    import pr_gate_skip_token
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_skip_token
 import time
 import traceback
 from pathlib import Path
@@ -601,8 +610,31 @@ def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -
     return False
 
 
+def _head_commit_message(repo: str, sha: str) -> str:
+    """Message complet du commit de tete (sujet + corps), ou ``""`` si illisible.
+
+    #32688 : une SEULE lecture, faite uniquement quand le canary de la regle 8
+    tire -- le chemin nominal ne paie rien. Un echec de lecture ne change pas
+    le verdict : il rend ``""`` et le texte du canary reste celui d'aujourd'hui
+    (une cause non etablie ne se deduit pas d'un silence).
+    """
+    try:
+        payload = _gh_api(f"repos/{repo}/commits/{sha}")
+    except (GateError, OSError, ValueError, TypeError, KeyError):
+        return ""
+    if not isinstance(payload, dict):
+        return ""
+    commit = payload.get("commit")
+    if not isinstance(commit, dict):
+        return ""
+    message = commit.get("message")
+    return message if isinstance(message, str) else ""
+
+
 def _canary_verdict(
-    checks: Sequence[dict], always_on_jobs: frozenset[str]
+    checks: Sequence[dict],
+    always_on_jobs: frozenset[str],
+    head_message: str | None = None,
 ) -> tuple[int, str] | None:
     """Rule 8: refuse to PASS when the platform did not deliver.
 
@@ -611,6 +643,13 @@ def _canary_verdict(
     `wait_and_decide`, so it inherits the `settle_polls` grace period -- a
     freshly-opened PR has that many consecutive quiet polls worth of runway for
     Actions to create its check-runs before the canary draws a conclusion.
+
+    `head_message` (#32688) is the FULL commit message of the head, when the
+    caller managed to read it. When it carries a CI-skip marker -- in the
+    subject OR in the body -- the verdict NAMES that cause: without it, a
+    platform-side red reads like a defect of the PR itself. The addition is a
+    complement: the exit code and the PASS/FAIL semantics are untouched, and
+    with no message read the text is exactly the one of before.
     """
     if not always_on_jobs:
         return None
@@ -618,12 +657,14 @@ def _canary_verdict(
         return None
     sample = ", ".join(sorted(always_on_jobs)[:3])
     tail = " ..." if len(always_on_jobs) > 3 else ""
-    return 1, (
+    verdict = (
         VERDICT_FORMS["fail"]
         + "platform did not deliver: no always-on check observed "
         f"(expected one of: {sample}{tail}). A settled set with none of the "
         "always-on workflows means CI was never created for this PR (#9858)."
     )
+    verdict += pr_gate_skip_token.verdict_note(head_message or "")
+    return 1, verdict
 
 
 class GateError(RuntimeError):
@@ -1545,6 +1586,33 @@ def post_check_run(
     return response
 
 
+def _attribuer_le_statut_du_lot(checks: list[dict], repo: str, sha: str) -> None:
+    """Pose l'auteur du statut du lot sur les checks qui portent son contexte.
+
+    La liste `/statuses` est rendue du plus recent au plus ancien : le premier
+    statut du contexte du lot est donc celui que le resume `/status` a repris.
+    Son `creator.login` est l'auteur.
+
+    Fail-CLOSED : sans auteur attribuable (liste illisible, statut absent,
+    auteur different du coordinateur), le check reste SANS auteur -- et
+    `matrix_legs.lot_credible` ne le credite donc pas : les jambes annulees
+    restent bloquantes, ce qui est le sens d'une porte (#33864, point 2).
+    """
+    statuts = _gh_api(f"repos/{repo}/commits/{sha}/statuses?per_page=100")
+    auteur = None
+    if isinstance(statuts, list):
+        for statut in statuts:
+            if not isinstance(statut, dict):
+                continue
+            if statut.get("context") == CONTEXTE_DU_LOT:
+                createur = statut.get("creator")
+                auteur = createur.get("login") if isinstance(createur, dict) else None
+                break
+    for check in checks:
+        if check.get("name") == CONTEXTE_DU_LOT:
+            check["auteur"] = auteur
+
+
 def fetch_checks(repo: str, sha: str) -> list[dict]:
     """Union of check runs and legacy commit statuses for one SHA."""
     checks: list[dict] = []
@@ -1616,6 +1684,16 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
                 }
             )
 
+    # #33864 (point 2) : la porte lisait le statut du lot SANS verifier qui
+    # l'avait pose. Tout jeton du depot peut poser un statut : un statut pose
+    # par un tiers blanchissait une jambe annulee, c'est-a-dire la porte
+    # acceptait qu'une suite lourde N'AVAIT PAS mesuree. Le resume `/status`
+    # ne nomme pas l'auteur -- la LISTE `/statuses` le nomme, c'est la surface
+    # que `lot_reel.statut_du_lot` lit deja. Cette lecture n'est payee que si
+    # un statut porte le contexte du lot : le chemin nominal ne paie rien.
+    if any(check.get("name") == CONTEXTE_DU_LOT for check in checks):
+        _attribuer_le_statut_du_lot(checks, repo, sha)
+
     # #17031: a `cancelled` conclusion is in CONCLUSION_BAD on the premise that
     # "after de-duplication it can no longer mean superseded". That premise has
     # one hole, and it is the whole of this fix: `dedupe_latest` compares
@@ -1636,7 +1714,7 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
     ):
         mark_inflight_successors(checks, _fetch_workflow_runs(repo, sha))
 
-    return checks
+    return sans_jambes_jugees_par_le_lot(checks, CONCLUSION_UNCONCLUDED)
 
 
 def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:
@@ -1934,6 +2012,7 @@ def wait_and_decide(
     detail: "dict | None" = None,
     fetch_job=None,
     all_queued_polls: int = 0,
+    fetch_message=None,
 ) -> tuple[int, str]:
     """Poll until the check set is stable, then decide.
 
@@ -1985,6 +2064,13 @@ def wait_and_decide(
     (`fetch`), l'horloge (`sleep`, `now`, `epoch_now`) et le journal
     (`print`). Le contrat de la porte -- arguments, codes de sortie,
     verdicts -- est inchange.
+
+    `fetch_message` (#32688) is an OPTIONAL callable `(repo, sha) -> str`
+    returning the FULL commit message of the head. It is called ONLY when the
+    rule-8 delivery canary fires, so the nominal path pays nothing; when it
+    carries a CI-skip marker, the verdict names that cause instead of blaming
+    the PR. `None` (default) keeps the historical behaviour byte for byte --
+    which is what the unit tests exercise.
     """
     deadline = now() + timeout_min * 60.0
     quiet_streak = 0
@@ -1993,6 +2079,27 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
+
+    def _canary(check_set: Sequence[dict]) -> tuple[int, str] | None:
+        """Canary de la regle 8, complete par la cause quand elle est LISIBLE.
+
+        #32688 : le message du commit de tete est lu **seulement** quand le
+        canary tire (le chemin nominal ne paie aucune lecture). Une lecture
+        impossible rend un message vide : le texte du verdict reste alors
+        celui d'aujourd'hui -- une cause non etablie ne se deduit pas d'un
+        silence.
+        """
+        verdict = _canary_verdict(check_set, always_on_jobs or frozenset())
+        if verdict is None or fetch_message is None:
+            return verdict
+        try:
+            message = fetch_message(repo, sha) or ""
+        except (GateError, OSError, ValueError, TypeError, KeyError):
+            message = ""
+        return _canary_verdict(
+            check_set, always_on_jobs or frozenset(), message
+        )
+
     # Cumulative no-reset installation-quota fallback sleep (s). Capped at
     # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
     # full escalating backoff. A generic hiccup CARRIES it (it does not
@@ -2116,7 +2223,7 @@ def wait_and_decide(
             # delivered the always-on bouquet (#9858 partial-delivery hole).
             # `checks` is the raw observation (names, pre-bucket) so advisory
             # always-on jobs still count as delivered.
-            canary = _canary_verdict(checks, always_on_jobs or frozenset())
+            canary = _canary(checks)
             if canary is not None:
                 _report_advisory(advisory)
                 print(f"[pr-gate] {canary[1]}", flush=True)
@@ -2160,9 +2267,7 @@ def wait_and_decide(
             if not final_pending and not final_bad:
                 # Still consult the delivery canary (rule 8) so an empty
                 # bouquet is not silently flipped to PASS by the timeout itself.
-                canary = _canary_verdict(
-                    final_checks, always_on_jobs or frozenset()
-                )
+                canary = _canary(final_checks)
             decision = pr_gate_wait.decide_deadline(
                 final_pending, final_bad, final_ok, canary
             )
@@ -2433,6 +2538,9 @@ def main(argv: Iterable[str] | None = None) -> int:
             declared_timeouts,
             detail=detail,
             all_queued_polls=args.all_queued_polls,
+            # #32688 : le message du commit de tete n'est lu que si le
+            # canary de la regle 8 tire (le chemin nominal ne paie rien).
+            fetch_message=_head_commit_message,
         )
     except QuotaInconclusive as exc:
         # A quota bucket is exhausted -- WHICH one is on the exception

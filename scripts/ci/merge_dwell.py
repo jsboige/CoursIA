@@ -168,8 +168,9 @@ garde les EFFETS -- il mesure -- et le module DECIDE.
 
 Les noms restent accessibles depuis l'organe : `evaluate`,
 `parse_pending_message`, `WAIVER_LABEL`, `SWEEP_MINUTE`,
-`MAIN_RED_WORKFLOWS`, `MAIN_RED_CONCLUSIONS` et `MAIN_VERDICT_CONCLUSIONS`
-y sont RE-EXPORTS, et les quatre fonctions a effet (`_main_red_motif`,
+`MAIN_RED_WORKFLOWS`, `MAIN_RED_CONCLUSIONS`, `MAIN_VERDICT_CONCLUSIONS`,
+`MAIN_RED_HISTORY_LIMIT` et `main_red_declared_check` y sont
+RE-EXPORTS, et les quatre fonctions a effet (`_main_red_motif`,
 `_repair_motif`, `prune_dead_shallow_roots`, `_ancestry_readable`) y gardent
 leur signature et leur comportement.
 
@@ -201,11 +202,13 @@ except ImportError:  # meme shim que check_lib_versions (tests hors scripts/ci/)
 
 from merge_dwell_decision import (  # noqa: E402
     MAIN_RED_CONCLUSIONS,
+    MAIN_RED_HISTORY_LIMIT,
     MAIN_RED_WORKFLOWS,
     MAIN_VERDICT_CONCLUSIONS,
     SWEEP_MINUTE,
     WAIVER_LABEL,
     evaluate,
+    main_red_declared_check as main_red_declared_check,
     parse_pending_message,
 )
 
@@ -999,9 +1002,32 @@ def _default_branch(repo: str, fetch=_gh_json) -> str:
 
 
 
-def _main_red_motif(repo: str, fetch=_gh_json) -> "str | None":
-    """#18686 + #18790 + #18796 : motif de rouge observable sur la branche
-    par defaut, ou None si vert.
+def _main_red_motif(repo: str, fetch=_gh_json,
+                    checkrun_grain: bool = True) -> "str | None":
+    """#18686 + #18790 + #18796 + #32470 : motif de rouge observable sur la
+    branche par defaut, ou None si vert.
+
+    Deux grains, dans cet ordre :
+
+    1. **le grain des RUNS** -- le plus frais des workflows de
+       `MAIN_RED_WORKFLOWS`, pli latest-wins ;
+    2. **le grain du CHECK-RUN** (`_main_red_checkrun_motif`), consulte
+       SEULEMENT quand le premier ne rend aucune couleur. C'est le grain
+       de la sentinelle `main-red` (`merge_ready._scripts_tests_check`).
+
+    Pourquoi le second grain (#32470) : le grain des runs ne voit un run
+    que lorsqu'il est `completed`. Mesure du 2026-12-16 : a 10:23Z, le
+    run du commit rouge `b0584ae3fcc` etait encore `queued` -- son job
+    `Scripts Tests (CPU) (3)` etait pourtant TERMINE en `failure` -- et les
+    runs suivants de `main` etaient `cancelled`. La couleur de `main` etait
+    donc ILLISIBLE, la derogation restait fermee, et la PR qui reparait
+    `main` (#32460) attendait son plancher de 120 min pendant que la
+    sentinelle retenait le pool entier : les deux organes se bloquaient
+    mutuellement.
+
+    `checkrun_grain=False` coupe la seconde lecture : un appelant qui ne
+    veut pas lire l'historique de la branche (ou qui veut le grain des
+    runs seul) le demande explicitement.
 
     L'organe garde les EFFETS : il lit les runs des workflows de
     `MAIN_RED_WORKFLOWS` sur l'API, puis passe les MESURES au module pur,
@@ -1043,7 +1069,46 @@ def _main_red_motif(repo: str, fetch=_gh_json) -> "str | None":
         # sans verdict et prend le premier reellement conclu ; #19180 : un
         # `timed_out` ou un `startup_failure` EST un verdict (rouge).
         mesures.append((display_name, entries))
-    return md.main_red_motif(branch, mesures)
+    motif = md.main_red_motif(branch, mesures)
+    if motif is not None or not checkrun_grain:
+        return motif
+    return _main_red_checkrun_motif(repo, branch, fetch)
+
+
+def _main_red_checkrun_motif(repo: str, branch: str, fetch=_gh_json,
+                             limit: int = MAIN_RED_HISTORY_LIMIT) -> "str | None":
+    """#32470 : rouge de main au GRAIN DU CHECK-RUN -- le grain de la
+    sentinelle `main-red` (`merge_ready._scripts_tests_check`).
+
+    L'organe garde les EFFETS : il remonte l'historique de la branche par
+    defaut (borne `MAIN_RED_HISTORY_LIMIT`, celle de la sentinelle) puis
+    lit les check-runs de chaque commit, et passe les MESURES au module
+    pur, qui DECIDE (rouge / vert / remontee) et rend le motif. Les bornes
+    du jugement et la raison de chacune sont dans le module.
+
+    Une lecture muette ne prouve rien : le module rend None (fail-closed),
+    la derogation ne franchit jamais sur une absence de preuve.
+    """
+    try:
+        payload = fetch(
+            "repos/{}/commits?sha={}&per_page={}".format(repo, branch, limit)
+        )
+    except Exception:  # noqa: BLE001 -- fail-closed : une lecture muette ne
+        # prouve rien. Le gate ne doit pas tomber sur une lecture de plus.
+        return None
+    if not isinstance(payload, list):
+        return None
+    commits: list = []
+    for entry in payload:
+        if not isinstance(entry, dict) or not entry.get("sha"):
+            continue
+        sha = entry["sha"]
+        try:
+            runs = _latest_check_runs(repo, sha, fetch)
+        except Exception:  # noqa: BLE001 -- fail-closed : lecture IMPOSSIBLE
+            runs = None
+        commits.append((sha, runs))
+    return md.main_red_checkrun_motif(branch, commits)
 
 
 def _latest_check_runs(repo: str, ref: str, fetch=_gh_json, max_pages: int = 5):

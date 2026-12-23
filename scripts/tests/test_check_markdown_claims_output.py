@@ -194,6 +194,65 @@ class TestLiteratureSkip:
         pos = _lit_marker_pos("Pre-prose with claims like 0,47.\n## Sources\n")
         assert pos > 0 and pos < 200  # marker at line start of line 2
 
+    @pytest.mark.parametrize("prefix", ["#", "##", "###", "####", "#####", "######"])
+    def test_literature_heading_depth(self, prefix):
+        source = f"Introduction.\n{prefix} References academiques\n- CC BY 4.0\n"
+        assert _lit_marker_pos(source) == len("Introduction.\n")
+
+    def test_literature_marker_rejects_non_heading(self):
+        assert _lit_marker_pos("####### References\n") == -1
+        assert _lit_marker_pos("###References\n") == -1
+
+    def test_h3_sources_preserves_preceding_numeric_check(self, tmp_path):
+        head = "Le résultat affiché est 0,47. " + "Contexte pédagogique. " * 12
+        source = head + "\n### References academiques\n- Manuel, CC BY 4.0.\n"
+        path = tmp_path / "references.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    def test_short_numeric_claim_before_bibliography_remains_checked(self, tmp_path):
+        source = "Le résultat affiché est 0,47.\n### References\n- CC BY 4.0.\n"
+        path = tmp_path / "avant.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    def test_numeric_claim_after_bibliography_remains_checked(self, tmp_path):
+        source = (
+            "### References\n- Manuel, CC BY 4.0.\n"
+            "### Interpretation\nLe résultat affiché est 0,47.\n"
+        )
+        path = tmp_path / "suivi.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
+    @pytest.mark.parametrize("source", [
+        "```markdown\n### References\n```\nLe résultat affiché est 0,47.\n",
+        "### References\n- CC BY 4.0\n```markdown\n### Autre\n```\n"
+        "- CC BY 3.0\n### Interpretation\nLe résultat affiché est 0,47.\n",
+        "### References\n- CC BY 4.0\n### Interpretation\n"
+        "Le résultat affiché est 0,47.\n### Sources\n- CC BY 3.0\n",
+    ])
+    def test_fenced_headings_and_multiple_bibliographies(self, tmp_path, source):
+        path = tmp_path / "sections.ipynb"
+        path.write_text(json.dumps(_mk_nb([
+            _code_cell("measure()", [_stream_output("0.63")]),
+            _md_cell(source),
+        ])), encoding="utf-8")
+        result = check_notebook(path)
+        assert [finding["normalized"] for finding in result["findings"]] == ["0.47"]
+
     def test_pedagogical_cell_with_sources_tail_NOT_skipped(self):
         """#17830: prose ending with ## Sources still gets scanned.
 
@@ -315,7 +374,7 @@ class TestFuzzyPresent:
     def test_rounding_anywhere_in_output(self):
         """Clause (b) is position-independent: a value cited from a multi-row
         results table matches on its rounding. Both pairs are verbatim from
-        `Search-11-Metaheuristics.ipynb` cell 32 vs its md[35] table (#22769)."""
+        `Search-11-Metaheuristics-Python.ipynb` cell 32 vs its md[35] table (#22769)."""
         assert _fuzzy_present("1.75", "SA | 1.7465 | 12.8907 | 17.2632")
         assert _fuzzy_present("5.69", "RandomSearch | 51.3552 | 5.6888")
 
@@ -2774,6 +2833,73 @@ class TestFpFamilies24289:
         result = self._scan_tmp(tmp_path, cells)
         assert result["verdict"] == "FABRICATION_DETECTED"
         assert any(f["normalized"] == "40.0" for f in result["findings"])
+
+    # --- famille 2, suite : identifiants bibliographiques ------------------
+
+    def test_famille2_doi_identifier_not_a_measurement(self, tmp_path):
+        """FP mesure (GT-15d c.51, GT-16 c.52) : `doi:10.1016/j.geb...`
+        extrait '10.1016', un identifiant bibliographique, pas une mesure."""
+        cells = [
+            _code_cell("cite()", [_stream_output("done\n")]),
+            _md_cell(
+                "Voir l'article doi:10.1016/j.geb.2017.04.008 pour le detail."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+
+    def test_famille2_doi_like_number_in_prose_stays_detected(self, tmp_path):
+        """Faux negatif donne : '10,1016' HORS contexte DOI reste un claim
+        controle -- le filtre ne vise que l'identifiant entier."""
+        cells = [
+            _code_cell("cite()", [_stream_output("done\n")]),
+            _md_cell("Le rendement mesure vaut 10,1016 sur le corpus."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "10.1016" for f in result["findings"])
+
+    # --- famille 3, variante complement : 85 = 100 - 15,0 -----------------
+
+    def test_famille3_complement_percent_written_and_printed(self, tmp_path):
+        """FP donne (GT-20c c.14) : « 15,0 % ... 85,0 % » avec 15.0 %
+        imprime par la cellule de code -- 85 = 100 - 15,0, derivation
+        lisible dans la cellule."""
+        cells = [
+            _code_cell("count()", [_stream_output(
+                "raccourcis : 77760  (15.0 %)\n")]),
+            _md_cell(
+                "## Conclusion\n\n15,0 % des paires raccourcissent ; "
+                "85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result["findings"]
+
+    def test_famille3_complement_without_printed_complement_stays_detected(
+            self, tmp_path):
+        """Faux negatif donne : le complement 15,0 n'est imprime nulle part
+        -- le solveur ne trouve rien, 85,0 % reste un finding."""
+        cells = [
+            _code_cell("count()", [_stream_output("autre mesure : 42\n")]),
+            _md_cell(
+                "## Conclusion\n\n15,0 % des paires raccourcissent ; "
+                "85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "85.0" for f in result["findings"])
+
+    def test_famille3_complement_not_written_in_cell_stays_detected(
+            self, tmp_path):
+        """Faux negatif donne : le complement est imprime mais la cellule ne
+        l'ecrit pas avec son % -- la derivation n'est pas montree."""
+        cells = [
+            _code_cell("count()", [_stream_output(
+                "raccourcis : 77760  (15.0 %)\n")]),
+            _md_cell("## Conclusion\n\n85,0 % ne raccourcissent pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED"
+        assert any(f["normalized"] == "85.0" for f in result["findings"])
 
 
 class TestFpFamilies24289Residual:

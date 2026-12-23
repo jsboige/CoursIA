@@ -8,13 +8,13 @@ This script performs:
 4. Full execution (with anvil/foundry/testnet when available)
 
 Usage:
-    python scripts/validate_sc_notebooks.py                    # Full validation
-    python scripts/validate_sc_notebooks.py --quick            # Structure only
-    python scripts/validate_sc_notebooks.py --check-deps       # Check dependencies
-    python scripts/validate_sc_notebooks.py --execute          # Execute safe cells
-    python scripts/validate_sc_notebooks.py --execute --anvil  # Execute with anvil
-    python scripts/validate_sc_notebooks.py --notebook SC-15   # Single notebook
-    python scripts/validate_sc_notebooks.py --fix              # Auto-fix issues
+    python scripts/smartcontracts/validate_sc_notebooks.py                    # Full validation
+    python scripts/smartcontracts/validate_sc_notebooks.py --quick            # Structure only
+    python scripts/smartcontracts/validate_sc_notebooks.py --check-deps       # Check dependencies
+    python scripts/smartcontracts/validate_sc_notebooks.py --execute          # Execute safe cells
+    python scripts/smartcontracts/validate_sc_notebooks.py --execute --anvil  # Execute with anvil
+    python scripts/smartcontracts/validate_sc_notebooks.py --notebook SC-15   # Single notebook
+    python scripts/smartcontracts/validate_sc_notebooks.py --fix              # Auto-fix issues
 """
 
 import argparse

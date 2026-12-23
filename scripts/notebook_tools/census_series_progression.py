@@ -16,6 +16,21 @@ sous-serie (sous-dossier), il rend :
 4. les sous-series **d'un ou deux carnets**, avec la date du dernier commit
    de contenu (hors sorties et métadonnées), ou inconnue si ambiguë.
 
+**Les deux formes de sous-série** (doctrine §4ter de #30623) sont lues dans le
+registre `subseries_forms` : la forme A (sous-domaine) fait de l'escalier en
+fin de numérotation un défaut, la forme B (banc de recherche) l'admet — pour
+une sous-série **née ex nihilo** seulement. Une sous-série **non classée**
+garde la lecture par défaut (forme A, le cas général) et l'organe la signale
+au lieu de la laisser passer en silence.
+
+**Portée du point 1, à lire avant d'interpréter « admis »** : le détecteur ne
+voit que les carnets **déplacés** dans une sous-série, donc nés d'une descente.
+Pour eux la forme ne décide pas et ils restent tous des défauts. Un capstone
+né ex nihilo — le seul cas où la forme B admet l'escalier en fin — n'est pas
+détecté aujourd'hui : par le recensement, `admis` est donc toujours faux. La
+règle est encodée et testée à l'unité (`Capstone.admis`), pour que
+l'extension du détecteur n'ait pas à réapprendre la doctrine.
+
 **Regle organ-first** : la grammaire des noms vient de `naming_canon` (canon
 #5081), les trous de `numbering_holes` ; on les reutilise, on ne les reecrit
 pas. Le point 4 reprendra `census_frozen_subseries` (PR #29545) des son merge ;
@@ -42,6 +57,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from naming_canon import parse_name  # noqa: E402
 from numbering_holes import measure_paths  # noqa: E402
+from subseries_forms import FORME_B, escalier_admis, forme_de  # noqa: E402
 
 
 # --- donnees ----------------------------------------------------------------
@@ -53,6 +69,18 @@ class Capstone:
     current_number: str | None
     origin_number: str | None
     origin_path: str | None = None
+    subseries: str = ""
+    forme: str | None = None
+
+    @property
+    def nee_d_une_descente(self) -> bool:
+        """Vrai si le carnet est venu d'une descente (chemin d'origine connu)."""
+        return self.origin_path is not None
+
+    @property
+    def admis(self) -> bool:
+        """Vrai si l'escalier en fin est admis : forme B ET née ex nihilo."""
+        return escalier_admis(self.forme, nee_d_une_descente=self.nee_d_une_descente)
 
 
 @dataclass
@@ -82,24 +110,37 @@ class SeriesReport:
     accretion_runs: list[AccretionRun] = field(default_factory=list)
     holes: list[int] = field(default_factory=list)
     tiny_subseries: list[TinySubseries] = field(default_factory=list)
+    subseries_formes: dict[str, str | None] = field(default_factory=dict)
+
+    @property
+    def capstones_defauts(self) -> list[Capstone]:
+        """Les capstones qui restent un defaut (ni forme B nee ex nihilo)."""
+        return [c for c in self.capstones if not c.admis]
 
     @property
     def severity(self) -> int:
-        return (len(self.capstones) + len(self.accretion_runs)
+        return (len(self.capstones_defauts) + len(self.accretion_runs)
                 + len(self.holes) + len(self.tiny_subseries))
 
     def synthesis(self) -> str:
-        if self.severity == 0:
-            return "serie propre"
         parts = []
         if self.capstones:
-            parts.append("%d capstone(s)" % len(self.capstones))
+            # Le compte est celui des defauts ; un capstone admis est dit a
+            # part — jamais « 0 capstone(s) dont 1 admis » a cote d'une
+            # severite de 0.
+            texte = "%d capstone(s) en defaut" % len(self.capstones_defauts)
+            admis = len(self.capstones) - len(self.capstones_defauts)
+            if admis:
+                texte += ", %d admis (forme B)" % admis
+            parts.append(texte)
         if self.accretion_runs:
             parts.append("%d sequence(s) d'accretions" % len(self.accretion_runs))
         if self.holes:
             parts.append("%d trou(s)" % len(self.holes))
         if self.tiny_subseries:
             parts.append("%d sous-serie(s) minuscule(s)" % len(self.tiny_subseries))
+        if not parts:
+            return "serie propre"
         return ", ".join(parts)
 
 
@@ -108,7 +149,7 @@ class SeriesReport:
 def _git(repo: Path, *args: str) -> str:
     """Une commande git en lecture ; retourne stdout, ou '' en echec."""
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args],
+        r = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
                            capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
     except OSError:
@@ -313,7 +354,12 @@ def _subseries_dirs(series_paths: list[str], root: str) -> dict[str, list[str]]:
 
 
 def find_capstones(repo: Path, subs: dict[str, list[str]]) -> list[Capstone]:
-    """Point 1 : les carnets de sous-serie venus d'une descente (rename)."""
+    """Point 1 : les carnets de sous-serie venus d'une descente (rename).
+
+    Ce sont les seuls que le detecteur voie : un capstone ne ex nihilo n'a pas
+    de chemin d'origine et n'est pas rendu. Tous ceux qui sortent d'ici sont
+    donc `nee_d_une_descente`, et ne peuvent pas etre `admis` (doctrine §4ter).
+    """
     caps: list[Capstone] = []
     for path in sorted(c for lst in subs.values() for c in lst):
         origin = rename_origin(repo, path)
@@ -321,11 +367,14 @@ def find_capstones(repo: Path, subs: dict[str, list[str]]) -> list[Capstone]:
             continue
         base = path.rsplit("/", 1)[-1]
         origin_base = origin.rsplit("/", 1)[-1]
+        subseries = path.rsplit("/", 1)[0] if "/" in path else ""
         caps.append(Capstone(
             path=path,
             current_number=parse_name(base).number,
             origin_number=parse_name(origin_base).number,
             origin_path=origin,
+            subseries=subseries,
+            forme=forme_de(subseries),
         ))
     return caps
 
@@ -358,6 +407,7 @@ def census_series(repo: Path, prefix: str,
     report.accretion_runs = find_accretion_runs(series_paths, prefix)
     report.holes = find_holes(series_paths, prefix)
     report.tiny_subseries = find_tiny_subseries(repo, subs)
+    report.subseries_formes = {d: forme_de(d) for d in sorted(subs)}
     return report
 
 
@@ -388,15 +438,29 @@ def census(repo: Path, only: set[str] | None = None) -> list[SeriesReport]:
 
 # --- rendu ------------------------------------------------------------------
 
+def _marque_capstone(c: Capstone) -> str:
+    """Ce que la doctrine dit de ce capstone, en fin de ligne de rendu."""
+    if c.admis:
+        return " [escalier en fin admis, forme B]"
+    if c.forme == FORME_B:
+        # Seul cas ou le lecteur peut s'attendre a une exemption.
+        return " [ne d'une descente : la forme ne decide pas, defaut]"
+    return ""
+
+
 def render_text(reports: list[SeriesReport]) -> str:
     lignes: list[str] = []
     for r in reports:
         lignes.append("%s  [%s]  severite=%d" % (r.series, r.root, r.severity))
         lignes.append("  synthese : %s" % r.synthesis())
+        for chemin, forme in sorted(r.subseries_formes.items()):
+            lignes.append("  sous-serie : %s (forme %s)" % (
+                chemin, forme if forme else "non classee"))
         for c in r.capstones:
-            lignes.append("  capstone : %s (n=%s, origine %s%s)" % (
+            lignes.append("  capstone : %s (n=%s, origine %s%s)%s" % (
                 c.path, c.current_number, c.origin_number,
-                (" <- " + c.origin_path) if c.origin_path else ""))
+                (" <- " + c.origin_path) if c.origin_path else "",
+                _marque_capstone(c)))
         for a in r.accretion_runs:
             lignes.append("  accretion : %s (%d lettres)" % (a.label(), a.count))
         if r.holes:
@@ -408,6 +472,29 @@ def render_text(reports: list[SeriesReport]) -> str:
     if not reports:
         lignes.append("(aucune serie numerotee)")
     return "\n".join(lignes)
+
+
+def _capstone_json(c: Capstone) -> dict:
+    """L'enregistrement machine d'un capstone, ses proprietes incluses."""
+    record = asdict(c)
+    record["nee_d_une_descente"] = c.nee_d_une_descente
+    record["admis"] = c.admis
+    return record
+
+
+def to_json(report: SeriesReport) -> dict:
+    """L'enregistrement machine d'une serie, pour `--json`.
+
+    `asdict` ne porte que les champs : les proprietes qui font la synthese
+    (`severity`, `capstones_defauts`, et par capstone `admis`) sont ajoutees
+    ici. Sans elles, `--json` ne rendait ni la severite ni la liste des
+    capstones qui restent un defaut, que le rendu texte affiche.
+    """
+    record = asdict(report)
+    record["capstones"] = [_capstone_json(c) for c in report.capstones]
+    record["capstones_defauts"] = [c.path for c in report.capstones_defauts]
+    record["severity"] = report.severity
+    return record
 
 
 def main() -> int:
@@ -429,7 +516,7 @@ def main() -> int:
 
     if args.json:
         print(json.dumps({"repo": str(repo),
-                          "series": [asdict(r) for r in reports]},
+                          "series": [to_json(r) for r in reports]},
                          ensure_ascii=False, indent=2))
     else:
         print(render_text(reports))

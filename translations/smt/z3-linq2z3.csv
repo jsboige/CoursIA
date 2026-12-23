@@ -4370,22 +4370,111 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,r
 
 Le solveur n'a **pas été modifié** entre les Parties A-B et C. Les modèles (booléen avec `MkITE`, hiérarchique `int[][]`) sont identiques. Seule la **dernière ligne** de chaque section a changé : `Console.WriteLine` est devenu `display(HTML(...))`. C'est la preuve que l'architecture est **découplée** : le solveur produit des objets du domaine, le rendu est une fonction pure de ces objets.",,,,,,,,bde31eb27db0807f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,2a7878ad,markdown,fr,037e69737601ace7,### Exercices — Partie A : Modelisation declarative,,,,,,,,037e69737601ace7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,08151c18,markdown,fr,2c23cb4f640a7b9f,"#### Exercice 1 : Menu équilibré avec contrainte de glucides
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,08151c18,markdown,fr,d0c5b9726d9ce4b7,"#### Exemple guidé 1 — Menu équilibré avec contrainte de glucides (contribution de `bbgeo1020`, PR #31041)
+
+Cet énoncé a été résolu et rendu en TP (exercice d'origine EX-0622) : la résolution est conservée ci-dessous comme **exemple guidé**, avec son attribution. L'énoncé est gardé pour que l'exemple reste lisible seul ; un exercice de remplacement le suit.
 
 Ajoutez une contrainte sur les **glucides totaux** (entre 40g et 80g) au modèle d'optimisation (section 6). Le menu optimal doit toujours minimiser le cout, mais satisfaire cette contrainte supplementaire.
 
-**Indice** : Ajoutez un `IntExpr totalCarbs` avec le même pattern `MkITE` que `totalCal` et `totalProt`, puis ajoutez les contraintes `MkGe` / `MkLe`.",,,,,,,,2c23cb4f640a7b9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,21080ada,code,fr,6091fd6bdbb834c9,"// Exercice 1 : ajoutez la contrainte 40g <= glucides <= 80g au modèle de dichotomie de la section 6
-// Reprenez le code de la section 6 (solver + Push/Pop sur la borne) et ajoutez totalCarbs
+**Indice** : Ajoutez un `IntExpr totalCarbs` avec le même pattern `MkITE` que `totalCal` et `totalProt`, puis ajoutez les contraintes `MkGe` / `MkLe`.
+",,,,,,,,d0c5b9726d9ce4b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,21080ada,code,fr,c71762c22b49ea9b,"// Exemple guidé 1 — résolution conservée : contribution de bbgeo1020 (PR #31041), exercice d'origine EX-0622.
+// Exercice 1 : menu le moins cher avec 40g <= glucides <= 80g (modèle de la section 6 + contrainte de glucides).
+// Même modèle booléen : une variable par aliment, exactement 1 par catégorie, totaux via MkITE.
+// On factorise la construction du modèle dans une fonction pour pouvoir la rejouer avec d'autres bornes (cas limite).
 
-// TODO etudiant : implementer la contrainte de glucides
-// int minCarbs = 40, maxCarbs = 80;
-// IntExpr totalCarbs = ...
-// solver.Add(z3ctx.MkGe(totalCarbs, z3ctx.MkInt(minCarbs)));
-// solver.Add(z3ctx.MkLe(totalCarbs, z3ctx.MkInt(maxCarbs)));
+(int cost, List<FoodItem> menu)? CheapestMenuWithCarbs(int minCarbs, int maxCarbs)
+{
+    using var z3ctx = new Context();
+    var solver = z3ctx.MkSolver();
 
-Console.WriteLine(""Exercice a completer : contrainte de glucides"");",,,,,,,,6091fd6bdbb834c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3f97eb17,markdown,fr,c27c07c663671365,"#### Exercice 2 : Planificateur de repas multi-jours
+    var selections = foodDatabase
+        .Select((food, i) => new { Food = food, Var = (BoolExpr)z3ctx.MkConst($""sel_{i}_{food.Name}"", z3ctx.BoolSort) })
+        .ToList();
+
+    // Exactement 1 aliment par catégorie : au moins 1 (MkOr) + au plus 1 (exclusion deux à deux)
+    foreach (var cat in new[] { ""entree"", ""plat"", ""dessert"" })
+    {
+        var vars = selections.Where(s => s.Food.Category == cat).Select(s => s.Var).ToArray();
+        solver.Add(z3ctx.MkOr(vars));
+        for (int a = 0; a < vars.Length; a++)
+            for (int b = a + 1; b < vars.Length; b++)
+                solver.Add(z3ctx.MkNot(z3ctx.MkAnd(vars[a], vars[b])));
+    }
+
+    // Total d'une propriété nutritionnelle : somme des MkITE(sel, valeur, 0)
+    ArithExpr Total(Func<FoodItem, int> prop) =>
+        (ArithExpr)z3ctx.MkAdd(selections
+            .Select(s => (ArithExpr)z3ctx.MkITE(s.Var, z3ctx.MkInt(prop(s.Food)), z3ctx.MkInt(0)))
+            .ToArray());
+
+    var totalCal   = Total(f => f.Calories);
+    var totalProt  = Total(f => f.Protein);
+    var totalCost  = Total(f => f.Cost);
+    var totalCarbs = Total(f => f.Carbs);   // <-- nouveau : glucides totaux
+
+    solver.Add(z3ctx.MkGe(totalCal, z3ctx.MkInt(600)));
+    solver.Add(z3ctx.MkLe(totalCal, z3ctx.MkInt(900)));
+    solver.Add(z3ctx.MkGe(totalProt, z3ctx.MkInt(25)));
+    solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(1200)));
+    solver.Add(z3ctx.MkGe(totalCarbs, z3ctx.MkInt(minCarbs)));   // <-- nouveau
+    solver.Add(z3ctx.MkLe(totalCarbs, z3ctx.MkInt(maxCarbs)));   // <-- nouveau
+
+    // Dichotomie sur le coût (Push/Pop), comme en section 6
+    int lo = 0, hi = 1200, bestCost = -1;
+    while (lo <= hi)
+    {
+        int mid = (lo + hi) / 2;
+        solver.Push();
+        solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(mid)));
+        var r = solver.Check();
+        solver.Pop();
+        if (r == Status.SATISFIABLE) { bestCost = mid; hi = mid - 1; }
+        else lo = mid + 1;
+    }
+    if (bestCost < 0) return null;   // aucun menu ne respecte les contraintes
+
+    solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(bestCost)));
+    solver.Check();
+    var model = solver.Model;
+    var menu = selections.Where(s => model.Eval(s.Var, true).BoolValue == Z3_lbool.Z3_L_TRUE)
+                         .Select(s => s.Food).ToList();
+    return (bestCost, menu);
+}
+
+var res1 = CheapestMenuWithCarbs(40, 80);
+if (res1 is null)
+    Console.WriteLine(""Aucun menu ne satisfait les contraintes (40g <= glucides <= 80g)."");
+else
+{
+    var (best1, menu1) = res1.Value;
+    Console.WriteLine($""Menu le moins cher avec 40g <= glucides <= 80g : {best1 / 100.0:F2} EUR"");
+    foreach (var f in menu1)
+        Console.WriteLine($""  [{f.Category}] {f.Name} : {f.Calories} kcal, {f.Protein}g prot, {f.Carbs}g gluc, {f.Cost / 100.0:F2} EUR"");
+    Console.WriteLine($""  === Total : {menu1.Sum(f => f.Calories)} kcal, {menu1.Sum(f => f.Protein)}g prot, ""
+                    + $""{menu1.Sum(f => f.Carbs)}g gluc, {menu1.Sum(f => f.Cost) / 100.0:F2} EUR ==="");
+
+    // Vérification indépendante : énumération exhaustive des 36 menus (même contraintes, sans Z3)
+    var all = from e in foodDatabase.Where(f => f.Category == ""entree"")
+              from p in foodDatabase.Where(f => f.Category == ""plat"")
+              from d in foodDatabase.Where(f => f.Category == ""dessert"")
+              let m = new[] { e, p, d }
+              where m.Sum(f => f.Calories) is >= 600 and <= 900
+                 && m.Sum(f => f.Protein) >= 25
+                 && m.Sum(f => f.Cost) <= 1200
+                 && m.Sum(f => f.Carbs) is >= 40 and <= 80
+              select m.Sum(f => f.Cost);
+    int bruteBest = all.Min();
+    Console.WriteLine($""\nVérification par énumération : {all.Count()} menus valides, coût minimum = {bruteBest / 100.0:F2} EUR ""
+                    + $""-> {(bruteBest == best1 ? ""identique au solveur"" : ""DIFFÉRENT du solveur !"")}"");
+}
+
+// Cas limite : une fenêtre de glucides impossible (<= 20g) doit rendre le problème UNSAT
+var resLimite = CheapestMenuWithCarbs(0, 20);
+Console.WriteLine($""Cas limite (glucides <= 20g) : {(resLimite is null ? ""aucun menu possible (UNSAT), comme attendu"" : $""menu trouvé à {resLimite.Value.cost / 100.0:F2} EUR"")}"");",,,,,,,,c71762c22b49ea9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3f97eb17,markdown,fr,6072920aeb734f19,"#### Exemple guidé 2 — Planificateur de repas multi-jours (contribution de `bbgeo1020`, PR #31041)
+
+Cet énoncé a été résolu et rendu en TP (exercice d'origine EX-0623) : la résolution est conservée ci-dessous comme **exemple guidé**, avec son attribution.
 
 Etendez le modèle pour planifier un menu sur **2 jours** (6 repas : 2 entrees, 2 plats, 2 desserts) sans répétition. Contrainte : chaque aliment ne peut etre sélectionné qu'**au maximum 1 fois**.
 
@@ -4393,15 +4482,119 @@ Etendez le modèle pour planifier un menu sur **2 jours** (6 repas : 2 entrees, 
 
 **Étape 2** : Ajoutez la contrainte de non-répétition (un aliment ne peut pas etre vrai dans 2 groupes différents).
 
-**Indice** : Pour chaque aliment, la somme de ses apparitions dans les différents repas doit etre <= 1.",,,,,,,,c27c07c663671365,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3b5286f9,code,fr,dc395c1187dada4a,"// Exercice 2 : planificateur multi-jours sans répétition
+**Indice** : Pour chaque aliment, la somme de ses apparitions dans les différents repas doit etre <= 1.
+",,,,,,,,6072920aeb734f19,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3b5286f9,code,fr,d14a7066dc2bd729,"// Exemple guidé 2 — résolution conservée : contribution de bbgeo1020 (PR #31041), exercice d'origine EX-0623.
+// Exercice 2 : planificateur sur 2 jours (2 entrées, 2 plats, 2 desserts), chaque aliment servi au plus 1 fois.
+// Modèle : une variable booléenne sel[(jour, aliment)]. Le groupe (jour, catégorie) contient les variables
+// des aliments de cette catégorie pour ce jour.
+// Contraintes :
+//   - chaque jour : exactement 1 aliment par catégorie ;
+//   - chaque jour : la fenêtre nutritionnelle de la section 4 (600-900 kcal, >= 25g protéines, <= 12 EUR) ;
+//   - non-répétition : pour chaque aliment, somme de ses apparitions sur les 2 jours <= 1.
+// Objectif : minimiser le coût total des 2 jours par dichotomie (Push/Pop).
 
-// TODO etudiant : créer les variables pour 2 jours de menus
-// Indice : utilisez un dictionnaire (jour, catégorie) -> BoolExpr[]
-// Pour la non-répétition : pour chaque aliment, sum(apparitions) <= 1
+int nbJours = 2;
+string[] categories = { ""entree"", ""plat"", ""dessert"" };
 
-Console.WriteLine(""Exercice a completer : planificateur multi-jours"");",,,,,,,,dc395c1187dada4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,0e611287,markdown,fr,e031a6fcaa42254b,"#### Exercice 3 : Ajout d'un plat supplementaire (boisson)
+using (var z3ctx = new Context())
+{
+    var solver = z3ctx.MkSolver();
+    IntExpr Un = z3ctx.MkInt(1), Zero = z3ctx.MkInt(0);
+
+    // sel[(j, i)] = true ssi l'aliment i est servi le jour j
+    var sel = new Dictionary<(int jour, int aliment), BoolExpr>();
+    for (int j = 0; j < nbJours; j++)
+        for (int i = 0; i < foodDatabase.Count; i++)
+            sel[(j, i)] = z3ctx.MkBoolConst($""j{j}_{i}_{foodDatabase[i].Name}"");
+
+    // Groupes (jour, catégorie) -> variables, comme suggéré par l'énoncé
+    var groupes = new Dictionary<(int jour, string cat), BoolExpr[]>();
+    foreach (var j in Enumerable.Range(0, nbJours))
+        foreach (var cat in categories)
+            groupes[(j, cat)] = Enumerable.Range(0, foodDatabase.Count)
+                .Where(i => foodDatabase[i].Category == cat).Select(i => sel[(j, i)]).ToArray();
+
+    ArithExpr Somme(IEnumerable<ArithExpr> termes) => (ArithExpr)z3ctx.MkAdd(termes.ToArray());
+    ArithExpr Compte(IEnumerable<BoolExpr> vars) => Somme(vars.Select(v => (ArithExpr)z3ctx.MkITE(v, Un, Zero)));
+    ArithExpr TotalJour(int j, Func<FoodItem, int> prop) =>
+        Somme(Enumerable.Range(0, foodDatabase.Count)
+            .Select(i => (ArithExpr)z3ctx.MkITE(sel[(j, i)], z3ctx.MkInt(prop(foodDatabase[i])), Zero)));
+
+    // (1) Exactement 1 aliment par (jour, catégorie)
+    foreach (var g in groupes.Values)
+        solver.Add(z3ctx.MkEq(Compte(g), Un));
+
+    // (2) Fenêtre nutritionnelle de chaque jour
+    for (int j = 0; j < nbJours; j++)
+    {
+        solver.Add(z3ctx.MkGe(TotalJour(j, f => f.Calories), z3ctx.MkInt(600)));
+        solver.Add(z3ctx.MkLe(TotalJour(j, f => f.Calories), z3ctx.MkInt(900)));
+        solver.Add(z3ctx.MkGe(TotalJour(j, f => f.Protein), z3ctx.MkInt(25)));
+        solver.Add(z3ctx.MkLe(TotalJour(j, f => f.Cost), z3ctx.MkInt(1200)));
+    }
+
+    // (3) Non-répétition : chaque aliment apparaît au plus 1 fois sur l'ensemble des jours
+    for (int i = 0; i < foodDatabase.Count; i++)
+    {
+        int ii = i;
+        solver.Add(z3ctx.MkLe(Compte(Enumerable.Range(0, nbJours).Select(j => sel[(j, ii)])), Un));
+    }
+
+    // (4) Coût total minimal sur les 2 jours, par dichotomie
+    var coutTotal = Somme(Enumerable.Range(0, nbJours).Select(j => TotalJour(j, f => f.Cost)));
+    int lo = 0, hi = 1200 * nbJours, best = -1;
+    while (lo <= hi)
+    {
+        int mid = (lo + hi) / 2;
+        solver.Push();
+        solver.Add(z3ctx.MkLe(coutTotal, z3ctx.MkInt(mid)));
+        var r = solver.Check();
+        solver.Pop();
+        if (r == Status.SATISFIABLE) { best = mid; hi = mid - 1; } else lo = mid + 1;
+    }
+
+    if (best < 0)
+        Console.WriteLine(""Aucun plan sur 2 jours ne respecte les contraintes."");
+    else
+    {
+        solver.Add(z3ctx.MkLe(coutTotal, z3ctx.MkInt(best)));
+        solver.Check();
+        var model = solver.Model;
+        bool Choisi(int j, int i) => model.Eval(sel[(j, i)], true).BoolValue == Z3_lbool.Z3_L_TRUE;
+
+        Console.WriteLine($""Plan sur {nbJours} jours, coût total minimal = {best / 100.0:F2} EUR\n"");
+        var dejaServis = new List<string>();
+        for (int j = 0; j < nbJours; j++)
+        {
+            var menu = Enumerable.Range(0, foodDatabase.Count).Where(i => Choisi(j, i)).Select(i => foodDatabase[i]).ToList();
+            Console.WriteLine($""Jour {j + 1} : {string.Join("" + "", menu.Select(f => f.Name))}"");
+            Console.WriteLine($""         {menu.Sum(f => f.Calories)} kcal, {menu.Sum(f => f.Protein)}g prot, {menu.Sum(f => f.Cost) / 100.0:F2} EUR"");
+            dejaServis.AddRange(menu.Select(f => f.Name));
+        }
+
+        // Vérification indépendante (sans Z3) : non-répétition, 6 repas, 1 par catégorie et par jour
+        bool sansRepetition = dejaServis.Distinct().Count() == dejaServis.Count;
+        bool unParCategorie = Enumerable.Range(0, nbJours).All(j => categories.All(cat =>
+            Enumerable.Range(0, foodDatabase.Count).Count(i => Choisi(j, i) && foodDatabase[i].Category == cat) == 1));
+        Console.WriteLine($""\nVérifications : {dejaServis.Count} plats servis (6 attendus), sans répétition = {sansRepetition}, 1 par catégorie et par jour = {unParCategorie}"");
+
+        // Vérification de l'optimum par énumération des paires de menus valides et disjoints
+        var menusValides = (from e in foodDatabase.Where(f => f.Category == ""entree"")
+                            from p in foodDatabase.Where(f => f.Category == ""plat"")
+                            from d in foodDatabase.Where(f => f.Category == ""dessert"")
+                            let m = new[] { e, p, d }
+                            where m.Sum(f => f.Calories) is >= 600 and <= 900 && m.Sum(f => f.Protein) >= 25 && m.Sum(f => f.Cost) <= 1200
+                            select m).ToList();
+        int bruteBest = (from m1 in menusValides from m2 in menusValides
+                         where !m1.Intersect(m2).Any()
+                         select m1.Sum(f => f.Cost) + m2.Sum(f => f.Cost)).Min();
+        Console.WriteLine($""Vérification par énumération : coût minimal = {bruteBest / 100.0:F2} EUR -> {(bruteBest == best ? ""identique au solveur"" : ""DIFFÉRENT !"")}"");
+    }
+}",,,,,,,,d14a7066dc2bd729,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,0e611287,markdown,fr,4b93b9ebbc6c7797,"#### Exemple guidé 3 — Ajout d'un plat supplementaire (boisson) (contribution de `bbgeo1020`, PR #31041)
+
+Cet énoncé a été résolu et rendu en TP (exercice d'origine EX-0624) : la résolution est conservée ci-dessous comme **exemple guidé**, avec son attribution.
 
 Ajoutez une catégorie **""boisson""** a la base de données (3 boissons) et modifiez le modèle d'optimisation pour inclure exactement 1 boisson par repas. Verifiez que les contraintes nutritionnelles sont toujours satisfaites.
 
@@ -4409,15 +4602,110 @@ Ajoutez une catégorie **""boisson""** a la base de données (3 boissons) et mod
 
 **Étape 2** : Ajoutez le groupe ""boisson"" dans les contraintes `ExactlyOne`.
 
-**Étape 3** : Re-executez l'optimisation et comparez le nouveau menu optimal.",,,,,,,,e031a6fcaa42254b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3b1388df,code,fr,72d3498c22ea4739,"// Exercice 3 : ajout d'une catégorie boisson
+**Étape 3** : Re-executez l'optimisation et comparez le nouveau menu optimal.
+",,,,,,,,4b93b9ebbc6c7797,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,3b1388df,code,fr,8f5da7d69bb6d685,"// Exemple guidé 3 — résolution conservée : contribution de bbgeo1020 (PR #31041), exercice d'origine EX-0624.
+// Exercice 3 : ajout d'une catégorie ""boisson"" (3 boissons) et d'exactement 1 boisson par repas.
+// On travaille sur une COPIE de la base (foodDatabaseAvecBoissons) : foodDatabase reste inchangée, car
+// d'autres cellules (bornes d'index de la section 7, exercice 4) dépendent de son contenu et de son ordre.
 
-// TODO etudiant : ajouter 3 boissons a foodDatabase
-// Exemples : eau (0 kcal), jus d'orange (110 kcal, 25g glucides), vin (85 kcal)
-// TODO etudiant : ajouter la contrainte ExactlyOne pour la catégorie boisson
+var boissons = new List<FoodItem>
+{
+    new FoodItem { Name = ""Eau minerale"",   Calories = 0,   Protein = 0, Carbs = 0,  Fat = 0, Cost = 50,  Category = ""boisson"" },
+    new FoodItem { Name = ""Jus d'orange"",   Calories = 110, Protein = 2, Carbs = 25, Fat = 0, Cost = 250, Category = ""boisson"" },
+    new FoodItem { Name = ""Verre de vin"",   Calories = 85,  Protein = 0, Carbs = 3,  Fat = 0, Cost = 400, Category = ""boisson"" },
+};
+var foodDatabaseAvecBoissons = foodDatabase.Concat(boissons).ToList();
 
-Console.WriteLine(""Exercice a completer : ajout de boissons"");",,,,,,,,72d3498c22ea4739,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,36027fdb,markdown,fr,112ad15a6eab1b1c,"#### Exercice 4 : Modèle hiérarchique combiné (montée en gamme + permutation)
+// Menu le moins cher (dichotomie) sur une base et une liste de catégories données.
+(int cost, List<FoodItem> menu)? MenuLeMoinsCher(List<FoodItem> baseAliments, string[] cats)
+{
+    using var z3ctx = new Context();
+    var solver = z3ctx.MkSolver();
+    var selections = baseAliments
+        .Select((food, i) => new { Food = food, Var = z3ctx.MkBoolConst($""sel_{i}_{food.Name}"") })
+        .ToList();
+
+    // ExactlyOne par catégorie (la boisson est simplement une catégorie de plus)
+    foreach (var cat in cats)
+    {
+        var vars = selections.Where(s => s.Food.Category == cat).Select(s => s.Var).ToArray();
+        solver.Add(z3ctx.MkOr(vars));
+        for (int a = 0; a < vars.Length; a++)
+            for (int b = a + 1; b < vars.Length; b++)
+                solver.Add(z3ctx.MkNot(z3ctx.MkAnd(vars[a], vars[b])));
+    }
+    // Les aliments d'une catégorie non demandée ne sont jamais choisis
+    foreach (var s in selections.Where(s => !cats.Contains(s.Food.Category)))
+        solver.Add(z3ctx.MkNot(s.Var));
+
+    ArithExpr Total(Func<FoodItem, int> prop) =>
+        (ArithExpr)z3ctx.MkAdd(selections
+            .Select(s => (ArithExpr)z3ctx.MkITE(s.Var, z3ctx.MkInt(prop(s.Food)), z3ctx.MkInt(0))).ToArray());
+
+    var totalCal = Total(f => f.Calories);
+    var totalCost = Total(f => f.Cost);
+    solver.Add(z3ctx.MkGe(totalCal, z3ctx.MkInt(600)));
+    solver.Add(z3ctx.MkLe(totalCal, z3ctx.MkInt(900)));
+    solver.Add(z3ctx.MkGe(Total(f => f.Protein), z3ctx.MkInt(25)));
+    solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(1200)));
+
+    int lo = 0, hi = 1200, best = -1;
+    while (lo <= hi)
+    {
+        int mid = (lo + hi) / 2;
+        solver.Push();
+        solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(mid)));
+        var r = solver.Check();
+        solver.Pop();
+        if (r == Status.SATISFIABLE) { best = mid; hi = mid - 1; } else lo = mid + 1;
+    }
+    if (best < 0) return null;
+    solver.Add(z3ctx.MkLe(totalCost, z3ctx.MkInt(best)));
+    solver.Check();
+    var model = solver.Model;
+    return (best, selections.Where(s => model.Eval(s.Var, true).BoolValue == Z3_lbool.Z3_L_TRUE).Select(s => s.Food).ToList());
+}
+
+void AfficherMenu(string titre, (int cost, List<FoodItem> menu)? res)
+{
+    if (res is null) { Console.WriteLine($""{titre} : aucun menu possible (UNSAT)""); return; }
+    var (cost, menu) = res.Value;
+    Console.WriteLine($""{titre} : {cost / 100.0:F2} EUR"");
+    foreach (var f in menu)
+        Console.WriteLine($""  [{f.Category}] {f.Name} : {f.Calories} kcal, {f.Protein}g prot, {f.Cost / 100.0:F2} EUR"");
+    Console.WriteLine($""  === Total : {menu.Sum(f => f.Calories)} kcal, {menu.Sum(f => f.Protein)}g prot, {cost / 100.0:F2} EUR ===\n"");
+}
+
+Console.WriteLine($""Base étendue : {foodDatabaseAvecBoissons.Count} aliments (foodDatabase d'origine : {foodDatabase.Count}, inchangée)\n"");
+var sansBoisson = MenuLeMoinsCher(foodDatabase, new[] { ""entree"", ""plat"", ""dessert"" });
+var avecBoisson = MenuLeMoinsCher(foodDatabaseAvecBoissons, new[] { ""entree"", ""plat"", ""dessert"", ""boisson"" });
+AfficherMenu(""Optimum sans boisson (section 6)"", sansBoisson);
+AfficherMenu(""Optimum avec 1 boisson"", avecBoisson);
+
+// Vérification indépendante : les contraintes nutritionnelles sont-elles satisfaites par le menu avec boisson ?
+if (avecBoisson is not null)
+{
+    var m = avecBoisson.Value.menu;
+    bool ok = m.Count(f => f.Category == ""boisson"") == 1
+           && m.Sum(f => f.Calories) is >= 600 and <= 900
+           && m.Sum(f => f.Protein) >= 25
+           && m.Sum(f => f.Cost) <= 1200;
+    Console.WriteLine($""Vérification : exactement 1 boisson et contraintes nutritionnelles respectées = {ok}"");
+    // Optimum par énumération (3 x 4 x 3 x 3 = 108 menus)
+    var cats4 = new[] { ""entree"", ""plat"", ""dessert"", ""boisson"" };
+    var tous = cats4.Aggregate(new List<List<FoodItem>> { new() },
+        (acc, cat) => acc.SelectMany(prefix => foodDatabaseAvecBoissons.Where(f => f.Category == cat)
+                                                 .Select(f => prefix.Append(f).ToList())).ToList());
+    int bruteBest = tous.Where(x => x.Sum(f => f.Calories) is >= 600 and <= 900 && x.Sum(f => f.Protein) >= 25 && x.Sum(f => f.Cost) <= 1200)
+                        .Min(x => x.Sum(f => f.Cost));
+    Console.WriteLine($""Vérification par énumération ({tous.Count} menus) : coût minimal = {bruteBest / 100.0:F2} EUR -> ""
+                    + $""{(bruteBest == avecBoisson.Value.cost ? ""identique au solveur"" : ""DIFFÉRENT !"")}"");
+    Console.WriteLine($""Surcoût de la boisson obligatoire : {(avecBoisson.Value.cost - sansBoisson.Value.cost) / 100.0:F2} EUR"");
+}",,,,,,,,8f5da7d69bb6d685,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,36027fdb,markdown,fr,e3af200e488d05b7,"#### Exemple guidé 4 — Modèle hiérarchique combiné (contribution de `bbgeo1020`, PR #31041)
+
+Cet énoncé a été résolu et rendu en TP (exercice d'origine EX-0625) : la résolution est conservée ci-dessous comme **exemple guidé**, avec son attribution.
 
 La section 7 a montré deux variantes *séparées* du théorème `WeeklyPlan` : montée en gamme (variante A) et permutation totale (variante B). Construisez maintenant un **modèle unique** qui combine les deux familles de contraintes :
 
@@ -4428,20 +4716,73 @@ La section 7 a montré deux variantes *séparées* du théorème `WeeklyPlan` : 
 
 **Indice — lisibilité .NET Interactive.** Pour garder le notebook lisible, déclarez les bornes **dans la même cellule** que le `Solve()` qui les capture. La capture cross-cell est désormais fonctionnelle (le fix fork `AssertConstraints` lève l'ancien blocage), mais la même cellule reste le pattern le plus clair pour un exercice autonome.
 
-**Indice — `Distinct` cross-row.** `Z3Methods.Distinct(p.Plan[0][0], p.Plan[1][0], p.Plan[2][0])` s'applique directement à une colonne d'un `int[][]` (même marqueur que les lignes/colonnes d'un Sudoku, notebook 05).",,,,,,,,112ad15a6eab1b1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,aa925fc9,code,fr,5a4622af6b032be3,"// Exercice 4 : modèle hiérarchique combiné (montée en gamme sur les plats + permutation des entrées/desserts).
-// Recommandation .NET Interactive : gardez idéalement les bornes et le Solve() dans la même cellule
-// (la capture cross-cell fonctionne désormais grâce au fix fork AssertConstraints, mais la même cellule
-// reste le pattern le plus lisible).
+**Indice — `Distinct` cross-row.** `Z3Methods.Distinct(p.Plan[0][0], p.Plan[1][0], p.Plan[2][0])` s'applique directement à une colonne d'un `int[][]` (même marqueur que les lignes/colonnes d'un Sudoku, notebook 05).
+",,,,,,,,e3af200e488d05b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,aa925fc9,code,fr,fc103c50ab782e1b,"// Exemple guidé 4 — résolution conservée : contribution de bbgeo1020 (PR #31041), exercice d'origine EX-0625.
+// Exercice 4 : modèle hiérarchique combiné sur WeeklyPlan (int[][] : 3 jours x 3 créneaux).
+//   - plats : montée en gamme -> Plan[0][1] < Plan[1][1] < Plan[2][1]
+//   - entrées ET desserts : permutation totale -> Z3Methods.Distinct sur chaque colonne
+// Les bornes de catégorie sont recalculées dans cette cellule, à côté du Solve() qui les capture.
 
-// TODO etudiant : recalculer les bornes de categorie ici (entLo/entHi/pltLo/pltHi/desLo/desHi)
-//   via foodDatabase.FindIndex / FindLastIndex
-// TODO etudiant : construire ctx.NewTheorem<WeeklyPlan>() avec les bornes par creneau
-// TODO etudiant : plats en montee en gamme -> p.Plan[0][1] < p.Plan[1][1], p.Plan[1][1] < p.Plan[2][1]
-// TODO etudiant : entrees + desserts en permutation -> Z3Methods.Distinct(p.Plan[0][k], p.Plan[1][k], p.Plan[2][k])
-// TODO etudiant : resoudre et afficher le plan combine
+int e4EntLo = foodDatabase.FindIndex(f => f.Category == ""entree"");
+int e4EntHi = foodDatabase.FindLastIndex(f => f.Category == ""entree"");
+int e4PltLo = foodDatabase.FindIndex(f => f.Category == ""plat"");
+int e4PltHi = foodDatabase.FindLastIndex(f => f.Category == ""plat"");
+int e4DesLo = foodDatabase.FindIndex(f => f.Category == ""dessert"");
+int e4DesHi = foodDatabase.FindLastIndex(f => f.Category == ""dessert"");
+Console.WriteLine($""Bornes -> entrées [{e4EntLo},{e4EntHi}], plats [{e4PltLo},{e4PltHi}], desserts [{e4DesLo},{e4DesHi}]"");
 
-Console.WriteLine(""Exercice a completer : modele hierarchique combine"");",,,,,,,,5a4622af6b032be3,,,,,,,,,,,,,,,
+using (var ctxCombi = new Z3Context { DefaultCollectionHandling = CollectionHandling.Array })
+{
+    var combi = ctxCombi.NewTheorem<WeeklyPlan>();
+
+    // Bornes de catégorie pour chaque jour et chaque créneau
+    for (int j = 0; j < 3; j++)
+    {
+        int jj = j;
+        combi = combi.Where(p => p.Plan[jj][0] >= e4EntLo && p.Plan[jj][0] <= e4EntHi);
+        combi = combi.Where(p => p.Plan[jj][1] >= e4PltLo && p.Plan[jj][1] <= e4PltHi);
+        combi = combi.Where(p => p.Plan[jj][2] >= e4DesLo && p.Plan[jj][2] <= e4DesHi);
+    }
+
+    // Plats : montée en gamme (index strictement croissant)
+    combi = combi.Where(p => p.Plan[0][1] < p.Plan[1][1]);
+    combi = combi.Where(p => p.Plan[1][1] < p.Plan[2][1]);
+
+    // Entrées et desserts : permutation totale (contrainte globale Distinct cross-row)
+    combi = combi.Where(p => Z3Methods.Distinct(p.Plan[0][0], p.Plan[1][0], p.Plan[2][0]));
+    combi = combi.Where(p => Z3Methods.Distinct(p.Plan[0][2], p.Plan[1][2], p.Plan[2][2]));
+
+    var swCombi = System.Diagnostics.Stopwatch.StartNew();
+    var planCombi = combi.Solve();
+    swCombi.Stop();
+
+    if (planCombi is null)
+        Console.WriteLine(""Modèle combiné : UNSAT"");
+    else
+    {
+        Console.WriteLine($""\nModèle combiné (montée en gamme + permutation) résolu en {swCombi.Elapsed.TotalMilliseconds:F1} ms\n"");
+        for (int j = 0; j < 3; j++)
+        {
+            var e = foodDatabase[planCombi.Plan[j][0]];
+            var pl = foodDatabase[planCombi.Plan[j][1]];
+            var d = foodDatabase[planCombi.Plan[j][2]];
+            Console.WriteLine($""Jour {j + 1} : {e.Name,-18} | {pl.Name,-18} | {d.Name,-20}  ({e.Calories + pl.Calories + d.Calories} kcal)"");
+        }
+
+        // Vérification indépendante de la solution (recalculée en C#, sans le solveur)
+        var col = (int k) => Enumerable.Range(0, 3).Select(j => planCombi.Plan[j][k]).ToArray();
+        bool bornesOk = Enumerable.Range(0, 3).All(j =>
+            planCombi.Plan[j][0] >= e4EntLo && planCombi.Plan[j][0] <= e4EntHi &&
+            planCombi.Plan[j][1] >= e4PltLo && planCombi.Plan[j][1] <= e4PltHi &&
+            planCombi.Plan[j][2] >= e4DesLo && planCombi.Plan[j][2] <= e4DesHi);
+        bool montee = col(1)[0] < col(1)[1] && col(1)[1] < col(1)[2];
+        bool entreesDistinctes = col(0).Distinct().Count() == 3;
+        bool dessertsDistincts = col(2).Distinct().Count() == 3;
+        Console.WriteLine($""\nVérifications : catégories respectées = {bornesOk}, plats croissants = {montee}, ""
+                        + $""entrées distinctes = {entreesDistinctes}, desserts distincts = {dessertsDistincts}"");
+    }
+}",,,,,,,,fc103c50ab782e1b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,899bec67,markdown,fr,a0329579ddc220f5,### Exercices — Partie B : Couplage hebdomadaire,,,,,,,,a0329579ddc220f5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,21e32d08,markdown,fr,f75e46e672bed449,#### Exercice 1 : Fenêtre de proteines par jour,,,,,,,,f75e46e672bed449,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,5e05978d,code,fr,2568350f4b2565c8,"// Exercice 1 : Fenetre de proteines par jour.
@@ -5685,11 +6026,11 @@ disjonction-liée naïve explose dès la construction).
 ***
 
 *Série SMT / Z3.Linq — voir le [README](README.md) pour le parcours complet.*",,,,,,,,81d356dd01ed7815,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb,a6f26a1c,markdown,fr,370c6768f2a9f20f,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb,a6f26a1c,markdown,fr,67029a52eb86f5bf,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
 
 [10 — Génération de témoins →](10_Witness_Generation_Automata.ipynb)
 
-**Clôture du bloc meal-planner (Epic #4677).** La modélisation déclarative ([06](06_Meal_Planner_Modelisation.ipynb)) a posé les modèles du planificateur sur un corpus jouet ; la couche de données ([07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) a construit le corpus réel — recettes RecipeML appariées à Ciqual ANSES 2025 **sans faux positifs** et agrégées **pondérées par la masse**. Ce notebook branche enfin le solveur sur ces données réelles, et y rencontre le problème que les corpus jouets masquaient : à l'échelle, l'encodage naïf explose dès la **construction**, l'encodage le plus **compact** (théorie des tableaux) devient **insoluble**, et seul l'encodage **one-hot pseudo-booléen** se construit instantanément et se résout.
+**Le maillon final du bloc meal-planner.** La modélisation déclarative ([06](06_Meal_Planner_Modelisation.ipynb)) a posé les modèles du planificateur sur un corpus jouet ; la couche de données ([07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) a construit le corpus réel — recettes RecipeML appariées à Ciqual ANSES 2025 **sans faux positifs** et agrégées **pondérées par la masse**. Ce notebook branche enfin le solveur sur ces données réelles, et y rencontre le problème que les corpus jouets masquaient : à l'échelle, l'encodage naïf explose dès la **construction**, l'encodage le plus **compact** (théorie des tableaux) devient **insoluble**, et seul l'encodage **one-hot pseudo-booléen** se construit instantanément et se résout.
 
 > **Stack : B (API `Microsoft.Z3` brute)** — le cœur de la leçon est l'encodage **pseudo-booléen** (`MkPBEq` / `MkPBLe` / `MkPBGe`), une famille de contraintes que le DSL Z3.Linq n'expose pas (cf. [README, « Les deux stacks »](README.md#les-deux-stacks)).
 
@@ -5705,7 +6046,7 @@ Le livre traite ce choix d'encodage en deux endroits, sans jamais mesurer le cas
 
 Aucune instance n'est reprise à l'identique : l'ouvrage découpe un jouet de carton en plaques, le carnet compose des menus, et aucune donnée n'est commune. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq — laquelle n'offre pas les contraintes pseudo-booléennes, ce qui oblige le carnet à passer par l'API brute pour cette comparaison, et c'est là qu'il trouve l'écart de neuf fois entre la contrainte native et son expansion.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,370c6768f2a9f20f,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,67029a52eb86f5bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb,228ddea8,markdown,fr,3c422d345df66a8f,"## Objectifs d'apprentissage
 
 - Consommer la **couche de données** construite par le notebook 07 (cache JSON : vecteurs nutritionnels **pondérés par la masse**, appariement curé sans faux positifs).
@@ -6173,7 +6514,7 @@ using Microsoft.Automata;
 using Microsoft.Automata.Rex;
 
 Console.WriteLine(""Imports OK — fork Automata (surface &/~ + témoin non-capé) chargé."");",,,,,,,,a3172888c69408b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,bbc5abdb,markdown,fr,92f3749ad7fb5b10,"## 1. Reconnaître vs produire — trois outils, trois rôles
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,bbc5abdb,markdown,fr,01cab8da7742c8eb,"## 1. Reconnaître vs produire — trois outils, trois rôles
 
 | Outil | Question répondue | Direction |
 |-------|-------------------|-----------|
@@ -6182,7 +6523,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb
 | **Z3** (notebooks 01–09) | « existe-t-il un *s* satisfaisant ces contraintes ? » | résolution SMT générale |
 
 Les trois sont complémentaires. RexEngine occupe la case que RE# laisse vide : il **fabrique** un mot du langage, et — grâce au fork — depuis un langage décrit avec `&` et `~`.
-Le carnet [Search-10 — Automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb) construit cette même notion depuis zéro (classe `SymbolicAutomaton` sur prédicats Z3) : à lire avant celui-ci si l'on veut voir l'automate symbolique **se construire** avant de le voir produire un témoin.",,,,,,,,92f3749ad7fb5b10,,,,,,,,,,,,,,,
+Le carnet [Search-10 — Automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) construit cette même notion depuis zéro (classe `SymbolicAutomaton` sur prédicats Z3) : à lire avant celui-ci si l'on veut voir l'automate symbolique **se construire** avant de le voir produire un témoin.",,,,,,,,01cab8da7742c8eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0839c0fe,markdown,fr,7641e018414f5eab,"## 2. L'algèbre `CharSetSolver` — des BDD sur l'alphabet
 
 Sous le capot, un langage régulier est un **automate dont les transitions sont étiquetées par des ensembles de caractères**. Ces ensembles ne sont pas stockés en clair mais comme **BDD** (*Binary Decision Diagrams*) — une représentation compacte et canonique des prédicats booléens sur les bits d'un caractère.
@@ -6437,19 +6778,18 @@ Console.WriteLine($""  témoin     = \""{temoinLong}\"""");
 Console.WriteLine($""  longueur   = {temoinLong.Length}  (ancien plafond ~21)"");
 Console.WriteLine($""  accepté    = {engine.Solver.Accepts(long30, temoinLong)}"");
 Console.WriteLine($""  temps      = {sw.Elapsed.TotalMilliseconds:F1} ms"");",,,,,,,,65ef77d187a8b120,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,cbad4641,markdown,fr,1a13cad7c96e2210,"## Exercices
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,cbad4641,markdown,fr,9b0cae0fb6699c54,"## Exemples guidés et exercices
 
-Trois exercices pour pratiquer le motif `A & ~B` et la génération de témoin. Les cellules sont des **squelettes à compléter** : remplacez les `// TODO etudiant` puis exécutez. Un vérificateur indépendant est fourni à chaque fois.",,,,,,,,1a13cad7c96e2210,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,078db832,markdown,fr,270737dd8fcb3b08,"### Exercice 1 — Une adresse e-mail valide mais pas `@spam.com`
+Les trois situations ci-dessous ont d'abord été des exercices à compléter. Les solutions rendues par un étudiant en TP (**HarleyHare**, PR #30905) sont conservées ici comme **exemples guidés** : le code résolu est repris tel quel, avec la démarche en commentaire. Chaque exemple est suivi d'un **exercice de remplacement** sur la même notion, en squelette à compléter (`// TODO etudiant`) — la série garde ainsi trois exercices à faire.",,,,,,,,9b0cae0fb6699c54,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,078db832,markdown,fr,2c94df2a7cf1422a,"### Exemple guidé 1 — Une adresse e-mail valide mais pas `@spam.com` (contribution de `HarleyHare`, PR #30905)
 
-Générez un témoin pour le motif `A & ~B` où :
-- **A** = une adresse e-mail simple, p. ex. `^[a-z]+@[a-z]+\.[a-z]+$` ;
-- **~B** = qui **ne se termine pas** par `@spam.com` → `~(.*@spam\.com$)`.
+Le motif `A & ~B` où **A** = une adresse e-mail simple (`^[a-z]+@[a-z]+\.[a-z]+$`) et **~B** = qui **ne se termine pas** par `@spam.com` → `~(.*@spam\.com$)`.
 
-`# Indice` : pensez à **parenthéser** le `~(…)` (cf §4). `# Étape 1` : construisez l'automate via `engine.CreateFromRegexes`. `# Étape 2` : générez et vérifiez le témoin.",,,,,,,,270737dd8fcb3b08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,8d8ed423,code,fr,ac88c71ecad6b485,"// Exercice 1 : e-mail valide, mais pas @spam.com.
-// Etape 1 : composez le motif A & ~B (A = email simple, ~B = pas @spam.com).
-string motifEmail = null;  // TODO etudiant : ""^[a-z]+@[a-z]+\\.[a-z]+$&~(.*@spam\\.com$)""
+La solution de l'étudiant compose directement les deux motifs en surface, en parenthésant le `~(…)` (cf §4) : l'intersection garde les adresses valides et retire la famille spam. Le témoin est ensuite demandé à l'automate lui-même, par le chemin sûr du §5.",,,,,,,,2c94df2a7cf1422a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,8d8ed423,code,fr,94b4b4b835605aa6,"// Exemple guide 1 (contribution de `HarleyHare`, PR #30905) : e-mail valide, mais pas @spam.com.
+// Demarche : A = e-mail simple ; ~B = ne se termine pas par @spam.com. Le motif compose est
+// `A & ~B` ; l'intersection se calcule en surface, le temoin est demande a l'automate (cf section 5).
+string motifEmail = ""^[a-z]+@[a-z]+\\.[a-z]+$&~(.*@spam\\.com$)"";  // A = e-mail simple, ~B = ne finit pas par @spam.com
 
 if (motifEmail == null)
 {
@@ -6462,19 +6802,20 @@ else
     string temoin = engine.GenerateMember(autEmail);
     bool pasSpam = !temoin.EndsWith(""@spam.com"");
     Console.WriteLine($""temoin=\""{temoin}\""  pasSpam={pasSpam}"");
-}",,,,,,,,ac88c71ecad6b485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,90f7ee76,markdown,fr,5d2fdc7556ae6159,"### Exercice 2 — Diagnostiquer et corriger le piège du solveur croisé
+}",,,,,,,,94b4b4b835605aa6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,90f7ee76,markdown,fr,b79e9459f6b54d39,"### Exemple guidé 2 — Diagnostiquer et corriger le piège du solveur croisé (contribution de `HarleyHare`, PR #30905)
 
-Le code ci-dessous **échoue** : il construit l'automate avec un `CharSetSolver` local puis demande le témoin à un `RexEngine` distinct (le piège du §6). **Diagnostiquez** l'exception attendue, puis **corrigez** en utilisant le chemin sûr.
-
-`# Indice` : relisez le §6 — l'automate doit partager l'**algèbre** du moteur. `# Étape 1` : remplacez la construction par `engine.CreateFromRegexes(...)`.",,,,,,,,5d2fdc7556ae6159,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9b80eed1,code,fr,361cde1e0d4916ee,"// Exercice 2 : corriger le piège du solveur croisé.
+Le code d'origine **échouait** : il construisait l'automate avec un `CharSetSolver` local puis demandait le témoin à un `RexEngine` distinct (le piège du §6). L'étudiant a retrouvé le message exact — *the automaton was built with a different CharSetSolver than this engine* — et l'a expliqué : les BDD de l'automate et du moteur ne viennent pas de la même algèbre, donc la descente BDD est impossible. La correction tient en une ligne : construire l'automate **par le moteur**, qui partage son algèbre.",,,,,,,,b79e9459f6b54d39,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9b80eed1,code,fr,ffbf0781b64974cc,"// Exemple guide 2 (contribution de `HarleyHare`, PR #30905) : le piege du solveur croise.
 var solveurLocal = new CharSetSolver(BitWidth.BV7);
 var moteurEx2 = new RexEngine(BitWidth.BV7);
 
-// TODO etudiant : cette construction utilise le MAUVAIS solveur. Corrigez-la.
-// Indice : Automaton<BDD> autEx2 = moteurEx2.CreateFromRegexes(""^[a-z]{5}$"");
-Automaton<BDD> autEx2 = null;  // Etape 1 : construire via moteurEx2.CreateFromRegexes(...)
+// Diagnostic : construire l'automate avec solveurLocal.Convert(...) puis appeler
+// moteurEx2.GenerateMember(...) leve une ArgumentException (""the automaton was built with a
+// different CharSetSolver than this engine"") : les BDD de l'automate et du moteur ne
+// viennent pas de la meme algebre, la descente BDD est donc impossible (cf section 6).
+// Correction : construire l'automate via le moteur lui-meme, qui partage son algebre.
+Automaton<BDD> autEx2 = moteurEx2.CreateFromRegexes(""^[a-z]{5}$"");
 
 if (autEx2 == null)
 {
@@ -6484,16 +6825,13 @@ else
 {
     string temoin = moteurEx2.GenerateMember(autEx2);
     Console.WriteLine($""temoin=\""{temoin}\""  accepte={moteurEx2.Solver.Accepts(autEx2, temoin)}"");
-}",,,,,,,,361cde1e0d4916ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0feeceac,markdown,fr,a57db406108aa333,"### Exercice 3 — Un numéro de test à 10 chiffres, non déjà utilisé
+}",,,,,,,,ffbf0781b64974cc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0feeceac,markdown,fr,92d52a16e090a4d7,"### Exemple guidé 3 — Un numéro de test à 10 chiffres, non déjà utilisé (contribution de `HarleyHare`, PR #30905)
 
-Classique de la génération de test : produire un identifiant **valide** mais **pas dans une liste déjà utilisée**. Motif `A & ~B` :
-- **A** = `^[0-9]{10}$` — dix chiffres ;
-- **~B** = ne commence pas par un préfixe réservé connu, p. ex. `~(^0000.*$)`.
-
-`# Indice` : même schéma qu'au §8. `# Étape 1` : composez le motif. `# Étape 2` : générez plusieurs témoins et vérifiez qu'aucun ne commence par `0000`.",,,,,,,,a57db406108aa333,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,e0fc9b03,code,fr,96445b0e5a779d0b,"// Exercice 3 : numero de test a 10 chiffres, ne commencant pas par 0000.
-string motifNumero = null;  // TODO etudiant : ""^[0-9]{10}$&~(^0000.*$)""
+Classique de la génération de test : produire un identifiant **valide** mais **pas dans une plage réservée**. Motif `A & ~B` : **A** = `^[0-9]{10}$` (dix chiffres), **~B** = pas de préfixe réservé connu, ici `^(0000.*)$`. L'étudiant a composé les deux motifs et vérifié trois témoins indépendants — longueur 10 et absence du préfixe, à chaque tirage.",,,,,,,,92d52a16e090a4d7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,e0fc9b03,code,fr,e82cd14c9336f619,"// Exemple guide 3 (contribution de `HarleyHare`, PR #30905) : numero de test a 10 chiffres, sans prefixe reserve.
+// Demarche : A = dix chiffres, ~B = pas de prefixe 0000 ; trois temoins sont tires et verifies.
+string motifNumero = ""^[0-9]{10}$&~(^0000.*$)"";  // A = dix chiffres, ~B = pas de prefixe 0000
 
 if (motifNumero == null)
 {
@@ -6507,7 +6845,7 @@ else
         string w = engine.GenerateMember(autNum);
         Console.WriteLine($""numero=\""{w}\""  len10={w.Length == 10}  pasPrefixe0000={!w.StartsWith(""0000"")}"");
     }
-}",,,,,,,,96445b0e5a779d0b,,,,,,,,,,,,,,,
+}",,,,,,,,e82cd14c9336f619,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,ccaf4bc8,markdown,fr,a2729d8d1c301397,"## Conclusion
 
 | Ce qu'on a vu | Outil du fork |
@@ -11630,3 +11968,251 @@ vocabulaire d'un domaine **sans toucher à la bibliothèque**.
 Le critère de bon usage est le même que pour toute extension : la réécriture doit préserver
 l'intention de l'énoncé, et rester **visible** pour qui relit le carnet.
 ",,,,,,,,3be9fb3f059b2572,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,cfd0adf6,markdown,fr,9871b0d7dc48feb4,"#### Lecture du résultat — exemple guidé 1
+
+**Modèle.** On reprend le modèle booléen de la section 6 (une variable par aliment, exactement un aliment par catégorie, totaux nutritionnels écrits comme des sommes de `MkITE(sel, valeur, 0)`). On ajoute un seul agrégat, `totalCarbs`, construit de la même façon, puis les deux bornes `40 <= totalCarbs <= 80`. La dichotomie sur le coût (`Push`/`Pop`) est inchangée.
+
+**Résultat.** Le menu le moins cher reste **Soupe de légumes + Pâtes bolognaise + Yaourt nature, à 7,50 EUR**, avec 79 g de glucides. L'optimum de la section 6 respectait déjà la nouvelle fenêtre, de justesse. La contrainte réduit pourtant l'espace : seuls 7 menus sur 36 respectent toutes les contraintes, glucides compris.
+
+**Vérifications.**
+- Une énumération exhaustive des 36 menus, écrite sans Z3, trouve le même coût minimal.
+- Cas limite : avec une fenêtre de glucides impossible (≤ 20 g), la dichotomie ne trouve aucun budget satisfaisable et la fonction renvoie `null` (UNSAT) au lieu d'un menu.",,,,,,,,9871b0d7dc48feb4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex1-enonce,markdown,fr,81880594956149aa,"#### Exercice 1 (remplacement) — Sensibilité du coût à la fenêtre de glucides
+
+L'exemple guidé 1 ne mesure qu'une seule fenêtre (40–80 g). La fonction `CheapestMenuWithCarbs(minCarbs, maxCarbs)` est paramétrée : on peut donc cartographier le **prix** de la contrainte.
+
+**À produire.** Pour chaque plafond de glucides de la liste `{40, 50, 60, 70, 80}`, avec un plancher nul :
+
+1. le coût minimal rendu par le solveur ;
+2. le nombre de menus (entrée, plat, dessert) réalisables sous ce plafond, compté **sans Z3**, avec les mêmes bornes que la section 6 (600–900 kcal, au moins 25 g de protéines, au plus 12 EUR) ;
+3. le menu retenu, pour voir quel aliment porte les glucides.
+
+**Question.** À partir de quel plafond le coût se stabilise-t-il, et quel aliment explique ce seuil ? Le plancher de l'exemple guidé 1 (40 g) joue-t-il un rôle, ou seule la borne haute contraint-elle ?
+
+**Indice.** La contrainte de glucides ne change pas la dichotomie sur le coût : elle change l'ensemble réalisable. Pour le comptage sans solveur, réutiliser la triple boucle de l'exemple guidé 1 en ajoutant la borne de glucides.
+",,,,,,,,81880594956149aa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex1-code,code,fr,a140bcd427c0990c,"// Exercice 1 (remplacement) — sensibilité du coût à la fenêtre de glucides.
+// TODO étudiant :
+//   1. pour chaque plafond de la liste, appeler CheapestMenuWithCarbs(0, plafond)
+//      et relever le coût minimal ;
+//   2. compter sans Z3 les menus réalisables sous ce plafond (mêmes bornes que la section 6) ;
+//   3. afficher un tableau plafond -> coût minimal, nombre de menus, menu retenu ;
+//   4. commenter le seuil de stabilisation et l'aliment qui l'explique.
+// Indice : la fonction est déjà définie dans l'exemple guidé 1 ; elle renvoie null si
+// aucun menu ne respecte la fenêtre demandée.
+
+foreach (var plafondGlucides in new[] { 40, 50, 60, 70, 80 })
+{
+    // TODO étudiant : coût minimal sous ce plafond
+    (int cost, List<FoodItem> menu)? resultatPlafond = null;
+
+    Console.WriteLine(resultatPlafond is null
+        ? $""Plafond {plafondGlucides} g : exercice a completer""
+        : $""Plafond {plafondGlucides} g : cout minimal = {resultatPlafond.Value.cost / 100.0:F2} EUR"");
+}
+",,,,,,,,a140bcd427c0990c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,b7323d20,markdown,fr,06da1cb68848a699,"#### Lecture du résultat — exemple guidé 2
+
+**Modèle.** Une variable booléenne `sel[(jour, aliment)]` par jour et par aliment, regroupées en 6 groupes `(jour, catégorie)` comme le suggère l'énoncé. Les contraintes :
+1. exactement 1 aliment par groupe (`somme des ITE(sel, 1, 0) = 1`) ;
+2. chaque jour respecte la fenêtre nutritionnelle de la section 4 (600 à 900 kcal, au moins 25 g de protéines, au plus 12 EUR) ;
+3. **non-répétition** : pour chaque aliment, `somme sur les jours de ITE(sel, 1, 0) <= 1`.
+
+On ajoute un objectif, le **coût total minimal sur les deux jours**, obtenu par la même dichotomie qu'en section 6.
+
+**Résultat.** Le coût minimal est de **19,00 EUR** pour les deux jours. Le jour 2 reprend le menu optimal à 7,50 EUR. Le jour 1 doit alors se passer de la soupe, des pâtes et du yaourt, et le meilleur menu restant coûte 11,50 EUR. La non-répétition a donc un coût : deux menus indépendants auraient coûté 15 EUR.
+
+**Vérifications.** En C#, sans le solveur : 6 plats servis, aucun doublon, un aliment par catégorie et par jour. Une énumération de toutes les paires de menus valides et disjoints trouve aussi 19,00 EUR.",,,,,,,,06da1cb68848a699,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex2-enonce,markdown,fr,4cfe4335518f7fbd,"#### Exercice 2 (remplacement) — Jusqu'où la non-répétition tient-elle ?
+
+L'exemple guidé 2 fixe la durée à deux jours. La vraie question d'un planificateur est la **durée maximale** que les données autorisent, et le **coût** de cette durée.
+
+**À produire.** Une fonction `PlanSansRepetition(int nbJours)` qui rend le coût total minimal d'un plan de `nbJours` jours respectant : un aliment par catégorie et par jour, la fenêtre nutritionnelle par jour, et la non-répétition sur l'ensemble des jours. L'appeler pour `nbJours = 1, 2, 3, 4` et afficher `nbJours -> coût total minimal`, ou `aucun plan` si le modèle est insatisfaisable.
+
+**Questions.**
+
+1. Quelle est la plus grande durée planifiable, et pourquoi le modèle échoue-t-il au-delà ?
+2. Le coût croît-il linéairement avec la durée ? Comparer le passage de 2 à 3 jours.
+
+**Indice.** La structure de l'exemple guidé 2 se généralise directement : un dictionnaire `sel[(jour, aliment)]`, des groupes `(jour, catégorie)` et une seule contrainte de non-répétition portant sur **tous** les jours. La réponse à la première question se lit dans le nombre d'aliments par catégorie.
+",,,,,,,,4cfe4335518f7fbd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex2-code,code,fr,163c6b733a6a8956,"// Exercice 2 (remplacement) — longueur maximale d'un plan sans répétition.
+// TODO étudiant :
+//   1. construire le modèle pour nbJours jours (sel[(jour, aliment)], groupes (jour, catégorie),
+//      fenêtre nutritionnelle par jour, non-répétition sur l'ensemble des jours) ;
+//   2. minimiser le coût total par dichotomie Push/Pop, comme dans l'exemple guidé 2 ;
+//   3. renvoyer null si aucun plan n'existe, le coût sinon ;
+//   4. appeler la fonction pour 1, 2, 3 et 4 jours et commenter la borne observée.
+// Indice : seul le nombre de jours change ; le reste du modèle est celui de l'exemple guidé 2.
+
+int? PlanSansRepetition(int nbJours)
+{
+    // TODO étudiant : construire le modèle et renvoyer le coût total minimal (null si insatisfaisable)
+    return null;
+}
+
+foreach (var nbJoursTest in new[] { 1, 2, 3, 4 })
+{
+    var coutPlan = PlanSansRepetition(nbJoursTest);
+    Console.WriteLine(coutPlan is null
+        ? $""{nbJoursTest} jour(s) : exercice a completer (aucun plan calcule)""
+        : $""{nbJoursTest} jour(s) : cout total minimal = {coutPlan.Value / 100.0:F2} EUR"");
+}
+",,,,,,,,163c6b733a6a8956,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,871fe405,markdown,fr,b55359931323d72d,"#### Lecture du résultat — exemple guidé 3
+
+**Modèle.** Les trois boissons (eau minérale, jus d'orange, verre de vin) sont ajoutées à une **copie** de la base, `foodDatabaseAvecBoissons`. La base d'origine reste intacte, car les bornes d'index de la section 7 et l'exercice 4 dépendent de son contenu. La boisson devient simplement une quatrième catégorie dans la contrainte « exactement un par catégorie ». Les contraintes nutritionnelles et la dichotomie sur le coût ne changent pas.
+
+**Résultat.** Le nouvel optimum est le menu de la section 6 **accompagné d'eau minérale, pour 8,00 EUR** au lieu de 7,50 EUR. L'eau n'apporte aucune calorie et coûte le moins cher : elle ne change rien aux contraintes nutritionnelles, et le surcoût de la boisson obligatoire se limite à 0,50 EUR. Les contraintes restent satisfaites : 630 kcal et 27 g de protéines.
+
+**Vérifications.** Un contrôle indépendant confirme une seule boisson et des contraintes respectées. Une énumération des 108 menus (3 × 4 × 3 × 3) trouve aussi 8,00 EUR.",,,,,,,,b55359931323d72d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex3-enonce,markdown,fr,17e8d277c8898077,"#### Exercice 3 (remplacement) — Le prix de l'indisponibilité d'un aliment
+
+L'exemple guidé 3 mesure ce qu'**ajouter** une catégorie coûte. Le mouvement inverse est plus parlant pour une cantine : que coûte la **rupture de stock** d'un aliment ?
+
+**À produire.** Pour chacun des aliments de `foodDatabase`, calculer le coût minimal du menu de la section 6 (600–900 kcal, au moins 25 g de protéines, au plus 12 EUR, un aliment par catégorie, minimisation du coût) sur la base **privée de cet aliment**. Afficher `aliment -> coût minimal` et le surcoût par rapport à la base complète.
+
+**Questions.**
+
+1. Quels aliments font monter le coût quand ils disparaissent, et quels aliments sont interchangeables ?
+2. Le surcoût vient-il du prix de l'aliment retiré, ou de la fenêtre nutritionnelle ? Comparer un retrait coûteux et un retrait neutre.
+
+**Indice.** `MenuLeMoinsCher(baseAliments, categories)` de l'exemple guidé 3 prend déjà la base en paramètre : une base sans un aliment s'obtient par `Where`. Attention au piège classique : si l'aliment retiré était le seul de sa catégorie à satisfaire la fenêtre, le modèle devient insatisfaisable et il faut le dire plutôt qu'afficher un coût.
+",,,,,,,,17e8d277c8898077,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex3-code,code,fr,eeaa03f7588ff720,"// Exercice 3 (remplacement) — coût de l'indisponibilité d'un aliment.
+// TODO étudiant :
+//   1. calculer le coût minimal de référence sur la base complète ;
+//   2. pour chaque aliment, recalculer le coût minimal sur la base privée de cet aliment
+//      (MenuLeMoinsCher de l'exemple guidé 3 prend la base en paramètre) ;
+//   3. afficher aliment -> coût minimal, surcoût, ou ""insatisfaisable"" ;
+//   4. classer les aliments et expliquer les surcoûts par leur catégorie et la fenêtre nutritionnelle.
+// Indice : un retrait peut rendre le problème insatisfaisable ; le signaler explicitement
+// plutôt que de l'afficher comme un coût.
+
+foreach (var alimentRetire in foodDatabase)
+{
+    // TODO étudiant : coût minimal de la base privée de alimentRetire
+    Console.WriteLine($""Sans {alimentRetire.Name} : exercice a completer"");
+}
+",,,,,,,,eeaa03f7588ff720,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,70dc490d,markdown,fr,13251c6d1ac701a2,"#### Lecture du résultat — exemple guidé 4
+
+**Modèle.** Un seul théorème `WeeklyPlan` réunit les deux familles de contraintes de la section 7 :
+- **bornes de catégorie** pour chaque jour et chaque créneau. Elles sont recalculées dans la cellule avec `FindIndex` / `FindLastIndex`, à côté du `Solve()` qui les capture ;
+- **montée en gamme** sur la colonne des plats : `Plan[0][1] < Plan[1][1] < Plan[2][1]` ;
+- **permutation** sur les colonnes des entrées et des desserts : `Z3Methods.Distinct(...)` cross-row, en mode `CollectionHandling.Array`.
+
+**Résultat.** Le modèle est satisfaisable : les 3 entrées et les 3 desserts sont chacun servis une fois sur les 3 jours, et les plats montent en gamme. Il est aussi plus contraint que chaque variante seule. La variante A interdisait seulement deux desserts identiques **consécutifs**, alors qu'ici les trois desserts doivent être tous différents.
+
+**Vérifications.** La solution renvoyée par Z3 est recontrôlée en C# : catégories respectées, plats strictement croissants, entrées et desserts tous distincts.",,,,,,,,13251c6d1ac701a2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex4-enonce,markdown,fr,dbf684e89ec00381,"#### Exercice 4 (remplacement) — Coût minimal du plan hebdomadaire combiné
+
+L'exemple guidé 4 ne montre qu'un plan **satisfaisable** : le solveur rend le premier trouvé, pas le meilleur. Le modèle combiné mérite pourtant un objectif, comme la section 6.
+
+**À produire.** Reprendre le théorème `WeeklyPlan` de l'exemple guidé 4 (bornes de catégorie, montée en gamme sur les plats, `Distinct` sur les entrées et les desserts) et lui ajouter un **objectif de coût** : minimiser la somme des coûts des neuf cases par dichotomie `Push`/`Pop`, comme en section 6.
+
+**À afficher.** Le plan optimal (3 jours × 3 créneaux) avec le coût de chaque jour et le coût total.
+
+**Questions.**
+
+1. Combien coûte la contrainte structurelle par rapport à trois menus indépendants pris séparément (répétition autorisée) ?
+2. Le plan optimal de l'exemple guidé 4 est-il aussi le moins cher, ou la montée en gamme force-t-elle un plat plus onéreux ?
+
+**Indice.** Le coût d'une case `Plan[j][c]` se linéarise avec un `MkITE` par aliment de la catégorie du créneau, exactement comme les totaux de la section 6 ; les bornes `FindIndex`/`FindLastIndex` sont déjà calculées dans l'exemple guidé 4.
+",,,,,,,,dbf684e89ec00381,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb,nb-31041-ex4-code,code,fr,d1d653f9986736f8,"// Exercice 4 (remplacement) — coût minimal du plan hebdomadaire combiné.
+// TODO étudiant :
+//   1. reprendre le théorème WeeklyPlan de l'exemple guidé 4 (bornes de catégorie,
+//      montée en gamme sur les plats, Distinct sur les entrées et les desserts) ;
+//   2. exprimer le coût total des neuf cases (MkITE par aliment, comme en section 6) ;
+//   3. minimiser ce coût par dichotomie Push/Pop ;
+//   4. afficher le plan optimal, le coût de chaque jour et le coût total ;
+//   5. comparer au coût de trois menus indépendants (répétition autorisée).
+// Indice : les bornes de catégorie sont déjà calculées dans l'exemple guidé 4 ;
+// seul l'objectif est nouveau.
+
+Console.WriteLine(""Exercice a completer : cout minimal du plan hebdomadaire combine."");
+",,,,,,,,d1d653f9986736f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9f815e48,markdown,fr,2e39d5b7aaf49e68,"### Exercice 1 — Un identifiant de commande hors plage réservée
+
+Variante de l'exemple 1, avec un alphabet mixte :
+
+- **A** = `^CMD-[0-9]{4}$` — préfixe fixe, quatre chiffres ;
+- **~B** = ne pas tomber dans la plage réservée `CMD-9…` → `~(^CMD-9[0-9]{3}$)`.
+
+`# Indice` : le préfixe littéral se compose comme le reste du motif ; parenthésez bien le `~(…)` (cf §4). `# Étape 1` : composez `A & ~B`. `# Étape 2` : tirez trois témoins et vérifiez le préfixe `CMD-` et l'absence de `CMD-9`.",,,,,,,,2e39d5b7aaf49e68,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,c00aa498,code,fr,0d359c0a8e03f901,"// Exercice 1 : identifiant de commande CMD-xxxx, hors plage reservee CMD-9xxx.
+// Etape 1 : composez le motif A & ~B (A = prefixe fixe + quatre chiffres, ~B = pas de plage CMD-9).
+string motifCommande = null;  // TODO etudiant
+
+if (motifCommande == null)
+{
+    Console.WriteLine(""Exercice a completer : definir motifCommande (A & ~B)."");
+}
+else
+{
+    var autCmd = engine.CreateFromRegexes(motifCommande);
+    for (int i = 0; i < 3; i++)
+    {
+        string w = engine.GenerateMember(autCmd);
+        Console.WriteLine($""commande=\""{w}\""  prefixe={w.StartsWith(""CMD-"")}  horsPlage={!w.StartsWith(""CMD-9"")}"");
+    }
+}",,,,,,,,0d359c0a8e03f901,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,15f42552,markdown,fr,40833f311c3af113,"### Exercice 2 — Provoquer le piège avant de le corriger
+
+L'exemple 2 a **cité** le piège du solveur croisé. Ici, il faut le **provoquer** et l'attraper, puis seulement corriger :
+
+1. `# Étape 1` : construisez un automate avec `solveurLocal`, puis appelez `moteurEx2b.GenerateMember` dans un `try`/`catch` et retenez le **type** et le **message** de l'exception ;
+2. `# Étape 2` : reconstruisez le même langage par `moteurEx2b.CreateFromRegexes` et produisez un témoin accepté.
+
+`# Indice` : `catch (ArgumentException ex)` — le message nomme l'algèbre, et c'est la comparaison des deux solveurs qui explique le refus (cf §6).",,,,,,,,40833f311c3af113,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,b6e4d08d,code,fr,09f74617031817b0,"// Exercice 2 : provoquer le piege du solveur croise, puis le corriger.
+var solveurEx2 = new CharSetSolver(BitWidth.BV7);
+var moteurEx2b = new RexEngine(BitWidth.BV7);
+
+// Etape 1 : construisez l'automate par `solveurEx2`, appelez `moteurEx2b.GenerateMember` dans un
+// try/catch, et retenez le diagnostic (type + message de l'exception).
+string diagnostic = null;  // TODO etudiant
+
+// Etape 2 : reconstruisez le meme langage par `moteurEx2b.CreateFromRegexes`.
+Automaton<BDD> autEx2b = null;  // TODO etudiant
+
+if (diagnostic == null || autEx2b == null)
+{
+    Console.WriteLine(""Exercice a completer : provoquer le piege (Etape 1) puis reconstruire par le moteur (Etape 2)."");
+}
+else
+{
+    string w = moteurEx2b.GenerateMember(autEx2b);
+    Console.WriteLine($""diagnostic={diagnostic}"");
+    Console.WriteLine($""temoin=\""{w}\""  accepte={moteurEx2b.Solver.Accepts(autEx2b, w)}"");
+}",,,,,,,,09f74617031817b0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,07a6b004,markdown,fr,3b1675b8b12173b1,"### Exercice 3 — Un mot de passe à douze caractères, avec deux exclusions
+
+Même famille que le §8, mais avec **deux** compléments à composer :
+
+- **A** = `^[a-z0-9]{12}$` — douze caractères alphanumériques minuscules ;
+- **~B1** = ne commence pas par un chiffre → `~(^[0-9].*$)` ;
+- **~B2** = ne contient pas la suite `admin` → `~(.*admin.*$)`.
+
+`# Indice` : chaînez deux `&~` comme au §8. `# Étape 1` : composez `A & ~B1 & ~B2`. `# Étape 2` : tirez trois témoins et vérifiez les trois propriétés (longueur, première lettre, absence de `admin`).",,,,,,,,3b1675b8b12173b1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,7fc1395d,code,fr,92f47359fac9caa4,"// Exercice 3 : mot de passe de 12 caracteres alphanumeriques, sans premier chiffre, sans ""admin"".
+// Etape 1 : composez A & ~B1 & ~B2.
+string motifMotDePasse = null;  // TODO etudiant
+
+if (motifMotDePasse == null)
+{
+    Console.WriteLine(""Exercice a completer : definir motifMotDePasse (A & ~B1 & ~B2)."");
+}
+else
+{
+    var autMdp = engine.CreateFromRegexes(motifMotDePasse);
+    for (int i = 0; i < 3; i++)
+    {
+        string w = engine.GenerateMember(autMdp);
+        bool premiereLettre = char.IsLetter(w[0]);
+        bool sansAdmin = !w.Contains(""admin"");
+        // Etape 2 : verifiez aussi l'alphabet et la longueur.
+        Console.WriteLine($""mdp=\""{w}\""  len12={w.Length == 12}  premiereLettre={premiereLettre}  sansAdmin={sansAdmin}"");
+    }
+}",,,,,,,,92f47359fac9caa4,,,,,,,,,,,,,,,

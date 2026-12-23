@@ -1,0 +1,9 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 955e2fcb3115dc2943d1786902aed491eddd6256
+csharp_sha: da9b5073d05e2b650857ae79ecd58e4e4e133e78
+content_python_sha: 6746813afb51b33c5bb0d364882f55b97702ccdf453d70a9045c48b1c7ce134d
+content_csharp_sha: b25fda4eb7991131163342704cdd3fdde0e7bde833da3ebdb6a0571656cdf6ac
+reason: paragraphe pont vers Complexity-03g (§8), aligne sur 03d-Python cellule 21,
+  markdown seul, 0 cellule code, 0 sortie
+audit_kind: manual

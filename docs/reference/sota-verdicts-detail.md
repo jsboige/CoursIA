@@ -1,6 +1,6 @@
 # SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-17
 
 Détail durable de [`.claude/rules/sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) (harness-hygiene tier 2). La règle porte les tables opératoires (5 verdicts, interdit, enforcement) et l'exigence nominative des 6 axes ; ce fichier porte la **grille des 6 questions (§2)**, les verbatims, les incidents fondateurs et les mesures qui les justifient.
 
@@ -39,7 +39,7 @@ Chaque verdict `INTRINSIC` doit répondre **nominativement** les 6 axes suivants
 
 Trois verdicts `INTRINSIC` OpenSpiel **convergents** dans 3 PRs distinctes (#10390 / #10394 / #10454) — aucun n'avait examiné l'axe **PythonNet**. Aucun des trois auteurs n'a menti ni bâclé : l'axe était simplement absent de la taxonomie d'audit, donc sauté par tous.
 
-Le dépôt certifiait pourtant déjà le pont ailleurs : `MyIA.AI.Notebooks/GenAI/SemanticKernel/09-SemanticKernel-Building-CLR.ipynb` (PythonNet 3.0.5 + `Runtime.PythonDLL` loading), verdict `SOTA-OK` au ledger #3801. Le user l'a rappelé verbatim le 2026-08-11 :
+Le dépôt certifiait pourtant déjà le pont ailleurs : `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb` (PythonNet 3.0.5 + `Runtime.PythonDLL` loading), verdict `SOTA-OK` au ledger #3801. Le user l'a rappelé verbatim le 2026-08-11 :
 
 > « PythonNet pour bridger est tout a fait acceptable, fonctionne plutot bien … overhead negligeable »
 

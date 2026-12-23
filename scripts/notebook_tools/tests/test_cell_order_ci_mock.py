@@ -9,15 +9,21 @@ findings in legacy notebooks therefore do NOT block unrelated PRs.
 
 The module imports `scan_notebook` from `scan_cell_ordering`; we mock it via
 monkeypatch (no real notebook parsing needed) to exercise the gate's pure
-set-difference logic deterministically.
+diff logic deterministically.
 
 Strategy:
-  - high_signatures: NONE / None / scan-error -> empty set; a provided path
-    that does not exist is a usage error (git refs are not file paths) and
-    raises SystemExit (issue #11213); otherwise {(category, message)} filtered
-    to severity == HIGH.
-  - regressions: sorted(head - base), deterministic, base=NONE counts every
-    head HIGH as a regression (new-notebook semantics).
+  - high_signatures: NONE / None -> empty set; a provided path that does not
+    exist is a usage error (git refs are not file paths) and raises SystemExit
+    (issue #11213); otherwise {(category, message)} filtered to severity ==
+    HIGH. A scan error is NOT an empty set: it raises SystemExit (#32114 cas
+    2 — un carnet illisible n'est pas un carnet propre).
+  - regressions: multiplicity-aware (revue NanoClaw P2-1) — une paire dont le
+    compte a crû de base a head est une regression, repetee par le delta
+    positif ; base=NONE compte chaque head HIGH comme regression
+    (new-notebook semantics). With --base-ref, a blob absent at head_path is
+    matched to a Git-confirmed rename (`git diff -M`, #32114 cas 1 — le stock
+    herite est attribue a la destination, jamais reporte comme neuf ; une
+    homonymie dont l'ancien chemin persiste n'est PAS un renommage).
   - main(): exit 0 on no regression, exit 1 + formatted print on regression;
     --base optional (defaults to NONE-equivalent); a --head/--base that is not
     an existing file path -> SystemExit (never "nothing to gate" silently).
@@ -83,11 +89,15 @@ class TestHighSignatures:
         with pytest.raises(SystemExit, match="n'existe pas"):
             ci.high_signatures(str(tmp_path / "does_not_exist.ipynb"))
 
-    def test_scan_error_returns_empty(self, monkeypatch, tmp_path):
+    def test_scan_error_raises_not_empty(self, monkeypatch, tmp_path):
+        # Réserve #32114 (cas 2) : une erreur de scan n'est jamais « aucun
+        # constat ». high_signatures lève au lieu de rendre un ensemble vide --
+        # un carnet illisible ne doit pas passer le gate en silence.
         nb = tmp_path / "nb.ipynb"
         nb.write_text("{}")
         _mock_scan(monkeypatch, [], error="json decode failed")
-        assert ci.high_signatures(str(nb)) == set()
+        with pytest.raises(SystemExit, match="scan impossible"):
+            ci.high_signatures(str(nb))
 
     def test_filters_to_high_severity_only(self, monkeypatch, tmp_path):
         nb = tmp_path / "nb.ipynb"
@@ -183,15 +193,18 @@ class TestRegressions:
         out = ci.regressions(None, str(nb))
         assert out == [("alpha", "aa"), ("mid", "mm"), ("zeta", "zz")]
 
-    def test_duplicate_findings_collapsed(self, monkeypatch, tmp_path):
-        # Set semantics: the same (category, message) twice -> one entry.
+    def test_duplicate_findings_counted_by_multiplicity(self, monkeypatch, tmp_path):
+        # P2-1 (revue NanoClaw) : les messages MED sont des chaines constantes,
+        # donc deux occurrences de la meme paire sont DEUX regressions
+        # (multiplicite), pas une entree fusionnee par un ensemble. Carnet neuf
+        # (base NONE) + deux constats identiques : les deux comptent.
         nb = tmp_path / "nb.ipynb"
         nb.write_text("{}")
         _mock_scan(monkeypatch, [
             _finding("c", "dup"),
             _finding("c", "dup"),
         ])
-        assert ci.regressions(None, str(nb)) == [("c", "dup")]
+        assert ci.regressions(None, str(nb)) == [("c", "dup"), ("c", "dup")]
 
 
 # ── main() ──────────────────────────────────────────────────────────────────

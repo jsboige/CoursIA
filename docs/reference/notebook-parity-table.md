@@ -1,6 +1,6 @@
 # Table de parité cross-série — notebooks Python ⇄ .NET
 
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-18
 
 > **Statut (2026-07-20)** : document de **cartographie** créé le 2026-07-03 (PR po-2023 C202) en
 > contribution à l'EPIC **#4956** « Parité .NET ⇄ Python des séries de notebooks »
@@ -82,7 +82,7 @@ potentielle** pour les workers qui piochent dans le pool cross-lane
 | **SymbolicAI/Planners** | `MyIA.AI.Notebooks/SymbolicAI/Planners/` | ≈8 | **P-NS** | py-ipy (wrappers) | D-facile | PythonNet wrappers | po-2025 | Mandat #4956 : « pas de blocage, surtout des wrappers » |
 | **SymbolicAI/SMT (Z3)** | `MyIA.AI.Notebooks/SymbolicAI/SMT/` | ≈10 | **P-CS** | cs-ipy (Microsoft.Z3 NuGet) + py-ipy | D-facile | NuGet Microsoft.Z3 (#1206) | po-2025 | Cible `Z3.Linq` série #4677 en cours, **D-facile** |
 | **SymbolicAI/SmartContracts** | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/` | ≈8 | **P-NS** | cs-ipy (.NET) | D-fort | Nethereum + foundry existant | po-2025 | Mandat #4956 : « morceau conséquent », scoping dédié marathon |
-| **SymbolicAI/SymbolicLearning** | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/` | ≈5 | **P-NS** | py-ipy | D-os | effort dédié marathon (comme GT) | (à assigner) | Mandat #4956 : « effort dédié, à grignoter petit à petit » |
+| **ML/ApprentissageSymbolique** | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` | ≈5 | **P-NS** | py-ipy | D-os | effort dédié marathon (comme GT) | (à assigner) | Mandat #4956 : « effort dédié, à grignoter petit à petit » |
 | **SymbolicAI/Neurosymbolic-EML** | `MyIA.AI.Notebooks/SymbolicAI/Neurosymbolic-EML/` | ≈5 | **P-NS** | py-ipy | D-os | effort dédié | (à assigner) | Idem SymbolicLearning — os dur |
 | **GameTheory** | `MyIA.AI.Notebooks/GameTheory/` | ≈20 + 3 Lean + 1 Python (`16c`) | **P-PY + Lean** | py-ipy (OpenSpiel) + lean-wsl | D-fort | PythonNet → OpenSpiel ; DecisionTheory a dégrossi | po-2026 (Lean) + po-2025 (.NET) | Mandat #4956 : « os dur ». Audité #5081 (P4 suffixes `b`/`c` : `15b` Lean, `15c` Python, `4b` Lean, `4c` Python = incohérence stylistique à standardiser) |
 | **QuantConnect** | `MyIA.AI.Notebooks/QuantConnect/` | ≈30 Python + projects C# + research | **P-OK** | py-ipy + qc-cloud | D-fort | marathon dédié (cf #1621) | po-2024 | Mandat #4956 : « marathon dédié ». Audité #5081 (P5 `m1..m12` vs `QC-Py-NN-*`, P10 Cloud vs Local confondus) |
@@ -92,7 +92,7 @@ potentielle** pour les workers qui piochent dans le pool cross-lane
 | **GenAI/Video** | `MyIA.AI.Notebooks/GenAI/Video/` | ≈5 | **P-NS** | py-ipy | hors parité | GPU-only (Sora/Animatediff) | po-2023 | Idem |
 | **GenAI/Texte** | `MyIA.AI.Notebooks/GenAI/Texte/` | ≈20 | **P-NS** | py-ipy (OpenAI/Anthropic/RooSync) | hors parité | APIs externes | po-2023 | Idem |
 | **SemanticKernel** | `MyIA.AI.Notebooks/SemanticKernel/` | ≈10 | **P-CS** | cs-ipy (.NET) | D-facile | Microsoft.SemanticKernel NuGet | po-2025 | Référence .NET AI |
-| **RL** | `MyIA.AI.Notebooks/RL/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet stable baselines / RLlib | po-2024 | Cross-référencé #1454 |
+| **ML/ApprentissageParRenforcement** | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet stable baselines / RLlib | po-2024 | Cross-référencé #1454 |
 | **CaseStudies** | `MyIA.AI.Notebooks/CaseStudies/` | ≈5 | **P-PY** | py-ipy | D-moyen | PythonNet | po-2024 | Cibles thématiques transverses |
 | **cross-series** | `MyIA.AI.Notebooks/cross-series/` | ≈5 | **P-NS** | py-ipy | hors parité | notebooks transverses | po-2023/2024/2025/2026 | Documentation inter-séries |
 

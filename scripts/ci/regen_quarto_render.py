@@ -126,14 +126,14 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/GenAI/Video/",            # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/IIT/",                    # tranche 15 #10923 (56)
     "MyIA.AI.Notebooks/ML/",                     # tranche 15 #10923 (48)
-    "MyIA.AI.Notebooks/RL/",                     # tranche 15 #10923 (21)
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/",                     # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",  # tranche 3 #10923 (25, EPITA Argumentum)
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/",         # tranche 5 #10923 (26, RDF/OWL/SPARQL EPITA-Sub-symbolic)
     "MyIA.AI.Notebooks/SymbolicAI/SMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/",  # tranche 6 #10923 (23)
     # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
@@ -145,11 +145,10 @@ NOTEBOOK_SUBTREES = (
     # couverts par leurs entrees individuelles ci-dessus restent dedup
     # (precedent Integrations-DotNet/ <- Aspire/, tranche 18 #13581).
     "MyIA.AI.Notebooks/SymbolicAI/",                  # tranche finale #18423 (prefix famille, +1 racine)
-    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # sous-serie Cryptography du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL) ; sous-serie du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369) -- entree unique, doublon retire (#31335)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
-    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored
@@ -187,7 +186,7 @@ NOTEBOOKS_HORS_PERIMETRE = {
     # Outil interne de notation (GradeBookApp), pas un carnet de cours.
     "MyIA.AI.Notebooks/GradeBook.ipynb",
     # Recherche interne (validation e2e quant), hors publication pedagogique.
-    "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
     "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
@@ -205,6 +204,14 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
+    # Carnets temoins du test scan_media sur un vrai noyau (#30546) : donnees de
+    # test, jamais rendues pour le site.
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_et_texte_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_markdown_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_display.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_print.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par

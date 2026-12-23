@@ -1,5 +1,7 @@
 # Échelle de difficulté — `D1` … `D4`
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 La difficulté d'un carnet est **ce que l'étudiant doit fournir** pour le suivre.
 Elle ne se confond pas avec la dimension recherche ([dimension-recherche.md](dimension-recherche.md)) :
 un carnet peut être difficile et n'être qu'une technique établie.

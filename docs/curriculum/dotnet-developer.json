@@ -41,10 +41,10 @@
         "ml-net"
       ],
       "notebooks": [
-        "GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
-        "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
         "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
         "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb"
       ]
@@ -90,8 +90,8 @@
       "description": "Detour Python, assume et nomme : les concepts d'orchestration Semantic Kernel (introduction, agents) sont enseignes en Python dans la serie GenAI. Le detour les donne quand le palier n'a pas de jumeau C# equivalent ; il est candidat au marathon de parite (#26070), pas un oubli de selection.",
       "branch": "semantic-kernel-agents",
       "notebooks": [
-        "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
-        "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb"
+        "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb"
       ]
     },
     {
@@ -99,7 +99,7 @@
       "description": "Detour Python, assume et nomme : la recherche informee (A* et heuristiques) s'enseigne en Python dans Search ; son jumeau C# existe pour la serie Search mais ne couvre pas ce palier precis. Le detour evite d'omettre l'etape, et il liste exactement ce que le marathon de parite (#26070) doit produire en C#.",
       "branch": "solveurs",
       "notebooks": [
-        "Search/Part1-Foundations/Search-03-Informed.ipynb"
+        "Search/Part1-Foundations/Search-03-Informed-Python.ipynb"
       ]
     }
   ]

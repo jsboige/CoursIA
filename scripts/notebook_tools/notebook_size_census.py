@@ -23,7 +23,7 @@ EXCLUSION_RULES = (
     "Notebook twins ending -CSharp, -Rust, or _en",
     "QuantConnect/{projects,research,ML-Training-Pipeline,kelly_lean}",
     "QuantConnect/partner-course-quant-trading (vendored course tree)",
-    "Template directories and canonical Template/Notebook-Template/Workbook-Template names with optional Python/CSharp/Rust suffixes, gateway, _probes, archives, and _output.ipynb",
+    "Template directories and canonical Template/Notebook-Template/Workbook-Template names, bare or series-prefixed (Series-NN-), with optional Python/CSharp/Rust suffixes, gateway, _probes, archives, and _output.ipynb",
     "All other repository paths are excluded unless listed by --include-path.",
     "Behemoth, large, and small criteria are independent and may overlap.",
     "A notebook belongs to at most one primary class, by priority behemoth > large > small.",
@@ -43,7 +43,13 @@ def included(path: str, root: str, extra_paths: tuple[str, ...]) -> bool:
         if normalized.endswith("_output.ipynb"):
             return False
         stem = PurePosixPath(normalized).stem
-        if re.fullmatch(r"(?:Template|Notebook-Template|Workbook-Template)(?:-(?:Python|CSharp|Rust))?",
+        # Canon #31806 : les gabarits portes par une serie portent son nom
+        # (`SemanticKernel-90-Notebook-Template-Python`). Le prefixe optionnel
+        # est borne a `Serie-NN[a]?-` : un titre de cours finissant par le mot
+        # Template (ex. `How-To-Use-A-Template`, test L92) reste INCLUS.
+        if re.fullmatch(r"(?:[A-Za-z][A-Za-z0-9]*-\d{1,3}[a-z]?-)?"
+                        r"(?:Template|Notebook-Template|Workbook-Template)"
+                        r"(?:-(?:Python|CSharp|Rust))?",
                         stem, flags=re.IGNORECASE):
             return False
         if (len(parts) > 2 and tuple(part.lower() for part in parts[:2])
@@ -61,7 +67,7 @@ def included(path: str, root: str, extra_paths: tuple[str, ...]) -> bool:
 
 def git_bytes(args: list[str], *, input_bytes: bytes | None = None,
               cwd: str | None = None) -> bytes:
-    result = subprocess.run(["git", *args], input=input_bytes, stdout=subprocess.PIPE,
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], input=input_bytes, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, check=False, cwd=cwd)
     if result.returncode:
         raise RuntimeError(result.stderr.decode("utf-8", "replace").strip())
@@ -166,6 +172,299 @@ def is_small_by_load(row: dict[str, Any], median: int, small_ratio: float) -> bo
 
 def is_small_by_cells(row: dict[str, Any], small_cells: int) -> bool:
     return small_cells >= 0 and row["cells"] <= small_cells
+
+
+# ---------------------------------------------------------------------------
+# La CROISSANCE : ce que la semaine ajoute a l'historique (#33009)
+# ---------------------------------------------------------------------------
+#
+# Le census decrit la TAILLE DES SOURCES a une ref. Il ne dit pas ce que
+# l'historique GROSSIT : c'est la mesure demandee par #33009, parce que
+# l'historique heberge (5,41 Go au 19/12) est le seul ecart entre le depot
+# tel qu'il est distribue et le depot tel qu'il est archive.
+#
+# Ce que la mesure compte : les octets de BLOBS AJOUTES entre deux refs.
+# `git rev-list --objects since..head` approche les objets que la
+# fenetre apporte (ceux qui ne sont pas atteignables depuis `since`), et
+# `git cat-file --batch-check` en donne la taille decompressee. Un meme chemin peut
+# apparaitre plusieurs fois : chaque version ajoute ses octets a
+# l'historique, et c'est precisement ce qu'on veut nommer -- la
+# re-execution d'un carnet a sorties lourdes se voit ici.
+#
+# La TAILLE HEBERGEE (le champ `size` de l'API GitHub) n'est PAS lue ici :
+# elle se mesure chez GitHub, pas dans le depot. Le code Python n'ouvre aucun
+# acces reseau : sur un clone partiel (`--filter=blob:none`), c'est GIT qui va
+# chercher un blob absent, par un fetch paresseux -- UN PAR OBJET. C'est ce
+# cout que `preload_missing_objects` (facultatif) borne en une seule requete.
+
+
+def _blob_sizes(oids: list[str], repository: str = ".") -> dict[str, int]:
+    """Taille de chaque objet demande, dans l'ordre des demandes.
+
+    `git cat-file --batch-check` repond une ligne par objet demande :
+    `<oid> SP <type> <size>`. Un objet absent repond `<oid> missing` et
+    n'est pas compte.
+    """
+    if not oids:
+        return {}
+    payload = b"".join(oid.encode("ascii") + b"\n" for oid in oids)
+    listing = git_bytes(["cat-file", "--batch-check"], input_bytes=payload,
+                         cwd=repository).decode("utf-8", "replace").splitlines()
+    sizes: dict[str, int] = {}
+    for index, line in enumerate(listing):
+        parts = line.split()
+        if len(parts) < 3 or index >= len(oids):
+            continue
+        if parts[1] != "blob":
+            continue
+        try:
+            sizes[oids[index]] = int(parts[2])
+        except ValueError:
+            continue
+    return sizes
+
+
+def _parse_rev_list_objects(raw: str) -> list[tuple[str, str]]:
+    """Decoupe la sortie de `git rev-list --objects -z` en couples (oid, chemin).
+
+    DEUX formats coexistent, et ils ne se distinguent pas par le SEPARATEUR
+    d'enregistrement mais par la FORME de la ligne :
+
+    * forme moderne (git 2.50.1 du poste de dev) : l'objet est suivi d'un
+      enregistrement `path=<chemin>` -> `<oid>\\0path=<chemin>\\0` ;
+    * forme des runners CI (git 2.43.0) : **l'option `-z` n'a aucun effet**
+      sur la liste des objets. La sortie reste `<oid>` puis un ESPACE puis
+      `<chemin>`, suivie d'un RETOUR LIGNE, un enregistrement par ligne.
+
+    Mesure 2026-12-20, decisive : jouee sur le WSL de ce siege, dont le git
+    est 2.43.0 -- la version exacte des runners CI. La sortie mesuree de
+    `git rev-list --objects -z` y est identique a celle de la forme sans
+    `-z` : `af1c3085...\\n71fc63c5...\\n0b0753c6... a.txt\\n...`. Un
+    parseur qui coupait sur `\\0` lisait donc UN SEUL enregistrement, y
+    prenait tout le texte avant le premier espace comme un oid -- un oid
+    qui n'existe pas. `git cat-file --batch-check` y repondait `missing`,
+    et la mesure rendait **0 blob et 0 chemin** : les trois tests de
+    croissance de #33078 echouaient sur le runner (`assert 0 == (30 + 20)`)
+    alors qu'ils passaient en local.
+
+    Le parseur lit donc les DEUX formes, sans jamais deduire l'une de
+    l'autre :
+
+    * une ligne qui porte un ESPACE donne l'oid et le chemin dans le meme
+      enregistrement (l'oid est hex, il ne contient jamais d'espace : le
+      premier espace est donc le separateur) ;
+    * un champ `path=...` delimite par NUL est le chemin de l'objet qui le
+      precede -- dans la forme moderne, l'enregistrement de l'oid vient juste
+      avant -- et il est pris VERBATIM jusqu'au NUL. Un chemin peut porter un
+      saut de ligne (mesure 2026-12-21, git 2.50.1 :
+      `path=notebooks/saut\\na\\nb.ipynb\\0`) : le decouper sur `\\n` tronquait
+      le nom a `notebooks/saut` et fabriquait un faux oid par ligne restante
+      (`a`, `b.ipynb`) ;
+    * une ligne qui n'est ni l'un ni l'autre est un oid sans chemin (un
+      commit, ou la racine de l'arbre).
+
+    Le chemin reste verbatim : `core.quotePath=false` est passe a git pour
+    qu'un accent ne soit pas echappe en octal, et le format NUL de la forme
+    moderne garantit qu'aucun espace ni saut de ligne ne separe jamais deux
+    champs. Dans la forme ancienne, c'est GIT lui-meme qui coupe le nom au
+    premier saut de ligne (mesure 2026-12-21, git 2.43.0 : le chemin sort
+    `notebooks/saut`, et rien apres) : le parseur rend ce que git ecrit, sans
+    rien fabriquer a sa place.
+    """
+    entries: list[tuple[str, str]] = []
+    for chunk in raw.split("\0"):
+        if chunk.startswith("path="):
+            # La forme moderne : le champ NUL ENTIER est le chemin, verbatim.
+            # Ce test passe AVANT tout decoupage : un chemin peut contenir un
+            # espace (`path=modele accentue.ipynb`) ou un saut de ligne. La
+            # forme ancienne n'a pas de NUL : son bloc unique commence par un
+            # oid, jamais par `path=`. Un chemin sans objet ne doit pas
+            # exister ; on l'ignore alors plutot que de l'accrocher au mauvais
+            # objet.
+            if entries:
+                oid, _ = entries[-1]
+                entries[-1] = (oid, chunk[len("path="):])
+            continue
+        for line in chunk.split("\n"):
+            # `rstrip("\r")` ne porte que sur les LIGNES de la forme ancienne
+            # (une fin de ligne CRLF ne fait pas partie du chemin) ; un champ
+            # NUL peut finir par un `\r` qui, lui, en fait partie.
+            line = line.rstrip("\r")
+            if not line:
+                continue
+            if " " in line:
+                oid, _, path = line.partition(" ")
+                entries.append((oid, path))
+                continue
+            entries.append((line, ""))
+    return entries
+
+
+def growth(since: str, head: str, repository: str = ".", top: int = 20,
+           depth: int = 2) -> dict[str, Any]:
+    """Les octets de blobs AJOUTES a l'historique entre `since` et `head`.
+
+    Mesure des tailles decompressees : chaque objet de la fenetre est lu dans
+    le magasin d'objets, et chaque chemin recoit la somme des octets de ses
+    versions successives.
+
+    `depth` regle le regroupement par racine : 2 donne
+    `MyIA.AI.Notebooks/GenAI`, 1 donne `MyIA.AI.Notebooks`.
+    """
+    raw = git_bytes(["-c", "core.quotePath=false", "rev-list", "--objects", "-z",
+                     f"{since}..{head}"],
+                    cwd=repository).decode("utf-8", "replace")
+    entries = _parse_rev_list_objects(raw)
+    sizes = _blob_sizes([oid for oid, _ in entries], repository)
+
+    per_path: dict[str, dict[str, int]] = {}
+    total = 0
+    blobs = 0
+    for oid, path in entries:
+        size = sizes.get(oid)
+        if size is None:
+            continue
+        total += size
+        blobs += 1
+        key = path or "(racine)"
+        entry = per_path.setdefault(key, {"bytes": 0, "objects": 0})
+        entry["bytes"] += size
+        entry["objects"] += 1
+
+    def racine(path: str) -> str:
+        """Regroupement par repertoires : le nom de fichier n'en fait pas partie.
+
+        `depth=2` donne `MyIA.AI.Notebooks/GenAI` pour un carnet de
+        `MyIA.AI.Notebooks/GenAI/00-.../notebook.ipynb`, et `scripts` pour
+        `scripts/check_lane_claim.py`.
+        """
+        directories = path.split("/")[:-1]
+        return "/".join(directories[:depth]) if directories else "(racine)"
+
+    per_root: dict[str, int] = {}
+    notebooks = 0
+    for path, entry in per_path.items():
+        per_root[racine(path)] = per_root.get(racine(path), 0) + entry["bytes"]
+        if path.endswith(".ipynb"):
+            notebooks += entry["bytes"]
+
+    top_paths = [
+        {"path": path, "bytes": entry["bytes"], "objects": entry["objects"]}
+        for path, entry in sorted(per_path.items(), key=lambda kv: (-kv[1]["bytes"], kv[0]))[:top]
+    ]
+    return {
+        "since": since,
+        "head": head,
+        "total_bytes": total,
+        "blob_count": blobs,
+        "path_count": len(per_path),
+        "notebook_bytes": notebooks,
+        "notebook_share": round(notebooks / total, 4) if total else 0.0,
+        "top_paths": top_paths,
+        "by_root": [
+            {"path": path, "bytes": size}
+            for path, size in sorted(per_root.items(), key=lambda kv: (-kv[1], kv[0]))
+        ],
+        "measure": (
+            "Tailles DECOMPRESSEES des blobs AJOUTES entre les deux refs : "
+            "`git rev-list --objects since..head` puis `git cat-file --batch-check`. "
+            "La taille HEBERGEE (`size` de l'API GitHub) est relevee par le "
+            "workflow, dans growth-hosted-size.json, le resume et l'artefact ; "
+            "le code Python n'ouvre aucun acces reseau."
+        ),
+    }
+
+
+def growth_line(report: dict[str, Any]) -> str:
+    """La ligne courte du releve de croissance, pour un dashboard."""
+    roots = report["by_root"][:3]
+    detail = " · ".join(f"{r['path']} {r['bytes'] / (1024 * 1024):.1f} Mio" for r in roots)
+    return (
+        f"croissance {report['since']}..{report['head']} : "
+        f"{report['total_bytes'] / (1024 * 1024):.1f} Mio de blobs "
+        f"({report['blob_count']} objets, {report['path_count']} chemins) · "
+        f"carnets {report['notebook_share'] * 100:.0f} % · {detail}"
+    )
+
+
+def growth_text(report: dict[str, Any], top: int = 10) -> str:
+    """La ligne courte, le compte des chemins, puis les N plus gros chemins.
+
+    Chaque chemin porte sa somme de tailles decompressees en Mio et son
+    nombre de versions dans la fenetre. `--growth-from-json` rejoue la meme
+    forme depuis le rapport mesure, sans relancer la mesure.
+    """
+    lines = [growth_line(report), f"Chemins distincts : {report['path_count']}"]
+    for entry in report["top_paths"][:top]:
+        lines.append(
+            f"- {entry['path']} : {entry['bytes'] / (1024 * 1024):.2f} Mio "
+            f"({entry['objects']} version{'s' if entry['objects'] != 1 else ''})"
+        )
+    return "\n".join(lines)
+
+
+_OID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def _missing_oids(listing: str) -> list[str]:
+    """Les oids que `git rev-list --missing=print` a signales absents (`?<oid>`).
+
+    Seul un oid hexa de 40 (SHA-1) ou 64 (SHA-256) caracteres est garde : rien
+    d'autre ne part vers `git fetch --stdin`, ou une ligne qui porterait un
+    chemin y serait lue comme une refspec.
+    """
+    oids: list[str] = []
+    for line in listing.splitlines():
+        token = line[1:].strip() if line.startswith("?") else ""
+        if token and _OID.fullmatch(token):
+            oids.append(token)
+    return oids
+
+
+def preload_missing_objects(since: str, head: str, repository: str = ".",
+                            remote: str = "origin") -> dict[str, Any]:
+    """Charge en UNE requete les blobs de la fenetre absents d'un clone partiel.
+
+    Sur un clone `--filter=blob:none` (celui que laisse `actions/checkout`
+    avec `filter: blob:none`), la mesure demande chaque blob absent a la
+    demande, par un fetch paresseux PAR blob : le listing `git rev-list
+    --objects` sans `--missing=print` (mesure 2026-12-21 : 2 blobs absents
+    -> 2 packs de plus, git 2.43.0 du runner comme git 2.50.1) et `git
+    cat-file --batch-check` (un pack par blob, les deux gits). Les absents
+    sont ici demandes en bloc, avec les options que git passe lui-meme a
+    son fetch paresseux (promisor-remote.c) :
+
+        git rev-list --objects --missing=print --filter=object:type=blob SINCE..HEAD \\
+          | sed -n 's/^?//p' \\
+          | git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags \\
+                --no-write-fetch-head --recurse-submodules=no \\
+                --filter=blob:none --stdin
+
+    * `--missing=print` signale un absent en `?<oid>`, sans le demander ;
+    * `--filter=object:type=blob` borne la liste aux BLOBS -- les seuls
+      objets qu'un clone `blob:none` n'a pas : jamais un oid de commit ou
+      d'arbre ne part vers le fetch ;
+    * des oids sans refspec de destination, `--no-write-fetch-head` et
+      `--no-tags` : aucune ref n'est modifiee, aucun FETCH_HEAD n'est ecrit.
+
+    Mesure 2026-12-21 (meme depot-labo, les deux gits) : 2 blobs absents
+    font 2 packs sans prechargement, 1 pack avec ; les blobs absents HORS
+    fenetre restent absents. Sans aucun absent -- fenetre vide, clone
+    complet -- aucun fetch n'est lance. Renvoie
+    `{"missing": <nombre>, "fetched": <un fetch a eu lieu>}`.
+    """
+    listing = git_bytes(["rev-list", "--objects", "--missing=print",
+                         "--filter=object:type=blob", f"{since}..{head}"],
+                        cwd=repository).decode("utf-8", "replace")
+    oids = _missing_oids(listing)
+    if not oids:
+        return {"missing": 0, "fetched": False}
+    git_bytes(["-c", "fetch.negotiationAlgorithm=noop", "fetch", remote,
+               "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+               "--filter=blob:none", "--stdin"],
+              input_bytes=b"".join(oid.encode("ascii") + b"\n" for oid in oids),
+              cwd=repository)
+    return {"missing": len(oids), "fetched": True}
 
 
 def census(ref: str, root: str, verdict_path: str | None,
@@ -332,7 +631,59 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--large-cells", type=int, default=75)
     parser.add_argument("--small-ratio", type=float, default=3.0)
     parser.add_argument("--small-cells", type=int, default=12)
+    parser.add_argument("--growth-since", default=None,
+                        help="Mesure de la CROISSANCE : octets de blobs ajoutes entre "
+                             "cette ref et --ref. Active le mode croissance.")
+    parser.add_argument("--growth-depth", type=int, default=2,
+                        help="Profondeur de regroupement par racine dans le mode croissance")
+    parser.add_argument("--preload-missing", action="store_true",
+                        help="Mode croissance : demander en UNE requete les blobs de la "
+                             "fenetre absents d'un clone partiel (`--filter=blob:none`), "
+                             "avant la mesure ; sans ce drapeau, git les demande un par un")
+    parser.add_argument("--preload-remote", default="origin", metavar="NOM",
+                        help="Remote promisor du prechargement (defaut : origin)")
+    parser.add_argument("--growth-from-json", default=None, metavar="FICHIER",
+                        help="Rejouer le releve texte depuis un rapport JSON deja mesure "
+                             "(la sortie de --json), sans relancer la mesure")
     args = parser.parse_args(argv)
+
+    if args.growth_from_json is not None:
+        try:
+            with open(args.growth_from_json, encoding="utf-8") as handle:
+                report = json.load(handle)
+            text = growth_text(report)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(text)
+        return 0
+
+    if args.growth_since is not None:
+        try:
+            preload = None
+            if args.preload_missing:
+                preload = preload_missing_objects(args.growth_since, args.ref,
+                                                  args.repository, args.preload_remote)
+            report = growth(args.growth_since, args.ref, args.repository,
+                            depth=args.growth_depth)
+        except (RuntimeError, OSError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        if preload is not None:
+            # La cle n'existe que quand le prechargement a ete demande : le
+            # rapport par defaut reste byte a byte ce qu'il etait.
+            report["preload"] = preload
+            print("Prechargement : {} objet(s) absent(s) dans la fenetre, {}.".format(
+                preload["missing"],
+                "1 requete" if preload["fetched"] else "aucune requete"), file=sys.stderr)
+        if args.dashboard_line:
+            print(growth_line(report))
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        if not args.dashboard_line and not args.json:
+            print(growth_text(report))
+        return 0
+
     if not 0 < args.large_percentile <= 1 or args.behemoth_ratio <= 0 or args.small_ratio <= 0:
         parser.error("ratio parameters and percentile must be positive; percentile must be <= 1")
     extra_paths = tuple(args.include_path) if args.include_path is not None else DEFAULT_EXTRA_PATHS

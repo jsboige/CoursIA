@@ -602,18 +602,71 @@ def test_persistent_5xx_still_breaks_the_collection(monkeypatch):
     assert "HTTP 502" in str(excinfo.value)
 
 
-def test_rate_limit_is_not_retried(monkeypatch):
+def test_rate_limit_is_not_replayed_blindly(monkeypatch):
+    """Un quota epuise ne se rejoue pas a l'aveugle.
+
+    Le contrat d'avant (04/12) interdisait TOUT rejeu sur quota : l'appel
+    echouait et la collecte s'arretait. La mesure du 20/12 en a montre le
+    prix -- la collecte 24 h a rendu `exit 2` apres ~50 min de collecte, sans
+    ecrire rien (#17397). Tout le travail etait perdu.
+
+    Le contrat devient : un rejeu n'a lieu qu'APRES lecture du reset annonce,
+    et la decision d'attendre appartient a l'organe de reset. Ce temoin
+    verifie les deux moities -- le rejeu n'est pas aveugle (le seau qui a
+    refuse est consulte entre deux appels) et il est borne (au plus
+    `MAX_RESET_WAITS` reprises par appel) -- et que l'echec final **nomme
+    l'heure du reset**.
+
+    Le seau est lu dans les EN-TETES de la reponse refusee : c'est la seule
+    source autoritee (mesure du 20/12 a 04:32Z, meme jeton et meme seconde :
+    la reponse refusee annonce `remaining=0` et un reset a 04:43:25Z, quand
+    `gh api rate_limit` rend `remaining=4380` et un reset a 04:54:47Z -- les
+    deux fenetres different de 682 s).
+    """
+    endpoint = "repos/x/y/actions/runs"
+    maintenant = 1_796_000_000.0
     calls = []
+    sleeps = []
 
     def fake_run(*args, **kwargs):
-        calls.append(1)
+        argv = args[0] if args else kwargs.get("args")
+        cible = ""
+        if isinstance(argv, (list, tuple)):
+            for element in argv:
+                if isinstance(element, str) and not element.startswith("-"):
+                    cible = element
+        calls.append(cible)
+        if cible == endpoint:
+            return _Completed(
+                1,
+                stdout=(
+                    "HTTP/2.0 403 Forbidden\r\n"
+                    "X-Ratelimit-Remaining: 0\r\n"
+                    f"X-Ratelimit-Reset: {int(maintenant) + 60}\r\n"
+                    "\r\n"
+                    '{"message": "API rate limit exceeded for user ID 1."}'
+                ),
+                stderr="gh: API rate limit exceeded for user ID 1.",
+            )
         return _Completed(1, stderr="gh: API rate limit exceeded for user ID 1.")
 
     monkeypatch.setattr(mod.subprocess, "run", fake_run)
-    monkeypatch.setattr(
-        mod.time, "sleep", lambda seconds: pytest.fail("slept on a rate limit")
-    )
+    monkeypatch.setattr(mod.time, "sleep", lambda seconds: sleeps.append(seconds))
 
-    with pytest.raises(mod.RateLimitError):
-        mod.gh_api("repos/x/y/actions/runs")
-    assert len(calls) == 1
+    with pytest.raises(mod.RateLimitError) as echec:
+        mod.gh_api(endpoint, maintenant=lambda: maintenant)
+
+    assert calls.count(endpoint) == mod.MAX_RESET_WAITS + 1, (
+        "le rejeu est borne : au plus MAX_RESET_WAITS reprises par appel"
+    )
+    assert "rate_limit" not in calls, (
+        "le seau qui a refuse est lu dans les en-tetes de la reponse : "
+        "`/rate_limit` decrit un autre seau et ne doit pas le remplacer"
+    )
+    assert len(sleeps) == mod.MAX_RESET_WAITS, "chaque reprise attend le reset"
+    attendu = datetime.fromtimestamp(
+        maintenant + 60, tz=timezone.utc
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert attendu in str(echec.value), (
+        f"l'echec doit nommer l'heure du reset ({attendu}) : {echec.value}"
+    )

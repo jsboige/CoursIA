@@ -80,17 +80,6 @@ nommee :
    -> ``coordinator-approval-stale`` ; preuve illisible ->
    ``coordinator-approval-unverifiable`` (fail-closed). Controle place
    AVANT la porte STACK : une PR non lue ne paie pas l'index de pile ;
-3. porte STACK (#20251), EN PROCESSUS via le module du gate
-   (``check_adjoint_prevalidation`` importe, jamais un sous-processus) :
-   ``gate.default_stack_index()`` construit et met en cache l'index des
-   piles des PRs ouvertes ; ``gate.stack_reasons(pr, index)`` rend une
-   raison par PR partenaire ouverte dont la tete porte des corrections
-   absentes ici (sommet de pile perime) -> skip ``stack-top:<parente>`` ;
-   index illisible (``None``) -> fail-open assume (convention UNKNOWN !=
-   rouge forge), etat ``unmeasured`` journalise avec ses incidents ;
-   construction SOUS BUDGET (un seul fil, attendu au plus le budget de la
-   PR qui la declenche, une fois par passe) -> delai expire : skip
-   ``stack-timeout``, porte ``unmeasured``, rien n'est fusionne ;
 3bis. prelecture REST : ``repos/jsboige/CoursIA/pulls/<N>`` ->
    ``mergeable_state`` et ``head.sha``, budget COURT (#26799). Placee
    AVANT l'etape 4 : elle ne coute qu'une lecture, alors que les etapes
@@ -105,6 +94,19 @@ nommee :
 4. organe B.0 ``check_unaddressed_nits.py <PR>`` exit 0 -- code de
    retour capture DIRECTEMENT (subprocess.returncode, jamais a travers
    un pipe) ;
+3. porte STACK (#20251), EN PROCESSUS via le module du gate
+   (``check_adjoint_prevalidation`` importe, jamais un sous-processus) :
+   ``gate.default_stack_index()`` construit et met en cache l'index des
+   piles des PRs ouvertes ; ``gate.stack_reasons(pr, index)`` rend une
+   raison par PR partenaire ouverte dont la tete porte des corrections
+   absentes ici (sommet de pile perime) -> skip ``stack-top:<parente>`` ;
+   index illisible (``None``) -> fail-open assume (convention UNKNOWN !=
+   rouge forge), etat ``unmeasured`` journalise avec ses incidents ;
+   construction SOUS BUDGET (un seul fil, attendu au plus le budget de la
+   PR qui la declenche, une fois par passe) -> delai expire : skip
+   ``stack-timeout``, porte ``unmeasured``, rien n'est fusionne. Jouee
+   APRES 3bis et 4 (#25510) : construire l'index coute 225 a 554 s
+   (22/12, 241 PRs ouvertes), une PR bloquee ne le paie plus ;
 5bis. si la PR touche ``scripts/notebook_tools/twin_pairs.d/`` : organe
    ``check_twin_index_collisions.py --base origin/main --head <tete>``
    exit 0, apres ``git fetch origin main pull/<N>/head``. Deux PRs au
@@ -121,7 +123,10 @@ nommee :
    merge entretemps. Rouge -> ``combined-tree-red:<test>`` ; conflit ->
    ``combined-tree-conflict`` ; illisible -> ``combined-tree-unreadable``
    (fail-closed). ~1 min par PR qui atteint cette etape. Retrait
-   operateur : ``MERGE_READY_COMBINED_CHECK=0`` ;
+   operateur : ``MERGE_READY_COMBINED_CHECK=0``. Un lot des tests
+   mutualises VERT a la tete exacte (#25510) : de moins de 6 h, il
+   dispense de l'etape ; plus ancien, l'etape se joue et seul un delai
+   depasse cesse de bloquer ;
 6. REST ``repos/jsboige/CoursIA/pulls/<N>`` : ``mergeable_state`` ==
    ``clean`` (jusqu'a 12 relectures a 10 s d'intervalle pendant ``unknown`` --
    apres un merge les PRs soeurs passent ``unknown``), et ``head.sha``
@@ -148,9 +153,12 @@ Comportement :
 - Ordre : les PRs approuvees par le coordinateur a la TETE EXACTE d'abord,
   puis les autres ; chaque groupe par numero croissant, apres le curseur de
   reprise (#28009). L'approbation est lue en UNE lecture GraphQL paginee a
-  l'ouverture de la passe (``lire_priorite``) : un renseignement d'ORDRE,
-  qui ne change ni une garde ni un verdict -- lecture non mesuree, l'ordre
-  du curseur s'applique seul.
+  l'ouverture de la passe (``lire_priorite``) -- lecture non mesuree, l'ordre
+  du curseur s'applique seul. La meme lecture ECARTE sans visite les PRs que
+  le coordinateur n'a jamais approuvees (#25510, ``_motifs_groupes``) : une
+  ligne de journal ``no-coordinator-approval`` ou ``draft``, en fin de passe.
+  Leurs autres portes n'ont pas ete jouees : la ligne ne dit pas
+  ``review-ready``.
 - Retenues : ``hold.txt`` a cote du journal (surchargeable
   ``--hold-file``), une PR par ligne -- ``<numero> [motif]`` ; lignes
   vides et commentaires ``# ...`` ignores. La sentinelle reserve le numero
@@ -240,6 +248,17 @@ from frozen_campaigns import (  # noqa: E402,F401
     frozen_umbrella_exclusion,
 )
 
+#: La rotation du journal (#32481) rend le journal courant vide et porte la
+#: queue dans une archive : le lecteur de la fenetre des PRs differees doit
+#: parcourir les PIECES, pas seulement le fichier courant -- sinon la
+#: memoire des PRs differees repart vide a chaque rotation (fail-OPEN
+#: assume, impacte la fairness).
+try:  # le module voisin est dans le meme dossier (#32481)
+    from merge_ready_journal import journal_parts, tail_lignes
+except ImportError:  # pragma: no cover -- chemin de secours, meme dossier
+    sys.path.insert(0, str(COORDINATION_DIR))
+    from merge_ready_journal import journal_parts, tail_lignes
+
 # Le canon d'emission du verdict de review vit dans scripts/ci/ : le jeton de
 # review du cluster ne peut poster que des COMMENT (#16926), donc le verdict
 # reel s'ecrit ``VERDICT: <token>`` dans le CORPS de la voix. Importe, jamais
@@ -290,7 +309,8 @@ import combined_tree_replay  # noqa: E402 -- rejeu isole des tests rouges, a la 
 # (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
 # ne retiendrait plus rien. Resolution importee, jamais recopiee.
-from matrix_legs import leg_matches  # noqa: E402
+from matrix_legs import est_du_lot, leg_matches  # noqa: E402
+import lot_reel  # noqa: E402 -- verdict du lot quand la suite lourde est sautee (#25510)
 # #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
 # est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
 # ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
@@ -335,6 +355,7 @@ from merge_ready_verdict import (  # noqa: E402
     _is_non_blocking,
     _job_id_of_check,
     _lean_attestation_reason,
+    _motifs_groupes,
     _ordonner_apres_curseur,
     _ordonner_avec_differees,
     _ordonner_par_priorite,
@@ -400,6 +421,11 @@ SLOT_RESERVATIONS_PATH = SCRIPTS_DIR / "notebook_tools" / "slot_reservations.jso
 # Etape 5quinquies : tests d'integrite joues sur l'arbre fusionne (2026-11-05).
 COMBINED_PATH = SCRIPTS_DIR / "coordination" / "premerge_combined_check.py"
 COMBINED_DISABLE_ENV = "MERGE_READY_COMBINED_CHECK"
+# Statut que le lot des tests mutualises pose sur chaque tete qu'il a jugee (#25510).
+from matrix_legs import CONTEXTE_DU_LOT as LOT_CONTEXTE  # noqa: E402
+#: Age au-dela duquel un lot vert ne DISPENSE plus de l'arbre combine local :
+#: `main` a trop bouge depuis. Six heures = quatre lots a leur cadence de 90 min.
+LOT_FRAICHEUR_S = 6 * 3600.0
 REPO_ROOT = SCRIPTS_DIR.parent
 
 
@@ -1277,6 +1303,13 @@ PASS_DEFERRED_WINDOW_S = 7200.0
 #: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
 JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
 
+#: Lecture de la queue d'une **archive compressee** du journal (#32481) : un
+#: gzip ne se lit pas en arriere par blocs, donc la queue est rendue par le
+#: lecteur borne du module de rotation. Le budget borne la memoire ; le cout
+#: de la decompression d'un gzip etant sequentiel, il est dit ici.
+TAIL_LIGNES_ARCHIVE = 20000
+TAIL_BYTES_ARCHIVE = 4 * 1024 * 1024
+
 
 def _ts_de_ligne(ligne: str) -> float | None:
     """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
@@ -1294,35 +1327,32 @@ def _ts_de_ligne(ligne: str) -> float | None:
     return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
 
 
-def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
-    """Les lignes de journal des `window_s` dernieres SECONDES.
+def _lignes_recentes_piece(
+    partie: Path, window_s: float, limite: float | None
+) -> tuple[list[str], float | None]:
+    """Les lignes d'une piece, lues EN ARRIERE, jusqu'a couvrir la fenetre.
 
-    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
-    fenetre est couverte : le journal de production fait 187 Mo et le lire
-    entierement coute 3,0 s et 1,6 Gio de pic par passe.
-
-    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
-    recent), pas par l'horloge du poste : une machine qui dort entre deux
-    passes ne voit donc pas ses expirations disparaitre.
+    `limite` est la borne **deja connue** (la fenetre deduite de la piece
+    la plus recente) : elle est reprise telle quelle, pour que la lecture
+    s'arrete au meme endroit quelle que soit la piece parcourue.
     """
     try:
-        taille = journal_path.stat().st_size
+        taille = partie.stat().st_size
     except OSError:
-        return []
+        return [], limite
     if taille <= 0:
-        return []
+        return [], limite
     lignes: list[str] = []
     position = taille
-    limite: float | None = None
     try:
-        with journal_path.open("rb") as fh:
+        with partie.open("rb") as fh:
             while position > 0:
                 bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
                 position -= bloc
                 fh.seek(position)
                 texte = fh.read(bloc).decode("utf-8", errors="replace")
                 if position > 0:
-                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    # La premiere ligne du bloc est COPIE : elle est jetee.
                     coupure = texte.find("\n")
                     if coupure < 0:
                         lignes = []
@@ -1347,7 +1377,53 @@ def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
                 if ts_min is not None and ts_min < limite:
                     break
     except OSError:
-        return lignes
+        return lignes, limite
+    return lignes, limite
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    Les **PIECES** sont parcourues de la plus recente a la plus ancienne
+    (#32481) : apres une rotation, le journal courant est vide et la queue
+    vit dans l'archive. Sans ce parcours, la memoire des PRs differees
+    repartait vide a chaque rotation -- fail-OPEN assume dans le docstring
+    de ``read_pass_deferred``, mais l'impact est de l'ordre de la fairness.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    lignes: list[str] = []
+    limite: float | None = None
+    for partie in reversed(journal_parts(journal_path)):
+        if partie.name.endswith(".jsonl.gz"):
+            # Un gzip ne se lit pas en arriere par blocs : la queue de la
+            # piece est rendue par le lecteur borne du module de rotation.
+            bloc = tail_lignes(
+                partie, limit=TAIL_LIGNES_ARCHIVE, budget=TAIL_BYTES_ARCHIVE
+            )
+        else:
+            bloc, limite = _lignes_recentes_piece(partie, window_s, limite)
+        if not bloc:
+            continue
+        lignes = bloc + lignes
+        if limite is None:
+            ts_max = None
+            for ligne in lignes[-64:]:
+                ts = _ts_de_ligne(ligne)
+                if ts is not None:
+                    ts_max = ts
+            if ts_max is None:
+                continue
+            limite = ts_max - window_s
+        ts_min = _ts_de_ligne(lignes[0]) if lignes else None
+        if ts_min is not None and ts_min < limite:
+            break
     # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
     # pas a la fenetre des passes recentes.
     ts_max = None
@@ -1430,14 +1506,22 @@ def read_pass_deferred(
 # 100 PRs x reviews font 504 sur ce depot (mesure du 20/09).
 
 def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
-    """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE.
+    """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE."""
+    lues, tronquees = _tetes_approuvees(noeuds)
+    tetes = {n["number"]: n.get("headRefOid") for n in noeuds
+             if isinstance(n, dict) and isinstance(n.get("number"), int)}
+    return {pr for pr, oid in lues.items() if oid and oid == tetes[pr]}, tronquees
+
+
+def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[int]]:
+    """Commit approuve par PR (``None`` : aucun), et PRs a lecture INCOMPLETE.
 
     L'incompletude est nommee, jamais lue comme une absence d'approbation :
     une PR sans tete lue, ou dont une voix du coordinateur a plus de reviews
     que la fenetre, n'est priorisee par personne -- elle garde sa place dans
     l'ordre du curseur.
     """
-    approuvees: set[int] = set()
+    lues: dict[int, str | None] = {}
     tronquees: list[int] = []
     for node in noeuds:
         if not isinstance(node, dict) or not isinstance(node.get("number"), int):
@@ -1476,9 +1560,8 @@ def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
             tronquees.append(numero)
             continue
         # Canon de l'etape 2ter, sans runner (lecture pure des rangees typees).
-        if coordinator_approval_oid({"reviews": rangees}) == tete:
-            approuvees.add(numero)
-    return approuvees, tronquees
+        lues[numero] = coordinator_approval_oid({"reviews": rangees})
+    return lues, tronquees
 
 
 def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
@@ -1489,8 +1572,9 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     "tronquees": [...], "pages": n, "lues": n}`` ou ``{"lecture":
     "non-mesuree", "motif": "..."}``.
 
-    Renseignement d'ORDRE : il decide de la seule PLACE d'une PR dans la
-    file. Aucune panne de cette lecture ne peut donc arreter ou rougir la
+    Renseignement d'ORDRE : il decide de la PLACE d'une PR dans la file, et
+    dispense de visite celles que le coordinateur n'a jamais approuvees
+    (``ecartees``, cf ``_motifs_groupes``). Aucune panne de cette lecture ne peut donc arreter ou rougir la
     passe -- quelle qu'en soit la forme (rc non nul, delai, sortie illisible,
     exception du runner) : elle vaut « priorite non mesuree », et l'ordre du
     curseur s'applique seul. Le verdict de chaque PR, lui, ne change pas : il
@@ -1550,6 +1634,7 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     return {
         "lecture": PRIORITE_LUE,
         "approuvees": approuvees,
+        "ecartees": _motifs_groupes(noeuds, _tetes_approuvees(noeuds)[0]),
         "tronquees": tronquees,
         "pages": pages,
         "lues": len(noeuds),
@@ -3017,6 +3102,46 @@ def reset_open_claims_cache() -> None:
     _OPEN_CLAIMS_CACHE = None
 
 
+#: Interrupteur du lot (#25510), lu UNE fois par passe ; `None` = pas encore lu.
+_LOT_EN_SERVICE: bool | None = None
+LOT_SWITCH_TIMEOUT_S = 30.0
+
+
+def reset_lot_switch_cache() -> None:
+    """Ouvre une nouvelle passe : l'interrupteur du lot est relu."""
+    global _LOT_EN_SERVICE
+    _LOT_EN_SERVICE = None
+
+
+def _lot_reader(runner: Runner, gh_env: dict[str, str]) -> lot_reel.Lecteur:
+    """Le runner de la passe, sous la forme que `lot_reel` attend."""
+    def lire(cmd: list[str]) -> tuple[int, str]:
+        res = runner.run(cmd, env=gh_env)
+        return res.returncode, res.stdout or ""
+    return lire
+
+
+def lot_reason(runner: Runner, head: str, gh_env: dict[str, str]) -> str | None:
+    """Etape 3ter (#25510) : une suite lourde SAUTEE attend le verdict du lot.
+
+    Interrupteur eteint : cette etape ne lit rien a la tete (une jambe ANNULEE
+    est l'affaire de `unstable_state_reason`). Interrupteur illisible : les
+    jambes tranchent -- celles qui ont tourne passent, une suite sautee attend.
+    Seule une lecture reussie est memorisee.
+    """
+    global _LOT_EN_SERVICE
+    lire = _lot_reader(runner, gh_env)
+    if _LOT_EN_SERVICE is None:
+        _set_cmd_timeout(runner, LOT_SWITCH_TIMEOUT_S)
+        try:
+            _LOT_EN_SERVICE = lot_reel.interrupteur(lire)
+        finally:
+            _set_cmd_timeout(runner, None)
+    if _LOT_EN_SERVICE is False:
+        return None
+    return lot_reel.porte_de_merge(lire, head)
+
+
 def _read_open_claims(runner: Runner) -> tuple[int, str]:
     """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
 
@@ -3587,6 +3712,80 @@ def _quarantine_deadline() -> str:
     return fin.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def lot_a_la_tete(
+    runner: Runner, head: str, gh_env: dict[str, str],
+    maintenant: _dt.datetime | None = None,
+) -> str | None:
+    """Ce que le lot des tests mutualises dit de cette tete (#25510).
+
+    ``"recent"`` : statut ``success`` sur le commit EXACT, pose il y a au
+    plus ``LOT_FRAICHEUR_S``. ``"ancien"`` : ``success``, mais plus vieux --
+    ``main`` a bouge depuis. ``None`` : pas de lot vert, date illisible ou
+    dans le futur, ou lecture impossible ; l'etape locale garde alors sa
+    rigueur d'avant.
+
+    Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte
+    celui du coordinateur, qui conduit le lot. ``/statuses`` nomme l'auteur, la
+    plus recente d'abord ; le resume ``/status`` ne le rend pas. Le DERNIER
+    fait foi : un lot rouge pose apres un vert retire donc la dispense.
+    """
+    res = runner.run(["gh", "api",
+                      f"repos/{REPO}/commits/{head}/statuses?per_page=100"],
+                     env=gh_env)
+    if res.returncode != 0:
+        return None
+    try:
+        statut = next(
+            x for x in json.loads(res.stdout or "")
+            if x["context"] == LOT_CONTEXTE
+            and (x["creator"] or {}).get("login") == COORDINATOR_USER)
+        if statut.get("state") != "success":
+            return None
+        pose = _dt.datetime.fromisoformat(
+            str(statut["updated_at"]).replace("Z", "+00:00"))
+        age = ((maintenant or _dt.datetime.now(_dt.timezone.utc))
+               - pose).total_seconds()
+    except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
+        return None
+    if age < 0:
+        return None
+    return "recent" if age <= LOT_FRAICHEUR_S else "ancien"
+
+
+def _combined_tree_ou_lot(
+    runner: Runner, pr: int, head: str, gh_env: dict[str, str]
+) -> tuple[str | None, str | None]:
+    """Etape 5quinquies, dispensee ou assouplie par un lot vert (#25510).
+
+    Le lot joue les suites lourdes sur ``main`` + un groupe de PRs, tete par
+    tete. Les tests d'integrite locaux jouent les memes suites sur la meme
+    fusion : apres un lot RECENT ils n'apprennent rien, et sur une machine
+    saturee ils coutaient 10 a 15 min par PR approuvee avant d'expirer
+    (#33434 et #33455 : 1 461 s le 22/12, aucune fusion).
+
+    Un lot ANCIEN ne dispense pas : l'etape se joue, et un rouge ou un conflit
+    bloque comme avant. Seul un DELAI depasse cesse de bloquer -- il ne dit
+    rien de l'arbre, et le lot en a deja dit quelque chose. Sans lot vert,
+    rien ne change.
+    """
+    if os.environ.get(COMBINED_DISABLE_ENV, "1").strip() == "0":
+        return None, None
+    lot = lot_a_la_tete(runner, head, gh_env)
+    if lot == "recent":
+        print(f"PR #{pr} : arbre combine couvert par le lot (tete {head[:12]})",
+              file=sys.stderr)
+        return None, None
+    reason, detail = _combined_tree(runner, pr, head, gh_env)
+    if lot == "ancien" and reason is not None and (
+        reason == "combined-tree-timeout"
+        or reason.split(" | ", 1)[0] == "combined-tree-unreadable:timeout"
+    ):
+        print(f"PR #{pr} : arbre combine non mesure ({reason[:60]}), lot vert "
+              f"a la tete {head[:12]} : non bloquant", file=sys.stderr)
+        return None, None
+    return reason, detail
+
+
 def _combined_tree(
     runner: Runner, pr: int, head: str, gh_env: dict[str, str]
 ) -> tuple[str | None, str | None]:
@@ -3902,6 +4101,16 @@ def unstable_state_reason(
     jambe terminee, un nom dont la derniere jambe terminee est rouge, et une
     lecture des jambes impossible (fail-closed : l'absence de mesure n'est
     pas une mesure).
+
+    Exception declaree (#25510) -- une jambe lourde ANNULEE (ou coupee avant
+    de conclure : `pr_gate.CONCLUSION_UNCONCLUDED`) est remplacee par le
+    statut du lot, MEME quand `CI_HEAVY_IN_LOT` est absente ou eteinte.
+    C'est voulu : le `PR gate` lit ce statut quel que soit l'interrupteur
+    (#33645), et un lot joue a la main le pose variable eteinte. Sans
+    l'exception, cette etape refuserait une PR que la porte declare verte.
+    Elle exige un statut `success`, pose sur `head` exactement, par
+    `lot_reel.COORDINATEUR`. Elle ne lance rien. Sans jambe annulee, le
+    statut n'est pas lu : aucune requete de plus.
     """
     res = runner.run(
         ["gh", "api",
@@ -3946,6 +4155,16 @@ def unstable_state_reason(
                  or "no-verdict")
         return (f"mergeable-state:unstable:{GATE_CHECK_NAME}:{state}", "")
 
+    # #25510 : exception declaree dans la docstring. L'interrupteur n'est pas
+    # consulte ici, expres : meme regle que le `PR gate`
+    # (`matrix_legs.sans_jambes_jugees_par_le_lot`).
+    par_le_lot = {
+        name for name, leg in latest_done.items()
+        if est_du_lot(name) and leg["conclusion"] in pr_gate.CONCLUSION_UNCONCLUDED
+    }
+    if par_le_lot and lot_reel.statut_du_lot(_lot_reader(runner, gh_env), head) != "success":
+        par_le_lot = set()
+
     jobs = advisory_jobs()
     advisory_count = 0
     # #28131 (voie L1) : le garde de perimetre heberge est en file, le merge
@@ -3971,7 +4190,7 @@ def unstable_state_reason(
                     verdict.detail,
                 )
             return (f"mergeable-state:unstable:{name}:no-completed-leg", "")
-        if done.get("conclusion") not in CHECK_GREEN:
+        if done.get("conclusion") not in CHECK_GREEN and name not in par_le_lot:
             return (
                 f"mergeable-state:unstable:{name}:{done.get('conclusion')}",
                 "",
@@ -3992,7 +4211,8 @@ def unstable_state_reason(
     return (
         None,
         f"unstable-accepted:{advisory_count + superseded} advisory/cancelled-superseded"
-        + (f"+{local_perimeter} perimeter-local" if local_perimeter else ""),
+        + (f"+{local_perimeter} perimeter-local" if local_perimeter else "")
+        + (f"+{len(par_le_lot)} par-le-lot" if par_le_lot else ""),
     )
 
 
@@ -4323,7 +4543,48 @@ def evaluate_pr(
         if reason is not None:
             return PRVerdict(pr, view_head, "skipped", reason, False,
                              REVIEW_READY, None, None, None,
-                             mode_label, lifts)    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
+                             mode_label, lifts)
+    # La porte STACK se joue apres B.0 (#25510) : jusque-la, l'etat de pile
+    # n'est pas mesure, et un saut ne porte aucun etat de pile.
+    stack_state: str | None = None
+    stack_inc: tuple[str, ...] | None = None
+    # 3bis. Prelecture REST bon marche : ne pas payer les etapes couteuses
+    # (B.0, collisions d'index twin et de slot) pour une PR que l'etape 6
+    # refuserait. Elle est placee AVANT l'etape 4 (#26799) : la lecture
+    # REST ne coute qu'une requete, alors que les etapes suivantes coutent
+    # ~150 s par PR -- mesure sur trois PRs bloquees (#28166, #28168,
+    # #28171) : 90 s + 52 s + 8 s avant d'apprendre, en 0,8 s, que la PR
+    # est bloquee. L'etape 6 reste la garde finale contre une evolution de
+    # l'etat ou de la tete pendant ces tests.
+    #
+    # En replay (#31048), la PR peut etre FUSIONNEE : son etat de
+    # mergeabilite ne se calcule plus, et la prelecture refuserait pour une
+    # raison qui n'a rien a voir avec la paire rejouee. Elle est donc hors
+    # du chemin replay -- comme l'etape 6, qui n'a pas d'objet non plus.
+    if mode is None or not mode.replay:
+        pre_state, pre_live_head = mergeable_state_and_head(
+            runner, pr, gh_env, retries=retries
+        )
+        if pre_state not in ("clean", "unstable"):
+            # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
+            # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
+            # fin de passe, quand le calcul sera termine (#26799).
+            return skip(f"mergeable-state:{pre_state or 'absent'}",
+                        stack_state, stack_inc)
+        if pre_live_head != view_head:
+            return skip("head-moved", stack_state, stack_inc)
+        # 3ter. suite lourde sautee sur la PR : le verdict du lot la remplace.
+        reason = lot_reason(runner, view_head, gh_env)
+        if reason is not None:
+            return skip(reason, stack_state, stack_inc)
+    # 4. organe B.0 (re-verification reelle).
+    nits_rc = run_nits(runner, pr, gh_env)
+    if nits_rc == TIMEOUT_RC:
+        # Delai depasse : la PR est SAISIE (`b0-timeout`), jamais rougie.
+        return skip("b0-timeout", stack_state, stack_inc)
+    if nits_rc != 0:
+        return skip("b0-organ-blocked", stack_state, stack_inc)
+    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
     # qu'aucune autre etape ne couvrait ; le module du gate l'expose
     # directement : ``default_stack_index`` construit l'index une fois par
     # run (verrou + cache dans le module), ``stack_reasons`` nomme les
@@ -4335,8 +4596,11 @@ def evaluate_pr(
     # c'est du travail en processus, que le runner ne borne pas. Un delai
     # expire fait exception au fail-open -- comme tout delai de cet organe,
     # la PR est SAISIE, jamais fusionnee sur un etat inconnu.
-    stack_state: str | None
-    stack_inc: tuple[str, ...] | None
+    #
+    # Placee APRES la prelecture REST et B.0 (#25510) : construire l'index
+    # demande un `git fetch` de toutes les tetes ouvertes puis un parcours
+    # par PR (225 a 554 s mesures le 22/12 sur 241 PRs). Une PR approuvee
+    # mais bloquee le payait pour rien, et toute la file attendait.
     if mode is not None and mode.replay:
         # Un replay porte sur une paire (base, tete) : l'index de pile est
         # construit sur les PRs OUVERTES du moment. Il ne dit rien de la
@@ -4364,38 +4628,6 @@ def evaluate_pr(
                 match = _STACK_PARTNER_RE.search(reasons[0])
                 partner = match.group(1) if match else "?"
                 return skip(f"stack-top:{partner}", "measured")
-    # 3bis. Prelecture REST bon marche : ne pas payer les etapes couteuses
-    # (B.0, collisions d'index twin et de slot) pour une PR que l'etape 6
-    # refuserait. Elle est placee AVANT l'etape 4 (#26799) : la lecture
-    # REST ne coute qu'une requete, alors que les etapes suivantes coutent
-    # ~150 s par PR -- mesure sur trois PRs bloquees (#28166, #28168,
-    # #28171) : 90 s + 52 s + 8 s avant d'apprendre, en 0,8 s, que la PR
-    # est bloquee. L'etape 6 reste la garde finale contre une evolution de
-    # l'etat ou de la tete pendant ces tests.
-    #
-    # En replay (#31048), la PR peut etre FUSIONNEE : son etat de
-    # mergeabilite ne se calcule plus, et la prelecture refuserait pour une
-    # raison qui n'a rien a voir avec la paire rejouee. Elle est donc hors
-    # du chemin replay -- comme l'etape 6, qui n'a pas d'objet non plus.
-    if mode is None or not mode.replay:
-        pre_state, pre_live_head = mergeable_state_and_head(
-            runner, pr, gh_env, retries=retries
-        )
-        if pre_state not in ("clean", "unstable"):
-            # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
-            # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
-            # fin de passe, quand le calcul sera termine (#26799).
-            return skip(f"mergeable-state:{pre_state or 'absent'}",
-                        stack_state, stack_inc)
-        if pre_live_head != view_head:
-            return skip("head-moved", stack_state, stack_inc)
-    # 4. organe B.0 (re-verification reelle).
-    nits_rc = run_nits(runner, pr, gh_env)
-    if nits_rc == TIMEOUT_RC:
-        # Delai depasse : la PR est SAISIE (`b0-timeout`), jamais rougie.
-        return skip("b0-timeout", stack_state, stack_inc)
-    if nits_rc != 0:
-        return skip("b0-organ-blocked", stack_state, stack_inc)
     # 5bis. collision d'index twin contre le main du moment.
     reason = twin_collision_reason(runner, pr, view_head, view.get("files") or [])
     if reason is not None:
@@ -4472,7 +4704,7 @@ def evaluate_pr(
     # 5quinquies. tests d'integrite sur l'arbre fusionne main + tete. Place
     # apres tous les autres controles bon marche (il coute ~1 min) et avant le
     # REST final, qui reste le dernier pour garder la fenetre de course courte.
-    reason, detail = _combined_tree(runner, pr, view_head, gh_env)
+    reason, detail = _combined_tree_ou_lot(runner, pr, view_head, gh_env)
     if reason is not None:
         return skip(reason, stack_state, stack_inc, detail)
     # 6. REST : mergeable + tete.
@@ -4646,6 +4878,8 @@ def emit_output(
                 f"exacte servie(s) en premier -- lecture groupee de "
                 f"{resume['read_prs']} PR(s) en {resume['pages']} page(s)"
                 + (f", {incompletes} lecture(s) incomplete(s)" if incompletes else "")
+                + (f", {resume['set_aside']} ecartee(s) sans visite"
+                   if resume.get("set_aside") else "")
             )
         else:
             print(
@@ -4885,6 +5119,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     # precedente : l'etat des PRs ouvertes a pu changer entre les deux
     # (#29987).
     reset_open_claims_cache()
+    reset_lot_switch_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )
@@ -4979,6 +5214,12 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     differees = read_pass_deferred(journal_path)
     if differees:
         prs = _ordonner_avec_differees(prs, differees)
+
+    # Les PRs que la lecture groupee ecarte passent en dernier : elles ne
+    # coutent plus qu'une ligne de journal, ecrite sans visite (#25510).
+    ecartees: dict[int, tuple[str, str]] = priorite.get("ecartees") or {}
+    if ecartees:
+        prs = _ordonner_avec_differees(prs, set(ecartees))
 
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
@@ -5112,6 +5353,17 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 exit_code = 1
                 break
             dernier_evalue = pr
+            continue
+        if pr in ecartees:
+            motif, tete = ecartees[pr]
+            ecartee = PRVerdict(pr, tete, "skipped", motif, False, NO_APPROVAL)
+            results.append(ecartee)
+            try:
+                append_journal(journal_path, ecartee)
+            except UnexpectedError as exc:
+                stopped_reason = f"unexpected-error:{exc}"
+                exit_code = 1
+                break
             continue
         try:
             dernier_evalue = pr

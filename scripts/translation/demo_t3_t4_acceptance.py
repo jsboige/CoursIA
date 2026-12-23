@@ -47,7 +47,7 @@ def _read_csv_rows(csv_path: Path) -> list[dict]:
 def _check_drift(csv_path: Path) -> list[dict]:
     """Lance check_translation_sync.py et retourne les anomalies SRC_DRIFT/MISSING_LANG."""
     proc = subprocess.run(
-        ["python", "scripts/translation/check_translation_sync.py", str(csv_path), "--check"],
+        [sys.executable, "scripts/translation/check_translation_sync.py", str(csv_path), "--check"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
@@ -69,7 +69,7 @@ def _t3_plan(csv_path: Path, lang: str = "en", max_cells: int = 100) -> tuple[in
     env["TRANSLATE_ENABLED"] = "0"
     proc = subprocess.run(
         [
-            "python",
+            sys.executable,
             "scripts/translation/translate_csv.py",
             "--csv",
             str(csv_path),
@@ -93,7 +93,7 @@ def _t4_render_dry(csv_path: Path, notebook: str, lang: str = "en") -> dict:
     """Lance render_notebook.py --dry-run et retourne les stats résumées."""
     proc = subprocess.run(
         [
-            "python",
+            sys.executable,
             "scripts/translation/render_notebook.py",
             "--csv",
             str(csv_path),

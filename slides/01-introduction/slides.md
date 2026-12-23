@@ -156,7 +156,7 @@ layout: section
   - L'IA n'a pas de definition unique : elle recouvre des<br>approches très différentes
   - Concevoir un système intelligent n'implique pas de<br>comprendre l'intelligence
 - **Une definition qui evolue avec la technologie :**
-  - Automates → Calculateurs → Algorithmes →<br>Bases de connaissances → Systèmes experts →<br>Apprentissage profond → IA generative
+  - Automates → Calculateurs → Algorithmes →<br>Bases de connaissances → Systèmes experts →<br>Systèmes probabilistes → Apprentissage profond → IA generative
 
 ---
 
@@ -199,7 +199,7 @@ image: /images/img_004.png
 
 **Les debuts (1943-1970)**
 - **1943** : McCulloch & Pitts modelisent le cerveau<br>comme un circuit logique
-- **1950** : Turing pose la question "Can machines think?"
+- **1950** : Turing, "Computing Machinery and Intelligence", pose la question "Can machines think?"
 - **1956** : Conference de Dartmouth -- le terme<br>"Artificial Intelligence" est ne
 - **Annees 50** : premiers programmes capables d'apprendre
   - Samuel (jeu de dames), Newell & Simon (theoricien logique)
@@ -217,10 +217,12 @@ image: /images/img_004.png
 - **1980s** : l'IA devient une industrie (robotique, vision, systèmes experts)
 - **1986** : retour des reseaux de neurones grace a la retropropagation
 - **1990s** : l'IA se mathematise (probabilités, optimisation)
-- **2000s** : data mining, apprentissage bayesien, web sémantique
+- **1995** : l'émergence d'agents intelligents, diagnostic, GAs
+- **2000s** : data mining, reconnaissances, apprentissage bayesien, web sémantique
 
 **Renaissance et explosion (2010-aujourd'hui)**
 
+- **2010s** : big data, deep learning, chatbots, smart contracts, cloud, architectures hybrides
 - **2012** : deep learning domine ImageNet -- la revolution commence
 - **2017** : "Attention Is All You Need" -- naissance des Transformers
 - **2020s** : GPT, DALL-E, ChatGPT, Claude, Gemini, DeepSeek, agents autonomes
@@ -235,8 +237,9 @@ image: /images/img_005.jpg
 **L'IA bat les champions (1997-2019)**
 
 - **1997** : Deep Blue bat Kasparov aux echecs
+- **2007** : jeu de dames résolu, backgammon également
 - **2016** : AlphaGo bat Lee Sedol au Go (DeepMind)
-- **2017** : Libratus domine les pros du poker
+- **2017** : Libratus domine les pros du poker, puis Deep CRM
 - **2018** : AlphaZero apprend seul Go, echecs et shogi par renforcement
 - **2019** : StarCraft II, Pluribus (poker multi-joueurs)
 
@@ -261,8 +264,11 @@ image: /images/img_005.jpg
 
 - **2012** : deep learning domine ImageNet (reconnaissance d'images quasi humaine)
 - **2014** : GANs -- les reseaux de neurones deviennent creatifs
+- **TPUs** (Google, Nvidia etc.)
 - **2017** : Transformers (Google) -- revolution du traitement du langage
 - **2018-19** : GPT-2, BERT, Watson -- un nouveau paradigme d'interaction
+- **Raisonneurs et bases de connaissance** (IBM Watson, Maths etc.)
+- **Proverb** : expert en mots croisés, arg techs (techniques d'argumentation)
 
 **L'ere de l'IA generative (2020-2026)**
 
@@ -307,8 +313,8 @@ image: /images/img_005.jpg
 # L'IA dans la vie de tous les jours
 
 - **Poste** : reconnaissance des adresses manuscrites, tri automatique du courrier
-- **Banque et finance** : scoring de credit, detection de fraude, trading algorithmique
-- **Service client** : chatbots, reconnaissance vocale, routage intelligent
+- **Banque et finance** : scoring de credit, lecture des chèques et vérification des signatures, detection de fraude, trading algorithmique
+- **Service client** : chatbots, synthèse et reconnaissance vocale, routage intelligent
 - **Internet** : recommandation (Netflix, Spotify), detection de spam, publicite ciblee
 - **Securite** : reconnaissance faciale, detection de plaques, videosurveillance
 - **Transport** : navigation GPS, vehicules autonomes, optimisation logistique
@@ -438,6 +444,7 @@ image: /images/img_021.png
   - L'agent explore pour completer ses connaissances
   - Il s'adapte par l'expérience (apprentissage)
   - Il est reactif *et* proactif
+  - **Interaction, Autonomie**
 
 ---
 
@@ -513,7 +520,7 @@ Chaque environnement de tâche possede des proprietes qui influencent la concept
 - **Episodique vs séquentiel**
   - Les decisions sont-elles independantes ou liees entre elles ?
 - **Statique vs dynamique**
-  - L'environnement change-t-il pendant que l'agent delibere ?
+  - L'environnement change-t-il pendant que l'agent delibere ? (score = semi-dynamique)
 
 ---
 
@@ -529,6 +536,7 @@ Chaque environnement de tâche possede des proprietes qui influencent la concept
 
 - **Agent simple vs multiagent**
   - L'agent est-il seul ou en interaction (cooperation, competition) ?
+  - Communication vs aléatoire
 
 </div>
 <div v-click="3">
@@ -777,7 +785,7 @@ layout: dense
 
 Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`) couvre les familles listees ci-dessous (exclusion : `_output.ipynb` et `_archive/`). Chaque famille est introduite par un notebook d'entrée, les autres notebooks de la famille déclinant les variantes et exercices :
 
-- **Exploration** (chapitre 2) : `Search/Part1-Foundations/` (exploration informée), `Search/Part2-CSP/` (satisfaction de contraintes), `Search/Part3-Cas-pratiques/` (cas d'usage), `Sudoku/` (contexte ludique). Entrée : [Search-01-StateSpace](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb)
+- **Exploration** (chapitre 2) : `Search/Part1-Foundations/` (exploration informée), `Search/Part2-CSP/` (satisfaction de contraintes), `Search/Part3-Cas-pratiques/` (cas d'usage), `Sudoku/` (contexte ludique). Entrée : [Search-01-StateSpace-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb)
 - **Logique** (chapitre 3) : `SymbolicAI/` (Z3 + Tweety + Lean 4 + Argumentum + smart-contracts). Entrée : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb)
 - **Probabilités** (chapitre 4) : `Probas/Infer/` (inférence bayésienne, réseaux de décision, Infer.NET). Entrée : [Infer-01b-Premiers-Modeles](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb)
 - **Jeux** (chapitre 5) : `GameTheory/` (équilibres de Nash, jeux bayésiens, MARL, OpenSpiel). Entrée : [GameTheory-02-NormalForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb)
@@ -793,7 +801,7 @@ Le catalogue généré du dépôt (`COURSE_CATALOG.generated.*`) fait foi pour l
 
 | Famille | Notebook d'entrée | Domaines principaux |
 |---|---|---|
-| Search/Part1-Foundations | Search-01-StateSpace | exploration informée/non informée |
+| Search/Part1-Foundations | Search-01-StateSpace-Python | exploration informée/non informée |
 | Search/Part2-CSP | CSP-01-Fundamentals-Python | satisfaction de contraintes |
 | Search/Part3-Cas-pratiques | App-01-NQueens-Python | cas d'usage (N-Queens, Send+More=Money, planification) |
 | Sudoku | Sudoku-01-Backtracking-Python | backtracking, propagation, OR-Tools |

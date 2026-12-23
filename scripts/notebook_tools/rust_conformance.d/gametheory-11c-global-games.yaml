@@ -1,0 +1,795 @@
+# Conformité différentielle de GameTheory-11c-Global-Games (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties COMMITÉES
+# des trois carnets. Le portage Rust garde la structure de cellules du jumeau Python
+# (29 cellules dont 10 de code) ; depuis la vignette (#27750) en tete du jumeau Python,
+# celui-ci en compte 30 dont 10 de code, ses index bruts decales d'une unite ;
+# le jumeau C# a la sienne (27 cellules
+# dont 9 de code), d'où les rangs propres de ses mesures. Tolérance 0 sur les 47
+# mesures, toutes de référence Python.
+#
+# Classes des 47 mesures (chiffrées sur ce fichier par la lane) :
+#   - 30 égalités de texte Python <-> Rust (cellules 07, 08, 14, 17, 21, 23, 25),
+#     déclarées ABSENTES côté C# sans motif : le jumeau C# n'écrit ni la ligne
+#     d'en-tête du seuil BNE, ni les deux phrases de verdict (meilleure réponse,
+#     unicité), ni l'objet de la cellule 17 (tremblement critique, parité, census,
+#     coefficient cubique, solve_cutoff), et ses lignes de stub d'exercice sont
+#     différentes ;
+#   - 17 valeurs numériques présentes des trois côtés, extraites par un motif propre
+#     à chaque côté et comparées après transformation : 14 par `float` (seuil BNE aux
+#     sept sigma, seuil et trois gains de la meilleure réponse, trois H'(0)) et 3 par
+#     `int` (nombre de zéros de H, « changements » côté C#).
+#
+# Témoins négatifs rejoués contre l'organe (script rejoue_temoins_11c.py, scratch de
+# la lane) : cellule 07 du Rust recopiée du C# -> les 8 mesures `seuil_bne_*` en
+# échec ; cellule 21 du Rust recopiée du C# -> exercice_1 ; un chiffre changé en
+# cellule 07 -> seuil_bne_1 ; un chiffre changé en cellule 08 -> mr_dessous ; un
+# compteur changé en cellule 14 -> unicite_zeros_01 ; un chiffre changé en cellule 17
+# -> tremble_critique_numerique ; côté C#, un chiffre changé (cellule 07) ->
+# seuil_bne_1 et un compteur changé (cellule 20) -> unicite_zeros_01. Les 30 absences
+# du C# sont rendues `pattern_not_found` par l'organe.
+#
+# Cellules non comparées ligne à ligne (motif relevé à la livraison) :
+#   - figures (Rust et Python : cellules 10 et 12 ; C# : cellules 14 et 16). Python
+#     commet une image PNG, le C# un SVG (`image/svg+xml`), le portage Rust le SVG de
+#     `plotters` (600 x 400) dans une sortie `text/html` ; contrôle structurel seul à
+#     la livraison (titre, graduations, légende, 60 et 400 points de courbe), pas de
+#     comparaison de pixels ;
+#   - c17 : seul le préfixe `sigma=...  |H(0)| = 0.0e+00` des quatre lignes de parité
+#     (lignes 4 à 7) est mesuré. Hors registre : l'écart clos/numérique (ligne 3), les
+#     deux colonnes de bornes `|H(c)+H(-c)|` et `|H_ferme - H_carnet|` (lignes 4 à 7) et
+#     la dérivée à la racine numérique (ligne 19). À la livraison, 24 des 26 lignes de
+#     la cellule sont identiques au Python ; les lignes 5 et 7 ne diffèrent que par la
+#     borne `|H_ferme - H_carnet|` (`2.2e-16` côté Rust, `4.4e-16` côté Python : bruit
+#     d'arrondi de `erf`/`erfc`, écart annoncé par la spécification).
+#
+# La page de spécification est l'issue #32531 (station 3b du lot #32246), qui porte le
+# registre complet et ses attendus testables.
+# À corriger À LA MAIN si une divergence est un écart d'API documenté : le fichier
+# n'est jamais réécrit par l'outil une fois présent.
+- name: "GameTheory-11c GlobalGames"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Rust.ipynb
+  measures:
+    - id: seuil_bne_entete
+      description: "Ligne d'en-tete du seuil BNE (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '(seuil BNE c\*\(sigma\),  m = 1\.0)'
+        rust:
+          cell: 7
+          pattern: '(seuil BNE c\*\(sigma\),  m = 1\.0)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'ecrit pas de ligne d'en-tete : sept lignes `sigma=...
+            seuil=...` seules.
+    - id: seuil_bne_1
+      description: "Seuil BNE a sigma = 1, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=1\.0\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=1\.0\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=1 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_2
+      description: "Seuil BNE a sigma = 0.5, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.5\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.5\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.5 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_3
+      description: "Seuil BNE a sigma = 0.3, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.3\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.3\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.3 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_4
+      description: "Seuil BNE a sigma = 0.1, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.1\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.1\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.1 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_5
+      description: "Seuil BNE a sigma = 0.05, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.05\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.05\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.05 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_6
+      description: "Seuil BNE a sigma = 0.01, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.01\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.01\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.01 seuil=([0-9.]+)'
+          transform: float
+    - id: seuil_bne_7
+      description: "Seuil BNE a sigma = 0.001, quatre decimales (cellule 07)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'sigma=0\.001\s+c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'sigma=0\.001\s+c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'sigma=0\.001 seuil=([0-9.]+)'
+          transform: float
+    - id: mr_seuil
+      description: "Seuil c* a sigma = 0.1, six decimales (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: 'seuil c\*=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'seuil c\*=([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 9
+          pattern: 'seuil=([0-9.]+)'
+          transform: float
+    - id: mr_dessous
+      description: "Gain d'entrer juste sous le seuil (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: 'gain d.entrer = (-[0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'gain d.entrer = (-[0-9.]+)'
+          transform: float
+        csharp:
+          cell: 9
+          pattern: 'dessous=(-?[0-9.]+)'
+          transform: float
+    - id: mr_dessus
+      description: "Gain d'entrer juste au-dessus du seuil (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: 'gain d.entrer = (\+[0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'gain d.entrer = (\+[0-9.]+)'
+          transform: float
+        csharp:
+          cell: 9
+          pattern: 'dessus=(\+?[0-9.]+)'
+          transform: float
+    - id: mr_derivee
+      description: "Derivee du gain en x au seuil (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: 'au seuil = (\+[0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'au seuil = (\+[0-9.]+)'
+          transform: float
+        csharp:
+          cell: 9
+          pattern: 'dérivée=([0-9.]+)'
+          transform: float
+    - id: mr_verdict
+      description: "Verdict de meilleure reponse (cellule 08)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(-> les deux inégalités de meilleure réponse tiennent : le seuil est bien un BNE\.)'
+        rust:
+          cell: 8
+          pattern: '(-> les deux inégalités de meilleure réponse tiennent : le seuil est bien un BNE\.)'
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit une ligne unique (`sigma=0.1 seuil=0.000000 ;
+            dessous=-0.065854, dessus=+0.065854, dérivée=6.5854`) : pas de verdict en
+            toutes lettres.
+    - id: unicite_hprime_01
+      description: "H'(0) a sigma = 0.10 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=0\.10   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'sigma=0\.10   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 20
+          pattern: 'sigma=0\.10 H''\(0\)=([+-][0-9.]+)'
+          transform: float
+    - id: unicite_zeros_01
+      description: "Nombre de zeros de H a sigma = 0.10 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=0\.10.*?zeros de H: (\d+)'
+          transform: int
+        rust:
+          cell: 14
+          pattern: 'sigma=0\.10.*?zeros de H: (\d+)'
+          transform: int
+        csharp:
+          cell: 20
+          pattern: 'sigma=0\.10.*?changements=(\d+)'
+          transform: int
+    - id: unicite_hprime_10
+      description: "H'(0) a sigma = 1.00 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=1\.00   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'sigma=1\.00   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 20
+          pattern: 'sigma=1\.00 H''\(0\)=([+-][0-9.]+)'
+          transform: float
+    - id: unicite_zeros_10
+      description: "Nombre de zeros de H a sigma = 1.00 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=1\.00.*?zeros de H: (\d+)'
+          transform: int
+        rust:
+          cell: 14
+          pattern: 'sigma=1\.00.*?zeros de H: (\d+)'
+          transform: int
+        csharp:
+          cell: 20
+          pattern: 'sigma=1\.00.*?changements=(\d+)'
+          transform: int
+    - id: unicite_hprime_20
+      description: "H'(0) a sigma = 2.00 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=2\.00   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'sigma=2\.00   H''\(0\)=([+-][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 20
+          pattern: 'sigma=2\.00 H''\(0\)=([+-][0-9.]+)'
+          transform: float
+    - id: unicite_zeros_20
+      description: "Nombre de zeros de H a sigma = 2.00 (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sigma=2\.00.*?zeros de H: (\d+)'
+          transform: int
+        rust:
+          cell: 14
+          pattern: 'sigma=2\.00.*?zeros de H: (\d+)'
+          transform: int
+        csharp:
+          cell: 20
+          pattern: 'sigma=2\.00.*?changements=(\d+)'
+          transform: int
+    - id: unicite_conclusion
+      description: "Phrase de conclusion sur l'unicite (cellule 14)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(-> l''equilibre est UNIQUE tant que H''\(0\) > 0 ; au-dela du tremble critique, la multiplicite revient\.)'
+        rust:
+          cell: 14
+          pattern: '(-> l''equilibre est UNIQUE tant que H''\(0\) > 0 ; au-dela du tremble critique, la multiplicite revient\.)'
+        csharp:
+          absent: >-
+            Le jumeau C# conclut sur chaque ligne (`unique dans ce modèle` / `multiplicité
+            mesurée`), sans phrase de conclusion.
+    - id: tremble_critique_clos
+      description: "Tremble critique, forme close, dix decimales (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(tremble critique, forme close       : sigma\* = [0-9.]+)'
+        rust:
+          cell: 17
+          pattern: '(tremble critique, forme close       : sigma\* = [0-9.]+)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: tremble_critique_numerique
+      description: "Tremble critique, recherche numerique, dix decimales (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(tremble critique, recherche numerique : sigma\* = [0-9.]+)'
+        rust:
+          cell: 17
+          pattern: '(tremble critique, recherche numerique : sigma\* = [0-9.]+)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: imparite_H0_01
+      description: "|H(0)| = 0 a sigma = 0.10000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=  0\.10000  \|H\(0\)\| = 0\.0e\+00)'
+        rust:
+          cell: 17
+          pattern: '(sigma=  0\.10000  \|H\(0\)\| = 0\.0e\+00)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: imparite_H0_10
+      description: "|H(0)| = 0 a sigma = 1.00000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=  1\.00000  \|H\(0\)\| = 0\.0e\+00)'
+        rust:
+          cell: 17
+          pattern: '(sigma=  1\.00000  \|H\(0\)\| = 0\.0e\+00)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: imparite_H0_1c
+      description: "|H(0)| = 0 a sigma = 1.44246 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=  1\.44246  \|H\(0\)\| = 0\.0e\+00)'
+        rust:
+          cell: 17
+          pattern: '(sigma=  1\.44246  \|H\(0\)\| = 0\.0e\+00)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: imparite_H0_20
+      description: "|H(0)| = 0 a sigma = 2.00000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=  2\.00000  \|H\(0\)\| = 0\.0e\+00)'
+        rust:
+          cell: 17
+          pattern: '(sigma=  2\.00000  \|H\(0\)\| = 0\.0e\+00)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_05
+      description: "Census des seuils a sigma =  0.500000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 0\.500000  H''\(0\)=\+5\.6212e-01  seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 0\.500000  H''\(0\)=\+5\.6212e-01  seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_10
+      description: "Census des seuils a sigma =  1.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 1\.000000  H''\(0\)=\+1\.7426e-01  seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 1\.000000  H''\(0\)=\+1\.7426e-01  seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_1c_moins
+      description: "Census des seuils a sigma =  1.441015 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 1\.441015  H''\(0\)=\+3\.7882e-04  seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 1\.441015  H''\(0\)=\+3\.7882e-04  seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_1c
+      description: "Census des seuils a sigma =  1.442457 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 1\.442457  H''\(0\)=\+0\.0000e\+00  seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 1\.442457  H''\(0\)=\+0\.0000e\+00  seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_1c_plus
+      description: "Census des seuils a sigma =  1.443899 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 1\.443899  H''\(0\)=-3\.7784e-04  seuils = -0\.205584, \+0\.000000, \+0\.205584)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 1\.443899  H''\(0\)=-3\.7784e-04  seuils = -0\.205584, \+0\.000000, \+0\.205584)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_20
+      description: "Census des seuils a sigma =  2.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 2\.000000  H''\(0\)=-9\.1346e-02  seuils = -4\.497201, \+0\.000000, \+4\.497201)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 2\.000000  H''\(0\)=-9\.1346e-02  seuils = -4\.497201, \+0\.000000, \+4\.497201)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_30
+      description: "Census des seuils a sigma =  3.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 3\.000000  H''\(0\)=-1\.2823e-01  seuils = -9\.955977, \+0\.000000, \+9\.955977)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 3\.000000  H''\(0\)=-1\.2823e-01  seuils = -9\.955977, \+0\.000000, \+9\.955977)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: coef_cubique_attendu
+      description: "Coefficient cubique attendu A = m*phi(0)*k^3/3 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(coefficient cubique attendu A = m\*phi\(0\)\*k\^3/3 = \+0\.00895422)'
+        rust:
+          cell: 17
+          pattern: '(coefficient cubique attendu A = m\*phi\(0\)\*k\^3/3 = \+0\.00895422)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: coef_cubique_1e2
+      description: "H(1e-02) / c^3 au point critique (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(  H\(1e-02\) / c\^3 = \+0\.00895420)'
+        rust:
+          cell: 17
+          pattern: '(  H\(1e-02\) / c\^3 = \+0\.00895420)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: coef_cubique_1e3
+      description: "H(1e-03) / c^3 au point critique (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(  H\(1e-03\) / c\^3 = \+0\.00895417)'
+        rust:
+          cell: 17
+          pattern: '(  H\(1e-03\) / c\^3 = \+0\.00895417)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: verdict_forme_close
+      description: "Verdict du carnet au tremble critique ferme : multiplicite (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma\* \(forme close     \) : H''\(0\) = \+0\.000e\+00  -> verdict du carnet : multiplicite \(3 seuils\))'
+        rust:
+          cell: 17
+          pattern: '(sigma\* \(forme close     \) : H''\(0\) = \+0\.000e\+00  -> verdict du carnet : multiplicite \(3 seuils\))'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: census_point_critique
+      description: "Le census trouve UN seuil au point critique : racine triple (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(au point critique, le census trouve 1 seuil : la racine 0 est TRIPLE, pas trois seuils distincts\.)'
+        rust:
+          cell: 17
+          pattern: '(au point critique, le census trouve 1 seuil : la racine 0 est TRIPLE, pas trois seuils distincts\.)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: solve_10
+      description: "Seuils du census sur la ligne solve_cutoff a sigma =  1.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'sigma=\ \ 1\.000000  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: 'sigma=\ \ 1\.000000  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: solve_1c
+      description: "Seuils du census sur la ligne solve_cutoff a sigma =  1.442457 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'sigma=\ \ 1\.442457  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
+        rust:
+          cell: 17
+          pattern: 'sigma=\ \ 1\.442457  solve_cutoff = [0-9.]+e[-+][0-9]+   (seuils = \+0\.000000)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: solve_1c_plus
+      description: "Ce que rend solve_cutoff a sigma =  1.443899 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 1\.443899  solve_cutoff = 2\.055835e-01   seuils = -0\.205584, \+0\.000000, \+0\.205584)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 1\.443899  solve_cutoff = 2\.055835e-01   seuils = -0\.205584, \+0\.000000, \+0\.205584)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: solve_20
+      description: "Ce que rend solve_cutoff a sigma =  2.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 2\.000000  solve_cutoff = 4\.497201e\+00   seuils = -4\.497201, \+0\.000000, \+4\.497201)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 2\.000000  solve_cutoff = 4\.497201e\+00   seuils = -4\.497201, \+0\.000000, \+4\.497201)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: solve_30
+      description: "Ce que rend solve_cutoff a sigma =  3.000000 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(sigma=\ \ 3\.000000  solve_cutoff = 8\.000000e\+00   seuils = -9\.955977, \+0\.000000, \+9\.955977)'
+        rust:
+          cell: 17
+          pattern: '(sigma=\ \ 3\.000000  solve_cutoff = 8\.000000e\+00   seuils = -9\.955977, \+0\.000000, \+9\.955977)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: bord_fenetre
+      description: "La plus grande racine sort de la fenetre a sigma = 2.665678 ; H(8, 3.0) = -0.177881 (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(la plus grande racine sort de la fenetre \[-8, 8\] a sigma = 2\.665678 ; au-dela, solve_cutoff rend le BORD de la fenetre, qui n''est pas une racine \(H\(8, 3\.0\) = -0\.177881\)\.)'
+        rust:
+          cell: 17
+          pattern: '(la plus grande racine sort de la fenetre \[-8, 8\] a sigma = 2\.665678 ; au-dela, solve_cutoff rend le BORD de la fenetre, qui n''est pas une racine \(H\(8, 3\.0\) = -0\.177881\)\.)'
+        csharp:
+          absent: >-
+            Le jumeau C# n'a pas de section 2bis : le tremble critique n'y est pas derive
+            (aucune cellule equivalente a la cellule 17 du Python).
+    - id: exercice_1
+      description: "Ligne de stub de l'exercice 1 (cellule 21)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(Exercice à compléter : None)'
+        rust:
+          cell: 21
+          pattern: '(Exercice à compléter : None)'
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit `Exercice 1 à compléter` : libelle different, sans valeur
+            de retour affichee.
+    - id: exercice_2
+      description: "Ligne de stub de l'exercice 2 (cellule 23)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(Exercice à compléter : None)'
+        rust:
+          cell: 23
+          pattern: '(Exercice à compléter : None)'
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit `Exercice 2 à compléter` : libelle different, sans valeur
+            de retour affichee.
+    - id: exercice_3
+      description: "Ligne de stub de l'exercice 3 (cellule 25)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: '(Exercice à compléter : None)'
+        rust:
+          cell: 25
+          pattern: '(Exercice à compléter : None)'
+        csharp:
+          absent: >-
+            Le jumeau C# ecrit `Exercice 3 à compléter` : libelle different, sans valeur
+            de retour affichee.

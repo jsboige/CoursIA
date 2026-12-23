@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2023:CoursIA-2
+python_sha: 1a9b5024765aa0639621d453d95906f64cbc4543
+csharp_sha: ea97ac895f44c1f55d75863e7dd8e064cb1297a9
+content_python_sha: b8ff179fddf00880fdca5a57dfdfad63d6f75bdd86b9708268a0f9cd3ba7bdf7
+content_csharp_sha: 01a10072247293fcc84e94b2fb8e0796f93973f2b169b0970ba5cee592c39f93
+rust_sha: 8e033717c06b97e436383e922cec85be8562fb6b
+content_rust_sha: 8ed2f6e984c41277ecbd1b579f981cd29a2b219692bae9763febcd4e9177b46a
+reason: 'Re-scelage apres merge de main : cotes Python/C# en drift par la re-attestation
+  #32128 (canon 15 paires), cote Rust par le renommage 13g (-Python, 6 occurrences
+  dans les cellules markdown 0/24/25). Delta structurel nul : memes enonces, meme
+  budget Kuhn, 64 strategies pures ; aucune re-execution due (markdown seul).'
+audit_kind: manual

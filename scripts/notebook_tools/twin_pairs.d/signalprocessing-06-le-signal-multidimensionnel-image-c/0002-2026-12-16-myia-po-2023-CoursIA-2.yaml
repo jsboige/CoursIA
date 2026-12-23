@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2023:CoursIA-2
+python_sha: faa6274fe4ee3d48272c2a94f023e38144c8a063
+csharp_sha: e7727c634296c777cc2c8a38b5075ad678caa7c0
+content_python_sha: 210f566a5cf1796c1e3660c662ac35c553996e8d7db6a0a545375e823d8bb4e5
+content_csharp_sha: a3e183d204d1cb10c7d18157d1db0341c3c88afc92d341bb0bba38bad5081f08
+reason: 'Strip output-only discovery .NET (sweep 23530) : diff 0 insertion, cellules
+  source intactes, cote Python inchange. Re-baseline empreinte.'
+audit_kind: manual

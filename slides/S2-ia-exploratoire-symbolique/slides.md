@@ -78,6 +78,10 @@ layout: cover
 - Définition mouvante:
   - Automates  Calculateur  Algorithmes  Bases de connaissances  Systèmes experts  Systèmes probabilistes  Apprentissage profond  ?
 - 4 types d'approches:
+  - Penser comme l'homme
+  - Penser de façon rationnelle
+  - Agir comme l'homme
+  - Agir de façon rationnelle
   - Notre angle principal: « Agir de façon rationnelle »
   - Conception d'agents
 
@@ -237,6 +241,9 @@ Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</
 - **Procédurale**
   - Automates
   - Algorithmes
+- **Exploratoire** : Recherche de chemin, Escalades, Arbres de jeux, Satisfaction de contraintes
+- **Symbolique** : Raisonnement, Bases de connaissances, Solveurs, Planificateurs, Smart-contracts
+- **Probabiliste** : Modèles graphiques, Réseaux de décision, Politiques Markoviennes, Théorie des jeux
 
 <div class="image-row">
 <img src="./images/img_007.jpg" height="150" alt="Intelligence procedurale">
@@ -271,7 +278,15 @@ Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</
 
 # Intelligence de la recherche
 
-- Intelligences
+**Type :** Exploratoire
+
+| Inférence | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Recherche de chemin | Cartes heuristiques | Apprentissage de carte | Fondés sur des buts |
+| | | Meta-learning | |
+| Exploration locale | Modèles paramétriques | Descente de gradient | Fondés sur un modèle |
+| | | Algorithmes génétiques | Agents Evolutifs |
+| Satisfaction de contraintes | Modèles de contraintes | Meta-heuristiques | |
 
 
 ---
@@ -279,7 +294,15 @@ Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</
 
 # Intelligence de la pensée logique
 
-- Intelligences
+**Type :** Symbolique
+
+| Inférence | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Raisonnement | Bases de connaissances | Apprentissage inductif | Fondés sur des connaissance |
+| | | Apprentissage déductif | Fondés sur des hypothèses |
+| | | Solveurs SMTs | Agents optimiseurs |
+| | Plans | Planificateur | Fondés sur des buts |
+| | Smart-contracts | Maintenance de la vérité | Agents certifiants |
 
 
 ---
@@ -287,7 +310,14 @@ Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</
 
 # Intelligence de l'incertitude
 
-- Intelligences
+**Type :** Probabiliste
+
+| Inférences | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Inférence Bayésienne | Modèles graphiques | Apprentissage Bayésien | Agents diagnostic |
+| | Réseaux de décision | Système expert | Fondés sur l'utilité |
+| Recherche de politique | Processus de Markov | Apprentissage par renforcement | Agents politiques |
+| Analyse stratégique | Modèles stratégiques | Minimisation de regret | Agents stratégiques |
 
 
 ---
@@ -818,6 +848,18 @@ layout: two-cols
 
 - **Ontologie:** étude de ce qui existe
 - **Epistémologie:** étude de ce qui peut être connu
+- **Logique propositionnelle**, **logique du premier ordre**, **d'ordre supérieur**
+- **Logiques modales** (dont la **logique temporelle**)
+- **Logiques polyvalentes**, **logiques probabilistes**, **logique floue**, **théorie des probabilités**
+- **Logiques non-monotones**
+
+| Langage | Position ontologique | Position épistémologique |
+|---------|----------------------|--------------------------|
+| Logique propositionnelle | faits | vrai/faux/inconnu |
+| Logique du premier ordre | faits, objets, relations | vrai/faux/inconnu |
+| Logique temporelle | faits, objets, relations, temps | vrai/faux/inconnu |
+| Théorie des probabilités | faits | degré de croyance ∈ [0,1] |
+| Logique floue | faits + degré de vérité ∈ [0,1] | intervalle de valeur connu |
 
 
 ---

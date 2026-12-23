@@ -13,6 +13,8 @@ on:
       # consomes par le HintPath de Shared -- un bump de gitlink doit declencher
       # ce workflow (Backtester.Tests construit Shared).
       - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
@@ -22,6 +24,8 @@ on:
       - 'dotnet/MyIA.AI.Shared/**'
       - '.github/workflows/dotnet-trading-backtester-tests.yml'
       - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
+      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
   workflow_dispatch:
 
 permissions:

@@ -95,6 +95,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -104,6 +105,17 @@ if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import check_docs_links as DOCS  # noqa: E402  (import apres le sys.path)
+import cited_paths_diff as DIFF  # noqa: E402
+# La baseline est un module a part (#26364 : plafond des 800 lignes) ; ses
+# fonctions sont reexportees ici pour que la surface publique de l'organe
+# (`check_cited_paths.lire_baseline`) ne change pas.
+from cited_paths_baseline import (  # noqa: E402
+    baseline_path,
+    cles_baseline as _cles_baseline,
+    ecrire_baseline,
+    lire_baseline,
+)
+from cited_paths_rendu import formater as _formater  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Surface et jetons
@@ -274,8 +286,8 @@ SORTIE_PREFIXES = (
 
 # Inventaire externe : les documents transients qui declarent l'inventaire
 # d'un depot tiers portent en en-tete le marqueur `inventaire externe
-# #<campagne>` (campagne #18220 du 2026-12-07 : `docs/transients/
-# 2026-12-07-18220-*`). Leurs jetons sont **relatifs au repertoire
+# #<campagne>` (campagne #18220 du 2026-12-07 ; documents retires le
+# 2026-12-18). Leurs jetons sont **relatifs au repertoire
 # d'execution du depot externe** — les commandes qu'ils decrivent tournent
 # la-bas — et l'organe resout depuis le document qui cite : ces jetons ne
 # peuvent pas resoudre contre notre arbre, et les « corriger » fabriquerait
@@ -383,6 +395,8 @@ class ScanResult:
     non_resolus: list[CitedToken] = field(default_factory=list)
     excuses: dict[str, int] = field(default_factory=dict)
     fichiers: int = 0
+    # Mode --base : noms retires par le diff, et la voie qui les a cherches.
+    preselection: dict[str, int] = field(default_factory=dict)
 
     def par_surface(self) -> dict[str, int]:
         """Compte des jetons non resolus par surface."""
@@ -550,15 +564,15 @@ def resout(target: str, rel_source: str, root: Path) -> bool:
     L Existence, elle, n'est pas reimplementee : c'est `check_link`, l'oracle
     des liens, qui repond a chaque ancrage.
     """
-    if target.startswith(("./", "../")):
-        return DOCS.check_link(target, root / rel_source, root=root)
-    dossier = (root / rel_source).parent
-    for candidat in (dossier, *dossier.parents):
-        if DOCS.check_link(target, candidat / "__root_anchor__", root=root):
-            return True
-        if candidat == root:
-            break
-    return False
+    return any(DOCS.check_link(target, root / ancre, root=root)
+               for ancre in _ancrages(target, rel_source))
+
+
+def _ancrages(target: str, rel_source: str):
+    yield rel_source
+    if not target.startswith(("./", "../")):
+        for parent in Path(rel_source).parent.parents:
+            yield (parent / "__root_anchor__").as_posix()
 
 
 # ---------------------------------------------------------------------------
@@ -587,27 +601,58 @@ def _racine_documents(root: Path):
         DOCS.REPO_ROOT = ancien
 
 
-def scan(root: Path) -> ScanResult:
-    """Scanne les surfaces et classe chaque jeton."""
-    resultat = ScanResult()
-    with _racine_documents(root):
-        top_level = DOCS._repo_top_level()
-        return _scan_dans(root, top_level, resultat)
-
-
-def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanResult:
-    """Parcours des fichiers suivis, jeton par jeton."""
+def _textes_suivis(root: Path):
     for rel in tracked_files(root):
         path = root / rel
-        suffixe = path.suffix.lower()
-        if suffixe not in (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs"):
-            continue
-        if any(part in DOCS.SKIP_DIRS for part in pathlib.PurePosixPath(rel).parts):
+        if not DIFF.est_surface(rel) or any(part in DOCS.SKIP_DIRS for part in Path(rel).parts):
             continue
         try:
-            texte = path.read_text(encoding="utf-8")
+            yield rel, path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+
+
+def scan(root: Path) -> ScanResult:
+    """Scanne les surfaces et classe chaque jeton."""
+    with _racine_documents(root):
+        return _scan_textes(root, DOCS._repo_top_level(), _textes_suivis(root),
+                            lambda cible, rel: resout(cible, rel, root))
+
+
+def _scan_revision(arbre, sources, top_level):
+    # Seuls les en-têtes Markdown sont consultés sur disque par l'oracle
+    # des pages générées. L'existence des cibles vient de l'arbre Git.
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        sources = {p for p in sources if not set(Path(p).parts).intersection(DOCS.SKIP_DIRS)}
+
+        def textes():
+            for rel, texte in arbre.textes(sources):
+                if Path(rel).suffix.lower() in (".md", ".qmd"):
+                    path = root / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(texte[:4096], encoding="utf-8")
+                yield rel, texte
+
+        def existe(cible, rel):
+            for ancre in _ancrages(cible, rel):
+                cible_git, ancre_git = cible, ancre
+                if arbre.liens:
+                    cible_git = arbre.dereference(Path(ancre).parent / cible)
+                    ancre_git = "__root_anchor__"
+                if cible_git is not None and DOCS._link_exists_in_tree(
+                        cible_git, ancre_git, arbre.fichiers, arbre.dossiers, None):
+                    return True
+            return False
+
+        with _racine_documents(root):
+            return _scan_textes(root, top_level, textes(), existe)
+
+
+def _scan_textes(root, top_level, textes, existe) -> ScanResult:
+    resultat = ScanResult()
+    for rel, texte in textes:
+        suffixe = Path(rel).suffix.lower()
         if suffixe == ".ipynb":
             surface = SURFACE_NOTEBOOK
             citations = _citations_carnet(texte)
@@ -631,7 +676,7 @@ def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanRes
                     jeton.famille = famille
                     resultat.jetons.append(jeton)
                     continue
-                if not resout(target, rel, root):
+                if not existe(target, rel):
                     resultat.non_resolus.append(jeton)
                 resultat.jetons.append(jeton)
     return resultat
@@ -640,68 +685,14 @@ def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanRes
 # ---------------------------------------------------------------------------
 # Baseline
 # ---------------------------------------------------------------------------
-
-def baseline_path(root: Path) -> Path:
-    """Fichier de baseline de l'organe."""
-    return root / "scripts" / "tests" / "baseline_cited_paths.json"
-
-
-def ecrire_baseline(resultat: ScanResult, chemin: Path) -> None:
-    """Fige l'etat courant des jetons non resolus."""
-    entrees = sorted(
-        ({"source": j.source, "surface": j.surface, "target": j.target}
-         for j in resultat.non_resolus),
-        key=lambda d: (d["source"], d["target"]),
-    )
-    donnees = {
-        "jetons_non_resolus": entrees,
-        "occurrences": resultat.occurrences,
-        "fichiers": resultat.fichiers,
-    }
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(json.dumps(donnees, indent=2, ensure_ascii=False) + "\n",
-                      encoding="utf-8")
-
-
-def lire_baseline(chemin: Path) -> set[tuple[str, str]]:
-    """Jetons connus de la baseline ; ensemble vide si la baseline manque."""
-    if not chemin.is_file():
-        return set()
-    try:
-        donnees = json.loads(chemin.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return set()
-    return {(d["source"], d["target"]) for d in donnees.get("jetons_non_resolus", [])}
+# Les fonctions sont dans `cited_paths_baseline` (module sans dependance) ;
+# elles sont importees en tete de ce fichier et reexportees ici -- la
+# surface publique de l'organe ne change pas.
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
-
-def _formater(resultat: ScanResult, nouveaux: list[CitedToken],
-              attendus: int | None) -> str:
-    lignes = [
-        f"jetons cites : {resultat.occurrences} occurrences dans "
-        f"{resultat.fichiers} fichiers",
-    ]
-    if resultat.excuses:
-        detail = ", ".join(f"{nom}={n}" for nom, n in sorted(resultat.excuses.items()))
-        lignes.append(f"exclus par famille : {detail}")
-    lignes.append(f"jetons non resolus : {len(resultat.non_resolus)}"
-                  f" (nouveaux hors baseline : {len(nouveaux)})")
-    par_surface = resultat.par_surface()
-    if par_surface:
-        lignes.append("par surface : " +
-                      ", ".join(f"{k}={v}" for k, v in sorted(par_surface.items())))
-    for jeton in nouveaux[:50]:
-        lignes.append(f"  {jeton.source}:{jeton.line} [{jeton.surface}] {jeton.target}")
-    if len(nouveaux) > 50:
-        lignes.append(f"  ... et {len(nouveaux) - 50} autres")
-    if attendus is not None:
-        lignes.append(f"controle positif --expect-broken {attendus} : "
-                      f"{'conforme' if len(resultat.non_resolus) == attendus else 'NON conforme'}")
-    return "\n".join(lignes)
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -716,14 +707,24 @@ def main(argv: list[str] | None = None) -> int:
                         help="Ecrit la baseline (l'etat courant) et sort.")
     parser.add_argument("--baseline", default=None,
                         help="Chemin de la baseline (defaut : scripts/tests/baseline_cited_paths.json).")
+    parser.add_argument("--base", help="Comparer le HEAD suivi à son ancêtre commun avec cette base.")
+    parser.add_argument("--head", help="Tête Git à comparer en mode --base (défaut : HEAD).")
     parser.add_argument("--json", action="store_true",
                         help="Sortie machine (JSON).")
     args = parser.parse_args(argv)
 
+    if args.head is not None and args.base is None:
+        parser.error("--head exige --base")
+    if args.base is not None and args.write_baseline:
+        parser.error("--write-baseline exige un inventaire complet")
     root = Path(args.repo_root).resolve()
     try:
-        resultat = scan(root)
-    except InstrumentError as exc:
+        if args.base is None:
+            resultat = scan(root)
+        else:
+            resultat, donnees_base = DIFF.scan_diff(
+                root, args.base, args.head or "HEAD", _scan_revision, CITED_EXTENSIONS)
+    except (InstrumentError, DIFF.ErreurGit) as exc:
         # Un scan qui n'a rien lu n'est pas un verdict « sain » : c'est une
         # panne de l'instrument, et elle se dit par un exit dedie.
         print(f"instrument : {exc}", file=sys.stderr)
@@ -742,13 +743,21 @@ def main(argv: list[str] | None = None) -> int:
                              ensure_ascii=False))
         return 0
 
-    connus = lire_baseline(chemin_base)
+    if args.base is not None and args.baseline is None:
+        try:
+            connus = _cles_baseline(json.loads(donnees_base)) if donnees_base is not None else set()
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"instrument : baseline Git illisible : {exc}", file=sys.stderr)
+            return 2
+    else:
+        connus = lire_baseline(chemin_base)
     nouveaux = [j for j in resultat.non_resolus if j.cle not in connus]
     # Sans baseline, il n'y a rien contre quoi comparer : le compte est
     # alors la seule preuve, et le controle positif garde son sens. Avec une
     # baseline, un jeton nouveau est une regression, meme si un jeton
     # disparu compense le compte.
-    baseline_lu = chemin_base.exists()
+    baseline_lu = (donnees_base is not None if args.base is not None and args.baseline is None
+                   else chemin_base.exists())
 
     if args.json:
         print(json.dumps({
@@ -758,6 +767,7 @@ def main(argv: list[str] | None = None) -> int:
             "nouveaux": len(nouveaux),
             "par_surface": resultat.par_surface(),
             "excusations": resultat.excuses,
+            "preselection": resultat.preselection,
             "jetons": [{"source": j.source, "line": j.line, "surface": j.surface,
                         "target": j.target} for j in nouveaux],
         }, indent=2, ensure_ascii=False))

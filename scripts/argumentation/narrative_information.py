@@ -20,7 +20,7 @@ d'ordre entre une **trace d'analyse** (producteur, 6 axes + roles probatoires)
 et une **restitution en 3 actes** (consommateur, R6). La transposition est :
 
     coverage       = |src ∩ rest| / |src|              # recall
-    order_preserv  = Kendall-tau-style sur atomes partages
+    order_preserv  = 1 - distance de Levenshtein normalisee sur atomes partages
     score          = moyenne harmonique (coverage, order_preserv)
 
 Justification : la distance de Levenshtein pure penalise les restitutions
@@ -35,7 +35,7 @@ Instruments empruntables au papier :
 - borne InfoNCE Eq. 2 comme garde-fou sur N
 
 Divergence asummee : on transpose MI(atomes ; ordre) en preservation de
-l'ordre de la trace vers la restitution, par couverture + Kendall-tau. C'est
+l'ordre de la trace vers la restitution, par couverture + score d'edition. C'est
 une lecture possible, pas la seule. Voir issue #19603, section "Organe".
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 # Verdict thresholds, sur le score composite (moyenne harmonique
-# coverage * kendall-tau). Voir docstring du module pour la justification.
+# couverture et score d'edition). Voir docstring du module.
 PRESERVES_HIGH = 0.80  # > 80 % : renderer preserve l'ordre ET la substance
 PRESERVES_MID = 0.50   # 50 - 80 % : substance survit mais l'ordre casse
 
@@ -86,7 +86,8 @@ def normalised_order_score(source: List[str], restitution: List[str]) -> float:
     """Score de preservation de l'ordre (Levenshtein normalise), dans [0, 1].
 
     Conserve pour les tests unitaires ; le score canonique utilise la
-    composition (couverture + Kendall-tau). Levenshtein penalise les
+    composition (couverture + score d'edition sur les atomes partages). La
+    distance sur les listes completes penalise les
     sequences de longueurs tres differentes, ce qui est le cas source vs
     restitution (la restitution ajoute du boilerplate).
 
@@ -108,8 +109,7 @@ def coverage_score(source: List[str], restitution: List[str]) -> float:
     mais la source non -> 0.0 (rien ne survit).
 
     C'est le **recall** du renderer : combien d'atomes de l'analyse
-    arrivent au consommateur. Complementaire au Kendall-tau (precision
-    sur l'ordre).
+    arrivent au consommateur. Complementaire au score d'edition sur l'ordre.
     """
     if not source:
         return 1.0
@@ -133,7 +133,10 @@ def _dedup_preserve_order(seq: List[str]) -> List[str]:
 def kendall_tau_on_shared(
     source: List[str], restitution: List[str]
 ) -> float:
-    """Kendall-tau-style sur les atomes partages (ordre de 1ere apparition).
+    """Score d'edition sur les atomes partages, et non tau de Kendall.
+
+    Le nom historique est conserve pour compatibilite : une inversion de
+    cinq atomes distincts vaut 0.2 ici, contre 0 pour un tau normalise.
 
     On extrait la sous-liste dedupliquee des atomes de `source` qui
     survivent dans `restitution` (ordre = 1ere apparition dans `source`),
@@ -159,7 +162,7 @@ def kendall_tau_on_shared(
 def composite_preservation_score(
     source: List[str], restitution: List[str]
 ) -> float:
-    """Score composite = moyenne harmonique (coverage, kendall_tau).
+    """Score composite = moyenne harmonique (couverture, score d'edition).
 
     La moyenne harmonique penalise les scores faibles : un corpus avec
     couverture 1.0 mais ordre 0.0 -> score 0.0 (le renderer a tout

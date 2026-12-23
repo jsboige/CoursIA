@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2028:CoursIA-2
+python_sha: cd6ee6515c4c089bcf223a13c029f95bcfbd1c93
+csharp_sha: b3b91c92b5f17e6555518fdc3bc6e12403064d9a
+content_python_sha: 8a0a57f11191404ff14efa5a12f9f0b7eef8c45c1b1cae95ec9ab0f25017305e
+content_csharp_sha: 565b3681e6f3770c72e9c2de8bb0cc25f71f2eb7c412eb7d197144acb8a19a5b
+reason: 'Epinglage mealpy==3.0.2 dans le carnet Python (pin flottant lib-versions,
+  commit e8ce0f1224) : blob python deplace, cote C# inchange (b3b91c92, pas de mealpy
+  en C#). Parite pedagogique inchangee.'
+audit_kind: manual

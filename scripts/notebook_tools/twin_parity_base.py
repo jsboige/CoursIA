@@ -110,7 +110,7 @@ def squash_base_ref(organ, repo_root) -> str:
 
 
 def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
-                   cur_ru=None) -> bool:
+                   cur_ru=None, chemins=None) -> bool:
     """Vrai ssi l'attestation decrit un blob que la base du squash ne porte pas.
 
     `latest` est la derniere attestation de la paire (`_latest_audit`), et
@@ -120,6 +120,12 @@ def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
 
     `cur_cs` comme `cur_ru` peuvent valoir `None` (cote facultatif non
     declare, #27098) : la cle correspondante n'est alors jamais interrogee.
+
+    `chemins` (`{"python": ..., "csharp": ..., "rust": ...}`) restreint la
+    sonde de joignabilite au chemin du carnet (#32699) : la question porte
+    sur UN chemin, et le parcours de tout l'historique coutait 144 s la ou le
+    chemin coutait 5 s. Sans `chemins`, la sonde porte sur tout l'historique
+    -- le resultat ne change pas, seul le cout change.
 
     Le no-op metadata-only reste preserve quand le blob enregistre est DEJA sur
     la base (Sudoku-08/14 BDD) : c'est le meme contenu, et `main` porte deja
@@ -133,6 +139,7 @@ def orphan_a_venir(organ, repo_root, latest: dict, cur_py, cur_cs,
         rec = latest.get(cle)
         if rec is None or rec == courant:
             continue
-        if not organ._blob_ancestor_in(repo_root, rec, base):
+        chemin = (chemins or {}).get(cle.replace("_sha", ""))
+        if not organ._blob_ancestor_in(repo_root, rec, base, rel_path=chemin):
             return True
     return False

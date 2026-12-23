@@ -43,14 +43,12 @@ permissions:
   contents: read
 
 concurrency:
-  # #13363/cascade : `github.ref` vaut `refs/heads/main` pour TOUS les commits
-  # de main, donc `cancel-in-progress: true` faisait tuer le controle du commit
-  # precedent par le merge suivant. Mesure du 2026-08-28 sur 30 runs main :
-  # 26-27 annules, 2-3 verdicts rendus. Le backstop cense attraper une mauvaise
-  # cascade etait tue par la cascade -- il defaillait exactement quand il servait.
-  # Sur une branche de PR, superseder est CORRECT (seule la tete compte) ; sur
-  # main, chaque commit est un sujet distinct qu'aucun autre ne peut remplacer.
-  group: markdown-rendering-guard-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # Sur main, un seul controle en cours et un seul en attente : la garde relit
+  # tout le corpus a la tete, le passage le plus recent couvre donc les commits
+  # precedents. `cancel-in-progress` reste faux hors PR : un controle commence va
+  # a son terme (la cascade de #13363 ne revient pas). Avec un groupe par commit,
+  # la file du 2026-12-22 portait 103 passages perimes (quatre gardes).
+  group: markdown-rendering-guard-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -74,8 +72,8 @@ jobs:
     # est deja atteint par un run reussi. Ce qui separe les 32
     # REAL_STEP_FAILURE (des veritables verdicts de la garde) des 5 TIMEOUT
     # (des jobs tues, sans verdict) est le mur, pas le travail.
-    # Cout en runners : le nombre de runs ne change pas (groupe de
-    # concurrence deja par `github.sha` sur push) ; le surcout est le temps
+    # Cout en runners : relever le plafond n'ajoute aucun run (sur push, un
+    # run en cours et un en attente) ; le surcout est le temps
     # de slot d'un job lent, deja tenu jusqu'a la coupe. Rejouer la mesure :
     #     python scripts/ci/measure_declared_ceiling.py --workflow markdown-rendering-guard.yml --hours 96 --annotate
     timeout-minutes: 20

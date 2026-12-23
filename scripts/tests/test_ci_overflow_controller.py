@@ -30,11 +30,21 @@ def _ecart_du_dernier_passage_simule(monkeypatch):
 
 def hosted(queued: int = 0, old: int = 0, oldest: float = 0.0,
            complete: bool = True, truncated: bool = False, reason: str = "",
-           in_progress: int = 0, in_progress_unread: int = 0) -> ctl.HostedSample:
-    return ctl.HostedSample(queued=queued, old=old, oldest_age_min=oldest,
-                             complete=complete, truncated=truncated, reason=reason,
-                             in_progress=in_progress,
-                             in_progress_unread=in_progress_unread)
+           in_progress: int = 0, in_progress_unread: int = 0,
+           partial: bool = False) -> ctl.HostedSample:
+    """Echantillon hebergee.
+
+    Le champ `partial` n'existe pas avant le correctif du 2026-12-19 : le
+    constructeur l'ignore alors, et le temoin echoue sur l'ASSERTION (le
+    verdict), pas sur une `TypeError` qui masquerait tous les autres tests.
+    """
+    params = dict(
+        queued=queued, old=old, oldest_age_min=oldest, complete=complete,
+        truncated=truncated, reason=reason, in_progress=in_progress,
+        in_progress_unread=in_progress_unread)
+    if "partial" in ctl.HostedSample.__dataclass_fields__:
+        params["partial"] = partial
+    return ctl.HostedSample(**params)
 
 
 def local(free: int = 0, online: int = 0, starved: int = 0,
@@ -848,6 +858,65 @@ def test_collect_cohort_charge_tronquee_est_une_borne_inferieure(monkeypatch):
         "jsboige/CoursIA", {".github/workflows/cohorte.yml"}, 120, NOW, "t")
     assert sample.truncated is True
     assert "borne INFERIEURE" in sample.reason
+
+
+# --- L'INONDATION : la lecture hebergee PARTIELLE --------------------------
+#
+# Le 18/12 22:58Z, le controleur a rendu `UNREADABLE` pendant que la file
+# debordait : la variable est restee a `false` de 21:29Z a 00:32Z. Les
+# compteurs LUS restent des bornes inferieures -- ils sont conserves, et la
+# decision sait les utiliser (les premises de l'absorption sont positives).
+
+
+def test_collect_hosted_lecture_incomplete_conserve_les_compteurs_lus(monkeypatch):
+    """Le listing a echoue, mais les jobs lus restent comptes : l'echantillon
+    est PARTIEL, et son motif le dit."""
+    starv = ctl.crs.Starvation(
+        starved=[_job(".github/workflows/x.yml", age=41.0, run_id=21),
+                 _job(".github/workflows/x.yml", age=41.0, run_id=22)],
+        listing_failed={"queued"},
+    )
+    monkeypatch.setattr(ctl.crs, "fetch_starvation", lambda *a, **k: starv)
+    sample = ctl.collect_hosted("jsboige/CoursIA", 15.0, 120, NOW, "t")
+    assert sample.complete is False
+    assert sample.partial is True
+    assert sample.queued == 2 and sample.old == 2
+    assert sample.oldest_age_min == 41.0
+    assert "BORNES INFERIEURES" in sample.reason
+
+
+def test_collect_hosted_lecture_incomplete_sans_job_lu_ne_pretend_nulle_part(monkeypatch):
+    """Aucun job lu : il n'y a pas de borne inferieure a invoquer, l'echantillon
+    reste simplement illisible (pas `partial`)."""
+    starv = ctl.crs.Starvation(listing_failed={"queued", "in_progress"})
+    monkeypatch.setattr(ctl.crs, "fetch_starvation", lambda *a, **k: starv)
+    sample = ctl.collect_hosted("jsboige/CoursIA", 15.0, 120, NOW, "t")
+    assert sample.complete is False
+    assert sample.partial is False
+    assert sample.queued == 0 and sample.old == 0
+
+
+def test_le_verdict_tient_pendant_l_inondation(monkeypatch):
+    """Le passage complet : la lecture hebergee echoue, le parc local est
+    libre -- le controleur bascule vers `true` au lieu de rendre un
+    `UNREADABLE` muet."""
+    starv = ctl.crs.Starvation(
+        starved=[_job(".github/workflows/x.yml", age=41.0, run_id=31),
+                 _job(".github/workflows/x.yml", age=41.0, run_id=32),
+                 _job(".github/workflows/x.yml", age=41.0, run_id=33)],
+        listing_failed={"queued"},
+    )
+    monkeypatch.setattr(ctl.crs, "fetch_starvation", lambda *a, **k: starv)
+    monkeypatch.setattr(ctl, "collect_local", lambda *a, **k: ctl.LocalSample(
+        online=14, free=7, busy=3, unknown=0, complete=True, truncated=True,
+        inventory_read=True, cohort_free=7,
+        reason="130 run(s) local(aux) non lu(s) (budget de lecture 120 "
+               "atteint)"))
+    d = ctl.evaluate(
+        ctl.collect_hosted("jsboige/CoursIA", 15.0, 120, NOW, "t"),
+        ctl.collect_local("jsboige/CoursIA", 15.0, 120, NOW, "t"),
+        current="false", now=NOW)
+    assert d.action == "SWITCH_TRUE" and d.target == "true"
 
 
 # --- Les trois cas de la review du coordinateur (28/10) --------------------

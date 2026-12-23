@@ -124,9 +124,9 @@ def partition_run_blocks(text: str) -> tuple[set[str], set[str]]:
     indûment des steps `run: |` frères quand le premier était aligné en
     colonne 0.
 
-    Un bloc est classé `floor` si toutes ses lignes actives (non
-    commentaire, non vide) contiennent `--collect-only`. Sinon (au moins
-    une ligne d'exécution pure), il est classé `covered`.
+    Chaque commande pytest est classée séparément : `--collect-only`
+    produit des floors, une exécution produit des cibles couvertes. Les
+    continuations shell par antislash sont regroupées avant classement.
 
     Le défaut mesuré dans #17250 : un step floor `--collect-only`
     satisfaisait verbatim le garde de dérive. La séparation selon le rôle
@@ -134,18 +134,35 @@ def partition_run_blocks(text: str) -> tuple[set[str], set[str]]:
     """
     covered: set[str] = set()
     floors: set[str] = set()
-    block_targets: set[str] = set()
-    block_collect_only: bool | None = None
     block_indent: int | None = None
+    pending = ""
+
+    def _classify(command: str) -> None:
+        # Ne prendre que les arguments de pytest, pas les messages ou les
+        # autres commandes du step. Les continuations sont déjà assemblées.
+        if command.lstrip().startswith(("echo ", "printf ")):
+            return
+        match = re.search(r"(?<![\w./-])pytest(?=\s|$)", command)
+        if match:
+            args = command[match.end():].split()
+        elif "scripts/ci/run_control_tests.py" in command:
+            # Ce lanceur dédié exécute lui-même pytest sur ses cibles.
+            args = command.split()
+        else:
+            return
+        collect_only = any(
+            arg in ("--collect-only", "--pytest-arg=--collect-only")
+            for arg in args
+        )
+        destination = floors if collect_only else covered
+        for token in args:
+            maybe_target(token, destination)
 
     def _flush() -> None:
-        nonlocal block_targets, block_collect_only, covered, floors
-        if block_collect_only is True:
-            floors |= block_targets
-        elif block_collect_only is False:
-            covered |= block_targets
-        block_targets = set()
-        block_collect_only = None
+        nonlocal pending, block_indent
+        if pending:
+            _classify(pending)
+        pending = ""
         block_indent = None
 
     def _indent(line: str) -> int:
@@ -166,13 +183,10 @@ def partition_run_blocks(text: str) -> tuple[set[str], set[str]]:
             # Ferme tout bloc en cours avant d'en ouvrir un nouveau
             _flush()
             block_indent = _indent(line)
-            block_collect_only = None
             continue
         if stripped_no_indent.startswith("run: pytest"):
-            # Ferme tout bloc en cours avant d'émettre la ligne inline
             _flush()
-            for token in stripped_no_indent.split()[2:]:
-                maybe_target(token, covered)
+            _classify(stripped_no_indent[len("run: "):])
             continue
         if block_indent is None:
             # Pas dans un bloc `run: |`
@@ -189,31 +203,17 @@ def partition_run_blocks(text: str) -> tuple[set[str], set[str]]:
             stripped = line.lstrip(" \t")
             if stripped.startswith("run: |"):
                 block_indent = _indent(line)
-                block_collect_only = None
             elif stripped.startswith("run: pytest"):
-                for token in stripped.split()[2:]:
-                    maybe_target(token, covered)
-                block_indent = None
+                _classify(stripped[len("run: "):])
             continue
-        # Ligne à l'intérieur du bloc : on l'analyse
-        # On ne classe une ligne que si elle invoque explicitement `pytest` --
-        # les lignes `if [...] then`, `echo "::error::..."`, `exit 1` etc.
-        # portent souvent le mot `--collect-only` dans leur texte sans être
-        # une commande de collecte. Une ligne qui appelle `pytest` SANS
-        # `--collect-only` invalide la classification floor du bloc.
-        is_pytest = "pytest" in line
-        has_collect = "--collect-only" in line
-        if is_pytest and block_collect_only is None:
-            # Premier appel pytest du bloc : on initie la classification
-            block_collect_only = has_collect
-        elif is_pytest and block_collect_only is True and not has_collect:
-            # Un vrai pytest sans --collect-only dans le même bloc =
-            # exécution, pas floor pur
-            block_collect_only = False
-        # Les lignes non-pytest (if/echo/exit/fi/fail) sont neutres pour
-        # la classification : elles n'invalident ni n'établissent le floor.
-        for token in line.split():
-            maybe_target(token, block_targets)
+        # Les cibles d'une commande coupée par antislash appartiennent à
+        # cette commande seulement, et non à toutes celles du même step.
+        fragment = line.strip()
+        continued = fragment.endswith("\\")
+        pending += " " + (fragment[:-1] if continued else fragment)
+        if not continued:
+            _classify(pending)
+            pending = ""
 
     _flush()
     return covered, floors
@@ -541,10 +541,8 @@ def verify_test_cwd_verdict(
 
     Une entrée de `WORKFLOW_TEST_CWD` est valide si le workflow porte un
     `test-cwd: <dir>` égal au périmètre, ou un couple `test-cwd: <dir>` /
-    `test-args: <arg>` dont la jointure normalisée donne le périmètre. Le
-    produit cartésien des valeurs du fichier est volontairement large : toute
-    jointure acceptée est réellement écrite dans le fichier, et un chemin qui
-    n'y figure pas rougit — c'est la dérive que ce contrôle doit attraper.
+    `test-args: <arg>` de la même entrée de liste dont la jointure normalisée
+    donne le périmètre. Les entrées distinctes ne sont jamais croisées.
 
     L'appelant a déjà MESURÉ : `workflow_texts` associe à chaque workflow
     déclaré le TEXTE de son fichier (`None` si le fichier est absent). Le
@@ -559,13 +557,36 @@ def verify_test_cwd_verdict(
         if text is None:
             problems.append(f"workflow déclaré introuvable: {wf_rel}")
             continue
-        cwds = re.findall(r"test-cwd:\s*(\S+)", text)
-        # `test-args` peut porter des drapeaux (`-n $XDIST_N`) : seule la
-        # première valeur non vide compte, et un drapeau ne produira jamais une
-        # jointure égale à un périmètre réel.
-        args = re.findall(r"test-args:\s*\"?([^\s\"]+)", text) or ["."]
-        joints = {posixpath.normpath(c) for c in cwds}
-        joints |= {posixpath.normpath(f"{c}/{a}") for c in cwds for a in args}
+        joints: set[str] = set()
+        entry_indent: int | None = None
+        fields: dict[str, str] = {}
+
+        def flush_entry() -> None:
+            cwd = fields.get("test-cwd")
+            if cwd:
+                joints.add(posixpath.normpath(cwd))
+                arg = fields.get("test-args", "").split()
+                if arg and not arg[0].startswith("-"):
+                    joints.add(posixpath.normpath(f"{cwd}/{arg[0]}"))
+
+        for line in text.splitlines():
+            stripped = line.lstrip(" ")
+            if not stripped or stripped.startswith("#"):
+                continue
+            indent = len(line) - len(stripped)
+            if entry_indent is not None and indent <= entry_indent:
+                flush_entry()
+                fields = {}
+                entry_indent = None
+            if stripped.startswith("- "):
+                entry_indent = indent
+                stripped = stripped[2:]
+            elif entry_indent is None or indent != entry_indent + 2:
+                continue
+            match = re.fullmatch(r"(test-cwd|test-args):\s*(.*?)\s*", stripped)
+            if match:
+                fields[match.group(1)] = match.group(2).strip("\"'")
+        flush_entry()
         for perim in perimeters:
             if posixpath.normpath(perim) not in joints:
                 problems.append(

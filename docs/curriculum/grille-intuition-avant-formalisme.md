@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 <!--
   FICHIER MANUEL — grille de rédaction, écrite à la main. Ni le catalogue ni
   les scripts de parcours ne produisent ce fichier ; il est référencé depuis

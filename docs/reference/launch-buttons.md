@@ -1,6 +1,6 @@
 # Boutons de lancement des pages de carnet (pli 2.3 de l'Epic #27543)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 Ce document decrit les **boutons de lancement** que porte chaque page de
 carnet du site publie : Codespaces, Colab, JupyterLite. Il decrit l'organe
@@ -86,12 +86,12 @@ famille de noyau :
 
 | Famille | Carnet | Boutons | Etat |
 |---|---|---|---|
-| python | `CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb` | Codespaces, Colab | 200 / 200 |
+| python | `CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb` | Codespaces, Colab | 200 / 200 |
 | C# | `Complexity/Complexity-01-StepCounting-CSharp.ipynb` | Codespaces | 200 |
 | .net-csharp | `SymbolicAI/OR-tools-Stiegler.ipynb` | Codespaces | 200 |
 | lean4 | `Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb` | Codespaces | 200 |
 | Rust | `Sudoku/Sudoku-02-DancingLinks-Rust.ipynb` | Codespaces | 200 |
-| polyglot-notebook | `GenAI/SemanticKernel/fort-boyard-csharp.ipynb` | Codespaces | 200 |
+| polyglot-notebook | `GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb` | Codespaces | 200 |
 
 L'URL JupyterLite ne peut etre **verifiee en ligne** qu'apres la publication
 du bundle (pli 2.2, #27699) : elle est prise du manifeste, donc egale a

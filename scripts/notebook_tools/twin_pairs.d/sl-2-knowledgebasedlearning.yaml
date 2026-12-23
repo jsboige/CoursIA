@@ -1,7 +1,7 @@
 - name: "SL-2 KnowledgeBasedLearning"
-  family: SymbolicAI/SymbolicLearning
-  python: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-CSharp.ipynb
+  family: ML/ApprentissageSymbolique
+  python: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Flip 2026-08-22 (myia-po-2025:CoursIA, #10382 tranche EBL complet, PR de la tranche) : l'asymetrie de portee qui motivait le RECOVERABLE-LOCAL est resolue. Le jumeau C# porte desormais la section 4bis : ExtractRule (preconditions non-tautologiques ArithmeticUnknown(z)), classe ArithmeticEBL complete (Explain/Variabilize/ExtractRule/Learn/MatchLearned/SimplifyWithLearned) avec matching a variables par groupes nommes (le pattern appris 1*(0+z) capture son sous-terme et sapplique a 1*(0+a)...), et speedup MESURE en etapes reelles (18 -> 10 etapes, 1.8x, 44% de reduction -- identique au jumeau Python) -- la section 4 au cout simule (facteur 3x) reste pour la comparaison pedagogique. Les DEUX cotes sont from-scratch assumables (pas de lib externe requise : EBL/RBL sont des algorithmes pedagogiques AIMA, le sujet EST le moteur) : from-scratch des deux cotes = la contrepartie (bucket 3, meme classe que search-13 LDS #c.872). Re-exec complete .NET Interactive 12/12 cellules, 0 erreur, sequence 1..12 CLEAN. Rien a installer : le verdict RECOVERABLE-LOCAL (installable, pas installe) navait aucun candidat a installer -- faux positif de la meme classe que search-13/search-14/search-12, corrige ici AVEC le contenu qui le prouve (la portee, pas seulement le verdict)."

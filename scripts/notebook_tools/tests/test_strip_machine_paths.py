@@ -699,7 +699,7 @@ def test_redact_line_multiple_markers_iterative_scrub():
 
 # --- C538-L1: double-backslash JSON-escaped path leak (orchestration
 # sub-conversation-log embedding, L495). Po-2024 HIGH DM msg-20260714T172458
-# + msg-20260714T173608 found ``10-SemanticKernel-NotebookMaker.ipynb``
+# + msg-20260714T173608 found ``SemanticKernel-10-NotebookMaker-Python.ipynb``
 # cell[27] out[0] line[596] (pip WARNING for wordcloud_cli.exe install) had
 # 7 doubled backslashes because the surrounding JSON serialization doubled
 # every backslash of the embedded sub-notebook's pip output. The v1 hook's
@@ -758,7 +758,7 @@ def test_has_leak_matches_double_bs_orchestration_log():
     the doubled form entirely because the on-disk Python str contains
     ``\\\\`` (the literal double-backslash pair) NOT the single-bs token.
     Po-2024 reported this gap on 2026-07-14 via DM msg-20260714T172458:
-    ``10-SemanticKernel-NotebookMaker.ipynb`` cell[27] out[0] line[596]
+    ``SemanticKernel-10-NotebookMaker-Python.ipynb`` cell[27] out[0] line[596]
     (pip WARNING for wordcloud_cli.exe install) had 7 doubled backslashes
     and the username ``jsboi`` stayed public.
     """

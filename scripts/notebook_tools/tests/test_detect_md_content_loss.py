@@ -535,24 +535,24 @@ class TestNavLinkDistinctLiveTargets:
         (tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "README.md").write_text(
             "day3", encoding="utf-8")
         (tmp_path / "README.md").write_text("serie", encoding="utf-8")
-        nb = lab6 / "Lab6-First-Agent.ipynb"
+        nb = lab6 / "AgD-06-First-Agent-Python.ipynb"
         nb.write_text(json.dumps(_nb(_md("# Lab6"))), encoding="utf-8")
         return nb
 
     _LAB6_BASE = _nb(
         _md("[Index](../../../../README.md)\n"
-            "[<< Lab5](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
-            "[Lab7 >>](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+            "[<< Lab5](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
+            "[Lab7 >>](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Index ML](../../../../README.md)"),
     )
     _LAB6_HEAD = _nb(
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Journee 3](../../README.md)"),
     )
@@ -707,10 +707,10 @@ class TestNavLinkDistinctLiveTargets:
         (extras / "E.ipynb").write_text("{}", encoding="utf-8")
         lab5 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Labs" / "Lab5-Viz-ML"
         lab5.mkdir()
-        (lab5 / "Lab5-Viz-ML.ipynb").write_text("{}", encoding="utf-8")
+        (lab5 / "AgD-05-Viz-ML-Python.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Prev](../../README.md) [Next](../../Extras/E.ipynb) "
                        "[Sommaire](../../../../README.md)"))
-        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)"))
+        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)"))
         findings = dml._compare_motifs(
             dml._collect_motifs(base), dml._collect_motifs(head),
             nav_base_path=nb, nav_base_ref=None,
@@ -852,12 +852,12 @@ class TestGeneratedArtifact:
         """Tete dont la cellule markdown s'est effondree (ratio << 0.75)."""
         head = _nb(_md(body))
         head["metadata"]["papermill"] = {
-            "input_path": "Notebook-Generated.ipynb",
-            "output_path": "Notebook-Generated.ipynb",
+            "input_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
+            "output_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
         }
         return head
 
-    def _scan_gen(self, tmp_path, head_nb, nb_name="Notebook-Generated.ipynb"):
+    def _scan_gen(self, tmp_path, head_nb, nb_name="SemanticKernel-99-Notebook-Generated-Python.ipynb"):
         p = tmp_path / nb_name
         p.write_text(json.dumps(head_nb), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
@@ -875,7 +875,7 @@ class TestGeneratedArtifact:
 
     def test_generated_artifact_main_exits_0(self, tmp_path):
         # main() --check renvoie 0 pour l'artefact (le garde ne le rougit pas).
-        p = tmp_path / "Notebook-Generated.ipynb"
+        p = tmp_path / "SemanticKernel-99-Notebook-Generated-Python.ipynb"
         p.write_text(json.dumps(self._head_with_papermill()), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
                                return_value=_nb(_md(EXERCISE_BODY))), \
@@ -902,9 +902,9 @@ class TestGeneratedArtifact:
         # Predicat pur : nom canonique + papermill -> True ; sans papermill
         # -> False ; nom hors liste -> False (avant meme de lire la metadata).
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), self._head_with_papermill()) is True
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), self._head_with_papermill()) is True
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), _nb(_md("x"))) is False
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), _nb(_md("x"))) is False
         assert dml._is_generated_artifact(
             Path("ordinary.ipynb"), self._head_with_papermill()) is False
 
@@ -1418,7 +1418,7 @@ class TestAnchoredMotifs:
         assert any(f["kind"] == "LOST_MOTIF" and f["motif"] == "Prerequis" for f in findings)
 
     def test_prose_cell_removed_is_not_a_lost_motif(self):
-        # Faux positif mesure sur #17460 (10a-SemanticKernel-NotebookMaker-batch) :
+        # Faux positif mesure sur #17460 (SemanticKernel-10a-NotebookMaker-Batch-Python) :
         # la seule occurrence etait un nom commun dans une lecture retiree.
         base = _nb(_md("Titre."), _md("L'installation sert alors de prérequis aux réutilisations."))
         head = _nb(_md("Titre."))

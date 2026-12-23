@@ -54,11 +54,21 @@ OLD = NOW - timedelta(hours=2)
 
 def hosted(queued: int = 0, old: int = 0, oldest: float = 0.0,
            complete: bool = True, truncated: bool = False, reason: str = "",
-           in_progress: int = 0, in_progress_unread: int = 0) -> dec.HostedSample:
-    return dec.HostedSample(
+           in_progress: int = 0, in_progress_unread: int = 0,
+           partial: bool = False) -> dec.HostedSample:
+    """Echantillon hebergee.
+
+    Le champ `partial` n'existe pas avant le correctif du 2026-12-19 : le
+    constructeur l'ignore alors, et le témoin echoue sur l'ASSERTION (le
+    verdict), pas sur une `TypeError` qui masquerait tous les autres tests.
+    """
+    params = dict(
         queued=queued, old=old, oldest_age_min=oldest, complete=complete,
         truncated=truncated, reason=reason, in_progress=in_progress,
         in_progress_unread=in_progress_unread)
+    if "partial" in dec.HostedSample.__dataclass_fields__:
+        params["partial"] = partial
+    return dec.HostedSample(**params)
 
 
 def local(free: int = 0, online: int = 0, starved: int = 0,
@@ -574,6 +584,87 @@ def test_le_verdict_ne_contient_que_des_mesures():
     assert set(d.details) == {
         "hosted", "local", "cohort", "cohort_confirm", "hosted_margin"}
     assert json.dumps(d.details, default=lambda o: repr(o))
+
+
+# --- 9. l'INONDATION : la lecture hebergee PARTIELLE ------------------------
+#
+# Le 18/12 22:58Z, pendant l'inondation CI, le controleur a rendu
+# `UNREADABLE` : la lecture de la file hebergee avait echoue ET le budget de
+# lecture locale (120) etait atteint. Le verdict `UNREADABLE` ne bascule
+# JAMAIS : la variable est restee a `false` de 21:29Z a 00:32Z, pendant que
+# la file debordait et que le parc local avait des slots libres.
+#
+# La regle : les compteurs LUS restent des BORNES INFERIEURES. Une affirmation
+# POSITIVE (« au moins N jobs affames ») reste etablie, une NEGATIVE (« l'offre
+# hebergee n'attend pas ») ne l'est pas. L'ABSORPTION a des premises toutes
+# positives : elle se rend. La LIBERATION exige une affirmation negative :
+# elle reste bloquee.
+
+
+def test_inondation_lecture_partielle_et_parc_libre_bascule_vers_true():
+    """L'instantane de l'inondation : lecture hebergee PARTIELLE (listing en
+    echec), 6 jobs affames lus, parc local libre -- le verdict est
+    `SWITCH_TRUE`, pas un `UNREADABLE` muet."""
+    d = dec.evaluate(
+        hosted(queued=9, old=6, oldest=41.0, complete=False, partial=True,
+               reason="lecture de la file hebergee incomplete (1 listing(s) "
+                      "en echec, 0 appel(s) en echec)"),
+        local(free=7, online=14, truncated=True, inventory_read=True,
+              cohort_free=7,
+              reason="130 run(s) local(aux) non lu(s) (budget de lecture 120 "
+                     "atteint)"),
+        current="false", now=NOW)
+    assert d.action == "SWITCH_TRUE" and d.target == "true"
+    assert "offre hebergee saturee" in d.reason
+
+
+def test_inondation_lecture_partielle_sans_saturation_etablie_ne_bascule_pas():
+    """La lecture partielle n'etablit PAS la saturation si les jobs lus
+    n'atteignent pas le seuil : le verdict est HOLD, et le motif nomme la
+    lecture partielle."""
+    d = dec.evaluate(
+        hosted(queued=1, old=1, oldest=41.0, complete=False, partial=True,
+               reason="lecture de la file hebergee incomplete"),
+        local(free=7, online=14, truncated=True, inventory_read=True,
+              cohort_free=7),
+        current="false", now=NOW)
+    assert d.action == "HOLD"
+    assert "PARTIELLE" in d.reason
+
+
+def test_inondation_lecture_partielle_bloque_la_liberation():
+    """La liberation exige une affirmation NEGATIVE : une lecture partielle
+    ne l'etablit pas. Le verdict reste HOLD, jamais `SWITCH_FALSE`."""
+    d = dec.evaluate(
+        hosted(queued=0, old=0, oldest=0.0, complete=False, partial=True,
+               reason="lecture de la file hebergee incomplete"),
+        local(free=7, online=14), current="true", cohort=cohort(),
+        cohort_confirm=cohort(), now=NOW)
+    assert d.action == "HOLD"
+    assert "PARTIELLE" in d.reason
+
+
+def test_lecture_hebergee_incomplete_et_sans_job_lu_reste_illisible():
+    """Rien n'a ete lu : il n'y a pas de borne inferieure a invoquer. Le
+    verdict reste `UNREADABLE` -- fail-CLOSED."""
+    d = dec.evaluate(hosted(complete=False, partial=False,
+                            reason="listing en echec"),
+                     local(free=7), current="false", now=NOW)
+    assert d.action == "UNREADABLE"
+    assert "offre hebergee non mesuree" in d.reason
+
+
+def test_inondation_sans_inventaire_le_parc_local_ne_bascule_pas():
+    """La lecture partielle ne dispense pas de l'INVENTAIRE : « le parc
+    local n'est pas affame » reste une affirmation negative, elle n'est pas
+    etablie par une lecture tronquee des runs."""
+    d = dec.evaluate(
+        hosted(queued=9, old=6, oldest=41.0, complete=False, partial=True,
+               reason="lecture de la file hebergee incomplete"),
+        local(free=7, truncated=True, reason="budget de lecture atteint"),
+        current="false", now=NOW)
+    assert d.action == "HOLD"
+    assert "inventaire des runners illisible" in d.reason
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -3,7 +3,7 @@
 Premiere replique du pilote identique dans les trois moteurs (protocole en tete du
 body, mandat user 2026-09-23) : trois agents -- producteur, critique, arbitre --
 distillent une section REELLE d'un carnet du depot (fixture figee
-`distill_charge_fixture.md`, cellules 0..8 de 01-SemanticKernel-Intro.ipynb) sur
+`distill_charge_fixture.md`, cellules 0..8 de SemanticKernel-01-Intro-Python.ipynb) sur
 au plus deux tours.
 
 Ce qui est delegue au MOTEUR ici : la boucle de conversation conditionnelle --

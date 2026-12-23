@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 536c4d1cbf7b843291104cc0ab8792acfc910658
+csharp_sha: cc3fc8d2d853f22c36cf388b6baefc12d2cfa79b
+content_python_sha: e54bf4f75aa4ba44d1184f96e8bb0810b0747ad40feaa7fb70a7d19c3106c413
+content_csharp_sha: 9a4a2657392f762be666593e4b4736e63faa19e2e5d7b9862ce054f9eb847e5c
+rust_sha: dd07a80335368ec6683e034e9d8be2996b197225
+content_rust_sha: aea2fcfc87da468fdad5d98181e5ed884e48e239b0f9bf7cdb44402d82f565d1
+reason: Prose markdown du carnet Rust alignee sur ses sorties (ecart a 1/e exprime
+  par taille n). Code et sorties inchanges ; Python et C# justes avec leurs propres
+  valeurs.
+audit_kind: manual

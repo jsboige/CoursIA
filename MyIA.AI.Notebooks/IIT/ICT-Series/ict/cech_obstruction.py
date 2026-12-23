@@ -1,53 +1,21 @@
-"""Cochaîne de Čech pondérée -- l'obstruction entre proxys, intra-substrat (ICT #7744).
+"""Diagnostic affine historique des proxys ICT (#7744), pas une classe de Čech.
 
-Contexte
---------
-``ict.meta_proxy`` (PR #7578, « Phase Zéro ») détecte la **dispersion des
-signatures entre substrats** : il compare les *niveaux bruts* des proxys
-(spectral_gap, sensitivity_mean, ...) d'un substrat à l'autre. Le diagnostic
-ferme de l'audit (tour 369, issue #7744) est que ce n'est pas une obstruction
-entre proxys : comparer des niveaux bruts, même normalisés, mesure un écart
-*d'échelle*, pas un *motif de désaccord structurel*.
+Les colonnes sont observées ensemble : leur loi empirique jointe existe déjà.
+La régression dirigée entre deux colonnes n'est pas une restriction de faisceau.
+La fermer par changement de signe rend le score dépendant de l'ordre. Même
+pour une 1-cochaîne alternée r, δr serait exact, donc de classe nulle en H².
+Le quotient de deux normes ne calcule pas un quotient cohomologique.
 
-Ce module corrige cela en remplaçant la comparaison de niveaux par des
-**structures relationnelles internes** (rangs, transport, holonomie) portant
-sur les proxys **d'un même substrat** -- et en lui donnant sa forme
-mathématique minimale : une **cochaîne de Čech pondérée**.
-
-L'objet candidat
-----------------
-On découpe la trajectoire d'un substrat en fenêtres ; chaque proxy devient
-une **section locale** (sa valeur scalaire par fenêtre). Sur ces sections :
-
-* **recouvrements doubles** (paires de proxys) = **résidu de transport** :
-  ce qui reste du désaccord ``s_i − s_j`` après avoir retiré la meilleure
-  relation affine ``(a·s_j + b)``. C'est le **cobord** (1-cochaîne) : un
-  désaccord purement affine est *absorbé* par le cobord -- il n'est PAS une
-  obstruction, juste un changement d'échelle/niveau.
-* **recouvrements triples** (triplets de proxys) = **holonomie** : la somme
-  cyclique des résidus ``r_ij + r_jk + r_ki``. C'est le **cocycle**
-  (2-cochaîne) : si les sections proviennent d'une mesure globale cohérente,
-  l'holonomie s'annule ; un désaccord *cyclique* (A>B, B>C, C>A) ne le peut
-  pas -- c'est l'**obstruction**.
-* **non-nullité stable de la classe** = cocycle / cobord : la fraction du
-  désaccord qui n'est PAS expliquée par les relations affines par paires.
-  Non-nulle + stable = l'obstruction expérimentale (#7395/#7744).
-
-Hiérarchie de sobriété (garde-fou #7744)
-----------------------------------------
-On reste au niveau **« candidat à une obstruction »** : les 6 prérequis du
-complexe de Čech sont réunis (base de contextes = fenêtres ; données locales
-= sections ; restrictions = par-fenêtre ; résidus doubles = ``r_ij`` ;
-cocycle triple = ``h_ijk`` ; quotient cobords = ``obstruction_ratio``) mais
-on ne promeut pas vers stack/gerbe -- « un faisceau calculable est le bon
-niveau de sobriété ».
-
-Additif, indépendant de ``meta_proxy`` (Phase Zéro laissée intacte).
-numpy seul, CPU.
+Pour auditer une triade, utiliser affine_order_audit. Les fonctions historiques
+conservent leurs noms et résultats pour le rejeu de ICT-15d et des expériences
+à ordre fixé. Pour trois lois binaires observées dans des contextes distincts,
+voir binary_triangle.extend_binary_triangle. Aucun passage automatique des
+signaux à ces lois : le protocole de mesure doit justifier les contextes.
 """
 
 from __future__ import annotations
 
+from itertools import permutations
 from typing import Any, Callable, Dict, List, Mapping, Sequence
 
 import numpy as np
@@ -79,7 +47,7 @@ def proxy_sections(
     n_symbols : taille du vocabulaire.
     window_size : nombre de transitions par fenêtre (>= 1).
     proxies : dict ``{nom: callable}``. Au moins 2 proxys requis pour qu'un
-        recouvrement ait un sens ; 3 pour un cocycle triple.
+        recouvrement ait un sens ; 3 pour une somme triple.
 
     Notes
     -----
@@ -133,7 +101,7 @@ def normalize_sections(
         if sigma < 1e-12:
             # Section constante (proxy insensible aux fenêtres) -> vecteur 0.
             # Il n'y a pas de « structure relative » à comparer ; on laisse 0
-            # pour que ce proxy ne contribue ni au cobord ni au cocycle.
+            # mais le résidu inverse peut être non nul.
             out[name] = np.zeros_like(s)
         else:
             out[name] = (s - mu) / sigma
@@ -145,28 +113,12 @@ def effective_dimensionality(
     *,
     normalize: bool = True,
 ) -> Dict[str, float]:
-    """Dimensionnalité effective du faisceau de sections (l'obstruction robuste).
+    """Spectre des colonnes et nombre de valeurs >= 10 % du maximum.
 
-    C'est la **mesure d'obstruction principale** du module. Les sections
-    normalisées (une ligne par proxy) forment une matrice ``M`` dont la SVD
-    révèle combien de dimensions latentes les proxys exploitent réellement :
-
-    * **s2/s1 petit** : les proxys vivent dans un sous-espace affine de
-      dimension 1 -- chacun est une fonction affine d'un **signal latent
-      commun**. Ils se recollent en une **mesure globale unique** : pas
-      d'obstruction (classe de cohomologie triviale).
-    * **s2/s1 grand** : les proxys étalent >= 2 dimensions -- **aucun signal
-      global unique** ne les réconcilie. C'est l'**obstruction** de Čech
-      (classe non-triviale : les sections locales ne se globalisent pas).
-
-    Pourquoi la SVD plutôt que l'holonomie brute ? Le signe par-fenêtre de
-    l'holonomie oscille (~0.5 de cohérence, non-discriminant), alors que le
-    rang effectif est un invariant stable. La SVD opérationnalise ici la
-    non-trivialité de H¹ (obstruction au recollement global) dans le cas
-    acyclique -- c'est le bon niveau de sobriété (#7744).
-
-    Renvoie ``{s1, s2, s3, s2_over_s1, effective_rank}`` où ``effective_rank``
-    = nombre de valeurs > ``rank_floor`` · s1.
+    Mesure de forme, pas de dimension intrinsèque ni de cohomologie.
+    Par exemple x, x³ et x⁵ peuvent être linéairement indépendants tout en
+    étant déterminés par le même scalaire. Le plancher numérique historique
+    de 1e-12 rend le rang non interprétable sur une matrice nulle.
     """
     secs = normalize_sections(sections) if normalize else dict(sections)
     if not secs:
@@ -189,25 +141,16 @@ def effective_dimensionality(
 
 
 # --------------------------------------------------------------------------- #
-#  2. Cobord (1-cochaîne) : résidu de transport sur recouvrement double        #
+#  2. Résidu de régression affine par paire        #
 # --------------------------------------------------------------------------- #
 def transport_residual(
     s_i: np.ndarray,
     s_j: np.ndarray,
 ) -> Dict[str, Any]:
-    """Résidu de transport entre deux sections (cobord de Čech, 1-cochaîne).
+    """Résidu dirigé de la régression affine de i sur j, norme RMS et cosinus.
 
-    Ajuste la meilleure relation affine ``s_i ~ a·s_j + b`` (moindres
-    carrés) et renvoie le résidu ``r = s_i - (a·s_j + b)`` : ce qui du
-    désaccord ``s_i - s_j`` n'est PAS expliqué par un simple changement
-    d'échelle/niveau. Ce résidu est le **cobord** -- un désaccord purement
-    affine est absorbé (résidu ~ 0) et n'est donc PAS une obstruction.
-
-    Renvoie
-    -------
-    dict avec ``residual`` (array par-fenêtre), ``a``, ``b`` (affine),
-    ``norm`` (norme L2 du résidu), ``cosine`` (similarité structurelle :
-    1 = même motif, 0 = indépendant).
+    Le résidu inverse n'est généralement pas son opposé. Une corrélation
+    nulle ne suffit pas à établir l'indépendance.
     """
     s_i = np.asarray(s_i, dtype=float)
     s_j = np.asarray(s_j, dtype=float)
@@ -239,27 +182,16 @@ def transport_residual(
 
 
 # --------------------------------------------------------------------------- #
-#  3. Cocycle (2-cochaîne) : holonomie sur recouvrement triple                 #
+#  3. Somme signée historique par triplet                 #
 # --------------------------------------------------------------------------- #
 def holonomy(
     r_ij: np.ndarray,
     r_jk: np.ndarray,
     r_ki: np.ndarray,
 ) -> Dict[str, float]:
-    """Holonomie d'un triplet de proxys (cocycle de Čech, 2-cochaîne).
+    """Somme signée historique : RMS, maximum absolu et part du signe dominant.
 
-    La somme cyclique ``h = r_ij + r_jk + r_ki`` mesurée par fenêtre. Si les
-    trois résidus proviennent de sections cohérentes (un même global sous-
-    jacent), l'holonomie s'annule. Un désaccord *cyclique* -- où la structure
-    de i vs j, j vs k et k vs i ne se recolle pas -- laisse une holonomie
-    non-nulle : c'est l'**obstruction** (la classe ne se trivialise pas dans
-    le quotient cobords).
-
-    Renvoie
-    -------
-    dict avec ``holonomy`` (norme RMS par fenêtre), ``max_abs`` (pire fenêtre),
-    ``sign_consistency`` (fraction de fenêtres de même signe -- une holonomie
-    stable a une signature de signe cohérente, vs un bruit qui oscille).
+    Le nom est conservé pour le rejeu, sans hypothèse de transport inversible.
     """
     r_ij = np.asarray(r_ij, dtype=float)
     r_jk = np.asarray(r_jk, dtype=float)
@@ -283,37 +215,18 @@ def holonomy(
 
 
 # --------------------------------------------------------------------------- #
-#  4. Classe d'obstruction + verdict falsifiable                                #
+#  4. Score et étiquette historiques                                #
 # --------------------------------------------------------------------------- #
 def cech_obstruction_class(
     sections: Mapping[str, np.ndarray],
     *,
     normalize: bool = True,
 ) -> Dict[str, Any]:
-    """Classe d'obstruction de Čech sur un jeu de sections de proxys.
+    """Rejouer le score historique dans l'ordre d'insertion des colonnes.
 
-    Calcule tous les cobords par paires (résidus de transport) et tous les
-    cocycles par triplets (holonomies), puis le rapport cocycle/cobord :
-    la fraction du désaccord qui n'est PAS expliquée par les relations
-    affines par paires. C'est la **mesure d'obstruction** #7744.
-
-    Paramètres
-    ----------
-    sections : ``{nom_proxy: array}``. >= 2 pour le cobord, >= 3 pour le
-        cocycle (sinon le cocycle est absent et l'obstruction reste 0).
-    normalize : centrer-réduire les sections d'abord (défaut True -- on
-        compare la structure relative, pas les niveaux bruts).
-
-    Renvoie
-    -------
-    dict avec :
-      * ``n_proxies``, ``n_windows`` ;
-      * ``pairwise_residuals`` : ``{(i,j): norm}`` du cobord ;
-      * ``mean_coboundary`` : moyenne des normes de résidus (désaccord total) ;
-      * ``triple_holonomies`` : ``{(i,j,k): holonomy}`` du cocycle ;
-      * ``mean_cocycle`` : moyenne des holonomies (partie obstructive) ;
-      * ``obstruction_ratio`` : ``mean_cocycle / (mean_coboundary + eps)`` ;
-      * ``sign_consistency`` : moyenne sur les triplets (stabilité du signe).
+    Les clés coboundary et cocycle désignent des normes de résidus et de
+    sommes signées. Leur rapport n'est ni une fraction expliquée ni une
+    classe. Pour comparer une triade sans choisir d'ordre : affine_order_audit.
     """
     secs = normalize_sections(sections) if normalize else dict(sections)
     names = list(secs.keys())
@@ -338,19 +251,8 @@ def cech_obstruction_class(
                     ijk = (names[a], names[b], names[c])
                     r_ab = residuals[(names[a], names[b])]
                     r_bc = residuals[(names[b], names[c])]
-                    # paire (c,a) : reconstruire dans le bon ordre.
-                    key_ca = (names[a], names[c]) if (names[a], names[c]) in residuals else (names[c], names[a])
-                    r_ca = residuals[key_ca]
-                    # Holonomie cyclique : r(a,b) + r(b,c) + r(c,a).
-                    # r(c,a) depuis la paire stockée (a,c) : si stockée comme
-                    # (a,c) c'est residual(a,c)=a-(a·c+b) i.e. "a vs c" ;
-                    # cycliquement on veut c-vs-a = -residual(a,c) approximé
-                    # par symétrie du résidu structurel (après normalisation
-                    # le résidu est anti-symétrique en signe près).
-                    if (names[c], names[a]) in residuals:
-                        r_ca = residuals[(names[c], names[a])]
-                    else:
-                        r_ca = -residuals[(names[a], names[c])]
+                    # Convention historique, pas la régression inverse.
+                    r_ca = -residuals[(names[a], names[c])]
                     h = holonomy(r_ab, r_bc, r_ca)
                     triples[ijk] = h["holonomy"]
                     sign_cons.append(h["sign_consistency"])
@@ -382,50 +284,12 @@ def cech_obstruction_verdict(
     ratio_floor: float = 0.05,
     sign_floor: float = 0.5,
 ) -> str:
-    """Verdict falsifiable sur la classe d'obstruction.
+    """Étiquette historique sur un score ordonné, pas un test de recollement.
 
-    Mesure primaire : le **cocycle triple** (``mean_cocycle``). L'obstruction
-    de Čech est un défaut de recollement des proxys ; c'est le cocycle qui la
-    porte, pas la dimension du nuage qu'ils forment. Le rang SVD
-    (``s2_over_s1``) est un indicateur de forme -- il reste rapporté, il ne
-    décide plus : un cocycle rigoureusement nul (proxys recollables) peut
-    cohabiter avec une dimensionnalité effective maximale, et conclure
-    ``NON_TRIVIAL`` sur le seul rang SVD reviendrait à lire une obstruction
-    qui n'existe pas (contre-exemple ``axelrod`` : ``s2/s1 = 1.0``,
-    ``mean_cocycle = 0.0``).
-
-    Paramètres
-    ----------
-    report : sortie de :func:`cech_obstruction_class`.
-    cocycle_floor : ``mean_cocycle`` sous lequel le cocycle est considéré nul
-        -- les proxys se recollent, la classe se trivialise (défaut 0.05).
-    ratio_floor : ``obstruction_ratio`` sous lequel le désaccord ne porte pas
-        de cocycle (défaut 0.05) ; redondant avec ``cocycle_floor`` sur les
-        témoins mesurés, gardé comme second regard.
-    sign_floor : ``sign_consistency`` minimale pour qu'un cocycle non nul
-        porte une **direction** (défaut 0.5 : au moins la moitié des
-        holonomies partagent le signe majoritaire). Un cocycle non nul sans
-        direction majoritaire n'est pas une obstruction lisible.
-
-    Verdicts
-    --------
-    * ``NON_TRIVIAL`` : cocycle non nul, porté par un ``obstruction_ratio``
-      non nul, et directionnellement cohérent (``sign_consistency >=
-      sign_floor``) -- obstruction candidate (#7744 acceptance positive).
-    * ``TRIVIAL`` : ``mean_cocycle <= cocycle_floor`` (proxys recollables --
-      une différence d'échelle n'est PAS une obstruction, c'est la confusion
-      de Phase Zéro) ou ``obstruction_ratio <= ratio_floor``.
-    * ``INCONCLUSIVE`` : < 3 proxys (pas de cocycle triple défini), ou cocycle
-      non nul mais sans direction majoritaire (``sign_consistency <
-      sign_floor``).
-
-    Témoins mesurés (``n_windows=60``, seeds 0-11) : le banc affine porte
-    ``mean_cocycle = 0.0000`` et ``sign_consistency = 0.0000`` sur les douze
-    graines ; le banc multi-dimensionnel porte ``mean_cocycle`` dans
-    [0.8662, 1.2527] et ``sign_consistency`` dans [0.5000, 0.5667]. Les douze
-    graines sortent ``NON_TRIVIAL`` ; les graines 1, 2 et 7 touchent le
-    plancher ``sign_floor = 0.5`` sans le franchir (la comparaison en vigueur
-    est ``sign < sign_floor``, donc 0.5000 est retenu).
+    TRIVIAL : somme ou rapport sous le seuil inclus ; INCONCLUSIVE : moins
+    de trois colonnes ou signe insuffisant ; NON_TRIVIAL : autres cas.
+    Le seuil de signe de 0,5 est automatiquement atteint en l'absence de
+    zéros sur un triplet : ce n'est pas une preuve de stabilité.
     """
     if report["n_proxies"] < 3:
         return "INCONCLUSIVE"
@@ -442,30 +306,40 @@ def cech_obstruction_verdict(
 # --------------------------------------------------------------------------- #
 #  5. Banc d'essai falsifiable (protocole #7744)                                #
 # --------------------------------------------------------------------------- #
+def affine_order_audit(sections: Mapping[str, np.ndarray]) -> dict[str, Any]:
+    """Étendue des six relectures historiques d'un triplet, sans vote.
+
+    Invariant par réordonnancement, pas par transformation des signaux.
+    Même un verdict stable ne démontre ni unicité ni incompatibilité.
+    """
+    if len(sections) != 3:
+        raise ValueError("Trois colonnes sont requises")
+    arrays = {k: np.asarray(v, dtype=float) for k, v in sections.items()}
+    if len({v.shape for v in arrays.values()}) != 1 or any(
+        v.ndim != 1 or v.size < 2 or not np.isfinite(v).all() for v in arrays.values()
+    ):
+        raise ValueError("Séries finies de même longueur, au moins deux fenêtres")
+    reports = [
+        cech_obstruction_class({name: arrays[name] for name in order})
+        for order in permutations(arrays)
+    ]
+    ratios = [r["obstruction_ratio"] for r in reports]
+    verdicts = sorted({cech_obstruction_verdict(r) for r in reports})
+    return {
+        "ratio_range": (min(ratios), max(ratios)),
+        "legacy_verdicts": verdicts,
+        "verdict_order_sensitive": len(verdicts) > 1,
+    }
+
+
 def cech_obstruction_test(
     n_windows: int = 60,
     seed: int = 0,
 ) -> Dict[str, Any]:
-    """Banc falsifiable : TRIVIAL (1D affine) vs NON_TRIVIAL (>=2D).
+    """Rejeu historique : trois lectures affines puis deux signaux et leur somme.
 
-    Construit deux jeux de 3 proxys :
-
-    * **Affine (1D)** : chaque proxy est une transformation affine d'un signal
-      latent commun (échelles/niveaux/signes différents). Tous vivent en
-      dimension 1 -> ils se recollent en une mesure globale unique ->
-      verdict ``TRIVIAL``. C'est précisément le cas que Phase Zéro
-      (``meta_proxy``) confond avec une obstruction : une différence
-      d'échelle n'est PAS une obstruction.
-    * **Multi-dimensionnel (>=2D)** : deux proxys suivent deux signaux
-      latents indépendants, le troisième un mélange. Aucun signal global
-      unique ne les réconcilie -> verdict ``NON_TRIVIAL``.
-
-    Verdict falsifiable
-    -------------------
-    ``passes`` est True ssi le banc affine rend ``TRIVIAL`` ET le banc
-    multi-dimensionnel rend ``NON_TRIVIAL``. Un outil qui classerait les deux
-    ``NON_TRIVIAL`` reproduirait la confusion de Phase Zéro ; un outil qui
-    classerait les deux ``TRIVIAL`` est aveugle à l'obstruction réelle.
+    Les deux bancs admettent une loi jointe par construction. Les étiquettes
+    distinguent ici des formes de signaux, pas l'existence de cette loi.
     """
     rng = np.random.default_rng(seed)
 
@@ -508,6 +382,7 @@ def cech_obstruction_test(
 
 
 __all__ = [
+    "affine_order_audit",
     "ProxyFn",
     "proxy_sections",
     "normalize_sections",

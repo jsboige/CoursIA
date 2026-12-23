@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -436,6 +437,7 @@ def controler(serie: str, part: str | None) -> Rapport:
     # --- noyaux ------------------------------------------------------------
     demandes = kernelspecs_des(les_carnets)
     installes = kernels_installes()
+    windows = platform.system() == "Windows"
     if installes is None:
         rapport.ajouter(
             "MANQUE", "Jupyter", "la commande `jupyter` est introuvable",
@@ -450,9 +452,11 @@ def controler(serie: str, part: str | None) -> Rapport:
             continue
         famille = famille_du_noyau(nom)
         if famille == "lean":
+            via_wsl = " (WSL)" if windows else ""
+            avec_wsl = " + WSL" if windows else ""
             rapport.ajouter(
-                "MANQUE", f"Noyau {nom}", f"{nb} carnet(s) — famille Lean (WSL)",
-                "voir docs/reference/kernels-runtime.md § Lean : elan + WSL, "
+                "MANQUE", f"Noyau {nom}", f"{nb} carnet(s) — famille Lean{via_wsl}",
+                f"voir docs/reference/kernels-runtime.md § Lean : elan{avec_wsl}, "
                 "puis jupyter kernelspec install",
             )
         elif famille == "dotnet":
@@ -464,6 +468,11 @@ def controler(serie: str, part: str | None) -> Rapport:
             rapport.ajouter(
                 "MANQUE", f"Noyau {nom}", f"{nb} carnet(s) — noyau Rust (evcxr)",
                 "voir docs/reference/kernels-runtime.md § Rust (evcxr)",
+            )
+        elif famille == "wsl" and not windows:
+            rapport.ajouter(
+                "MANQUE", f"Noyau {nom}", f"{nb} carnet(s) — noyau Python nomme pour WSL",
+                f"python -m ipykernel install --user --name {nom}",
             )
         elif famille == "wsl":
             rapport.ajouter(
@@ -505,7 +514,9 @@ def controler(serie: str, part: str | None) -> Rapport:
                 "llvm-dlltool.exe / llvm-windres.exe",
             )
     if "lean" in familles:
-        if shutil.which("wsl") or shutil.which("wsl.exe"):
+        if not windows:
+            controler_lean_natif(rapport)
+        elif shutil.which("wsl") or shutil.which("wsl.exe"):
             rapport.ajouter("A VERIFIER", "Lean / WSL", "WSL est sur le PATH")
             rapport.ajouter(
                 "A VERIFIER", "Lean (elan)", "l'elan/lean dans WSL n'est pas mesure ici",
@@ -592,6 +603,41 @@ def controler(serie: str, part: str | None) -> Rapport:
             rapport.ajouter("OK", "Envs conda dedies", f"{len(attendus)} present(s)")
 
     return rapport
+
+
+def controler_lean_natif(rapport: Rapport) -> None:
+    """Hors Windows, Lean est natif : PATH d'abord, puis `~/.elan/bin`."""
+    elan_bin = str(Path.home() / ".elan" / "bin")
+    executable = shutil.which("lake") or shutil.which("lean")
+    hors_path = ""
+    if executable is None:
+        executable = shutil.which("lake", path=elan_bin) or shutil.which("lean", path=elan_bin)
+        hors_path = " (hors du PATH : ajoutez ~/.elan/bin)"
+    if executable is None:
+        rapport.ajouter(
+            "MANQUE", "Lean (elan)",
+            "`lake` et `lean` introuvables (PATH et ~/.elan/bin)",
+            "installez elan (https://github.com/leanprover/elan) puis "
+            "elan toolchain install stable",
+        )
+        return
+    outil = Path(executable).name
+    try:
+        sortie = subprocess.run(
+            [executable, "--version"], check=False, capture_output=True,
+            text=True, encoding="utf-8", errors="replace", timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        echec = type(exc).__name__
+    else:
+        echec = "" if sortie.returncode == 0 else f"rc={sortie.returncode}"
+    if echec:
+        rapport.ajouter(
+            "MANQUE", "Lean (elan)", f"`{outil} --version` en echec : {echec}{hors_path}",
+            "elan toolchain install stable",
+        )
+        return
+    rapport.ajouter("OK", "Lean (elan)", f"{sortie.stdout.strip()}{hors_path}")
 
 
 def famille_du_noyau(nom: str) -> str:

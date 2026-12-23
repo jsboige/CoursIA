@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 66a4cc113f0693e50fe4b07865ae7db05b2feea8
+csharp_sha: d985916ed5917af6c0ae1451089c29a2e9bc994c
+content_python_sha: 5c2f656480a318abfec1414677c929e589a5047935d21a3077bb35fa710a9652
+content_csharp_sha: 3870fe624abaa567d7a09d333f297e13eacb26a6ef4a1d773ef55d813d646041
+reason: Le bandeau du Démineur C# relie les emplois du temps et Wordle en C# et conserve
+  les trois liens Python. Seule la navigation change. Code, sorties et jumeau Python
+  vérifiés à l’identique.
+audit_kind: manual

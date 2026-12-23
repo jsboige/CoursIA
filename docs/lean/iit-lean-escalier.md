@@ -1,5 +1,7 @@
 # Escalier du lake `iit_lean` — note de conception
 
+> REFERENCE — vivante — dernière révision 2026-12-18
+
 **Statut** : étape 0 de l'escalier (aucun carnet consommateur n'existe encore).
 **Lake** : `MyIA.AI.Notebooks/IIT/iit_lean/`, livré par #18599 (veine 5 de l'Epic Aaronson #16781, moitié formelle).
 

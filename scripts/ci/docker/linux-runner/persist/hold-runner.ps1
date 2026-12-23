@@ -128,10 +128,17 @@ if ($existing) {
     exit $LASTEXITCODE
 }
 
-$p = Start-Process -WindowStyle Hidden -PassThru -FilePath $wsl -ArgumentList @(
-    '-d', $Distro, '-u', 'root', '--', '/bin/bash', '-c',
-    "systemctl start $Service && exec sleep infinity"
-)
+# Forme d'ArgumentList (mesure 2026-09-07 sur po-2024, re-mesuree 2026-12-18
+# sous powershell.exe 5.1 -- l'interpreteur de la chaine de demarrage) : un
+# tableau PowerShell eclate l'argument contenant des espaces, et « && exec
+# sleep infinity » est perdu (le faux exe ne recoit que les args jusqu'au nom
+# du service) -> bash -c ne lance jamais sleep -> WSL reape la distro. Une
+# chaine unique avec quotes internes preserve la commande intacte (mesure :
+# le faux exe recoit toute la commande entre quotes). Et « ; » au lieu de
+# « && » : le holder doit tenir la distro MEME si le service refuse de
+# demarrer (sentinel present ou unite masquee) -- sinon un echec systemctl
+# tue le sleep et la distro se fait reaper.
+$p = Start-Process -WindowStyle Hidden -PassThru -FilePath $wsl -ArgumentList "-d $Distro -u root -- /bin/bash -c `"systemctl start $Service; exec sleep infinity`""
 Log "holder spawn pid=$($p.Id) (systemd start + sleep infinity) [distro=$Distro]"
 Start-Sleep -Seconds 3
 if ($p.HasExited) {

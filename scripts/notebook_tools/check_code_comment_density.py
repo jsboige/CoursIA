@@ -113,6 +113,11 @@ except ImportError:  # l'organe importe depuis un dossier hors du sien
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import comment_density_classify  # type: ignore[no-redef]
 
+# Cet artefact precis est declare hors corpus (#18741). Sa transformation
+# pendant le renommage #31806 le fait apparaitre comme nouvel ajout a git.
+# Ne pas etendre cette exemption aux autres fichiers generes.
+GENERATED_EXEMPTION = "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb"
+
 # Les classes de ligne et les seuils du ratchet ont UNE source : le module de
 # classification. L'organe les REPARTIT -- aucune copie, aucune reecriture.
 CODE = comment_density_classify.CODE
@@ -366,6 +371,9 @@ def diff_notebooks(base, head="HEAD", cwd=None):
         if not target_posix:
             continue
         if any(m in "/" + target_posix for m in EXCLUDE_MARKERS):
+            continue
+        if target_posix == GENERATED_EXEMPTION:
+            # Uniquement l'artefact connu ; les autres restent juges.
             continue
         pairs.append((target_posix, origin_posix))
     return sorted(pairs)

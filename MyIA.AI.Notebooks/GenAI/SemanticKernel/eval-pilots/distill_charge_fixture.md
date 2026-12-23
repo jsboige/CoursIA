@@ -1,6 +1,6 @@
 # Charge de distillation partagee (issue #14499, point 3)
 
-Provenance : MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb,
+Provenance : MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb,
 cellules 0..8 a la tete 8e9eaaaa0 (figees : les repliques
 P2/MAF et P3/ADK distillent CE fichier, pas le carnet vivant -- la charge est
 byte-stable entre moteurs et entre executions).
@@ -17,7 +17,7 @@ choix de borne, pas une caracteristique de la charge reelle.
 
 # SK-1-Fundamentals : Introduction a Semantic Kernel
 
-**Navigation** : [Index](README.md) | [02-Functions >>](../02-SemanticKernel-Advanced.ipynb)
+**Navigation** : [Index](README.md) | [02-Functions >>](../SemanticKernel-02-Functions-Advanced-Python.ipynb)
 
 ***
 

@@ -28,7 +28,7 @@ Le carnet génère lui-même son jeu de ventes synthétique (ventes journalière
 
 ## Notebook
 
-- [Lab1-PythonForDataScience.ipynb](Lab1-PythonForDataScience.ipynb) — notebook étudiant (3 exercices : statistiques par produit, filtrage conditionnel, prédictions par produit)
+- [AgD-01-PythonForDataScience-Python.ipynb](AgD-01-PythonForDataScience-Python.ipynb) — notebook étudiant (3 exercices : statistiques par produit, filtrage conditionnel, prédictions par produit)
 
 ## Suite
 

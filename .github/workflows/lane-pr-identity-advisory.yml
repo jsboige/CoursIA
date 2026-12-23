@@ -25,8 +25,14 @@ name: Lane PR identity advisory
 # `edited` — l'edition de body peut porter le tag apres coup).
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards-edited.yml` (`scripts/ci/fast_lane.py --body-lane`), qui ecoute
+  # aussi `edited`, sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. La garde vit, sans filtre `paths`,
+  # dans `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # L'avis se rend a chaque poussee et a chaque edition du corps ou de la base.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
     inputs:
       pr:

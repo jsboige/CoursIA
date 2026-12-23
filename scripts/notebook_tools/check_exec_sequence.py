@@ -15,6 +15,7 @@ tier 1).
 Usage:
     python check_exec_sequence.py [path] [--tracked-only] [--json]
                                   [--check] [--fail-on DIRTY] [--verbose]
+                                  [--diff-base REF] [--all]
 
     path          notebook file, directory, or family root
                   (default: MyIA.AI.Notebooks)
@@ -33,6 +34,14 @@ Usage:
                   UNORDERED, NOT_FROM_1, GAP) and NONCLEAN (= any verdict other
                   than CLEAN). Unlike --check, --fail-on does NOT honour the
                   declared exemptions.
+    --diff-base REF  Avec --check sans chemin, lire dans l'arbre de travail
+                  les carnets de MyIA.AI.Notebooks touches par REF...HEAD
+                  (par defaut origin/main...HEAD). Un diff indisponible ou un
+                  carnet manquant renvoie 2. Un diff vide est valide.
+    --all         Retablir le balayage complet. Avec --all, un chemin
+                  explicite ou sans --check, --diff-base sert uniquement a
+                  distinguer les constats sur les carnets du diff des autres.
+                  Sans chemin, --check conserve son code de sortie en JSON.
     --verbose     also list CLEAN notebooks
 
 Declared exemptions (issue #19930 criterion 3). A non-CLEAN verdict whose
@@ -74,6 +83,7 @@ script prints.
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -263,6 +273,61 @@ def tracked_files(root):
     return {Path(line).as_posix() for line in out.splitlines() if line}
 
 
+def git_root():
+    try:
+        raw = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"], capture_output=True, check=True,
+        ).stdout
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return Path(os.fsdecode(raw.rstrip(b"\r\n")))
+
+
+def diff_changed_notebooks(ref):
+    """Chemins repo-relatifs POSIX des carnets modifies entre `ref` et HEAD.
+
+    Trois points (merge-base..HEAD), comme les organes freres
+    (`check_math_render.py`, `check_latex_control_chars.py`,
+    `check_notebook_nav_chain.py`) : sur une PR empilee, `ref...HEAD` ne rend
+    que l'apport de la branche.  None si le diff git est impossible (ref
+    inconnue, hors depot) : l'appelant le dit, jamais un 0 silencieux.
+    """
+    if not ref or ref.startswith("-"):
+        return None
+    try:
+        # Un renommage devient suppression + ajout. Seule la destination
+        # compte, sans recherche de similarite dans les blobs du depot.
+        out = subprocess.run(
+            ["git", "-c", "core.quotePath=false", "diff", "--name-only", "-z",
+             "--no-relative", "--no-renames", "--diff-filter=ACMT", f"{ref}...HEAD", "--"],
+            capture_output=True, check=True,
+        ).stdout
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return {os.fsdecode(item) for item in out.split(b"\0") if item}
+
+
+def partition_by_diff(offenders, ref):
+    """Separe les constats du gate en (anterieurs, introduits) par rapport a `ref`.
+
+    Un constat est « introduit » si son carnet figure dans `ref...HEAD`
+    (l'apport de la branche), « anterieur » sinon.  Retourne None si le diff
+    ou la racine git sont introuvables.
+    """
+    changed = diff_changed_notebooks(ref)
+    top = git_root()
+    if changed is None or top is None:
+        return None
+    prior, introduced = [], []
+    for r in offenders:
+        try:
+            rel = Path(r["notebook"]).resolve().relative_to(top.resolve()).as_posix()
+        except (ValueError, OSError):
+            rel = Path(r["notebook"]).as_posix()
+        (introduced if rel in changed else prior).append(r)
+    return prior, introduced
+
+
 def head_commit():
     try:
         return subprocess.run(
@@ -285,14 +350,15 @@ def code_exec_counts(nb):
     return [c.get("execution_count") for c in cells]
 
 
-def scan(target, tracked_only, verbose):
+def scan(target, tracked_only, verbose, *, paths=None, repo_root=None):
     root = target if target.is_dir() else target.parent
     tracked = tracked_files(root) if tracked_only else None
 
-    files = sorted(target.rglob("*.ipynb") if target.is_dir() else [target])
+    if paths is None:
+        paths = target.rglob("*.ipynb") if target.is_dir() else [target]
     records = []
-    for path in files:
-        posix = path.as_posix()
+    for path in sorted(paths):
+        posix = (path.relative_to(repo_root) if repo_root else path).as_posix()
         if ".ipynb_checkpoints" in posix:
             continue
         if tracked is not None and posix not in tracked:
@@ -318,7 +384,7 @@ def scan(target, tracked_only, verbose):
 def main():
     ap = argparse.ArgumentParser(
         description="Check execution_count sequence coherence (issue #11112 tier 1)")
-    ap.add_argument("path", nargs="?", default="MyIA.AI.Notebooks",
+    ap.add_argument("path", nargs="?", default=None,
                     help="Notebook file, directory or family root")
     ap.add_argument("--tracked-only", action="store_true",
                     help="Restrict scan to git-tracked files (reference mode)")
@@ -332,6 +398,12 @@ def main():
                          "(DIRTY = DUPLICATE|UNORDERED|NOT_FROM_1|GAP)")
     ap.add_argument("--verbose", action="store_true",
                     help="Also list CLEAN notebooks")
+    ap.add_argument("--diff-base", metavar="REF", default=None,
+                    help="Avec --check sans chemin, controler les carnets de "
+                         "REF...HEAD (par defaut origin/main...HEAD). Avec un chemin "
+                         "ou --all, expliquer la repartition des constats.")
+    ap.add_argument("--all", action="store_true",
+                    help="Avec --check sans chemin, balayer tous les carnets.")
     ap.add_argument("--self-test", action="store_true",
                     help="Run the detector self-test (positive + negative "
                          "control) and exit")
@@ -340,11 +412,26 @@ def main():
     if args.self_test:
         sys.exit(self_test())
 
-    target = Path(args.path)
-    if not target.exists():
-        ap.error(f"path not found: {target}")
-
-    records = scan(target, args.tracked_only, args.verbose)
+    scoped = args.check and args.path is None and not args.all
+    ref = args.diff_base if args.diff_base is not None else "origin/main"
+    target = Path(args.path or "MyIA.AI.Notebooks")
+    if scoped:
+        top = git_root()
+        changed = diff_changed_notebooks(ref)
+        if top is None or changed is None:
+            ap.error(f"diff-base {ref} : git diff impossible (utiliser --all pour tout verifier)")
+        paths = [top / p for p in changed
+                 if p.startswith("MyIA.AI.Notebooks/") and p.endswith(".ipynb")
+                 and ".ipynb_checkpoints" not in p]
+        for path in paths:
+            if not path.is_file() or not path.resolve().is_relative_to(top.resolve()):
+                ap.error(f"carnet du diff introuvable ou invalide : {path}")
+        # Les chemins de REF...HEAD sont deja suivis par Git.
+        records = scan(top / target, False, args.verbose, paths=paths, repo_root=top)
+    else:
+        if not target.exists():
+            ap.error(f"path not found: {target}")
+        records = scan(target, args.tracked_only, args.verbose)
 
     # Summary: buckets are counted independently over fully-executed seqs.
     bucket_counts = {"DUPLICATE": 0, "UNORDERED": 0, "NOT_FROM_1": 0,
@@ -366,24 +453,53 @@ def main():
         if r["verdict"] in DIRTY_VERDICTS:
             fam_dirty[r["family"]] = fam_dirty.get(r["family"], 0) + 1
 
+    offenders = check_offenders(records)
+    diff_info = None
+    if args.diff_base and not scoped:
+        part = partition_by_diff(offenders, args.diff_base)
+        if part is not None:
+            prior, introduced = part
+            diff_info = {"ref": args.diff_base, "prior": len(prior),
+                         "introduced": len(introduced)}
+
+    wanted = set()
+    for tok in args.fail_on.split(","):
+        tok = tok.strip().upper()
+        if tok == "DIRTY":
+            wanted |= DIRTY_VERDICTS
+        elif tok == "NONCLEAN":
+            wanted |= set(by_verdict) - {"CLEAN"}
+        elif tok:
+            wanted.add(tok)
+    hits = [r for r in records if r["verdict"] in wanted]
+
     if args.as_json:
-        print(json.dumps({
+        payload = {
             "basis": {"tracked_only": args.tracked_only,
                       "commit": head_commit(), "root": str(target)},
             "summary": {"scanned": len(records),
                         "fully_executed": clean + dirty,
                         "clean": clean, "dirty": dirty,
                         "exempt": sum(1 for r in records if r.get("exempt")),
-                        "gate_offenders": len(check_offenders(records)),
+                        "gate_offenders": len(offenders),
                         "buckets": bucket_counts,
                         "other": {k: v for k, v in by_verdict.items()
                                   if k not in DIRTY_VERDICTS | {"CLEAN"}}},
-            "records": records}, ensure_ascii=False, indent=1))
+            "records": records}
+        if scoped:
+            payload["basis"]["scope"] = {"type": "diff", "ref": ref}
+        if diff_info is not None:
+            payload["diff_base"] = diff_info
+        print(json.dumps(payload, ensure_ascii=False, indent=1))
+        if args.check and args.path is None and (offenders or hits):
+            sys.exit(1)
         return
 
     basis = (f"tracked-only @ {head_commit()}" if args.tracked_only
              else f"working tree @ {head_commit()}")
     print(f"execution_count sequence check -- {basis}")
+    if scoped:
+        print(f"portee : diff {ref}...HEAD (MyIA.AI.Notebooks)")
     print(f"scanned            : {len(records)}")
     print(f"fully executed     : {clean + dirty}")
     print(f"  CLEAN (1..N)     : {clean}"
@@ -414,7 +530,6 @@ def main():
         print(f"{r['verdict']:<12}{tag} {r['notebook']:<70} {seq}")
 
     if args.check:
-        offenders = check_offenders(records)
         if offenders:
             print(f"\nFAIL (--check): {len(offenders)} notebook(s) non-CLEAN "
                   f"and not covered by a declared exemption:")
@@ -422,6 +537,15 @@ def main():
                 print(f"  {r['verdict']:<12} {r['notebook']}")
             if len(offenders) > 40:
                 print(f"  ... and {len(offenders) - 40} more")
+            if args.diff_base and not scoped:
+                if part is None:
+                    print(f"diff-base {args.diff_base} : git diff impossible -- "
+                          f"partition anterieur/introduit non calculee "
+                          f"({len(offenders)} constat(s) au total)")
+                else:
+                    prior, introduced = part
+                    print(f"diff-base {args.diff_base} : {len(prior)} anterieur(s), "
+                          f"{len(introduced)} introduit(s)")
             print("Admissible outcomes (issue #19930): re-execute the notebook "
                   "on a fresh kernel (counters become real), or declare it with "
                   "a written justification in exemption_reason().")
@@ -429,23 +553,10 @@ def main():
         print(f"\nOK (--check): no non-CLEAN notebook is left undeclared "
               f"({exempt_n} declared exempt).")
 
-    if args.fail_on:
-        wanted = set()
-        for tok in args.fail_on.split(","):
-            tok = tok.strip().upper()
-            if not tok:
-                continue
-            if tok == "DIRTY":
-                wanted |= DIRTY_VERDICTS
-            elif tok == "NONCLEAN":
-                wanted |= set(by_verdict) - {"CLEAN"}
-            else:
-                wanted.add(tok)
-        hits = [r for r in records if r["verdict"] in wanted]
-        if hits:
-            print(f"\nFAIL: {len(hits)} notebook(s) match --fail-on "
-                  f"{sorted(wanted & set(by_verdict))}")
-            sys.exit(1)
+    if hits:
+        print(f"\nFAIL: {len(hits)} notebook(s) match --fail-on "
+              f"{sorted(wanted & set(by_verdict))}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

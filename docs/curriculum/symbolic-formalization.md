@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-22
+
 <!--
   FICHIER MANUEL — parcours narratif écrit à la main, PAS un artefact du
   catalogue. scripts/notebook_tools/generate_parcours.py n'écrit que les
@@ -133,13 +135,15 @@ pédagogique et cette section est désormais le point d'entrée maintenu.
 | Python 3.10+ | `python --version` | `Python 3.10` ou plus |
 | Jupyter | `jupyter --version` (ou l'extension Jupyter de VS Code) | une version s'affiche, sans erreur |
 | ~2 Go libres | — | JARs Tweety (42), fast-downward, toolchain Lean (bloc 4) |
-| WSL2 + elan **(bloc 4 seulement)** | `wsl --status` puis, dans WSL, `elan show` | une toolchain `stable` s'affiche |
+| elan **(bloc 4 seulement ; sous Windows : dans WSL2)** | `elan show` (sous Windows : `wsl --status`, puis `elan show` dans WSL) | une toolchain `stable` s'affiche |
 | Clé OpenAI **(aucune)** | — | ce parcours n'appelle AUCUNE API payante |
 
 Les blocs 1-3 tournent sur Python seul (Tweety-01 télécharge et configure lui-même
 le JDK Zulu et les JARs ; Z3 et fast-downward s'installent par pip). Le bloc 4
-exige WSL2 + elan — vérifiable en 2 minutes, et TOUJOURS installable
+exige elan (sous Windows : dans WSL2) — vérifiable en 2 minutes, et TOUJOURS installable
 (voir [kernels-runtime](../../docs/reference/kernels-runtime.md)).
+Exception : la cellule de build de Tweety-05d appelle `wsl`. Sous Linux et macOS,
+lancer `lake build Argumentation.Synthesis` dans `argumentation_lean`.
 
 Clause de prérequis — ce qui est supposé, et ce qui ne l'est pas :
 
@@ -258,7 +262,7 @@ d'entrée recommandée est le *Natural Number Game* (3-4 h,
 
 | # | Notebook | Durée | Apporte → Suppose |
 |---|---|---|---|
-| 26 | [Lean-01-Setup-Lean-Python](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | 30 min | WSL, elan, Mathlib — l'environnement du bloc → WSL2 + elan vérifiés |
+| 26 | [Lean-01-Setup-Lean-Python](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | 30 min | elan, Mathlib (WSL sous Windows) — l'environnement du bloc → elan vérifié (sous Windows : dans WSL2) |
 | 27 | [Tweety-05b-Argumentation-Lean](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb) | 30 min | **Dung prouvé** : le companion 0-sorry de l'étape 5 → rampe NNG + étape 5 |
 | 28 | [Planners-05b-Lean-Relaxation-Lean](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) | 15 min | **h-add formalisé** dans `planning_lean` — companion de l'étape 23 → étape 27 |
 | 29 | [Tweety-5d-Stable-Synthesis](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) | 30 min | **Z3 → Lean** : synthèse certifiée d'extensions stables — la boucle bloc 2 ⇄ bloc 4 → étapes 15+27 |
@@ -282,7 +286,7 @@ comme suite naturelle, sans être comptée dans les ~20 h.
   `sensitivity_lean`). Prendre le parcours **parent**, pas les six
   sous-parcours 0X-* qui le répètent (avertissement #111 de l'inventaire).
 - **Apprentissage symbolique** (~9 h 30) — le
-  [README SymbolicLearning](../../MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md)
+  [README SymbolicLearning](../../MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md)
   (inventaire #11) : induction, EBL, FOIL, L*, jusqu'au capstone LLM + graphe
   de connaissances. Le pont vers le neuronal.
 - **Pont LLM / argumentation** (~4 h) — la série Argument Analysis

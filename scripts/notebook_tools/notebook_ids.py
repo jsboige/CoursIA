@@ -22,6 +22,8 @@ Invariants :
 
 USAGE
 -----
+    # frapper UN carnet sans identifiant (fichier unique, dry-run) :
+    python scripts/notebook_tools/notebook_ids.py mint --notebook <chemin>
     # frapper les carnets sans identifiant d'une sous-serie (dry-run) :
     python scripts/notebook_tools/notebook_ids.py mint --series SymbolicAI/Lean
     # et ecrire :
@@ -42,6 +44,7 @@ import json
 import re
 import secrets
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -125,7 +128,12 @@ def read_id(path: Path) -> str | None:
         nb = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    metadata = nb.get("metadata")
+    return id_from_notebook(nb)
+
+
+def id_from_notebook(notebook: Mapping[str, object]) -> str | None:
+    """Extrait l'identifiant déclaré sans lecture ni validation du format."""
+    metadata = notebook.get("metadata")
     coursia = metadata.get("coursia") if isinstance(metadata, dict) else None
     if isinstance(coursia, dict):
         ident = coursia.get("id")
@@ -315,12 +323,38 @@ def _reissue_one(root: Path, query: str, apply: bool) -> tuple[int, list[str]]:
     return 1, plan
 
 
+def _mint_one(root: Path, query: str, apply: bool) -> tuple[int, list[str]]:
+    """Frappe UN carnet (fichier unique) sans identifiant (dry-run sans `--apply`).
+
+    `query` accepte les deux formes de chemin (racine des carnets ou racine du
+    depot), comme `resolve_notebook_path`.  Un carnet deja identifie n'est pas
+    retouche : (0, [ligne explicite]), jamais un 0 silencieux.  ValueError si
+    le chemin ne resout aucun carnet.
+    """
+    path = resolve_notebook_path(root, query)
+    if path is None:
+        raise ValueError(
+            f"mint --notebook {query!r} : carnet introuvable (formes essayees : "
+            f"{NOTEBOOKS_ROOT}/{query} et <depot>/{query})")
+    rel = rel_notebook(root, path)
+    current = read_id(path)
+    if current is not None:
+        return 0, [f"  = {rel} : deja identifie ({current})"]
+    existing = {v for v in load_ids(root).values() if v}
+    ident = generate_id(existing)
+    plan = [f"  + {rel} <- {ident}"]
+    if apply:
+        mint_into_file(path, ident)
+    return 1, plan
+
+
 def mint(
     root: Path = REPO_ROOT,
     series: str | None = None,
     apply: bool = False,
     exclude: set[str] | None = None,
     reissue: str | None = None,
+    notebook: str | None = None,
 ) -> tuple[int, list[str]]:
     """Frappe les carnets sans identifiant d'une sous-serie (dry-run sans `--apply`).
 
@@ -336,6 +370,8 @@ def mint(
     """
     if reissue is not None:
         return _reissue_one(root, reissue, apply)
+    if notebook is not None:
+        return _mint_one(root, notebook, apply)
     plan: list[str] = []
     scoped = iter_notebooks(root)
     if series:
@@ -489,6 +525,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_mint = sub.add_parser("mint", help="frapper les carnets sans identifiant")
+    p_mint.add_argument("--notebook", metavar="CHEMIN",
+                        help="frapper UN carnet (fichier unique) ; --series reste le cas de masse")
     p_mint.add_argument("--series", help="sous-serie (chemin relatif a la racine des carnets)")
     p_mint.add_argument("--reissue", metavar="CHEMIN",
                         help="re-issu : remplacer l'identifiant (copie) d'UN carnet par un neuf")
@@ -507,9 +545,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "mint":
+        if sum(bool(x) for x in (args.notebook, args.series, args.reissue)) > 1:
+            print("mint : --notebook, --series et --reissue sont exclusifs",
+                  file=sys.stderr)
+            return 2
         try:
             count, plan = mint(REPO_ROOT, args.series, args.apply, set(args.exclude),
-                               args.reissue)
+                               args.reissue, args.notebook)
         except ValueError as e:
             print(f"mint : {e}", file=sys.stderr)
             return 2

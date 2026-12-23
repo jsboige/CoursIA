@@ -244,7 +244,7 @@ class TestShouldSkipArchiveVariants:
 
     def test_archive_subdir_readme_not_skipped(self):
         """A README in a nested `_archive/<date>/` is also scanned."""
-        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SymbolicLearning"
+        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "ApprentissageSymbolique"
              / "_archive" / "2026-07-04-Neurosymbolic-EML-precurseur-SL12"
              / "README.md")
         assert _should_skip(p) is False
@@ -1599,11 +1599,16 @@ class TestCodeScan:
 
 
 class TestIssueReproducibleCases:
-    """The four citations that founded #24410, measured on the real tree.
+    """Three of the four citations that founded #24410, on the real tree.
 
     Each names a path that no longer exists at the cited location because the
     target moved. Before the fix the organ could not see any of them: they live
-    in `.py` files, which the markdown scan never opens.
+    in `.py` files, which the markdown scan never opens. The fourth one
+    (`comfyui_client.py`) was repointed by #33947 and left the list.
+
+    A citation repaired later is not a failure of the organ: the case is then
+    skipped, and `test_run_scan_code_mode_fills_broken` keeps the behaviour
+    covered on a synthetic tree.
     """
 
     CASES = [
@@ -1613,9 +1618,6 @@ class TestIssueReproducibleCases:
          "docs/M5_HMM_REGIME.md"),
         ("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/_archive/"
          "s2_gsp_cross_asset_vol.py", "docs/RECAP_KEEPERS_V2.md"),
-        ("MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py",
-         "docs/suivis/genai-image/phase-29-corrections-qwen/"
-         "SYNTHESE-COMPLETE-PHASE-29.md"),
     ]
 
     @pytest.mark.parametrize("source,target", CASES)
@@ -1623,6 +1625,8 @@ class TestIssueReproducibleCases:
         path = REPO_ROOT / source
         if not path.is_file():
             pytest.skip(f"{source} no longer exists on this tree")
+        if target not in path.read_text(encoding="utf-8"):
+            pytest.skip(f"{source} no longer cites {target}: repaired since")
         refs = scan_code_file(path)
         assert target in {r.target for r in refs}, (
             f"{source} cites {target} but the organ does not see it")
@@ -1779,6 +1783,7 @@ class TestRepoScope:
             return subprocess.run(
                 ["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
                 cwd=tmp_path, check=True, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
             ).stdout
 
         script = tmp_path / "scripts" / "check_docs_links.py"
@@ -1789,6 +1794,7 @@ class TestRepoScope:
             return subprocess.run(
                 [sys.executable, str(script), "--scope", "repo", "--check", "--base", "HEAD"],
                 cwd=tmp_path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
             )
 
         git("init", "-q")

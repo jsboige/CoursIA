@@ -1161,7 +1161,7 @@ MyIA.AI.Notebooks/GenAI/Texte/tools/llamasharp-bakeoff/cuda-detect-probe/
 # Claude Code machine-local state (registre arbitrations user - coordinator-discipline Regle 7, roo-extensions#3677)
 .claude/local/
 # SL-14 aifeynman run artifacts (results/, train/test splits, NN models -- regenerable, local only)
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_sl14_runs/
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_sl14_runs/
 
 # PR #17422 — probes directory artifacts (papermill _out, _deps DLL mirror).
 # `_out` n'est pas couvert par `*_output.ipynb` au-dessus (suffixe distinct).
@@ -1207,3 +1207,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
 # ecrits par `quarto render` (regenerables, jamais commites) -- #31610
 /.quarto/
 **/*.quarto_ipynb
+
+# 04-Vision : poids YOLO / LibreYOLO telecharges a l'execution (runtime only,
+# 29 Mo) -- jamais commites, le carnet les re-telecharge au besoin.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/weights/
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/*.pt
+
+# elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
+**/home/*/.elan/

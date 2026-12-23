@@ -1,5 +1,7 @@
 # Dimension recherche — `R0` … `R3`
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 L'axe recherche ne dit **pas** ce qu'un carnet est difficile à faire : il dit
 ce que le carnet **produit au-delà** de l'enseignement de la technique.
 

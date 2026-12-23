@@ -249,7 +249,7 @@ def _git(args: list[str], cwd: str | Path | None = None) -> str | None:
     """Sortie stdout d'une commande git, ou None si elle echoue."""
     try:
         out = subprocess.run(
-            ["git", *args], cwd=cwd, capture_output=True,
+            ["git", "-c", "core.quotePath=false", *args], cwd=cwd, capture_output=True,
             encoding="utf-8", errors="replace", check=False,
         )
     except OSError:

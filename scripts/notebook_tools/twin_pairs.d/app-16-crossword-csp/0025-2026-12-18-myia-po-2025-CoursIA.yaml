@@ -1,0 +1,9 @@
+date: '2026-12-18'
+by: myia-po-2025:CoursIA
+python_sha: 9916c822e874d29af758d12cdfb5ab8ca5baa6d6
+csharp_sha: 9258be546b9d89626573f4d9fb261cd758afa157
+content_python_sha: 2a87a80557206eff9b5b35a8fac75085639ddedd8f27da03e1c03587a85c1db1
+content_csharp_sha: 04130f7c3a02794cb30ae4396fa2df44cf72a32280b36e7751d458dee760a348
+reason: 'Lecture des deux carnets: exemple Python de validation partielle et exercice
+  de couverture sans equivalent CSharp; socle CSP commun preserve.'
+audit_kind: manual

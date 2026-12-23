@@ -712,7 +712,7 @@ def test_c7_roles_are_declared_and_required():
     build_params = inspect.signature(adk_runtime.build_agent).parameters
     assert {"name", "description", "instruction"} <= set(build_params)
     lab11 = Path(__file__).resolve().parents[1] / (
-        "Day5-DS-Star") / "Lab11-Planner-Coder-Loop.ipynb"
+        "Day5-DS-Star") / "OA-11-Planner-Coder-Loop-Python.ipynb"
     lab11_source = lab11.read_text(encoding="utf-8")
     for role in ("Planner", "Coder", "Executor", "Verifier"):
         assert role in lab11_source, (

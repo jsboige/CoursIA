@@ -154,13 +154,13 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### La voix
 
-8. **[Audio 01-1 — TTS : synthèse vocale par API](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb)**
+8. **[Audio 01-1 — TTS : synthèse vocale par API](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb)**
    (45 min)
    - **Apporte** : la synthèse vocale par API — voix, formats, réglages.
    - **Suppose** : l'Environment Setup (déclaré) ; la clé OpenAI
      **directe** pour les endpoints audio (déclaré) ; des bases Python.
 
-9. **[Audio 01-2 — Whisper STT : reconnaissance vocale](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb)**
+9. **[Audio 01-2 — Whisper STT : reconnaissance vocale](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb)**
    (45 min)
    - **Apporte** : la transcription Whisper — l'autre moitié de la boucle
      voix.
@@ -169,28 +169,28 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Orchestration et grounding
 
-10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb)**
+10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb)**
     (30 min)
     - **Apporte** : le Kernel comme orchestrateur — services LLM, plugins,
       fonctions sémantiques, chat avec historique.
     - **Suppose** : Python 3.10+, la clé, le `.env` (déclarés) ; le
       vocabulaire LLM des étapes 2-5.
 
-11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb)**
+11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb)**
     (30 min)
     - **Apporte** : le function calling automatique
       (`FunctionChoiceBehavior`), la mémoire vectorielle (API moderne), le
       contrôle de groundedness.
     - **Suppose** : le notebook SK-1 complet (déclaré).
 
-12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb)**
+12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb)**
     (15 min)
     - **Apporte** : `ChatCompletionAgent`, l'orchestration multi-agents
       `AgentGroupChat`, les stratégies de terminaison.
     - **Suppose** : les notebooks SK-1 **et** SK-2 complets (déclaré) —
       d'où la présence de SK-2 dans cet itinéraire.
 
-13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb)**
+13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb)**
     (30 min)
     - **Apporte** : une vraie base vectorielle Qdrant **embarquée**
       (`:memory:`), des embeddings multilingues locaux sur CPU, la recherche

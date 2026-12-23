@@ -1,7 +1,7 @@
 - name: "ML 2.8c Borne Temoin Concentration"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le sujet du carnet est lui-meme le contenu pedagogique : le perceptron de Novikoff et la borne n <= (R/gamma)^2, le temoin extremal et la loi binomiale exacte. Aucun moteur de production n'est saute : cote Python NumPy ne sert que de contenant de tableaux et de generateur (default_rng) ; cote C# le portage est ecrit en BCL seule (aucun paquet NuGet), le perceptron est reimplemente selon la meme regle de mise a jour et la loi binomiale exacte est recalculee par la formule fermee comb(n,k) p^k (1-p)^(n-k), comme dans la source."
