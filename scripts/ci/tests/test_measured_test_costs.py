@@ -513,3 +513,187 @@ def test_la_cli_ecarte_les_fichiers_ambiants_de_l_ancre(tmp_path):
     # celle d'un runner CI neuf.
     assert donnees["corpus_total_seconds"] == 3.0
     assert donnees["corpus_files"] == 1
+
+
+def test_load_table_dune_liste_json_renvoie_une_table_vide(tmp_path):
+    """Une liste n'est pas une table : elle ne doit pas faire echouer la lecture."""
+    (tmp_path / "table.json").write_text("[]", encoding="utf-8")
+    assert mod.load_table(tmp_path, "table.json") == {}
+
+
+def test_la_cli_fusionne_selon_la_politique_min(tmp_path):
+    """Politique `min` : l'accident de mesure d'un passage ne survit pas.
+
+    Un passage sature (une machine chargee) gonfle la duree d'un fichier ;
+    la politique `max` la propagerait a toutes les jambes. La politique
+    `min` retient la mesure la plus basse des passages.
+    """
+    rapport_a = tmp_path / "a.txt"
+    rapport_a.write_text("10.00s call scripts/tests/test_x.py::test_1\n", encoding="utf-8")
+    rapport_b = tmp_path / "b.txt"
+    rapport_b.write_text("4.00s call scripts/tests/test_x.py::test_1\n", encoding="utf-8")
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport_a),
+            str(rapport_b),
+            "--politique-fusion",
+            "min",
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    assert mod.load_table(tmp_path, "table.json") == {"scripts/tests/test_x.py": 4.0}
+
+
+def test_la_cli_fusionne_selon_la_politique_dernier(tmp_path):
+    """Politique `dernier` : la mesure du code le plus recent prime."""
+    rapport_a = tmp_path / "a.txt"
+    rapport_a.write_text("30.00s call scripts/tests/test_x.py::test_1\n", encoding="utf-8")
+    rapport_b = tmp_path / "b.txt"
+    rapport_b.write_text("5.00s call scripts/tests/test_x.py::test_1\n", encoding="utf-8")
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport_a),
+            str(rapport_b),
+            "--politique-fusion",
+            "dernier",
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    assert mod.load_table(tmp_path, "table.json") == {"scripts/tests/test_x.py": 5.0}
+
+
+def test_la_cli_fusionne_selon_la_politique_mediane(tmp_path):
+    """Politique `mediane` : l'ecart-type robuste de trois passages."""
+    for nom, valeur in (("a.txt", "10.00s"), ("b.txt", "12.00s"), ("c.txt", "900.00s")):
+        (tmp_path / nom).write_text(
+            f"{valeur} call scripts/tests/test_x.py::test_1\n", encoding="utf-8"
+        )
+    code = mod.main(
+        [
+            "--write-from",
+            str(tmp_path / "a.txt"),
+            str(tmp_path / "b.txt"),
+            str(tmp_path / "c.txt"),
+            "--politique-fusion",
+            "mediane",
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    assert mod.load_table(tmp_path, "table.json") == {"scripts/tests/test_x.py": 12.0}
+
+
+def test_une_mesure_au_dela_du_plafond_est_refusee(tmp_path):
+    """Une duree qui depasse une jambe entiere est un accident : elle est refusee.
+
+    Le plafond par defaut est le tiers du corpus mesure (une jambe) : il se
+    lit dans la meme unite que la mesure, quel que soit son facteur d'echelle.
+    """
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_lent.py").write_bytes(b"x" * 100)
+    (tmp_path / "scripts/tests/test_moyen.py").write_bytes(b"x" * 100)
+    (tmp_path / "scripts/tests/test_rapide.py").write_bytes(b"x" * 100)
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "1000.00s call scripts/tests/test_lent.py::test_1\n"
+        "10.00s call scripts/tests/test_moyen.py::test_1\n"
+        "0.50s call scripts/tests/test_rapide.py::test_1\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    # Le fichier refuse n'entre pas dans la table...
+    assert "scripts/tests/test_lent.py" not in donnees["files"]
+    # ... mais la valeur refusee est inscrite, pour etre relue.
+    assert donnees["refused_files"]["scripts/tests/test_lent.py"] == 1000.0
+    # L'ancre ne porte pas la mesure refusee.
+    assert donnees["corpus_total_seconds"] == 10.5
+    assert donnees["corpus_files"] == 3
+
+
+def test_un_fichier_refuse_porte_son_poids_du_budget_residuel(tmp_path):
+    """Un fichier refuse ne recoit PAS sa mesure bogus : il redevient non mesure."""
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_lent.py").write_bytes(b"x" * 100)
+    (tmp_path / "scripts/tests/test_moyen.py").write_bytes(b"x" * 100)
+    (tmp_path / "scripts/tests/test_rapide.py").write_bytes(b"x" * 100)
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "1000.00s call scripts/tests/test_lent.py::test_1\n"
+        "10.00s call scripts/tests/test_moyen.py::test_1\n"
+        "0.50s call scripts/tests/test_rapide.py::test_1\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    poids = mod.weights(
+        [
+            "scripts/tests/test_lent.py",
+            "scripts/tests/test_moyen.py",
+            "scripts/tests/test_rapide.py",
+        ],
+        tmp_path,
+        "table.json",
+    )
+    assert poids["scripts/tests/test_moyen.py"] == 10.0
+    assert 0.0 < poids["scripts/tests/test_lent.py"] < 1.0
+    assert poids["scripts/tests/test_lent.py"] < 1000.0
+
+
+def test_le_plafon_explicite_remplace_le_tiers_du_corpus(tmp_path):
+    """Un plafond donne en secondes remplace la borne relative."""
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "100.00s call scripts/tests/test_x.py::test_1\n"
+        "5.00s call scripts/tests/test_y.py::test_1\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--plafon-fichier",
+            "50",
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    assert "scripts/tests/test_x.py" not in donnees["files"]
+    assert donnees["refused_files"]["scripts/tests/test_x.py"] == 100.0

@@ -25,7 +25,7 @@ fichiers, y compris les plus rapides. Mesure du 22/12 (revue du #33593) : la
 table livre 31 fichiers pour 2 665,72 s, l'ajustement donne 67,34 s de cout
 fixe et 0,000 82 s/octet, donc **80,33 s par fichier non mesure** -- les
 1 696 fichiers non mesures pèsent 172 138 s, soit 47,8 h, contre un corpus
-reellement mesure en quelques minutes de_CPU_ par jambe : le modele
+reellement mesure en quelques minutes de CPU par jambe : le modele
 surestime d'environ **30 fois**, et les durees mesurees ne pèsent plus que
 1,9 % du total. Le budget residuel, lui, est une **mesure** : il vient du
 rapport `--durations=0` du run complet, ou chaque fichier rapide est
@@ -86,6 +86,24 @@ final et des fins de ligne LF (convention du depot). Seuls les fichiers dont
 la duree vaut au moins `SEUIL_TABLE` secondes entrent dans `files` ; les
 autres restent dans l'ancre, qui est leur place exacte.
 
+**Plusieurs rapports, plusieurs passages.** `--write-from` accepte une liste
+de rapports : un fichier mesure par plusieurs passages (les trois jambes d'un
+run CI, ou deux mesures de la meme suite avant et apres un correctif) est
+fusionne selon `--politique-fusion`. La politique par defaut (`max`) garde la
+mesure la plus defavorable ; `min`, `mediane` et `dernier` sont disponibles
+pour un corpus remesure -- un passage ne doit pas ecraser la mesure d'un
+autre. Jamais la somme : deux rapports qui couvrent le meme test le
+compteraient deux fois.
+
+**Le plafond d'un fichier.** Une duree mesuree qui depasse **une jambe
+entiere** (le tiers du corpus mesure, `--plafon-fichier` pour une autre
+borne) est un ACCIDENT, pas un cout : un test qui lit un etat distant, une
+machine saturee, un rapport anterieur a un correctif qui divise le temps
+par huit. La mesure est alors **refusee** : le fichier n'entre ni dans la
+table ni dans l'ancre, il redevient un fichier non mesure (son poids vient
+du budget residuel), et la valeur refusee est inscrite dans
+`refused_files` -- un refus doit se relire, pas disparaitre.
+
 Lecture seule par defaut : ce module n'ecrit que sur demande explicite
 (`--write-from`).
 """
@@ -96,6 +114,7 @@ import argparse
 import ast
 import json
 import re
+import statistics
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -106,6 +125,32 @@ COST_TABLE_RELPATH = "scripts/ci/test_cost_table.json"
 #: Duree minimale (secondes) pour qu'un fichier entre dans `files`. En dessous,
 #: le fichier reste dans l'ancre du corpus : sa place exacte y est deja.
 SEUIL_TABLE = 1.0
+
+#: Part maximale du corpus qu'un **seul** fichier peut peser. Au-dela, la
+#: mesure est un ACCIDENT -- un test qui lit un etat distant, une machine
+#: saturee, un rapport de la premiere mesure (avant un correctif qui divise
+#: le temps par huit) -- et non un cout : la REFUSER vaut mieux que la
+#: propager. Le tiers du corpus = une jambe entiere : au-dela, le fichier
+#: occuperait a lui seul plus qu'une jambe, et l'equilibre de la repartition
+#: deviendrait impossible. Le seuil est donc **relatif** : il se lit dans la
+#: meme unite que la mesure, quel que soit son facteur d'echelle.
+PART_MAX_FICHIER = 1.0 / 3.0
+
+#: En dessous de cette duree de corpus, une PART n'a pas de sens : le corpus
+#: est trop petit pour qu'un fichier y occupe une part notable, et la borne
+#: relative ne s'applique donc pas (une table d'un seul fichier de 5 s ne
+#: doit pas etre rejetee parce qu'il est tout le corpus).
+ANCRE_MINIMALE = 60.0
+
+#: Politiques de fusion de plusieurs rapports pour un meme fichier.
+#:
+#: - `max` : la mesure la plus haute (la plus defavorable, donc la plus
+#:   sure) -- le defaut historique ;
+#: - `min` : la mesure la plus basse -- un accident de mesure ne survit pas ;
+#: - `mediane` : la mediane des passages -- l'ecart-type robuste ;
+#: - `dernier` : la mesure du DERNIER rapport -- le code mesure le plus
+#:   recent prime (c'est le cas quand on remesure apres un correctif).
+POLITIQUES_FUSION = ("max", "min", "mediane", "dernier")
 
 #: Marqueurs d'un test dont la duree depend de l'ETAT AMBIANT de la machine
 #: qui l'a joue : appel reel a l'API GitHub, lecture du journal local, parcours
@@ -190,6 +235,7 @@ def load_measure(repo_root: Path, relpath: str = COST_TABLE_RELPATH) -> dict:
     mesure = dict(donnees)
     mesure["files"] = _durees(fichiers)
     mesure["ambient_files"] = _durees(donnees.get("ambient_files"))
+    mesure["refused_files"] = _durees(donnees.get("refused_files"))
     return mesure
 
 
@@ -216,6 +262,36 @@ def load_table(repo_root: Path, relpath: str = COST_TABLE_RELPATH) -> dict[str, 
     return dict(load_measure(repo_root, relpath).get("files", {}))
 
 
+def _fusionner(mesures: dict[str, list[tuple[int, float]]], politique: str) -> dict[str, float]:
+    """Fusionne les mesures d'un fichier mesure par plusieurs rapports.
+
+    `mesures` associe a chaque fichier la liste des couples
+    `(rang du rapport, duree)`, dans l'ordre de lecture des rapports. La
+    politique decide de la valeur retenue :
+
+    - `max` : la plus haute (la plus defavorable, donc la plus sure) ;
+    - `min` : la plus basse (un accident de mesure ne survit pas) ;
+    - `mediane` : la mediane des passages (l'ecart-type robuste) ;
+    - `dernier` : la mesure du rapport le plus recent qui contient le
+      fichier (le code mesure le plus recent prime).
+
+    Jamais la somme : deux rapports qui couvrent le meme test le
+    compteraient deux fois.
+    """
+    fusion: dict[str, float] = {}
+    for rel, paires in mesures.items():
+        valeurs = [valeur for _, valeur in paires]
+        if politique == "min":
+            fusion[rel] = min(valeurs)
+        elif politique == "mediane":
+            fusion[rel] = float(statistics.median(valeurs))
+        elif politique == "dernier":
+            fusion[rel] = dict(paires)[max(rang for rang, _ in paires)]
+        else:
+            fusion[rel] = max(valeurs)
+    return fusion
+
+
 def write_table(
     repo_root: Path,
     totaux: dict[str, float],
@@ -227,6 +303,7 @@ def write_table(
     corpus_total_source: str | None = None,
     excluded_files: list[str] | None = None,
     ambient_costs: dict[str, float] | None = None,
+    refused_files: dict[str, float] | None = None,
 ) -> Path:
     """Ecrit la table de couts avec sa provenance et son ancre.
 
@@ -243,6 +320,9 @@ def write_table(
     est inscrit dans la table (`ambient_files`) pour que le poids d'un
     fichier ecarte soit une donnee lisible, et non une part du budget
     residuel des autres.
+    `refused_files` porte les mesures REFUSEES (au-dela du plafond d'une
+    jambe) : le fichier et la valeur mesuree sont inscrits, pour que le
+    refus soit relisible et non silencieux.
     """
     chemin = repo_root / relpath
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -263,6 +343,10 @@ def write_table(
     if ambient_costs:
         charge["ambient_files"] = {
             rel: round(float(valeur), 3) for rel, valeur in sorted(ambient_costs.items())
+        }
+    if refused_files:
+        charge["refused_files"] = {
+            rel: round(float(valeur), 3) for rel, valeur in sorted(refused_files.items())
         }
     texte = json.dumps(charge, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     with chemin.open("w", encoding="utf-8", newline="\n") as sortie:
@@ -569,6 +653,27 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help="Provenance de l'ancre : la MESURE dont elle est tiree",
     )
+    parser.add_argument(
+        "--politique-fusion",
+        choices=POLITIQUES_FUSION,
+        default="max",
+        help=(
+            "Comment fusionner les mesures d'un fichier mesure par plusieurs "
+            "rapports : 'max' (la plus defavorable, defaut), 'min' (la plus "
+            "basse : un accident de mesure ne survit pas), 'mediane', ou "
+            "'dernier' (la mesure du rapport le plus recent)"
+        ),
+    )
+    parser.add_argument(
+        "--plafon-fichier",
+        type=float,
+        default=0.0,
+        help=(
+            "Duree maximale acceptee pour un fichier (secondes). Au-dela, la "
+            "mesure est refusee : le fichier n'entre ni dans la table ni dans "
+            "l'ancre. Defaut : le tiers du corpus (une jambe entiere)"
+        ),
+    )
     args = parser.parse_args(argv)
 
     repo_root = (
@@ -608,7 +713,8 @@ def main(argv: list[str] | None = None) -> int:
 
     totaux: dict[str, float] = {}
     lus: list[str] = []
-    for nom in args.write_from:
+    mesures: dict[str, list[tuple[int, float]]] = {}
+    for rang, nom in enumerate(args.write_from):
         rapport = Path(nom)
         try:
             texte = rapport.read_text(encoding="utf-8", errors="replace")
@@ -624,11 +730,11 @@ def main(argv: list[str] | None = None) -> int:
             continue
         lus.append(rapport.name)
         for rel, valeur in part.items():
-            # Deux rapports peuvent couvrir le meme fichier : on garde la
-            # MESURE LA PLUS HAUTE (c'est la moins favorable, donc la plus
-            # sure), jamais la somme -- qui compterait deux fois le meme test.
-            if valeur > totaux.get(rel, 0.0):
-                totaux[rel] = valeur
+            # Deux rapports peuvent couvrir le meme fichier : la fusion suit
+            # la politique demandee (jamais la somme -- qui compterait deux
+            # fois le meme test).
+            mesures.setdefault(rel, []).append((rang, valeur))
+    totaux = _fusionner(mesures, args.politique_fusion)
     if not totaux:
         print("aucune duree lue dans les rapports", file=sys.stderr)
         return 1
@@ -661,8 +767,31 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         ancre = float(args.corpus_total_seconds)
         source_ancre = args.corpus_total_source
+    # Le PLAFOND d'un fichier se lit dans la meme unite que la mesure : au
+    # dela d'une jambe entiere, la mesure est un accident, pas un cout. Le
+    # fichier est alors REFUSE : il ne rentre ni dans la table ni dans
+    # l'ancre, et son poids revient au budget residuel -- comme un fichier
+    # jamais mesure. Une mesure refusee n'est pas une mesure : la propager
+    # est pire que de l'ignorer.
+    if args.plafon_fichier > 0:
+        plafond = args.plafon_fichier
+    elif ancre >= ANCRE_MINIMALE:
+        plafond = PART_MAX_FICHIER * ancre
+    else:
+        # Corpus trop petit pour qu'une part soit signifiante : aucune mesure
+        # n'est refusee sur ce critère.
+        plafond = float("inf")
+    refuses = {
+        rel: valeur for rel, valeur in totaux.items() if valeur > plafond
+    }
+    for rel in refuses:
+        totaux.pop(rel, None)
+    if args.corpus_total_seconds is None:
+        ancre = sum(totaux.values())
     tabules = {rel: valeur for rel, valeur in totaux.items() if valeur >= SEUIL_TABLE}
-    effectif = args.corpus_files if args.corpus_files else len(totaux)
+    effectif = (
+        args.corpus_files if args.corpus_files else len(totaux) + len(refuses)
+    )
     # Le cout REALISTE d'un fichier ecarte : le cout MOYEN mesure d'un
     # fichier du corpus (ancre / effectif). C'est une mesure, pas un modele,
     # et elle est HORS du budget residuel : les fichiers ambiants ne se
@@ -678,6 +807,7 @@ def main(argv: list[str] | None = None) -> int:
         corpus_total_source=source_ancre,
         excluded_files=exclus,
         ambient_costs={rel: cout_ambiant for rel in exclus} if exclus else None,
+        refused_files=refuses,
     )
     print(
         f"table ecrite : {chemin} ({len(tabules)} fichier(s) tabules, "
@@ -685,6 +815,8 @@ def main(argv: list[str] | None = None) -> int:
         f"{effectif} fichier(s)"
         + (f", {len(exclus)} ecarte(s) pour dependance ambiante "
            f"(cout retenu {cout_ambiant:.2f} s par fichier)" if exclus else "")
+        + (f", {len(refuses)} mesure(s) refusee(s) au-dela de {plafond:.1f} s"
+           if refuses else "")
         + ")"
     )
     print(f"  provenance de l'ancre : {source_ancre}")
