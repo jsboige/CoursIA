@@ -439,6 +439,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_compare.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",

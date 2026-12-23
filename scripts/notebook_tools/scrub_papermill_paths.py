@@ -71,11 +71,20 @@ def _read_notebook(nb_path):
         return None
 
 
-def find_papermill_defects(nb_path):
-    """Return list of (key, current_value) for absolute papermill paths.
+def find_papermill_defects(nb_path, stale_renames=False):
+    """Return list of (key, current_value) for absolute papermill paths
+    (or stale relative, with stale_renames).
 
     Only inspects ``metadata.papermill``. Returns [] if notebook is not
     papermill-executed or has only relative paths.
+
+    With ``stale_renames=True`` a *relative* path is also reported when its
+    basename no longer matches the notebook's own basename -- i.e. the
+    notebook was renamed after its last papermill execution (issue #28165:
+    the 05-History reorganization renamed three notebooks, and the
+    ``input_path``/``output_path`` metadata carried the pre-rename names,
+    until normalized by #33192). The target state is the same as for
+    absolute paths: the notebook's own basename.
     """
     nb = _read_notebook(nb_path)
     if nb is None:
@@ -83,24 +92,32 @@ def find_papermill_defects(nb_path):
     pm = nb.get("metadata", {}).get("papermill", {})
     if not isinstance(pm, dict):
         return []
+    basename = os.path.basename(nb_path)
     defects = []
     for key in ("output_path", "input_path"):
         val = pm.get(key)
         if is_absolute(val):
             defects.append((key, val))
+        elif (stale_renames and isinstance(val, str) and val
+                and os.path.basename(val.replace("\\", "/")) != basename):
+            defects.append((key, val))
     return defects
 
 
-def scrub_notebook(nb_path, apply=False):
+def scrub_notebook(nb_path, apply=False, stale_renames=False):
     """Replace absolute papermill paths with the notebook basename.
 
     Uses a text-level surgical edit (string replace of the exact JSON
     key:value substring) so the rest of the file is byte-identical. No
     JSON re-serialization = no float coercion, no metadata churn.
 
+    With ``stale_renames=True`` relative paths whose basename differs from
+    the notebook's own basename are normalized too (see
+    ``find_papermill_defects``).
+
     Returns (defects_found, defects_fixed).
     """
-    defects = find_papermill_defects(nb_path)
+    defects = find_papermill_defects(nb_path, stale_renames=stale_renames)
     if not defects:
         return ([], [])
 
@@ -428,6 +445,12 @@ def main():
                              "(ipykernel/nuget/pip/temp leaks) instead of papermill metadata")
     parser.add_argument("--check", action="store_true",
                         help="with --scan-all: exit 1 if any defect found")
+    parser.add_argument("--stale-renames", action="store_true",
+                        help="also normalize RELATIVE papermill paths whose "
+                             "basename no longer matches the notebook's own "
+                             "basename (notebook renamed after its last "
+                             "execution; opt-in, issue #28165). Off by default: "
+                             "the default mode only fixes absolute leaks.")
     args = parser.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -478,7 +501,8 @@ def main():
                 tag, rel, found, ", %d fixed" % fixed if do_apply else ""))
             continue
 
-        defects, fixed = scrub_notebook(p, apply=do_apply)
+        defects, fixed = scrub_notebook(p, apply=do_apply,
+                                        stale_renames=args.stale_renames)
         if not defects:
             continue
         files_with_defect += 1
@@ -500,7 +524,12 @@ def main():
                 print("        %s: %s" % (key, val))
 
     mode = "apply" if do_apply else "scan"
-    what = "output path leak(s)" if args.outputs else "absolute papermill path(s)"
+    if args.outputs:
+        what = "output path leak(s)"
+    elif args.stale_renames:
+        what = "papermill path(s) (absolute or stale-renamed)"
+    else:
+        what = "absolute papermill path(s)"
     print("\n%s summary: %d notebook(s) with %d %s"
           % (mode, files_with_defect, total_defects, what))
     if do_apply:

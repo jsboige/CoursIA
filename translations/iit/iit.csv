@@ -24101,9 +24101,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of
 - Maquette des gates falsifiables : #20300.
 - Extension institutionnelle : [#13570](https://github.com/jsboige/CoursIA/issues/13570).
 ",,,,,,,,3c327bd819fb7cfa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb,97888f26,markdown,fr,0128a3db3367b099,"# ICT-09 — Morphodynamique stratégique : une stratégie est-elle une forme stable ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb,97888f26,markdown,fr,3785e51f71fc2504,"# ICT-09 — Morphodynamique stratégique : une stratégie est-elle une forme stable ?
 
-**Série ICT** | Précédent : [ICT-08-DissociationSaillancePregnance](./ICT-08-DissociationSaillancePregnance-Python.ipynb) | Suivant : [ICT-Synthese-CrossSubstrat](./ICT-Synthese-CrossSubstrat-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-08-DissociationSaillancePregnance](./ICT-08-DissociationSaillancePregnance-Python.ipynb) | Suivant : [ICT-21-Synthese-CrossSubstrat](./ICT-21-Synthese-CrossSubstrat-Python.ipynb) | [↑ Série ICT](README.md)
 
 **Sous-série ICT** (trajectoires intégrées, strate 3). Suite d'ICT-10
 (bistabilité), ICT-11 (agence multi-échelle) et ICT-12 (champs de valence).
@@ -24138,8 +24138,7 @@ numériquement** ses prévisions au lieu de re-dériver la théorie.
 5. **Verdict sans complaisance** : les stratégies robustes en théorie qui ne le
    sont pas en simulation le montrent en sortie.
 
-**Kernel** : Python 3 (numpy CPU pur). Module : `ict/strategic_morphodynamics.py`.
-",,,,,,,,0128a3db3367b099,,,,,,,,,,,,,,,
+**Kernel** : Python 3 (numpy CPU pur). Module : `ict/strategic_morphodynamics.py`.",,,,,,,,3785e51f71fc2504,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb,a771e026,markdown,fr,25391994483a2813,"> **Statut épistémique** — 5 claims (4 Gates + verdict global), chacun **reproduit dans le modèle** :
 > - TFT et Grim co-domident le tournoi Axelrod.
 > - Le seuil de coopération soutenable colle au Folk theorem.
@@ -24820,9 +24819,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ip
 - [ICT-14 — Énergie libre et surprise](ICT-14-FreeEnergySurprise-Python.ipynb) : la surprise mesurée, puis minimisée — le principe qui rassemble valence et morphodynamique.
 - [ICT-15 — Complexité intégrée](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) : la famille des discriminants neuronaux — une autre observable pour la même question.
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,d3c1d221c3fbaa18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb,fae470c9,markdown,fr,0fe3a8e60ef26bef,"# ICT-09b — Décroisement dynamique × observable : d'où vient le relief du substrat Axelrod
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb,fae470c9,markdown,fr,a7f43238d0056146,"# ICT-09b — Décroisement dynamique × observable : d'où vient le relief du substrat Axelrod
 
-**Série ICT** | Précédent : [ICT-Synthese-CrossSubstrat](./ICT-Synthese-CrossSubstrat-Python.ipynb) | Suivant : [ICT-14-FreeEnergySurprise](./ICT-14-FreeEnergySurprise-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-21-Synthese-CrossSubstrat](./ICT-21-Synthese-CrossSubstrat-Python.ipynb) | Suivant : [ICT-14-FreeEnergySurprise](./ICT-14-FreeEnergySurprise-Python.ipynb) | [↑ Série ICT](README.md)
 
 > Notebook annexe scientifique de [ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb), consommateur du banc [ICT-15-IntegratedComplexity/ICT-15j-NerveDiscriminant-Python.ipynb](ICT-15-IntegratedComplexity/ICT-15j-NerveDiscriminant-Python.ipynb). See #13039, #12673.
 
@@ -24841,7 +24840,7 @@ Quatre PRs ouvertes sur l'EPIC substrat (#12732, #12803, #12886, #13009) mesuren
 - Mesurer les 4 cellules du plan 2×2 sur substrat, matrice et pipeline identiques — une seule table de sortie ;
 - Reproduire les deux pôles publiés (0.0000 côté argmax-réplicateur, ~0.3989 côté digitize-agent-based) comme contrôles internes ;
 - Décroiser : attribuer le relief à la **résolution de l'observable**, à la **dynamique à population finie**, ou déclarer l'interaction non identifiable ;
-- Tester si l'observable est un facteur de confusion **généralisé** du banc ICT-15d/15j (contrôle de résolution).",,,,,,,,0fe3a8e60ef26bef,,,,,,,,,,,,,,,
+- Tester si l'observable est un facteur de confusion **généralisé** du banc ICT-15d/15j (contrôle de résolution).",,,,,,,,a7f43238d0056146,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb,674ccc5f,code,fr,cb007b0e71b71c61,"# Socle commun : imports, proxys, pipeline b1 unique pour les 4 cellules
 import sys
@@ -26530,9 +26529,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipy
 > (contrôle C2 invalide) et σ ne passe pas son null mélangé à cette échelle de fenêtrage.
 > Portée et détail dans la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md).
 ",,,,,,,,4728c67cca6bd818,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,28a49d9d,markdown,fr,489239b42219a009,"## §0. Contexte : K comme compression-progress
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,28a49d9d,markdown,fr,2f517a2ab35c66f0,"## §0. Contexte : K comme compression-progress
 
-Rappel de la triade. **ICT-Synthese-CrossSubstrat-Python** a *falsifié* l'hypothèse d'un scalaire
+Rappel de la triade. **ICT-21-Synthese-CrossSubstrat-Python** a *falsifié* l'hypothèse d'un scalaire
 universel Φ/F/K : Φ et F covarient (Kendall τ ≈ +1.00), mais **K diverge** (τ ≈ +0.33). La
 synthèse isole alors un **axe temporel orthogonal** (Gate 5 : irréversibilité) — suggérant
 que la jambe K n'est pas un niveau statique mais une **dynamique**.
@@ -26551,7 +26550,7 @@ le plus propre pour demander : *la lentille ICT voit-elle le grok ?*
 
 > **Prédiction falsifiable.** Si la lentille ICT capture le grok, un proxy K doit montrer une
 > catastrophe (fold) **localisée au grok point**. Sinon, la thèse « beauty = catastrophe de
-> compressibilité » est affaiblie en faveur de « beauty = taux de compression-progress ».",,,,,,,,489239b42219a009,,,,,,,,,,,,,,,
+> compressibilité » est affaiblie en faveur de « beauty = taux de compression-progress ».",,,,,,,,2f517a2ab35c66f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,8472951c,code,fr,83eeccfb8f0cad82,"import sys, math, time, zlib
 
 import numpy as np
@@ -26868,7 +26867,7 @@ print(f""  ne le voient pas   : {noncoloc if noncoloc else 'AUCUN'}"")
 print(""La compression structurelle (||w||^2) et la transition behaviorale (test_acc)"")
 print(""alignent leur pli avec le grok ; la sensibilité (Fisher) non. Pas de catastrophe"")
 print(""unique : K est multidimensionnel, le pli de Thom est proxy-dépendant."")",,,,,,,,f5ecd8e5f48873cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,788dc6ea,markdown,fr,97ccd67ad42caeb1,"## §4. Interprétation honnête
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,788dc6ea,markdown,fr,1b0a5648b0f0ad82,"## §4. Interprétation honnête
 
 **Trois constats, un cadre nuancé (sans survendre, sans enjoliver).**
 
@@ -26887,7 +26886,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipy
 3. **Pourquoi c'est le résultat intéressant.** Cette divergence EST la trouvaille. Elle dit que
    la jambe K ne se réduit pas à un scalaire : la compression *structurelle* du modèle et sa
    *sensibilité* locale racontent des histoires différentes, et seule la première aligne son pli
-   avec le grok. C'est exactement la leçon du **Gate 5** de la synthèse (ICT-Synthese-CrossSubstrat-Python :
+   avec le grok. C'est exactement la leçon du **Gate 5** de la synthèse (ICT-21-Synthese-CrossSubstrat-Python :
    la jambe K « statique » ne capture pas le grok de façon unifiée) et de la **dissociation**
    emergence/ignition d'**ICT-24** (≈ 17 % des cas crédités) : les différentes lentilles de
    « transition » ne s'alignent pas toutes.
@@ -26906,7 +26905,7 @@ pas un instantané K statique.
 > **Pied de page honnête.** Ce strand est produit par **po-2025** (modèle **GLM, Zhipu AI** —
 > un petit modèle Open-Source, accessible à tous, pas un modèle SOTA). L'attribution exacte est
 > conservée : pas de fausse provenance. L'esprit « open AI » est honoré sans maquiller la nature
-> du moteur.",,,,,,,,97ccd67ad42caeb1,,,,,,,,,,,,,,,
+> du moteur.",,,,,,,,1b0a5648b0f0ad82,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb,8db75031,markdown,fr,d51797d9b6793114,"## §5. Jonction ICT-18 : σ(t) et B(t) comme sonars du grokking
 
 **La question.** La transition de grokking de la §1 est-elle signalée par la **production
@@ -30307,7 +30306,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipy
 - **Le texte lui-même** : Ruffini (2007), arXiv:0704.1147 — un essai, à lire comme un programme de questions plutôt que comme un corpus de résultats. Sa copie archivée est citée en tête de ce carnet.
 
 La prédiction reste ouverte : elle est portée par l'issue [#30657](https://github.com/jsboige/CoursIA/issues/30657), avec le protocole corrigé qu'appellent les trois causes mesurées ici.",,,,,,,,2817da55e1feb36d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-00-titre,markdown,fr,0aa2fd6ba92565a0,"**Navigation de la sous-série** : [Index de la sous-série ICT-15](README.md)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-00-titre,markdown,fr,a5d383308e1390fb,"**Navigation de la sous-série** : [Index de la sous-série ICT-15](README.md)
 
 - [ICT-15b — Raffinement : la canonicité de la sensibilité](ICT-15b-SensitivityCanonicity-Python.ipynb)
 - [ICT-15c — Obstruction : le méta-proxy](ICT-15c-MetaProxyObstruction-Python.ipynb)
@@ -30327,7 +30326,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedCo
 
 ## Question et hypothèse
 
-Les classements produits par l’intégration causale (Φ), la surprise (F) et la compression (K) convergent-ils sur plusieurs substrats, comme le prédit l’hypothèse selon laquelle ces trois mesures caractérisent un système qui modélise son monde ? Le test étend l’appareil de `ICT-Synthese-CrossSubstrat-Python`, qui appliquait EI/EC et le contrôle shuffle à S1 (tri), S2 (bistable) et S3 (réplicateur).
+Les classements produits par l’intégration causale (Φ), la surprise (F) et la compression (K) convergent-ils sur plusieurs substrats, comme le prédit l’hypothèse selon laquelle ces trois mesures caractérisent un système qui modélise son monde ? Le test étend l’appareil de `ICT-21-Synthese-CrossSubstrat-Python`, qui appliquait EI/EC et le contrôle shuffle à S1 (tri), S2 (bistable) et S3 (réplicateur).
 
 ## Mesures et protocole
 
@@ -30337,8 +30336,7 @@ Les trois scores sont calculés sur les mêmes trajectoires :
 - **F** : `fe_gain`, cross-entropie held-out d’une TPM appliquée à la trajectoire, généralisation de la jambe énergie-libre attachée au représentant interne `p̂` dans ICT-14 ;
 - **K** : `k_gain`, longueur Deflate (BCL .NET) contrastée au shuffle.
 
-L’appareil existant est conservé et les deux scalaires F et K y sont ajoutés. Le gate de convergence confronte les trois classements ; il teste leur coïncidence au lieu de la présupposer.
-",,,,,,,,0aa2fd6ba92565a0,,,,,,,,,,,,,,,
+L’appareil existant est conservé et les deux scalaires F et K y sont ajoutés. Le gate de convergence confronte les trois classements ; il teste leur coïncidence au lieu de la présupposer.",,,,,,,,a5d383308e1390fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-01-statut,markdown,fr,76a674e7070acfd2,"> **Statut épistémique** — **hypothèse** : Φ/F/K convergent sur le banc cross-substrat. Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).
 ",,,,,,,,76a674e7070acfd2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-02-strate4,markdown,fr,2fddd3d4f935a946,"## Position strate 4
@@ -31009,9 +31007,9 @@ Console.WriteLine($""{""S1_tri"",-12} longueur={s1Check.Count,5}  etats distinct
 Console.WriteLine($""{""S2_bistable"",-12} longueur={s2Check.Count,5}  etats distincts={s2Check.Distinct().Count(),3}"");
 Console.WriteLine($""{""S3_replic"",-12} longueur={s3Check.Count,5}  etats distincts={s3Check.Distinct().Count(),3}"");
 ",,,,,,,,07ba80e1330ab20c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-04-substrats,markdown,fr,545238c5699a10cc,"## Les trois substrats (réutilisés de ICT-Synthese)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-04-substrats,markdown,fr,2305cb69929c9847,"## Les trois substrats (réutilisés de ICT-Synthese)
 
-On reproduit fidèlement la discrétisation de `ICT-Synthese-CrossSubstrat-Python` : le *coarse-graining* substrat-spécifique est un choix documenté dans ce notebook, pas une constante cachée dans la librairie. Il doit rester **grossier** (le chemin d'échelles explore toutes les paires d'états, coût ~O(k²)). Les générateurs `Substrats.TrajS1` / `TrajS2` / `TrajS3` de la cellule d'appareil portent cette discrétisation ; leur *signature* (longueur, nombre d'états distincts) est affichée en fin de cellule d'appareil.
+On reproduit fidèlement la discrétisation de `ICT-21-Synthese-CrossSubstrat-Python` : le *coarse-graining* substrat-spécifique est un choix documenté dans ce notebook, pas une constante cachée dans la librairie. Il doit rester **grossier** (le chemin d'échelles explore toutes les paires d'états, coût ~O(k²)). Les générateurs `Substrats.TrajS1` / `TrajS2` / `TrajS3` de la cellule d'appareil portent cette discrétisation ; leur *signature* (longueur, nombre d'états distincts) est affichée en fin de cellule d'appareil.
 
 ### Exercice 0 (préliminaire) — signature des substrats : le réservoir d'états de S2 croît-il avec le bruit ?
 
@@ -31019,8 +31017,7 @@ Le contrôle *sans complaisance* conserve exactement le réservoir d'états visi
 
 - **Étape 1** : pour chaque `sigma` de `{0.35, 0.55, 0.75}`, régénérez la trajectoire `Substrats.TrajS2(SEED0, sigma: sigma)`.
 - **Étape 2** : comptez les états distincts visités (valeur committée pour référence : `11` états à `sigma = 0.55` sur la graine 0 côté Python).
-- **Étape 3** : verdict — le nombre d'états distincts croît-il avec `sigma`, et pourquoi un réservoir plus riche rend-il le contrôle shuffle *plus* exigeant pour créditer un gain ?
-",,,,,,,,545238c5699a10cc,,,,,,,,,,,,,,,
+- **Étape 3** : verdict — le nombre d'états distincts croît-il avec `sigma`, et pourquoi un réservoir plus riche rend-il le contrôle shuffle *plus* exigeant pour créditer un gain ?",,,,,,,,2305cb69929c9847,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-05-exercice0,code,fr,0014eadc47a39537,"// Exercice 0 : sensibilite du reservoir d'etats de S2 au bruit (a completer).
 // Etape 1 : regenerer Substrats.TrajS2(SEED0, sigma: sigma) pour chaque sigma de {0.35, 0.55, 0.75}.
 // Etape 2 : compter les etats distincts visites de chaque trajectoire.
@@ -31358,14 +31355,13 @@ falsifiables gate par gate. Le capstone ne ferme pas la question fondatrice ; il
 rend la question *numériquement posable*, ce qui est tout ce qu'une série
 pédagogique honnête peut faire.
 ",,,,,,,,00bc588368ef8fcc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-24-etapes,markdown,fr,44cff034eb13612f,"**Prochaines étapes** (strate 5) : ICT-16 (MDL deux parties, le pont F = résidu de K), ICT-17 (machine epsilon, complexité statistique), ICT-18 (FlecheDuTempsReversibilisation, production d'entropie thermodynamique et reversibilisation -- le pendant *thermodynamique* de la complexite de representation d'ICT-17, GPU-free). La réconciliation du cadrage (double lecture du sigle) est traitée dans le carnet ICT-0.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-24-etapes,markdown,fr,e636cfc82b19bc64,"**Prochaines étapes** (strate 5) : ICT-16 (MDL deux parties, le pont F = résidu de K), ICT-17 (machine epsilon, complexité statistique), ICT-18 (FlecheDuTempsReversibilisation, production d'entropie thermodynamique et reversibilisation -- le pendant *thermodynamique* de la complexite de representation d'ICT-17, GPU-free). La réconciliation du cadrage (double lecture du sigle) est traitée dans le carnet ICT-0.
 
 ## Références et provenance
 
 - Cadrage fondateur conservé dans ICT-0, issue [#5091](https://github.com/jsboige/CoursIA/issues/5091); provenance du capstone et suivi de la série : issues [#5090](https://github.com/jsboige/CoursIA/issues/5090) et [#4588](https://github.com/jsboige/CoursIA/issues/4588).
-- Batterie causale : ICT-5/ICT-6; représentant interne et jambe énergie-libre : ICT-14; appareil antérieur : `ICT-Synthese-CrossSubstrat-Python`.
-- Côté C#, l'appareil est un port à la main du paquet Python `ict` (`synthesis`, `free_energy`, `compression`, `self_sorting`, `bistable`, `strategic_morphodynamics`) sur la BCL .NET 9 : RNG xorshift64* seedé (à la place de `numpy.random.default_rng`), Deflate BCL (à la place de `zlib`), racines du cubique par trigonométrie de Cardan (à la place de `numpy.roots`). Figure : ScottPlot 5.0.55.
-",,,,,,,,44cff034eb13612f,,,,,,,,,,,,,,,
+- Batterie causale : ICT-5/ICT-6; représentant interne et jambe énergie-libre : ICT-14; appareil antérieur : `ICT-21-Synthese-CrossSubstrat-Python`.
+- Côté C#, l'appareil est un port à la main du paquet Python `ict` (`synthesis`, `free_energy`, `compression`, `self_sorting`, `bistable`, `strategic_morphodynamics`) sur la BCL .NET 9 : RNG xorshift64* seedé (à la place de `numpy.random.default_rng`), Deflate BCL (à la place de `zlib`), racines du cubique par trigonométrie de Cardan (à la place de `numpy.roots`). Figure : ScottPlot 5.0.55.",,,,,,,,e636cfc82b19bc64,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb,cell-25-plus-loin,markdown,fr,4c3560172fdf66d0,"## Pour aller plus loin
 
 - La strate 5 du cadrage applique le programme Φ/F/K à des moteurs dédiés : [ICT-16 — code MDL deux parties](../ICT-16-MDLTwoPartCode-Python.ipynb) (pont F = résidu de K), [ICT-17 — machine epsilon](../ICT-13-EpsilonMachine-Python.ipynb) et [ICT-18 — flèche du temps](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb).
@@ -31374,7 +31370,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedCo
 - Version Python de ce carnet : [ICT-15-IntegratedComplexity-Python.ipynb](ICT-15-IntegratedComplexity-Python.ipynb).
 - Revenir au [cadrage de la série](../ICT-0-Framing.md).
 ",,,,,,,,4c3560172fdf66d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,28c89c50,markdown,fr,c9fefb859cc7c4b3,"**Navigation de la sous-série** : [Index de la sous-série ICT-15](README.md)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,28c89c50,markdown,fr,b9b7b9af584d35f6,"**Navigation de la sous-série** : [Index de la sous-série ICT-15](README.md)
 
 - [ICT-15b — Raffinement : la canonicité de la sensibilité](ICT-15b-SensitivityCanonicity-Python.ipynb)
 - [ICT-15c — Obstruction : le méta-proxy](ICT-15c-MetaProxyObstruction-Python.ipynb)
@@ -31394,7 +31390,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedCo
 
 ## Question et hypothèse
 
-Les classements produits par l’intégration causale (Φ), la surprise (F) et la compression (K) convergent-ils sur plusieurs substrats, comme le prédit l’hypothèse selon laquelle ces trois mesures caractérisent un système qui modélise son monde ? Le test étend l’appareil de `ICT-Synthese-CrossSubstrat-Python`, qui appliquait EI/EC et le contrôle shuffle à S1 (tri), S2 (bistable) et S3 (réplicateur).
+Les classements produits par l’intégration causale (Φ), la surprise (F) et la compression (K) convergent-ils sur plusieurs substrats, comme le prédit l’hypothèse selon laquelle ces trois mesures caractérisent un système qui modélise son monde ? Le test étend l’appareil de `ICT-21-Synthese-CrossSubstrat-Python`, qui appliquait EI/EC et le contrôle shuffle à S1 (tri), S2 (bistable) et S3 (réplicateur).
 
 ## Mesures et protocole
 
@@ -31404,8 +31400,7 @@ Les trois scores sont calculés sur les mêmes trajectoires :
 - **F** : `fe_gain`, cross-entropie held-out d’une TPM appliquée à la trajectoire, généralisation de la jambe énergie-libre attachée au représentant interne `p̂` dans ICT-14 ;
 - **K** : `k_gain`, longueur zlib contrastée au shuffle.
 
-L’appareil existant est conservé et les deux scalaires F et K y sont ajoutés. Le gate de convergence confronte les trois classements ; il teste leur coïncidence au lieu de la présupposer.
-",,,,,,,,c9fefb859cc7c4b3,,,,,,,,,,,,,,,
+L’appareil existant est conservé et les deux scalaires F et K y sont ajoutés. Le gate de convergence confronte les trois classements ; il teste leur coïncidence au lieu de la présupposer.",,,,,,,,b9b7b9af584d35f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,8d4ac338,markdown,fr,76a674e7070acfd2,> **Statut épistémique** — **hypothèse** : Φ/F/K convergent sur le banc cross-substrat. Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).,,,,,,,,76a674e7070acfd2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,6c977fd0,markdown,fr,a10fca7cb8349e9d,"## Position strate 4
 
@@ -31438,9 +31433,9 @@ SEED0 = SEEDS[0]
 N_SHUF = 30
 print(""Appareil : emergence_gain enrichi des 3 facettes (ec_gain/fe_gain/k_gain)."")
 print(f""Substrats : S1 tri, S2 bistable, S3 replicateur. Graines gate 4 : {SEEDS}"")",,,,,,,,c2e29efe957a51c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,53b09776,markdown,fr,15163bfa0b6ed76d,"## Les trois substrats (réutilisés de ICT-Synthese)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,53b09776,markdown,fr,ab51e5e820641f67,"## Les trois substrats (réutilisés de ICT-Synthese)
 
-On reproduit fidèlement la discrétisation de `ICT-Synthese-CrossSubstrat-Python` : le *coarse-graining* substrat-spécifique est un choix documenté dans ce notebook, pas une constante cachée dans la librairie. Il doit rester **grossier** (le chemin d'échelles explore toutes les paires d'états, coût ~O(k²)).",,,,,,,,15163bfa0b6ed76d,,,,,,,,,,,,,,,
+On reproduit fidèlement la discrétisation de `ICT-21-Synthese-CrossSubstrat-Python` : le *coarse-graining* substrat-spécifique est un choix documenté dans ce notebook, pas une constante cachée dans la librairie. Il doit rester **grossier** (le chemin d'échelles explore toutes les paires d'états, coût ~O(k²)).",,,,,,,,ab51e5e820641f67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,0a0dfad5,code,fr,a62f001c16374f44,"def traj_S1(seed, n_runs=6, max_steps=1500):
     """"""S1 - tri auto-organise : etat = nombre d'inversions (coarse, ICT-2/6).""""""
     states = []
@@ -31687,14 +31682,13 @@ falsifiables gate par gate. Le capstone ne ferme pas la question fondatrice ; il
 rend la question *numériquement posable*, ce qui est tout ce qu'une série
 pédagogique honnête peut faire.
 ",,,,,,,,d9055b6004a950f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,6024e699,markdown,fr,8363c7fb92032078,"**Prochaines étapes** (strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine epsilon, complexité statistique), ICT-18 (FlecheDuTempsReversibilisation, production d'entropie thermodynamique et reversibilisation -- le pendant *thermodynamique* de la complexite de representation d'ICT-17, GPU-free). La réconciliation du cadrage (double lecture du sigle) est traitée dans le carnet ICT-0.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,6024e699,markdown,fr,0695bdcd4e182bdd,"**Prochaines étapes** (strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine epsilon, complexité statistique), ICT-18 (FlecheDuTempsReversibilisation, production d'entropie thermodynamique et reversibilisation -- le pendant *thermodynamique* de la complexite de representation d'ICT-17, GPU-free). La réconciliation du cadrage (double lecture du sigle) est traitée dans le carnet ICT-0.
 
 ## Références et provenance
 
 - Cadrage fondateur conservé dans ICT-0, issue [#5091](https://github.com/jsboige/CoursIA/issues/5091); provenance du capstone et suivi de la série : issues [#5090](https://github.com/jsboige/CoursIA/issues/5090) et [#4588](https://github.com/jsboige/CoursIA/issues/4588).
-- Batterie causale : ICT-5/ICT-6; représentant interne et jambe énergie-libre : ICT-14; appareil antérieur : `ICT-Synthese-CrossSubstrat-Python`.
-- Module de compression : `ict` (chemin du module dans le dépôt).
-",,,,,,,,8363c7fb92032078,,,,,,,,,,,,,,,
+- Batterie causale : ICT-5/ICT-6; représentant interne et jambe énergie-libre : ICT-14; appareil antérieur : `ICT-21-Synthese-CrossSubstrat-Python`.
+- Module de compression : `ict` (chemin du module dans le dépôt).",,,,,,,,0695bdcd4e182bdd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb,c524563b,markdown,fr,95ca2d7c967d6c13,"## Pour aller plus loin
 
 - La strate 5 du cadrage applique le programme Φ/F/K à des moteurs dédiés : [ICT-16 — code MDL deux parties](../ICT-16-MDLTwoPartCode-Python.ipynb) (pont F = résidu de K), [ICT-17 — machine epsilon](../ICT-13-EpsilonMachine-Python.ipynb) et [ICT-18 — flèche du temps](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb).
@@ -77975,7 +77969,7 @@ object result_did = null;
 // TODO etudiant : adapt_iv_replay_to_iv_estimate (post-merge)
 object result_iv = null;
 Console.WriteLine(""Exercice 3 : a completer (necessite la merge de la tranche 2/3, PR #13921)"");",,,,,,,,4eb9d5654468d921,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-024,markdown,fr,f267ee18525ea7be,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-024,markdown,fr,ed58338594c453c5,"## À retenir
 
 *Les trois estimateurs couvrent les trois états du verdict — naïf et backdoor s'accordent sous la tolérance déclarée, et l'IV refuse de conclure quand son instrument est orthogonal. Ce que la greffe établit, c'est un garde-fou : un instrument non pertinent rend l'effet NON_IDENTIFIABLE plutôt que de fabriquer un nombre.*
 
@@ -77996,7 +77990,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 - Joshua Angrist & Alan Krueger, 2001 (variables instrumentales, 5-sigma relevance floor).
 - ICT-08e `Value-of-Information-Animat.ipynb` -- archetype du verdict tri-etat (EVSI 253 000 vs 252 794 EUR, tolerance 206 EUR).
 
-- **[ICT-Synthèse — CrossSubstrat](ICT-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
+- **[ICT-21-Synthèse — CrossSubstrat](ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
 **Attestation de parité Python/CSharp.** Les comparaisons ont été exécutées dans les cellules de calcul du présent carnet ; aucune valeur C# n'est recopiée à la main. Le tableau indique les références affichées par le carnet Python, les valeurs produites ici, et les écarts entre ces références affichées et les résultats calculés. Les écarts décimaux sont arrondis à la précision indiquée dans la colonne ; un zéro arrondi ne signifie donc pas nécessairement un écart mathématique nul. Les lignes d'effectifs sont comparées exactement. Les comparaisons portent sur des jeux non vides : 4 vocabulaires, 30 graines par vocabulaire, 120 observations dans le panel et 3 estimateurs.
@@ -78019,7 +78013,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 
 Le support de ces relevés est exécutable : les cellules citées portent des assertions (`throw`) qui interrompent le carnet en cas d'écart supérieur aux tolérances nommées dans le code (`TolAffichage2` = 0.01, `TolAffichage3` = 0.001, `TolProportionAffichee` = 0.001, `TolMoyenneAffichee` = 0.01, `TolEstimateur4Decimales` = 0.0001, `TolEstimateur4DecimalesBackdoor` = 0.0001, `TolEffetAffiche2Decimales` = 0.01, `ToleranceEstimateurs` = 0.10, `TolCovarianceAffichee` = 1e-6, `TolSeuilAffiche6Decimales` = 1e-6). Les zéros décimaux du tableau sont arrondis à la précision explicitée, et ne prétendent pas établir une égalité exacte au-delà de cette précision. Aucune comparaison ne porte sur un jeu vide ; une exécution complète du carnet produit les sorties calculées indiquées ci-dessus.
 
-Différences déclarées, sans effet sur les grandeurs comparées : (1) **aléa** — les 30 positions initiales sont les tirages `RandomState(seed).randint(9)` de NumPy, repris sous forme de tableau littéral complet (un carnet C# ne peut pas rejouer le générateur MT19937 de NumPy) ; aucune autre grandeur n'est tirée, et le tableau est contrôlé à l'exécution (30 indices valides) ; (2) **exercices 1 à 3** — laissés en ébauche « à compléter » comme dans la source, avec leurs consignes et leurs indices ; (3) **paquet local** — `ict.causal_attribution` est réimplémenté en bibliothèque standard .NET (mêmes formules, mêmes seuils, mêmes libellés de verdict), sans dépendance NuGet ; (4) **fins de ligne** — les sorties rendues ici utilisent les fins de ligne de l'environnement .NET, sans changement de contenu (la comparaison texte normalise ces fins de ligne avant de conclure).",,,,,,,,f267ee18525ea7be,,,,,,,,,,,,,,,
+Différences déclarées, sans effet sur les grandeurs comparées : (1) **aléa** — les 30 positions initiales sont les tirages `RandomState(seed).randint(9)` de NumPy, repris sous forme de tableau littéral complet (un carnet C# ne peut pas rejouer le générateur MT19937 de NumPy) ; aucune autre grandeur n'est tirée, et le tableau est contrôlé à l'exécution (30 indices valides) ; (2) **exercices 1 à 3** — laissés en ébauche « à compléter » comme dans la source, avec leurs consignes et leurs indices ; (3) **paquet local** — `ict.causal_attribution` est réimplémenté en bibliothèque standard .NET (mêmes formules, mêmes seuils, mêmes libellés de verdict), sans dépendance NuGet ; (4) **fins de ligne** — les sorties rendues ici utilisent les fins de ligne de l'environnement .NET, sans changement de contenu (la comparaison texte normalise ces fins de ligne avant de conclure).",,,,,,,,ed58338594c453c5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,1513fce8a39865c2,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
 **Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
@@ -78440,7 +78434,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,8cf
 result_did = None  # TODO etudiant : adapt_panel_did_to_backdoor (post-merge)
 result_iv = None  # TODO etudiant : adapt_iv_replay_to_iv_estimate (post-merge)
 print(""Exercice 3 : a completer (necessite la merge de la tranche 2/3, PR #13921)"")",,,,,,,,167c6bda21fd01c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd37616b,markdown,fr,c2586e17996b437d,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd37616b,markdown,fr,1a64279b49b4b7ff,"## À retenir
 
 *Les trois estimateurs couvrent les trois états du verdict — naïf et backdoor s'accordent sous la tolérance déclarée, et l'IV refuse de conclure quand son instrument est orthogonal. Ce que la greffe établit, c'est un garde-fou : un instrument non pertinent rend l'effet NON_IDENTIFIABLE plutôt que de fabriquer un nombre.*
 
@@ -78461,8 +78455,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd3
 - Joshua Angrist & Alan Krueger, 2001 (variables instrumentales, 5-sigma relevance floor).
 - ICT-08e `Value-of-Information-Animat.ipynb` -- archétype du verdict tri-etat (EVSI 253 000 vs 252 794 EUR, tolerance 206 EUR).
 
-- **[ICT-Synthèse — CrossSubstrat](ICT-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
-- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,c2586e17996b437d,,,,,,,,,,,,,,,
+- **[ICT-21-Synthèse — CrossSubstrat](ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
+- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,1a64279b49b4b7ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,77c840462529e396,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
 
 > **Série ICT** (Integrated Causal Trajectories) — calibration du Jeu de la Vie comme substrat certifié. Le Jeu de la Vie de Conway (règle **B3/S23** ; M. Gardner, *Mathematical Games*, Scientific American 1970) devient un substrat mesurable de la batterie ICT : une morphodynamique **2-D** à propagation d'information **localisée** — les gliders y jouent le rôle de « particules » transportant une information sur de grands horizons temporels. Et c'est la nouveauté qui fonde ce notebook : le calcul de trajectoire y est **certifié par une preuve formelle**. Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4, `conway_lean/Conway/Life/HashlifeCorrectness.lean`, déclaration atteignable en cherchant le nom du théorème) garantit, **sans hypothèse supplémentaire**, que l'évaluation **Hashlife** (quadtree mémoïsé, sauts temporels $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas — celle-là même qu'implémente `ict.life`. Le théorème `hashlife_correct` du même fichier, lui, est **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides. La garantie non-vacuous vient donc de `evolveHashlifeFastAtN_correct_uncond` ; `hashlife_correct` n'est cité que pour sa vacuité.
@@ -79270,7 +79264,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-FibreTegmark-Python.ipynb,fin00001,mark
 - **ICT-17b** (Grokking et compression-progress) — la charnière compression où le geste « compression → généralisation » de la p. 12 est testé sur l'entraînement.
 - La [cartographie de la tresse](../../../docs/ict/tresse-cartographie.md) — fibre 1.2, où le présent carnet se range comme témoin grade C.
 - Tegmark (2007) *The Mathematical Universe* (arXiv:0704.0646, PDF archivé au gisement bibliographique, sha8 `85712871`) ; Schmidhuber (1997, 2000) — les deux textes que le carnet confronte sur bancs finis.",,,,,,,,ae888198f07f45f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,55c513d8,markdown,fr,167675e115c1b214,"# ICT-Synthèse — un seul appareil de mesure, cinq substrats, une question falsifiable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,55c513d8,markdown,fr,167675e115c1b214,"# ICT-Synthèse — un seul appareil de mesure, cinq substrats, une question falsifiable
 
 **Série ICT** | Précédent : [ICT-09-AxelrodStrategicMorphodynamics](./ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) | Suivant : [ICT-09b-DecroisementDynamiqueObservable](./ICT-09b-DecroisementDynamiqueObservable-Python.ipynb) | [↑ Série ICT](README.md)
 
@@ -79302,21 +79296,21 @@ généralisé) ; puis on lui applique la **même batterie d'émergence causale**
 cadre *Causal Emergence 2.0* de Jansma & Hoel). C'est le seul instrument de toute la série
 branché **sans modification** sur des substrats radicalement différents.
 ",,,,,,,,167675e115c1b214,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,statut-epistemique,markdown,fr,b6c48a4ed782fdd7,"> **Statut épistémique** — **reproduit dans le modèle** (Gate 4) : Φ/F/K ordonnent les substrats différemment — Φ-F covarient (τ de Kendall = +1.00), K diverge ; l'invariant est dans la méthode, pas dans le nombre. **Reproduit dans le modèle** (Gate 5) : la réversibilisation (σ, distance à P_rev) discrimine orthogonalement aux jambes Φ/F/K — l'asymétrie temporelle est la jambe manquante du triplet. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).",,,,,,,,b6c48a4ed782fdd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,08eebbfc,markdown,fr,6f0a5dd674f1486f,"## 1. Le fil de la série — tableau récapitulatif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,statut-epistemique,markdown,fr,b6c48a4ed782fdd7,"> **Statut épistémique** — **reproduit dans le modèle** (Gate 4) : Φ/F/K ordonnent les substrats différemment — Φ-F covarient (τ de Kendall = +1.00), K diverge ; l'invariant est dans la méthode, pas dans le nombre. **Reproduit dans le modèle** (Gate 5) : la réversibilisation (σ, distance à P_rev) discrimine orthogonalement aux jambes Φ/F/K — l'asymétrie temporelle est la jambe manquante du triplet. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).",,,,,,,,b6c48a4ed782fdd7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,08eebbfc,markdown,fr,f8d5c1ca7cca3d79,"## 1. Le fil de la série — tableau récapitulatif
 
 Le cœur de ce capstone : une ligne par notebook des **strates 1-3** (le banc d'origine), la
 **question centrale**, le **verdict réellement committé** (pas l'intuition de départ), et les
 **chiffres des gates** qui le soutiennent — puis, pour les **strates 4-5** que ce capstone
 consomme réellement (gates 4-6), les lignes des notebooks amont. On y lit deux constantes de la
 série — (a) une capacité n'est créditée qu'au **contraste** d'un contrôle dégénéré, et (b) le
-verdict est, de plus en plus, **régime-dépendant** (ICT-10 → ICT-13).
+verdict est, de plus en plus, **régime-dépendant** (ICT-06 → ICT-09).
 
 | ICT-N | Question centrale | Verdict réel committé | Chiffres-clés des gates |
 |-------|-------------------|-----------------------|--------------------------|
 | **[ICT-0](ICT-0-Framing.md)** | De l'état (IIT) à la trajectoire : quel cadre ? | Cadre méthodologique : *mesurer ce que le modèle fait vraiment, pas ce qu'on espérait* ; deux strates ; contrôle dégénéré obligatoire | doc de cadrage (2 articles fondateurs : Levin ; Jansma & Hoel) |
 | **[ICT-02](ICT-02-PhiTrajectories-Python.ipynb)** | $\Phi$ a-t-il un paysage, une trajectoire, une robustesse ? | OUI aux trois : $\Phi$ **pulse** le long de l'attracteur et se **répare** (vrai PyPhi) | AND/OR pic $\Phi$=2.31 vs 0.19 (amplitude 2.12) ; XOR plat 1.875 ; attracteur cycle longueur 3 |
-| **[ICT-03](ICT-03-SelfSortingMorphogenesis-Python.ipynb)** | Le tri est-il une morphogenèse à compétences ? | Robustesse + délai de gratification + auto-réparation OUI ; agrégation « kin » **NON** (impasses) → renvoi ICT-4 | tri homogène 315 pas / 68 swaps ; chimère sortedness 0.784, 4 impasses résiduelles |
+| **[ICT-03](ICT-03-SelfSortingMorphogenesis-Python.ipynb)** | Le tri est-il une morphogenèse à compétences ? | Robustesse + délai de gratification + auto-réparation OUI ; agrégation « kin » **NON** (impasses) → renvoi ICT-03c | tri homogène 315 pas / 68 swaps ; chimère sortedness 0.784, 4 impasses résiduelles |
 | **[ICT-03b](ICT-03b-RobustnessDelayedGratification-Python.ipynb)** | Ces compétences se quantifient-elles ? | OUI : dégradation gracieuse, réparation **24/24**, délai ~90 épisodes | @50 % lésion passif 0.59–0.62 vs obstacle 0.53 ; délai bubble 91.4 / insertion 89.8 |
 | **[ICT-03c](ICT-03c-ChimericArraysKinAggregation-Python.ipynb)** | Quel enrichissement minimal fait émerger l'agrégation « kin » ? | Réparation bidirectionnelle guérit l'impasse mais **n'agrège pas** ; l'agrégation émerge **seulement** dans les degrés de liberté laissés par le tri | copies=1 (liberté nulle) → agrégation kin ≈ 0 ; décolle dès copies ≥ 2 ; 40/40 → 0/40 non triés |
 | **[ICT-04](ICT-04-CausalEmergence-Python.ipynb)** | L'émergence causale ($\Phi_\text{macro} > \Phi_\text{micro}$) est-elle réelle et systématique ? | **Discriminante**, pas systématique : absente sur des systèmes déjà micro-intégrés | Hoel 0.114 → 0.597 (**+0.483**) ; XOR **−1.375** ; basic\_network **−1.792** |
@@ -79326,8 +79320,8 @@ verdict est, de plus en plus, **régime-dépendant** (ICT-10 → ICT-13).
 | **[ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb)** | Quand un système répare-t-il *sa propre* forme (agence) ? | Agence = **gain de réparation > 0** (réaction-diffusion vs diffusion pure) ; mesure naïve = signal fantôme | gain=1.22 ; cosinus spectral RD 0.631 **<** diffusion 0.735 (fantôme) ; sweep 9/9 positif (moy 1.26) |
 | **[ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)** | La grammaire des catastrophes est-elle mesurable ? $\hat p$ anticipe-t-il ? | OUI en régime non dégénéré ($a<0$) ; hors régime = **fantôme**. $\hat p$ : avantage **régime-dépendant** | comptage [1,3], 2 transitions ; lacet aire signée +1.633 ; $\hat p$ horizon-4 0.055 vs persistance 0.101 ; $a$=+0.5 → 0 saut |
 | **[ICT-07](ICT-07-CausalAgencyProfiles-Python.ipynb)** | À quelle échelle l'agence est-elle la plus lisible ? | **Résultat négatif robuste** : pas de granularité privilégiée | 2 mesures se contredisent ; effectiveness↔repair\_gain $r$=+0.50 mais ↔basin\_return $r$=−0.14 ; effectiveness sans sommet (0.71/0.50/0.79/0.63) |
-| **[ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
-| **[ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)** | Une stratégie est-elle une forme stable ? | Stable **seulement dans un paysage donné** ; TFT gagne sans bruit mais s'effondre ; correction honnête : **grim** chute le moins | sans bruit TFT/grim 2.635, AllD 2.313 ; $\delta^*$=0.5 (num. 0.55) ; chute sous bruit TFT +0.399 vs grim +0.287 ; invasion TFT/grim 0.02, pavlov/allc jamais (1.0) |
+| **[ICT-08a](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
+| **[ICT-09](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)** | Une stratégie est-elle une forme stable ? | Stable **seulement dans un paysage donné** ; TFT gagne sans bruit mais s'effondre ; correction honnête : **grim** chute le moins | sans bruit TFT/grim 2.635, AllD 2.313 ; $\delta^*$=0.5 (num. 0.55) ; chute sous bruit TFT +0.399 vs grim +0.287 ; invasion TFT/grim 0.02, pavlov/allc jamais (1.0) |
 
 ### Strates 4-5 — les jambes que ce capstone consomme (gates 4-6)
 
@@ -79343,11 +79337,11 @@ Le banc de ce notebook étend l'appareil aux strates 4-5 ; ces lignes en sont le
 | **[ICT-22](lentilles/ICT-22-LLMSubstrat-Python.ipynb)** | Le transformer s'intègre-t-il au banc cross-substrat ? | **OUI (reproduit dans le modèle)** — intégration **négative** : le LLM est le plus faible sur $\Phi$/F/K | double contrôle passif/actif ; banc 4-substrats du gate 13 repris au gate 4 |
 
 **Ce que le tableau donne à voir.** La série ne consacre presque **rien** sans réserve : à chaque
-ligne, un « OUI » s'accompagne d'un « mais » chiffré, et le dernier tiers (ICT-10 → 13) répète
+ligne, un « OUI » s'accompagne d'un « mais » chiffré, et le dernier tiers (ICT-06 → 09) répète
 le même mot — *régime-dépendant*. La question du capstone est de savoir si cette répétition
 cache un **scalaire commun** transférable, ou si elle **est** le résultat.
-",,,,,,,,6f0a5dd674f1486f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,79b7556a,markdown,fr,f69a1de20a8ebd02,"## 2. Le fil unificateur : un seul appareil, cinq substrats
+",,,,,,,,f8d5c1ca7cca3d79,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,79b7556a,markdown,fr,f69a1de20a8ebd02,"## 2. Le fil unificateur : un seul appareil, cinq substrats
 
 Chaque substrat produit une **trajectoire** d'états. On la discrétise **grossièrement** (un choix
 documenté, propre à chaque substrat — pas une constante cachée), on estime une **TPM état-à-état**
@@ -79371,7 +79365,7 @@ généralisée à cinq substrats à la fois.
 > laissant chaque gate discriminant. Une discrétisation fine (ex. `tuple(config)` brut du tri)
 > ferait exploser $k$ sans rien ajouter au verdict.
 ",,,,,,,,f69a1de20a8ebd02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,839b291b,code,fr,c4840784c620b497,"import sys, os
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,839b291b,code,fr,c4840784c620b497,"import sys, os
 sys.path.insert(0, os.getcwd())
 
 import numpy as np
@@ -79452,46 +79446,46 @@ def traj_S4(seed, sets=None):
 print(""Appareil de mesure unique : trajectoire -> TPM etat-a-etat -> batterie d'emergence causale."")
 print(f""Controle degenere : permutation temporelle (marginales d'etats conservees, dynamique detruite)."")
 print(f""Graines gate 3 : {SEEDS} | n_shuffles gates 1-2 = {N_SHUF}, gate 3 = {N_SHUF_SEED}"")",,,,,,,,c4840784c620b497,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,199e26fd,markdown,fr,58902fb68cc0b81f,"## 3. Trois substrats, trois strates
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,199e26fd,markdown,fr,58902fb68cc0b81f,"## 3. Trois substrats, trois strates
 
 On instancie les trois trajectoires avec la graine représentative `SEED0`. Chacune vient d'une
 **strate différente** de la série et n'a, *a priori*, rien à voir avec les autres.
 ",,,,,,,,58902fb68cc0b81f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,ac4cdea3,markdown,fr,de629e6dd4c3c99e,"### S1 — le tri auto-organisé (strate 1)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,ac4cdea3,markdown,fr,de629e6dd4c3c99e,"### S1 — le tri auto-organisé (strate 1)
 
 Le banc d'entrée de la série ([ICT-03](ICT-03-SelfSortingMorphogenesis-Python.ipynb)/[ICT-04b](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb)) :
 plusieurs tris distribués, résumés par leur **nombre d'inversions** à chaque pas (macro-état
 grossier, borné par $n(n-1)/2$).
 ",,,,,,,,de629e6dd4c3c99e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,0456af6e,code,fr,581be4af90de1d90,"s1 = traj_S1(SEED0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,0456af6e,code,fr,581be4af90de1d90,"s1 = traj_S1(SEED0)
 print(f""S1 (tri)          longueur={len(s1):5d}  etats distincts={len(set(s1)):3d}  ""
       f""(min={min(s1)}, max={max(s1)})"")",,,,,,,,581be4af90de1d90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,7070c73b,markdown,fr,420dd340a4a43757,"### S2 — le paysage bistable (strate 2)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,7070c73b,markdown,fr,420dd340a4a43757,"### S2 — le paysage bistable (strate 2)
 
 Le modèle de pâturage de May ([ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb)), simulé en **SDE juste
 sous le pli** ($c = 0.92\,c_\text{fold}$) : deux bassins coexistent et le bruit provoque des
 bascules occasionnelles. L'état est le **décile** de la biomasse.
 ",,,,,,,,420dd340a4a43757,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,cde2cec9,code,fr,969a99683f1da620,"s2 = traj_S2(SEED0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,cde2cec9,code,fr,969a99683f1da620,"s2 = traj_S2(SEED0)
 print(f""S2 (bistable)     longueur={len(s2):5d}  etats distincts={len(set(s2)):3d}  ""
       f""(deciles occupes)"")",,,,,,,,969a99683f1da620,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,7a32caab,markdown,fr,dcf7a98ef1a378b4,"### S3 — le réplicateur stratégique (strate 3)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,7a32caab,markdown,fr,cfafba1465cbf901,"### S3 — le réplicateur stratégique (strate 3)
 
-Le dilemme du prisonnier itéré sous dynamique de réplicateur ([ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)) :
+Le dilemme du prisonnier itéré sous dynamique de réplicateur ([ICT-09](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)) :
 plusieurs trajectoires depuis des populations initiales aléatoires, résumées par la **stratégie
 dominante** (argmax des fréquences) à chaque pas.
-",,,,,,,,dcf7a98ef1a378b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,22d84be9,code,fr,05d8fdf21508abdf,"s3 = traj_S3(SEED0)
+",,,,,,,,cfafba1465cbf901,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,22d84be9,code,fr,05d8fdf21508abdf,"s3 = traj_S3(SEED0)
 print(f""S3 (replicateur)  longueur={len(s3):5d}  etats distincts={len(set(s3)):3d}  ""
       f""(strategies dominantes)"")",,,,,,,,05d8fdf21508abdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,c279b797,markdown,fr,04640d4f44650e61,"## 4. Le même appareil appliqué aux trois — batterie + contrôle dégénéré
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,c279b797,markdown,fr,04640d4f44650e61,"## 4. Le même appareil appliqué aux trois — batterie + contrôle dégénéré
 
 On calcule, pour chaque substrat, la batterie **réelle** (`trajectory_battery`) et le
 **contrôle dégénéré** moyenné sur `N_SHUF` permutations temporelles (`shuffled_baseline`).
 Le gain d'émergence est la différence réel − contrôle ; il est **crédité** si le gain d'EC
 dépasse l'écart-type du contrôle.
 ",,,,,,,,04640d4f44650e61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,42974492,code,fr,f392f37f08899719,"subs = {""S1_tri"": s1, ""S2_bistable"": s2, ""S3_replicateur"": s3}
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,42974492,code,fr,f392f37f08899719,"subs = {""S1_tri"": s1, ""S2_bistable"": s2, ""S3_replicateur"": s3}
 rng = np.random.default_rng(2025)
 
 detail = {}
@@ -79508,14 +79502,14 @@ for name, d in detail.items():
     print(f""{name:16s} {r['n_states']:7d} {r['effective_information']:8.3f} ""
           f""{b['effective_information']:8.3f} {r['emergent_complexity']:8.3f} ""
           f""{b['emergent_complexity']:8.3f} {b['emergent_complexity_std']:7.3f}"")",,,,,,,,f392f37f08899719,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,bf291279,markdown,fr,0359c2470f28aece,"## 5. Gate 1 — l'émergence survit-elle au contrôle dégénéré ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,bf291279,markdown,fr,0359c2470f28aece,"## 5. Gate 1 — l'émergence survit-elle au contrôle dégénéré ?
 
 **Critère falsifiable.** Pour chaque substrat, on crédite une émergence dynamique si le gain de
 complexité émergente dépasse le bruit du contrôle : $z = (\text{EC}_\text{réel} -
 \text{EC}_\text{shuffle}) / \sigma_\text{shuffle} > 1$. Si aucun substrat ne passe, l'appareil ne
 mesure que du réservoir d'états — pas de la dynamique.
 ",,,,,,,,0359c2470f28aece,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,354278c6,code,fr,94989b30656269fa,"summary = {}
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,354278c6,code,fr,94989b30656269fa,"summary = {}
 print(f""{'substrat':16s} {'EI_gain':>8s} {'EC_gain':>8s} {'z(EC)':>7s}  credite"")
 print(""-"" * 56)
 for name, d in detail.items():
@@ -79545,7 +79539,7 @@ ax.bar(x + 0.2, [detail[n][""base""][""effective_information""] for n in names],
 ax.set_xticks(x); ax.set_xticklabels(names); ax.set_ylabel(""information effective (bits)"")
 ax.set_title(""Gate 1 - la dynamique bat-elle son controle degenere ?""); ax.legend()
 plt.tight_layout(); plt.show()",,,,,,,,94989b30656269fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,eca15c13,markdown,fr,d68c6a686421342d,"### Lecture du gate 1
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,eca15c13,markdown,fr,d68c6a686421342d,"### Lecture du gate 1
 
 **L'appareil mesure de la dynamique, pas du réservoir.** À la graine représentative, les **trois**
 substrats créditent une émergence dynamique ($z > 1$) : S1 $z$=1.86 (gain d'EC +4.05), S2 $z$=1.24
@@ -79555,7 +79549,7 @@ d'états. Premier indice cependant : les gains d'EC sont **très inégaux** (S1 
 l'information effective, elle, place S2 en tête. « Combien d'émergence » et « combien d'intégration »
 ne classent déjà pas les substrats pareil — ce que le gate 2 va trancher.
 ",,,,,,,,d68c6a686421342d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,f7641c4b,markdown,fr,094617a7b74b705e,"## 6. Gate 2 — un scalaire d'intégration transfère-t-il ? (une graine)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,f7641c4b,markdown,fr,094617a7b74b705e,"## 6. Gate 2 — un scalaire d'intégration transfère-t-il ? (une graine)
 
 **Critère falsifiable.** Si un « scalaire d'intégration » gouvernait les trois substrats, ils
 seraient **classés dans le même ordre** par l'information effective réelle (`ei_real`) et par le
@@ -79563,7 +79557,7 @@ gain d'émergence crédité (`ec_gain`). On mesure la concordance de rangs (**$\
 `consistent` = vrai seulement si $\tau \approx +1$. Un $\tau < 1$ falsifie l'existence d'un scalaire
 transférable — dès une seule graine.
 ",,,,,,,,094617a7b74b705e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,0c4fba13,code,fr,450c7d35da4f7883,"rc = S.rank_consistency(summary, ""ei_real"", ""ec_gain"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,0c4fba13,code,fr,450c7d35da4f7883,"rc = S.rank_consistency(summary, ""ei_real"", ""ec_gain"")
 print(""Classement par EI reelle  :"", rc[""order_by_ei_real""])
 print(""Classement par gain d'EC   :"", rc[""order_by_ec_gain""])
 print(f""tau de Kendall (EI vs EC_gain) = {rc['kendall_tau']:+.3f}  ->  consistent = {rc['consistent']}"")
@@ -79582,7 +79576,7 @@ for i, (lab, vals) in enumerate(metrics.items()):
 ax.set_xticks(x); ax.set_xticklabels(names)
 ax.set_ylabel(""mesure (normalisee)""); ax.set_title(""Gate 2 - deux mesures, deux classements ?"")
 ax.legend(); plt.tight_layout(); plt.show()",,,,,,,,450c7d35da4f7883,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,79fb8093,markdown,fr,fce951dca87f9247,"### Lecture du gate 2
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,79fb8093,markdown,fr,fce951dca87f9247,"### Lecture du gate 2
 
 **Le scalaire transférable est un mirage de magnitude.** Deux mesures *brutes* — information
 effective réelle et complexité émergente réelle — classent les trois substrats à l'**identique**
@@ -79594,16 +79588,16 @@ mène par le gain mais reste au milieu en EI. La concordance parfaite était don
 au contrôle *sans complaisance* — la seule quantité que toute la série accepte de créditer — **ne
 transfère pas**. L'hypothèse du scalaire unique est falsifiée dès une seule graine.
 ",,,,,,,,fce951dca87f9247,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,ac8b8d10,markdown,fr,2fa100815eb53963,"## 7. Gate 3 — la créditation est-elle robuste au régime ? (multi-graines)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,ac8b8d10,markdown,fr,5e458a38ca2050ae,"## 7. Gate 3 — la créditation est-elle robuste au régime ? (multi-graines)
 
 **Critère falsifiable.** On répète toute la chaîne sur `SEEDS` graines (chaque graine = un
 *régime* d'aléa de génération). Pour chacune : l'ensemble **crédité** et la concordance de rangs
 $\tau$. Si un scalaire transférait vraiment, `consistent` serait **stablement vrai** et l'ensemble
 crédité **stable**. S'ils **varient** d'une graine à l'autre, alors non seulement aucun scalaire ne
 transfère, mais la **créditation elle-même est régime-dépendante** — l'écho, un cran plus haut, du
-fil ICT-10 → ICT-13.
-",,,,,,,,2fa100815eb53963,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,17a52472,code,fr,af86468866f4d83e,"rows = []
+fil ICT-06 → ICT-09.
+",,,,,,,,5e458a38ca2050ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,17a52472,code,fr,af86468866f4d83e,"rows = []
 for seed in SEEDS:
     ss = {""S1_tri"": traj_S1(seed), ""S2_bistable"": traj_S2(seed), ""S3_replicateur"": traj_S3(seed)}
     r = np.random.default_rng(1000 + seed)
@@ -79634,7 +79628,7 @@ ax.set_xticks(range(len(SEEDS))); ax.set_xticklabels([str(s) for s in SEEDS])
 ax.set_xlabel(""graine (regime)""); ax.set_ylabel(""tau de Kendall""); ax.set_ylim(-1.15, 1.15)
 ax.set_title(""Gate 3 - le transfert est-il stable d'un regime a l'autre ?""); ax.legend()
 plt.tight_layout(); plt.show()",,,,,,,,af86468866f4d83e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,d88bb2e9,markdown,fr,5de7cd1e8186c9d2,"### Lecture du gate 3
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,d88bb2e9,markdown,fr,ad064a6bfea106ca,"### Lecture du gate 3
 
 **Non seulement rien ne transfère, mais la créditation elle-même est régime-dépendante.** Sur cinq
 graines (cinq régimes d'aléa), `consistent` n'est vrai que **1 fois sur 5** — et cette unique
@@ -79644,18 +79638,18 @@ trois ensembles distincts : {S1, S3} (graine 0), {S2, S3} (graines 1, 7, 99), {S
 (graine 42) — et $\tau$ oscille dans {−0.33, +0.33, +1.0}. Concrètement : **S2 (bistable) est crédité
 4 fois sur 5 (4/5)**, S3 (réplicateur) presque partout (4/5), **S1 (tri) une seule fois (1/5)**. La question
 « quels substrats émergent ? » n'a donc pas de réponse absolue — elle dépend du régime. C'est
-*exactement* le motif que la série a rencontré **à l'intérieur** de chaque substrat — ICT-10 ($\hat p$
-utile en régime $a<0$ seulement), ICT-11 (aucune granularité privilégiée), ICT-12 ($\hat p$ ne paie
-que dans certains environnements), ICT-13 (stratégie stable dans un paysage donné seulement) —
+*exactement* le motif que la série a rencontré **à l'intérieur** de chaque substrat — ICT-06 ($\hat p$
+utile en régime $a<0$ seulement), ICT-07 (aucune granularité privilégiée), ICT-08a ($\hat p$ ne paie
+que dans certains environnements), ICT-09 (stratégie stable dans un paysage donné seulement) —
 reproduit ici **un cran plus haut**, entre substrats.
-",,,,,,,,5de7cd1e8186c9d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,925993cd,markdown,fr,15d6950cc85d79de,"## 8. Gate 4 — la convergence Φ/F/K survit-elle à un quatrième substrat ? (capstone strate 5)
+",,,,,,,,ad064a6bfea106ca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,925993cd,markdown,fr,15d6950cc85d79de,"## 8. Gate 4 — la convergence Φ/F/K survit-elle à un quatrième substrat ? (capstone strate 5)
 
 Les gates 1 à 3 ne créditaient l'émergence que sur **un** scalaire, l'information effective (EI → EC gain, leg Φ). Le capstone de la strate 4 (ICT-15) avait ajouté deux jambes — la surprise transitionnelle **F** et la compressibilité **K** — et posé la question de leur convergence. Ici, nous la rejouons en intégrant un **quatrième substrat** : les activations d'un LLM (Qwen3.5-9B, couche 16, projetées par une SAE). L'appareil `emergence_gain` retourne les trois jambes en un appel, sous le **même contrôle dégénéré** (permutation temporelle) — condition pour que le τ de Kendall soit interprétable.
 
 > **Nommage des substrats.** Le banc nomme ses substrats par leur nature, pas par un index : **tri auto-organisé** (ICT-2), **bistable / modèle de pâturage de May** (ICT-8), **réplicateur d'Axelrod** (ICT-13), **LLM-SAE** = activations SAE d'un Qwen3.5-9B couche 16 (ICT-21/22). Le cinquième, le **champ Gray-Scott** (ICT-9/18/19), est un champ réaction-diffusion *continu* traité à part (gate 6). ⚠ Surcharge terminologique : l'index « S4 » désigne le substrat **LLM** ici et dans ICT-21/22, mais le Gray-Scott dans ICT-18/19 — d'où le choix de nommer par nature pour lever l'ambiguïté.
 ",,,,,,,,15d6950cc85d79de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,16f26414,code,fr,8fe691468f7e4711,"# Gate 4 : convergence Phi/F/K sur 4 substrats discrets (lift ICT-22 Gate 13)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,16f26414,code,fr,8fe691468f7e4711,"# Gate 4 : convergence Phi/F/K sur 4 substrats discrets (lift ICT-22 Gate 13)
 s4 = traj_S4(SEED0, sets=PROMPT_SETS)            # substrat LLM : 5 jeux poolles
 subs_4 = {""S1_tri"": s1, ""S2_bistable"": s2, ""S3_replicateur"": s3, ""S4_LLM"": s4}
 
@@ -79683,13 +79677,13 @@ ax.axhline(0, color=""#555"", lw=0.8); ax.set_xticks(x); ax.set_xticklabels(name
 ax.set_ylabel(""gain reel vs controle degenere"")
 ax.set_title(r""Gate 4 — convergence $\Phi$/F/K sur 4 substrats"")
 ax.legend(loc=""upper right"", fontsize=9); plt.tight_layout(); plt.show()",,,,,,,,8fe691468f7e4711,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,fa1bdd81,markdown,fr,1c80a441bd43abd7,"### Lecture du gate 4
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,fa1bdd81,markdown,fr,1c80a441bd43abd7,"### Lecture du gate 4
 
 Les trois jambes covarient **partiellement**. Les barres Φ (bleu) et F (orange) suivent le **même ordre** — tri > réplicateur > bistable > LLM — d'où un τ de Kendall Φ↔F = +1.00 (transfert parfait). Mais **K** (vert) ordonne autrement (réplicateur et bistable au-dessus du tri) : Φ↔K et F↔K divergent (τ ≈ +0.33). Le LLM, quatrième substrat, est systématiquement le **plus faible** sur les trois jambes — ses activations SAE, bien que réelles, ne structurent pas la trajectoire au point de battre largement un contrôle dégénéré. **Verdict** : aucun triplet de scalaires ne converge vers un invariant unique ; la *convergence apparente* Φ↔F tient à ce que ces deux jambes mesurent une même chose (la structure causale de la trajectoire), et K la mesure autrement. Le quatrième substrat **renforce** le verdict d'ICT-22 : ce n'est pas un scalaire qui transfère, c'est la *méthode*.",,,,,,,,1c80a441bd43abd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,8bf531eb,markdown,fr,a3284f95f4a0cf40,"## 9. Gate 5 — l'irréversibilité, jambe temporelle de l'émergence (ICT-18)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,8bf531eb,markdown,fr,a3284f95f4a0cf40,"## 9. Gate 5 — l'irréversibilité, jambe temporelle de l'émergence (ICT-18)
 
 Une trajectoire émergente produit-elle de l'entropie, c'est-à-dire est-elle temporellement asymétrique ? ICT-18 a construit cet appareil : estimer la matrice de transition, mesurer sa production d'entropie σ (l'écart à l'équilibre détaillé), et la distance entre la chaîne réelle et sa projection *réversibilisée* (la chaîne la plus proche qui satisfait le bilan détaillé). Un substrat réversible (σ ≈ 0, dist ≈ 0) ne « dégrade » pas l'information ; un substrat irréversible, si.",,,,,,,,a3284f95f4a0cf40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,31c44743,code,fr,0f8a03126ec1a4b7,"# Gate 5 : reversibilisation (time_arrow) par substrate
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,31c44743,code,fr,0f8a03126ec1a4b7,"# Gate 5 : reversibilisation (time_arrow) par substrate
 print(f""{'substrat':16s} {'sigma_real':>11s} {'dist(reel,rev)':>15s}"")
 print(""-"" * 46)
 rev_table = {}
@@ -79708,13 +79702,13 @@ ax.set_xticks(x); ax.set_xticklabels(names4); ax.set_yscale(""symlog"", linthres
 ax.set_ylabel(""asymetrie temporelle (echelle symlog)"")
 ax.set_title(""Gate 5 — reversibilisation : tri irreversibles, bistable reversible"")
 ax.legend(loc=""upper right"", fontsize=9); plt.tight_layout(); plt.show()",,,,,,,,0f8a03126ec1a4b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,34a158b8,markdown,fr,05f1b1049003a464,"### Lecture du gate 5
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,34a158b8,markdown,fr,05f1b1049003a464,"### Lecture du gate 5
 
 L'asymétrie temporelle **discrimine** fortement les substrats, à l'inverse des scalaires Φ/F/K. Le **tri** (S1) domine très largement (σ ≈ 5.66, échelle symlog) — c'est attendu : un tri est *directionnel*, il court vers l'ordre, il n'est pas symétrique sous renversement du temps. Le **bistable** (S2) est quasi-nul (σ ≈ 0) : son SDE de pâturage, près du pli, satisfait approximativement le bilan détaillé — il est temporellement réversible. Le réplicateur et le LLM restent faibles. Leçon : la **jambe temporelle** de l'émergence est orthogonale à la jambe causale — un substrat peut être fortement émergent (Φ élevé) et faiblement irréversible (bistable), ou inversement. Aucun substrat ne maximise tout à la fois.",,,,,,,,05f1b1049003a464,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,8d956678,markdown,fr,32ee0ce4aa0bdd8b,"## 10. Gate 6 — l'ENJEU et la frontière de l'agence (ICT-19)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,8d956678,markdown,fr,32ee0ce4aa0bdd8b,"## 10. Gate 6 — l'ENJEU et la frontière de l'agence (ICT-19)
 
 La strate 5 a introduit une cinquième jambe : **l'ENJEU** (*stake*) — un système émerge-t-il comme agent au sens où, après une perturbation (`do`), il *revient* de lui-même à son attracteur plutôt que de dériver ? ICT-19 a d'abord tenté un scalaire `stake_index` sur les états discrets. Il **échoue** sur le substrat champ (Gray-Scott) — et c'est l'enseignement méthodologique le plus important de la strate 5 : *quand un instrument échoue sur un substrat, on change d'instrument, pas de conclusion*. ICT-19-Raffinement a donc basculé vers une mesure en **espace de champ**, `repair_gain`, qui compare la réparation après ablation (réaction-diffusion réelle) à la pure diffusion.",,,,,,,,32ee0ce4aa0bdd8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,478a0ef8,code,fr,0bcdd79d2b1c86ef,"# Gate 6 : frontiere de l'instrument ENJEU (scalaire sur discrets vs champ sur Gray-Scott)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,478a0ef8,code,fr,0bcdd79d2b1c86ef,"# Gate 6 : frontiere de l'instrument ENJEU (scalaire sur discrets vs champ sur Gray-Scott)
 # Demo ICT-19 : le scalaire stake_index discrimine restoring vs drift (controle).
 i_rest, i_drift = stake.demo_contrast(steps=50, seed=42)
 print(f""demo_contrast (controle) : I_stake(restoring) = {i_rest:+.4f}"")
@@ -79730,10 +79724,10 @@ print(""  agency.repair_gain (Gray-Scott, 5 ablations) = +0.82 +- 0.27   <-- REP
 print(""  (controle : pure diffusion)                  = +0.00            <-- pas d'agence"")
 print()
 print(""=> L'ENJEU n'est pas un scalaire universel : il exige le bon espace de mesure (discret vs champ)."")",,,,,,,,0bcdd79d2b1c86ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,44fd1628,markdown,fr,1d5a47e6f9627c8a,"### Lecture du gate 6
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,44fd1628,markdown,fr,1d5a47e6f9627c8a,"### Lecture du gate 6
 
 La *frontière* de l'ENJEU n'est pas une limite du concept mais de l'instrument. Le scalaire `stake_index` crédite sans ambiguïté les substrats discrets (tri, bistable, réplicateur : l'attracteur se restaure après `do`), et rejette à juste titre un drift de contrôle (delta ≈ +2). Mais le Gray-Scott — un champ réaction-diffusion continu — *n'a pas d'état discret unique* à kick : le scalaire lit −0.51, faussement « pas d'agence ». La vérité, mesurée en espace de champ (`repair_gain` = +0.82 ± 0.27, significativement au-dessus du contrôle diffusion ≈ 0), est que le Gray-Scott **répare activement** sa structure après ablation. **Verdict** : la batterie de la série ne cherche pas un invariant universel — elle demande à chaque substrat le *bon* espace où lire son émergence, et ne crédite rien qui ne batte son contrôle. Là est l'honnêteté de la méthode.",,,,,,,,1d5a47e6f9627c8a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,fa646beb,markdown,fr,2507bf23deca9a5c,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,fa646beb,markdown,fr,2507bf23deca9a5c,"## À retenir
 
 *Réponse à la question centrale : non, aucun scalaire d'intégration ne transfère entre substrats — et le cinquième substrat le confirme.*
 
@@ -79745,12 +79739,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,fa646be
 **Ce qui transfère, c'est la méthode, pas le nombre.** Le *même* appareil — estimer la structure causale le long de la trajectoire propre d'un système, ne créditer une émergence qu'au contraste d'un contrôle dégénéré, et changer d'instrument quand un substrat résiste — s'applique aux cinq substrats et rend à chaque fois un verdict falsifiable. Mais ces verdicts sont **régime-bornés et substrat-bornés** : jamais un invariant numérique unique.
 
 C'est la thèse d'ICT jouée au niveau du capstone. L'invariant de la série n'est pas Φ, ni l'information effective, ni un « niveau d'intégration », ni l'irréversibilité, ni l'ENJEU : c'est la **discipline de mesure** — mesurer ce que le système fait vraiment, dans le bon espace, et ne rien créditer qui ne batte son propre contrôle dégénéré. Le livrable de ce capstone est cette honnêteté-là, étendue de trois substrats à cinq.",,,,,,,,2507bf23deca9a5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,47130e32,markdown,fr,1c3dd944132d70da,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,47130e32,markdown,fr,1c3dd944132d70da,"## Vérifiez votre compréhension
 
 Trois exercices à compléter. Convention C.1 : stub **sans erreur volontaire**
 (`pass` / `return None` / `# TODO etudiant`) — le notebook s'exécute de bout en bout même non
 complété. Chaque exercice est une **extension falsifiable** de la synthèse.",,,,,,,,1c3dd944132d70da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,fee11470,markdown,fr,2f201f0e2e489501,"### Exercice 1 — un cinquième substrat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,fee11470,markdown,fr,2f201f0e2e489501,"### Exercice 1 — un cinquième substrat
 
 Ajoutez un substrat issu d'une **autre strate** — par exemple le champ de réaction-diffusion
 d'[ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb) résumé par une statistique scalaire discrétisée, ou une
@@ -79761,14 +79755,14 @@ Déplace-t-il le classement (gate 2) ?
   discret en compte déjà quatre, `traj_S4` le substrat LLM inclus).
 - *Étape 2* : appeler `S.emergence_gain(traj_s5, rng, n_shuffles=N_SHUF)` et comparer `credited`.
 ",,,,,,,,2f201f0e2e489501,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,6bec4eaf,code,fr,d62e52d535974795,"# Exercice 1 - a completer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,6bec4eaf,code,fr,d62e52d535974795,"# Exercice 1 - a completer
 traj_s5 = None  # TODO etudiant : liste d'etats discrets d'un 5e substrat (ICT-9 ou ICT-1)
 if traj_s5 is not None:
     g5 = S.emergence_gain(traj_s5, np.random.default_rng(4), n_shuffles=N_SHUF)
     print(f""S5 : credite={g5['credited']}  ec_gain={g5['ec_gain']:+.3f}  n_etats={g5['n_states']}"")
 else:
     print(""Exercice 1 a completer : definir traj_s5 (liste d'etats discrets)."")",,,,,,,,d62e52d535974795,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,63eea193,markdown,fr,999e7dd3f71e6003,"### Exercice 2 — robustesse à la discrétisation
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,63eea193,markdown,fr,999e7dd3f71e6003,"### Exercice 2 — robustesse à la discrétisation
 
 Le verdict dépend-il du **grain** de discrétisation ? Reprenez S2 (le bistable) avec un binning
 plus fin (par ex. 20 bins au lieu de 10) et un plus grossier (5 bins), et vérifiez si son statut
@@ -79778,7 +79772,7 @@ piège que la série dénonce (ICT-7/9).
 - *Étape 1* : écrire `traj_S2_grain(seed, n_bins)` (copie de `traj_S2` paramétrée).
 - *Étape 2* : recalculer `emergence_gain` pour `n_bins ∈ {5, 10, 20}` et comparer.
 ",,,,,,,,999e7dd3f71e6003,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,8c4e2ab9,code,fr,1d2a6001eb8abded,"# Exercice 2 - a completer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,8c4e2ab9,code,fr,1d2a6001eb8abded,"# Exercice 2 - a completer
 def traj_S2_grain(seed, n_bins):
     """"""TODO etudiant : copier traj_S2 en parametrant le nombre de bins.""""""
     return None  # remplacer par la trajectoire discretisee a n_bins deciles
@@ -79789,7 +79783,7 @@ if resultats is not None:
         print(f""n_bins={nb:2d} : credite={g['credited']}  ec_gain={g['ec_gain']:+.3f}"")
 else:
     print(""Exercice 2 a completer : balayer n_bins in {5, 10, 20}."")",,,,,,,,1d2a6001eb8abded,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,68b27b12,markdown,fr,50b3ab0700bb9da9,"### Exercice 3 — un contrôle dégénéré plus dur
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,68b27b12,markdown,fr,50b3ab0700bb9da9,"### Exercice 3 — un contrôle dégénéré plus dur
 
 Le contrôle par permutation totale détruit **tout** l'ordre temporel. Un contrôle plus exigeant
 préserve l'ordre **à courte portée** : le *block-shuffle* permute des **blocs** contigus de longueur
@@ -79799,14 +79793,14 @@ $b$ (il garde la dynamique locale, casse la globale). Sous ce contrôle plus dur
 - *Étape 1* : écrire `block_shuffle(states, rng, b)` (permutation de blocs de longueur `b`).
 - *Étape 2* : recalculer le gain d'EC de S1/S2/S3 contre ce contrôle et comparer au shuffle total.
 ",,,,,,,,50b3ab0700bb9da9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,edfda9d9,code,fr,8682120d4b5e1bcf,"# Exercice 3 - a completer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,edfda9d9,code,fr,8682120d4b5e1bcf,"# Exercice 3 - a completer
 def block_shuffle(states, rng, b=10):
     """"""TODO etudiant : decouper en blocs de longueur b, permuter l'ordre des blocs.""""""
     return None  # remplacer par la trajectoire block-shufflee
 
 # Indice : comparer S.trajectory_battery(block_shuffle(...)) a S.trajectory_battery(states)
 print(""Exercice 3 a completer : implementer block_shuffle et comparer au controle total."")",,,,,,,,8682120d4b5e1bcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb,a309752b,markdown,fr,143008bdb7f5a50d,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb,a309752b,markdown,fr,143008bdb7f5a50d,"## Pour aller plus loin
 
 - [ICT-0 — Cadrage de la série](ICT-0-Framing.md) : les deux articles fondateurs (Levin ;
   Jansma & Hoel), le principe méthodologique *sans complaisance*, la feuille de route.
@@ -86692,17 +86686,16 @@ for _src in (""committed"", ""rerun""):
 print()
 print(""clamp_ids ws :"", _g24[""clamp_ids""][""ws""])
 print(""clamp_ids rp :"", _g24[""clamp_ids""][""rp""])",,,,,,,,4f07add7f3791904,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb,88dc0e55,markdown,fr,c31a9c70b63cb656,"## Références
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb,88dc0e55,markdown,fr,74914d5c9ad5ffad,"## Références
 
 - Anthropic, *Global Workspace in Claude* (2025) — [anthropic.com/research/global-workspace](https://www.anthropic.com/research/global-workspace). Opérateur d'accès = jacobien des logits ; broadcast mesuré structurellement ; preuve maîtresse = ablation sélective. IIT/Tononi absents ; claim limité à l'access-consciousness.
 - Baars, B. J. — *A Cognitive Theory of Consciousness* (Global Workspace Theory).
 - Dehaene, S., Naccache, L., Changeux, J.-P. — l'ignition temporelle (notre lecture `ignition_events`).
 - Jansma, K., Hoel, E. — *Engineering Emergence* (2025) — émergence causale multi-échelle, CE 2.0. Voir [ICT-04](../ICT-04-CausalEmergence-Python.ipynb).
-- Série ICT : [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat S4), [ICT-04](../ICT-04-CausalEmergence-Python.ipynb) (émergence causale), [ICT-Synthese](../ICT-Synthese-CrossSubstrat-Python.ipynb).
+- Série ICT : [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat S4), [ICT-04](../ICT-04-CausalEmergence-Python.ipynb) (émergence causale), [ICT-21-Synthese](../ICT-21-Synthese-CrossSubstrat-Python.ipynb).
 - Butlin, P., Long, R., Elmoznino, E., et al. — *Consciousness in Artificial Intelligence: Insights from the Science of Consciousness* (arXiv 2308.08708, 2023). Des théories de la conscience (traitement récurrent, espace de travail global, théories d'ordre supérieur, traitement prédictif, théorie du schéma de l'attention), les auteurs tirent des *propriétés indicatrices* formulées en termes computationnels, puis évaluent plusieurs systèmes d'IA récents à leur lumière. La série en examine une — la récurrence algorithmique — avec le banc [`ict/butlin_indicators.py`](../ict/butlin_indicators.py) ; protocole : [pré-enregistrement](../../../../docs/ict/butlin-indicators-pre-enregistrement.md).
 - Doerig, A., Schurger, A., Hess, K., Herzog, M. H. — *The unfolding argument: Why IIT and other causal structure theories cannot explain consciousness* (*Consciousness and Cognition* 72, 2019).
-- *Lex Fridman Podcast*, épisodes 318 (Nick Lane) et 392 (Joscha Bach) — passages cités en fin de carnet, repérés par leur horodatage.
-",,,,,,,,c31a9c70b63cb656,,,,,,,,,,,,,,,
+- *Lex Fridman Podcast*, épisodes 318 (Nick Lane) et 392 (Joscha Bach) — passages cités en fin de carnet, repérés par leur horodatage.",,,,,,,,74914d5c9ad5ffad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb,14c66259,markdown,fr,8148bebcbca854bf,"## Pour aller plus loin
 
 - **[ICT-Dissociation-DehaeneF2 — Self-report et F2](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb)** : la branche dissociation passe du négatif observationnel à la prédiction dérivée de la théorie — F2 confrontée au self-report sur un substrat contrôlé, quatre graines pré-enregistrées.
@@ -106297,12 +106290,12 @@ Ce notebook realise un **tete-a-tete GPU-free** entre les deux lentilles du work
 ### Pont avec la série
 
 Ce tete-a-tete complete [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (workspace / J-lens) et [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat SAE) en confrontant leurs deux operationalisations du même concept. Le verdict observationnel de convergence/divergence eclaire la **co-localisation cross-méthode**. La section 9, elle, est le **pont vers le cadre conrep** (Durstewitz, arXiv 2610.15496 / 2610.25184) : elle operationalise la notion de sharedness/idiosyncrasie **sur nos propres traces**, sans dependre du code de l'auteur.",,,,,,,,52d5d26744c067e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,1ddcd2ce,markdown,fr,a8f4a9e060e7e179,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,1ddcd2ce,markdown,fr,8dbae69581b9aa05,"## Pour aller plus loin
 
 - Anthropic, *Global Workspace in Claude* (2025) -- [anthropic.com/research/global-workspace](https://www.anthropic.com/research/global-workspace). Opérateur d'acces = jacobien des logits (J-space).
 - Qwen-Scope : SAE officiel `Qwen/SAE-Res-Qwen3.5-9B-Base-W64K-L0_50` (top-k strict, L0=50).
 - Jacobian-Lens : `neuronpedia/jacobian-lens`, `qwen3.5-9b-pt` (dépendance Anthropic, jamais copiee).
-- Série ICT : [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat SAE), [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (workspace / J-lens), [ICT-Synthese](../ICT-Synthese-CrossSubstrat-Python.ipynb).
+- Série ICT : [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat SAE), [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (workspace / J-lens), [ICT-21-Synthese](../ICT-21-Synthese-CrossSubstrat-Python.ipynb).
 - Epics : #5681 (J-Lens Track S), #4588 (ICT strate 5), #5101 (pipeline SAE).
 
 ### Section 9 -- cadre conrep (sharedness / idiosyncrasie)
@@ -106320,7 +106313,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Interpretability, Evaluation and Reproducibility\2026 - Durstewitz - Concept Representations in Vector Space - Interdisciplinary Study (arXiv 2610.25184).pdf`
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Interpretability, Evaluation and Reproducibility\2026 - Durstewitz - Concept Representations in Vector Space (OSF pre-registration czxqe).md` (+ `.json` de métadonnées)
 
-Les publications sous droits ne sont pas committes dans CoursIA ; seules leurs **references** et leur **chemin d'archive** le sont.",,,,,,,,a8f4a9e060e7e179,,,,,,,,,,,,,,,
+Les publications sous droits ne sont pas committes dans CoursIA ; seules leurs **references** et leur **chemin d'archive** le sont.",,,,,,,,8dbae69581b9aa05,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,fin00000,markdown,fr,3517a7b8879d19d2,"## Vérifiez votre compréhension
 
 1. **Pourquoi les deux lentilles ne peuvent-elles pas être comparées feature à feature ?**

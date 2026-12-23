@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: fe126d7cf49d37697e3593a95e34da43563bcc65
+csharp_sha: c21b420c2249c13144bcd4ea307067de7564de6a
+content_python_sha: 1a1805db484c16a969187f399b68e97c536d99513b6b8bade093de6dcc5c41e5
+content_csharp_sha: 5461ad6d55879d5077590eda6b58f610cb88b80c0ce85a627d243b27f8034819
+rust_sha: c47258e728f130d97fbbe308fe8e28a9d079fb70
+content_rust_sha: 5e527dab7e523fcf5b2e80d13bc7d1bb16b075d8feeaee530ff30e9aa6857a9d
+reason: 'Suite de revue #33694 (PR #33636) : retrait des 4 cellules markdown vides
+  (11, 24, 44, 73) dans les deux carnets Python et Rust (96 -> 92 cellules) et renumerotation
+  des renvois ; Rust : cellule 28 sans la ligne Arc Consistency, cellule 37 imprime
+  la phrase budget depasse, consts CSHARP_MAKESPAN=9 / CSHARP_COST=18 + assert_eq!
+  (cellules 79/81/83), accents des cellules 0/1/23/36/38/42 ; exercices 4/5/6 dans
+  les deux carnets ; re-execution complete MCP papermill (Rust 34/34, Python 34/34
+  avec pychoco 0.4.0 installe), conformance re-mesuree 1 conforme 0 divergence.'
+audit_kind: manual

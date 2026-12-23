@@ -16,8 +16,10 @@ s'exécute pas sur .NET 10, donc on ne peut pas la charger. »* Cette affirmatio
 | Application console `net48` | DlxLib 1.3.0 | **3 solutions**, sans avertissement (le SDK .NET moderne compile `net48` grâce à `Microsoft.NETFramework.ReferenceAssemblies`) |
 | Kernel .NET Interactive du carnet [Sudoku-02-DancingLinks-CSharp](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb) | `#r "nuget: DlxLib"` | DlxLib **1.3.0.0** s'exécute sous **.NET 10.0.8** (sorties commises de la section 6.3) |
 
-Les trois coverings exacts de la matrice de référence de Knuth sont `{0, 3, 4}`,
-`{1, 2}` et `{2, 4, 5}` — les trois que la bibliothèque documente.
+La matrice utilisée est celle de `dlxRef` dans Search-08, avec les lignes
+`1000`, `0110`, `1001`, `0011`, `0100`, `0010` dans cet ordre. Ses trois
+couvertures exactes sont `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` ; le test
+`test_reference_matrix.py` les vérifie par énumération indépendante.
 
 ## Ce que contient le dossier
 

@@ -15,8 +15,8 @@ po-2024 Phase 2 (PR #1638 merged) renamed `ESGF-2026/` to `partner-course-quant-
 | partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb | 1 | Cell output (project name) |
 | partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb | 1 | Cell output |
 | partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb | 1 | Cell output |
-| partner-course-quant-trading/examples/Sector-Momentum/research_robustness.ipynb | 2 | Cell output |
-| partner-course-quant-tracking/examples/Sector-Momentum/deep_research_optimization.ipynb | 2 | Cell output |
+| partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb | 2 | Cell output |
+| partner-course-quant-tracking/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb | 2 | Cell output |
 
 **Action**: Re-execute notebooks to refresh outputs with new project names (po-2024 Phase 3b scope).
 

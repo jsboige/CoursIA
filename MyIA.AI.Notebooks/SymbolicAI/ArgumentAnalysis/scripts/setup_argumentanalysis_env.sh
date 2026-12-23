@@ -33,31 +33,45 @@ echo "Env name: $ENV_NAME"
 echo "Python: $PYTHON_VERSION"
 echo ""
 
-command -v conda >/dev/null 2>&1 || {
-    echo "ERROR: conda not found." >&2
+CONDA_EXE="$(command -v conda || true)"
+if [ -z "$CONDA_EXE" ]; then
+    for p in "$HOME/miniforge3/bin/conda" "$HOME/miniconda3/bin/conda" \
+             "$HOME/anaconda3/bin/conda" "/opt/miniforge3/bin/conda" \
+             "/opt/miniconda3/bin/conda" "/opt/anaconda3/bin/conda"; do
+        if [ -x "$p" ]; then
+            CONDA_EXE="$p"
+            break
+        fi
+    done
+fi
+if [ -z "$CONDA_EXE" ]; then
+    echo "ERROR: conda not found. Install Miniforge first." >&2
+    echo "  https://conda-forge.org/download/ (steps: docs/reference/setup-linux-macos.md)" >&2
     exit 1
-}
-echo "[1/4] Using conda: $(command -v conda)"
+fi
+echo "[1/4] Using conda: $CONDA_EXE"
 
-if conda env list | grep -qE "^${ENV_NAME}\s"; then
+if "$CONDA_EXE" env list | grep -qE "^${ENV_NAME}\s"; then
     echo "[2/4] Conda env '$ENV_NAME' already exists, reusing..."
 else
     echo "[2/4] Creating conda env '$ENV_NAME' (python=$PYTHON_VERSION)..."
-    conda create -y -n "$ENV_NAME" -c conda-forge --override-channels \
+    "$CONDA_EXE" create -y -n "$ENV_NAME" -c conda-forge --override-channels \
         "python=$PYTHON_VERSION" pip ipykernel
 fi
 
 echo "[3/4] Installing pinned dependencies from requirements.txt..."
-conda run -n "$ENV_NAME" python -m pip install --quiet -r "$REQUIREMENTS"
+"$CONDA_EXE" run -n "$ENV_NAME" python -m pip install --quiet -r "$REQUIREMENTS"
 
 echo "[4/4] Registering Jupyter kernel..."
-conda run -n "$ENV_NAME" python -m ipykernel install --user \
+"$CONDA_EXE" run -n "$ENV_NAME" python -m ipykernel install --user \
     --name "$ENV_NAME" --display-name "$KERNEL_DISPLAY_NAME"
 
 echo ""
 echo "=== Verification ==="
-conda run -n "$ENV_NAME" python -c "import sys, semantic_kernel, numpy; print('python', sys.version.split()[0]); print('semantic-kernel', semantic_kernel.__version__); print('numpy', numpy.__version__)"
-jupyter kernelspec list | grep "$ENV_NAME" || echo "  Kernel '$ENV_NAME': NOT FOUND"
+"$CONDA_EXE" run -n "$ENV_NAME" python -c "import sys, semantic_kernel, numpy; print('python', sys.version.split()[0]); print('semantic-kernel', semantic_kernel.__version__); print('numpy', numpy.__version__)"
+# The list comes from the env itself: a base conda has no global `jupyter`.
+KERNELS="$("$CONDA_EXE" run -n "$ENV_NAME" python -m jupyter_client.kernelspecapp list 2>/dev/null || true)"
+grep -F -- "$ENV_NAME" <<<"$KERNELS" || echo "  Kernel '$ENV_NAME': NOT FOUND"
 
 echo ""
 echo "Setup complete. Activate with: conda activate $ENV_NAME"
