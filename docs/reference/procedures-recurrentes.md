@@ -199,6 +199,8 @@ Quand un processus long tourne (training GPU, backtest QC, build Lean, docker pu
 
 Incident 2026-05-11 ai-01 (Lean prover iter 6 BG) : ~35 events monitor consommés à regarder BUILD-FAIL répétés, zéro autre track avancée pendant ce temps. User signal explicite "fais en sorte que les autres agents trainers ou prouveurs fassent pareil".
 
+**Projection écrite avant lancement (E3, adopté le 2026-12-23 — #20428)** : avant de lancer, écrire la projection (durée attendue, unité de progrès réel et où elle s'accumule, rythme attendu) avec sa provenance en une ligne ; le suivi surveille cette unité, pas le log. Source BootLoops `timing-discipline`, verbatim : « Projection written down with one-line provenance before launch. » et « Real-progress unit defined, with where it accumulates and the expected rate; monitoring watches it, not the log. » Analyse : [bootloops-protocols-crossread.md](../harness/bootloops-protocols-crossread.md).
+
 ## Validation pré-commit notebook H.3 (regle HARD)
 
 ```bash

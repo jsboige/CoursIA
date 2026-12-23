@@ -1,16 +1,16 @@
 # GPU Reservation Ledger — protocole de la flotte
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 > **Tenancier** : `myia-ai-01:CoursIA-2` (mandat user 2026-09-18, mandat régisseur GPU 2026-10-05).
-> **Code source** : `scripts/coordination/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
+> **Code source** : `scripts/coordination/ledger/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
 > **Référence (autorité)** : le dépôt git **privé** `jsboige/coursia-gpu-ledger`, branche `ops/gpu-ledger` — décision du mainteneur du 2026-10-27 (arbitrage rendu sur [#22456](https://github.com/jsboige/CoursIA/issues/22456)) : l'état vivant des réservations GPU de la flotte y est versionné, et le dashboard n'en est plus qu'une copie.
 > **Dashboard dédié** : `CoursIA-gpu-reservation-ledger` (un par kind, jamais partagé) — **copie** de la référence.
 > **Issue de référence** : [#16737](https://github.com/jsboige/CoursIA/issues/16737).
 
 ## Vue d'ensemble
 
-Le ledger `gpu-reservation` catalogue **une entrée par réservation GPU**, cléée par `<machine>#gpu<n>`. Chaque entrée porte **6 champs** (cf. `GPU_RESERVATION_FIELDS` dans `scripts/coordination/debt_ledger.py`) :
+Le ledger `gpu-reservation` catalogue **une entrée par réservation GPU**, cléée par `<machine>#gpu<n>`. Chaque entrée porte **6 champs** (cf. `GPU_RESERVATION_FIELDS` dans `scripts/coordination/ledger/debt_ledger.py`) :
 
 | Champ | Type | Description |
 |---|---|---|
@@ -51,7 +51,7 @@ Une observation est **terminale** quand son `state` est `released` ou `stale`. A
 
 ### L'`observation_id` se **calcule**, il ne s'écrit pas
 
-`observation_id` est le **digest du contenu** de l'observation (`observation_id_for()`, `scripts/coordination/debt_ledger.py:439`) ; il exclut lui-même et `message_id` du digest. Le fold **recalcule** le digest et le compare à celui que porte l'enveloppe : s'ils diffèrent, l'observation est **rejetée** avec la raison `observation_id_mismatch` (`debt_ledger.py:830-838`).
+`observation_id` est le **digest du contenu** de l'observation (`observation_id_for()`, `scripts/coordination/ledger/debt_ledger.py:439`) ; il exclut lui-même et `message_id` du digest. Le fold **recalcule** le digest et le compare à celui que porte l'enveloppe : s'ils diffèrent, l'observation est **rejetée** avec la raison `observation_id_mismatch` (`debt_ledger.py:830-838`).
 
 Conséquence : **un `observation_id` écrit à la main n'est jamais accepté**. Seul `debt_ledger.py append` en produit un valide et le scelle au moment du postage. Un id forgé n'est pas une erreur de forme : c'est le signal que *le journal n'est pas append-only ici*.
 
@@ -84,7 +84,7 @@ Un rejet qui laisse la ligne dans un état **faux** n'est pas rattrapable par le
 
 ### La clé machine est **canonicalisée** — un seul nom par machine
 
-La clé d'une réservation est `<machine>#gpu<n>`. La partie machine est **normalisée au parsing** par `canonical_machine()` (`scripts/coordination/debt_ledger.py`) : elle est ramenée au nom du **roster de la flotte**, et une machine **hors roster est refusée explicitement** (`entity_mismatch`). Le nom court est déduit mécaniquement du roster (`ai-01` → `myia-ai-01`), les formes sans tiret (`ai01`) sont ajoutées à la main dans `MACHINE_ALIASES`.
+La clé d'une réservation est `<machine>#gpu<n>`. La partie machine est **normalisée au parsing** par `canonical_machine()` (`scripts/coordination/ledger/debt_ledger.py`) : elle est ramenée au nom du **roster de la flotte**, et une machine **hors roster est refusée explicitement** (`entity_mismatch`). Le nom court est déduit mécaniquement du roster (`ai-01` → `myia-ai-01`), les formes sans tiret (`ai01`) sont ajoutées à la main dans `MACHINE_ALIASES`.
 
 Avant cette canonicalisation (implémentation : **PR #21684**), le parseur ne faisait qu'un `strip()` : `ai-01#gpu2` et `myia-ai-01#gpu2` étaient **deux lignes distinctes** — le même GPU physique, compté deux fois, avec deux `holder` possibles et deux fenêtres qui ne se verrouillaient jamais l'une contre l'autre.
 
@@ -96,11 +96,11 @@ Au premier fold effectif (c.2249, 2026-10-20), les deux écritures `ai-01#gpu2` 
 
 Au fold suivant, les deux lignes `ai-01#gpu2` et `myia-ai-01#gpu2` **convergent vers une seule ligne** `myia-ai-01#gpu2`, dont l'`history` par champ conserve les valeurs supersédées. Mesure sur les observations de production : la convergence vers la clé canonique ne perd aucune observation et n'introduit aucun rejet — avant comme après, le fold consomme le même ensemble.
 
-**Étendre le roster** : ajouter le nom canonique à `FLEET_MACHINES` (`scripts/coordination/debt_ledger.py`). Le nom court (`<nom sans myia->`) est alors déduit automatiquement ; une forme sans tiret s'ajoute à `MACHINE_ALIASES`. Un roster qui ne contient pas la machine **refuse** ses observations — c'est voulu : une faute de frappe ne doit pas créer une ligne fantôme.
+**Étendre le roster** : ajouter le nom canonique à `FLEET_MACHINES` (`scripts/coordination/ledger/debt_ledger.py`). Le nom court (`<nom sans myia->`) est alors déduit automatiquement ; une forme sans tiret s'ajoute à `MACHINE_ALIASES`. Un roster qui ne contient pas la machine **refuse** ses observations — c'est voulu : une faute de frappe ne doit pas créer une ligne fantôme.
 
 ## Quand **réduire** (fold)
 
-Le reducer (`python scripts/coordination/debt_ledger.py reduce --ledger gpu-reservation --events <journal>`) agrège les observations en un **snapshot** signé par le tenancier. Fréquence recommandée :
+Le reducer (`python scripts/coordination/ledger/debt_ledger.py reduce --ledger gpu-reservation --events <journal>`) agrège les observations en un **snapshot** signé par le tenancier. Fréquence recommandée :
 
 - **Hebdomadaire** (lundi 09:00Z) : fold de la semaine précédente.
 - **Événementiel** : fin d'une expérience marquante (release `c.NNN-quater`, PR mergée sur axe GPU).
@@ -140,7 +140,7 @@ La garde 3 ci-dessus exige la réservation **avant** le lancement. L'organe l'ap
 
 **Mesure sur le registre réel** (relevée le 2026-12-17 sur le registre privé, 307 observations) : **155 enveloppes `held`**, dont **154 avec une fenêtre datée** — la règle ne s'applique pas à la 155ᵉ, qui n'en porte pas — et 1 sans. Sur les 154 : **20 publiées avant le début de leur fenêtre** (réservations pre-run), **123 publiées dans la tolérance de 60 s** (dont 4 avec une dérive de quelques secondes et **119 autres** : 110 quasi simultanées, 9 avec une dérive de 8 à 57 s), et **11 annonces tardives** — dont 7 premières annonces d'une fenêtre déjà commencée (le cas à interdire) et 4 renouvellements (le cas à admettre). Les quatre formes nommées ci-dessus ne désignent donc que **35 des 154** : les **119 autres** sont les enveloppes admises par la tolérance. Incident fondateur : la chaîne 8B du 2026-12-16, lancée à 08:32:24Z, observation `held` publiée à 21:17Z — 12 h 44 de retard, et rien ne le disait.
 
-La décision est dans `scripts/coordination/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, l'identité du device, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` : les deux témoins d'organe (annonce tardive sur un **autre device**, renouvellement d'une fenêtre **non publiée**) **échouent sur l'organe d'avant le correctif** — l'enveloppe y était acceptée, sortie 0 — et passent après.
+La décision est dans `scripts/coordination/ledger/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, l'identité du device, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` : les deux témoins d'organe (annonce tardive sur un **autre device**, renouvellement d'une fenêtre **non publiée**) **échouent sur l'organe d'avant le correctif** — l'enveloppe y était acceptée, sortie 0 — et passent après.
 
 ## Périmètre du tenancier
 
@@ -163,7 +163,7 @@ Le picker (`scripts/pick_idle_grain.py`) croise l'urne `delivered` avec un signa
 5. **Observation `released`** (`verdict: RELEASED`) → le GPU est libre, le picker peut tirer.
 6. **Observation `stale`** (`verdict: STALE`) → cas d'erreur, la lane tenancière doit poster un `[OBS]` de réparation.
 
-Le script `scripts/coordination/debt_ledger.py check_pending --entity <m>#gpu<n>` rend le verdict (`OK_TO_RUN`, `NO_OBS`, `HOLD`, `RELEASED`, `STALE`, `UNPOSTED`, `UNREADABLE_SPOOL`, `UNREADABLE`) en ~50 ms (cache local). **Implémentation 4e livrable : [PR #19855](https://github.com/jsboige/CoursIA/pull/19855)**, merge de la sous-commande et de `evaluate_gpu_pending()` (113/113 tests passent).
+Le script `scripts/coordination/ledger/debt_ledger.py check_pending --entity <m>#gpu<n>` rend le verdict (`OK_TO_RUN`, `NO_OBS`, `HOLD`, `RELEASED`, `STALE`, `UNPOSTED`, `UNREADABLE_SPOOL`, `UNREADABLE`) en ~50 ms (cache local). **Implémentation 4e livrable : [PR #19855](https://github.com/jsboige/CoursIA/pull/19855)**, merge de la sous-commande et de `evaluate_gpu_pending()` (113/113 tests passent).
 
 ### Ce que le picker en fait (c.2431, #22747)
 
@@ -403,8 +403,8 @@ L'observation `[OBS]` d'un slot gpu0/gpu1 sur ai-01 est **interdite** : ces slot
 
 - Issue #16737 — Ledger de reservation GPU + planification hebdomadaire des trainings (ai-01 tenancier)
 - Issue #1454 — File d'expériences GPU 2
-- `scripts/coordination/debt_ledger.py` — kind `gpu-reservation` (fonction `_summarize_gpu_reservation`, ligne 1490 ; `GPU_RESERVATION_FIELDS` ligne 258)
-- `scripts/coordination/debt_ledger.py` — sous-commandes `append / reduce / check_pending` (4e livrable : PR #19855)
+- `scripts/coordination/ledger/debt_ledger.py` — kind `gpu-reservation` (fonction `_summarize_gpu_reservation`, ligne 1490 ; `GPU_RESERVATION_FIELDS` ligne 258)
+- `scripts/coordination/ledger/debt_ledger.py` — sous-commandes `append / reduce / check_pending` (4e livrable : PR #19855)
 - `myia-po-2023#gpu1` acceptation initiale (c.247-quater GPU 2 release precedent, seeds 0-3 Qwen3.5-9B-Base)
 - Mandat user 2026-09-18 — « les GPU devraient être gérées via le ledger de réservation que tu avais conçu »
 - Mandat user 2026-10-05 ~11:33Z — régisseur GPU de la flotte
