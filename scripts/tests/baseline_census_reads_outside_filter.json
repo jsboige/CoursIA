@@ -168,7 +168,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -498,17 +498,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -768,7 +768,7 @@
     },
     {
       "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
       "resolution": "racine"
     },
     {
