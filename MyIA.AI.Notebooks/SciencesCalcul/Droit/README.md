@@ -6,7 +6,7 @@ pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 
 # Droit — des règles écrites aux calculs contrôlés
 
-Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose deux carnets jumeaux, Python et C#, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
+Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose des carnets jumeaux en Python, C# et Rust, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
 
 ## Que change une exception dans un calendrier de contrats ?
 
@@ -18,7 +18,7 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 
 ## Comment lire ce README — Découverte
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les deux langages, partez du même calendrier et des mêmes hypothèses.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les langages, partez du même calendrier et des mêmes hypothèses.
 
 ## Méthode et cadrage du pilote
 
@@ -42,7 +42,7 @@ Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsb
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
+| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb), [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) ou [Rust](Droit-01-Successions-CDD-Recherche-Bornee-Rust.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans le langage choisi | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
 
 ### Deux questions entre deux contrats
 
@@ -76,7 +76,7 @@ La recherche maximise le **nombre de contrats**. La couverture se lit ensuite su
 
 ### Quatre calendriers à juger à la main
 
-Les deux versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
+Les versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
 
 Dans chaque ligne ci-dessous, le premier contrat occupe les jours 0 à 5. Masquez les deux dernières colonnes et déduisez le verdict de l'écart et du motif du contrat suivant.
 
@@ -129,6 +129,8 @@ dotnet interactive jupyter install
 jupyter kernelspec list
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb
 ```
+
+Pour la version Rust, installez et enregistrez le noyau evcxr selon la [préparation des noyaux](../../../docs/reference/kernels-runtime.md), puis sélectionnez `rust` dans Jupyter et exécutez les cellules dans l'ordre.
 
 ## Pour aller plus loin — Recherche
 
