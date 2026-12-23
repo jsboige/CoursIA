@@ -543,7 +543,7 @@ LLM modernes.
 *Notebooks : [TV-00b-Attention-Variants](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) (l'attention multi-têtes **from scratch**, et ses variantes de production : MHA, MQA, GQA, SWA — le cache KV comme vrai coût à l'inférence) · [10b_Inference_Mechanics](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb) (TTFT et ITL mesurés sur LLM réel)*
 
 > Cette migration historique s'arrête à 2018. Pour les architectures
-> post-2018 (BERT, GPT, T5, etc.), voir `GenAI/Texte/10*` et `GenAI/Texte/13*`
+> post-2018 (BERT, GPT, T5, etc.), voir `GenAI/Texte/Texte-10*` et `GenAI/Texte/Texte-13*`
 > du dépôt.
 
 *Figure historique (seq2seq + attention)* : extrait du PPTX original 2018.
