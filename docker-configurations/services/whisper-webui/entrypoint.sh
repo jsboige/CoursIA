@@ -28,6 +28,11 @@
 # l'image (les defauts de l'amont). L'absence du marqueur dit donc
 # "jamais amorce", pas "volume vide" : on amorce au premier demarrage, puis
 # l'etat de l'utilisateur est conserve d'un redemarrage a l'autre.
+#
+# Exception : les reglages de RESET_KEYS reprennent la valeur de la reference
+# a chaque demarrage. L'application construit l'interface avec ce fichier au
+# lancement : une limite laissee par une execution (max_new_tokens: 3) ne doit
+# pas devenir le defaut des utilisateurs suivants.
 set -euo pipefail
 
 REFERENCE_DIR="${WHISPER_REFERENCE_DIR:-/Whisper-WebUI/reference}"
@@ -39,6 +44,9 @@ SEED_FILES="default_parameters.yaml translation.yaml"
 
 # La reference qui a servi a amorcer le volume de runtime.
 SEED_FILE="default_parameters.yaml"
+
+# Reglages (section:cle de SEED_FILE) remis a leur valeur versionnee.
+RESET_KEYS="whisper:max_new_tokens"
 
 mkdir -p "${RUNTIME_DIR}"
 
@@ -68,6 +76,33 @@ if [ -f "${MARKER}" ]; then
 else
     amorce
 fi
+
+# Remplace, dans le fichier de runtime, la seule ligne de chaque reglage de
+# RESET_KEYS par celle de la reference ; les autres lignes sont conservees.
+reinitialise() {
+    local reference="${REFERENCE_DIR}/${SEED_FILE}"
+    local runtime="${RUNTIME_DIR}/${SEED_FILE}"
+    local entry
+    if [ ! -s "${reference}" ] || [ ! -f "${runtime}" ]; then
+        echo "whisper-webui: reglages non reinitialises (reference ou etat absent)" >&2
+        return 0
+    fi
+    for entry in ${RESET_KEYS}; do
+        awk -v section="${entry%%:*}" -v key="${entry#*:}" '
+            { line = $0; sub(/\r$/, "", line) }
+            line ~ /^[^ #]/ { inside = (line == section ":") }
+            inside && index(line, "  " key ":") == 1 {
+                if (NR == FNR) { wanted = line; next }
+                if (wanted != "") { print wanted; next }
+            }
+            NR != FNR { print }
+        ' "${reference}" "${runtime}" > "${runtime}.tmp"
+        mv "${runtime}.tmp" "${runtime}"
+    done
+    echo "whisper-webui: reglages remis a la valeur de la reference (${RESET_KEYS})"
+}
+
+reinitialise
 
 if [ "$#" -eq 0 ]; then
     set -- python app.py

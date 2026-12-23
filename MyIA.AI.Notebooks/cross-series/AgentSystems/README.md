@@ -1,12 +1,26 @@
-# Systèmes d'agents — que faut-il décider une seconde fois ?
+# AgentSystems — systèmes d'agents composables
 
 [↑ Projets transversaux](../README.md) · [Tous les carnets](../../README.md) · [Évaluer avant de livrer →](../Evaluation-Livraison/README.md)
+
+Cette série présente quatre carnets pour construire et évaluer des systèmes d'agents composables, de la perception à l'action. Elle étudie les interfaces entre composants, les garde-fous d'exécution, la valeur d'une observation et la comparaison de décideurs ou de harnais. Les deux premiers carnets existent en Python, C# et Rust ; les deux suivants sont en Python.
+
+La boucle étudiée sépare perception, représentation, inférence, décision, vérification, exécution et observation. Un décideur déterministe ou un modèle peut prendre place derrière une interface, tandis que les vérifications du système restent explicites.
 
 Le premier fichier de ventes a demandé du travail. Il a fallu reconnaître un tableau, décider de le séparer en colonnes, puis choisir comment traiter chacune d'elles. Un autre fichier arrive. Ses chiffres ont changé, sa forme vous est familière. Faut-il reprendre toute l'analyse ?
 
 En réutilisant ses décisions, un agent peut traiter le second fichier sans consulter une seule fois le mécanisme qui les a produites. Il peut aussi reproduire, avec une grande efficacité, un choix devenu coûteux. Toute la difficulté est de savoir **ce qui doit rester vrai pour qu'une décision soit réutilisable**.
 
 Cette série s'adresse aux lecteurs qui connaissent les classes et les interfaces dans un langage de programmation. Elle part d'une règle déterministe. Vous apprendrez à isoler la partie qui décide, à contrôler le plan obtenu et à mesurer ce que change le remplacement d'un composant. Les probabilités conditionnelles sont utiles pour étudier le prix d'une observation au deuxième palier.
+
+## Objectifs d'apprentissage
+
+À l'issue de la série, vous pourrez :
+
+1. Décrire la boucle perception → action comme un squelette réutilisable.
+2. Remplacer un décideur derrière une interface et comparer les coûts et les décisions obtenus.
+3. Vérifier la couverture d'un plan et limiter une recherche qui ne converge pas.
+4. Mesurer l'amortissement d'une politique découverte puis rejouée sans nouvelle inférence.
+5. Calculer la valeur attendue d'une observation et la comparer à son coût avant de la demander.
 
 ## Comment lire ce README — Découverte
 
@@ -25,7 +39,18 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 | 03 | [Trois décideurs sur le même corpus](AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb) | Comparer la place occupée, les appels au modèle et la reconstruction des fichiers. | Licence avancée | [Une mauvaise généralisation](#autour-de-03--une-mauvaise-généralisation) |
 | 04 | [Un modèle et trois façons de guider ses appels](AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb) | Lire la trace d'un appel d'outil, diagnostiquer une erreur et évaluer le coût d'une tentative de réparation. | Recherche | [Les limites d'une reprise](#autour-de-04--les-limites-dune-reprise) |
 
+### Progression, prérequis et exercices
+
+Le carnet 01 pose la boucle, ses interfaces et la *safety bound* qui arrête une découverte divergente. Le 02 y ajoute le choix des observations : leur valeur attendue d'information (EVOI) est la baisse moyenne du risque bayésien ; l'agent observe si l'EVOI dépasse le coût. Le 03 reprend l'interface `Cerveau` et le catalogue du 01 pour comparer trois décideurs, dont une cascade hybride, et produire un verdict qui nomme le gagnant et son coût. Le 04 reprend la boucle du 01 pour comparer des harnais, dont un harnais minimal Semantic Kernel. Les versions d'un même carnet 01 ou 02 portent chacune le parcours complet et ses exercices.
+
+- **01** : environ 1 h 30 ; connaissance des classes et du polymorphisme. Les exercices proposent notamment d'étendre la perception, d'écrire une opération inversible et de brancher un autre décideur.
+- **02** : après le 01 ; les exercices et la bibliographie du carnet approfondissent la valeur de l'information.
+- **03** : après le 01 ; environ 2 h. Les exercices explorent notamment une clé de catalogue plus fine et le routage par forme.
+- **04** : après le 01 ; environ 1 h 30. Les exercices invitent à lire les divergences entre harnais, ajouter une calculatrice et mesurer la stabilité d'un verdict sur plusieurs graines.
+
 ## Approfondissements — Licence et recherche
+
+- **02b — [Perception active à deux étapes](AgentSystems-02b-Perception-Active-Deux-Etapes-Python.ipynb)** : après le 02, comparez une règle myope et une politique qui tient compte de la possibilité d'acheter une seconde lecture. Vérifiez le coût de chaque politique sur toutes les branches, puis ramenez le budget à une seule lecture pour isoler l'effet de l'horizon.
 
 ### Autour de 01 — Le plan incomplet
 
@@ -58,7 +83,7 @@ Le banc d'essai fournit les mêmes données synthétiques à une règle détermi
 | Stratégie hybride | 85 449 octets | 6 | 47,4 % |
 | Modèle de langue | 65 199 octets | 8 | 50,0 % |
 
-Les trois passages restituent les fichiers à l'identique. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
+Le banc suit aussi, pour chaque décideur, l'issue de l'invariant de couverture : chaque segment original doit recevoir un traitement final. Cette quatrième mesure est distincte de la restitution à l'identique, que réussissent les trois passages. Pour expliquer le volume plus élevé de la stratégie hybride, suivez la première décision qu'elle réutilise à mauvais escient. Elle a appris à conserver tel quel un segment binaire aléatoire avec l'opération `store`. Sa clé de catalogue range ensuite un fichier mixte sous la même étiquette. L'agent économise une consultation et perd l'occasion de compresser des données qui s'y prêtaient.
 
 Le modèle de langue économise 807 octets par rapport aux règles. Ce classement ne vaut qu'entre ces trois décideurs. Sur le même corpus, [Compression-07b](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb) compresse les huit fichiers d'un seul bloc avec `lzma` en 64 888 octets, soit moins que les trois passages et sans aucun appel. Ce total ne contient pas la table des noms et des longueurs qu'il faudrait pour séparer à nouveau les fichiers, mais elle est trop petite pour combler l'écart de 311 octets avec le modèle de langue.
 
@@ -87,15 +112,21 @@ Une autre épreuve fait renvoyer à un outil une valeur plausible mais fausse. L
 - **03.** Prévoyez Python, `semantic-kernel` et `openai`. Le carnet attend le modèle `swift-1.5-27b` sur le service vLLM déclaré par `VLLM_BASE_URL` dans la [configuration GenAI](../../GenAI/.env.example), avec les droits d'accès nécessaires. La sonde initiale vérifie le service. Conservez les données synthétiques pour l'essai, car des extraits de segments sont transmis au modèle.
 - **04.** Ajoutez `httpx` et `matplotlib`. La capture utilise `qwen2.5:7b` sur Ollama à l'adresse `http://localhost:11434/v1`. Les variables `OLLAMA_BASE` et `OLLAMA_MODEL` permettent de changer la destination et le modèle. Le client emploie une clé factice adaptée au service local. Une API authentifiée demanderait aussi de modifier la configuration du client.
 
-### Comparer les versions du premier carnet
+### Jumeaux C# et Rust
 
-Commencez par vérifier qu'on récupère les octets d'origine. En C#, Brotli prend la place de LZMA pour le traitement binaire. En Rust, le flux zlib stocke les données sans compression et l'opération nommée `lzma` les recopie. Ces variantes peuvent toutes réussir l'aller-retour. Pour comparer des taux de compression, il faudrait d'abord rendre les traitements équivalents.
+Les carnets 01 et 02 suivent le même plan en Python, C# et Rust ; le premier portage Rust ajoute une section sur les particularités du langage. Les carnets 03 et 04 sont disponibles en Python seulement. Le 03 s'appuie sur le connecteur Semantic Kernel de Compression-07b ; son portage demanderait un harnais équivalent.
+
+Les sorties Rust sont comparées à la référence Python à l'aide du [registre de conformité différentielle](../../../scripts/notebook_tools/rust_conformance.d/). Commencez par vérifier qu'on récupère les octets d'origine. En C#, Brotli prend la place de LZMA pour le traitement binaire. En Rust, le flux zlib stocke les données sans compression et l'opération nommée `lzma` les recopie. Ces variantes peuvent toutes réussir l'aller-retour. Pour comparer des taux de compression, il faudrait d'abord rendre les traitements équivalents.
 
 ## Pour aller plus loin — Recherche
 
 Essayez d'enrichir la clé du catalogue avec une caractéristique qui distingue le fichier mixte du binaire aléatoire. Avant de relancer le banc, écrivez ce qui vous ferait adopter cette clé. Combien d'octets doit-elle économiser ? Combien de consultations supplémentaires êtes-vous prêt à payer ? Reprenez la même démarche pour comparer les harnais sur plusieurs tirages. Le [protocole d'évaluation](../Evaluation-Livraison/README.md) montre comment arrêter les critères avant de lire les résultats.
 
-Vous pouvez aussi extraire les primitives de 01 dans un module et les réutiliser sur une autre tâche. La difficulté consiste à décider quelles vérifications restent valables lorsque l'on remplace les segments de fichiers par des objets d'un autre domaine.
+Vous pouvez aussi extraire les primitives de 01 dans un module et les réutiliser sur une autre tâche, comme proposé dans l'[EPIC #26930](https://github.com/jsboige/CoursIA/issues/26930). La difficulté consiste à décider quelles vérifications restent valables lorsque l'on remplace les segments de fichiers par des objets d'un autre domaine.
+
+## Position dans les séries
+
+Ce projet présente une méthode transversale : il assemble perception, raisonnement symbolique, recherche et rejeu d'une politique, plutôt que de traiter un seul domaine métier. Ce projet mobilise les séries Search, SymbolicAI, GenAI, ML et Compression. Il s'appuie notamment sur les primitives de Compression-07b et se distingue des études de cas centrées sur un domaine et des autres projets transversaux.
 
 ## Ressources
 

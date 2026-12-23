@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 003be1c7e023b9386189d7156f3254a245e8dff1
+csharp_sha: 32e7f194dd4d7b4289cdc146d5e3131c4342bf38
+content_python_sha: fdeaf3cfc05666f405ed3abeca238b90792e7bb342f72b978e06faa8af4d5eee
+content_csharp_sha: 684fe5962a3ade0bef79b8eb8214182f2bd38703d1bae70bf43d379b118b89f3
+reason: '#32354 : edition markdown seule de 05e-CSharp (cellule 31, s05e-cs-final
+  : clause et pieces d''origine dans Search-05 en C# retirees, fausses depuis la coupe
+  #31826). Fusion de origin/main (673819cd5c9e) : le blob Python est celui du main
+  courant (003be1c7, inchange depuis l''audit 0014 du 16/12 #31825, content_python_sha
+  fdeaf3cf identique). Re-attestation post-fusion : l''audit 0021 avait ete pose sur
+  une base perimee (Python 2a6cd2cc, avant #32435).'
+audit_kind: manual

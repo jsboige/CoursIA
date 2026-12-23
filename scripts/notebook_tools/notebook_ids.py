@@ -44,6 +44,7 @@ import json
 import re
 import secrets
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -127,7 +128,12 @@ def read_id(path: Path) -> str | None:
         nb = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    metadata = nb.get("metadata")
+    return id_from_notebook(nb)
+
+
+def id_from_notebook(notebook: Mapping[str, object]) -> str | None:
+    """Extrait l'identifiant déclaré sans lecture ni validation du format."""
+    metadata = notebook.get("metadata")
     coursia = metadata.get("coursia") if isinstance(metadata, dict) else None
     if isinstance(coursia, dict):
         ident = coursia.get("id")
