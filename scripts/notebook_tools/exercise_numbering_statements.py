@@ -131,7 +131,7 @@ def _full_number(text: str) -> str | None:
 
 #: Le premier commentaire (ou la premiere ligne de docstring) d'une cellule
 #: de code.
-_COMMENT_LINE_RE = re.compile(r"^\s*(?:#|//|<!--)\s*(.*)$")
+_COMMENT_LINE_RE = re.compile(r"^\s*(?:#|//|<!--)\s*(.*)$", re.DOTALL)
 
 #: Un commentaire (ou un titre) qui COMMENCE par le mot d'exercice : il
 #: DECLARE un exercice ; celui qui ne fait que le mentionner y fait
