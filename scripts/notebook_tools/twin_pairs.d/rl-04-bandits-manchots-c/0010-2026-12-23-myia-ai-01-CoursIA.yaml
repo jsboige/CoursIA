@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: e73f73ffe70cd848c4a8bef0b00c85ae624520c2
+csharp_sha: b2d78c5d1c8de5d9e4f151e11628ff37913a9d26
+content_python_sha: 8e94e20dcb082cda5a5722d2235f7e9f43de5967d6ea49020811444b582d8e0a
+content_csharp_sha: cadcf83ac6e8d362e623437bad06ae7d6c20b08c2a4a4636b6b9d0d9a38415be
+rust_sha: 2091e970132102f60f9b89f189522587134cb74b
+content_rust_sha: a47fcad5ba4fb4a8850f49189d0e6914cccbc52fe8b9946c54022c79b991b1ee
+reason: Meme consigne epsilon = c/t a l exercice 2, memes etiquettes de regret lineaire
+  pour le glouton et epsilon fixe (tableau et texte), memes 100 tirages de warmup
+  (10 bras x 10). Les regrets chiffres different par les tirages propres a chaque
+  langage et seul le Python porte la table comparative des strategies en c47. Attestation
+  refaite apres fusion de main, sur les deux carnets fusionnes.
+audit_kind: manual
