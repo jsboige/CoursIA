@@ -13,7 +13,7 @@
 #   pip install -r requirements.txt
 #
 # Note: setup_pyphi_env.ps1 installe sa propre liste
-# (pyphi/numpy/scipy/ipykernel/matplotlib) et ignore ce fichier ; ce requirements.txt
+# (pyphi/numpy/scipy/ipykernel/matplotlib/pandas) et ignore ce fichier ; ce requirements.txt
 # est la source de verite complete pour un install manuel ou `pip install -e .`
 # (cf. ICT-Series/pyproject.toml).
 #
@@ -23,8 +23,8 @@
 # fichier QU'EN CAS DE SUCCES, l'artefact reste byte-identique a la version
 # committe : qui compare ensuite les signatures lit un « aucune derive » VACUE.
 # Verifier la completude de l'env AVANT d'interpreter une comparaison de drift.
-# Dependance declaree MAIS non importee : networkx (mention prose README only,
-# aucun `import networkx` dans ict/ ni les notebooks) -> retiree d'ici.
+# networkx n'est pas requis par la serie : seul ICT-46b l'importe (section
+# optionnelle plus bas), aucun module de ict/ ne s'en sert.
 
 # Core (strates PyPhi)
 pyphi==1.2.0                 # IIT computation -- epingle l'env sur Py3.9 + NumPy<2
@@ -50,18 +50,35 @@ antropy<0.2                  # entropies non lineaires (Higuchi, Lempel-Ziv) --
                              # lziv_complexity(sequence, normalize=False) existent
                              # a signatures identiques depuis 0.1.9 (verifie wheel).
 
+# Utilitaires importes par quelques carnets ICT
+scikit-learn>=1.2            # lentilles ICT-35 et ICT-36h (sondes, validation imbriquee)
+joblib>=1.3.0                # ICT-36h (calculs en parallele)
+fooof>=1.1                   # ICT-36f (parametrisation de spectres)
+rdflib>=7.0                  # ICT-46b (graphe RDF)
+owlrl>=0.4.0                 # ICT-46b (inference OWL RL)
+
 # Visualisation (massivement utilisee par les notebooks ICT : trajectoires, heatmaps, EWS)
 matplotlib
+
+# Coeur du paquet `ict` (memes bornes que ICT-Series/pyproject.toml)
+pandas                       # ict.bridges.make_panel_did et une vingtaine de carnets
+cryptography>=3.4,<44        # ict/extracts_tiers.py (corpus chiffre de la partie 3
+                             # d'ICT-Argumentation) ; <44 = dernier train Python 3.9
 
 # --- Optionnel (strates LLM/SAE, GPU requis) -------------------------------
 # De-commenter pour les strates ICT-21/22/24 + ICT-SAE-JLens, ou installer via
 # `pip install -e .[llm]` depuis ICT-Series/ (cf. pyproject extras).
 # torch
 # transformers
+# datasets>=5.0              # ICT-17 (jeu de donnees)
+# trl>=1.10                  # ICT-17 (entrainement GRPO)
+# peft>=0.13.0               # ICT-17 (adaptateurs LoRA)
 
 # --- Optionnel (utilitaires ponctuels, 1-2 usages) -------------------------
-# pandas        # pip install -e .[extras]
-# sympy
+# sympy                              # pip install -e .[extras]
+# networkx dowhy web3                # ICT-46b (sa mesure M6 lance aussi anvil, de Foundry)
+# jpype1                             # oracle TweetyProject (ict/tweety_bridge.py) :
+#                                    # JAR et JDK par SymbolicAI/Tweety/scripts/download_tweety_tools.py
 
 # --- Dev / tests -----------------------------------------------------------
 # pytest        # pip install -e .[dev] ; suite : python -m pytest ICT-Series/tests/

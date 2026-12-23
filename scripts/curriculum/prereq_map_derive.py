@@ -414,10 +414,15 @@ def introduction_gaps(
     plus (prérequis auto-déclaré : le carnet pose et consomme le concept,
     ce n'est pas un trou d'arc).
 
-    La taxonomie déclare ses prérequis à l'intérieur d'une série : un
-    prérequis d'une autre série n'existe pas dans le corpus (mesure au
-    10/12/2026 : 1415 références, 0 inter-séries). Le rapprochement se fait
-    donc sur l'arc de la série du consommateur.
+    Le rapprochement se fait sur l'arc de la série du consommateur : un trou
+    exige un producteur POSTÉRIEUR de cet arc, c'est lui le candidat. Un
+    prérequis qu'aucun carnet de l'arc n'enseigne — ni avant, ni après — n'est
+    donc pas un trou d'arc : il n'y a rien à y réintroduire. C'est le cas d'un
+    prérequis déclaré dans une autre taxonomie et enseigné seulement par elle
+    (mesure du 10/12/2026 : 1415 références, 0 inter-séries ; première le
+    21/12/2026, tranche SciencesCalcul Physique 1/2 : InfoQuant-03 requiert
+    « Règle de Born », enseignée par la série Physique). Cette dépendance
+    reste publiée par la carte, section « Arêtes de prérequis inter-séries ».
     """
     arc = arc_positions(series_list)
     producers = concept_producers(series_list)
@@ -465,6 +470,11 @@ def introduction_gaps(
                         and arc[path][0] == consumer_series
                         and arc[path][1] > consumer_key
                     )
+                    if not later:
+                        # Aucun producteur dans l'arc du consommateur (prérequis
+                        # d'une autre série, ou notion que l'arc n'enseigne pas) :
+                        # pas de trou d'arc, donc pas de candidat à proposer.
+                        continue
                     elsewhere = sorted(
                         path for path in sources if arc.get(path, ("", ()))[0] != consumer_series
                     )

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -58,9 +59,9 @@ def scan_against_base(head_text: str, base_text: str, label: str) -> tuple[int, 
     base_p.write_text(base_text, encoding="utf-8")
     head_p.write_text(head_text, encoding="utf-8")
     proc = subprocess.run(
-        ["python", str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
+        [sys.executable, str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
-        env={"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PATH": "C:\\Program Files\\Python313"},
+        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
     )
     if proc.returncode not in (0, 2):
         raise RuntimeError(f"organ crashed for {label}: rc={proc.returncode}\nstderr={proc.stderr}")
