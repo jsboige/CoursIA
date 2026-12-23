@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 3b1b566129138f1afb6adb562c6087f6ab13f4fd
+csharp_sha: 2483478d9d916eeb2ece9efa29285df030c0b0f8
+content_python_sha: 230314a268487a8e7d9887f1728af71c56416c68ecd5e99d46fb0cf0702cac26
+content_csharp_sha: 8158009c0cac0837b453209024acc5169a1c28ae041181b7f5cdd51a8ccbf65b
+reason: 'Relecture ai-01 du 2026-12-22 : qui joue a l''info-set Kpb (J1, se coucher
+  ou suivre), sens du regret cumule negatif, distinction CFR (un regret par information
+  set, pondere par pi_{-i}) ; limite du modele (probabilite de la donne hors calcul).
+  Cellule 9 re-executee, sorties reelles ; figure matplotlib Python seule, jumeau
+  C# sans matplotlib (asymetrie de support visuel deja declaree), algorithme inchange.'
+audit_kind: manual
