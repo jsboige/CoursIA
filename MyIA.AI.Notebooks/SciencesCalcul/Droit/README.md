@@ -6,7 +6,7 @@ pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 
 # Droit — des règles écrites aux calculs contrôlés
 
-Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose deux carnets jumeaux, Python et C#, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
+Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose des carnets jumeaux en Python, C# et Rust, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
 
 ## Que change une exception dans un calendrier de contrats ?
 
@@ -18,7 +18,7 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 
 ## Comment lire ce README — Découverte
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les deux langages, partez du même calendrier et des mêmes hypothèses.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les langages, partez du même calendrier et des mêmes hypothèses.
 
 ## Méthode et cadrage du pilote
 
@@ -42,7 +42,7 @@ Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsb
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) |
+| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb), [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) ou [Rust](Droit-01-Successions-CDD-Recherche-Bornee-Rust.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans le langage choisi | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
 
 ### Deux questions entre deux contrats
 
@@ -76,7 +76,7 @@ La recherche maximise le **nombre de contrats**. La couverture se lit ensuite su
 
 ### Quatre calendriers à juger à la main
 
-Les deux versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
+Les versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
 
 Dans chaque ligne ci-dessous, le premier contrat occupe les jours 0 à 5. Masquez les deux dernières colonnes et déduisez le verdict de l'écart et du motif du contrat suivant.
 
@@ -103,6 +103,12 @@ La variante volontairement fautive mémorise seulement le jour de fin, retient l
 - **Prédire le calendrier E.** Un contrat saisonnier de trois jours est suivi sans interruption d'un remplacement de six jours. Écrivez les deux verdicts attendus avant de les comparer au calcul.
 - **Additionner les écarts.** Complétez `ecart_cumule` et `borne_carence_cumulee`, les calculs de l'écart cumulé et de la somme des carences. Dans la lecture `toujours`, l'écart cumulé est au moins égal à cette somme ; pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
 
+### Niches et contournements fiscaux
+
+Le carnet [Droit-02](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) applique la même démarche en cinq temps à un régime d'épargne **fictif**, écrit pour le carnet et inspiré de la méthode du [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb). On lit la règle article par article, on traduit chaque opération autorisée en code, puis une recherche bornée énumère les séquences licites. Elle trouve un plan que la lettre autorise sans que personne l'ait décrit. Un invariant, argumenté opération par opération et testé depuis les positions visitées, montre qu'aucune séquence ne fait mieux : c'est le plafond. On rédige alors la correction, on mesure l'effet induit qu'elle crée sur les cas légitimes, et un contre-témoin montre ce qu'une correction à moitié rédigée laisse passer.
+
+Python seul, avec la bibliothèque standard, et trois exercices. Aucune règle du carnet n'existe dans un code réel. La qualification d'une opération réelle demande le texte en vigueur, la doctrine et un examen professionnel.
+
 ## Installation — Pratique
 
 Toutes les sorties sont lisibles sur place. Les calculs se font hors ligne avec la seule bibliothèque standard du langage choisi ; en Python elle comprend notamment `dataclasses`. Depuis la racine du dépôt, préparez JupyterLab pour la version Python.
@@ -124,11 +130,17 @@ jupyter kernelspec list
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb
 ```
 
+Pour la version Rust, installez et enregistrez le noyau evcxr selon la [préparation des noyaux](../../../docs/reference/kernels-runtime.md), puis sélectionnez `rust` dans Jupyter et exécutez les cellules dans l'ordre.
+
 ## Pour aller plus loin — Recherche
 
 Le troisième exercice propose une propriété générale. Vérifier l'inégalité sur les calendriers disponibles donne des exemples. La démontrer pour toute chaîne admise par les deux conditions demanderait de préciser les hypothèses, puis de raisonner sur les contrats successifs. Le [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) permet de suivre le passage d'une recherche bornée à une preuve formelle.
 
 D'autres limites exigent de revenir aux sources. La durée totale englobe les renouvellements sans contrôler leur nombre maximal au titre de L. 1243-13. Les changements de salarié, les accords de branche effectivement applicables et la jurisprudence sur la requalification restent en dehors du modèle.
+
+### Lire un dossier sous un indice nouveau — Révision pénale
+
+Le carnet [Droit-04](Droit-04-Reouverture-Revision-Probatoire-Python.ipynb) applique le même contrat des cinq points à un autre terrain : la révision d'une condamnation définitive, ouverte par l'article 622 du code de procédure pénale lorsqu'un fait nouveau ou un élément inconnu de la juridiction au jour du procès fait naître un doute sur la culpabilité. On y suit une affaire fictive, chiffrée en cotes et en facteurs de vraisemblance : un indice peut exclure, fragiliser une pièce existante ou ne rien changer. Les contrôles sont un recalcul en arithmétique exacte, un dénombrement et deux énumérations exhaustives ; le contre-témoin est l'erreur du procureur, reproduite puis corrigée. Une recherche en fichier montre l'effet de sélection d'une concordance. Les chiffres d'activité cités viennent du Rapport annuel 2025 de la Cour de cassation.
 
 ## Sources et licences
 

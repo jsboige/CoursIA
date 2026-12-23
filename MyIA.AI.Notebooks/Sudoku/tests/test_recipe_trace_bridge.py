@@ -20,7 +20,9 @@ de test a six grilles, ce que le pont mesure :
 5. une recette muette rend ``no_match`` ;
 6. ``transcribed_rule`` reconnait six transcriptions pour cinq noms, les deux
    orientations de ``pointing_pair`` partageant un nom. Le classement va de la
-   recette vers la regle : ``no_match`` ne dit pas que la regle est muette.
+   recette vers la regle : ``no_match`` ne dit pas que la regle est muette ;
+7. la chaine complete part d'une recette produite par ``recipe_evolution``
+   (graine 42, six generations) et mene au document de trace verifie.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ SUDOKU = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SUDOKU))
 sys.path.insert(0, str(SUDOKU / "scripts"))
 
+import recipe_evolution as evolution                          # noqa: E402
 import recipe_kernel as rk                                    # noqa: E402
 import recipe_search as rs                                    # noqa: E402
 import recipe_trace_bridge as bridge                          # noqa: E402
@@ -273,3 +276,61 @@ def test_transcription_recognised_by_key_not_name() -> None:
     impostor = replace(BROKEN, name="naked_single")
     assert bridge.transcribed_rule(renamed) == "naked_single"
     assert bridge.transcribed_rule(impostor) is None
+
+
+# --------------------------------------------------------------------------- #
+# 7. Chaine complete : recette evoluee -> document de trace verifie
+# --------------------------------------------------------------------------- #
+
+EVOLVED_WITNESS = "r1ad3f7b9b4"
+
+
+@pytest.fixture(scope="module")
+def evolved(subset: list[str], solutions: dict[str, list[int]]) -> dict:
+    """Recherche evolutive, graine 42, population 16, budget 60, six generations."""
+    return evolution.evolve(puzzles=subset, solutions=solutions, algorithm="ga",
+                            seed=42, population=16, budget=60, generations=6,
+                            max_steps=10)
+
+
+def test_seed_42_run_produces_the_witness_recipe(evolved) -> None:
+    """La graine 42 produit la recette temoin a la sixieme generation, reproductible."""
+    assert len(evolved["history"]) == 6
+    assert evolved["evaluations"] == 50
+    assert evolved["useful_count"] == 18
+    assert evolved["best"]["name"] == EVOLVED_WITNESS
+
+
+def test_evolved_recipe_reaches_verified_document(
+        evolved, subset, solutions) -> None:
+    """La recette evoluee, premier pas du document, est acceptee par le controle natif.
+
+    L'ordre natif par defaut rejette le document : le premier pas est fidele
+    mais la continuite echoue, car ``hidden_single`` ne vient pas en premier.
+    Avec ``hidden_single`` en tete de l'ordre, le document entier est accepte.
+    """
+    grid = subset[0]
+    recipe = next(r for r in evolved["useful_recipes"] if r.name == EVOLVED_WITNESS)
+    verdict = bridge.classify(recipe, grid, solutions[grid])
+    assert verdict.kind == bridge.KIND_REPRESENTED
+    assert verdict.rule == "hidden_single"
+    assert verdict.oracle_valid is True
+
+    default_doc, native = bridge.verified_trace_document(grid)
+    assert native.accepted is True
+    default_doc["steps"][0] = bridge.recipe_document_step(verdict)
+    rejected = verify_document(default_doc)
+    assert rejected.accepted is False
+    assert rejected.fidelity_ok is True
+    assert rejected.continuity_ok is False
+
+    order = ["hidden_single"] + [
+        rule for rule in InferenceSolver.RULE_ORDER if rule != "hidden_single"]
+    doc, native = bridge.verified_trace_document(grid, order)
+    assert native.accepted is True
+    doc["steps"][0] = bridge.recipe_document_step(verdict)
+    accepted = verify_document(doc)
+    assert accepted.accepted is True
+    assert accepted.schema_ok and accepted.continuity_ok and accepted.fidelity_ok
+    assert accepted.terminal_ok and accepted.oracle_ok
+    assert accepted.n_steps == len(doc["steps"]) > 1

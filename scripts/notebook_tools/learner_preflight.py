@@ -7,7 +7,8 @@ Usage:
 
 Profils alignés sur docs/parcours.qmd :
     - local     : Python 3.10+, Jupyter, sans GPU, sans .NET, sans Docker
-    - dotnet    : local + .NET 9 SDK + Lean 4 sous WSL (kernel ML.NET)
+    - dotnet    : local + .NET 9 SDK (kernel ML.NET) + Lean 4 (natif sous
+                  Linux et macOS, via WSL sous Windows)
     - genai     : dotnet + Docker + GPU NVIDIA + clés d'API présentes
 
 Code retour :
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -138,9 +140,9 @@ class Report:
 STAGES: dict[str, tuple[str, ...]] = {
     "local":  ("Premier notebook (Python + Jupyter)",),
     "dotnet": ("Premier notebook (Python + Jupyter)",
-              "Carnets .NET / Lean (SDK + WSL + lake)"),
+              "Carnets .NET / Lean (SDK + lake, via WSL sous Windows)"),
     "genai":  ("Premier notebook (Python + Jupyter)",
-               "Carnets .NET / Lean (SDK + WSL + lake)",
+               "Carnets .NET / Lean (SDK + lake, via WSL sous Windows)",
                "Carnets GenAI (GPU + Docker + cles API)"),
 }
 
@@ -339,58 +341,75 @@ def _dotnet_sdk_present(minimum: str = "9.0") -> Finding:
 
 
 def _lean_present() -> Finding:
-    """Lean 4 sous WSL : on regarde `wsl --status` puis `lake --version` dans WSL.
+    """Lean 4 : `lake --version` en shell de connexion.
+
+    Sous Windows, on regarde `wsl --status` puis `lake --version` dans WSL.
+    Ailleurs, Lean est natif : `bash -lc` direct. Le nom du constat reste
+    `lean4_wsl` sur tous les systèmes, pour les consommateurs de la sortie JSON.
 
     Avant : `ok=True` etait rendu des que `wsl --status` retournait (meme avec
     rc != 0). Un lake casse etait declare pret. Cf. arbitrage adjoint
     2026-10-02T03:01:43Z sur #18208 : tester les rc explicitemtement.
     """
-    if shutil.which("wsl") is None:
-        return Finding(
-            name="lean4_wsl",
-            ok=False,
-            detail="WSL absent (requis pour Lean 4 sur Windows)",
-            repair="Installer WSL : `wsl --install`. Voir docs/reference/kernels-runtime.md §Lean.",
-        )
-    try:
-        out = subprocess.run(
-            ["wsl", "--status"],
-            check=False,
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=10,
-        )
-    except subprocess.TimeoutExpired:
-        return Finding(
-            name="lean4_wsl",
-            ok=False,
-            detail="`wsl --status` timeout",
-            repair="Voir docs/reference/kernels-runtime.md §Lean.",
-        )
-    if out.returncode != 0:
-        return Finding(
-            name="lean4_wsl",
-            ok=False,
-            detail=f"`wsl --status` rc={out.returncode} : {(out.stderr or out.stdout or '').strip()[:120]}",
-            repair="Démarrer WSL (`wsl --install` puis reboot) ; voir docs/reference/kernels-runtime.md §Lean.",
-        )
+    windows = platform.system() == "Windows"
+    if windows:
+        if shutil.which("wsl") is None:
+            return Finding(
+                name="lean4_wsl",
+                ok=False,
+                detail="WSL absent (requis pour Lean 4 sur Windows)",
+                repair="Installer WSL : `wsl --install`. Voir docs/reference/kernels-runtime.md §Lean.",
+            )
+        try:
+            out = subprocess.run(
+                ["wsl", "--status"],
+                check=False,
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=10,
+            )
+        except subprocess.TimeoutExpired:
+            return Finding(
+                name="lean4_wsl",
+                ok=False,
+                detail="`wsl --status` timeout",
+                repair="Voir docs/reference/kernels-runtime.md §Lean.",
+            )
+        if out.returncode != 0:
+            return Finding(
+                name="lean4_wsl",
+                ok=False,
+                detail=f"`wsl --status` rc={out.returncode} : {(out.stderr or out.stdout or '').strip()[:120]}",
+                repair="Démarrer WSL (`wsl --install` puis reboot) ; voir docs/reference/kernels-runtime.md §Lean.",
+            )
+    commande = ["bash", "-lc", "lake --version"]
+    remede_timeout = "Vérifier l'install Lean via elan ; voir docs/reference/kernels-runtime.md."
+    remede_echec = (
+        "Installer Lean via elan (https://github.com/leanprover/elan) puis "
+        "`elan toolchain install stable` ; voir docs/reference/kernels-runtime.md §Lean."
+    )
+    if windows:
+        commande = ["wsl", *commande]
+        remede_timeout = "Vérifier l'install Lean via elan dans WSL ; voir docs/reference/kernels-runtime.md."
+        remede_echec = "Réinstaller Lean via elan : `elan toolchain install stable` ; voir docs/reference/kernels-runtime.md §Lean."
+    libelle = "wsl bash" if windows else "bash"
     try:
         out2 = subprocess.run(
-            ["wsl", "bash", "-lc", "lake --version"],
+            commande,
             check=False, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
         )
     except subprocess.TimeoutExpired:
         return Finding(
             name="lean4_wsl",
             ok=False,
-            detail="`wsl bash -lc 'lake --version'` timeout",
-            repair="Vérifier l'install Lean via elan dans WSL ; voir docs/reference/kernels-runtime.md.",
+            detail=f"`{libelle} -lc 'lake --version'` timeout",
+            repair=remede_timeout,
         )
     if out2.returncode != 0:
         return Finding(
             name="lean4_wsl",
             ok=False,
             detail=f"`lake --version` rc={out2.returncode} : {(out2.stderr or out2.stdout or '').strip()[:120]}",
-            repair="Réinstaller Lean via elan : `elan toolchain install stable` ; voir docs/reference/kernels-runtime.md §Lean.",
+            repair=remede_echec,
         )
     ver = (out2.stdout or "").strip() or "?"
     return Finding(

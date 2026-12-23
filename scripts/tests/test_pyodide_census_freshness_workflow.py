@@ -27,6 +27,7 @@ vert une fois restauré.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -143,14 +144,57 @@ def test_le_drapeau_advisory_est_sonde_avant_emploi(texte: str, yaml: object) ->
     assert "#30004" in run, "l'annotation doit nommer la PR qui a introduit le drapeau"
 
 
-def test_le_detecteur_declenche_sur_les_carnets(texte: str, yaml: object) -> None:
-    """La derive est consecutive a ce que la PR a change : la PR qui l'a
-    provoque doit etre prevenue -- donc le detecteur doit y tourner."""
+def _garde_du_registre(source: str):
+    """La garde absorbee du registre dont le workflow d'origine est `source`.
+
+    L'absorption (#22209, tranche 63) a deplace les `paths:` du declencheur
+    `pull_request` vers le registre de la voie rapide : le workflow ne les
+    porte plus, c'est la garde qui selectionne le garde. La lecture se fait
+    par le registre charge (une seule source de verite), pas par une copie.
+    """
+    if str(RACINE / "scripts" / "ci") not in sys.path:
+        sys.path.insert(0, str(RACINE / "scripts" / "ci"))
+    import fast_lane_registry as reg  # noqa: PLC0415
+
+    for groupe in reg._REQUIRED_GROUPS:
+        for garde in getattr(reg, groupe):
+            if garde.source == source:
+                return garde
+    return None
+
+
+def test_le_detecteur_ne_declenche_plus_sur_les_carnets(texte: str, yaml: object) -> None:
+    """Une PR de carnet n'a aucun geste a faire sur le census : son proprietaire est
+    le bot, qui regenere et verifie chaque nuit (#25510, tranche 61). Le detecteur
+    reste joue quand les artefacts du census ou son outillage changent.
+
+    Depuis la tranche 63 (#22209), le declencheur `pull_request` de ce workflow
+    est retire : la selection est celle du registre de la voie rapide. Ce test
+    verifie donc les `paths:` **de la garde**, la ou il verifiait ceux du
+    declencheur -- et il verifie aussi que le declencheur a bien ete retire
+    (la voie rapide REMPLACE le workflow, elle ne s'y ajoute pas)."""
     doc = yaml.safe_load(texte)  # type: ignore[attr-defined]
     triggers = doc.get("on", doc.get(True))
-    paths = triggers["pull_request"]["paths"]
-    assert CHEMIN_CARNETS in paths, (
-        "les carnets sont les entrees du census : %r" % (paths,)
+    assert "pull_request" not in triggers, (
+        "le declencheur `pull_request` doit etre retire : la voie rapide "
+        "remplace le workflow, elle ne s'y ajoute pas : %r" % (triggers,)
+    )
+    garde = _garde_du_registre("pyodide-census-freshness.yml")
+    assert garde is not None, (
+        "la garde absorbee doit etre dans le registre (tranche 63)"
+    )
+    assert garde.absorbed, "la garde doit etre absorbee, pas en ombre"
+    assert garde.blocking is False, "le detecteur ne bloque rien (il nomme)"
+    paths = list(garde.paths)
+    assert CHEMIN_CARNETS not in paths, (
+        "une PR de carnet ne doit plus payer ce detecteur : %r" % (paths,)
+    )
+    cron = yaml.safe_load(  # type: ignore[attr-defined]
+        (RACINE / ".github/workflows/derived-pages-cron.yml").read_text(encoding="utf-8")
+    )
+    assert cron.get("on", cron.get(True))["schedule"], (
+        "sans le balayage nocturne du proprietaire, retirer les carnets d'ici "
+        "laisserait la derive sans aucun lecteur"
     )
     for chemin in CHEMINS_CENSUS:
         assert chemin in paths, "le detecteur doit surveiller %s" % chemin

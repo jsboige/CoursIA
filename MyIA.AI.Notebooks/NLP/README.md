@@ -53,7 +53,7 @@ Pour l'évaluation, reprendre les mêmes données et les mêmes paramètres est 
 
 ## Installation — Découverte et pratique
 
-Créer un environnement Python 3.10 ou ultérieur et le sélectionner comme noyau du notebook. Les besoins dépendent du palier :
+Créer un environnement Python 3.10 ou ultérieur et le sélectionner comme noyau du notebook, puis installer les paquets depuis la racine du dépôt avec `python -m pip install -r MyIA.AI.Notebooks/NLP/requirements.txt`. Les besoins dépendent du palier :
 
 | Usage | Dépendances |
 |---|---|

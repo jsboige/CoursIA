@@ -12,13 +12,14 @@ echo "Racine du projet: $PROJECT_ROOT"
 
 # Charger les variables d'environnement
 if [ -f "$PROJECT_ROOT/.env" ]; then
-    export $(grep -v '^#' "$PROJECT_ROOT/.env" | xargs)
+    source "$SCRIPT_DIR/_env.sh"
+    load_env_file "$PROJECT_ROOT/.env"
 else
     echo "ERREUR: Le fichier .env est introuvable."
     exit 1
 fi
 
-VENV_PYTHON=$VENV_PYTHON_PATH
+VENV_PYTHON="${VENV_PYTHON_PATH:-}"
 echo "Environnement virtuel: $VENV_PYTHON"
 
 # --- Vérification ---
@@ -28,7 +29,7 @@ if [ ! -f "$VENV_PYTHON" ]; then
 fi
 
 # --- Préparation de l'environnement ---
-export PYTHONPATH="$PROJECT_ROOT:$PYTHONPATH"
+export PYTHONPATH="$PROJECT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 echo "PYTHONPATH mis à jour."
 
 export ENABLE_PERFORMANCE_LOGS="True"
@@ -41,7 +42,9 @@ echo "Lancement des tests E2E..."
 echo "---------------------------------------------------------"
 
 TEST_DIR="$PROJECT_ROOT/tests/e2e"
-$VENV_PYTHON -m pytest "$TEST_DIR" -v --html=test_report.html
+# En cas d'echec, le rapport doit quand meme etre deplace (comme dans le .ps1).
+status=0
+"$VENV_PYTHON" -m pytest "$TEST_DIR" -v --html=test_report.html || status=$?
 
 # --- Nettoyage ---
 echo "---------------------------------------------------------"
@@ -53,3 +56,5 @@ if [ -f "$REPORT_PATH" ]; then
     echo "Déplacement du rapport de test vers $DESTINATION_PATH..."
     mv -f "$REPORT_PATH" "$DESTINATION_PATH"
 fi
+
+exit "$status"

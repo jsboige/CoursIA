@@ -14,7 +14,7 @@ Rate limit: 10 calls/min enforced in-process.
 Schema target: <5k tokens (vs ~40k for full quantconnect/mcp-server).
 
 Usage: python server.py
-Config: see docs/quantconnect.md for .mcp.json setup.
+Config: see docs/qc/quantconnect.md for .mcp.json setup.
 """
 
 import base64

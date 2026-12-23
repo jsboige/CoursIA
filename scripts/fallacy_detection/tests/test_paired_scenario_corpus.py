@@ -310,3 +310,45 @@ def test_report_only_does_not_construct_teacher(monkeypatch, tmp_path):
                  "--limit", "1"])
     assert rc == 0
     assert (tmp_path / P.REPORT_NAME).exists()
+
+
+def test_audit_target_mentions_normalises_accents_and_word_boundaries():
+    texts = {"nodes": {"F1": {"fr": ("Appel à la peur", "", [])}}}
+    rows = [
+        {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+         "lang": "fr", "text": "C'est un APPEL A LA PEUR !"},
+        {"arm": "without_fallacy", "pair_id": "b", "target_node": "F1",
+         "lang": "fr", "text": "Un préappel à la peur ne correspond pas."},
+        {"arm": "with_fallacy", "pair_id": "c", "target_node": "F1",
+         "lang": "fr", "text": "Appel à la peur"},
+    ]
+    assert P.audit_target_mentions(rows, texts) == {
+        "matched": 1, "total": 2, "pair_ids": ["a"]}
+    with pytest.raises(ValueError, match="aucun negatif"):
+        P.audit_target_mentions(rows[2:], texts)
+
+
+@pytest.mark.parametrize("title,text", [
+    ("Appel à l’assurance", "un appel à l'assurance"),
+    ("Appel à l'assurance", "un appel à l’assurance"),
+])
+def test_audit_target_mentions_normalises_apostrophes(title, text):
+    texts = {"nodes": {"F1": {"fr": (title, "", [])}}}
+    rows = [{"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+             "lang": "fr", "text": text}]
+    assert P.audit_target_mentions(rows, texts)["matched"] == 1
+
+
+def test_audit_published_does_not_call_teacher_or_write(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(P.G, "HubTeacher", lambda **_kwargs: (_ for _ in ()).throw(
+        AssertionError("l'audit ne doit pas construire de maitre")))
+    monkeypatch.setattr(P.B, "load_texts", _texts)
+    row = {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+           "lang": "fr", "text": "C'est un sophisme 1."}
+    source = tmp_path / "published.jsonl"
+    source.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert P.main(["--audit-published", str(source)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert (report["matched"], report["total"]) == (1, 1)
+    assert report["corpus_sha256"] == P.sha256_file(source)
+    assert list(tmp_path.iterdir()) == [source]

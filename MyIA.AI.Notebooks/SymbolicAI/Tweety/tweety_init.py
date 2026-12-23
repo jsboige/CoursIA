@@ -146,6 +146,18 @@ def _find_libs_dir():
     return None
 
 
+COMMANDE_INSTALLATION = (
+    "python scripts/download_tweety_tools.py --all "
+    "(depuis MyIA.AI.Notebooks/SymbolicAI/Tweety), puis redémarrer le noyau"
+)
+
+
+def _signaler_manque(probleme):
+    """Dit ce qui manque et la commande qui l'installe, même sans ``verbose``."""
+    print(f"ERREUR: {probleme}\n  Installation : {COMMANDE_INSTALLATION}",
+          file=sys.stderr)
+
+
 def init_tweety(verbose=True):
     """
     Initialise l'environnement Tweety (JVM + outils externes).
@@ -178,22 +190,24 @@ def init_tweety(verbose=True):
         if verbose:
             print(f"JDK portable: {jdk_portable.name}")
 
+    # Sans JDK portable ni JAVA_HOME, JPype sait encore trouver un JDK installé
+    # sur le système (paquet Linux, JDK macOS, registre Windows).
     if not os.environ.get("JAVA_HOME"):
-        if verbose:
-            print("ERREUR: JAVA_HOME non defini et JDK portable non trouve.")
-        return False
+        try:
+            jpype.getDefaultJVMPath()
+        except Exception:
+            _signaler_manque("aucun JDK trouvé (ni portable, ni JAVA_HOME, ni système).")
+            return False
 
     # Recherche JARs
     lib_dir = _find_libs_dir()
     if not lib_dir:
-        if verbose:
-            print("ERREUR: Dossier libs non trouve.")
+        _signaler_manque("Dossier libs non trouvé.")
         return False
 
     jar_files = list(lib_dir.glob("*.jar"))
     if not jar_files:
-        if verbose:
-            print("ERREUR: Aucun JAR trouve dans libs/")
+        _signaler_manque("Aucun JAR trouvé dans libs/.")
         return False
 
     # Recherche des bibliothèques natives (DLL/SO pour SAT solvers).

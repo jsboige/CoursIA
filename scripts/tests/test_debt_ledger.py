@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for ``scripts/coordination/debt_ledger.py`` -- the shared debt ledger.
+"""Tests for ``scripts/coordination/ledger/debt_ledger.py`` -- the shared debt ledger.
 
 The ledger is an append-only journal carried by a DEDICATED RooSync workspace
 dashboard; the reducer is the only place where the journal is folded into state,
@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 
@@ -1570,7 +1570,7 @@ def test_evaluate_gpu_pending_held_by_us_in_window_returns_ok_to_run():
     entity = {"machine": "myia-ai-01", "gpu_index": 2}
     now = datetime(2026, 10, 8, 12, 0, 0, tzinfo=timezone.utc)
     rec = _make_gpu_record(
-        "myia-ai-01", 2, "2026-10-08T11:00:00Z",
+        "myia-ai-01", 2, "2026-10-08T10:00:00Z",
         {"state": "held", "holder": "myia-ai-01:CoursIA-2",
          "started_at": "2026-10-08T10:00:00Z",
          "expected_end": "2026-10-08T14:00:00Z"},
@@ -1766,7 +1766,7 @@ def test_cli_check_pending_ok_for_the_holder(tmp_path, capsys):
     Un correctif qui rendrait `HOLD` partout serait pire que le defaut.
     """
     _write_gpu_snapshot(tmp_path, state="held", holder="myia-po-2025:CoursIA-2",
-                        started_at="2026-10-09T06:00:00Z",
+                        started_at="2026-10-09T10:05:00Z",
                         expected_end="2026-10-09T18:00:00Z")
     rc = dl.main(["check_pending", "--ledger", dl.GPU_RESERVATION,
                   "--entity", "myia-ai-01#gpu2", "--state-dir", str(tmp_path),
@@ -2694,7 +2694,9 @@ def test_check_pending_source_git_hold(tmp_path, capsys):
 def test_check_pending_source_git_ok_to_run_for_the_holder(tmp_path, capsys):
     """Le tenant lit son propre held dans la fenetre : OK_TO_RUN, exit 0."""
     _remote, work = _git_sandbox(tmp_path)
-    held_obs = dl.parse_observation(held(), dl.GPU_RESERVATION)
+    held_obs = dl.parse_observation(
+        held(observed_at="2026-09-17T18:00:00Z"), dl.GPU_RESERVATION
+    )
     _seed_ledger_branch(work, "myia-po-2023", [held_obs])
     capsys.readouterr()
     rc = dl.main([
