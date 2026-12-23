@@ -224,7 +224,7 @@ Toute PR touchant `COURSE_CATALOG.generated.json` rend les autres PRs catalog-to
 
 ### Trap "APPROVED"
 
-`reviewDecision=APPROVED` provient du bot **requis** `clusterManager-Myia` (Hermes/NanoClaw, même compte, distingués par préfixe body `[Hermes]`/`[NanoClaw]`). Mon `gh pr review --request-changes` en `myia-ai-01` **ne flippe PAS** le flag aggregate. Lever un hold = soit `--approve` documenté par evidence, soit admin-merge via `gh auth switch -u jsboige`. Toujours lire body + tous comments + diff (pas le seul flag).
+`reviewDecision=APPROVED` provient du bot **requis** `clusterManager-Myia` (Hermes/NanoClaw, même compte, distingués par préfixe body `[Hermes]`/`[NanoClaw]`). Mon `gh pr review --request-changes` en `myia-ai-01` **ne flippe PAS** le flag aggregate. Lever un hold = soit `--approve` documenté par evidence, soit admin-merge via `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash` (jeton épinglé par commande, jamais `gh auth switch`). Toujours lire body + tous comments + diff (pas le seul flag).
 
 ### Qualité enrichissement
 

@@ -37,7 +37,7 @@ Un geste de campagne (même geste, même issue) se livre en **fournée d'une sou
 Toute PR touchant `*.lean` ou `agent_tests/prover/` **DOIT** inclure dans le body :
 
 1. Compte de `sorry` **réel** avant/après — `python scripts/lean/count_code_sorry.py --json`, champ `distinct_code_sorry`. **Pas `grep -c sorry`**.
-2. Lien vers `Lake build SUCCESS` (CI ou commit local prouvable)
+2. Le body joint le build log complet (le sien ou celui de po-2026), puis ai-01 vérifie par `lake build` local avant le merge (cf [lean-merge-discipline.md](../../rules/lean-merge-discipline.md) §1) — un lien CI seul ne suffit pas, ni un claim dans le body. Sans env Lean local, délégation a po-2026 avec build log complet + compte de `sorry` reel avant/apres.
 3. Lien vers `Proof integrity SUCCESS` (job CI `proof-integrity` → `LeanVerifier.check_axioms(module, fail_on_sorry=True)`)
 4. Si refactor du prover Python : justifier pourquoi il est nécessaire au claim Lean (sinon split)
 
