@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: c12ce9ce391d9d7089fb7e4964f4d2e8113e5532
+csharp_sha: 5ed4305164bfdeed630bda1b49b701f632803447
+content_python_sha: e49d047a0087bc09608998047f0cf03a8e2aba71be2a87d11bc98ffe97e16213
+content_csharp_sha: 278b7c93e72e6b55f231178402cf62843f7e3ac102172dcb5818dd88a64300f6
+rust_sha: 5aca05bb896b8b25bb573ea2721d7e663e418ef8
+content_rust_sha: f4f1ffedcbe0ee407f5e125734ccd85f5287b08cf1514a4db2c0df36b7451e48
+reason: 'Fusion de main apres #33150 (vignette du jumeau Python en position 0) ; rangs
+  Python du registre de conformite decales d''un cran ; re-attestation de la paire.'
+audit_kind: manual

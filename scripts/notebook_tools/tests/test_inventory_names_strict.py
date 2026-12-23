@@ -134,6 +134,24 @@ def test_le_mode_strict_signale_la_casse_du_suffixe_de_noyau():
         "-CSharp est un suffixe de noyau present"
 
 
+def test_le_mode_strict_accepte_le_suffixe_de_langue_apres_le_noyau():
+    """Format cible : `...-<Noyau>[_<langue>]`.
+
+    Le jumeau traduit garde les exigences du canon : seul le suffixe de langue
+    final est tolere, le noyau reste requis et sa casse reste jugee.
+    """
+    strict = _load_strict_module()
+    for lang in ("en", "es", "zh"):
+        nom = "CaseStudy-01-barbie-schreck-Python_%s.ipynb" % lang
+        assert strict.strict_gaps(nom) == [], nom
+    assert strict.strict_gaps("Search-01-Foo-Lean-Python_en.ipynb") == []
+    assert strict.strict_gaps("Search-01-Foo_en.ipynb") == [strict.GAP_SUFFIX]
+    assert strict.strict_gaps("Search-01-Foo-Csharp_en.ipynb") == [
+        strict.GAP_SUFFIX_CASE]
+    assert strict.strict_gaps("Search-01-Foo-Python_ml.ipynb") == [
+        strict.GAP_SUFFIX], "`_ml` n'est pas une langue"
+
+
 def _repo_strict(carnets, registre=None):
     """Depot jetable : carnets minimaux + registre d'exemptions optionnel."""
     repo = tempfile.mkdtemp(prefix="inv-strict-")

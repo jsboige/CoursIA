@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "e78bb536a1a850d93e17346fce8bda6977143416",
+  "generated_from": "84bc89b6326c972a94cbd29e79c227531ebcc37d",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 25067,
-    "notebooks": 2816,
+    "tracked_files": 25419,
+    "notebooks": 2841,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 42
+        "rust": 48
       },
-      "notebook_count": 176,
+      "notebook_count": 182,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -1419,7 +1419,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb"
         ],
         "api_key_count": 2,
@@ -2420,8 +2420,8 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -8515,7 +8515,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb"
+          "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb"
         ],
         "api_key_count": 4,
         "network_services": [
@@ -8728,6 +8728,7 @@
         "dynamic_service_calls": 3,
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
+          "MyIA.AI.Notebooks/GameTheory/cooperative_games/french_politics.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/MayBistableBcl.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/PyPhiBcl.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/active_inference.py",
@@ -8735,8 +8736,7 @@
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/analog_waves.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentum_bridge.py",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/assembly_index.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/boundary_recollement.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/bridges/quasi_experimental.py"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/boundary_recollement.py"
         ]
       },
       "verdict": "exclu",
@@ -8922,9 +8922,9 @@
         "inconnu": 3,
         "ml313-cuda": 1,
         "py310-gpu": 1,
-        "python3": 22
+        "python3": 23
       },
-      "notebook_count": 38,
+      "notebook_count": 39,
       "dependency_files": [],
       "package_count": 14,
       "requires_python": "",
@@ -9004,9 +9004,9 @@
       "kernelspecs": {
         ".net-csharp": 22,
         "python3": 29,
-        "rust": 6
+        "rust": 8
       },
-      "notebook_count": 57,
+      "notebook_count": 59,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt"
       ],
@@ -9518,10 +9518,10 @@
       "kernelspecs": {
         ".net-csharp": 5,
         "coursia-ml-training": 6,
-        "python3": 22,
+        "python3": 23,
         "python3-coursia2": 1
       },
-      "notebook_count": 34,
+      "notebook_count": 35,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9622,7 +9622,8 @@
       "kernel_families": [
         "autre",
         "Python",
-        ".NET"
+        ".NET",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
@@ -9630,9 +9631,10 @@
         "coursia-ml-training": 2,
         "lean4-wsl": 1,
         "py310-gpu": 1,
-        "python3": 10
+        "python3": 10,
+        "rust": 1
       },
-      "notebook_count": 15,
+      "notebook_count": 16,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/requirements.txt"
       ],
@@ -20168,9 +20170,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 4
+        "python3": 5
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20191,7 +20193,10 @@
       "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [],
-      "gaps": [],
+      "gaps": [
+        "scikit-learn",
+        "torch"
+      ],
       "packages": []
     },
     {
@@ -20276,14 +20281,16 @@
       "subseries": "Droit",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 3
+        "python3": 3,
+        "rust": 1
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20539,10 +20546,10 @@
       "kernelspecs": {
         ".net-csharp": 12,
         "lean4-wsl": 1,
-        "python3": 19,
-        "rust": 6
+        "python3": 20,
+        "rust": 10
       },
-      "notebook_count": 38,
+      "notebook_count": 43,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20766,9 +20773,9 @@
       "kernelspecs": {
         ".net-csharp": 6,
         "python3": 6,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 14,
+      "notebook_count": 15,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21432,8 +21439,8 @@
       "subseries": "",
       "kernel_families": [
         ".NET",
-        "Rust",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "herite",
@@ -21491,8 +21498,8 @@
       "subseries": "Part1-Foundations",
       "kernel_families": [
         ".NET",
-        "Rust",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "direct",
@@ -21514,7 +21521,7 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb",
-          "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb"
+          "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb"
         ],
         "api_key_count": 1,
         "network_services": [],
@@ -21654,9 +21661,9 @@
       "kernelspecs": {
         ".net-csharp": 27,
         "python3": 31,
-        "rust": 8
+        "rust": 9
       },
-      "notebook_count": 66,
+      "notebook_count": 67,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -21713,14 +21720,16 @@
       "subseries": "Part4-Metaheuristics",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 26,
-        "python3": 2
+        "python3": 2,
+        "rust": 1
       },
-      "notebook_count": 28,
+      "notebook_count": 29,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt"
       ],
@@ -21984,9 +21993,9 @@
         ".net-csharp": 22,
         "lean4-wsl": 1,
         "python3": 24,
-        "rust": 15
+        "rust": 16
       },
-      "notebook_count": 62,
+      "notebook_count": 63,
       "dependency_files": [
         "MyIA.AI.Notebooks/Sudoku/requirements.txt"
       ],
@@ -22484,11 +22493,11 @@
       "kernelspecs": {
         ".net-csharp": 8,
         "lean4-wsl": 5,
-        "python3": 24,
+        "python3": 26,
         "python3-lean": 1,
         "rust": 3
       },
-      "notebook_count": 41,
+      "notebook_count": 43,
       "dependency_files": [],
       "package_count": 17,
       "requires_python": "",
@@ -23655,9 +23664,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 4
+        "python3": 5
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -23669,8 +23678,7 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [
-          "127.0.0.1:8545",
-          "127.0.0.1:8601"
+          "127.0.0.1:8545"
         ],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
@@ -27434,9 +27442,9 @@
     },
     {
       "package": "litellm",
-      "version": "1.100.4",
+      "version": "1.109.0",
       "specs": [
-        "==1.100.4"
+        "==1.109.0"
       ],
       "groups": [
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents"

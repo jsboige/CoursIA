@@ -1,0 +1,15 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 3f4cc82c2e7050acf0d62e4140cee32c74d5cb15
+csharp_sha: b457b0a5683f9f2eadfc5e0bf9bd22e0090e071f
+content_python_sha: e0cb4e99965050bc85bde6a6594bd1abd22482bb34a4d03014e7fe4ffea0c7df
+content_csharp_sha: f1701829d98fe12479c6eccfcdac2bd1c49da2101ae2ca94ca55545691b19bc1
+rust_sha: 7518a1946d06be3640b9142544f82a4db7e7391f
+content_rust_sha: c30a2812b022d611a4fd48243a7511dc14ac0e33f46ceaaf64a96f9425edae1c
+reason: 'Re-fusion de main dans la PR #33770 (tete 71e505d478) : main (#33701) a ajoute
+  un lien [jumeau Rust] dans la ligne de navigation et la ligne de cloture du carnet
+  Python GameTheory-05-ZeroSum-Minimax, deux cellules MARKDOWN seulement ; 0 cellule
+  de code, 0 sortie, 0 execution_count touches (git diff b1e0b54a -> 3f4cc82c : 2
+  lignes markdown). Cote C# inchange depuis l attestation 0064 (blob b457b0a5). La
+  parite native-both tient : re-scellement au blob de l arbre de fusion.'
+audit_kind: manual
