@@ -220,7 +220,10 @@ Chaque bibliothèque et chaque module du dépôt importés par les sources Pytho
 | Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
 |---|---|---|---|---|
 | `z3` | 6 (1, 2, 3b, 3c) | `z3` 0.24.0, `features = ["gh-release"]` | natif | [ChoixSocial-08-Kemeny-RankedPairs-Dodgson](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb) c. 18 |
-| `Microsoft.Z3` (C#) | 5 (2, 3b, 3c) | `z3` 0.24.0, `features = ["gh-release"]` | natif | [GameTheory-13e-Revision-Croyances-Adversaire](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb) c. 6 |
+| `Microsoft.Z3` (C#) | 7 (1, 2, 3b, 3c) | `z3` 0.24.0, `features = ["gh-release"]` | natif | [GameTheory-13e-Revision-Croyances-Adversaire](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb) c. 6 |
+| `Z3.Linq` (C#, sous-module) | 1 (1) | `z3` 0.24.0, `features = ["gh-release"]` : les contraintes s’écrivent directement, sans requête LINQ à traduire | natif | aucune page portée (Sudoku-12b) |
+| `Resharp` (C#) | 1 (1) | `resharp` 0.8.2, la version Rust du même moteur : opérateurs `&` et `~`, et `_` pour « n’importe quel octet » | natif | aucune page portée (Sudoku-13) ; essai du 23 décembre : `(_*5_*)&(_*7_*)&~(_*9_*)` retient 1527 et 1257, écarte 59 et 5979 |
+| `Microsoft.Automata` (C#) | 1 (1) | automate symbolique et produit écrits dans la cellule ; les expressions régulières de `z3` savent aussi produire un témoin, non essayées ici | réécrit | aucune page portée (Sudoku-13) |
 | `pysat` | 2 (3c) | `rustsat` 0.7.5 + `rustsat-batsat` 0.7.5, second avis `varisat` 0.2.2 | natif | [ChoixSocial-01-Arrow-Impossibility-Theorem](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb) c. 29 |
 | `ortools` | 4 (1, 2) | `cp_sat` 0.4.1 (CP-SAT), `highs` 2.4.0 (linéaire et entier) | natif, bibliothèque OR-Tools requise | [CSP-04-Scheduling](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb) c. 3 |
 | `Google.OrTools` (C#) | 9 (1, 2, 3a, 3c) | `cp_sat` 0.4.1, `highs` 2.4.0 | natif, bibliothèque OR-Tools requise | [Sudoku-10-CP-SAT](../../MyIA.AI.Notebooks/Sudoku/Sudoku-10-CP-SAT-Rust.ipynb) c. 11 ; [Coalitions-07-Core-LP-Nucleole](../../MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb) c. 35 |
@@ -229,9 +232,10 @@ Chaque bibliothèque et chaque module du dépôt importés par les sources Pytho
 | `constraint`, `pychoco` | 1 (2) | retour arrière et propagation écrits dans la cellule, ou `cp_sat` | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 48 |
 | `jpype`, `org` (paquets Java de Choco) | 1 (1) | même cible que Choco : recherche écrite dans la cellule, ou `cp_sat` ; pont `j4rs` si le sujet est la JVM | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 21 |
 | `IKVM`, `IKVM.Image` (C#) | 2 (1, 2) | même cible que Choco | réécrit | [CSP-03-Advanced](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb) c. 21 |
-| `mealpy` | 1 (2) | métaheuristique écrite dans la cellule, ou `genetic_algorithm` 0.28.0 | réécrit ou natif | [MGS-28-BareBonesPSO-vs-Mealpy-CSharp](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) c. 4 ; [MGS-29-GA-vs-Mealpy-CSharp](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
-| `pygad` | 1 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy-CSharp](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
-| `GeneticSharp` (C#) | 2 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy-CSharp](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `mealpy` | 1 (2) | métaheuristique écrite dans la cellule, ou `genetic_algorithm` 0.28.0 | réécrit ou natif | [MGS-28-BareBonesPSO-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) c. 4 ; [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `pygad` | 1 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `GeneticSharp` (C#) | 4 (2) | `genetic_algorithm` 0.28.0 | natif | [MGS-29-GA-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) c. 6 |
+| `MetaGeneticSharp` (C#, sous-module) | 2 (2) | métaheuristique écrite dans la cellule, ou `genetic_algorithm` 0.28.0 | réécrit ou natif | aucune page portée (Search-05 et Search-05b) ; même famille : [MGS-28-BareBonesPSO-vs-Mealpy](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) c. 4 |
 | `cma` | 1 (2) | stratégie d’évolution à matrice de covariance écrite dans la cellule ; `cmaes` 0.2.2 non retenue | réécrit | [amorce covariance](rust-ecosystem-amorces.md#covariance) |
 | `deap` | 1 (2) | programmation génétique sur un `enum` d’expressions | réécrit | [amorce programmation-genetique](rust-ecosystem-amorces.md#programmation-genetique) |
 
@@ -287,7 +291,7 @@ D’autres pages des trois séries n’ont ni version C# ni version Rust. Leurs 
 
 ### Versions à épingler
 
-Versions relevées sur crates.io le 2026-12-22 ; écritures des carnets relevées le 2026-12-23 dans les 247 carnets Rust de `main` à `eb807e0c7f`. Aucune de ces versions n’est retirée, et toutes sont sous licence MIT ou Apache-2.0. « rustc » est la version minimale déclarée ; un tiret signifie que la crate n’en déclare pas.
+Versions relevées sur crates.io le 2026-12-22 ; écritures des carnets relevées le 2026-12-23 dans les 246 carnets Rust de `main` à `eb807e0c7f` et le carnet témoin de `docker-configurations/`. `resharp` a été relevé le 2026-12-23. Aucune de ces versions n’est retirée, et toutes sont sous licence MIT ou Apache-2.0. « rustc » est la version minimale déclarée ; un tiret signifie que la crate n’en déclare pas.
 
 | Crate | Version | Publiée le | Licence | rustc | Remarque |
 |---|---|---|---|---|---|
@@ -306,6 +310,7 @@ Versions relevées sur crates.io le 2026-12-22 ; écritures des carnets relevée
 | `cp_sat` | 0.4.1 | 2026-07-08 | Apache-2.0 | — | demande la bibliothèque OR-Tools : `ORTOOLS_PREFIX=/opt/ortools` et `RUSTFLAGS='-Clink-arg=-lprotobuf'` sous WSL ; pas d’énumération par fonction de rappel, on boucle en excluant chaque solution trouvée |
 | `clarabel` | 0.11.1 | 2025-06-11 | Apache-2.0 | 1.70.0 | cône semi-défini derrière la feature `sdp`, non essayée |
 | `z3` | 0.24.0 | 2026-11-20 | MIT | 1.88.0 | `features = ["gh-release"]` télécharge la bibliothèque z3 déjà compilée ; Sudoku-12 et Z3-09 écrivent 0.24.0 sans cette option ; les autres carnets de la série Z3-API emploient 0.23.0 (six), 0.24.0 (Z3-11) et 0.25.0 (Z3-12) ; dernière : 0.25.0 (2026-11-23) |
+| `resharp` | 0.8.2 | 2026-12-06 | MIT | 1.70 | `Regex::find_all` prend des octets (`as_bytes()`) et rend un `Result` ; aucun carnet ne l’utilise encore |
 | `rustsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 |  |
 | `rustsat-batsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 | va avec `rustsat` et `batsat` 0.6.0 |
 | `batsat` | 0.6.0 | 2025-01-20 | MIT | — |  |
