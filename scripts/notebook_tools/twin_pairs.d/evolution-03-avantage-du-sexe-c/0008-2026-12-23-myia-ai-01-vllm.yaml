@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: bce97a07c00977addead6a14a30ba1981dd6ff60
+csharp_sha: bae4ee632c9c5a19bc4a891ee9a2244eef1b9fc1
+content_python_sha: 1cdf87e89ad763e96f63e521aa0fb3a48ca98d72009c6abdb2c6be3eb0164b52
+content_csharp_sha: 05e2b4e5a0ef4592317631301eee94129acbf9a1423658278463188b6423ee8a
+rust_sha: 192f8953a8ebc26e33fb15ae8549fccf833da27f
+content_rust_sha: 1e3cae037500df81ef3f7bac8b880e61554e9965ef1771946d4faa611d0bbfd3
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Evolution-03-Avantage-Sexe-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-03-Avantage-Sexe-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté fc87d8851f73
+  / contenu 9548964cca82 (attestation scripts/notebook_tools/twin_pairs.d/evolution-03-avantage-du-sexe-c/0007-2026-12-21-astra-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
