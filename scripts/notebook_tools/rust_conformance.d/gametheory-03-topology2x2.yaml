@@ -11,9 +11,9 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
-# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
-# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
-# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+# Le `cell:` du carnet Python est l'index brut. Sa vignette `raw` d'ouverture
+# ajoute 1 au numéro de cellule, et ses références, passées en fin de carnet
+# (#33521), en retirent 1 : il est donc égal au numéro de cellule du carnet Rust.
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c2: bannière d'environnement (versions) côté Python, non mesurée
@@ -32,7 +32,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -47,7 +47,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -62,7 +62,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -77,7 +77,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -92,7 +92,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -107,7 +107,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -122,7 +122,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -137,7 +137,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -167,7 +167,7 @@
       reference: python
       sides:
         python:
-          cell: 39
+          cell: 38
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -182,7 +182,7 @@
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 43
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -197,7 +197,7 @@
       reference: python
       sides:
         python:
-          cell: 46
+          cell: 45
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -212,7 +212,7 @@
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 51
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -227,7 +227,7 @@
       reference: python
       sides:
         python:
-          cell: 55
+          cell: 54
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -242,7 +242,7 @@
       reference: python
       sides:
         python:
-          cell: 58
+          cell: 57
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -257,7 +257,7 @@
       reference: python
       sides:
         python:
-          cell: 61
+          cell: 60
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -272,7 +272,7 @@
       reference: python
       sides:
         python:
-          cell: 64
+          cell: 63
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -287,7 +287,7 @@
       reference: python
       sides:
         python:
-          cell: 68
+          cell: 67
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -302,7 +302,7 @@
       reference: python
       sides:
         python:
-          cell: 70
+          cell: 69
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -317,7 +317,7 @@
       reference: python
       sides:
         python:
-          cell: 73
+          cell: 72
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -332,7 +332,7 @@
       reference: python
       sides:
         python:
-          cell: 75
+          cell: 74
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 77
+          cell: 76
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -362,7 +362,7 @@
       reference: python
       sides:
         python:
-          cell: 81
+          cell: 80
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
