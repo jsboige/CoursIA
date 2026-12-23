@@ -106,12 +106,12 @@ CLI
 
 ::
 
-    python scripts/coordination/debt_ledger.py init   [--apply]
-    python scripts/coordination/debt_ledger.py append --ledger issue-debt ...
-    python scripts/coordination/debt_ledger.py init   [--apply]
-    python scripts/coordination/debt_ledger.py append --ledger issue-debt ...
-    python scripts/coordination/debt_ledger.py append --ledger gpu-reservation --entity 'po-2023#gpu1' ...
-    python scripts/coordination/debt_ledger.py reduce --ledger issue-debt --events export.json
+    python scripts/coordination/ledger/debt_ledger.py init   [--apply]
+    python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt ...
+    python scripts/coordination/ledger/debt_ledger.py init   [--apply]
+    python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt ...
+    python scripts/coordination/ledger/debt_ledger.py append --ledger gpu-reservation --entity 'po-2023#gpu1' ...
+    python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt --events export.json
 
 Dry-run defaults: ``init`` writes nothing without ``--apply`` (it creates state,
 so it is opt-in); ``append`` prints the envelope and writes nothing unless
@@ -138,7 +138,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 # #26364 (T7) : la COUCHE DE DECISION de la gate GPU est un module voisin,
-# `scripts/coordination/debt_ledger_gate.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_gate.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque decision est
 # testee sur des fixtures enregistrees. L'organe garde ce qui lui appartient :
 # le disque, le depot git, l'horloge et le journal. Meme discipline que
@@ -150,14 +150,14 @@ if str(_COORDINATION_DIR) not in sys.path:
 import debt_ledger_gate as gate  # noqa: E402
 
 # #26364 (T7) : la COUCHE DE DECISION de la PUBLICATION est un module voisin,
-# `scripts/coordination/debt_ledger_publish.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_publish.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque decision est
 # testee sur des fixtures enregistrees. L'organe garde le git, le disque et
 # le journal ; le module garde ce qui se DECIDE. Meme discipline que la gate.
 import debt_ledger_publish as publish_decision  # noqa: E402
 
 # #26364 (T7) : la COUCHE DE DECISION de la REDUCTION est un module voisin,
-# `scripts/coordination/debt_ledger_reduce.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_reduce.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque decision est
 # testee sur des fixtures enregistrees. L'organe garde ce qui lui appartient :
 # l'horloge (`utcnow`), la LECTURE (export, baseline, checkpoint) et le MODELE
@@ -167,14 +167,14 @@ import debt_ledger_reduce as reduce_decision  # noqa: E402
 
 # #26364 (T7, second passage) : la COUCHE DE DECISION de la COMMANDE
 # `check_pending` est un module voisin,
-# `scripts/coordination/debt_ledger_check_pending.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_check_pending.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal). L'organe garde ce qui lui
 # appartient : le disque, le depot git, l'horloge et le journal ; il ne recopie
 # rien, il RELIT les decisions dans le module.
 import debt_ledger_check_pending as check_pending  # noqa: E402
 
 # #32537 : la COUCHE DE DECISION de la REGLE PRE-RUN est un module voisin,
-# `scripts/coordination/debt_ledger_prerun.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_prerun.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal). Une observation `held` est une
 # reservation PRE-RUN : sa fenetre ne commence pas avant l'observation.
 # L'organe garde le disque, le depot git, l'horloge et le journal ; le module
@@ -182,7 +182,7 @@ import debt_ledger_check_pending as check_pending  # noqa: E402
 import debt_ledger_prerun as prerun  # noqa: E402
 
 # #26364 (T7) : la COUCHE DE LECTURE est un module voisin,
-# `scripts/coordination/debt_ledger_parsing.py` -- des fonctions PURES (ni
+# `scripts/coordination/ledger/debt_ledger_parsing.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque regle est testee
 # sur des fixtures enregistrees. L'organe garde ce qui lui appartient : le
 # disque, le depot git, l'horloge et le journal ; il ne recopie rien, il
@@ -318,7 +318,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
 # 2. LA LECTURE -- la couture historique de l'organe
 # ---------------------------------------------------------------------------
 #
-# La LECTURE est dans `scripts/coordination/debt_ledger_parsing.py`, un
+# La LECTURE est dans `scripts/coordination/ledger/debt_ledger_parsing.py`, un
 # module PUR : ni disque, ni reseau, ni horloge, ni journal. L'organe garde
 # ci-dessous les DEUX entrees historiques -- `parse_observation` et
 # `parse_journal_export` -- parce que la chaine, la reduction et les tests
@@ -374,7 +374,7 @@ def parse_journal_export(
 # ---------------------------------------------------------------------------
 #
 # LIRE un horodatage (`parse_utc_timestamp`, `format_utc`) est de la
-# LECTURE : c'est dans `scripts/coordination/debt_ledger_parsing.py`, qui
+# LECTURE : c'est dans `scripts/coordination/ledger/debt_ledger_parsing.py`, qui
 # refuse un horodatage sans suffixe UTC et un horodatage qui porte un autre
 # fuseau. L'organe garde l'HORLOGE -- `utcnow` -- parce que c'est la seule
 # chose qui consulte le temps.
@@ -396,7 +396,7 @@ def utcnow() -> datetime:
 #: Verdict constants for check_pending (gpu-reservation).
 #:
 #: #26364 (T7) : le VOCABULAIRE est defini UNE fois, dans le module de
-#: decision (`scripts/coordination/debt_ledger_gate.py`). Les alias ci-dessous
+#: decision (`scripts/coordination/ledger/debt_ledger_gate.py`). Les alias ci-dessous
 #: gardent le nom historique -- ils sont lus par la chaine et par les tests --
 #: et garantissent que l'organe et le module ne puissent pas diverger sur les
 #: codes de sortie.
@@ -803,7 +803,7 @@ def reduce_ledger(
     ``snapshot["rejections"]`` with their reason, and the rest still reduces.
 
     #26364 (T7) : les DECISIONS sont dans le module pur
-    ``scripts/coordination/debt_ledger_reduce.py`` ; ici restent l'horloge,
+    ``scripts/coordination/ledger/debt_ledger_reduce.py`` ; ici restent l'horloge,
     la LECTURE et le MODELE. Le contrat est INCHANGE : memes entrees,
     memes sorties, memes codes de sortie.
     """
@@ -2436,7 +2436,7 @@ def schema_document() -> dict[str, Any]:
     """The generated contract, emitted by ``init`` so it cannot drift from code."""
     return {
         "schema": SCHEMA_DOC_VERSION,
-        "generated_by": "scripts/coordination/debt_ledger.py",
+        "generated_by": "scripts/coordination/ledger/debt_ledger.py",
         "envelopes": {
             "observation": OBSERVATION_SCHEMA,
             "journal_export": EXPORT_SCHEMA,
@@ -2825,7 +2825,7 @@ def _print_pending_verdict(
     """Le JOURNAL de la gate : une seule forme de sortie par verdict.
 
     #26364 (T7) : la FORME de la sortie est rendue par le module de decision
-    (`scripts/coordination/debt_ledger_gate.py`) -- cle par cle, dans le meme
+    (`scripts/coordination/ledger/debt_ledger_gate.py`) -- cle par cle, dans le meme
     ordre que l'historique. L'organe se contente de l'ecrire : il garde le
     journal, le module garde la forme. Le contrat est inchange : memes
     arguments, memes codes de sortie, meme verdict sur les memes entrees.
@@ -2929,8 +2929,8 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     to skip/hold/escalate lives one layer up.
 
     #26364 (T7) : les DECISIONS de cette commande vivent dans les modules
-    voisins -- `scripts/coordination/debt_ledger_gate.py` (le vocabulaire et
-    la FORME des verdicts) et `scripts/coordination/debt_ledger_check_pending.py`
+    voisins -- `scripts/coordination/ledger/debt_ledger_gate.py` (le vocabulaire et
+    la FORME des verdicts) et `scripts/coordination/ledger/debt_ledger_check_pending.py`
     (ce que la commande DECIDE : la validite de la demande, l'ORDRE des
     gardes, le routage de la source, le repli) -- des fonctions PURES.
     Cette fonction garde ce qui lui appartient : le disque (spool, snapshot),

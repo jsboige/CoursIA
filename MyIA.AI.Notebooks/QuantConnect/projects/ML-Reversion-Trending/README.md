@@ -12,9 +12,9 @@ Commencez par [construire la classe](#objectif--reconnaître-un-trajet) sur des 
 
 Dans [main.py](main.py), `_get_label` lit 21 cours successifs, soit **vingt variations**. Au-delà de 3 % de hausse, il faut au moins treize variations positives pour obtenir la classe tendance. Une baisse de plus de 3 % accompagnée d’au moins treize variations négatives convient aussi. Tous les autres trajets reçoivent la classe zéro. Cette classe rassemble donc aussi bien un marché oscillant qu’un saut isolé. L’appeler « retour à la moyenne » exprime le pari de la stratégie.
 
-Une fois par mois, un modèle de gradient boosting apprend cette distinction sur SPY. Les entrées décrivent le passé du cours, entre autres sa persistance, l’autocorrélation des rendements successifs et le rapport entre leur variance sur cinq séances et celle attendue à partir d’une séance. La cible décrit le trajet qui suit.
+Une fois par mois, un modèle de gradient boosting, de la classe `GradientBoostingClassifier` de `scikit-learn`, apprend cette distinction sur SPY. Les entrées décrivent le passé du cours, entre autres sa persistance, l’autocorrélation des rendements successifs et le rapport entre leur variance sur cinq séances et celle attendue à partir d’une séance. La cible décrit le trajet qui suit.
 
-Chaque jour, trente minutes après l’ouverture, le programme choisit la règle à appliquer. En tendance, il compare deux moyennes mobiles exponentielles et consulte le rendement à cinq séances. Dans l’autre cas, il cherche un excès conjoint du RSI et de la distance à la moyenne mobile, mesurée en largeurs de bande de Bollinger. **Ces indicateurs interviennent après la classification.** Le programme répartit alors le capital entre SPY, TLT et GLD. Il reçoit aussi les cours d’IWM et d’EFA sans leur attribuer de poids.
+Chaque jour, trente minutes après l’ouverture, le programme choisit la règle à appliquer. En tendance, il compare deux moyennes mobiles exponentielles et consulte le rendement à cinq séances. Dans l’autre cas, il cherche un excès conjoint du RSI et de la distance à la moyenne mobile, mesurée en largeurs de bande de Bollinger. **Ces indicateurs interviennent après la classification.** Le programme répartit alors le capital entre SPY, TLT et GLD. Il reçoit aussi les cours d’IWM et d’EFA sans leur attribuer de poids. La stratégie lit donc les cours de cinq actifs.
 
 <details>
 <summary>Refaire le calcul de la classe et d’une allocation</summary>
@@ -37,12 +37,12 @@ Le carnet évalue séparément le portefeuille, avec un coût de cinq points de 
 | Forêt aléatoire sur la même période | 0,414 | 8,14 % | 20,42 % |
 | SPY conservé | 0,580 | 13,99 % | 33,72 % |
 
-La validation chronologique réutilise cinq périodes avec quatre graines. Le Sharpe moyen atteint 0,301, avec un écart-type de 0,808. Les moyennes par période vont de −0,516 à 1,300. Les vingt essais partagent les mêmes épisodes de marché et la comparaison finale reprend le Sharpe de SPY sur toute la série. Le verdict enregistré reste **`INCONCLUSIVE`**.
+La validation chronologique réutilise cinq périodes avec quatre graines. Le Sharpe moyen atteint 0,301, avec un écart-type de 0,808. Les moyennes par période vont de −0,516 à 1,300. Les vingt essais partagent les mêmes épisodes de marché et la comparaison finale reprend le Sharpe de SPY sur toute la série. Le verdict enregistré reste **`INCONCLUSIVE`**. L’écart au témoin n’y est pas significatif : le Sharpe moyen reste inférieur de 0,279 à celui de SPY, avec un score z de −0,35. Aucun avantage n’est donc établi.
 
 <details>
 <summary>Situer la simulation Cloud</summary>
 
-Le [relevé des simulations](../../../../docs/qc/qc-strategies-status.md) rapporte pour le projet `35168132` un essai du 14 août 2026, du 1er janvier 2018 au 1er janvier 2025. Le Sharpe atteint 0,495, le rendement annualisé 9,85 %, le recul maximal 20,7 % et le PSR environ 4,6 %. L’ancienne fenêtre 2015–2024 donnait 0,571 de Sharpe. Le programme et le carnet diffèrent aussi par leurs entrées, la volatilité annualisée dans le premier et l’indicateur de force de tendance ADX dans le second.
+Le [relevé des simulations](../../../../docs/qc/qc-strategies-status.md) rapporte pour le projet `35168132` un essai du 14 août 2026, du 1er janvier 2018 au 1er janvier 2025. Cet essai a été refait pour le relevé de référence de l’[issue #1630](https://github.com/jsboige/CoursIA/issues/1630), sur la même fenêtre que le code. Le Sharpe atteint 0,495, le rendement annualisé 9,85 %, le recul maximal 20,7 % et le PSR environ 4,6 %. L’ancienne fenêtre 2015–2024 donnait 0,571 de Sharpe. Cette valeur vient de la tranche 7 du même relevé, prise avant la mise à jour de la fenêtre ; le changement de fenêtre retire environ 0,08 de Sharpe. Le programme et le carnet diffèrent aussi par leurs entrées, la volatilité annualisée dans le premier et l’indicateur de force de tendance ADX dans le second.
 
 </details>
 
@@ -57,6 +57,8 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 ```bash
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Reversion-Trending"
 ```
+
+Sur QuantConnect Cloud, copiez `main.py` dans un projet Python, compilez, puis lancez le backtest.
 
 Pour la recherche, exécutez le carnet dans l’ordre avec un accès aux cours. Gardez les mêmes dates quand vous remplacez le classifieur.
 

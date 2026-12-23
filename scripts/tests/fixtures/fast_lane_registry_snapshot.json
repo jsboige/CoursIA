@@ -5464,5 +5464,80 @@
    "commenters": [],
    "body_lane": true
   }
+ ],
+ "TRANCHE63": [
+  {
+   "name": "Pyodide census freshness (read-only, advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "--base",
+    "{base_ref}",
+    "--advisory"
+   ],
+   "source": "pyodide-census-freshness.yml",
+   "paths": [
+    "docs/reference/pyodide-eligibilite.md",
+    "docs/reference/pyodide-refus.tsv",
+    "docs/reference/pyodide-lock.json",
+    "docs/reference/pyodide-wheel-cache.json",
+    "scripts/notebook_tools/pyodide_eligibility.py",
+    "scripts/notebook_tools/pyodide_target_stdlib.py",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "scripts/ci/freshness_attribution.py",
+    "scripts/tests/test_check_pyodide_census_fresh.py",
+    "scripts/tests/test_freshness_attribution.py",
+    "scripts/tests/test_pyodide_census_freshness_workflow.py",
+    ".github/workflows/pyodide-census-freshness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "parity gate",
+   "argv": [
+    "python",
+    "scripts/check_hooks_parity.py"
+   ],
+   "source": "hooks-parity.yml",
+   "paths": [
+    ".pre-commit-config.yaml",
+    ".github/workflows/hooks-parity.yml",
+    "scripts/check_hooks_parity.py",
+    "scripts/setup_hooks.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  }
  ]
 }
