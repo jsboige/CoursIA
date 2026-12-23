@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 8ffdfdba08c17434df674404c28546a832d3d4d5
+csharp_sha: 523990b228e7f07f22be30b17eb977589cd88aa4
+content_python_sha: bbba6bb8dac1c73d456891e8a9db42ba2523af8a56658a9b04fd766211ea4fcf
+content_csharp_sha: e878c2e43e008e72868b790e9b82389292a0f6e67e881d11ff6933b7feb371e8
+rust_sha: 4f9b3dbe938fc065c93e7cff235dbc7c43799563
+content_rust_sha: 337bf6d462778e6d30456ff38d63280125ad979daf76cb2618513423b50cee6b
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 1fbf8fc677b6
+  / contenu d9ea6300b92f (attestation scripts/notebook_tools/twin_pairs.d/informationtheory-08-theorie-de-l-information-des-reseaux-python-c/0004-2026-12-14-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
