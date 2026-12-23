@@ -62,21 +62,38 @@ public static class PythonNetLoader
         var engine = pythonnet.GetType("Python.Runtime.PythonEngine", throwOnError: true)!;
         var isSupported = engine.GetMethod("IsSupportedVersion", new[] { typeof(Version) })!;
         var rejected = new List<string>();
+        var withoutLibrary = new List<string>();
         foreach (var interpreter in CandidateInterpreters())
         {
             var probe = ProbeInterpreter(interpreter, module);
             if (probe == null) continue;
             var (info, version) = probe.Value;
-            if ((bool)isSupported.Invoke(null, new object[] { version })!) return info;
-            rejected.Add($"{interpreter} ({version})");
+            var supported = (bool)isSupported.Invoke(null, new object[] { version })!;
+            if (supported && info.Dll.Length > 0) return info;
+            if (supported) withoutLibrary.Add(DescribeMissingLibrary(interpreter, version));
+            else rejected.Add($"{interpreter} ({version})");
         }
 
         var min = (Version)engine.GetProperty("MinSupportedVersion")!.GetValue(null)!;
         var max = (Version)engine.GetProperty("MaxSupportedVersion")!.GetValue(null)!;
         var range = $"{min.ToString(2)} a {max.ToString(2)}";
         var detail = rejected.Count == 0 ? "" : $" Versions hors de cette plage : {string.Join(", ", rejected)}.";
+        if (withoutLibrary.Count > 0)
+            throw new FileNotFoundException(
+                $"{module} est installe, mais pythonnet charge la bibliotheque partagee de Python, introuvable pour "
+                + $"{string.Join(" ; ", withoutLibrary)}.{detail}");
         throw new FileNotFoundException(
             $"Aucun CPython {range} n'importe {module} : l'installer (pip install), ou definir PYTHONNET_PYDLL.{detail}");
+    }
+
+    // Un python3 en etat de marche n'a pas forcement sa bibliotheque partagee : Debian et Ubuntu
+    // la livrent dans un paquet a part, que ni python3 ni python3-venv n'installent.
+    static string DescribeMissingLibrary(string interpreter, Version version)
+    {
+        var name = $"{interpreter} ({version})";
+        return OperatingSystem.IsLinux()
+            ? $"{name} (Debian, Ubuntu : sudo apt install libpython{version.ToString(2)})"
+            : name;
     }
 
     // Charge le CPython retenu dans pythonnet. Sans effet si le moteur tourne deja
@@ -168,6 +185,8 @@ public static class PythonNetLoader
         return int.TryParse(digits, out var minor) ? minor : -1;
     }
 
+    // Null si l'interpreteur est absent ou n'importe pas `module`. Info.Dll est vide si la
+    // bibliotheque partagee est introuvable.
     static (PythonRuntimeInfo Info, Version Version)? ProbeInterpreter(string interpreter, string module)
     {
         try
@@ -184,8 +203,7 @@ public static class PythonNetLoader
             if (process.ExitCode != 0) return null;
 
             var json = JsonDocument.Parse(stdout.Result).RootElement;
-            var dll = json.GetProperty("dll").GetString();
-            if (string.IsNullOrEmpty(dll)) return null;
+            var dll = json.GetProperty("dll").GetString() ?? "";
             var v = json.GetProperty("version").EnumerateArray().Select(e => e.GetInt32()).ToArray();
             var sysPath = json.GetProperty("path").EnumerateArray().Select(e => e.GetString() ?? "").ToArray();
             var info = new PythonRuntimeInfo(dll, json.GetProperty("home").GetString(), sysPath, interpreter);
