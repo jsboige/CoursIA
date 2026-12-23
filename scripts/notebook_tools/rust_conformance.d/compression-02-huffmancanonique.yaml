@@ -1,0 +1,218 @@
+# Conformité différentielle de Compression-02-HuffmanCanonique (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c8: sortie riche côté Python (figure/HTML), non mesurée
+#   - c23: la mention du langage (« Python pur » / « Rust std ») et la valeur des deux débits, propres
+#     à chaque carnet. Le reste de la cellule est mesuré : octets, répétitions, présence des débits
+#     (spec #33484, Tolerances, cellule 23). Mesures écrites à la main à la relecture de la PR.
+- name: "Compression-02-HuffmanCanonique"
+  family: "SciencesCalcul/Informatique/Compression"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 3 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 6 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 11 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 14 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Corpus réel : L = 15  ->  table de 32768 entrées » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_octets
+      description: "Taille du corpus chronométré (cellule 23), même entier des deux côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Méthodologie : (\\d+) octets"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "Méthodologie : (\\d+) octets"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_repetitions
+      description: "Nombre de répétitions du chronométrage (cellule 23), même entier des deux côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: ", (\\d+) répétitions, médiane"
+          transform: text
+        rust:
+          cell: 23
+          pattern: ", (\\d+) répétitions, médiane"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_encodage
+      description: "Présence d'un débit d'encodage chiffré en Mo/s (cellule 23) ; la valeur dépend de la machine et n'est pas comparée"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Encodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(Encodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_decodage
+      description: "Présence d'un débit de décodage chiffré en Mo/s (cellule 23) ; la valeur dépend de la machine et n'est pas comparée"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Décodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(Décodage :)\\s+\\d+\\.\\d{2} Mo/s"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice à compléter » contre « Méthodologie : 131072 octets, 5 répétitions, médiane, Python… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 27 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 29 diffère du texte Python (ligne 1 : « Un symbole : L=1, roundtrip=True » contre « Exercice à compléter » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 31 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-po-2026:CoursIA-3
+python_sha: 0a94c0d5e7b60bda4f6b0422c2c2f3c14680b1d4
+csharp_sha: af8b890116ad64af9075d98b2ab504382a5249bb
+content_python_sha: 0d117277e54ac858c5c7b774b924f410c6950083533540bda42484a172118607
+content_csharp_sha: 3dc79e4f589da844231cead6ca0712a68883e7c8243108a48a7007395e46a088
+reason: 'Relecture cellule a cellule des deux cotes de la paire (base origin/main
+  ad9ef1d6cc67 -> tete e75a4832d4057). Cote Python (32 cellules) : aucun changement.
+  Cote C# (36 cellules) : cellule 1 seulement -- le lien de navigation "Suivant"
+  passe de Pyro_RSA_Hyperbole.ipynb a RSA-01-Rational-Speech-Act-Python.ipynb
+  (nom canonique de la serie). 0 cellule de code, 0 sortie et 0 execution_count
+  modifies ; aucun ajout ni retrait de cellule. Le delta porte sur le seul referent
+  de navigation, la parite semantique est preservee.'
+audit_kind: manual

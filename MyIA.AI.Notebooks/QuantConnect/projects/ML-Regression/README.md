@@ -1,4 +1,11 @@
-# ML-Regression — Ce que coûtent cinq points de base
+# ML-Regression — Classer vingt actions par rendement prévu avec une régression Ridge
+
+Ce projet LEAN estime chaque jour, avec une régression Ridge réentraînée le lundi, le rendement du lendemain de vingt grandes capitalisations américaines, puis achète au plus dix titres dont la prévision dépasse 0,5 %. Le [carnet de recherche](quantbook.ipynb) mesure l'effet des frais sur cette rotation quotidienne : la croissance annualisée passe de 5,5 % avant frais à 2,5 % après frais, et le carnet conclut `NO BEATS`.
+
+**Classe d'actifs :** Actions US (20 grandes capitalisations)
+**ID projet Cloud :** `35167238` d'après le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) (essai `regression-2018-2025-status25`) — backtest Cloud : Sharpe −0,125, rendement annualisé 1,47 %, recul maximal 27,0 %, 9 754 ordres, verdict `BROKEN`
+
+## Ce que coûtent cinq points de base
 
 La stratégie engage en moyenne 22 % de son capital. En un an, elle en échange pourtant 58 fois la valeur. Comment un portefeuille si peu investi peut-il être aussi actif ? Une action achetée le lundi puis revendue le mardi occupe peu de place dans le temps. Elle coûte deux passages sur le marché.
 
@@ -46,9 +53,31 @@ Abaisser le seuil à 0,3 % rapproche le Sharpe de zéro, tandis que le recul max
 
 </details>
 
+## Description — Vingt titres classés chaque jour
+
+Stratégie de régression Ridge prédisant les rendements du jour suivant sur un univers de 20 actions. Elle utilise onze variables techniques — RSI, ratio EMA20/EMA50, rendements décalés (1/5 j), volatilité glissante (5/20 j), rapport du volume à sa moyenne sur 20 j, momentum (5/10 j) et distance aux moyennes mobiles EMA20 et EMA50 — comme variables explicatives. Le portefeuille est rééquilibré chaque jour de marché et le modèle est réentraîné chaque lundi. La stratégie sélectionne les meilleures actions selon le rendement prédit : au plus dix (`max_positions`), parmi celles dont la prévision dépasse 0,5 %.
+
+## Paramètres de l'algorithme LEAN
+
+| Paramètre | Valeur |
+|----------|--------|
+| Modèle | Régression Ridge (`alpha=1.0`) |
+| Univers | 20 grandes capitalisations, données journalières |
+| Historique d'apprentissage | 60 séances (`lookback`) |
+| Rééquilibrage du portefeuille | Chaque jour de marché, 30 minutes après l'ouverture |
+| Réentraînement du modèle | Chaque lundi |
+| Seuil d'achat | Rendement prévu supérieur à 0,5 % |
+| Positions | Au plus 10, à 10 % chacune, après `Liquidate` |
+| Période et capital | Du 1er janvier 2018 au 1er janvier 2025, 100 000 dollars sur marge |
+
 ## Fichiers — Du carnet au programme LEAN
 
 Dans [main.py](main.py), `MLRegressionAlgorithm` demande soixante séances d’historique, réentraîne le modèle le lundi et rééquilibre chaque jour de marché, trente minutes après l’ouverture. Il appelle `Liquidate` avant de reconstruire les positions avec un poids cible de 10 % par titre. Le carnet facture les écarts entre deux répartitions successives. Refaire la simulation LEAN demande donc de suivre les ordres effectivement exécutés, y compris pour les titres retenus deux jours de suite.
+
+- `main.py` — Stratégie (`MLRegressionAlgorithm`)
+- `quantbook.ipynb` — QuantBook de recherche : régression appliquée à la prévision des rendements
+- `ml_regression_analysis.png` — graphique de sensibilité produit par le carnet
+- `README.en.md` — version anglaise de cette fiche
 
 ### Les mêmes cours vus depuis deux dates
 
@@ -72,5 +101,7 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Regression"
 ```
 
 Le programme local couvre par défaut le début de 2018 au début de 2025. Son journal affiche le R² sur les données qui viennent de servir à l’ajustement. Pour retrouver les mesures hors échantillon ci-dessus, utilisez le protocole du carnet.
+
+**QC Cloud :** le projet `35167238` cité plus haut (backtest Cloud : Sharpe −0,125, rendement annualisé 1,47 %, recul maximal 27,0 %, 9 754 ordres, verdict `BROKEN`) ; pour une copie personnelle, copier les fichiers dans un nouveau projet QC Cloud.
 
 [Retrouver les projets](../README.md) · [Comparer avec une régression par arbres](../ML-XGBoost/README.md)

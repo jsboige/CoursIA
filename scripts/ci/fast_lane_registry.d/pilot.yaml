@@ -73,12 +73,15 @@ guards:
   # reste un depot sans garde : le neutral est LEISIBLE dans le check-run,
   # pas silencieux.
   -
-    name: "perimeter-review-guard"
+    # Absorbe le 22/12 (#25510) dans le job qui ecoute `edited`. rc=2 (perimetre
+    # NON mesure) reste un echec : une mesure impossible n'est pas un vert.
+    name: "perimeter review guard (#11268)"
     argv: ["python", "scripts/check_pr_perimeter.py", "{pr_number}", "--scan-thread"]
     source: "perimeter-review-guard.yml"
     paths: []
     blocking: true
-    shadow_reason: "$pilot_shadow_sans_emetteur"
+    absorbed: true
+    body_lane: true
   # -- extension pilote (5 -> 9) ------------------------------------------
   # Pattern 1 : execute une fois par chemin matchant (boucle bash d'origine
   # absorbee). Le placeholder `{changed_paths}` est substitue par un chemin

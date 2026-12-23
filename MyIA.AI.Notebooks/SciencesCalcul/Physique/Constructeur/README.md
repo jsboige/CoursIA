@@ -2,7 +2,7 @@
 
 [↑ Physique](../README.md)
 
-Une loi physique s'énonce d'habitude comme une dynamique : un état, une équation de mouvement, des conditions initiales. La théorie du constructeur (Deutsch 2013 ; Deutsch & Marletto 2015) part d'ailleurs. Elle dit quelles transformations sont **possibles**, lesquelles sont **impossibles**, et pourquoi. Cette sous-série présente ce changement de point de vue sur des systèmes jouets, en Python, sans calcul lourd.
+Une loi physique s'énonce d'habitude comme une dynamique : un état, une équation de mouvement, des conditions initiales. La théorie du constructeur (Deutsch 2013 ; Deutsch & Marletto 2015) part d'ailleurs. Elle dit quelles transformations sont **possibles**, lesquelles sont **impossibles**, et pourquoi. Cette sous-série présente ce changement de point de vue sur des systèmes jouets, en Python, C# et Rust, sans calcul lourd.
 
 Elle s'adresse à un lecteur qui connaît les bases de Python et qui a déjà rencontré une loi de conservation. La dernière partie du carnet manipule deux qubits et une mesure d'intrication : des notions d'algèbre linéaire aident à la suivre, mais le code est donné et commenté. Les autres sous-séries de [Physique](../README.md) font calculer contre une référence exacte ; celle-ci est conceptuelle et leur sert de contrepoint.
 
@@ -10,9 +10,9 @@ Elle s'adresse à un lecteur qui connaît les bases de Python et qui a déjà re
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
-- **Vous découvrez** : lisez le carnet du parcours principal dans l'ordre. Chaque notion est suivie d'une courte cellule qui l'illustre.
-- **Vous creusez** : la section « Approfondissements » décrit le témoin de non-classicité simulé et les exercices.
-- **Vous cherchez la recherche en cours** : « Pour aller plus loin » dit ce que le carnet laisse de côté et où lire les tests proposés pour cette théorie.
+- **Vous découvrez** : suivez les deux premières étapes, du vocabulaire des tâches à leur composition.
+- **Vous creusez** : comparez l'effacement d'un bit et la copie d'états, puis revenez au témoin de non-classicité et aux exercices du premier carnet.
+- **Vous cherchez la recherche en cours** : « Pour aller plus loin » situe les limites des modèles et les tests proposés pour cette théorie.
 
 ## Parcours principal — Découverte
 
@@ -28,6 +28,12 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 [Python](Constructeur-03-Effacement-Bit-Python.ipynb) · [C#](Constructeur-03-Effacement-Bit-CSharp.ipynb) · [Rust](Constructeur-03-Effacement-Bit-Rust.ipynb)
 
 Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
+
+### Constructeur-04 — Copier et distinguer : la matrice de Gram
+
+[Python](Constructeur-04-Copie-Distinguabilite-Python.ipynb) · [C#](Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) · [Rust](Constructeur-04-Copie-Distinguabilite-Rust.ipynb)
+
+Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
 
 ### Autour de 01 : le témoin de non-classicité
 

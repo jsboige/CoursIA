@@ -43,7 +43,7 @@ Service ComfyUI préconfiguré avec le modèle Qwen pour la génération d'image
 **Démarrage :**
 ```bash
 cd services/comfyui-qwen
-docker-compose up -d
+docker compose up -d
 ```
 
 ### 2. Orchestrator
@@ -66,7 +66,7 @@ Service central d'orchestration pour gérer multiples services d'IA.
 **Démarrage :**
 ```bash
 cd services/orchestrator
-docker-compose up -d
+docker compose up -d
 ```
 
 **API de l'orchestrateur :**
@@ -137,35 +137,35 @@ archive/2025-11-26/
    ```bash
    cd docker-configurations/services/comfyui-qwen
    cp .env.example .env  # Éditer les variables si nécessaire
-   docker-compose up -d
+   docker compose up -d
    ```
 
 2. **Service Orchestrator :**
    ```bash
    cd docker-configurations/services/orchestrator
-   docker-compose up -d
+   docker compose up -d
    ```
 
 ### Arrêt des services
 
 ```bash
 # Pour un service spécifique
-docker-compose down
+docker compose down
 
 # Pour tous les services
-docker-compose down --remove-orphans
+docker compose down --remove-orphans
 ```
 
 ### Surveillance des services
 
 1. **Vérifier l'état des conteneurs :**
    ```bash
-   docker-compose ps
+   docker compose ps
    ```
 
 2. **Voir les logs :**
    ```bash
-   docker-compose logs -f [service_name]
+   docker compose logs -f [service_name]
    ```
 
 3. **API de l'orchestrateur :**
@@ -178,7 +178,7 @@ docker-compose down --remove-orphans
 1. **Nettoyage des volumes :**
    ```bash
    # Vider le cache (avec précaution)
-   docker-compose exec service_name rm -rf /workspace/cache/*
+   docker compose exec service_name rm -rf /workspace/cache/*
    
    # Nettoyer les outputs anciens
    find shared/outputs/ -type f -mtime +7 -delete
@@ -220,7 +220,7 @@ docker-compose down --remove-orphans
 
 2. **Services ne démarrent pas :**
    - Vérifier les ports déjà utilisés
-   - Consulter les logs avec `docker-compose logs`
+   - Consulter les logs avec `docker compose logs`
 
 3. **Permissions denied :**
    - Vérifier les permissions sur les volumes partagés
@@ -230,10 +230,10 @@ docker-compose down --remove-orphans
 
 ```bash
 # Reconstruire les images
-docker-compose build --no-cache
+docker compose build --no-cache
 
 # Forcer la recréation des conteneurs
-docker-compose up -d --force-recreate
+docker compose up -d --force-recreate
 
 # Nettoyer les ressources non utilisées
 docker system prune -f

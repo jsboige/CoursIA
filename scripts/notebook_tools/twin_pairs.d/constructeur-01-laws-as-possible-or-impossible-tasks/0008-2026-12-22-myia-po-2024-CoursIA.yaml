@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA
+python_sha: fb0ec2d2bbbb04a1755bbd2315933b530223464c
+csharp_sha: 4fa787220137a18d26b7922170c7efd558300bce
+content_python_sha: 386b8ba2e721aa8ab70c31ea12f8ac0ac7a397920a862da893f8e6c4173ca0a4
+content_csharp_sha: d795b14f1120b8de5e7d4602ecfa4533d8118dc22ac7d3459504fee4c06ed403
+reason: 'Chapitre 04 (#33390) : ligne de navigation chapitre 04 ajoutee dans la cellule
+  0 Markdown cote Python seulement ; comparaison JSON complete : code et sorties identiques
+  a la base.'
+audit_kind: manual

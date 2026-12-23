@@ -55,26 +55,43 @@ PR dédiée.
 ## Affectation des pivots aux séries de carnets — Search (#30933)
 
 La matrice ci-dessus ne porte que les **langues cibles** par CSV ; elle ne dit
-**pas quel CSV couvre quelle série de carnets**. Cette section déclare cette
-affectation pour la série `Search`, avec les valeurs mesurées sur `origin/main`
-(2026-12-12) par `scripts/translation/check_pivot_coverage.py`. Un CSV par
-partie ; le recouvrement assumé (`search-applications` = Part3) est déclaré
-explicitement.
+pas quel CSV couvre quelle série de carnets. Cette section le déclare pour
+`Search`. `scripts/translation/check_pivot_coverage.py`, lancé sans argument,
+la lit et échoue si elle manque ou si elle diverge : tout changement des CSV ou
+des carnets qui déplace un compte se reporte ici. Les chemins de pivot sont
+relatifs à `translations/`.
 
-| Pivot | Série de carnets | Carnets (mesuré) |
-|---|---|---|
-| `search-part1` | `Search/Part1-Foundations/` | 71 |
-| `search-part2` | `Search/Part2-CSP/` | 11 valides · 7 refs périmées (découpages, cf #30732) |
-| `search-applications` | `Search/Part3-Cas-pratiques/` | 48 valides · 1 ref périmée |
-| `search-part4` | `Search/Part4-Metaheuristics/` | 41 |
-| `search-part5` | `Search/Part5-Frontieres/` | 28 |
+Périmètre mesuré : `MyIA.AI.Notebooks/Search`
 
-**Décisions d'affectation (arbitrage #30933)** :
-- `search-part3` **supprimé** : son pivot d'origine `Search/Part3-Advanced/` a
-  été fondu dans `Part1-Foundations/` ; le CSV restant dupliquait les 71 carnets
-  de `search-part1` (doublon `multiple` de la couverture).
-- `search-applications` **déclaré** comme le pivot de `Part3-Cas-pratiques/`
-  (recouvrement assumé — le nom descriptif est conservé, pas renommé).
+| Pivot | Série | Carnets de la série | Carnets du pivot | Références périmées |
+|---|---|---|---|---|
+| `search-part1/search-part1.csv` | `MyIA.AI.Notebooks/Search/Part1-Foundations` | 75 | 75 | 0 |
+| `search-part2/search-part2.csv` | `MyIA.AI.Notebooks/Search/Part2-CSP` | 28 | 28 | 7 |
+| `search-applications/search-applications.csv` | `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | 64 | 64 | 1 |
+| `search-part3/search-part3.csv` | `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | 64 | 15 | 0 |
+| `search-part4/search-part4.csv` | `MyIA.AI.Notebooks/Search/Part4-Metaheuristics` | 44 | 44 | 0 |
+| `search-part5/search-part5.csv` | `MyIA.AI.Notebooks/Search/Part5-Frontieres` | 28 | 28 | 0 |
+| `(aucun)` | `MyIA.AI.Notebooks/Search/_archive` | 2 | 2 | 0 |
+
+Pour la ligne `(aucun)`, la colonne « Carnets du pivot » compte les carnets sans
+pivot. Une référence périmée est un chemin cité par le CSV et absent de l'arbre
+(rattachement : #30716, #30732).
+
+Recouvrements (carnets cités par deux CSV, cellules de même clé
+`(notebook, cell_id)`) :
+
+| Pivot A | Pivot B | Carnets communs | Cellules communes |
+|---|---|---|---|
+| `search-applications/search-applications.csv` | `search-part3/search-part3.csv` | 15 | 627 |
+
+**Affectation** :
+- `search-applications` est le pivot de `Part3-Cas-pratiques` (nom descriptif
+  conservé).
+- `search-part3` couvre une partie des carnets de la même série. Ses cellules
+  figurent toutes dans `search-applications`, à l'identique sauf pour
+  `App-22-AlgorithmSelection-CSharp`, où le texte pivot et ses hashs diffèrent
+  sur quelques lignes : la version de `search-applications` est celle qui suit
+  le carnet. Le recouvrement est déclaré tel quel, aucune ligne n'est retirée.
 
 ## Ru-orphelins (résorption, Epic #10038 §4 D3)
 
