@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 5a76af7d0251d69de437725c85957e56a12ab30d
+csharp_sha: ef8b2b45a27e3f06ae448188ade672dab3fe2b77
+content_python_sha: a85f5ec6227075726d5610f5010e81a156f6974a451c8e3eb2e446f4f9e7692c
+content_csharp_sha: 8395e87a43fed72c2e09d4ea9e81bc97d9843ad58e7e0016cb2f681a332e24b2
+rust_sha: 3989b9e80ae8641c2e869d81e2c98fb34647bfd8
+content_rust_sha: 0c139cfdce474c2539885f148551d8010d51686d919dc37d1aa7df3cbfb25bed
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [Kelly-01-Companion-Fractional-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté a6b3a9c92515
+  / contenu da78366df116 (attestation scripts/notebook_tools/twin_pairs.d/kelly-companion-fractional/0004-2026-12-14-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
