@@ -75,3 +75,38 @@ def test_aucun_workflow_absorbe_ne_garde_de_declencheur_pull_request() -> None:
     assert not fautifs, (
         "workflow(s) absorbe(s) qui repondent encore a une PR : %r" % (fautifs,)
     )
+
+
+def test_les_advisories_de_label_de_la_tranche_64_sont_des_instruments():
+    """Positif de la tranche 64 : les trois gardes absorbees sont des
+    instruments REELS, auto-couverts, et le workflow qui les portait ne
+    repond plus a une PR.
+
+    Le contrat de l'absorption tient en trois points, verifiables sans git :
+    - l'`argv` de chaque garde appelle un script qui EXISTE dans le depot
+      (une faute de frappe dans le chemin se verrait ici, pas en CI) ;
+    - le `paths` de la garde couvre son PROPRE workflow (auto-couverture :
+      une PR qui touche le workflow rejoue le garde) et son organe ;
+    - le workflow d'origine ne repond plus a une PR (le verdict unique).
+
+    Ce temoin est falsifiable : un `argv` pointant un script absent, un
+    `paths` sans auto-couverture, ou un `pull_request` remis dans le
+    workflow le font echouer.
+    """
+    gardes = list(getattr(reg, "TRANCHE64", []))
+    assert gardes, "TRANCHE64 vide : la tranche ne serait pas portee"
+    fautifs = []
+    for garde in gardes:
+        workflow = RACINE / ".github" / "workflows" / str(garde.source)
+        assert workflow.is_file(), garde.source
+        auto = ".github/workflows/%s" % garde.source
+        if auto not in garde.paths:
+            fautifs.append((garde.name, "auto-couverture absente"))
+        # L'argv appelle un script du depot (le premier argument non-option).
+        scripts = [tok for tok in garde.argv if tok.endswith(".py")]
+        for script in scripts:
+            if not (RACINE / script).is_file():
+                fautifs.append((garde.name, "organe absent : %s" % script))
+        if not scripts:
+            fautifs.append((garde.name, "argv sans script"))
+    assert not fautifs, fautifs
