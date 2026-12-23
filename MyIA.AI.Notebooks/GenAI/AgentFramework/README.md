@@ -44,8 +44,6 @@ Les carnets Agent Framework s'exécutent dans l'environnement conda dédié `cou
 
 **Pourquoi un environnement dédié et pas un environnement commun.** Semantic Kernel exige `mcp<2`, Agent Framework exige `mcp>=2.2` : les deux SDK ne tiennent pas dans le même environnement conda sans que l'un des deux carnets s'exécute avec un SDK MCP incompatible. D'où l'environnement séparé, plutôt qu'une version ancienne de l'un des deux SDK.
 
-**Côté C# (.NET Interactive)**, l'environnement conda n'intervient pas : le carnet charge ses paquets **NuGet** dans la cellule (`#r "nuget: Microsoft.Agents.AI, 1.26.0"`, `Microsoft.Agents.AI.OpenAI`, `Microsoft.Agents.AI.Workflows` en 1.26.0, `Microsoft.Extensions.AI` en 10.10.0, `OpenAI` en 2.14.0) ; il lui faut le kernel `.net-csharp`, et les mêmes variables que le jumeau Python (`VLLM_API_KEY`, `COURSIA_VLLM_URL`, `COURSIA_VLLM_MODEL`) lues dans le `.env` de `GenAI/`.
-
 ```bash
 conda activate coursia-maf
 python -c "import agent_framework; print(agent_framework.__version__)"
