@@ -4,10 +4,10 @@
 #      .env ne sont plus lues : elles portent l'ancienne convention d'index.
 # Cible : la RTX 3090, decision d'arbitrage du 2026-12-21 sur #28423 (choix (a)).
 # La 3080 Ti reste partagee avec tts-api et le serveur d'embeddings : au releve
-# du 2026-12-21, il n'y restait que 4 683 Mio libres, moins que les 6-8 Go dont
-# le service a besoin.
+# du 2026-12-21, il n'y restait que 4 683 Mio libres sur cette carte, moins que
+# les 6-10 Go dont forge-turbo a besoin. comfyui-qwen ne vise pas cette carte.
 # Exclusivite : comfyui-video partage cette carte (18-20 Go) et ne peut pas
-# cohabiter avec comfyui-qwen (6-8 Go) dans 24 576 Mio.
+# cohabiter avec comfyui-qwen (pic mesure 20 755 Mio) dans 24 576 Mio.
 version: '3.8'
 
 services:
