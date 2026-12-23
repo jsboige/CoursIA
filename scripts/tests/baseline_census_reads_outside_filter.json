@@ -163,7 +163,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_output_collapse.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -523,12 +523,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1134,6 +1134,16 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/FastDownwardBackend.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_downward_local_driver.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/fast_downward_backend.py",
       "resolution": "racine"
     },
     {

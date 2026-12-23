@@ -51,7 +51,7 @@ VIOLATION_RE = re.compile(
 
 def _scan() -> dict:
     proc = subprocess.run(
-        ["python", "scripts/ci/regen_quarto_render.py", "--check-readme-links"],
+        [sys.executable, "scripts/ci/regen_quarto_render.py", "--check-readme-links"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,

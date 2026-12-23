@@ -93,8 +93,10 @@ def test_regexes_directly():
 # a `cancelled` check on the head, which `PR gate` fails as "never concluded".
 # The `issue_comment` leg was removed in #22937 (vague 2) -- its verdict
 # attached to `main` and was invisible on every PR, and it was 71 of the 100
-# most recent runs of this workflow. The event key is kept so the two
-# remaining kinds (`pull_request`, `workflow_dispatch`) stay separated.
+# most recent runs of this workflow. The `pull_request` leg moved to the fast
+# lane (#25510, tranche 61): same check-run name, no `paths` (the surface is the
+# comments, not the diff). Only the manual replay is left here, and the event key
+# stays so a future leg cannot share a group with it.
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "local-path-waiver-guard.yml"
 
@@ -117,14 +119,18 @@ def test_negative_control_defective_group_is_caught():
 def test_workflow_has_no_comment_leg_and_keeps_the_event_key():
     """La jambe `issue_comment` est retiree (#22937 vague 2) -- le defaut qu'elle
     rendait possible (un run sur `main` qui annule le run de tete de PR) ne peut
-    plus se produire ; la cle par evenement reste pour les deux genres
-    restants (`pull_request`, `workflow_dispatch`)."""
+    plus se produire. Sur les PR, la garde tourne dans la voie rapide (tranche 61
+    de #25510) et doit y rester sans filtre de chemins : un commentaire peut
+    deposer un chemin local sur une PR qui ne touche aucun fichier particulier."""
     import yaml
 
     wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     triggers = wf.get("on", wf.get(True))  # PyYAML reads a bare `on:` as True
-    assert "pull_request" in triggers
-    assert "issue_comment" not in triggers
+    assert set(triggers) == {"workflow_dispatch"}
+    tranche = WORKFLOW.parents[2] / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    guards = yaml.safe_load(tranche.read_text(encoding="utf-8"))["guards"]
+    (guard,) = [g for g in guards if g["source"] == WORKFLOW.name]
+    assert guard["blocking"] and guard["paths"] == []
     concurrency = wf["concurrency"]
     if concurrency.get("cancel-in-progress"):
         assert _group_isolates_events(concurrency["group"]), concurrency["group"]
