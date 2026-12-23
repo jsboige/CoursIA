@@ -15,12 +15,16 @@ on:
       - ".github/workflows/hooks-parity.yml"
       - "scripts/check_hooks_parity.py"
       - "scripts/setup_hooks.py"
-  pull_request:
-    paths:
-      - ".pre-commit-config.yaml"
-      - ".github/workflows/hooks-parity.yml"
-      - "scripts/check_hooks_parity.py"
-      - "scripts/setup_hooks.py"
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 63) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche63.yaml`.
+  # Le `push:` et le `schedule:` restent : la parite est un ETAT DU DEPOT, il
+  # doit continue de se verifier sur `main` (le `push:` garde les memes
+  # `paths:`), la voie rapide ne couvrant que les PR.
+  # Reste ici : la relance manuelle.
 
 concurrency:
   group: hooks-parity-${{ github.ref }}
