@@ -102,6 +102,7 @@
       sides:
         python: &s3 {cell: 5, pattern: '(?m)^\s*(C3\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *s3
+        csharp: {cell: 5, pattern: '(?m)^\s*(C3\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_c4
       description: Profondeurs et états avec et sans inférence pour C4
       tolerance: 0
@@ -109,6 +110,7 @@
       sides:
         python: &s4 {cell: 5, pattern: '(?m)^\s*(C4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *s4
+        csharp: {cell: 5, pattern: '(?m)^\s*(C4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_c5
       description: Profondeurs et états avec et sans inférence pour C5
       tolerance: 0
@@ -116,6 +118,7 @@
       sides:
         python: &s5 {cell: 5, pattern: '(?m)^\s*(C5\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *s5
+        csharp: {cell: 5, pattern: '(?m)^\s*(C5\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_c6
       description: Profondeurs et états avec et sans inférence pour C6
       tolerance: 0
@@ -123,6 +126,7 @@
       sides:
         python: &s6 {cell: 5, pattern: '(?m)^\s*(C6\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *s6
+        csharp: {cell: 5, pattern: '(?m)^\s*(C6\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_k4
       description: Profondeurs et états avec et sans inférence pour K4
       tolerance: 0
@@ -130,6 +134,7 @@
       sides:
         python: &sk4 {cell: 5, pattern: '(?m)^\s*(K4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *sk4
+        csharp: {cell: 5, pattern: '(?m)^\s*(K4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_k23
       description: Profondeurs et états avec et sans inférence pour K23
       tolerance: 0
@@ -137,6 +142,7 @@
       sides:
         python: &sk23 {cell: 5, pattern: '(?m)^\s*(K23\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *sk23
+        csharp: {cell: 5, pattern: '(?m)^\s*(K23\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_papillon
       description: Profondeurs et états avec et sans inférence pour le papillon
       tolerance: 0
@@ -144,6 +150,7 @@
       sides:
         python: &spap {cell: 5, pattern: '(?m)^\s*(papillon\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *spap
+        csharp: {cell: 5, pattern: '(?m)^\s*(papillon\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_triangles
       description: Profondeurs et états avec et sans inférence pour les deux triangles
       tolerance: 0
@@ -151,6 +158,7 @@
       sides:
         python: &stri {cell: 5, pattern: '(?m)^\s*(2 triangles\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *stri
+        csharp: {cell: 5, pattern: '(?m)^\s*(2 triangles\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c5_sans_inference_etoile
       description: Profondeurs et états avec et sans inférence pour étoile4
       tolerance: 0
@@ -158,6 +166,7 @@
       sides:
         python: &seto {cell: 5, pattern: '(?m)^\s*(etoile4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
         rust: *seto
+        csharp: {cell: 5, pattern: '(?m)^\s*(etoile4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
     - id: c8_text
       description: Résultat de l'exercice 1
       tolerance: 0
