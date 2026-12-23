@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/scrub_papermill_paths.py
+"""Tests for scripts/notebook_tools/environnement/scrub_papermill_paths.py
 
 Covers: absolute path detection (Windows drive + POSIX), the basename
 replacement, byte-identical preservation of everything else via the
@@ -14,7 +14,7 @@ _tools_dir = str(Path(__file__).resolve().parent.parent)
 if _tools_dir not in sys.path:
     sys.path.insert(0, _tools_dir)
 
-from scrub_papermill_paths import (
+from environnement.scrub_papermill_paths import (
     ABS_PATH_RE,
     find_papermill_defects,
     find_output_path_defects,
@@ -732,7 +732,7 @@ def test_scrub_outputs_html_ignores_docs_and_program_files_urls(tmp_path):
 
 import subprocess
 
-_SCRIPT = str(Path(__file__).resolve().parent.parent / "scrub_papermill_paths.py")
+_SCRIPT = str(Path(__file__).resolve().parent.parent / "environnement" / "scrub_papermill_paths.py")
 
 
 def _write_leaked(path: Path, name: str) -> Path:

@@ -249,7 +249,7 @@ def cmd_check_parity(repo: Path, python: str) -> int:
     print("Local hook entry scripts:")
     for m in re.finditer(r"-\s+id:\s*(\S+).*?entry:\s*([^\n]+)", text, re.S):
         hid, entry = m.group(1), m.group(2).strip()
-        # entry like "python scripts/notebook_tools/strip_probe_banner.py --apply"
+        # entry like "python scripts/notebook_tools/environnement/strip_probe_banner.py --apply"
         parts = entry.split()
         script = next((p for p in parts if p.endswith(".py")), None)
         if script:

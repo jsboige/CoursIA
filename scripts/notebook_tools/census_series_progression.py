@@ -55,8 +55,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from naming_canon import parse_name  # noqa: E402
-from numbering_holes import measure_paths  # noqa: E402
+from nommage.naming_canon import parse_name  # noqa: E402
+from nommage.numbering_holes import measure_paths  # noqa: E402
 from subseries_forms import FORME_B, escalier_admis, forme_de  # noqa: E402
 
 

@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 import re
 
-from scripts.notebook_tools.naming_canon import (
+from scripts.notebook_tools.nommage.naming_canon import (
     LANG_SUFFIXES,
     SERIES_NUM_RE,
     index_key,

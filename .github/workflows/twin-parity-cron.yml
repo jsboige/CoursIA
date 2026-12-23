@@ -35,7 +35,7 @@ name: Twin Parity Cron (CI-derived SHA, #9399 volet b)
 # avec catalog-cron 03:30 + lean-cron).
 #
 # Implementation note : la logique Python (extraction drift + rendu summary)
-# est externalisee dans scripts/notebook_tools/_cron_extract_drift.py et
+# est externalisee dans scripts/notebook_tools/environnement/_cron_extract_drift.py et
 # _cron_render_summary.py. Cela elimine le YAML/Bash quoting croise (les
 # f-strings `f\"{r['name']}\"` casse yaml.safe_load quand elles sont
 # inline dans un `run: |` block). Tests : voir scripts/notebook_tools/tests/.
@@ -104,7 +104,7 @@ jobs:
             else
               # Extraire le nom des paires touchees pour le ::error actionnable.
               # Logique externalisee dans _cron_extract_drift.py (tests : test_cron_extract_drift.py).
-              DRIFT_NAMES=$(python scripts/notebook_tools/_cron_extract_drift.py twin_parity_cron.json)
+              DRIFT_NAMES=$(python scripts/notebook_tools/environnement/_cron_extract_drift.py twin_parity_cron.json)
               echo "ok=CI-STRICT_DRIFT"
               echo "::error title=Twin parity CI-strict DRIFT DETECTED::$DRIFT_NAMES"
             fi
@@ -127,7 +127,7 @@ jobs:
         run: |
           if [ -f twin_parity_cron.json ]; then
             # Logique externalisee dans _cron_render_summary.py (tests : test_cron_render_summary.py).
-            python scripts/notebook_tools/_cron_render_summary.py twin_parity_cron.json >> "$GITHUB_STEP_SUMMARY"
+            python scripts/notebook_tools/environnement/_cron_render_summary.py twin_parity_cron.json >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload artifacts

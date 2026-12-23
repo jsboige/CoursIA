@@ -24,7 +24,7 @@ pour les paires jumelles (`scripts/notebook_tools/twin_pairs.d/`, #8542 et
 - Nom : `<AAAA-MM-JJ>-<slug>.tsv`. La date est celle du déplacement, le slug
   vient du nom de branche assaini (`fix/30717-rename-ledger-dir` donne
   `fix-30717-rename-ledger-dir`). Le module
-  `scripts/notebook_tools/rename_ledger_io.py` calcule ces deux valeurs.
+  `scripts/notebook_tools/nommage/rename_ledger_io.py` calcule ces deux valeurs.
 - Format : TSV à quatre colonnes, avec la **même** ligne d'en-tête que le
   fichier gelé :
 
@@ -37,7 +37,7 @@ pour les paires jumelles (`scripts/notebook_tools/twin_pairs.d/`, #8542 et
 
 ## Lecture
 
-Toute lecture passe par `scripts/notebook_tools/rename_ledger_io.py` :
+Toute lecture passe par `scripts/notebook_tools/nommage/rename_ledger_io.py` :
 `iter_rows` / `read_rows` rendent d'abord les lignes du fichier gelé, puis
 celles de ce répertoire, fichiers triés par nom, en sautant l'en-tête de
 chacun. Aucun outil ne doit ouvrir le fichier gelé directement.
@@ -45,7 +45,7 @@ chacun. Aucun outil ne doit ouvrir le fichier gelé directement.
 ## PR en vol qui auraient déjà écrit dans le fichier gelé
 
 ```
-python scripts/notebook_tools/rename_ledger_io.py absorb --slug <slug>
+python scripts/notebook_tools/nommage/rename_ledger_io.py absorb --slug <slug>
 ```
 
 La commande déplace dans `<AAAA-MM-JJ>-<slug>.tsv` les lignes ajoutées

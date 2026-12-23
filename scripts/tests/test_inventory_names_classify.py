@@ -415,7 +415,7 @@ def test_le_module_n_importe_que_la_grammatique_du_canon():
         elif isinstance(noeud, ast.ImportFrom):
             importes.add(noeud.module or "")
     assert importes <= {"__future__", "json", "re",
-                      "scripts.notebook_tools.naming_canon"}, (
+                      "scripts.notebook_tools.nommage.naming_canon"}, (
         "imports hors nomenclature : %s" % sorted(importes))
 
 

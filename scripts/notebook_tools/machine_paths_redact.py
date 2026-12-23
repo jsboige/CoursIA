@@ -11,7 +11,7 @@ structures. Aucune lecture de fichier, aucune ecriture, aucun appel reseau,
 aucun code de sortie, aucune lecture de l'horloge, aucune journalisation,
 aucun print. Le filtre de categories lui est passe en argument
 (active_categories) ; l'etat vit dans l'organe
-scripts/notebook_tools/strip_machine_paths.py, qui mesure et ecrit.
+scripts/notebook_tools/environnement/strip_machine_paths.py, qui mesure et ecrit.
 
 L'organe re-expose les noms extraits : le comportement observable est
 inchange.

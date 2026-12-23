@@ -4,7 +4,7 @@
    "name": "probeAddresses banner guard (main-repo notebooks)",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     "--scan-all",
     "--check",
     "--exclude-submodules"
@@ -12,7 +12,7 @@
    "source": "banner-guard.yml",
    "paths": [
     "**/*.ipynb",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     ".github/workflows/banner-guard.yml"
    ],
    "blocking": true,
@@ -466,7 +466,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/notebook_tools/check_duplicate_notebook_index.py",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -498,7 +498,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_kernel_suffix_canon.py",
     "scripts/notebook_tools/kernel_suffix_canon.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -531,7 +531,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -565,7 +565,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": false,
    "needs_base": true,
@@ -593,7 +593,7 @@
     "docs/reference/rename-ledger.tsv",
     "docs/reference/rename-ledger.d/**",
     "scripts/notebook_tools/check_rename_ledger.py",
-    "scripts/notebook_tools/rename_ledger_io.py",
+    "scripts/notebook_tools/nommage/rename_ledger_io.py",
     "scripts/notebook_tools/tests/test_check_rename_ledger.py",
     "scripts/notebook_tools/tests/test_rename_ledger_io.py",
     "scripts/notebook_tools/rename_notebooks.py",
@@ -695,7 +695,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/**",
     "scripts/notebook_tools/zero_pad_series.json",
     "scripts/notebook_tools/check_series_zero_pad.py",
-    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/nommage/naming_canon.py",
     ".github/workflows/series-naming-gate.yml"
    ],
    "blocking": true,
@@ -2664,7 +2664,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/ci/check_papermill_machine_paths.py",
-    "scripts/notebook_tools/scrub_papermill_paths.py",
+    "scripts/notebook_tools/environnement/scrub_papermill_paths.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -3387,7 +3387,7 @@
    "name": "No machine-path leak (NuGet banner) in changed notebooks",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_machine_paths.py",
+    "scripts/notebook_tools/environnement/strip_machine_paths.py",
     "--scan",
     "{changed_paths}",
     "--check"
@@ -3395,7 +3395,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*.ipynb",
-    "scripts/notebook_tools/strip_machine_paths.py"
+    "scripts/notebook_tools/environnement/strip_machine_paths.py"
    ],
    "blocking": true,
    "needs_base": false,

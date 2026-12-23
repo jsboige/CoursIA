@@ -10,7 +10,7 @@ Sortie : un rapport markdown sur stdout (que GitHub Actions capture dans
          $GITHUB_STEP_SUMMARY).
 
 Usage :
-    python scripts/notebook_tools/_cron_render_summary.py \
+    python scripts/notebook_tools/environnement/_cron_render_summary.py \
         <path/to/twin_parity_cron.json>
 """
 from __future__ import annotations

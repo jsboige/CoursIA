@@ -182,7 +182,7 @@ def _mapping_renommages(repo_root: Path) -> dict[str, str]:
     if cle not in _MAPPING_CACHE:
         try:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
-            import rename_ledger_io  # noqa: PLC0415
+            from nommage import rename_ledger_io  # noqa: PLC0415
             _MAPPING_CACHE[cle] = rename_ledger_io.read_mapping(repo_root)
         except Exception:  # pragma: no cover - registre absent ou illisible
             _MAPPING_CACHE[cle] = {}

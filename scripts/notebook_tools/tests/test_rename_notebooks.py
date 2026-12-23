@@ -331,7 +331,7 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         compiles incorporent le fragment partage et jugent pareil un nom de
         serie -- jamais une copie, qui avait diverge (`QC-Py` accepte par
         l'un, refuse par l'autre)."""
-        import naming_canon as nc  # noqa: E402
+        from nommage import naming_canon as nc  # noqa: E402
         fragment = "(?P<prefix>" + nc.SERIES_PREFIX_PATTERN + ")"
         self.assertIn(fragment, nc.SERIES_NUM_RE.pattern)
         self.assertIn(fragment, rn.STEM_RE.pattern)
@@ -388,7 +388,7 @@ class TestFixtures32047AndQmd(unittest.TestCase):
     SURFACES = (
         "scripts/notebook_tools/tests/test_inventory_names_strict.py",
         "scripts/notebook_tools/tests/test_check_lib_versions.py",
-        "scripts/notebook_tools/naming_canon.py",
+        "scripts/notebook_tools/nommage/naming_canon.py",
         "scripts/notebook_tools/check_duplicate_notebook_index.py",
     )
 

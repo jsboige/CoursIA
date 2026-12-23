@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_rename_ledger as guard  # noqa: E402
-import rename_ledger_io as ledger_io  # noqa: E402
+from nommage import rename_ledger_io as ledger_io  # noqa: E402
 
 HEADER = "ancien\tnouveau\tdate\tlane"
 REPO_ROOT = Path(__file__).resolve().parents[3]

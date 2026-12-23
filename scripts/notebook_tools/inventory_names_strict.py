@@ -63,7 +63,7 @@ import fnmatch
 import json
 import os
 
-from scripts.notebook_tools.naming_canon import parse_name
+from scripts.notebook_tools.nommage.naming_canon import parse_name
 from scripts.notebook_tools.check_kernel_suffix_canon import (
     KERNEL_CANONICAL,
     raw_kernel_suffix,

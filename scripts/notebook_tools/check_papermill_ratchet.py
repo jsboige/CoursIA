@@ -233,8 +233,8 @@ def stripped_evidence(content, variant="both"):
     os.close(handle)
     try:
         Path(tmp).write_text(content, encoding="utf-8")
-        import strip_machine_paths
-        import strip_probe_banner
+        from environnement import strip_machine_paths
+        from environnement import strip_probe_banner
         strip_machine_paths.strip_in_place(tmp)
         strip_probe_banner.strip_banner_in_place(tmp, variant)
         return exec_evidence(json.loads(Path(tmp).read_text(encoding="utf-8")))

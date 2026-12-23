@@ -32,7 +32,7 @@ Ce qu'il fait
   leur cible suggeree (dry-run par defaut ; `missing` et `pinned` jamais touchees).
 
 Registre de renommage : lecture par le module PARTAGE
-`scripts/notebook_tools/rename_ledger_io.py` (#30717). `--ledger <fichier>`
+`scripts/notebook_tools/nommage/rename_ledger_io.py` (#30717). `--ledger <fichier>`
 reste disponible et ne lit alors que ce fichier seul.
 
 Usage
@@ -62,7 +62,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
+from nommage import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
 
 DEFAULT_OWNER_REPO = "jsboige/CoursIA"
 DEFAULT_BRANCH = "main"

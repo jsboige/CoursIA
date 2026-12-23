@@ -72,7 +72,7 @@ if _REPO_ROOT not in sys.path:
 # INDEX_RE dans naming_canon.py partagé entre gardes). Le parseur reste UNIQUE
 # dans le dépôt (cf #15488 body). Si l'import échoue, message d'erreur lisible.
 try:
-    from scripts.notebook_tools.naming_canon import index_key
+    from scripts.notebook_tools.nommage.naming_canon import index_key
 except ImportError as e:
     sys.stderr.write(
         "error: inventory_notebook_names.py depends on naming_canon "
@@ -944,7 +944,7 @@ def _instrument_identity() -> dict:
     out["dirty"] = bool(out["commit"] and out["blob"] != blob_commit)
     out["identity"] = (None if out["dirty"] or not out["commit"]
                        else "%s@%s" % (out["path"], out["commit"]))
-    out["grammar"] = _identite("scripts/notebook_tools/naming_canon.py")
+    out["grammar"] = _identite("scripts/notebook_tools/nommage/naming_canon.py")
     return out
 
 

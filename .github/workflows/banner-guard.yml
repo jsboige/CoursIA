@@ -22,7 +22,7 @@ on:
     branches: [ main ]
     paths:
       - '**.ipynb'
-      - 'scripts/notebook_tools/strip_probe_banner.py'
+      - 'scripts/notebook_tools/environnement/strip_probe_banner.py'
   workflow_dispatch:
 
 permissions:
@@ -87,11 +87,11 @@ jobs:
 
       - name: "Fail if any probeAddresses banner is committed"
         run: |
-          if ! python scripts/notebook_tools/strip_probe_banner.py --scan-all --check --exclude-submodules; then
+          if ! python scripts/notebook_tools/environnement/strip_probe_banner.py --scan-all --check --exclude-submodules; then
             echo ""
             echo "::error::A probeAddresses banner was committed in a notebook output -- it leaks this repo runner's / a contributor's host network interfaces."
             echo "Fix (output-only surgical strip, Stop & Repair-compliant, NOT a hand-edit):"
-            echo "    python scripts/notebook_tools/strip_probe_banner.py --apply <path>"
+            echo "    python scripts/notebook_tools/environnement/strip_probe_banner.py --apply <path>"
             echo "then re-commit. Re-executing a .NET notebook re-injects the banner, so run the strip after every re-exec before committing."
             exit 1
           fi

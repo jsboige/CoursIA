@@ -1896,7 +1896,7 @@
       "target": "docs/reference/dotnet-restore-rfc-17361.md"
     },
     {
-      "source": "scripts/notebook_tools/rename_notebooks_plan.py",
+      "source": "scripts/notebook_tools/nommage/rename_notebooks_plan.py",
       "surface": "code-comment",
       "target": "../../prefix/OldName.ipynb"
     },

@@ -43,7 +43,7 @@ else:
     from catalog_technologies import technology_for, technology_summary_lines
     from capability_contract import contracts_for_entry
     from curriculum_qualification import load_manifest, qualification_for
-    import rename_ledger_io
+    from nommage import rename_ledger_io
 
 # #26364 (tranche T7) : la COUCHE DE DECISION de la construction des
 # metadonnees Git (le raccord des renommages, les bornes d'incarnation, les

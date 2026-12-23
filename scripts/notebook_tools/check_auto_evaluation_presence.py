@@ -165,7 +165,7 @@ def mapping_registre() -> dict[str, str]:
     if dossier not in sys.path:
         sys.path.insert(0, dossier)
     try:
-        from rename_ledger_io import read_mapping
+        from nommage.rename_ledger_io import read_mapping
         table = read_mapping(RACINE)
     except Exception:
         return {}

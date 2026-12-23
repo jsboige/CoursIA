@@ -109,7 +109,7 @@ if _here not in sys.path:
 # lectures du meme nom divergent au premier cas limite, c'est ce que la tranche
 # #15503 a corrige. Ce garde lit `KERNEL_LANG_SUFFIXES` au lieu de redefinir
 # `("-csharp", "-python")` une troisieme fois.
-from naming_canon import KERNEL_LANG_SUFFIXES  # noqa: E402
+from nommage.naming_canon import KERNEL_LANG_SUFFIXES  # noqa: E402
 
 CONFIG_PATH = Path(__file__).resolve().parent / "kernel_suffix_canon.json"
 

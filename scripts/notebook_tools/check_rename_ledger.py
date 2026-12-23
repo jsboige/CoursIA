@@ -44,7 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import rename_ledger_io  # noqa: E402  (import apres le sys.path)
+from nommage import rename_ledger_io  # noqa: E402  (import apres le sys.path)
 
 HEADER = "ancien\tnouveau\tdate\tlane"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -277,7 +277,7 @@ def check_frozen_baseline(
         f"le fichier gele {frozen_source} a gagne {extra} ligne(s) au-dela de "
         f"sa base de reference ({baseline_count}) : il est FROZEN et ne recoit "
         f"plus de deplacement. Rapatrier les lignes ajoutees avec "
-        f"`python scripts/notebook_tools/rename_ledger_io.py absorb --slug <slug>`"
+        f"`python scripts/notebook_tools/nommage/rename_ledger_io.py absorb --slug <slug>`"
     ]
 
 

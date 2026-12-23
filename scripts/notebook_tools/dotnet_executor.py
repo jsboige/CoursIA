@@ -17,7 +17,7 @@ from pathlib import Path
 
 import jupyter_client
 
-from _dotnet_env import (effective_root, repair_launch_env,
+from environnement._dotnet_env import (effective_root, repair_launch_env,
                          sdk_bearing_dotnet_root)
 from _papermill_meta import strip_stale_papermill_metadata
 from notebook_helpers import bound_native_thread_pools

@@ -146,7 +146,7 @@ from pathlib import Path
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
-from naming_canon import SERIES_NUM_RE, index_key, strip_lang  # noqa: E402
+from nommage.naming_canon import SERIES_NUM_RE, index_key, strip_lang  # noqa: E402
 
 
 def _git(args):

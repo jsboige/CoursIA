@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/strip_probe_banner.py — .NET probeAddresses
+"""Tests for scripts/notebook_tools/environnement/strip_probe_banner.py — .NET probeAddresses
 banner scrubber.
 
 Tests focus on:
@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from strip_probe_banner import (
+from environnement.strip_probe_banner import (
     BANNER_SIGNATURES,
     DISCOVERY_VARIANT_SIGNATURES,
     count_banner_lines,

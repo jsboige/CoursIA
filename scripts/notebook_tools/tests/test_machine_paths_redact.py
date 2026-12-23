@@ -19,10 +19,10 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 sys.path.insert(0, str(TOOLS_DIR))
 
 import machine_paths_redact as mpr  # noqa: E402
-import strip_machine_paths as smp  # noqa: E402
+from environnement import strip_machine_paths as smp  # noqa: E402
 
 MODULE_PATH = TOOLS_DIR / "machine_paths_redact.py"
-ORGANE_PATH = TOOLS_DIR / "strip_machine_paths.py"
+ORGANE_PATH = TOOLS_DIR / "environnement" / "strip_machine_paths.py"
 
 # --- Les lignes réalistes : une par famille de fuite observée ---------------
 PIP_LINE = (

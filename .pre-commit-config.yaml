@@ -40,7 +40,7 @@ repos:
           interfaces (LAN IPv4, WSL/Docker bridge, link-local IPv6, public IPv6
           GUA) at every kernel re-execution. Output-only strip — no source
           change, execution_count preserved, see #2727/#2733/#6309.
-        entry: python scripts/notebook_tools/strip_probe_banner.py --apply
+        entry: python scripts/notebook_tools/environnement/strip_probe_banner.py --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
@@ -57,7 +57,7 @@ repos:
           leak of rule-6 secrets-hygiene), so the durable fix is this output-only
           pre-commit strip — no source change, execution_count preserved.
           See #6529 (4th strip-hook) and #6443.
-        entry: python scripts/notebook_tools/strip_machine_paths.py --apply
+        entry: python scripts/notebook_tools/environnement/strip_machine_paths.py --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
@@ -77,7 +77,7 @@ repos:
           pre-commit strip is the durable owner (mirrors the probeAddresses and
           NuGet-cache strip hooks above). Byte-surgical text edit: source cells,
           outputs and execution_count are untouched. See #3436.
-        entry: python scripts/notebook_tools/scrub_papermill_paths.py --apply
+        entry: python scripts/notebook_tools/environnement/scrub_papermill_paths.py --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'

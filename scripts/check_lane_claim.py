@@ -190,7 +190,7 @@ import pr_provenance
 _NB_TOOLS = str(Path(__file__).resolve().parent / "notebook_tools")
 if _NB_TOOLS not in sys.path:
     sys.path.insert(0, _NB_TOOLS)
-import rename_ledger_io  # noqa: E402
+from nommage import rename_ledger_io  # noqa: E402
 
 # --- Couche de lecture : deux seaux, separes site par site (#17437) --------
 #
@@ -593,7 +593,7 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     lisait un scope renomme comme MORT. Le registre est le seul temoin
     cense du deplacement : sans lui, un glob mort n'a pas de resolution.
 
-    Lecteur PARTAGE `notebook_tools/rename_ledger_io.py` (#30717) : fichier
+    Lecteur PARTAGE `notebook_tools/nommage/rename_ledger_io.py` (#30717) : fichier
     gele puis `rename-ledger.d/*.tsv`, TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`.
     Lecture best-effort : registre absent ou illisible -> dict VIDE (aucune
     resolution, donc le fail-CLOSED reste).
