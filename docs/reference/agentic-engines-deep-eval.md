@@ -28,7 +28,7 @@
 | — | pts 3-5 (déterminisme, couverture langages, coût) | livrés (§2-§4) |
 | T-c0411 (§6) | pt 1 **rafraîchi** au 2026-12-11 (versions, cadence, statut AutoGen / SK / MAF / ADK) + **incident de sécurité vérifié à la source** + pt 2 **proposition** + pt 3 **audit du parcours ADK** | livré (§6) |
 | — | pt 6 verdict par critère | réservé à ai-01 + user |
-| T-c0520 (§7) | tranche 1 de #34061 — **cartographie SK → MAF, carnet par carnet** (43 carnets, 613 cellules de code, 60 symboles) : table des symboles Semantic Kernel utilises, avec la correspondance Agent Framework **verifiee par introspection** du paquet installe et son etat (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) | livré (§7) |
+| T-c0520 (§7) | tranche 1 de #34061 — **cartographie SK → MAF, carnet par carnet** : table exhaustive des symboles Semantic Kernel utilises, avec la correspondance Agent Framework **verifiee par introspection** du paquet installe et son etat (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) ; la volumetrie reste dans les colonnes de la table §7.3, regeneree par l'organe | livré (§7) |
 
 ## 2. Modes d'orchestration — exemples exécutés
 
@@ -895,7 +895,7 @@ Cette section **propose** ; elle ne tranche pas. Le point 6 du protocole (verdic
 
 **Versions mesurées sur ce siège (2026-12-23).** `semantic-kernel` **1.44.1** ; `agent-framework` / `agent-framework-core` **1.11.0** ; `agent-framework-openai` **1.10.1** ; `agent-framework-orchestrations` **1.0.0** ; `agent-framework-anthropic` **1.0.0b260709**. Le §6 a été mesuré sur d'autres versions (SK 1.48.0, MAF 1.27.0) : **les correspondances ci-dessous valent pour les versions installées ici**, et une cible `ABSENT` peut exister dans une version plus récente — c'est précisément ce que la colonne d'état rend visible.
 
-**Volumétrie mesurée.** 43 carnets, 613 cellules de code ; **33** carnets construisent un client LLM en cellule de code, **10** ne le font pas ; 60 symboles SK distincts.
+**Volumétrie mesurée.** La table §7.3 *est* la volumétrie : une ligne par carnet, avec ses cellules de code, ses symboles Semantic Kernel et son statut « client LLM ». Les totaux se lisent par sommation des colonnes ; ils ne sont pas recopiés ici pour ne pas dériver dès qu'un carnet change (le compteur est régénéré par l'organe ci-dessous).
 
 Commande de régénération (sans réseau) :
 
