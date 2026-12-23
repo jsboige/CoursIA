@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: c666e73113c8076fd1caa8402d7342dd24257bd0
+csharp_sha: 808625c8bf5dd94126f2c7e732adae17e73c1d6a
+content_python_sha: 3f0e30123d9039136fc91bc0ce1329540169629f5a26a48cc2a5583cdfebfdaf
+content_csharp_sha: 9cd6d9a96ae565b5fd20fd241dd3d5aa08f2c855f93c39b29abfd5b4aeec19d3
+rust_sha: ec1cdd55777f7ab47d2b295fa36b70180b505ba0
+content_rust_sha: cf6a76d23cea3110ec351457e80604ea72dc9cd9d7cfb286f3b2830ecb3bc308
+reason: 'Markdown seul. C# cellules 3, 11, 13 : complexite du calcul de Mobius, calcul
+  des trois phi et efficacite exacte, repris de la redaction du jumeau Rust. Python,
+  C# et Rust cellule 13 : {A,C} contient Alice et Carol et son coefficient est nul.
+  Aucune cellule de code, sortie ni execution_count modifie.'
+audit_kind: manual

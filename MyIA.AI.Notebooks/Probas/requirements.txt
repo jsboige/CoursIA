@@ -8,7 +8,12 @@
 
 # === Pyro (RSA Hyperbole) ===
 pyro-ppl>=1.8                # Probabilistic programming (Pyro)
-torch>=2.0                   # PyTorch (Pyro backend)
+# torch 2.16 a retire torch.jit.script, que pyro-ppl 1.9.2 (la derniere version) appelle a l'import.
+torch>=2.0,<2.16             # PyTorch (Pyro backend)
+
+# === BoTorch-01 (Applications/ : optimisation bayesienne) ===
+botorch==0.18.1              # Versions des sorties committees du carnet
+gpytorch==1.15.2             # Processus gaussiens (dependance de botorch)
 
 # === PyMC (PyMC/ series + HMM Trading Alpha) ===
 # PyMC 6 et ArviZ 1.x exigent Python >= 3.12 : sous 3.10/3.11, pip se replie sur
@@ -39,3 +44,11 @@ dowhy>=0.12                  # Identification causale (estimand backdoor/frontdo
 
 # === causal-learn (Causalite-04 : decouverte de structure) ===
 causal-learn>=0.1.4          # PC, GES, DirectLiNGAM -- importe par Causalite/dowhy_discovery_organs.py
+
+# === Carnets Causalite-06 et Causalite-10 ===
+statsmodels>=0.14            # Regressions des quasi-experiences (Causalite-06)
+requests>=2.31               # Appels HTTP (Causalite-10)
+
+# === Marches aleatoires et observabilite ===
+mpmath>=1.3                  # Constante de Watson (Applications/Marches, 01 et 02)
+opentelemetry-sdk>=1.20.0    # Traces et mesures (PyMC-Observabilite-OTel)

@@ -1,6 +1,6 @@
 # Regles vigilance G.1-G.9 — anti-complaisance (detail)
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Résumé opérationnel : CLAUDE.md section G.
 
@@ -107,6 +107,28 @@ Cf [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipl
 Avant d'envoyer un rapport ou de merger : se demander explicitement "est-ce que je pourrais avoir tort ?". Si oui, vérifier. Une affirmation surprenante (ex: "le multi-agent prover existe déjà") merite vérification avant relais.
 
 Avant d'accepter une "breakthrough" rapportée par un agent (sorry 5→0, BEATS magique, service restaure en 5min) : reproduire au moins 1 element du resultat. Les vrais succès résistent a la vérification ; les faux positifs s'effondrent.
+
+***
+
+## E1 — Contrôle négatif daté (acceptance-gate)
+
+Adopté le 2026-12-23 (user, relayé par ai-01 — #20428 ; sign-off dans le fil de l'issue). Source BootLoops `acceptance-gate`, verbatim :
+
+> "- [ ] Positive control passed; negative control failed, visibly, at the expected digit."
+
+> "Verdict is CLOSED only if every box above is checked; otherwise OPEN, with what remains stated."
+
+Un contrôle positif prouve que le chemin fonctionne ; un contrôle négatif prouve que le contrôle **sait** échouer. Chaque résultat calculé se clôt donc par un verdict binaire reproductible : positif passé, négatif échoué visiblement au chiffre attendu ; `CLOSED` seulement toutes cases cochées, sinon `OPEN` avec ce qui reste. Amende la formulation « un motif de détection se valide par ses faux négatifs » (`.claude/rules/anti-regression.md`) en condition générale de clôture. Analyse : [bootloops-protocols-crossread.md](../harness/bootloops-protocols-crossread.md) § E1.
+
+## E2 — Référence de certification indépendante (independence-bookkeeping)
+
+Adopté le 2026-12-23 (même sign-off, #20428). Source BootLoops `independence-bookkeeping`, verbatim :
+
+> "- [ ] The certifying reference is disjoint from the claim: not in its contact history, not produced by the code under test."
+
+> "- [ ] The counterfactual test passes: had the reference differed, the result could not have come out different."
+
+G.1 exige de vérifier un claim contre la source ; E2 ajoute la **contamination** : un oracle qui a servi à régler un paramètre ne peut plus certifier le résultat de ce réglage (détecteur calibré sur le corpus qu'il audite). Avant de certifier, nommer la référence et établir qu'elle est disjointe du claim ; le test contrefactuel doit passer. Analyse : [bootloops-protocols-crossread.md](../harness/bootloops-protocols-crossread.md) § E2.
 
 ***
 

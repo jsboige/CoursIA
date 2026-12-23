@@ -41,7 +41,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shutil
 import subprocess
 import sys
 
@@ -173,7 +172,13 @@ def main() -> int:
     args = ap.parse_args()
 
     # repl nu (PATH) depuis /tmp : le chemin d'un kernel sans lake
-    rc, which = wsl_bash("which repl")
+    try:
+        rc, which = wsl_bash("which repl")
+    except FileNotFoundError:
+        # Pas de test du systeme : sous WSL, `wsl.exe` reste accessible.
+        print("Cette sonde vise le noyau Lean sous WSL (Windows) et wsl.exe est "
+              "introuvable sur ce systeme.", file=sys.stderr)
+        return 2
     results: list[dict] = []
     timed_out: list[str] = []
     if rc == 0 and which.strip():

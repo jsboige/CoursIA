@@ -57,9 +57,6 @@ fichier de réglages d’interface à créer pour ce lancement.
 ```powershell
 # Depuis la racine du projet
 docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml up -d
-
-# Ou via le script de gestion
-.\scripts\genai-stack\manage-genai-stack.ps1 -Action start
 ```
 
 ## Acces
@@ -155,6 +152,7 @@ docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml 
 ```powershell
 # Verifier qui utilise le port
 netstat -ano | findstr "17861"
+# Linux : ss -ltnp | grep 17861 (macOS : lsof -i :17861)
 
 # Modifier le port dans .env
 FORGE_PORT=17862

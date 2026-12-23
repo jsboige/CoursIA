@@ -81,6 +81,56 @@ def _selecteur_de_noyau(source: str) -> bool:
     return False
 
 
+def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
+    """Repere une table litterale parcourue pour appeler importlib.import_module.
+
+    Seule la colonne effectivement passee a l'appel est retenue : les alias
+    et les chaines qui ne sont pas chargees ne sont pas des imports.
+    """
+    if not any(isinstance(n, ast.Import) and any(
+            a.name == "importlib" and a.asname is None for a in n.names)
+            for n in arbre.body):
+        return []
+    tables = {}
+    for noeud in arbre.body:
+        if isinstance(noeud, ast.AnnAssign) and isinstance(noeud.target, ast.Name):
+            tables[noeud.target.id] = noeud.value
+        elif isinstance(noeud, ast.Assign) and len(noeud.targets) == 1:
+            if isinstance(noeud.targets[0], ast.Name):
+                tables[noeud.targets[0].id] = noeud.value
+    imports = []
+    for boucle in ast.walk(arbre):
+        if not (isinstance(boucle, ast.For) and isinstance(boucle.iter, ast.Name)
+                and isinstance(boucle.target, (ast.Tuple, ast.List))):
+            continue
+        table = tables.get(boucle.iter.id)
+        if not isinstance(table, (ast.List, ast.Tuple)):
+            continue
+        for appel in ast.walk(boucle):
+            if not (isinstance(appel, ast.Call) and isinstance(appel.func, ast.Attribute)
+                    and isinstance(appel.func.value, ast.Name)
+                    and appel.func.value.id == "importlib"
+                    and appel.func.attr == "import_module" and len(appel.args) == 1
+                    and isinstance(appel.args[0], ast.Name)):
+                continue
+            for position, cible in enumerate(boucle.target.elts):
+                if not isinstance(cible, ast.Name) or cible.id != appel.args[0].id:
+                    continue
+                # Une variable rebinde dans le corps ne porte plus forcement
+                # la valeur de la table au moment de l'appel.
+                if any(isinstance(n, ast.Name) and n.id == cible.id
+                       and isinstance(n.ctx, (ast.Store, ast.Del))
+                       for instruction in boucle.body for n in ast.walk(instruction)):
+                    continue
+                for ligne in table.elts:
+                    if (isinstance(ligne, (ast.Tuple, ast.List))
+                            and len(ligne.elts) == len(boucle.target.elts)):
+                        valeur = ligne.elts[position]
+                        if isinstance(valeur, ast.Constant) and isinstance(valeur.value, str):
+                            imports.append(_Import(0, valeur.value, []))
+    return imports
+
+
 def _imports_de_sources(sources: list[str], *, cellule_python: bool = True) -> list[_Import]:
     """Lit les imports Python après un préambule IPython reconnu.
 
@@ -106,8 +156,17 @@ def _imports_de_sources(sources: list[str], *, cellule_python: bool = True) -> l
             arbre = _arbre_python("".join(lignes))
         except (SyntaxError, ValueError):
             continue
+        imports.extend(_imports_table_dynamique(arbre))
         for noeud in ast.walk(arbre):
-            if isinstance(noeud, ast.Import):
+            if (isinstance(noeud, ast.Call)
+                    and isinstance(noeud.func, ast.Name)
+                    and noeud.func.id == "__import__" and 1 <= len(noeud.args) <= 4
+                    and all(mot.arg not in (None, "level") for mot in noeud.keywords)
+                    and isinstance(noeud.args[0], ast.Constant)
+                    and isinstance(noeud.args[0].value, str)
+                    and all(part.isidentifier() for part in noeud.args[0].value.split("."))):
+                imports.append(_Import(0, noeud.args[0].value, []))
+            elif isinstance(noeud, ast.Import):
                 for alias in noeud.names:
                     imports.append(_Import(0, alias.name, []))
             elif isinstance(noeud, ast.ImportFrom):

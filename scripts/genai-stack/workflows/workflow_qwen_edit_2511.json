@@ -1,0 +1,250 @@
+{
+  "_meta": {
+    "title": "Qwen Image Edit 2511 - Edition d'image par consigne (GGUF Q4_K_M + Lightning 4 etapes)",
+    "description": "Edite l'image du noeud 7 selon la consigne du noeud 9. Le noeud 8 ramene la source a environ 1 megapixel, cotes multiples de 16 : c'est la taille que l'encodeur de texte impose a sa copie de reference, sans quoi l'image rendue se decale. Pour un masque, inserer LoadImageMask + SetLatentNoiseMask entre les noeuds 12 et 13 (voir ComfyUIClient.edit_image).",
+    "version": "1.0.0",
+    "author": "CoursIA GenAI Team",
+    "date": "2026-12-22",
+    "source": "docs/genai/genai-services.md",
+    "models_required": {
+      "diffusion_model": "diffusion_models/qwen-image-edit-2511-Q4_K_M.gguf (12.3GB)",
+      "lora": "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors (0.8GB)",
+      "text_encoder": "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (8.7GB)",
+      "vae": "vae/qwen_image_vae.safetensors (0.2GB)"
+    },
+    "custom_nodes_required": [
+      "ComfyUI-GGUF (UnetLoaderGGUF)"
+    ],
+    "input_required": "example.png (image d'exemple livree avec ComfyUI)",
+    "nodes_used": [
+      "UnetLoaderGGUF",
+      "LoraLoaderModelOnly",
+      "ModelSamplingAuraFlow",
+      "CFGNorm",
+      "CLIPLoader",
+      "VAELoader",
+      "LoadImage",
+      "ImageScaleToTotalPixels",
+      "TextEncodeQwenImageEditPlus",
+      "FluxKontextMultiReferenceLatentMethod",
+      "ConditioningZeroOut",
+      "VAEEncode",
+      "KSampler",
+      "VAEDecode",
+      "SaveImage"
+    ]
+  },
+  "1": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+    },
+    "_meta": {
+      "title": "Modele de diffusion 2511 (GGUF Q4_K_M)"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1.0
+    },
+    "_meta": {
+      "title": "LoRA Lightning (4 etapes)"
+    }
+  },
+  "3": {
+    "class_type": "ModelSamplingAuraFlow",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "shift": 3.1
+    },
+    "_meta": {
+      "title": "Echantillonnage AuraFlow (shift 3.1)"
+    }
+  },
+  "4": {
+    "class_type": "CFGNorm",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "strength": 1.0
+    },
+    "_meta": {
+      "title": "Normalisation du guidage"
+    }
+  },
+  "5": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image"
+    },
+    "_meta": {
+      "title": "Encodeur de texte Qwen 2.5 VL"
+    }
+  },
+  "6": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "_meta": {
+      "title": "VAE Qwen (16 canaux)"
+    }
+  },
+  "7": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "example.png"
+    },
+    "_meta": {
+      "title": "Image source"
+    }
+  },
+  "8": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": 1.0,
+      "resolution_steps": 16
+    },
+    "_meta": {
+      "title": "Mise a 1 megapixel, multiples de 16"
+    }
+  },
+  "9": {
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "inputs": {
+      "clip": [
+        "5",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ],
+      "image1": [
+        "8",
+        0
+      ],
+      "prompt": "Change the background to a snowy forest at dusk. Keep the subject, its pose and its colours unchanged."
+    },
+    "_meta": {
+      "title": "Consigne et image source"
+    }
+  },
+  "10": {
+    "class_type": "FluxKontextMultiReferenceLatentMethod",
+    "inputs": {
+      "conditioning": [
+        "9",
+        0
+      ],
+      "reference_latents_method": "index_timestep_zero"
+    },
+    "_meta": {
+      "title": "Methode de reference 2511"
+    }
+  },
+  "11": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Conditionnement negatif vide"
+    }
+  },
+  "12": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "8",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Latent de l'image source"
+    }
+  },
+  "13": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "latent_image": [
+        "12",
+        0
+      ],
+      "seed": 42,
+      "steps": 4,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Debruitage (4 etapes, cfg 1)"
+    }
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Decodage VAE"
+    }
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "filename_prefix": "qwen_edit_2511"
+    },
+    "_meta": {
+      "title": "Enregistrement"
+    }
+  }
+}
