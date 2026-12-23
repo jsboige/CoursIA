@@ -697,3 +697,103 @@ def test_le_plafon_explicite_remplace_le_tiers_du_corpus(tmp_path):
     donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
     assert "scripts/tests/test_x.py" not in donnees["files"]
     assert donnees["refused_files"]["scripts/tests/test_x.py"] == 100.0
+
+
+def test_le_verdict_ambiant_prime_sur_l_appartenance_a_la_table(tmp_path):
+    """Un fichier tabule dont la duree ne se transporte pas perd sa duree.
+
+    Revue du 23/12 sur #33593 : 48 des entrees tabulees etaient ambiantes
+    pour le detecteur livre, et `weights()` testait l'appartenance a la table
+    AVANT les ambiants -- ces durees locales restaient des poids.
+    """
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_ambiant.py").write_text(
+        "def test_x():\n    problemes = cas.findings('origin/main')\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "scripts/tests/test_pur.py").write_text(
+        "def test_y():\n    assert True\n",
+        encoding="utf-8",
+    )
+    mod.write_table(
+        tmp_path,
+        {
+            "scripts/tests/test_ambiant.py": 3830.03,
+            "scripts/tests/test_pur.py": 12.0,
+        },
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=4000.0,
+        corpus_files=2,
+    )
+    poids = mod.weights(
+        ["scripts/tests/test_ambiant.py", "scripts/tests/test_pur.py"],
+        tmp_path,
+        "table.json",
+    )
+    # L'ambiant ne garde pas sa duree tabulee : il porte son cout realiste
+    # (ancre / effectif = 4 000 / 2).
+    assert poids["scripts/tests/test_ambiant.py"] == 2000.0
+    # Le fichier ordinaire garde la sienne.
+    assert poids["scripts/tests/test_pur.py"] == 12.0
+
+
+def test_le_taux_du_corpus_empeche_une_portee_restreinte_de_rafler_le_budget(
+    tmp_path,
+):
+    """Une portee restreinte ne recoit plus tout le budget du corpus.
+
+    Revue du 23/12 sur #33593 : les 7 fichiers non mesures de
+    `scripts/secrets/tests` recevaient 181,8 s pour 1,5 s mesurees. Le taux
+    inscrit dans la table les ramene a leur part de taille dans le CORPUS.
+    """
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_a.py").write_bytes(b"x" * 1000)
+    (tmp_path / "scripts/tests/test_b.py").write_bytes(b"x" * 1000)
+    mod.write_table(
+        tmp_path,
+        {"scripts/tests/test_mesure.py": 60.0},
+        source="rapport X",
+        relpath="table.json",
+        corpus_total_seconds=100.0,
+        corpus_files=3,
+        taux_par_octet=0.01,
+    )
+    poids = mod.weights(["scripts/tests/test_a.py"], tmp_path, "table.json")
+    # Le budget residuel (40 s) ne part plus dans la portee demandee : le
+    # fichier pese 1 000 octets au taux du corpus.
+    assert poids["scripts/tests/test_a.py"] == 10.0
+
+
+def test_la_cli_inscrit_le_taux_du_corpus(tmp_path):
+    """La table porte le taux du corpus : secondes par octet, pour un non mesure.
+
+    Le taux vaut le budget residuel (l'ancre moins les durees tabulees)
+    reparti sur les octets des fichiers que la table ne detaille pas.
+    """
+    (tmp_path / "scripts/tests").mkdir(parents=True)
+    (tmp_path / "scripts/tests/test_lent.py").write_bytes(b"x" * 200)
+    (tmp_path / "scripts/tests/test_rapide.py").write_bytes(b"x" * 1000)
+    rapport = tmp_path / "rapport.txt"
+    rapport.write_text(
+        "5.00s call scripts/tests/test_lent.py::test_x\n"
+        "0.50s call scripts/tests/test_rapide.py::test_y\n",
+        encoding="utf-8",
+    )
+    code = mod.main(
+        [
+            "--write-from",
+            str(rapport),
+            "--repo-root",
+            str(tmp_path),
+            "--cost-table",
+            "table.json",
+        ]
+    )
+    assert code == 0
+    donnees = json.loads((tmp_path / "table.json").read_text(encoding="utf-8"))
+    # L'ancre est la somme des durees mesurees ; le fichier rapide est sous
+    # le seuil de table, il reste donc dans le budget residuel.
+    assert donnees["corpus_total_seconds"] == 5.5
+    # Budget residuel 0,5 s pour 1 000 octets.
+    assert abs(donnees["taux_par_octet"] - 0.0005) < 1e-9

@@ -21,30 +21,39 @@ reproduit ainsi **exactement le total mesure du corpus**.
 `secondes = intercept + pente x octets` ajuste sur les **seuls fichiers
 tabules** est biaise : ces fichiers sont les plus lents, leur cout fixe
 d'import est eleve, et l'extrapolation applique ce cout fixe a TOUS les
-fichiers, y compris les plus rapides. Mesure du 22/12 (revue du #33593) : la
-table livre 31 fichiers pour 2 665,72 s, l'ajustement donne 67,34 s de cout
-fixe et 0,000 82 s/octet, donc **80,33 s par fichier non mesure** -- les
-1 696 fichiers non mesures pèsent 172 138 s, soit 47,8 h, contre un corpus
-reellement mesure en quelques minutes de CPU par jambe : le modele
-surestime d'environ **30 fois**, et les durees mesurees ne pèsent plus que
-1,9 % du total. Le budget residuel, lui, est une **mesure** : il vient du
-rapport `--durations=0` du run complet, ou chaque fichier rapide est
-compte. Le modele linear reste le **repli** quand la table ne porte pas
-d'ancre (table ancienne, table ecrite a la main) : il est signale comme tel.
+fichiers, y compris les plus rapides. Mesure du 23/12 (revue du #33593) : la
+table livre 467 fichiers pour 11 992,3 s, l'ajustement donne 9,31 s de cout
+fixe et 0,000 71 s/octet, donc **30,6 s pour un fichier de 30 Ko** -- les
+1 300 fichiers non mesures de la population du shard pèseraient 39 780 s,
+soit 11 h, alors que leur duree REELLEMENT MESUREE dans le rapport qui a
+produit la table est de 202,1 s : le modele les surestime d'un facteur
+**197**, et les durees mesurees ne pèsent plus que 90,9 % du total. Le
+budget residuel, lui, est une **mesure** : il vient du rapport
+`--durations=0` du run complet, ou chaque fichier rapide est compte. Le
+modele linear reste le **repli** quand la table ne porte pas d'ancre (table
+ancienne, table ecrite a la main) : il est signale comme tel.
 
 **La table.** `scripts/ci/test_cost_table.json` porte la provenance
 (`measured_at`, `source`, `unit`), les durees tabulees (`files`) et l'**ancre**
 (`corpus_total_seconds`, `corpus_files`, `corpus_total_source`) : le total
 mesure du corpus, le nombre de fichiers qu'il a couverts, et la MESURE dont
 vient ce total. Sans ancre, la table n'est pas un tableau de mesures, c'est
-une estimation deguisee.
+une estimation deguisee. Elle porte aussi le **taux du corpus**
+(`taux_par_octet`, secondes par octet) : le budget residuel reparti sur les
+octets des fichiers qu'elle ne detaille pas. Ce taux change la portee du
+partage -- un fichier non mesure pese sa taille dans le CORPUS, et non la
+part que sa portee demandee lui vaut dans le budget, sinon une portee
+restreinte rafle tout le budget du corpus (revue du 23/12 sur #33593 : les
+7 fichiers de `scripts/secrets/tests` recevaient 181,8 s pour 1,5 s mesurees).
 
 **Les fichiers ambiants.** Un test dont la duree depend de l'ETAT de la
 machine qui l'a joue -- appel a l'API GitHub, lecture de `origin/main`,
 parcours des worktrees -- ne donne pas la meme duree sur un runner CI neuf.
 Sa mesure locale n'est donc pas transportable : le fichier est ecarte de la
 table ET de l'ancre, et il est inscrit dans `excluded_files` pour etre relu a
-la main.
+la main. Le verdict est relu a la LECTURE : le detecteur tranche avant
+l'appartenance a la table, pour qu'une duree tabulee devenue non
+transportable ne reste pas un poids.
 
 Un fichier ecarte n'est pas pour autant un fichier gratuit : il porte un
 **cout realiste** (`ambient_files`), le cout MOYEN mesure d'un fichier du
@@ -304,6 +313,7 @@ def write_table(
     excluded_files: list[str] | None = None,
     ambient_costs: dict[str, float] | None = None,
     refused_files: dict[str, float] | None = None,
+    taux_par_octet: float | None = None,
 ) -> Path:
     """Ecrit la table de couts avec sa provenance et son ancre.
 
@@ -323,6 +333,11 @@ def write_table(
     `refused_files` porte les mesures REFUSEES (au-dela du plafond d'une
     jambe) : le fichier et la valeur mesuree sont inscrits, pour que le
     refus soit relisible et non silencieux.
+    `taux_par_octet` est le taux du CORPUS -- secondes par octet -- pour un
+    fichier que la table ne detaille pas : le budget residuel reparti sur
+    les octets des fichiers non mesures. Il l'est pour que la portee
+    demandee ne rafle pas tout le budget du corpus (revue du 23/12 sur
+    #33593).
     """
     chemin = repo_root / relpath
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -348,6 +363,8 @@ def write_table(
         charge["refused_files"] = {
             rel: round(float(valeur), 3) for rel, valeur in sorted(refused_files.items())
         }
+    if taux_par_octet is not None:
+        charge["taux_par_octet"] = float(taux_par_octet)
     texte = json.dumps(charge, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     with chemin.open("w", encoding="utf-8", newline="\n") as sortie:
         sortie.write(texte)
@@ -370,11 +387,13 @@ def calibrate(table: dict[str, float], repo_root: Path) -> tuple[float, float]:
     **Ce modele est un REPLI, pas une mesure.** L'ajustement porte sur les
     seuls fichiers tabules, qui sont les plus lents : leur cout fixe est
     eleve, et l'extrapolation l'applique a tous les fichiers, y compris les
-    plus rapides. Mesure du 22/12 : 67,34 s de cout fixe pour la table
-    livree, soit 80,33 s par fichier non mesure -- environ 30 fois le cout
-    reel observe. La voie exacte est le budget residuel (`weights()`), qui
-    s'appuie sur l'ancre `corpus_total_seconds` de la table et **reproduit
-    exactement le cout total mesure** du corpus.
+    plus rapides. Mesure du 23/12 : 9,31 s de cout fixe pour la table
+    livree, soit 30,6 s pour un fichier de 30 Ko non mesure -- environ 197
+    fois la duree reellement mesuree de ces fichiers (202,1 s au total dans
+    le rapport source). La voie exacte est le budget residuel (`weights()`),
+    qui s'appuie sur l'ancre `corpus_total_seconds` de la table et
+    **reproduit exactement le cout total mesure** du corpus (population
+    transportable).
 
     Repli : si l'ajustement est degenere (moins de deux points, ou pente
     nulle ou negative -- une taille qui ne predit pas le temps), on revient
@@ -501,6 +520,49 @@ def est_ambiant(repo_root: Path, rel: str) -> bool:
     return False
 
 
+def _taux_par_octet(mesure: dict) -> float | None:
+    """Le taux du corpus : secondes par octet, pour un fichier NON mesure.
+
+    La table l'inscrit quand elle a pu le calculer (le budget residuel
+    reparti sur les octets des fichiers que la table ne detaille pas). Sa
+    presence change la portee du partage : le poids d'un fichier non mesure
+    suit sa taille **dans le corpus**, et non la part que sa porte demandee
+    lui vaut dans le budget -- sinon une portee restreinte rafle tout le
+    budget du corpus (revue du 23/12 sur #33593 : les 7 fichiers de
+    `scripts/secrets/tests` recevaient 181,8 s pour 1,5 s mesurees).
+
+    Un fichier que la table a deja **ecarte** le reste : sa mesure n'a pas
+    ete retenue, il n'a donc pas de duree tabulee a lui opposer -- il
+    porte son cout realiste, comme un fichier devenu ambiant depuis.
+    """
+    taux = mesure.get("taux_par_octet")
+    if isinstance(taux, bool) or not isinstance(taux, (int, float)):
+        return None
+    return float(taux) if taux > 0 else None
+
+
+def _cout_ambiant(mesure: dict, ambiants: dict[str, float], rel: str) -> float:
+    """Le cout REALISTE d'un fichier dont la duree ne se transporte pas.
+
+    La table l'inscrit (`ambient_files`) quand elle l'a ecarte a l'ecriture ;
+    sinon on prend le cout MOYEN mesure d'un fichier du corpus
+    (`ancre / effectif`) -- la meme mesure que la table utilise.
+    """
+    if rel in ambiants:
+        return float(ambiants[rel])
+    ancre = mesure.get("corpus_total_seconds")
+    effectif = mesure.get("corpus_files")
+    if (
+        isinstance(ancre, (int, float))
+        and not isinstance(ancre, bool)
+        and isinstance(effectif, int)
+        and not isinstance(effectif, bool)
+        and effectif > 0
+    ):
+        return float(ancre) / float(effectif)
+    return 0.0
+
+
 def weights(
     files: list[str], repo_root: Path, relpath: str = COST_TABLE_RELPATH
 ) -> dict[str, float]:
@@ -511,17 +573,23 @@ def weights(
     Avec table **ancree** (`corpus_total_seconds` present) : la duree
     mesuree pour les fichiers tabules, et pour les autres une **part du
     budget residuel** -- le total mesure du corpus moins la somme des durees
-    tabulees -- repartie au prorata de la taille. La somme des poids
-    reproduit alors exactement le total mesure du corpus.
+    tabulees -- repartie au prorata de la taille.
 
-    Les fichiers **ambiants** (ceux dont la duree locale ne se transporte
-    pas) portent leur **cout realiste** inscrit dans la table
-    (`ambient_files`), et ils ne consomment PAS le budget residuel : sans
-    cela, un fichier ecarte se verrait attribuer une part -- infime -- du
-    budget des autres, et `scripts/tests/test_pr_gate.py` passerait de
+    **Le verdict ambiant passe AVANT l'appartenance a la table.** Un fichier
+    dont la duree depend de l'etat de la machine qui l'a joue (lecture de
+    `origin/main`, appel a l'API GitHub, parcours des worktrees) ne donne
+    pas la meme duree sur un runner CI neuf : sa mesure locale n'est pas
+    transportable, meme si la table la tabule. Le detecteur livre tranche,
+    et le fichier porte alors son cout realiste (`ambient_files`), hors du
+    budget residuel -- sinon `scripts/tests/test_pr_gate.py` passerait de
     415 s a 1,6 s (revue du 22/12 sur #33593). Le contrat de l'ancre porte
     donc sur la population **transportable** ; les fichiers ambiants y
     ajoutent leur cout, hors du budget residuel.
+
+    **Le taux du corpus** (`taux_par_octet`), quand la table l'inscrit,
+    remplace le partage par la portee demandee : un fichier non mesure
+    pese sa taille au taux du CORPUS. Le partage par portee reste le
+    repli, pour une table qui ne porte pas de taux.
 
     Avec table **sans ancre** : le repli historique par modele lineaire
     ajuste sur les fichiers tabules. Ce repli est BIAISE (il extrapole le
@@ -535,6 +603,12 @@ def weights(
     ambiants = mesure.get("ambient_files", {}) or {}
     poids: dict[str, float] = {}
     budget = _budget_residuel(mesure, table)
+    taux = _taux_par_octet(mesure)
+    # Le verdict LIVE du detecteur ambiant est relu sur les fichiers
+    # demandes : c'est lui qui dit si une duree tabulee est transportable,
+    # et si un fichier que la table ignore n'est pas, lui non plus,
+    # dependant de l'etat de la machine.
+    verdict = {rel: est_ambiant(repo_root, rel) for rel in files}
     if budget is not None:
         autres = [
             rel for rel in files
@@ -542,10 +616,12 @@ def weights(
         ]
         octets = sum(_taille(repo_root, rel) for rel in autres)
         for rel in files:
-            if rel in table:
+            if verdict.get(rel) or rel in ambiants:
+                poids[rel] = _cout_ambiant(mesure, ambiants, rel)
+            elif rel in table:
                 poids[rel] = table[rel]
-            elif rel in ambiants:
-                poids[rel] = float(ambiants[rel])
+            elif taux is not None:
+                poids[rel] = taux * _taille(repo_root, rel)
             elif octets > 0:
                 poids[rel] = budget * _taille(repo_root, rel) / octets
             else:
@@ -553,10 +629,10 @@ def weights(
         return poids
     intercept, pente = calibrate(table, repo_root)
     for rel in files:
-        if rel in table:
+        if verdict.get(rel) or rel in ambiants:
+            poids[rel] = _cout_ambiant(mesure, ambiants, rel)
+        elif rel in table:
             poids[rel] = table[rel]
-        elif rel in ambiants:
-            poids[rel] = float(ambiants[rel])
         else:
             poids[rel] = intercept + pente * _taille(repo_root, rel)
     return poids
@@ -753,7 +829,10 @@ def main(argv: list[str] | None = None) -> int:
     # L'ancre est le total mesure du run source, TOUS fichiers confondus : les
     # fichiers sous le seuil ne sont pas discarded, ils sont comptes la.
     ancre = sum(totaux.values())
-    source_ancre = "rapport(s) pytest --durations : total des durees mesurees"
+    source_ancre = (
+        "rapport(s) pytest --durations : total des durees mesurees, moins les "
+        "fichiers ambiants et les mesures refusees (population transportable)"
+    )
     if args.corpus_total_seconds is not None:
         # Ancre EXTERNE : le total du corpus vient d'une autre mesure (une
         # observation de la CI, typiquement). Elle doit dire de quoi elle
@@ -789,6 +868,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.corpus_total_seconds is None:
         ancre = sum(totaux.values())
     tabules = {rel: valeur for rel, valeur in totaux.items() if valeur >= SEUIL_TABLE}
+    # Le taux du CORPUS : le budget residuel -- la part mesuree que la table
+    # ne detaille pas -- reparti sur les octets des fichiers non tabules. Il
+    # est inscrit dans la table, pour qu'une portee restreinte ne rafle pas
+    # tout le budget du corpus (revue du 23/12 sur #33593).
+    budget_residuel = ancre - sum(tabules.values())
+    octets_non_tabules = sum(
+        _taille(repo_root, rel) for rel in totaux if rel not in tabules
+    )
+    taux = (
+        budget_residuel / octets_non_tabules
+        if budget_residuel > 0 and octets_non_tabules > 0
+        else None
+    )
     effectif = (
         args.corpus_files if args.corpus_files else len(totaux) + len(refuses)
     )
@@ -808,6 +900,7 @@ def main(argv: list[str] | None = None) -> int:
         excluded_files=exclus,
         ambient_costs={rel: cout_ambiant for rel in exclus} if exclus else None,
         refused_files=refuses,
+        taux_par_octet=taux,
     )
     print(
         f"table ecrite : {chemin} ({len(tabules)} fichier(s) tabules, "
@@ -817,6 +910,7 @@ def main(argv: list[str] | None = None) -> int:
            f"(cout retenu {cout_ambiant:.2f} s par fichier)" if exclus else "")
         + (f", {len(refuses)} mesure(s) refusee(s) au-dela de {plafond:.1f} s"
            if refuses else "")
+        + (f", taux du corpus {taux:.3e} s/octet" if taux is not None else "")
         + ")"
     )
     print(f"  provenance de l'ancre : {source_ancre}")

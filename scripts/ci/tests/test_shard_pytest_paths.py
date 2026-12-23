@@ -401,9 +401,9 @@ def test_the_measured_partition_is_at_least_as_balanced_as_the_size_one():
     """Temoin REEL : la mesure balance mieux que le proxy de TAILLE (#25510).
 
     La comparaison porte sur les fichiers MESURES : c'est la seule population
-    ou les deux ponderations different. Partout ailleurs, les deux
-    repartitions sont identiques (repli par la taille), et les comparer
-    n'aurait aucun sens.
+    ou les deux ponderations different. Partout ailleurs -- les fichiers
+    ambiants mis a part -- les deux repartitions repartissent les memes
+    poids, et les comparer n'aurait aucun sens.
 
     Les deux repartitions sont evaluees dans la **meme metrique** -- le cout
     reel mesure : c'est la seule qui dise si une jambe va etre decoupee.
