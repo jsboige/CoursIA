@@ -127,10 +127,11 @@ Au-delà du linéaire : les arbres, l'ensemble, et la réduction de variance ren
 
 Les carnets suivants approfondissent ce palier.
 
-- **2.5b** — [MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-Python.ipynb) · [C#](MLC-05b-Calibration-Probabilites-CSharp.ipynb)
+- **2.5b** — [MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-Python.ipynb) · [C#](MLC-05b-Calibration-Probabilites-CSharp.ipynb) · [Rust](MLC-05b-Calibration-Probabilites-Rust.ipynb)
   - *Ce qu'on y apprend* : calibration des probabilités — reliability diagrams, ECE, Brier ; pourquoi 0.87 n'est pas 87 % de chances.
-  - *Noyau* : python3 (jumeau : .net-csharp). *Dataset* : réel `load_breast_cancer`.
+  - *Noyau* : python3 (jumeaux : .net-csharp et rust). *Dataset* : réel `load_breast_cancer`.
   - *Mesure* : discrimination contre calibration, et la diagonale du reliability diagram.
+  - *Jumeau Rust* : le [2.5b — Calibration des probabilités Rust](MLC-05b-Calibration-Probabilites-Rust.ipynb) réécrit le carnet sous le kernel `rust` (evcxr), avec **une seule crate, celle du dépôt** (`myia_nb`, `std` seule, aucune dépendance) qui porte le jeu embarqué, le découpage et les plis stratifiés, la forêt aléatoire, la régression logistique, la régression isotonique et SHA-256. Aucun pont Python : les estimateurs sont réimplémentés dans la crate sur les réglages par défaut de scikit-learn ; le MT19937 est répliqué pour le découpage, les plis et la forêt, les exercices 1 et 2 tirent d'un `xorshift64*` maison (constantes de contrat mesurées côté Rust), l'exercice 3 ne tire rien. Les figures deviennent des rendus texte et les tables gardent l'arrondi au pair de `DataFrame.round`. Les trois exercices restent à compléter.
 - **2.5c** — [MLC-05c-Equite-Sous-Groupes-Python](MLC-05c-Equite-Sous-Groupes-Python.ipynb) · [C#](MLC-05c-Equite-Sous-Groupes-CSharp.ipynb)
   - *Ce qu'on y apprend* : équité par sous-groupe — parité démographique, equalized odds, les tensions conditionnelles entre calibration et taux d'erreur (Chouldechova), et le post-traitement par seuils par groupe (Hardt).
   - *Noyau* : python3 (jumeau : .net-csharp). *Dataset* : synthétique contrôlé (2 groupes, prévalences réglables).
@@ -504,7 +505,7 @@ Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le dé
 
 - **`python3`** : la majorité des carnets. Les dépendances heavier passent par `pip install -r requirements.txt` (scikit-learn, optuna, shap, lime, dice-ml, diffprivlib, cvxpy, imbalanced-learn, umap-learn, statsmodels, torch).
 - **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.8c, 2.11b, 2.11d, 2.11e et 2.13.
-- **`rust`** : les jumeaux Rust — 2.3b, 2.3c, 2.3d, 2.4b, 2.6 et 2.7 (crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; 2.3c et 2.3d n'utilisent que la bibliothèque standard ; 2.4b écrit l'algorithme à la main sur des tableaux `ndarray` 0.16.1 et compare ensuite à `linfa-ensemble` 0.9.0).
+- **`rust`** : les jumeaux Rust — 2.3, 2.3b, 2.3c, 2.3d, 2.4, 2.4b, 2.5b, 2.6 et 2.7 (crates `linfa` 0.9.0 pour 2.3 ; crates `linfa-trees` 0.9.0 et `smartcore` 0.7.0 pour 2.4 ; crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; crate du dépôt `myia_nb` pour 2.5b ; 2.3c et 2.3d n'utilisent que la bibliothèque standard ; 2.4b écrit l'algorithme à la main sur des tableaux `ndarray` 0.16.1 et compare ensuite à `linfa-ensemble` 0.9.0).
 - **`lean4-wsl`** : les compagnons formels — 2.8b, 2.8d et 2.9f (le lake `learning_theory_lean` et son module `EffectiveTheory`).
 - **`coursia-ml-training`** : les carnets qui entraînent un vrai modèle — 2.8c, 2.9d, 2.9g, 2.9h et 2.14b. Le noyau **`coursia-drift`** porte 2.5d (détection de dérive).
 
