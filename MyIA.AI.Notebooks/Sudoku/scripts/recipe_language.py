@@ -119,6 +119,8 @@ LINKS: Final[Mapping[str, str]] = {
     "COLOR": "composante connexe coloree en n couleurs le long des liens forts",
     "CONFLICT": "deux cases de meme couleur se voient",
     "OUT": "les places du lien fort sont hors du motif nomme",
+    "XOR_CANDIDATES": "liens exclusifs entre candidats dans une case ou une unite",
+    "OPPOSITE_CONFLICTS": "le candidat cible contredit les deux couleurs",
 }
 
 #: Guards et hypotheses.
@@ -164,7 +166,7 @@ _NEEDS_SUFFIX: Final[frozenset[str]] = frozenset(
 _NO_SUFFIX: Final[frozenset[str]] = frozenset(
     {"U", "L", "C", "B", "X", "P", "K", "V", "ONLY", "SEES", "NOSEES", "DIAG",
      "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE",
-     "PLACE", "ELIM", "ELIM_U"}
+     "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "PLACE", "ELIM", "ELIM_U"}
 )
 
 #: Un symbole est un nom du vocabulaire, suivi d'un suffixe parmi : `(...)` libre,
@@ -273,7 +275,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 29 regles de l'organe, transcrites depuis
+#: Recettes des 30 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
@@ -355,6 +357,8 @@ RECIPES: Final[Mapping[str, Recipe]] = {
                variants=2),
         Recipe("bug_plus_one", ("HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE"),
                "PLACE", "inference_trace.py:1817-1852"),
+        Recipe("xor_coloring", ("XOR_CANDIDATES", "COLOR(2)", "OPPOSITE_CONFLICTS"),
+               "ELIM", "inference_trace.py:1854-1927"),
     )
 }
 

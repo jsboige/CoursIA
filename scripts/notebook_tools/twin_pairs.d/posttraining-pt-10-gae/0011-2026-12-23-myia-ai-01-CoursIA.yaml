@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 34713a5667218350fee2303d483a7532641c58f4
+csharp_sha: 7a5ed478763b4f596048c0c74060c49dd5fc6d8b
+content_python_sha: e1831379de183878728783d3ff53b2322776fd31da63dbe6893318de4843c106
+content_csharp_sha: 65b0a83324d166a195f376e4f4b58e572189544eab337f5d6f020e1f47fac7a0
+reason: 'relu sur main : cote C#, la cellule d''environnement charge la bibliotheque
+  native de Z3 par Z3NativeLoader.cs au lieu d''une variable d''environnement ; seule
+  la version de .NET change dans sa sortie, la parite tient'
+audit_kind: manual

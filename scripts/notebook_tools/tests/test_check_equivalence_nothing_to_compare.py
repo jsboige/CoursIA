@@ -156,7 +156,7 @@ def test_rc_distinct_equivalent_et_nothing_to_compare():
 def test_help_documentation():
     """Le help documente le code de sortie 5 / NOTHING_TO_COMPARE."""
     out = subprocess.run(
-        ["python", str(Path(__file__).parent.parent / "check_equivalence.py"), "--help"],
+        [sys.executable, str(Path(__file__).parent.parent / "check_equivalence.py"), "--help"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     text = out.stdout + out.stderr

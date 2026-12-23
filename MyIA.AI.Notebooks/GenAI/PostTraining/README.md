@@ -122,7 +122,7 @@ Partir d'un environnement isolé et des cellules de configuration du carnet choi
 - **Parcours CPU** : cartographie et scénarios 01/06, audit synthétique 07, bancs 08–10/12–14/17 et analyse des agrégats en 18. Certaines analyses de 11c/11d relisent également des mesures sauvegardées.
 - **Entraînement et interventions sur modèles** : prévoir CUDA et les dépendances de quantification indiquées dans les carnets concernés. Les pics mémoire enregistrés caractérisent leurs configurations ; ils ne garantissent pas la faisabilité de toute la série sur une carte donnée.
 - **Commutateurs** : `LOAD_MODEL_AND_TRAIN` existe dans 02–05. Vérifier chaque carnet avant de l'utiliser : il n'y a pas de commutateur CPU universel pour le dossier.
-- **Dépendances particulières** : `rewardspy` est utilisé par certains carnets et son installation depuis GitHub est précisée dans le fichier de dépendances ; sa ligne non publiée sur PyPI peut empêcher un simple `pip install -r requirements.txt` d'aboutir. Le carnet 15b utilise les modules et traces ICT ; 16 demande Ollama et les outils Dafny/Lean. La reproduction de la grille de 18 requiert les ressources de ses scripts, au-delà de la lecture des agrégats committés.
+- **Dépendances particulières** : `rewardspy` est utilisé par certains carnets. Il n'est pas publié sur PyPI : le fichier de dépendances l'installe depuis son dépôt GitHub, ce qui demande que `git` soit présent sur la machine. Le carnet 15b utilise les modules et traces ICT ; 16 demande Ollama et les outils Dafny/Lean. La reproduction de la grille de 18 requiert les ressources de ses scripts, au-delà de la lecture des agrégats committés.
 - **Organe ICT-Series (carnet 21)** : `PT-21` lit les artefacts de la série ICT via l'ancre `ICT_ROOT`, résolue par le paquet `ict-series`. Si l'ancre échoue, installer l'organe : `pip install -e MyIA.AI.Notebooks/IIT/ICT-Series` (le message de garde du carnet le rappelle) ; les artefacts restent dans l'organe, jamais recopiés ici. `PT-20` ne dépend pas de l'organe : ses sorties gardent leur provenance d'origine, une exécution du 2026-10-08 sur GPU (`torch 2.8.0+cu126`, `cuda True`, 645 s), conservée telle quelle par le déplacement.
 
 En cas de mémoire CUDA insuffisante, examiner quantification, taille des lots, accumulation de gradients, longueur des séquences et nombre de réponses par groupe. Ces réglages modifient aussi le protocole : consigner leur effet avant de comparer les résultats. La [sonde mémoire](_measurements/vram_wall_probe.py) et ses [résultats archivés](_measurements/) donnent un autre point d’entrée pour examiner les configurations par modèle et par carte ; ils ne dispensent pas de vérifier l’environnement courant. Les cartes et checkpoints [Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B), la documentation [TRL](https://huggingface.co/docs/trl/index), [PEFT](https://huggingface.co/docs/peft/index) et les optimisations [Unsloth](https://github.com/unslothai/unsloth) complètent les instructions des carnets.
@@ -207,12 +207,12 @@ La série modern-llm de JohnEnev offre un retour d’expérience externe : [pré
 
 [PT-08 C#](PT-08-grpo_from_scratch_toy_env-CSharp.ipynb) reprend [PT-08 Python](PT-08-grpo_from_scratch_toy_env-Python.ipynb) avec TorchSharp-cpu 0.107.0/libtorch CPU 2.10.0 pour les réseaux et Microsoft.Z3 4.12.2 pour les vérifications. La fast-path tensorielle d'entraînement est contrôlée contre 2400 vrais checks SMT ; elle ne lance pas Z3 à chaque action. Les générateurs et trajectoires diffèrent entre langages. Le jouet a 96 prompts sans jeu séparé et n'inclut ni séquence ni pénalité KL.
 
-Sous Linux, préparer le binaire Z3 4.12.2 dans un environnement Python isolé, puis exporter son chemin **avant de démarrer le noyau .NET** :
+Le paquet NuGet `Microsoft.Z3` 4.12.2 ne livre la bibliothèque native du solveur que pour Windows x64 et macOS Intel. Ailleurs (Linux, macOS Apple Silicon), les trois carnets C# la chargent par [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs), qui cherche dans l'ordre : le dossier désigné par `Z3_LIBRARY_PATH` (prioritaire s'il est défini), le dossier `lib/` du paquet `z3-solver` vu par `python3` puis `python` du `PATH`, enfin les dossiers système. Préparer un environnement Python isolé et l'activer **avant de démarrer le noyau .NET** :
 
 ```bash
 python3 -m venv .venv-pt08
-.venv-pt08/bin/pip install z3-solver==4.12.2.0
-export Z3_NATIVE_LIBRARY="$(.venv-pt08/bin/python -c 'import pathlib,z3; print(pathlib.Path(z3.__file__).parent / "lib" / "libz3.so")')"
+source .venv-pt08/bin/activate
+pip install z3-solver==4.12.2.0
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 # Lancer ici Jupyter avec le noyau .NET Interactive.
 ```

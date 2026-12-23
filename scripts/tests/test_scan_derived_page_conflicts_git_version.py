@@ -30,6 +30,7 @@ from scripts.tests.test_scan_derived_page_conflicts import (
     WATCHED,
     FakeGh,
     Scripted,
+    _gabarit,  # noqa: F401 -- dependance de la fixture `depot`
     depot,  # noqa: F401 -- fixture de pytest
     git,
     measure,

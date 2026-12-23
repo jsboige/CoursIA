@@ -1,0 +1,6 @@
+ancien	nouveau	date	lane
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb	MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb	2026-12-21	myia-po-2023:CoursIA-2
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb	MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb	2026-12-21	myia-po-2023:CoursIA-2
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb	MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb	2026-12-21	myia-po-2023:CoursIA-2
+MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb	MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb	2026-12-21	myia-po-2023:CoursIA-2
+MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb	MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb	2026-12-21	myia-po-2023:CoursIA-2

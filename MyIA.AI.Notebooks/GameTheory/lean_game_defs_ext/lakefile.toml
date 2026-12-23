@@ -1,6 +1,11 @@
 name = "lean_game_defs_ext"
 defaultTargets = ["Bayesian"]
 
+# Dépendance Mathlib : AUCUNE (déclaré, #33461, mesure du 2026-12-21).
+# Zéro `[[require]]` : Lean core seul. Aucun import transitif Mathlib.
+# `lean_game_defs` (voisin) porte la même déclaration ; ce lake n'en
+# dépend ni directement ni transitivement.
+
 # Convention i18n EPIC #4980 (ratifiée user 04/07, pattern #6585 cf
 # decision_theory_lean/lakefile.lean) : `globs` (et non `roots`) pour que
 # `lake build` auto-découvre le sibling `_en` racine (miroir EN, module

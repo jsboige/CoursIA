@@ -53,7 +53,7 @@ Depuis `Account`, suivez maintenant les traits noirs `borrowed` et `reserved`. �
 
 Pour dialoguer avec l’assistant, utilisez VS Code avec Roo Code configuré et un modèle accessible. Ouvrez un dossier d’essai, choisissez le mode **Ask** si votre installation le propose et commencez par le texte. Pour la seconde séance, choisissez un modèle qui accepte les images et joignez le fichier WebP. Vérifiez la présence de la pièce jointe. Dans ce dossier, le fichier portant l’extension `.jpg` contient lui aussi une image WebP.
 
-En atelier collectif, le [script PowerShell de préparation](../Scripts/prepare-workspaces.ps1) crée les copies sous `Roo-Code/workspaces/<identifiant>/`. Le paramètre `-UserName` désigne cet espace. **Sauvegardez vos travaux ailleurs avant toute nouvelle préparation avec le même identifiant.** Le script peut supprimer ou remplacer des dossiers existants. Les [exercices](taches-demo.md) peuvent aussi se faire dans un dossier neuf préparé à la main.
+En atelier collectif, le script de préparation ([PowerShell](../Scripts/prepare-workspaces.ps1) ou [Bash](../Scripts/prepare-workspaces.sh)) crée les copies sous `Roo-Code/workspaces/<identifiant>/`. Le paramètre `-UserName` (`--user-name` en Bash) désigne cet espace. **Sauvegardez vos travaux ailleurs avant toute nouvelle préparation avec le même identifiant.** Le script peut supprimer ou remplacer des dossiers existants. Les [exercices](taches-demo.md) peuvent aussi se faire dans un dossier neuf préparé à la main.
 
 ### Structure des démos
 
@@ -61,10 +61,16 @@ Ouvrez d’abord le README de la démonstration choisie. Le dossier `ressources/
 
 ### Comment utiliser ces démos
 
-Pour préparer les copies sous Windows, ouvrez PowerShell à la racine de `Roo-Code/`. Remplacez `VotreNom` par un identifiant réservé à cet essai. Vérifiez que vous avez sauvegardé ce que vous voulez conserver si vous réutilisez un identifiant.
+Pour préparer les copies, ouvrez PowerShell (Windows) ou un terminal (Linux, macOS) à la racine de `Roo-Code/`. Remplacez `VotreNom` par un identifiant réservé à cet essai. Vérifiez que vous avez sauvegardé ce que vous voulez conserver si vous réutilisez un identifiant.
 
 ```powershell
+# Windows
 ./Scripts/prepare-workspaces.ps1 -UserName "VotreNom"
+```
+
+```bash
+# Linux / macOS
+./Scripts/prepare-workspaces.sh --user-name "VotreNom"
 ```
 
 Ouvrez ensuite la copie de la démonstration dans `workspaces/VotreNom/01-decouverte/`. Suivez ses consignes et gardez-y vos essais. Avant de recommencer, copiez ailleurs les réponses et les fichiers à comparer d’une séance à l’autre.

@@ -20,6 +20,10 @@ defaultTargets = ["AsymmetricInformation"]
 name = "AsymmetricInformation"
 globs = ["AsymmetricInformation.*", "AsymmetricInformation_en"]
 
+# Dépendance Mathlib : AUCUNE, ni directe ni transitive (déclaré, #33461,
+# mesure du 2026-12-21). Seule dépendance : le path dep `lean_game_defs_ext`
+# ci-dessous, qui lui-même déclare zéro `[[require]]` (Lean core seul).
+
 # Pont vers le lake amont `lean_game_defs_ext` (chemin voisin). Body v4
 # #12848 (audit canonique po-2025 c.475) : ce path dep est NON négociable ;
 # les noms `LeanGameDefsExt.Bayesian` et `BayesianGame` n'existent pas et

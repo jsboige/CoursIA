@@ -10,7 +10,7 @@ Ce fichier porte deux temoins :
   pour octet. C'est la garantie qu'une lane qui consomme la gate ne voit pas
   bouger ;
 * les TESTS DES FONCTIONS PURES -- chaque decision de
-  `scripts/coordination/debt_ledger_gate.py` est appelee sur des donnees
+  `scripts/coordination/ledger/debt_ledger_gate.py` est appelee sur des donnees
   enregistrees : ni disque, ni reseau, ni horloge.
 
 Aucun test de ce fichier ne parle au reseau : le bac a sable git est LOCAL
@@ -32,7 +32,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 import debt_ledger_gate as gate  # noqa: E402
@@ -311,7 +311,7 @@ def local_verdicts(base: Path) -> dict[str, list[str]]:
             base,
             now=NOW_LOCAL,
             extra=("--my-lane", "myia-po-2025:CoursIA-2", "--json"),
-            state=_etat(base, "held", state="held"),
+            state=_etat(base, "held", state="held", started_at="2026-10-09T10:05:00Z"),
         ),
         "local_released_json": _argv(
             base,
@@ -359,7 +359,7 @@ def spool_non_poste(base: Path) -> dict[str, list[str]]:
 @_scenario
 def git_etat(base: Path) -> dict[str, list[str]]:
     _remote, work = _git_sandbox(base)
-    _seed_ledger_branch(work, "myia-po-2023", [_gpu_observation()])
+    _seed_ledger_branch(work, "myia-po-2023", [_gpu_observation(started_at="2026-09-17T19:00:00Z")])
     return {
         "git_held_texte": _argv(
             base,
@@ -875,7 +875,7 @@ def test_le_coeur_pur_ne_parle_a_personne():
     os, ni une bibliotheque de reseau) ; le temoin negatif verifie que le
     detecteur voit un second hote s'il y en a un.
     """
-    src = (HERE.parent / "coordination" / "debt_ledger_gate.py").read_text(encoding="utf-8")
+    src = (HERE.parent / "coordination" / "ledger" / "debt_ledger_gate.py").read_text(encoding="utf-8")
     imports = _imports_de_premier_niveau(src)
     for interdit in ("subprocess", "os", "socket", "requests", "urllib.request", "datetime"):
         assert interdit not in imports, interdit

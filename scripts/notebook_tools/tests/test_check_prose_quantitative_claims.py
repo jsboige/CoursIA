@@ -1064,3 +1064,19 @@ def test_main_diff_failure_returns_two_and_never_ok(tmp_path, monkeypatch, capsy
     assert rc == 2, "un diff non mesurable doit rendre rc=2, pas 0"
     assert "[OK]" not in out, "jamais [OK] sur un diff non mesure"
     assert "[NON-MESURABLE]" in out
+
+
+def test_trace_exemption_does_not_hide_unrelated_counts():
+    """La trace ciblee passe, un autre compteur reste visible meme sur sa ligne."""
+    path = (
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/"
+        "09-Patterns-Anti-Patterns.md"
+    )
+    historical = "**Pratique :** viser **≤ 3 lignes** par message Telegram."
+    assert cqc._findings_in_text(historical, path, {"artifact"}) == []
+    findings = cqc._findings_in_text(
+        historical + " Le depot contient 42 notebooks.", path, {"artifact"}
+    )
+    assert [snippet for _location, _klass, snippet in findings] == ["42 notebooks"]
+    elsewhere = cqc._findings_in_text(historical, "autre/README.md", {"artifact"})
+    assert [snippet for _location, _klass, snippet in elsewhere] == ["3 lignes"]

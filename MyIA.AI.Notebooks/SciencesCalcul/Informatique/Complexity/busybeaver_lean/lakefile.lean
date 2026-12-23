@@ -10,6 +10,13 @@ open Lake DSL
 -- `vendor/Foundation` est lui-meme en 4.35.0 ; un retour a 4.33.1 pour le seul
 -- besoin de `formal_logic_lean` demanderait de porter tout le corpus. Les deux
 -- lakes restent donc independants, chacun avec son toolchain.
+--
+-- Dépendance Mathlib : INDIRECTE, transitive (déclaré, #33461, mesure du
+-- 2026-12-21). Le manifeste ne nomme pas Mathlib, mais le paquet amont
+-- `pa196` épinglé (8419afeb) déclare `require mathlib` @ `56a005855ea`
+-- (mathlib4) dans son `PA196/lakefile.toml`. L'absence de mention ici
+-- n'est donc pas un choix de non-dépendance : c'est une dépendance
+-- transitive portée par l'amont.
 package «busybeaver_lean» where
   leanOptions := #[⟨`autoImplicit, false⟩]
 

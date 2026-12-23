@@ -371,7 +371,7 @@ def _pick_donor(orphan, candidates, outbound, members, repaired, survivor=None):
 
     1. **Jumeau** d'abord. Quand l'orpheline est la VARIANTE d'un autre carnet
        de la meme serie (`Search-03b-PatternDatabases-CSharp` est la variante
-       C# de `Search-03b-PatternDatabases`), le lien qui manque est le lien
+       C# de `Search-03b-PatternDatabases-Python`), le lien qui manque est le lien
        de VARIANTE, et il appartient au jumeau de reference. Le donneur
        reciprocal -- le membre que l'orpheline nomme -- n'est pas
        necesariamente le jumeau : l'orpheline peut nommer son **predecesseur
@@ -540,7 +540,7 @@ def _label(donor: Path, orphan: Path, tier: str, members) -> str:
     - lien de CHAINE vers le **voisin immediat** de la serie : `Suivant >>` ou
       `<< Precedent`, formes deja dominantes aussi ;
     - sinon : le libelle **nomme la cible**, comme le fait deja le depot
-      (`[Search-02-Uninformed](Search-02-Uninformed.ipynb)`). Un libelle qui
+      (`[Search-02-Uninformed-Python](Search-02-Uninformed-Python.ipynb)`). Un libelle qui
       ment sur la direction (`Suivant >>` vers un carnet qui n'est pas le
       suivant) serait pire qu'un libelle neutre.
     """

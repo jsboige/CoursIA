@@ -1,16 +1,31 @@
 # Conformité différentielle de Argumentation-03-Dung-AF-Semantics (portage Rust).
 #
 # Portage cellule-par-cellule du jumeau Python : les 15 cellules de code
-# du Rust correspondent index-par-index aux 15 cellules du Python, et le
-# texte concaténé des sorties `stream` de chaque cellule est strictement
-# identique (tolerance 0, transform text, pattern ancre tout le texte).
-# Aucun jumeau C# n'existe dans le dépôt : le côté est déclaré absent sur
-# chaque mesure, mesuré à la génération (ls Argumentation-03-Dung* ne
-# retourne que Python et Rust).
+# du Rust correspondent index-par-index aux 15 cellules du Python. Pour les
+# mesures intégrales ci-dessous, les sorties `stream` de Python et Rust sont
+# strictement identiques (tolérance 0 ; le motif ancre tout le texte).
+# Onze cellules impriment (2, 4, 6, 8, 12, 14, 16, 17, 20, 31, 33 ; les
+# cellules 10, 25, 27 et 29 sont sans sortie) : ce sont les onze mesures
+# d'origine, qui comparent le texte INTÉGRAL de leur cellule.
+#
+# Le jumeau C# est présent dans la série. Il est un côté à part entière là
+# où son texte est identique (cellules 12 et 31 ; `text_lf` sur la cellule
+# 12, le carnet C# exécuté sous Windows y stocke des fins de ligne CRLF).
+# Sur les neuf autres cellules, il imprime des lignes de contrôle
+# (« attendu … vs calculé … : CONFORME ») en plus des lignes communes, et
+# parfois une formulation différente : son côté y est déclaré `absent` avec
+# sa cellule, ce qui fait vérifier que le texte diffère bien. La
+# comparaison intégrale porte alors sur Python et Rust seuls.
+#
+# Les neuf mesures `cN_cible_*` comparent en outre, sur les TROIS côtés,
+# une valeur ciblée de ces mêmes cellules. Elles ne remplacent pas les
+# mesures intégrales : côté C#, les lignes hors de la valeur ciblée ne sont
+# pas contrôlées.
 - name: "Argumentation-03-Dung-AF-Semantics"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-CSharp.ipynb
   measures:
     - id: c2_af_repr_attackers
       description: "Cellule 2 : représentation de l'AF et attaquants de a"
@@ -26,7 +41,14 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 2
+          absent: >-
+            La cellule C# 2 imprime les deux mêmes informations sous une autre
+            mise en forme (ni guillemets ni apostrophes : « AF(args=[a, b], attacks=[a->b, b->a]) »,
+            « Attaquants de a : {b} ») puis une ligne de contrôle
+            « attendu {b} vs calculé {b} : CONFORME » : côté déclaré absent, mesuré à la
+            génération ; la comparaison intégrale porte sur Python et Rust, la valeur
+            ciblée est comparée par c2_cible_attaquant_de_a.
     - id: c4_conflict_free
       description: "Cellule 4 : test sans-conflit sur {a,b} et {a}"
       tolerance: 0
@@ -41,7 +63,15 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 4
+          absent: >-
+            La cellule C# 4 imprime les deux lignes Python (« a,b se battent -> {a,b} sans conflit ? False »,
+            « {a} seul  -> sans conflit ? True »), une ligne de contrôle
+            « attendu False vs calculé False : CONFORME » ou « attendu True vs calculé True : CONFORME »
+            après chacune, puis une troisième vérification « {b} seul  -> sans conflit ? True »
+            et sa ligne de contrôle : côté déclaré absent, mesuré à la génération ; la
+            comparaison intégrale porte sur Python et Rust, la valeur ciblée est comparée
+            par c4_cible_sans_conflit.
     - id: c6_defense_witness
       description: "Cellule 6 : témoin de défense de {a} pour a"
       tolerance: 0
@@ -56,7 +86,15 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 6
+          absent: >-
+            La cellule C# 6 imprime les deux lignes Python (« Dans af0, {a} défend-il a ? True »,
+            « (a est attaqué par b ; {a} défait-il b ? a->b : True ) »), une ligne de contrôle
+            « attendu True vs calculé True : CONFORME » après chacune, puis un second témoin
+            (« (a n'est attaqué par aucun membre de {a} : {a} défait-il a ? False ) ») et sa
+            ligne de contrôle « attendu False vs calculé False : CONFORME » : côté déclaré
+            absent, mesuré à la génération ; la comparaison intégrale porte sur Python et
+            Rust, la valeur ciblée est comparée par c6_cible_defense.
     - id: c8_admissibility
       description: "Cellule 8 : admissibilité de ∅, {a}, {b}, {a b}"
       tolerance: 0
@@ -71,7 +109,14 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 8
+          absent: >-
+            La cellule C# 8 imprime les quatre lignes Python ({∅}, {a} et {b} admissibles ;
+            {a b} non admissible), chacune suivie d'une ligne de contrôle
+            « attendu True vs calculé True : CONFORME » ou
+            « attendu False vs calculé False : CONFORME » : côté déclaré absent, mesuré à la
+            génération ; la comparaison intégrale porte sur Python et Rust, la valeur ciblée
+            est comparée par c8_cible_admissibilite.
     - id: c12_af1_semantics
       description: "Cellule 12 : sémantiques grounded/preferred/stable sur af1"
       tolerance: 0
@@ -80,13 +125,15 @@
         python:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_lf
         rust:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_lf
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
     - id: c14_af1_comparisons
       description: "Cellule 14 : comparaisons grounded/preferred/stable sur af1"
       tolerance: 0
@@ -101,7 +148,16 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 14
+          absent: >-
+            La cellule C# 14 imprime les cinq lignes Python (« grounded == {d} ? True »,
+            « preferred == {{a,d},{b,d}} ? True », « stable existe ? False »,
+            « >>> grounded ⊊ preferred : True », « >>> preferred existe ET stable n'existe pas (divergence) : True »),
+            chacune suivie d'une ligne de contrôle
+            « attendu {d} vs calculé {d} : CONFORME », « attendu False vs calculé False : CONFORME »
+            ou « attendu Vrai vs calculé True : CONFORME » : côté déclaré absent, mesuré à la
+            génération ; la comparaison intégrale porte sur Python et Rust, la valeur ciblée
+            est comparée par c14_cible_grounded_egal_d.
     - id: c16_semistable_af1
       description: "Cellule 16 : semi-stable sur af1 et coïncidence avec preferred"
       tolerance: 0
@@ -116,7 +172,17 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 16
+          absent: >-
+            La cellule C# 16 imprime les lignes Python avec une ligne de contrôle
+            « attendu Vrai vs calculé True : CONFORME » après « semi-stable existe là où stable n'existe pas : True »
+            et après « sur af1, semi-stable == preferred            : True », une après
+            « semi-stable : ['{1}', '{2,3}']   (2 ext.) », un intitulé différent
+            (« === témoin : deux portées incomparables, deux semi-stables === » contre
+            « === contre-exemple : … » côté Python) et un tableau « admissible  portée S ∪ S+ »
+            sans flèche : côté déclaré absent, mesuré à la génération ; la comparaison
+            intégrale porte sur Python et Rust, la valeur ciblée est comparée par
+            c16_cible_semistable_egal_preferred.
     - id: c17_semistable_af3
       description: "Cellule 17 : semi-stable/stable/preferred sur af3"
       tolerance: 0
@@ -131,7 +197,15 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 17
+          absent: >-
+            La cellule C# 17 imprime les lignes Python (stable, semi-stable et preferred sur
+            af3, puis « coïncidence semi-stable == stable (setwise) : True »), avec trois lignes
+            de contrôle de plus après les extensions (« stable      == {a,c} : True  -> CONFORME »,
+            « semi-stable == {a,c} : True  -> CONFORME », « preferred   == {a,c} : True  -> CONFORME »)
+            et une après la coïncidence (« attendu Vrai vs calculé True : CONFORME ») : côté
+            déclaré absent, mesuré à la génération ; la comparaison intégrale porte sur Python
+            et Rust, la valeur ciblée est comparée par c17_cible_semistable_egal_stable.
     - id: c20_ideal_semantics
       description: "Cellule 20 : sémantique idéale sur af_id1 et af_id2"
       tolerance: 0
@@ -146,7 +220,18 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 20
+          absent: >-
+            La cellule C# 20 imprime, pour af_id1 comme pour af_id2, les mêmes valeurs que
+            Python (preferred, grounded, idéale, ∩ preferred) et le même
+            « encadrement g ⊆ i ⊆ ∩pref : True », mais avec trois lignes de contrôle de plus
+            par AF (« valeurs identiques à la source (preferred, grounded, idéale, ∩preferred) : True »,
+            « les trois ensembles ne sont pas tous égaux : True », « (complément) les trois ensembles
+            sont distincts deux à deux : False »), chacune suivie de « attendu Vrai vs calculé True : CONFORME »
+            ou « attendu Faux vs calculé False : CONFORME », et un intitulé différent
+            (« les trois ensembles ne sont pas tous égaux : True » contre « les trois ne coïncident pas : True »
+            côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison intégrale
+            porte sur Python et Rust, la valeur ciblée est comparée par c20_cible_encadrement_af_id1.
     - id: c31_exercice_ideal
       description: "Cellule 31 : stub exercice axe sceptique grounded / idéale / ∩preferred"
       tolerance: 0
@@ -161,7 +246,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
     - id: c33_grounded_trajectories
       description: "Cellule 33 : deux trajectoires d'étiquetage grounded"
       tolerance: 0
@@ -176,4 +263,168 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "pas de jumeau C# dans le dépôt"
+          cell: 33
+          absent: >-
+            La cellule C# 33 imprime le texte Python (les deux trajectoires d'étiquetage,
+            « Étiquetage FINAL identique ? True », « Trajectoires identiques    ? False ») puis huit
+            lignes de contrôle (« ordre d->c->a->b — étape 1 : attendu [d=IN] -> CONFORME »,
+            « ordre d->c->a->b — étape 2 : attendu [d=IN, c=UNDEC] -> CONFORME », … jusqu'à
+            « ordre a->b->c->d — étape 4 : attendu [a=UNDEC, b=UNDEC, c=UNDEC, d=IN] -> CONFORME ») :
+            côté déclaré absent, mesuré à la génération ; la comparaison intégrale porte sur
+            Python et Rust, la valeur ciblée est comparée par c33_cible_trajectoires_identiques.
+
+    # Deuxième niveau : valeurs ciblées, comparées sur les TROIS côtés (Python, Rust, C#).
+    # Ces mesures ne remplacent pas les mesures intégrales ci-dessus.
+    - id: c2_cible_attaquant_de_a
+      description: "Attaquant de a dans le cycle mutuel : b"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "Attaquants de a : \\{.*?(\\w+).*?\\}"
+          transform: text
+    - id: c4_cible_sans_conflit
+      description: "Le couple {a,b} est sans conflit interne : False"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "a,b se battent -> \\{a,b\\} sans conflit \\? (True|False)"
+          transform: text
+    - id: c6_cible_defense
+      description: "Dans af0, {a} défend a : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "Dans af0, \\{a\\} défend-il a \\? (True|False)"
+          transform: text
+    - id: c8_cible_admissibilite
+      description: "{a b} est admissible : False"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\{a b\\} admissible \\? (True|False)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\{a b\\} admissible \\? (True|False)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "\\{a b\\} admissible \\? (True|False)"
+          transform: text
+    - id: c14_cible_grounded_egal_d
+      description: "Sur af1, grounded == {d} : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "grounded == \\{d\\} \\? (True|False)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "grounded == \\{d\\} \\? (True|False)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "grounded == \\{d\\} \\? (True|False)"
+          transform: text
+    - id: c16_cible_semistable_egal_preferred
+      description: "Sur af1, semi-stable == preferred : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "sur af1, semi-stable == preferred\\s*:\\s*(True|False)"
+          transform: text
+    - id: c17_cible_semistable_egal_stable
+      description: "Sur af3, semi-stable == stable (setwise) : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "coïncidence semi-stable == stable \\(setwise\\) : (True|False)"
+          transform: text
+    - id: c20_cible_encadrement_af_id1
+      description: "Sur af_id1 (première occurrence), encadrement g ⊆ i ⊆ ∩pref : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "encadrement g ⊆ i ⊆ ∩pref : (True|False)"
+          transform: text
+    - id: c33_cible_trajectoires_identiques
+      description: "Les deux trajectoires d'étiquetage grounded sont identiques : False"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
+          transform: text
+        csharp:
+          cell: 33
+          pattern: "Trajectoires identiques\\s*\\?\\s*(True|False)"
+          transform: text

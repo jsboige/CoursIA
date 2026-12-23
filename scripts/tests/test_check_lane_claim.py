@@ -382,7 +382,7 @@ def test_parse_non_ascii_decorated_delivered_closes():
     # lane must register as a close (this is what po-2026's line should have
     # done before po-2027 delivered the same notebook).
     ev = clc.parse_claim_event(comment(
-        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed.ipynb",
+        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed-Python.ipynb",
         "2026-08-23T03:36:33Z",
     ))
     assert ev is not None
@@ -533,7 +533,7 @@ def test_delivered_marker_sentence_period_is_not_a_phantom_lane(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2023:CoursIA — 2026-09-12T09:0xZ — paths: "
-            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "2026-09-12T09:13:07Z",
         ),
         comment(
@@ -3593,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob
@@ -6301,7 +6301,7 @@ def test_lint_12327_no_supersede_marker_when_only_rele(capsys):
 _RAG = "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique"
 _RAG_CLAIM = [
     f"{_RAG}/README.md",
-    f"{_RAG}/02-Retrieval-Avance.ipynb",
+    f"{_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
 ]
 _RAG_TRACKED = _RAG_CLAIM + [f"{_RAG}/01-Introduction.ipynb"]
 
@@ -6379,7 +6379,7 @@ def test_run_check_joker_caller_blocks_scoped_claim(capsys):
     p = payload(
         comment(
             f"[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
-            f"{_RAG}/README.md, {_RAG}/02-Retrieval-Avance.ipynb",
+            f"{_RAG}/README.md, {_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
             "2026-08-23T19:04:33Z",
         ),
     )
