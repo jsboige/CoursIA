@@ -6,6 +6,10 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes calculent les trois algorithmes pedagogiques, et interrogent les vrais tokenizers et entraineurs Rust ; le C# appelle tokenizers par Python.NET et Qwen par Microsoft.ML.Tokenizers avec normalisation NFC et regex officielles."
   known_differences:
+    - "C# ajoute deux sections Lecture du graphique après les figures ; Python montre les graphiques sans section de lecture graphique distincte."
+    - "La section C# DistilBERT et Qwen réels et la section Python Le normalizer de DistilBERT efface les accents avant la découpe abordent le même pipeline : le titre Python met l'accent sur la normalisation, le titre C# annonce aussi Qwen."
+    - "Python termine par Continuer le parcours ; C# termine par Exercices et ne possède pas cette section de navigation."
+    - "C# porte dix sections Lecture du résultat ou Lecture du graphique, tandis que Python comporte trois sections explicitement titrées Lecture du résultat ; Python contient aussi des lectures chiffrées en paragraphes non titrés."
     - "La reference DistilBERT utilise le pipeline Rust issu du tokenizer.json officiel, compare au SDK BERT .NET ; celui-ci ne renvoie aucun ID pour l'emoji teste tandis que la reference renvoie [UNK]."
     - "Budget BPE/WordPiece jouet 94 symboles, Unigram 93 pieces ; les details des entraineurs Rust et leur sortie peuvent varier avec la version."
     - "C# requiert Python.NET, un CPython partage et un environnement Python avec tokenizers/huggingface-hub ; Qwen est execute nativement en .NET."

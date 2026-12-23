@@ -148,7 +148,7 @@ from utils.comfyui_client_helper import ComfyUIConfig, ComfyUIClient
 ### Commandes Utiles
 ```bash
 # Vérifier état services
-docker-compose ps
+docker compose ps
 
 # Logs ComfyUI
 docker logs comfyui-qwen --tail 20
