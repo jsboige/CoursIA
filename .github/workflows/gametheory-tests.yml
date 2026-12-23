@@ -95,18 +95,19 @@ jobs:
           python-version: '3.11.18'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29919 : la restauration du cache pip partage est RETIREE de ce job.
+      #
+      # Mesure du 22/12 (trois runs recents, etapes lues via l'API) :
+      #   - 50970285066 (myia-po-2027-linux-docker-4) : `Restore pip cache`
+      #     324 s (5 min 24 s) pour 937 392 989 octets -- repli sur une entree
+      #     py3.9.25 -- puis `Install minimal deps` 5 s (27 `Requirement
+      #     already satisfied`, aucun telechargement) ;
+      #   - 50972539261 et 50972467090 (ubuntu-latest heberge) : restauration
+      #     13 s pour 1 406 083 361 octets (1,4 Go, cle exacte), installation
+      #     15 s et 20 s pour 26 wheels / 125,3 Mo servis par le cache. A la
+      #     vitesse mesuree (~90 a 150 Mo/s), ces 125,3 Mo valent ~1 s de
+      #     telechargement, moins que les 13 s de restauration.
+      # Cout certain, gain nul : l'etape est retiree avec son enregistrement.
 
       # Deps minimales : numpy est l'import dominant du corpus
       # (matrix_games, extensive_form, etc.), MAIS scipy est requis par
@@ -126,12 +127,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy scipy matplotlib pytest nashpy ortools
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29919 : l'enregistrement du cache pip disparait avec la restauration
+      # (cle primaire non rendue -> enregistrement sur une cle vide).
 
       - name: Run GameTheory tests
         # working-directory = racine du dépôt : pytest.ini y est, donc le

@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2025:CoursIA
+python_sha: 66a4cc113f0693e50fe4b07865ae7db05b2feea8
+csharp_sha: 994d39eacafc075d7d81a2a8f12dd023cff9565f
+content_python_sha: 5c2f656480a318abfec1414677c929e589a5047935d21a3077bb35fa710a9652
+content_csharp_sha: 9c0868628bb639b4b6627ea3b0e42818fff656f0181c1eb9209de28c7ba989f3
+reason: 'C# : retrait du seul renvoi de coordination en en-tête. Le code de contraintes
+  et CP-SAT, les sorties et le jumeau Python sont inchangés ; aucune mesure de performance
+  ni de rendu renouvelée.'
+audit_kind: manual

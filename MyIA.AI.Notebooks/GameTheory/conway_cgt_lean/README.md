@@ -106,7 +106,7 @@ flowchart TD
 ## Build
 
 ```bash
-# Depuis ce répertoire (WSL requis)
+# Depuis ce répertoire (sous Windows : dans WSL)
 lake build CGTTour
 # Dépend de Mathlib4 + CombinatorialGames (deux dépendances git) — le premier build est lourd
 ```

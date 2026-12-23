@@ -259,6 +259,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
+        # 04-Vision/tests (#32352) : dossier de tests de la serie 04-Vision --
+        # temoins des lectures ancrees des sorties d'amont (module partage
+        # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
+        # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
+        # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par
@@ -335,8 +341,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
-        "MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py",
-        "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
@@ -433,6 +439,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_compare.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",

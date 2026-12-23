@@ -42,9 +42,24 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 
 ## Jalons et navigation
 
-- **Premier jalon : F2 — PINN**, avec Burgers en problème direct, inverse et via DeepXDE : [issue #32269](https://github.com/jsboige/CoursIA/issues/32269). [Numérique-01](../Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) et [Numérique-01b](../Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) en sont les témoins classiques ; [Fourier Features](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) éclaire le biais spectral des cas 06, 07 et 13.
-- **F0 — porte d'entrée mathématique :** [issue #32268](https://github.com/jsboige/CoursIA/issues/32268) ; [carnet 00 — Révision mathématique](PhysiqueML-00-Revue-Mathematique-Python.ipynb).
-- **F1 et F3–F10 :** les filles restent suivies dans le cadre parent [#31341](https://github.com/jsboige/CoursIA/issues/31341). Leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
+**Premier jalon : F2 — PINN**, livré en Python via [PhysiqueML-06 — PINN direct](PhysiqueML-06-PINN-Forward-Python.ipynb), [PhysiqueML-07 — PINN inverse](PhysiqueML-07-PINN-Inverse-Python.ipynb) et [PhysiqueML-13 — DeepXDE](PhysiqueML-13-DeepXDE-Python.ipynb) : [issue #32269](https://github.com/jsboige/CoursIA/issues/32269). [Numérique-01](../Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) et [Numérique-01b](../Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) sont des références classiques pour les schémas numériques ; leurs exemples de Burgers sont inviscides et ne constituent pas des comparateurs d’erreur pour Burgers visqueuse. [Fourier Features](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) éclaire le biais spectral des cas 06, 07 et 13.
+
+| Grain | Famille | Carnet déjà présent | Issue fille |
+|---|---|---|---|
+| F0 | Portail et revue mathématique | [PhysiqueML-00 — Révision mathématique](PhysiqueML-00-Revue-Mathematique-Python.ipynb) | [#32268](https://github.com/jsboige/CoursIA/issues/32268) |
+| F1 | Identification parcimonieuse (SINDy) : Lotka–Volterra sert de référence indépendante ; le carnet sépare ajustement, choix du seuil et test, puis compare le champ et les trajectoires avec et sans interaction. | [PhysiqueML-03 — SINDy](PhysiqueML-03-SINDy-Python.ipynb) | [#33121](https://github.com/jsboige/CoursIA/issues/33121) |
+| F2 | PINN sur Burgers | — | [#32269](https://github.com/jsboige/CoursIA/issues/32269) |
+| F3 | Neural ODE et UDE | — | [#33835](https://github.com/jsboige/CoursIA/issues/33835) |
+| F4 | Opérateurs neuronaux (FNO, DeepONet, PINO) | — | [#33836](https://github.com/jsboige/CoursIA/issues/33836) |
+| F5 | MeshGraphNet sur maillage | — | [#33837](https://github.com/jsboige/CoursIA/issues/33837) |
+| F6 | Réseaux hamiltoniens | — | [#33838](https://github.com/jsboige/CoursIA/issues/33838) |
+| F7 | Régression symbolique et PDE-FIND | — | [#33839](https://github.com/jsboige/CoursIA/issues/33839) |
+| F8 | Assimilation de données (EKF et EnKF) | — | [#32578](https://github.com/jsboige/CoursIA/issues/32578) |
+| F9 | FFT, analyse spectrale et vibrations | — | [#33840](https://github.com/jsboige/CoursIA/issues/33840) |
+| F10 | Modèles génératifs | — | [#33841](https://github.com/jsboige/CoursIA/issues/33841) |
+
+Le suivi des familles se fait dans ces issues filles ; leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
+
 
 ## Jumeaux C# et niveau de parité
 

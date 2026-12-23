@@ -24,7 +24,7 @@ régression logistique.
 
 - **Vous découvrez** : lisez l'[énoncé](subject.md), puis le carnet
   `student/` de bout en bout en complétant les trois exercices.
-- **Vous creusez** : passez au [corrigé type](solution/Audit-Algorithme-Python.ipynb),
+- **Vous creusez** : passez au [corrigé type](solution/CaseStudy-01-Audit-Algorithme-Python.ipynb),
   qui porte les sorties exécutées et les lectures ancrées sur ces sorties.
 - **Vous cherchez la recherche en cours** : section « Pour aller plus loin ».
 
@@ -32,8 +32,8 @@ régression logistique.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 01 | [Squelette étudiant](student/Audit-Algorithme-Python.ipynb) | Mesurer un écart d'équité par sous-groupe (taux d'acceptation, TPR, FPR, disparate impact), expliquer une décision par SHAP puis LIME, éprouver un refus par contrefactuel, rendre un verdict contre des critères posés avant la mesure — avec trois exercices à compléter | Étudiant / auditeur en formation | [Corrigé type](solution/Audit-Algorithme-Python.ipynb) |
-| 02 | [Corrigé type](solution/Audit-Algorithme-Python.ipynb) | Le dossier complet exécuté sur `data/demandes_credit.csv` : 1200 demandes synthétiques, disparate impact `0.476` contre un plancher de 0,80, écart de TPR `0.172`, écart de FPR `0.202`, exactitude `0.7167` — la performance passe, l'équité non ; attributions SHAP et par groupe, explication LIME du refus le plus contesté, contrefactuel qui bascule sur un arrondi, verdict calculé (1 critère sur 4), section de limites et mesure de la sensibilité des mesures au point d'arrêt du solveur | Enseignant / relecture | Les trois exercices restent à compléter dans le squelette |
+| 01 | [Squelette étudiant](student/Audit-Algorithme-Python.ipynb) | Mesurer un écart d'équité par sous-groupe (taux d'acceptation, TPR, FPR, disparate impact), expliquer une décision par SHAP puis LIME, éprouver un refus par contrefactuel, rendre un verdict contre des critères posés avant la mesure — avec trois exercices à compléter | Étudiant / auditeur en formation | [Corrigé type](solution/CaseStudy-01-Audit-Algorithme-Python.ipynb) |
+| 02 | [Corrigé type](solution/CaseStudy-01-Audit-Algorithme-Python.ipynb) | Le dossier complet exécuté sur `data/demandes_credit.csv` : 1200 demandes synthétiques, disparate impact `0.476` contre un plancher de 0,80, écart de TPR `0.172`, écart de FPR `0.202`, exactitude `0.7167` — la performance passe, l'équité non ; attributions SHAP et par groupe, explication LIME du refus le plus contesté, contrefactuel qui bascule sur un arrondi, verdict calculé (1 critère sur 4), section de limites et mesure de la sensibilité des mesures au point d'arrêt du solveur | Enseignant / relecture | Les trois exercices restent à compléter dans le squelette |
 
 ## Approfondissements — les exercices
 

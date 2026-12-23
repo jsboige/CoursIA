@@ -1,6 +1,6 @@
 # Protocole de variation — détail, justifications mesurées, incidents fondateurs
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Détail déporté de [`.claude/rules/variation-protocol.md`](../../.claude/rules/variation-protocol.md) (harness-hygiene : la règle reste succincte et auto-chargée, le détail vit ici et se lit à la demande).
 
@@ -134,10 +134,11 @@ Sur les mêmes 55 PR taguées, **18 (33 %)** portaient un genre hors énumérati
 | `refs` | 2 |
 | `lean-tooling`, `cjk-ci`, `audit-tooling`, `documentation`, `data`, `Lean` | 1 chacun |
 
-Deux entrées étaient au contraire de **vraies lacunes** de l'énumération, et l'ont donc rejointe plutôt que d'être repliées :
+D'autres entrées étaient au contraire de **vraies lacunes** de l'énumération, et l'ont donc rejointe plutôt que d'être repliées :
 
 - **`tooling`** (5 usages) — script ou helper qui n'est **pas** une porte : ni `guard` (rien ne peut rougir), ni `refactor` (ne restructure pas de l'existant).
 - **`research-code`** — module/bibliothèque de recherche produisant un résultat falsifiable ; `notebook-python` est faux dès que le livrable n'est pas un notebook.
+- **`notebook-rust`** (décision mainteneur Q46, Doc du 21/12) — carnet à noyau Rust (evcxr), sur le modèle de `notebook-dotnet` et `notebook-lean`. Avant l'entrée, le composé se réduisait à sa queue `rust`, hors énumération : l'organe de variation comptait ces grains LIGHT (GENRE-UNKNOWN, fail-CLOSED) et le tag guard les étiquetait `variation-tag-genre-offlist` (mesure Q46, 25/11 : 14 PR `notebook-rust` sur 400 PR mergées). `rust` nu reste hors de la table d'alias du §10 : un mot nu ne dit pas si le travail est un carnet ou un outil.
 
 **Critère d'entrée dans la liste LIGHT de G-VAR-3** (celle qui porte le ban des deux-consécutifs, sauf exception mécanique #14357) : un genre y entre dès **≥ 2 grains LIGHT mergés**, jamais sur intuition — l'y ajouter à l'aveugle bloquerait du travail substantiel. Au 2026-07-30, `tooling` était à **5 MED sur 5** et `research-code` à **1 DEEP sur 1** : aucun ne qualifiait. Ils y entreront d'eux-mêmes si la mesure change.
 
@@ -278,7 +279,7 @@ G-VAR-3 banit deux grains LIGHT de même genre d'affilée. La règle vise la **m
 
 ### 15.3 Le mécanisme
 
-- **Un seul endroit** : la constante `G_VAR3_EXEMPT_LANES` de `scripts/ci/variation_adjacency_guard.py`. Changer de lane désignée = une PR qui modifie cette constante. Un test (`test_26988_la_liste_est_declaree_en_un_seul_endroit`) echoue si une seconde copie de la liste apparaît (module ou workflow).
+- **Source unique de G-VAR-3 (#26988)**. Pour changer la lane désignée, modifiez uniquement la constante `EXEMPT_LANES` de [`scripts/ci/variation_adjacency_decision.py`](../../scripts/ci/variation_adjacency_decision.py). La garde réexporte cette liste sous son nom historique. Le test `test_26988_la_liste_est_declaree_en_un_seul_endroit` vérifie qu’aucune seconde liste n’apparaît dans un module ou un workflow.
 - **Périmètre étroit** : **seul G-VAR-3 est levé**. G-VAR-1 (plancher DEEP de contenu) et G-VAR-2 (budget LIGHT quotidien) restent appliqués, dans leurs propres organes — un test vérifie que `scripts/variation_light_cap.py` ignore la liste. L'exemption ne rend pas un grain de garde « bon » : elle rend lawful l'enchaînement de deux gardes.
 - **Contrôles** : contrôle **positif** sur la séquence réelle de #26715 (Grain tags verbatim relevés sur GitHub le 16/11, `mergedAt` compris) et contrôle **négatif** sur la même séquence jouée par une lane non inscrite. Le verdict nomme l'exemption (`lane_exempt: true`) au lieu de rendre un vert muet.
 
@@ -477,7 +478,7 @@ Un genre hors liste est un **alias** que le merge-gate normalise : pas une viola
   Note d'arbitrage (#11154) : les PRs `DEFECT-ALIVE` (dette #11044) **consomment le budget LIGHT**, avec exception écrite + mesure de la dette résiduelle à chaque merge au cap.
 - **G-VAR-3 — Pas deux fois le même GENRE LIGHT consécutif.** Sur les genres LIGHT (`guard` · `ledger` · `docs` · `readme` · `test`) : bloqué dès 2 grains consécutifs de même genre, **sauf** exception mécanique. Les genres de CONTENU ne relèvent pas de G-VAR-3 ([détail §7](../../../docs/reference/variation-protocol-detail.md)).
   **Exception MED/DEEP mesurable (#14357)** : deux grains consécutifs d'un même genre LIGHT sont autorisés **ssi** (i) le **second** est MED ou DEEP et (ii) les deux PRs ne partagent **aucun fichier**. Le critère est **mécanique, jamais jugé à la main, fail-CLOSED** (rendu par `variation_light_cap.py`, consommé par `variation_adjacency_guard.py`) — un run de ≥3 s'exempte seulement si **chaque paire adjacente** satisfait (i) et (ii). Le « Tell décisif » (litmus LIGHT bloquant **même sous une étiquette DEEP**) : [détail §Levier B, L78](../../../docs/reference/variation-protocol-detail.md).
-  **Exemption de lane (#26988, décision user Q194 a du 16/11/2026)** : la lane désignée pour les organes de CI est **exempte de G-VAR-3** (liste unique : `G_VAR3_EXEMPT_LANES` dans l'organe) ; **G-VAR-1 et G-VAR-2 restent appliqués** ([détail §15](../../../docs/reference/variation-protocol-detail.md)).
+  **Exemption de lane (#26988, décision Q194 a du 16/11/2026)**. La lane de CI désignée par `EXEMPT_LANES` de [`scripts/ci/variation_adjacency_decision.py`](../../scripts/ci/variation_adjacency_decision.py) est **exempte de G-VAR-3**. **G-VAR-1 et G-VAR-2 restent appliqués**.
 
 ## 3. Merge-gate coordinateur (ai-01) — les dents (HARD)
 

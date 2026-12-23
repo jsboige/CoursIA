@@ -154,11 +154,11 @@ def test_every_produced_trace_is_oracle_accepted(name):
 
 
 def _unsolved_by_inference() -> InferenceSolver:
-    for p in _load("Sudoku_gen_moyen.txt"):
-        s = InferenceSolver(p)
-        if not s.solve().solved:
-            return s
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    # Grille a solution unique, encore bloquee apres les 30 regles.
+    puzzle = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
+    solver = InferenceSolver(puzzle)
+    assert solver.solve().stalled, "choisir un nouveau temoin si la frontiere progresse"
+    return solver
 
 
 def test_negative_witness_bad_elimination_rejected():
@@ -210,7 +210,9 @@ def test_no_backtracking_unsolved_is_stalled():
 
 
 def test_coverage_rows_keep_solved_and_unsolved():
-    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"))
+    # Figer la frontiere historique des 29 regles : la nouvelle regle resout
+    # maintenant toutes les grilles moyennes, sans invalider ce temoin.
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=InferenceSolver.RULE_ORDER[:-1])
     assert len(rows) == 10
     # temoins des deux classes conserves
     solved = [r for r in rows if r.solved_by_inference]
@@ -2150,12 +2152,13 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
 
 
 def _stalled_trace() -> Trace:
-    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
-    for puzzle in _load("Sudoku_gen_moyen.txt"):
-        trace = InferenceSolver(puzzle).solve()
-        if trace.stalled and not trace.solved:
-            return trace
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    """Trace terminale ``stalled`` sur une grille du corpus (solveur neuf)."""
+    for corpus in ("Sudoku_gen_moyen.txt", "Sudoku_gen_difficile.txt", "Sudoku_hardest.txt"):
+        for puzzle in _load(corpus):
+            trace = InferenceSolver(puzzle).solve()
+            if trace.stalled and not trace.solved:
+                return trace
+    pytest.fail("aucune grille du corpus selectionne ne produit une trace bloquee")
 
 
 def _solved_document() -> dict:
@@ -2733,3 +2736,87 @@ def test_lot11_pilot_grids_oracle_and_coverage() -> None:
     hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
     assert sum(row.solved_by_inference for row in hard) >= 9, (
         "couverture difficile : >= 9/10 (garde du lot 6 preservee)")
+
+
+def _bug_witness_state() -> InferenceSolver:
+    """Grille generee sous unicite : etat avant le 39e pas historique."""
+    puzzle = "058060200000021000030070500941000000000002000500010609600300000010000807400000030"
+    solver = InferenceSolver(puzzle)
+    assert len(solver.solve(max_steps=38).steps) == 38
+    return solver
+
+
+def test_bug_plus_one_generated_unique_witness() -> None:
+    solver = _bug_witness_state()
+    step = solver._bug_plus_one()
+    assert step is not None
+    assert step.placements == [(6, 8, 2)]
+    trace = InferenceSolver(solver.puzzle).solve(max_steps=38)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_bug_plus_one_rejects_two_triples_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col].add(next(v for v in range(1, 10)
+                                   if v not in solver.cands[row][col]))
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_bug_plus_one_rejects_wrong_unit_counts_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col] = {8, 9} if solver.cands[row][col] != {8, 9} else {1, 2}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_real_stalled_witness() -> None:
+    """Temoin multi-chiffres : les 29 regles anterieures sont bloquees."""
+    import copy
+
+    puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
+    solver = InferenceSolver(puzzle)
+    trace = solver.solve(rules=solver.RULE_ORDER[:-1])
+    assert len(trace.steps) == 31 and trace.stalled
+    expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
+    expected_cands[3][7].remove(8)
+    step = solver._xor_coloring()
+    assert step is not None
+    assert step.eliminations == [(3, 7, 8)]
+    assert (solver.grid, solver.cands) == (expected_grid, expected_cands)
+    # L'oracle controle les valeurs, pas la fidelite de la derivation ;
+    # les 29 regles precedentes incluent des deductions par unicite.
+    step.index = len(trace.steps)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_xor_coloring_no_links_does_not_mutate() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._xor_coloring() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_single_link_has_no_target() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    solver.cands = [[set() for _ in range(9)] for _ in range(9)]
+    solver.cands[0][0] = {1, 2}
+    before = copy.deepcopy(solver.cands)
+    assert solver._xor_coloring() is None
+    assert solver.cands == before

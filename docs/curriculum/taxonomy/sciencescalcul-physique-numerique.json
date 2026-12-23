@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Numerique",
+      "decimal_path": "1.1.7",
+      "depth": 2,
+      "label_fr": "Numérique — mesurer un schéma, dire ce qu'une preuve prouve"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Numerique/01",
+      "decimal_path": "1.1.7.1",
+      "depth": 3,
+      "label_fr": "Burgers, volumes finis, solveur de Riemann et frontière de la preuve — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Numerique/01-CSharp",
+      "decimal_path": "1.1.7.2",
+      "depth": 3,
+      "label_fr": "Burgers, volumes finis, solveur de Riemann et frontière de la preuve — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Numerique/01b",
+      "decimal_path": "1.1.7.3",
+      "depth": 3,
+      "label_fr": "Schémas d'ordre deux : ce que l'ordre ajoute, où il disparaît — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Numerique/01b-CSharp",
+      "decimal_path": "1.1.7.4",
+      "depth": 3,
+      "label_fr": "Schémas d'ordre deux : ce que l'ordre ajoute, où il disparaît — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Numerique/02",
+      "decimal_path": "1.1.7.5",
+      "depth": 3,
+      "label_fr": "Maxwell en relativité : noyaux C d'un dépôt amont, mesurés — Python et C",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "1a293557-158f-5363-94ab-d699ac2f1bc3",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Burgers, volumes finis et solveur de Riemann",
+      "label_en": "Burgers equation, finite volumes and Riemann solver",
+      "definition_fr": "Le carnet déduit la condition de Rankine-Hugoniot, énonce et code la solution exacte du problème de Riemann de Burgers, implémente les schémas de Godunov et de Rusanov sous condition CFL, mesure leur taux de convergence L1 et le temps de formation d'un choc, puis énonce la frontière entre preuve formelle et mesure numérique.",
+      "definition_en": "The notebook derives the Rankine-Hugoniot condition, states and codes the exact Riemann solution for Burgers' equation, implements Godunov and Rusanov schemes under a CFL condition, measures their L1 convergence rate and the shock formation time, then states the boundary between formal proof and numerical measurement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "8bf5eefb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "720ff293"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "9c120719"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "38f8ac75"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-09"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "a8e95ce8-c73c-506f-b8e9-2ea9980153fc",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/burgers-loi-conservation-rankine-hugoniot",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Loi de conservation et condition de Rankine-Hugoniot",
+      "label_en": "Scalar conservation law and Rankine-Hugoniot condition",
+      "definition_fr": "La loi de conservation scalaire de Burgers u_t + (u^2/2)_x = 0 a trois lectures, différentielle, conservative et intégrale ; seule la forme intégrale survit aux discontinuités. Intégrée sur un segment enjambant un choc, la forme conservative donne la condition de Rankine-Hugoniot, s (u_L - u_R) = f(u_L) - f(u_R).",
+      "definition_en": "Burgers' scalar conservation law u_t + (u^2/2)_x = 0 has three readings, differential, conservative and integral; only the integral form survives discontinuities. Integrated over a segment straddling a shock, the conservative form yields s (u_L - u_R) = f(u_L) - f(u_R): the Rankine-Hugoniot condition.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "c8e51561"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "720ff293"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-07"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b27ea7ba-010f-502f-baff-613844a3e06b",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/burgers-caracteristiques-temps-formation-choc",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Caractéristiques et temps de formation d'un choc",
+      "label_en": "Characteristics and shock formation time",
+      "definition_fr": "La solution reste constante le long des caractéristiques x = x0 + u0(x0) t ; leur croisement fait naître un choc. La paramétrisation devient singulière quand 1 + u0'(x0) t = 0, d'où t* = -1/min u0' si min u0' < 0 ; le carnet mesure ce temps sur les caractéristiques, par dichotomie, sans schéma.",
+      "definition_en": "The solution stays constant along the characteristics x = x0 + u0(x0) t; their crossing gives birth to a shock. The parametrisation becomes singular when 1 + u0'(x0) t = 0, hence t* = -1/min u0' if min u0' < 0; the notebook measures this time on the characteristics, by bisection, with no scheme.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "583e6069"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "73f85443"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-15"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "a8e95ce8-c73c-506f-b8e9-2ea9980153fc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cefd7566-59c9-50a8-9001-5350652d1a0a",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/burgers-probleme-riemann-solution-entropique",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Problème de Riemann et sélection d'entropie",
+      "label_en": "Riemann problem and entropy selection",
+      "definition_fr": "Le problème de Riemann u_t + (u^2/2)_x = 0 admet plusieurs solutions faibles ; la physique (limite visqueuse nulle) sélectionne la solution entropique : un choc à la vitesse de Rankine-Hugoniot si u_L > u_R, un éventail de raréfaction u = x/t si u_L < u_R. C'est celle que les schémas devront approcher.",
+      "definition_en": "The Riemann problem u_t + (u^2/2)_x = 0 admits several weak solutions; physics (the vanishing-viscosity limit of Burgers) selects the entropy solution: a shock at the Rankine-Hugoniot speed if u_L > u_R, a rarefaction fan u = x/t if u_L < u_R. This is the solution the schemes must approximate.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "9c120719"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "fb0eac59"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "cs-08"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "a8e95ce8-c73c-506f-b8e9-2ea9980153fc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9e80c44f-1d7b-527e-97d5-928768e88cc6",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/volumes-finis-godunov-rusanov",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Schémas de volumes finis de Godunov et de Rusanov",
+      "label_en": "Godunov and Rusanov finite-volume schemes",
+      "definition_fr": "Une moyenne par cellule, tout se joue dans le flux d'interface : Godunov résout le problème de Riemann et prend le flux exact sur l'état u* en x/t = 0, Rusanov prend 1/2 (f(uL) + f(uR)) - 1/2 a (uR - uL), a = max(|uL|, |uR|). Les deux étalent le choc (dissipation numérique), un peu moins pour Godunov.",
+      "definition_en": "One average per cell, everything lies in the interface flux: Godunov solves the Riemann problem and takes the exact flux on the state u* at x/t = 0, Rusanov takes 1/2 (f(uL) + f(uR)) - 1/2 a (uR - uL), a = max(|uL|, |uR|). Both smear the shock (numerical dissipation), a little less for Godunov.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "f3cddf98"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "8c6e2445"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "cs-11"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "a8e95ce8-c73c-506f-b8e9-2ea9980153fc",
+        "cefd7566-59c9-50a8-9001-5350652d1a0a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e8a04c9e-5d5f-5af7-a4c0-a825d967d196",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/volumes-finis-condition-cfl",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Condition CFL",
+      "label_en": "CFL condition",
+      "definition_fr": "L'information ne doit pas traverser plus d'une cellule par pas de temps : delta t <= C_CFL delta x / max_i |U_i^n|, avec C_CFL <= 1.",
+      "definition_en": "Information must not cross more than one cell per time step: delta t <= C_CFL delta x / max_i |U_i^n|, with C_CFL <= 1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "f3cddf98"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "744d855a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-10"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "9e80c44f-1d7b-527e-97d5-928768e88cc6"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7dd213f3-88e8-5146-8b79-ba6c1f87538c",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/volumes-finis-taux-convergence-regression-loglog",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Taux de convergence L1 par régression log-log",
+      "label_en": "L1 convergence rate measured by log-log regression",
+      "definition_fr": "Pour un schéma d'ordre 1, la théorie annonce une erreur L1 proportionnelle à delta x ; le carnet mesure ce taux sur choc et raréfaction par régression log-log : ordre 1 net sur le choc, plus faible sur la raréfaction. C'est une mesure sur cas test, ni une preuve de convergence ni une garantie sur d'autres données.",
+      "definition_en": "For a first-order scheme theory predicts an L1 error proportional to delta x; the notebook measures this rate on a shock and a rarefaction by log-log regression: order 1 on the shock, lower on the rarefaction. This is a numerical measurement on test cases, neither a convergence proof nor a guarantee on other data.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "8c6e2445"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "59a97711"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-14"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "cefd7566-59c9-50a8-9001-5350652d1a0a",
+        "9e80c44f-1d7b-527e-97d5-928768e88cc6"
+      ],
+      "matches": [
+        {
+          "concept": "6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "8b3636b5-f2b5-5958-878f-fbd7cb9bd63a",
+      "path": "sciencescalcul/burgers-volumes-finis-solveur-riemann/burgers-frontiere-preuve-table-lacunes",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Frontière de la preuve : table des lacunes",
+      "label_en": "Boundary of the proof: gap table",
+      "definition_fr": "Une table des lacunes donne un verdict par lacune : la correction du schéma discret est NON COUVERTE — les preuves portent sur le modèle continu, aucune ne mentionne un schéma, un pas de temps ou une grille ; le lien preuve-implémentation est NON COUVERT — M1, ces preuves n'ont aucun lien avec le code exécuté ; la sélection d'entropie dans le modèle formel est À INVENTORIER ; la reproductibilité de l'environnement de preuve est NON COUVERTE, hors de notre contrôle (M3) ; seule la reproductibilité de nos mesures numériques est couverte. Les taux mesurés corroborent la théorie sur les données essayées, sans la démontrer.",
+      "definition_en": "A gap table gives one verdict per gap: correction of the discrete scheme is NOT COVERED — the proofs bear on the continuous model, none mentions a scheme, a time step or a grid; the proof-implementation link is NOT COVERED — M1, these proofs have no link to the executed code; entropy selection in the formal model is TO BE INVENTORIED; reproducibility of the proof environment is NOT COVERED, beyond our control (M3); reproducibility of our numerical measurements is covered, the sole covered verdict. The measured rates corroborate the theory on the data tried, without proving it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb",
+          "cell_id": "38f8ac75"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb",
+          "cell_id": "md-18"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3",
+        "7dd213f3-88e8-5146-8b79-ba6c1f87538c"
+      ],
+      "matches": [
+        {
+          "concept": "ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4",
+          "kind": "close"
+        },
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Schémas d'ordre deux : ce que l'ordre ajoute, où il disparaît",
+      "label_en": "Second-order schemes: what order adds, where it vanishes",
+      "definition_fr": "Le carnet demande si un schéma d'ordre deux est d'ordre deux partout, et répond non par la mesure : l'ordre deux existe sur une solution lisse, s'effondre à l'ordre 1 sur un choc et ne se voit pas sur une raréfaction de Riemann ; un ordre se mesure contre une référence, qui a aussi son domaine de validité.",
+      "definition_en": "The notebook asks whether a second-order scheme is second order everywhere and answers no by measurement: second order exists on a smooth solution, collapses to order 1 on a shock and does not show on a Riemann rarefaction; an order is measured against a reference that also has a domain of validity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "227cb359"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d2fb9ec0-db43-5c76-9483-05def606a518",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/volumes-finis-moyenne-cellule-exacte",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Moyenne de cellule exacte comme référence",
+      "label_en": "Exact cell average as reference",
+      "definition_fr": "Tout ce qui est comparé est une moyenne de cellule, jamais une valeur ponctuelle : c'est ce que le schéma transporte. Comparer une valeur ponctuelle à la moyenne d'une cellule coupée par un saut fabrique en norme infinie une erreur de taille O(1) — qui ne décroît pas avec le pas, « d'ordre 1 » au sens d'une amplitude — et qui vient de la comparaison, pas du schéma.",
+      "definition_en": "Everything compared is a cell average, never a point value: this is what the scheme transports. Comparing a point value with the average of a cell cut by a jump manufactures an O(1)-sized error in the infinity norm — one that does not decrease with the step, the notebook's \"order 1\" meaning this amplitude — that comes from the comparison, not from the scheme.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "05828177"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "5eb5d094"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "9e80c44f-1d7b-527e-97d5-928768e88cc6",
+        "cefd7566-59c9-50a8-9001-5350652d1a0a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7a70b3b3-9f17-5c25-9a50-9bc583bb8092",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/volumes-finis-instrument-valide-avant-mesure",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Validation de l'instrument avant la mesure",
+      "label_en": "Instrument validation before measuring",
+      "definition_fr": "Les instruments sont validés avant de mesurer, contre des valeurs fermées et avec un contre-témoin : une primitive volontairement fausse doit être attrapée. L'étalon d'advection linéaire, d'ordre théorique connu, établit ensuite que l'instrument sait produire un ordre deux.",
+      "definition_en": "The instruments are validated before measuring, against closed-form values and with a counter-witness: a deliberately false primitive must be caught. The linear-advection standard, of known theoretical order, then establishes that the instrument can produce second order.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "d3815344"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "483f2d14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "d2fb9ec0-db43-5c76-9483-05def606a518",
+        "7dd213f3-88e8-5146-8b79-ba6c1f87538c"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "7847c409-1d3d-5799-b47e-dbbd224cbe98",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/muscl-richtmyer-trois-schemas-minmod",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Godunov, MUSCL-Hancock (minmod) et Richtmyer",
+      "label_en": "Godunov, MUSCL-Hancock (minmod) and Richtmyer",
+      "definition_fr": "Trois schémas : Godunov, d'ordre 1, flux exact du problème de Riemann local ; MUSCL-Hancock avec limiteur minmod, d'ordre 2 en espace sur les solutions lisses, à variation totale décroissante ; Richtmyer, deux pas de Lax-Wendroff, d'ordre 2 sans limitation de pente, sans décroissance garantie de la variation totale.",
+      "definition_en": "Three schemes: Godunov, order 1, exact flux of the local Riemann problem; MUSCL-Hancock with minmod limiter, order 2 in space on smooth solutions, total-variation diminishing; Richtmyer, two Lax-Wendroff steps, order 2 without slope limiting, with no guaranteed decrease of the total variation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "e449d63b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "ff9ff164"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-009"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "cefd7566-59c9-50a8-9001-5350652d1a0a",
+        "9e80c44f-1d7b-527e-97d5-928768e88cc6"
+      ],
+      "matches": []
+    },
+    {
+      "id": "88d25735-876b-532e-8209-01f0f50ef9da",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/volumes-finis-ordre-un-sur-choc-variation-totale",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Ordre 1 sur un choc et variation totale",
+      "label_en": "Order 1 on a shock and total variation",
+      "definition_fr": "Sur un choc de Riemann, l'ordre L1 vaut 1 pour les trois schémas : l'ordre deux n'existe pas sur une discontinuité, et l'erreur Linf ne converge pas. La variation totale, somme des |u_{i+1} - u_i|, elle, discrimine : Godunov et MUSCL gardent celle de la donnée initiale, Richtmyer en crée et dépasse le maximum exact.",
+      "definition_en": "On a Riemann shock the L1 order is 1 for all three schemes: second order does not exist on a discontinuity, and the Linf error does not converge. The total variation, sum of the |u_{i+1} - u_i|, does discriminate: Godunov and MUSCL keep that of the initial data, Richtmyer creates some and overshoots the exact maximum.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "a3674cb0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "3fafaa08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-014"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "7847c409-1d3d-5799-b47e-dbbd224cbe98",
+        "d2fb9ec0-db43-5c76-9483-05def606a518",
+        "7a70b3b3-9f17-5c25-9a50-9bc583bb8092"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4ebac3d2-78d3-5bca-b718-7effa81e43fa",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/volumes-finis-rarefaction-sans-ordre-deux",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Raréfaction : pas d'ordre deux dans l'éventail",
+      "label_en": "Rarefaction: no second order inside the fan",
+      "definition_fr": "Sur la raréfaction de Riemann, aucun des trois schémas n'atteint l'ordre 2, pas même dans l'intérieur de l'éventail où la solution exacte est linéaire : la raréfaction n'est pas le bon terrain d'essai de l'ordre deux. Le carnet établit ce fait et ne tranche pas la cause, deux lectures restant possibles.",
+      "definition_en": "On the Riemann rarefaction none of the three schemes reaches order 2, not even inside the fan where the exact solution is linear: the rarefaction is not the right test ground for second order. The notebook establishes this fact and does not settle the cause; two readings remain possible.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "dd0ae2f6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "ffd1cc09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-019"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "7847c409-1d3d-5799-b47e-dbbd224cbe98",
+        "7a70b3b3-9f17-5c25-9a50-9bc583bb8092",
+        "cefd7566-59c9-50a8-9001-5350652d1a0a",
+        "7dd213f3-88e8-5146-8b79-ba6c1f87538c",
+        "d2fb9ec0-db43-5c76-9483-05def606a518"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b5208119-8260-5a83-adf3-080620c60907",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/volumes-finis-ordre-deux-solution-lisse-point-fixe",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Ordre deux sur solution lisse et point fixe",
+      "label_en": "Second order on a smooth solution and the reference fixed point",
+      "definition_fr": "Avant t*, temps de formation du choc, la solution est lisse et s'écrit x = xi + u0(xi) t ; la référence vient du point fixe xi = x - u0(xi) t, qui converge si t max|u0'| < 1. MUSCL et Richtmyer y mesurent un ordre deux tant que la référence reste précise (les deux premiers blocs, résidu au niveau machine) ; l'ordre retombe à l'approche de t*, où la référence elle-même se dégrade, et à partir de t* elle refuse de servir : le point fixe cesse d'être une contraction.",
+      "definition_en": "Before t*, the shock formation time, the solution is smooth and writes x = xi + u0(xi) t; the reference comes from the fixed point xi = x - u0(xi) t, which converges if t max|u0'| < 1. MUSCL and Richtmyer there measure second order as long as the reference stays accurate (the first two blocks, machine-level residual); the order drops as t approaches t*, where the reference itself degrades, and from t* on the reference refuses to serve: the fixed point stops being a contraction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "c3485e84"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb",
+          "cell_id": "f836b3df"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-022"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "7847c409-1d3d-5799-b47e-dbbd224cbe98",
+        "7a70b3b3-9f17-5c25-9a50-9bc583bb8092",
+        "b27ea7ba-010f-502f-baff-613844a3e06b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3b044e8c-44ed-5f86-851d-dac7f0525898",
+      "path": "sciencescalcul/muscl-richtmyer-schemas-ordre-deux/muscl-richtmyer-attestation-parite-jumeau-csharp",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Attestation de parité du jumeau C#",
+      "label_en": "Parity attestation of the C# twin",
+      "definition_fr": "Le jumeau C# rejoue les mêmes entrées, grilles et références, chaque valeur déterministe étant reprise par une assertion exécutable ; son attestation de parité mesure, section par section, l'écart entre ses pentes et les pentes citées du Python. Quand un chiffre dépend de l'arrondi, il asserte la loi, pas le chiffre.",
+      "definition_en": "The C# twin replays the same inputs, grids and references, every deterministic value being taken up by an executable assertion; its parity attestation measures, section by section, the gap between its slopes and the slopes cited from Python. When a figure depends on rounding, it asserts the law instead of the figure.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb",
+          "cell_id": "cell-024"
+        }
+      ],
+      "prerequisites": [
+        "a8e98b89-9b41-5899-b7fb-4b890c2d9262",
+        "b5208119-8260-5a83-adf3-080620c60907",
+        "7a70b3b3-9f17-5c25-9a50-9bc583bb8092",
+        "88d25735-876b-532e-8209-01f0f50ef9da",
+        "4ebac3d2-78d3-5bca-b718-7effa81e43fa"
+      ],
+      "matches": []
+    },
+    {
+      "id": "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Maxwell en relativité : noyaux C d'un dépôt amont, mesurés",
+      "label_en": "Relativistic Maxwell: C kernels of an upstream repository, measured",
+      "definition_fr": "Le carnet confronte un dépôt d'analyse formelle à son code C : un dépôt « vérifié » peut livrer des noyaux sans driver ; le carnet écrit le driver manquant sans réimplémenter la physique, mesure conservation de la masse, vitesse de propagation et ordre de convergence, puis énonce ce que ces mesures ne prouvent pas.",
+      "definition_en": "The notebook confronts a formal-analysis repository with its C code: a \"verified\" repository may ship kernels with no driver; the notebook writes the missing driver without re-implementing the physics, measures mass conservation, propagation speed and convergence order, then states what these measures do not prove.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "c89aa4ad"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "9e4cf391"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "af501e89"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "0a6b69e1"
+        }
+      ],
+      "prerequisites": [
+        "1a293557-158f-5363-94ab-d699ac2f1bc3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b5bdbd71-952f-5b65-b93e-56ab2333e382",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-frontiere-preuve-statuts-lacune",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Statuts des affirmations et lacune centrale",
+      "label_en": "Claim statuses and the central gap",
+      "definition_fr": "Une table classe chaque affirmation, mesurée ici, rapportée, non ou non mesurée ; personne n'a établi que les fonctions C font ce que décrivent les théorèmes. Les preuves Lean portent sur la transcription Lean, pas sur le C, sans lien mécanique (@[extern], FFI) : le carnet mesure le C et ne franchit pas ce saut.",
+      "definition_en": "A table classifies every claim: measured here, reported, no or not measured; nobody has established that the C functions do what the theorems describe. The Lean proofs bear on the Lean transcription, not on the C, with no mechanical link (@[extern], FFI): the notebook measures the C and does not cross that gap.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "af501e89"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "c857bb50"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "8b3636b5-f2b5-5958-878f-fbd7cb9bd63a"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "70aaada6-7238-53f6-b6ac-184b2b8cb575",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-noyaux-sans-driver",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Noyaux amont sans driver",
+      "label_en": "Upstream kernels with no driver",
+      "definition_fr": "Le fichier amont déclare des fonctions static inline, mais son main est vide : ni grille, ni condition initiale, ni boucle temporelle, ni mesure. Le dépôt livre des briques, pas un schéma ; le carnet écrit le driver sans réimplémenter les formules physiques — flux et fluctuations sortent des noyaux amont, le driver fixant lui-même la vitesse maximale λ = αc qui règle le pas de temps.",
+      "definition_en": "The upstream file declares static inline functions, but its main is empty: no grid, no initial condition, no time loop, no measurement. The repository ships bricks, not a scheme; the notebook writes the driver without re-implementing the physics formulas — fluxes and fluctuations come from the upstream kernels, the driver itself setting the maximum speed λ = αc that fixes the time step.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "9e4cf391"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "9526933d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "8151533b"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "9e80c44f-1d7b-527e-97d5-928768e88cc6",
+        "e8a04c9e-5d5f-5af7-a4c0-a825d967d196"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0db072f0-577f-5830-8f33-9d9814a4570e",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-fichier-amont-epingle-empreinte",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Fichier amont épinglé, mesuré sans retouche",
+      "label_en": "Pinned upstream file, measured unmodified",
+      "definition_fr": "Le fichier C est récupéré à la tête épinglée, son empreinte SHA-256 vérifiée ; la copie compilée avec le driver garde la même empreinte. Le #define main renomme son main vide au préprocesseur, sans modifier le fichier amont : on ne peut pas nous reprocher d'avoir « corrigé » ce que l'on mesure.",
+      "definition_en": "The C file is fetched at the pinned commit, its SHA-256 digest checked; the copy compiled with the driver keeps the same digest. #define main renames its empty main at preprocessing time, without modifying the upstream file: nobody can blame us for having \"corrected\" what we measure.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "c857bb50"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "829d17a5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "8c76d6c2"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "70aaada6-7238-53f6-b6ac-184b2b8cb575"
+      ],
+      "matches": [
+        {
+          "concept": "72002d88-7e24-4978-93a3-b6d9edcc9df9",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "11bc8661-0d12-5ba8-8d4a-c77b300de2bb",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-etat-propre-conservation-diffusion",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "État propre conservé exactement, forme diffusée",
+      "label_en": "Eigenstate preserved exactly, shape diffused",
+      "definition_fr": "Un paquet Dy = c Bz est un état propre droit du système hyperbolique linéaire : il se translate à la vitesse +1 sans changer de forme. Mesuré sur les noyaux amont, l'état propre — la relation Dy = c Bz — est préservé exactement (max|Dy - cBz| = 0) et la masse, intégrale de Dy dx, est conservée exactement ; mais max Dy tombe : le schéma diffuse.",
+      "definition_en": "A packet Dy = c Bz is a right eigenstate of the linear hyperbolic system in Dy and Bz: it translates at speed +1 without changing shape. Measured on the upstream kernels, the eigenstate — the relation Dy = c Bz — is preserved exactly (max|Dy - cBz| = 0) and the mass, integral of Dy dx, is conserved exactly; but max Dy drops: the scheme diffuses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "9526933d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "e855753a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "716642ab"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "70aaada6-7238-53f6-b6ac-184b2b8cb575"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6a8b6d2e-7c84-5056-aab7-ee2cb0c713a9",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-ordre-un-atteint-par-la-droite",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Ordre de convergence atteint par la droite",
+      "label_en": "Convergence order reached from below",
+      "definition_fr": "Si le schéma est d'ordre p, l'erreur L1 décroît comme delta x^p : une régression log-log de log L1 contre log delta x doit avoir la pente p. La pente ajustée vaut 0,861 et l'ordre local monte de 0,745 à 0,948 : l'impulsion, large de 3,2 cellules à N = 64, y est sous-résolue, et il faut raffiner pour voir l'ordre 1.",
+      "definition_en": "If the scheme is of order p the L1 error decreases like dx^p: a log-log regression of log L1 against log dx must have slope p. The fitted slope is 0.861 and the local order rises from 0.745 to 0.948: the impulse, 3.2 cells wide at N = 64, is under-resolved there, and refinement is needed to see order 1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "738b271e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "716642ab"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "416731af"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "11bc8661-0d12-5ba8-8d4a-c77b300de2bb",
+        "7dd213f3-88e8-5146-8b79-ba6c1f87538c"
+      ],
+      "matches": [
+        {
+          "concept": "6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "435074cd-6c48-5423-8ebb-9a5925d1bafa",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-centroide-circulaire-domaine-validite",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Centroïde circulaire et domaine de validité",
+      "label_en": "Circular centroid and domain of validity",
+      "definition_fr": "Le centroïde est circulaire, z = somme des Dy(x_i) e^{2 i pi x_i / L} : son argument donne la position moyenne sur un domaine périodique. Défini modulo 2 pi, cet argument donne une position fausse au-delà d'un demi-tour du domaine, le même nombre faux aux deux résolutions : artefact de mesure, pas erreur numérique.",
+      "definition_en": "The centroid is circular, z = sum of Dy(x_i) e^{2 i pi x_i / L}: its argument gives the mean position on a periodic domain. Defined modulo 2 pi, this argument gives a false position beyond half a turn of the domain, the same false number at both resolutions: a measurement artifact, not a numerical error.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "0f1c5c3c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "fff0750f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "770154fe"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "11bc8661-0d12-5ba8-8d4a-c77b300de2bb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3e839d06-0bab-5377-b423-d60e2dc4c085",
+      "path": "sciencescalcul/maxwell-relativiste-noyaux-c-mesures/maxwell-vitesses-lax-friedrichs-diffusion",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Vitesses de Lax-Friedrichs et origine de la diffusion",
+      "label_en": "Lax-Friedrichs wave speeds and the origin of diffusion",
+      "definition_fr": "Les vitesses caractéristiques mesurées sur les fonctions du dépôt sont exactement +/-(alpha c) - beta_x ; la famille de Lax-Friedrichs est symétrique, +/- lambda avec lambda = alpha c + |beta_x|. Le schéma ne retient que le maximum, quelle que soit la direction de chaque onde : le carnet y voit l'origine de la diffusion mesurée en 3.1 — interprétation qu'il n'a pas mesurée, car dans la configuration mesurée βx = 0 l'écart entre vitesse physique et λ est nul.",
+      "definition_en": "The characteristic speeds measured on the repository's functions are exactly +/-(alpha c) - beta_x; the Lax-Friedrichs family is symmetric, +/- lambda with lambda = alpha c + |beta_x|. The scheme keeps only the maximum, whatever the direction of each wave: the notebook sees there the origin of the diffusion measured in section 3.1 — an interpretation it did not measure, since in the measured configuration βx = 0 the gap between physical speed and λ is zero.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "72e8d34d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "877ab7cc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb",
+          "cell_id": "0f8a2e13"
+        }
+      ],
+      "prerequisites": [
+        "57d604b8-9623-5c16-a4e9-81c87a1d2f4b",
+        "70aaada6-7238-53f6-b6ac-184b2b8cb575",
+        "11bc8661-0d12-5ba8-8d4a-c77b300de2bb"
+      ],
+      "matches": []
+    }
+  ]
+}

@@ -442,7 +442,7 @@ REFERENCE: dict[str, dict[str, dict]] = {
             "api-gh": {
                 "cabled_in": [],
                 "uncabled_reason": (
-                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; `perimeter-review-guard.yml` le lance en `--scan-thread`, mais ne lui passe pas le body."
+                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; la voie rapide le lance en `--scan-thread` dans `always-on-guards-edited.yml` (`--body-lane`), sans lui passer le body."
                 ),
             },
         },
@@ -714,6 +714,20 @@ REFERENCE: dict[str, dict[str, dict]] = {
                     "l'appelle via `scripts/ci/fast_lane_registry.py` (TRANCHE50) "
                     "en lui passant le body ; aucun workflow ne le cable, "
                     "l'option sert l'appel sur poste."
+                ),
+            },
+        },
+    },
+    "scripts/notebook_tools/rust_twin_delivery.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "outil de livraison de la chaine jumeau Rust (#32246) : "
+                    "relit le corps publie par `gh pr view --json body` apres "
+                    "`gh pr edit --body-file` (garde post-POST) et lit les "
+                    "commentaires par `gh api ... --jq .body` ; outil de "
+                    "session sous l'App de la lane, aucun workflow ne le cable."
                 ),
             },
         },

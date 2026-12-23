@@ -6,7 +6,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
           "title": "Embeddings from scratch — word2vec skip-gram, la géométrie avant l'API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -19,7 +19,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
           "title": "Tokenisation from scratch — l'unité de compte de tout le dépôt",
           "duration_minutes": 30,
           "kernel": "Python (coursia-ml-training)",
@@ -235,7 +235,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -248,7 +248,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -560,7 +560,7 @@
       ],
       "notebooks": [
         {
-          "path": "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
           "title": "PPO (Proximal Policy Optimization) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -573,7 +573,7 @@
           }
         },
         {
-          "path": "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
           "title": "SAC (Soft Actor-Critic) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -586,7 +586,7 @@
           }
         },
         {
-          "path": "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
           "title": "GRPO (Group Relative Policy Optimization) depuis zero",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -599,7 +599,7 @@
           }
         },
         {
-          "path": "RL/RL-04-Bandits-Manchots-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
           "title": "RL-04 : Bandits Manchots et le Compromis Exploration-Exploitation",
           "duration_minutes": 60,
           "kernel": "Python 3",
