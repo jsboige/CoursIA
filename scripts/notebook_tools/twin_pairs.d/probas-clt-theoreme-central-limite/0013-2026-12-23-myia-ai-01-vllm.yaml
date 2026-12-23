@@ -4,13 +4,9 @@ python_sha: 87deb41353e38a1792fc4faf6b788c68752de3e0
 csharp_sha: a9f7a289c05815585e24b9733b45da0dccf61280
 content_python_sha: 87ec9bc7ba1f6048453a170f9e5afec80921fd25d8252c586c3eb7640a4dbc67
 content_csharp_sha: d7419e4876a7ded81f4333471b6a3aeac3846e2afa28e5218f653b715586bdab
-rust_sha: af4da79848c1bf051f7bfadbf7bf4269dbd2dc2b
-content_rust_sha: f9bbd95fecb1115d2079b21f8e81c4164d1f448d296bd98a553bfe03d725c2f5
-reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Probas-01-CLT-Theoreme-Central-Limite-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb
-  (libellé « Suivant : version Rust », cellules 0) ; comparée exactement au blob attesté
-  89a18d5966cd / contenu 5c52841c6d5a (attestation scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite/0012-2026-12-19-myia-po-2026-CoursIA-3.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 6b1eed3118e40d9cc63f46b5d5c1216a9e581390
+content_rust_sha: bd8f79bc7c8a3f79f90e7b6923abd70c332c1e69e97b76fea72da9a038791e26
+reason: 'Cote Python : seul le lien vers le jumeau Rust s''ajoute a la barre de navigation.
+  Cote Rust : le lien vers KLS-01 suit le renommage de #32580. Aucune cellule de code,
+  sortie ou phrase ne change. Le carnet C# ne change pas.'
+audit_kind: manual
