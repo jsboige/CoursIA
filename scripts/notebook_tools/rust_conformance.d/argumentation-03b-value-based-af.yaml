@@ -3,19 +3,34 @@
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
 # structure de cellules du jumeau Python, scellée par twin-parity), une
-# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
-# les lignes de durée murale sont des ancres en présence seule. Le côté
-# C# est comparé où sa cellule alignée imprime le même texte, sinon
-# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# mesure par cellule qui imprime côté Python, égalité stricte du texte.
+#
+# Le jumeau C# est présent dans la série. Deux niveaux de mesures :
+#
+# 1. Les sept mesures d'origine `cN_text` comparent le texte INTÉGRAL de
+#    leur cellule. Le côté C# en est un côté à part entière là où son texte
+#    est identique (cellules 12, 14 et 16 : stubs d'exercice). Sur les
+#    cellules 2, 3, 5 et 8, le carnet C# imprime des lignes de contrôle
+#    (« CONFORME : … ») en plus, et formate autrement les lignes communes
+#    (guillemets, `//`, accolades au lieu de crochets) : son côté y est
+#    déclaré `absent` avec sa cellule, ce qui fait vérifier que le texte
+#    diffère bien. La comparaison intégrale porte alors sur Python et Rust
+#    seuls.
+# 2. Les quatre mesures `cN_cible_*` comparent en outre, sur les TROIS côtés,
+#    une valeur ciblée de ces mêmes cellules. Elles ne remplacent pas les
+#    mesures intégrales : côté C#, les lignes hors de la valeur ciblée ne
+#    sont pas contrôlées.
+#
+# À corriger À LA MAIN si une divergence est un écart d'API documenté : le
+# fichier n'est jamais réécrit par l'outil une fois présent.
 - name: "Argumentation-03b-Value-Based-AF"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-CSharp.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: "Cellule 2 : sortie intégrale, identique entre Python et Rust"
       tolerance: 0
       reference: python
       sides:
@@ -27,8 +42,17 @@
           cell: 2
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 2
+          absent: >-
+            La cellule C# 2 imprime les trois lignes Python sous une autre mise en forme
+            (ni guillemets ni apostrophes : « AF(args=[a, b], attacks=[a->b]) »,
+            « grounded(af_test) = {a} », et un commentaire « // » au lieu de « # »), puis dix lignes
+            de contrôle « CONFORME : … » et deux lignes « powerset(…) = … » : côté déclaré absent,
+            mesuré à la génération ; la comparaison intégrale porte sur Python et Rust, la valeur
+            ciblée est comparée par c2_cible_grounded_smoke_test.
     - id: c3_text
-      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      description: "Cellule 3 : sortie intégrale, identique entre Python et Rust"
       tolerance: 0
       reference: python
       sides:
@@ -40,8 +64,17 @@
           cell: 3
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 3
+          absent: >-
+            La cellule C# 3 imprime les trois lignes Python sous une autre mise en forme
+            (« audience [v] -> AF survived attacks: [a->b] » contre « audience ['v'] -> AF survived attacks: {('a', 'b')} »,
+            « grounded = {a}  // … » contre « grounded = {'a'}  # … »), puis cinq lignes de
+            contrôle « CONFORME : … » : côté déclaré absent, mesuré à la génération ; la
+            comparaison intégrale porte sur Python et Rust, la valeur ciblée est comparée par
+            c3_cible_grounded_vaf_minimal.
     - id: c5_text
-      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      description: "Cellule 5 : sortie intégrale, identique entre Python et Rust"
       tolerance: 0
       reference: python
       sides:
@@ -53,8 +86,18 @@
           cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 5
+          absent: >-
+            La cellule C# 5 imprime les trois audiences et les mêmes extensions grounded que
+            Python, sous une autre mise en forme (accolades et absence de guillemets :
+            « grounded = {a, c}  (exclu: b) » contre « grounded = ['a', 'c']  (exclu: ['b']) »,
+            « attaques reussissant: [a->b, b->c] » contre « ['a->b', 'b->c'] »), avec par audience
+            une ligne « attendu: … » et deux lignes de contrôle « CONFORME : … » : côté déclaré
+            absent, mesuré à la génération ; la comparaison intégrale porte sur Python et Rust,
+            la valeur ciblée est comparée par c5_cible_grounded_audience_1.
     - id: c8_text
-      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      description: "Cellule 8 : sortie intégrale, identique entre Python et Rust"
       tolerance: 0
       reference: python
       sides:
@@ -66,6 +109,17 @@
           cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 8
+          absent: >-
+            La cellule C# 8 imprime les six audiences et le même compte
+            « Distinct grounded outcomes: 3 » que Python, mais chaque ligne d'audience sous une
+            autre forme (« audience [confiance, solidarite, verite] -> grounded {a, b} » contre
+            « audience ['confiance', 'solidarite', 'verite'] -> grounded {'b', 'a'} »), les trois
+            lignes « (a, b) atteint par 2 audience(s) » dans un autre ordre et sans apostrophes,
+            puis neuf lignes de contrôle « CONFORME : … » : côté déclaré absent, mesuré à la
+            génération ; la comparaison intégrale porte sur Python et Rust, la valeur ciblée est
+            comparée par c8_cible_conclusions_distinctes.
     - id: c12_text
       description: "Sortie de la cellule 12, texte identique au jumeau Python"
       tolerance: 0
@@ -76,6 +130,10 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
           cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
@@ -92,6 +150,10 @@
           cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
     - id: c16_text
       description: "Sortie de la cellule 16, texte identique au jumeau Python"
       tolerance: 0
@@ -105,3 +167,78 @@
           cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+        csharp:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+
+    # Deuxième niveau : valeurs ciblées, comparées sur les TROIS côtés (Python, Rust, C#).
+    # Ces mesures ne remplacent pas les mesures intégrales ci-dessus.
+    - id: c2_cible_grounded_smoke_test
+      description: "Smoke test : l'extension grounded de AF(args={a, b}, attacks={a->b}) vaut {a}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "grounded\\(af_test\\) = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+    - id: c3_cible_grounded_vaf_minimal
+      description: "VAF minimal (valeurs égales) : l'extension grounded vaut {a}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "grounded = \\{\\s*[\\'\\\"]?(\\w+)[\\'\\\"]?\\s*\\}"
+          transform: text
+    - id: c5_cible_grounded_audience_1
+      description: "Audience-1 (verite > confiance > solidarite) du VAF canonique : ensemble grounded {a, c}, comparé comme ensemble d'étiquettes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "grounded = \\[(.*?)\\]"
+          transform: labels
+        rust:
+          cell: 5
+          pattern: "grounded = \\[(.*?)\\]"
+          transform: labels
+        csharp:
+          cell: 5
+          pattern: "grounded = \\{(.*?)\\}"
+          transform: labels
+    - id: c8_cible_conclusions_distinctes
+      description: "Nombre de conclusions grounded distinctes sur les 6 audiences du VAF canonique : 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
+        csharp:
+          cell: 8
+          pattern: "Distinct grounded outcomes: (\\d+)"
+          transform: int
