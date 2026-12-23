@@ -184,7 +184,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
 | 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | Rotation sectorielle et momentum multi-actifs |
 | 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) | Volatility targeting |
-| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) | Dual momentum |
+| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | Dual momentum |
 
 ## État d'exécution — audit daté
 
