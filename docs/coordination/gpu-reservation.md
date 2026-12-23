@@ -1,6 +1,6 @@
 # GPU Reservation Ledger — protocole de la flotte
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 > **Tenancier** : `myia-ai-01:CoursIA-2` (mandat user 2026-09-18, mandat régisseur GPU 2026-10-05).
 > **Code source** : `scripts/coordination/ledger/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
