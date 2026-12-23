@@ -1,16 +1,11 @@
 date: '2026-12-23'
 by: myia-ai-01:vllm
-python_sha: 3384566d296d13f32b08f4e9b682c4eda7ebd8ea
+python_sha: 0ce022561173403557c0b96817f6a9f51ffcc235
 csharp_sha: c7cfced696a340419cd73a8ae08cb4c2800fa2cf
-content_python_sha: a987d6386433cc77c643c7ef45e53ba6cbf99f6a2d943356394fce1b45ea4677
+content_python_sha: 1dd3807ab75f5df2f4ca413731c750c71cd7e44f189fe68bd0d19e8e93b685bf
 content_csharp_sha: add167c863f7b2306ba0e732fe06593f9510a95368a8787c868a73258dde2449
-rust_sha: cdefa8308d7a50acaec01f95c25534bdee835fec
-content_rust_sha: d9900ea1f42f36ee36f5346ffb28e35b19cb7c3761cdb2fbeaa63a27bbba278a
-reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [Kelly-03-Companion-Multi-Issue-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-Python.ipynb
-  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 556a5559c1ef
-  / contenu 4d97efe183cd (attestation scripts/notebook_tools/twin_pairs.d/kelly-companion-multi-issue-c/0004-2026-12-14-myia-po-2024-CoursIA-3.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: e18ee599743a3122e712772d1ee922d0ef242189
+content_rust_sha: ccfe737eedb36ef4caf45caef7a6702824e7b06bc529797f94faceee87450a55
+reason: Portages Rust Kelly 00 a 04 ajoutes ; memes phrases corrigees dans les jumeaux
+  Python, sorties texte inchangees ; jumeaux C# non modifies
+audit_kind: manual
