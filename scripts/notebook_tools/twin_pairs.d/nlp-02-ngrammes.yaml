@@ -1,7 +1,7 @@
 - name: "NLP-02 NGrammes"
   family: NLP
-  python: MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les vrais modèles NLTK MLE, Laplace et Kneser-Ney sont appelés directement en Python et via Python.NET en C#."

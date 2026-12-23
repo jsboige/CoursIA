@@ -1,6 +1,6 @@
 # Série pilote `NLP` — qualification complète
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Onze carnets, onze valeurs justifiées. La série `MyIA.AI.Notebooks/NLP` a été
 choisie comme pilote parce qu'elle est **assez petite pour être qualifiée
@@ -16,16 +16,16 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 
 | Carnet | Difficulte | Recherche | P | O | A | Kernel |
 |---|---|---|---|---|---|---|
-| 01_TAL_Du_Mot_Aux_Dependances.ipynb | **D2** | R1 | 1 | 3 | 2 | Python 3 (coursia-ml-training) |
-| 02_NGrammes_Modeles_De_Langue.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
+| NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb | **D2** | R1 | 1 | 3 | 2 | Python 3 (coursia-ml-training) |
+| NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
 | 05_CRF_Etiquetage_Sequentiel.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
-| 04_PCFG_CYK_Parsing.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
+| NLP-04-PCFG_CYK_Parsing-Python.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
 | 03-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
-| 06-Recherche-Information-TFIDF-BM25.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
-| 07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb | **D2** | R1 | 2 | 1 | 2 | Python 3 |
+| NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
+| NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb | **D2** | R1 | 2 | 1 | 2 | Python 3 |
 | 08-Word2Vec-CBOW-SkipGram.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
 | 09-FastText-Subword-Vectors.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
-| 10-Classement-Texte-NaiveBayes-FromScratch.ipynb | **D2** | R1 | 2 | 2 | 2 | Python 3 |
+| NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb | **D2** | R1 | 2 | 2 | 2 | Python 3 |
 | 11-Classement-Texte-RegressionLogistique-FromScratch.ipynb | **D4** | R2 | 3 | 2 | 4 | Python3 |
 
 ## Ce que la série montre
@@ -46,7 +46,7 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 
 ## Les onze qualifications
 
-### 01_TAL_Du_Mot_Aux_Dependances.ipynb
+### NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb
 
 **D2 · R1** — prérequis 1, outillage 3, autonomie 2
 
@@ -54,7 +54,7 @@ Prérequis : aucun hors Python — le carnet est auto-contenu (P1). Outillage : 
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (coursia-ml-training)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 02_NGrammes_Modeles_De_Langue.ipynb
+### NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb
 
 **D2 · R1** — prérequis 2, outillage 3, autonomie 2
 
@@ -70,7 +70,7 @@ Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un pr
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (ipykernel)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 04_PCFG_CYK_Parsing.ipynb
+### NLP-04-PCFG_CYK_Parsing-Python.ipynb
 
 **D3 · R1** — prérequis 3, outillage 2, autonomie 3
 
@@ -86,7 +86,7 @@ Prérequis : le carnet déclare explicitement « avoir parcouru 02 (MLE, lissage
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (ipykernel)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 06-Recherche-Information-TFIDF-BM25.ipynb
+### NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb
 
 **D2 · R1** — prérequis 1, outillage 1, autonomie 2
 
@@ -94,7 +94,7 @@ Prérequis : aucun hors Python/NumPy — le carnet construit TF-IDF et BM25 deva
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3` · exigences api=False gpu=False cloud=False wsl=False
 
-### 07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb
+### NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb
 
 **D2 · R1** — prérequis 2, outillage 1, autonomie 2
 
@@ -118,7 +118,7 @@ Prérequis : dépend du carnet 08 (word2vec), dont il reprend le modèle et le p
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3` · exigences api=False gpu=False cloud=False wsl=False
 
-### 10-Classement-Texte-NaiveBayes-FromScratch.ipynb
+### NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb
 
 **D2 · R1** — prérequis 2, outillage 2, autonomie 2
 

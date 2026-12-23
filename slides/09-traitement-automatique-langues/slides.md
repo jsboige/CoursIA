@@ -69,13 +69,13 @@ layout: default
 | Concept | Owner dans le dépôt |
 |---|---|
 | Token, BPE, vocabulaire | [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) |
-| Lemmes, POS, dépendances, NER | [01_TAL_Du_Mot_Aux_Dependances](../../MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) |
-| n-grammes, perplexité, lissage | [02_NGrammes_Modeles_De_Langue](../../MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb) — gap comblé (#16235/#16246) |
+| Lemmes, POS, dépendances, NER | [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) |
+| n-grammes, perplexité, lissage | [NLP-02-NGrammes_Modeles_De_Langue-Python](../../MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) — gap comblé (#16235/#16246) |
 | HMM, décodage de Viterbi (étiquetage POS) | [03-HMM-Viterbi](../../MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb) — gap comblé (#17695) |
 | IR : métriques, reranking, HyDE · recherche hybride | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings (skip-gram) · vectoriel serveur (HNSW) | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
 | Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (C#) |
-| CRF / structured prediction · parsing CFG/PCFG, CYK | [05_CRF_Etiquetage_Sequentiel](../../MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb) · [04_PCFG_CYK_Parsing](../../MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb) — gaps comblés (#16252/#16253) |
+| CRF / structured prediction · parsing CFG/PCFG, CYK | [05_CRF_Etiquetage_Sequentiel](../../MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb) · [NLP-04-PCFG_CYK_Parsing-Python](../../MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb) — gaps comblés (#16252/#16253) |
 | Sémantique, graphes de connaissances | [SW-11-KnowledgeGraphs-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) · [SW-13-Reasoners-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb) |
 | Fouille d'arguments, sophismes | [AA-1-informal](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02-Fallacies-Detection-Python.ipynb) · [AA-5-jtms](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb) |
 | Reconnaissance de la parole | [Audio-01-2-STT-Par-API-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) · [Audio-01-4-STT-Local-GPU-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) |
@@ -115,7 +115,7 @@ layout: default
 **Perplexité** : mesure standard de qualité d'un modèle de langue (plus c'est bas,
 mieux c'est). Un modèle triviale (uniforme) donne une perplexité ≈ taille du vocabulaire.
 
-*Notebooks : [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) (le token construit à la main : BPE, la taille de vocabulaire comme hyperparamètre) · [01_TAL_Du_Mot_Aux_Dependances](../../MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) (mots vs BPE comparés frontalement sur corpus français)*
+*Notebooks : [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) (le token construit à la main : BPE, la taille de vocabulaire comme hyperparamètre) · [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (mots vs BPE comparés frontalement sur corpus français)*
 
 ---
 
@@ -130,7 +130,7 @@ mieux c'est). Un modèle triviale (uniforme) donne une perplexité ≈ taille du
 
 **Modèle bigramme** : P("the cat") = P("the") × P("cat" | "the").
 
-> **Notebook d'appui** : [02_NGrammes_Modeles_De_Langue](../../MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb)
+> **Notebook d'appui** : [NLP-02-NGrammes_Modeles_De_Langue-Python](../../MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb)
 > implémente les modèles n-grammes, la perplexité et le lissage (gap comblé
 > #16235/#16246).
 
@@ -220,7 +220,7 @@ $$P(\text{spam} | \text{message}) \propto P(\text{message} | \text{spam}) P(\tex
 **Pattern Hearst** : « NP such as NP (, NP)* ((and|or) NP)? » extrait des
 hyperonymes (sous-catégories) depuis le web.
 
-*Notebooks : [01_TAL_Du_Mot_Aux_Dependances](../../MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (automates finis et transducteurs exécutables en C#)*
+*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (automates finis et transducteurs exécutables en C#)*
 
 ---
 
@@ -348,7 +348,7 @@ vs.
 
 **Solution** : stocker les résultats intermédiaires → **Chart parsing**, **CYK**.
 
-*Notebooks : [01_TAL_Du_Mot_Aux_Dependances](../../MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) (§4 : **dépendances syntaxiques** sur corpus français — étiquettes `nsubj`/`obj`/`obl:mod`/`det`, le jeu de relations d'Universal Dependencies — l'autre grande tradition du parsing, où l'arbre porte les relations de tête à subordonné plutôt que les syntagmes) · CYK/PCFG constituant : comblé par [04_PCFG_CYK_Parsing](../../MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb) (CFG explicite → CNF, Viterbi-CYK avec backpointers, mesures au mot près)*
+*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§4 : **dépendances syntaxiques** sur corpus français — étiquettes `nsubj`/`obj`/`obl:mod`/`det`, le jeu de relations d'Universal Dependencies — l'autre grande tradition du parsing, où l'arbre porte les relations de tête à subordonné plutôt que les syntagmes) · CYK/PCFG constituant : comblé par [NLP-04-PCFG_CYK_Parsing-Python](../../MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb) (CFG explicite → CNF, Viterbi-CYK avec backpointers, mesures au mot près)*
 
 *Figure historique (Chart parsing)* : extrait du PPTX original 2018.
 
@@ -617,7 +617,7 @@ layout: section
 | Concept historique | Notebook moderne |
 |---|---|
 | Token, BPE | [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) |
-| Lemmes, POS, dépendances, NER | [01_TAL_Du_Mot_Aux_Dependances](../../MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) |
+| Lemmes, POS, dépendances, NER | [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) |
 | Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) |
 | IR : métriques, reranking | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings, sémantique vectorielle | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
