@@ -22,3 +22,7 @@ Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail
 
    Le verdict (4 cases), les anti-patterns et le test de détection systématique vivent dans le [détail déporté](../../docs/reference/picker-delaisse-detail.md) — **cette règle ne detaille pas**, elle pose le **geste obligatoire** : vérifier avant de conclure.
 
+6. **Contrôle négatif et verdict fermé** : un résultat calculé ne se dit « fait » que si le contrôle positif passe **et** que le contrôle négatif échoue visiblement au chiffre attendu ; le verdict n'est `CLOSED` que toutes cases cochées, sinon `OPEN` avec ce qui reste. Détail : [regles-vigilance-detail.md, E1](../../docs/reference/regles-vigilance-detail.md#e1--contrôle-négatif-daté-acceptance-gate).
+
+7. **Référence de certification indépendante** : avant de certifier un résultat, nommer la référence qui certifie et la déclarer disjointe du claim — absente de son historique de contact, non produite par le code testé —, le test contrefactuel passant (si la référence avait différé, le résultat aurait pu différer). Détail : [regles-vigilance-detail.md, E2](../../docs/reference/regles-vigilance-detail.md#e2--référence-de-certification-indépendante-independence-bookkeeping).
+
