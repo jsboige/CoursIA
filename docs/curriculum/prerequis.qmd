@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2378. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2428. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -197,24 +197,25 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 21 | 14 % |
-| Compression | 142 / 142 | 23 / 33 | 69 % |
-| GameTheory | 194 / 194 | 57 / 295 | 19 % |
+| Compression | 142 / 142 | 23 / 40 | 57 % |
+| GameTheory | 194 / 194 | 57 / 300 | 19 % |
 | IIT | 62 / 62 | 10 / 172 | 5 % |
 | Planners | 111 / 111 | 26 / 34 | 76 % |
 | Probas | 135 / 135 | 34 / 121 | 28 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 51 | 5 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 55 | 5 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
-| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 13 | complète |
+| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 14 | 92 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
-| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 104 | 23 % |
-| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 9 | complète |
+| SciencesCalcul (`sciencescalcul-physique`) | 127 / 127 | 24 / 109 | 22 % |
+| SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 12 | complète |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 10 | 90 % |
 | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 24 / 24 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 8 | complète |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
-| Search | 121 / 121 | 26 / 241 | 10 % |
+| Search | 121 / 121 | 26 / 252 | 10 % |
 | SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 51 | 15 % |
-| SymbolicAI (`tweety`) | 26 / 26 | 5 / 39 | 12 % |
+| SymbolicAI (`tweety`) | 26 / 26 | 5 / 40 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
 
@@ -254,8 +255,9 @@ flowchart LR
     s14["Planners"]
     s15["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
     s16["SciencesCalcul (`sciencescalcul-physique`)"]
-    s17["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
-    s16 -.->|"Règle de Born"| s17
+    s17["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
+    s18["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
+    s16 -.->|"Règle de Born"| s18
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
     s0 ---|"3 notions"| s3
@@ -281,7 +283,9 @@ flowchart LR
     s7 ---|"10 notions"| s11
     s13 ---|"Contrôle par témoins indépendants…"| s10
     s13 ---|"Largeur des entiers fixes et…"| s11
-    s16 ---|"2 notions"| s17
+    s16 ---|"Conservation de Noether relue…"| s17
+    s16 ---|"2 notions"| s18
+    s17 ---|"2 notions"| s18
     s10 ---|"Ordonnancement d'atelier…"| s11
 ```
 
@@ -302,7 +306,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-75 alignement(s) déclaré(s) entre séries :
+78 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -352,6 +356,9 @@ citée dans un carnet d'une autre série.
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
 | Largeur des entiers fixes et débordement arithmétique | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Bit-vectors et débordement arithmétique | Z3-Linq2Z3 | close |
+| Conservation de Noether relue comme tâche impossible | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Théorème de Noether | SciencesCalcul (`sciencescalcul-physique`) | close |
+| Simulation BMV : la négativité, de 0,500 à 0,000 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Critère PPT (transposée partielle) | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | close |
+| Trace partielle : l'état réduit d'un registre | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Décomposition de Schmidt et spectre de l'état réduit | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | close |
 | Témoin négatif : la confrontation refusée | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
 | Témoin négatif : la fonction qui refuse de confronter | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
 | Témoin négatif : écart exhibé ou relais sans écart | SciencesCalcul (`sciencescalcul-physique-echelles`) | Contre-témoin | BioMedecine | close |
