@@ -105,7 +105,8 @@ def test_dotnet_sdk_present():
     assert "9.0.0" in f.detail
 
 
-def test_lean_present_no_wsl():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_present_no_wsl(_systeme):
     with mock.patch("shutil.which", return_value=None):
         f = _lean_present()
     assert not f.ok
@@ -193,7 +194,8 @@ def test_run_preflight_local_runs_python_jupyter_kernels():
     }
 
 
-def test_run_preflight_genai_runs_everything():
+@mock.patch("platform.system", return_value="Windows")
+def test_run_preflight_genai_runs_everything(_systeme):
     fake_jout = subprocess.CompletedProcess(
         args=[], returncode=0,
         stdout=json.dumps({"kernelspecs": {"python3": {}, ".net-csharp": {}}}),
@@ -305,7 +307,8 @@ def test_dotnet_sdk_too_old_is_failure():
     assert "9.0" in f.detail
 
 
-def test_lean_wsl_rc_nonzero_is_failure():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_wsl_rc_nonzero_is_failure(_systeme):
     """Un `wsl --status` rc != 0 doit etre declare KO (et pas ok par defaut)."""
     fake_wsl = subprocess.CompletedProcess(
         args=[], returncode=1, stdout="",
@@ -318,7 +321,8 @@ def test_lean_wsl_rc_nonzero_is_failure():
     assert "rc=1" in f.detail
 
 
-def test_lean_lake_rc_nonzero_is_failure():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_lake_rc_nonzero_is_failure(_systeme):
     """Un `lake --version` rc != 0 doit etre declare KO."""
     fake_wsl = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
     fake_lake = subprocess.CompletedProcess(
@@ -583,3 +587,44 @@ def test_local_path_minuscule_ne_remplace_pas_path_posix(tmp_path, monkeypatch):
         stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
     with mock.patch("subprocess.run", return_value=sortie):
         assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+# ---------- Branche hors Windows : lake natif -------------------------------
+
+
+@pytest.mark.parametrize("systeme", ["Linux", "Darwin"])
+def test_lean_natif_present(systeme):
+    sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout="Lake version 5.0.0\n", stderr="")
+    with mock.patch("platform.system", return_value=systeme), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", return_value=sortie) as run:
+        f = _lean_present()
+    assert f.ok, f.detail
+    assert f.name == "lean4_wsl"
+    assert "Lake version 5.0.0" in f.detail
+    assert run.call_count == 1
+    assert run.call_args.args[0] == ["bash", "-lc", "lake --version"]
+
+
+@pytest.mark.parametrize("code,erreur", [
+    (127, "bash: lake: command not found"),
+    (1, "error: no default toolchain configured"),
+])
+def test_lean_natif_absent_ou_en_echec(code, erreur):
+    sortie = subprocess.CompletedProcess(args=[], returncode=code, stdout="", stderr=erreur)
+    with mock.patch("platform.system", return_value="Linux"), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", return_value=sortie):
+        f = _lean_present()
+    assert not f.ok
+    assert f"rc={code}" in f.detail and erreur in f.detail
+    assert "elan" in f.repair and "WSL" not in f.repair
+
+
+def test_lean_natif_timeout():
+    with mock.patch("platform.system", return_value="Linux"), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("bash", 10)):
+        f = _lean_present()
+    assert not f.ok
+    assert "timeout" in f.detail and "wsl" not in f.detail

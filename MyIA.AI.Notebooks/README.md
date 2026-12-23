@@ -47,8 +47,7 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 | **NLP** | Du mot aux modèles du langage : étiquetage, n-grammes, CRF, grammaires probabilistes et représentations — sur CPU, sans clé d'API. | [NLP](NLP/README.md) |
 | **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : cinq portes (mathématiques, physique, biologie, information, droit). | [SciencesCalcul](SciencesCalcul/README.md) |
 | **GameTheory** | L'optimisation quand les autres aussi optimisent : jeux combinatoires et équilibres, choix social porté en Lean 4. | [GameTheory](GameTheory/README.md) |
-| **ML** | Le ML classique sans folklore, avec ses **jumeaux de parité** Python (sklearn) ⇄ .NET (ML.NET). | [ML](ML/README.md) |
-| **RL** | Apprendre en agissant : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [RL](RL/README.md) |
+| **ML** | Le ML classique sans folklore, avec ses **jumeaux de parité** Python (sklearn) ⇄ .NET (ML.NET) ; sous ML, l'apprentissage par renforcement (RL) : Stable-Baselines3, Gym, et un arc *from scratch* en PyTorch jusqu'à GRPO. | [ML](ML/README.md) · [RL](ML/ApprentissageParRenforcement/README.md) |
 | **CaseStudies** | Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème. | [CaseStudies](CaseStudies/README.md) |
 | **IIT** | La théorie de l'information intégrée et la mesure Phi, prolongée vers les trajectoires causales et l'émergence — la frontière la plus spéculative. | [IIT](IIT/README.md) |
 | **cross-series** | Annexe transversale : des projets capstones qui rejouent plusieurs séries sur une application de bout en bout. | [cross-series](cross-series/README.md) |
@@ -79,9 +78,9 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **[GameTheory](GameTheory/README.md)** — Que devient l'optimisation quand les autres aussi optimisent ? Jeux combinatoires avec OpenSpiel, équilibres à la von Neumann, et un volet formel singulier : les théorèmes du choix social (Arrow, Sen, la valeur de Shapley) portés en Lean 4 — démontrés mécaniquement, pas seulement énoncés.
 
-**[ML](ML/README.md)** — Le machine learning classique, sans folklore : tutoriels ML.NET (classification, régression, clustering) côté C#, agents Python pour la data science côté Python — et des **jumeaux de parité** notebook par notebook (évaluation sklearn ⇄ ML.NET, export ONNX skl2onnx ⇄ OnnxTransformer) qui font toucher du doigt ce que les deux écosystèmes partagent et ce qui les distingue. La série [Apprentissage symbolique](ML/ApprentissageSymbolique/README.md) y apprend à partir de connaissances plutôt que de données (ILP, automates, neuro-symbolique). C'est le socle de méthode sur lequel GenAI et QuantConnect construisent.
+**[ML](ML/README.md)** — Le machine learning classique, sans folklore : tutoriels ML.NET (classification, régression, clustering) côté C#, agents Python pour la data science côté Python — et des **jumeaux de parité** notebook par notebook (évaluation sklearn ⇄ ML.NET, export ONNX skl2onnx ⇄ OnnxTransformer) qui font toucher du doigt ce que les deux écosystèmes partagent et ce qui les distingue. La série [Apprentissage symbolique](ML/ApprentissageSymbolique/README.md) y apprend à partir de connaissances plutôt que de données (ILP, automates, neuro-symbolique). La série [Apprentissage par renforcement](ML/ApprentissageParRenforcement/README.md) y apprend à décider par l'expérience (Stable-Baselines3, Gym, puis un arc *from scratch* jusqu'à GRPO). C'est le socle de méthode sur lequel GenAI et QuantConnect construisent.
 
-**[RL](RL/README.md)** — Apprendre en agissant : Stable-Baselines3, environnements Gym — et un arc *from scratch* en PyTorch pur qui reconstruit DQN, PPO, SAC puis **GRPO**, l'algorithme critic-free de DeepSeek-R1, le tout exécutable sur CPU. Avec, en fil rouge, l'évaluation honnête de ce que valent réellement les politiques apprises.
+**[RL](ML/ApprentissageParRenforcement/README.md)**, rangée sous [ML](ML/README.md) — Apprendre en agissant : Stable-Baselines3, environnements Gym — et un arc *from scratch* en PyTorch pur qui reconstruit DQN, PPO, SAC puis **GRPO**, l'algorithme critic-free de DeepSeek-R1, le tout exécutable sur CPU. Avec, en fil rouge, l'évaluation honnête de ce que valent réellement les politiques apprises.
 
 **[CaseStudies](CaseStudies/README.md)** — Des études de cas interdisciplinaires où plusieurs séries convergent sur un même problème : diagnostic médical assisté par LLM, planification oncologique, analyse de sentiments.
 
@@ -171,12 +170,10 @@ GameTheory
 └── *_lean/ + lean_game_defs(_ext)/ - 8 lakes (game_theory_lean [Arrow, Shapley, Stable Marriage], conway_cgt_lean, minimax_lean, assignment_lean, asymmetric_information_lean, social_choice_lean_peters [lake de référence externe, sous SocialChoice/], lean_game_defs, lean_game_defs_ext — ces deux derniers en `lakefile.toml`, pas `.lean`)
 
 ML
+├── ApprentissageParRenforcement/ - RL-01..20 : DQN, PPO, SAC, GRPO (DeepSeek-R1) from scratch + PostTraining/ (rlpt_*)
 ├── ApprentissageSymbolique/ - ILP, neuro-symbolique, KG-LLM, automates (L*)
 ├── ML.Net/ - Tutoriels ML.NET C# (classification, régression, clustering)
 └── DataScienceWithAgents/ - Agents Python sklearn + ONNX jumeaux
-
-RL
-└── (à plat) - RL-01..13 : DQN, PPO, SAC, GRPO (DeepSeek-R1) from scratch
 
 CaseStudies
 ├── Diagnostic-Medical/ - LLM-assisted diagnosis
@@ -218,8 +215,7 @@ Le dépôt pratique **explicitement** la double culture IA : Python (PyTorch, Di
 | Sudoku | ● | ● | ◐ | Backtracking/DLX Python + propagation C# + lake exact-cover |
 | Complexity | ● | — | — | Machines comptées pas à pas, Ryser réemployé de Sudoku ; verdict Mathlib mesuré par notebook |
 | GameTheory | ● | ◐ | ● | OpenSpiel Python + jumeau C# (MARL) ; `game_theory_lean` (Arrow + Bondareva-Shapley) |
-| ML | ● | ● | ◐ | ML.NET (tutoriels) + jumeaux Python (sklearn, ONNX) + apprentissage symbolique (ILP, automates ; jumeaux C#) + `learning_theory_lean` |
-| RL | ● | — | — | Stable-Baselines3 / Gym |
+| ML | ● | ● | ◐ | ML.NET (tutoriels) + jumeaux Python (sklearn, ONNX) + apprentissage symbolique (ILP, automates ; jumeaux C#) + apprentissage par renforcement (RL-01..20 ; jumeaux C#) + `learning_theory_lean` |
 | CaseStudies | ● | — | — | Projets interdisciplinaires |
 | IIT / ICT | ● | ◐ | — | PyPhi Python + Tweety C# (causalité commune) |
 | Informatique | ● | ● | ◐ | Python et jumeaux C# ; `Compression_lean` et `busybeaver_lean` |
@@ -276,7 +272,7 @@ Le dépôt sert ainsi doublement de support de cours : par son contenu, et comme
 - Python 3.10+ avec venv
 - .NET 9.0 SDK
 - Docker (services GenAI)
-- VRAM : recommandée pour la série GenAI (cf. [00-GenAI-Environment/README.md](GenAI/00-GenAI-Environment/README.md) pour les profils GPU par sous-série) ; non requise pour les séries Search/Sudoku/ML/RL/Probas/QC/SymbolicAI (CPU-only pour la plupart)
+- VRAM : recommandée pour la série GenAI (cf. [00-GenAI-Environment/README.md](GenAI/00-GenAI-Environment/README.md) pour les profils GPU par sous-série) ; non requise pour les séries Search/Sudoku/ML/Probas/QC/SymbolicAI (CPU-only pour la plupart)
 
 ### Installation
 ```bash
@@ -345,7 +341,7 @@ On ouvre le spectre : les deux écosystèmes (Python *et* .NET), tous les média
 2. **[QuantConnect / Python](QuantConnect/README.md)** - le cours progressif complet + le partner-course : du premier backtest à la discipline de validation (walk-forward, multi-seed, coûts de transaction) sans laquelle tout résultat ML est une illusion.
 3. **[SymbolicAI](SymbolicAI/README.md)** (porte symbolique) - SemanticWeb (RDF/SPARQL), SmartContracts (Solidity testnet), Tweety (logiques et argumentation), Planners (PDDL).
 4. **[Probas](Probas/README.md)** - raisonner avec l'incertitude : les mêmes modèles bayésiens en Infer.NET *et* en PyMC.
-5. **[RL](RL/README.md)** - apprendre en agissant (PPO, SAC, Gym) ; **[GameTheory](GameTheory/README.md)** - l'optimisation quand les autres aussi optimisent (OpenSpiel, équilibres).
+5. **[RL](ML/ApprentissageParRenforcement/README.md)**, rangée sous [ML](ML/README.md) - apprendre en agissant (PPO, SAC, Gym) ; **[GameTheory](GameTheory/README.md)** - l'optimisation quand les autres aussi optimisent (OpenSpiel, équilibres).
 
 ### Niveau 3 - Cœur formel et frontières (~120h+)
 

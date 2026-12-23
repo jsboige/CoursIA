@@ -155,12 +155,17 @@ RESEARCH_DIR_KEYWORDS = {"research", "archive", "_archive", "_archives", "exampl
 
 SERIES_ORDER = [
     "GenAI", "Search", "ML", "SymbolicAI", "QuantConnect",
-    "GameTheory", "Sudoku", "Probas", "Physique", "SciencesCalcul", "IIT", "RL",
+    "GameTheory", "Sudoku", "Probas", "Physique", "SciencesCalcul", "IIT",
 ]
 # Pas d'entrée "EPF" : elle listait une série sans répertoire sous
 # MyIA.AI.Notebooks/ (mesuré #24994 -- aucun dossier EPF sur main). _serie_order
 # ne retient que les séries présentes dans les entrées, l'entrée était donc
 # inerte ; OWNER_MAP portait la même clé morte, retirée dans le même geste.
+# Même raison pour "RL" : la série est rangée sous
+# ML/ApprentissageParRenforcement (#17417, geste A). Ses carnets ont pour
+# série racine "ML" ; la clé "RL" ne correspondait plus à aucun segment
+# racine et OWNER_MAP portait la même clé morte. Leur propriétaire logique
+# devient celui de "ML".
 
 OWNER_MAP = {
     "GenAI": "po-2025",
@@ -172,7 +177,6 @@ OWNER_MAP = {
     "Sudoku": "po-2023",
     "Probas": "po-2023",
     "IIT": "po-2025",
-    "RL": "po-2025",
 }
 # "Physique" is deliberately absent: the map is per-serie and this one is served
 # by three lanes on disjoint sub-trees (Jauge, Numerique, Integrales -- EPIC

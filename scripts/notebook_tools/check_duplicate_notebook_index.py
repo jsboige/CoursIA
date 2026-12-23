@@ -79,9 +79,17 @@ categorie), paires de langue ecrites au MILIEU du nom (`SW-08-SHACL-CSharp` cont
 `SW-08-SHACL-Python`, que `strip_lang` ne voit pas puisqu'il ne retire qu'un suffixe
 TERMINAL), artefacts `-output` et decoupages `-part2`. Elargir le filet demanderait
 d'abord d'apprendre ces classes au nouveau lecteur ; le faire au passage aurait
-transforme un garde a portee connue en garde bruyant a portee inconnue. Les cas qui
-resistent a ces trois classes (`GameTheory-06f`, `-06g`, `-17c`, `SL-12b`) sont
-consignes dans la PR de cette tranche comme matiere a arbitrage -- pas tranches ici.
+transforme un garde a portee connue en garde bruyant a portee inconnue. Le re-scan
+repo-wide du 2026-12-22 (2784 notebooks suivis hors archives, `.lake` et
+checkpoints) trouve 2295 noms a prefixe lisibles par `SERIES_NUM_RE` et 51 groupes
+candidats en collision si l'on les groupe par repertoire, prefixe et numero. Ce sont
+des groupes bruts, pas 51 faux positifs confirmes : ils incluent notamment des
+rendus alternatifs, des decoupages et des categories imbriquees. Ce chiffre ne
+prouve donc pas une baisse des 16 groupes de faux positifs mesures en septembre ;
+faute d'une baisse etablie apres tri des classes, le lecteur prefixe reste hors
+portee. Les cas qui
+resistent aux classes connues (`GameTheory-06f`, `-06g`, `-17c`, `SL-12b`) restent
+matiere a arbitrage -- pas tranches ici.
 
 RENAMES -- un ajout deguise (#15489)
 ------------------------------------
@@ -143,7 +151,7 @@ from naming_canon import SERIES_NUM_RE, index_key, strip_lang  # noqa: E402
 
 def _git(args):
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(["git"] + args, capture_output=True, text=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -284,11 +292,11 @@ def perimeter_line(per):
 _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
-    ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
-    ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
+    ("04-13-Audiobook-Agentique-Python.ipynb", "4.13"),
+    ("04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),
-    ("ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb", "1"),
+    ("01-Arrow-Impossibility-Theorem-Python.ipynb", "1"),
     # Prefixe de serie mixte (chiffre + lettre) : `3D` est un prefixe, `01`/`02` le
     # vrai index. Le lookahead de INDEX_RE rend ces noms None (hors portee) au lieu
     # de les faire retomber sur une cle `3d` commune -- le faux positif #22118.
@@ -311,11 +319,11 @@ _SCENARIOS = [
      ["g/Texte/22_TensorSharp_DotNet_Inference.ipynb"],
      ["g/Texte/22_Evaluating_Generated_Text.ipynb"], 1),
     ("FAUX POSITIF  serie a deux niveaux 04-1 vs 04-2",
-     ["g/Audio/Audio-04-02-Transcription-Pipeline-Python.ipynb"],
-     ["g/Audio/Audio-04-01-Educational-Audio-Content-Python.ipynb"], 0),
+     ["g/Audio/04-02-Transcription-Pipeline-Python.ipynb"],
+     ["g/Audio/04-01-Educational-Audio-Content-Python.ipynb"], 0),
     ("FAUX POSITIF  paire de langue Csharp",
-     ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb"],
-     ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb"], 0),
+     ["s/01-Arrow-Impossibility-Theorem-CSharp.ipynb"],
+     ["s/01-Arrow-Impossibility-Theorem-Python.ipynb"], 0),
     ("FAUX POSITIF  sibling i18n _en",
      ["s/07-Shapley_en.ipynb"], ["s/07-Shapley.ipynb"], 0),
     ("FAUX POSITIF  meme index, repertoire different",
@@ -336,7 +344,7 @@ _SCENARIOS = [
     # --- ajoute contre ajoute (#22059) : la base ne porte AUCUN des deux index
     # en conflit, c'est la fenetre de diff elle-meme qui les met face a face.
     ("VRAI POSITIF  deux AJOUTS, meme index, meme repertoire",
-     ["g/Audio/Audio-04-17-MIR-Classique-Python.ipynb",
+     ["g/Audio/04-17-MIR-Classique-Python.ipynb",
       "g/Audio/04-17-Basic-Pitch-Transcription.ipynb"],
      ["g/Audio/04-16-SheetSage2.ipynb"], 1),
     ("FAUX POSITIF  deux ajouts, meme index, repertoires differents",
@@ -363,19 +371,19 @@ _SCENARIOS = [
 # suppression, le garde rapportait le renomme contre son propre ancien nom.
 _SCENARIOS_DELETED = [
     ("FAUX POSITIF  rename meme-slot, l'ancien nom est supprime",
-     ["g/Video/Video-02-2-Generation-Video-Legere-Python.ipynb"],
+     ["g/Video/02-2-Generation-Video-Legere-Python.ipynb"],
      ["g/Video/02-2-LTX-Video-Lightweight.ipynb"],
      {"g/Video/02-2-LTX-Video-Lightweight.ipynb"}, 0),
     ("VRAI POSITIF  rename meme-slot, un AUTRE tenant survit",
-     ["g/Video/Video-02-2-Generation-Video-Legere-Python.ipynb"],
+     ["g/Video/02-2-Generation-Video-Legere-Python.ipynb"],
      ["g/Video/02-2-LTX-Video-Lightweight.ipynb",
       "g/Video/02-2-Ancien-Autre.ipynb"],
      {"g/Video/02-2-LTX-Video-Lightweight.ipynb"}, 1),
     ("VRAI POSITIF  suppression etrangere, le tenant reste",
-     ["g/Video/Video-04-5-Video-Cloud-API-Python.ipynb"],
+     ["g/Video/04-5-Video-Cloud-API-Python.ipynb"],
      ["g/Video/04-5-MiniMax-H3-Cloud-Video.ipynb",
-      "g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"],
-     {"g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"}, 1),
+      "g/Audio/02-03-MusicGen-Generation-Python.ipynb"],
+     {"g/Audio/02-03-MusicGen-Generation-Python.ipynb"}, 1),
 ]
 
 

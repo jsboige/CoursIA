@@ -18,9 +18,11 @@ rdflib>=7.0                   # RDF graph manipulation
 
 # Probabilistic Programming (CC2)
 pyro-ppl>=1.8                 # Pyro PPL
-torch>=2.0                    # PyTorch backend
+# torch 2.16 a retire torch.jit.script, que pyro-ppl 1.9.2 (la derniere version) appelle a l'import.
+torch>=2.0,<2.16              # PyTorch backend
 
 # Audit d'algorithme (cas Audit-Algorithme)
 scikit-learn>=1.4             # modele audite, metriques par sous-groupe
+scipy>=1.10                   # importe par les carnets d'audit (version affichee)
 shap>=0.44                    # attributions globales et par groupe
 lime>=0.2                     # explication locale d'un dossier

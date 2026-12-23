@@ -178,17 +178,17 @@ jamais faire regresser l'etat.
 
 ```bash
 # 1. creer l'arbre local (dry-run par defaut ; --apply pour ecrire)
-python scripts/coordination/debt_ledger.py init --state-dir <etat> --apply
+python scripts/coordination/ledger/debt_ledger.py init --state-dir <etat> --apply
 
 # 2. fabriquer une observation, imprimer l'appel MCP a poster (n'ecrit rien de partage)
-python scripts/coordination/debt_ledger.py append --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt \
     --entity jsboige/CoursIA#15545 --actor myia-po-2025:CoursIA-2 \
     --evidence "gh issue view 15545" --confidence high \
     --fields-json '{"state_class":"open-blocked","eat_hours":4.0}'
 #    -> ajouter --out-dir <etat>/issue-debt/spool pour garder une boite d'envoi locale
 
 # 3. plier (le snapshot precedent est repris automatiquement comme checkpoint)
-python scripts/coordination/debt_ledger.py reduce --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
     --events <export.json> --state-dir <etat>
 ```
 
@@ -209,7 +209,7 @@ Une ligne par couple `(machine, gpu_index)` — cle de ligne `<machine>#gpu<n>`,
 dashboard dedie est `CoursIA-gpu-reservation-ledger`.
 
 ```bash
-python scripts/coordination/debt_ledger.py append --ledger gpu-reservation \
+python scripts/coordination/ledger/debt_ledger.py append --ledger gpu-reservation \
     --entity myia-ai-01#gpu2 --actor myia-ai-01:CoursIA \
     --evidence "nvidia-smi" --confidence high \
     --fields-json '{"state":"held","holder":"myia-ai-01:CoursIA","workload":"PPO walk-forward",
@@ -335,6 +335,10 @@ python scripts/coordination/maintainer_doc.py harvest <export.docx> --out <recol
 # 3. publier la feuille : --dry-run écrit le HTML et n'appelle rien
 python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> --dry-run
 python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> [--stamp "<mention>"]
+# 3 bis. insérer une section dans un Doc tiers, sans écraser le reste
+python scripts/coordination/maintainer_doc.py insert-section --section <section.md> --dry-run
+python scripts/coordination/maintainer_doc.py insert-section --section <section.md> \
+    [--doc-id <id>] [--title "<titre>"] [--html-out <apercu.html>]
 # dernier export, dernière récolte, dernière publication, verdict de la garde
 python scripts/coordination/maintainer_doc.py status
 ```
@@ -369,6 +373,29 @@ message (il peut porter un jeton). Les deux chemins ont été exercés en réel
 le 15/12 : l'export a rendu un DOCX valide, et la publication, lancée par le
 coordinateur sous garde autorisée, se relit dans l'export suivant, qui porte
 la mention de mise à jour.
+
+**Insertion d'une section (`insert-section`), sans écraser.** La sous-commande
+ajoute un bloc Markdown (un `## Titre` et son corps) à un Doc désigné par
+`--doc-id` ou par la configuration. Le jeton n'ayant que le scope Drive,
+l'organe n'écrit pas dans le document en place : il **exporte** le Doc,
+fusionne la section dans le corps exporté, **republie** le tout en mode
+remplacement, puis **ré-exporte** pour vérifier. Le contenu d'origine est
+préservé octet pour octet autour du point d'insertion (le bloc inséré est
+délimité par deux marqueurs de section) ; trois gardes s'y opposent : le
+squelette des titres après écriture doit être celui d'avant plus le titre
+inséré, chaque bloc de la section doit se retrouver dans l'export de
+vérification, et le nouvel export doit porter le même squelette. Une garde
+violée sort en `1` sans déclarer l'insertion faite. `--dry-run` exporte le
+Doc (lecture), écrit le HTML fusionné et n'écrit rien dans le Doc. Aucun id
+de Doc ni compte ne vit dans le dépôt : le Doc cible vient de la
+configuration locale ou de `--doc-id`.
+
+**La même garde s'y applique.** La republication réécrit le Doc comme la
+publication de la feuille : l'insertion exige donc elle aussi une récolte
+postérieure au dernier écritage, et sort en `2` sans rien appeler sinon.
+« Dernier écritage » couvre les deux voies (publication et insertion) ;
+`--force` passe outre, explicitement, et l'événement porte
+`forced: true`.
 
 **Configuration locale, hors dépôt.** Le compte Google, l'id du Doc et l'id
 du dossier Drive ne vivent ni dans le code ni dans le dépôt :

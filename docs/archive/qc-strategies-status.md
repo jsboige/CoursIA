@@ -200,12 +200,12 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 | Notebook | Topic | Source |
 |----------|-------|--------|
 | `examples/Crypto-MultiCanal/research.ipynb` | Crypto MultiCanal analysis | QC project |
-| `examples/Sector-Momentum/deep_research_optimization.ipynb` | Sector momentum deep research | QC project |
-| `examples/Sector-Momentum/research_robustness.ipynb` | Sector momentum robustness | QC project |
+| `examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb` | Sector momentum deep research | QC project |
+| `examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb` | Sector momentum robustness | QC project |
 | `kit-transitoire/01-ML-RandomForest/research.ipynb` | ML RF course example | QC project |
 | `kit-transitoire/02-ML-XGBoost/research.ipynb` | XGBoost course example | QC project |
 | `kit-transitoire/03-Framework-Composite/research.ipynb` | Composite framework example | QC project |
-| `examples/Crypto-MultiCanal/research_archive.ipynb` | Archive | QC project |
+| `examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | Archive | QC project |
 
 ---
 
@@ -219,7 +219,7 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 | `Python/QC-Py-XX-*.ipynb` | (d) | Course material | `Python/QC-Py-15-Parameter-Optimization-Python.ipynb` |
 | `Python/QC-Py-Cloud-XX-*.ipynb` | (a) | QC Cloud descriptor | `Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` |
 | `Python/QC-Py-XX-<model>-Training.ipynb` | (c) | Local training | `Python/QC-Py-30-LSTM-Training-Python.ipynb` |
-| `ML-Training-Pipeline/*.ipynb` | (c) | Local training | `ML-Training-Pipeline/research_l4_decision_transformer.ipynb` |
+| `ML-Training-Pipeline/*.ipynb` | (c) | Local training | `ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb` |
 | `partner-course-quant-trading/` | (b) | QC Cloud + local | Course examples + kit-transitoire |
 
 ---

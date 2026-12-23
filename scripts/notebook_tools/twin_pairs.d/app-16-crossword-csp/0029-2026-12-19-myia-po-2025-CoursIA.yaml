@@ -1,0 +1,9 @@
+date: '2026-12-19'
+by: myia-po-2025:CoursIA
+python_sha: f984e84b9c4f779df45ac67a6709250dc468d34c
+csharp_sha: 9258be546b9d89626573f4d9fb261cd758afa157
+content_python_sha: 5955859a66b64c121c1e318f62a75990b996e62e0bdba6ad01571e236d37d572
+content_csharp_sha: 04130f7c3a02794cb30ae4396fa2df44cf72a32280b36e7751d458dee760a348
+reason: 'Relecture des deux jumeaux : precision du squelette Python sur couverture
+  et entrees mal formees, reexecution Python complete ; C# inchange.'
+audit_kind: manual

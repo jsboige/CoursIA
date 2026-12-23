@@ -96,7 +96,7 @@
       "branch": "fix/13797-update-branch",
       "cells_on_branch": 29,
       "cells_on_main": 25,
-      "note": "carnet Search-02c-QuikGraph au meme chemin ; contenu de la branche inclus dans celui de main"
+      "note": "carnet Search-02c-QuikGraph-CSharp au meme chemin ; contenu de la branche inclus dans celui de main"
     },
     {
       "branch": "fix/13932-fold-individaux-rebase",

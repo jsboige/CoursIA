@@ -30,8 +30,9 @@ The organ runs in TWO modes (review of #22527, squash-merge convention):
               mismatch means the document was revised without refreshing its
               header (``STALE_DATE``); a failing git call is a finding
               (``GIT_LOG_FAILED``), never a silent pass. Run it from the PR
-              HEAD checkout, not the merge ref: on the merge ref every touched
-              doc's last commit is the merge commit, dated at CI time.
+              HEAD checkout, or pass the PR head with ``--head``: on the merge
+              ref, the first-parent chain of ``HEAD`` follows the base and holds
+              none of the PR's commits, so the check would be vacuously green.
 
               A revision can also live INSIDE a merge commit: when the PR
               merges ``main`` and resolves a conflict on a doc, the resolution
@@ -243,7 +244,7 @@ def _header_match(lines: list[str]) -> re.Match | None:
 def _git(root: Path, *args: str) -> str:
     """Run git in ``root``; raises CalledProcessError/OSError on failure."""
     proc = subprocess.run(
-        ["git", "-C", str(root), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(root), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -253,10 +254,12 @@ def _git(root: Path, *args: str) -> str:
     return proc.stdout
 
 
-def _pr_own_commits(root: Path, base: str) -> list[tuple[str, list[str]]] | None:
+def _pr_own_commits(
+    root: Path, base: str, head: str = "HEAD"
+) -> list[tuple[str, list[str]]] | None:
     """The PR's OWN commits: (committer date, docs touched), most recent first.
 
-    The range is ``base..HEAD``, the merges are excluded, and only the FIRST
+    The range is ``base..head``, the merges are excluded, and only the FIRST
     parent chain is walked. Three properties are load-bearing, and the first
     two were false positives before (arbitration of the coordinator,
     2026-11-04):
@@ -285,7 +288,7 @@ def _pr_own_commits(root: Path, base: str) -> list[tuple[str, list[str]]] | None
     finding (fail-closed), never into a silent pass.
     """
     try:
-        out = _git(root, "log", f"{base}..HEAD", "--no-merges", "--first-parent",
+        out = _git(root, "log", f"{base}..{head}", "--no-merges", "--first-parent",
                    "--format=@@@%H %cs", "--name-only", "--", "docs/")
     except (subprocess.CalledProcessError, OSError):
         return None
@@ -343,7 +346,9 @@ def _merge_docs_differing_from_automerge(root: Path, sha: str) -> list[str]:
     return [line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()]
 
 
-def _merge_resolved_docs(root: Path, base: str) -> list[tuple[str, list[str]]]:
+def _merge_resolved_docs(
+    root: Path, base: str, head: str = "HEAD"
+) -> list[tuple[str, list[str]]]:
     """Conflict-resolving merges of the PR's first-parent chain:
     (committer date, docs resolved), most recent first.
 
@@ -353,7 +358,7 @@ def _merge_resolved_docs(root: Path, base: str) -> list[tuple[str, list[str]]]:
     docs ``main`` modified would become the PR's business again (#24482).
     """
     try:
-        out = _git(root, "log", f"{base}..HEAD", "--merges", "--first-parent",
+        out = _git(root, "log", f"{base}..{head}", "--merges", "--first-parent",
                    "--format=@@@%H %cs")
     except (subprocess.CalledProcessError, OSError):
         return []
@@ -388,8 +393,8 @@ def _perenne_docs(root: Path) -> list[Path]:
     return out
 
 
-def _changed_docs(root: Path, base: str) -> set[str] | None:
-    """Docs under docs/ changed between ``base`` and HEAD (repo-relative,
+def _changed_docs(root: Path, base: str, head: str = "HEAD") -> set[str] | None:
+    """Docs under docs/ changed between ``base`` and ``head`` (repo-relative,
     forward slashes), or None when git cannot answer (fail-closed).
 
     The PR's own commits decide WHEN a doc was revised (see
@@ -397,14 +402,14 @@ def _changed_docs(root: Path, base: str) -> set[str] | None:
     touched and then restored to the base content.
     """
     try:
-        out = _git(root, "diff", "--name-only", f"{base}...HEAD", "--", "docs/")
+        out = _git(root, "diff", "--name-only", f"{base}...{head}", "--", "docs/")
     except (subprocess.CalledProcessError, OSError):
         return None
     return {line.strip().replace("\\", "/") for line in out.splitlines() if line.strip()}
 
 
 def scan_perenne(
-    root: Path, baseline: int, base: str | None = None
+    root: Path, baseline: int, base: str | None = None, head: str = "HEAD"
 ) -> tuple[list[dict], dict]:
     """Check the coverage direction always, and the date direction only in
     PR mode (``base`` given), only for the docs the PR itself modifies."""
@@ -419,13 +424,15 @@ def scan_perenne(
     if base is None:
         touched = None  # tree mode: no date comparison at all
     else:
-        commits = _pr_own_commits(root, base)
+        commits = _pr_own_commits(root, base, head)
         if commits is None:
             findings.append(
                 {
                     "file": "docs/**",
                     "reason": "GIT_LOG_FAILED: ne peut pas lire git log "
-                    "{base}..HEAD --no-merges --name-only -- docs/".format(base=base),
+                    "{base}..{head} --no-merges --name-only -- docs/".format(
+                        base=base, head=head
+                    ),
                 }
             )
             touched = set()
@@ -437,7 +444,7 @@ def scan_perenne(
             # lives in the merge, invisible to ``--no-merges``. A doc that
             # only the base branch or main touched is not the PR's business
             # -- that finding belongs to the PR that made the change.
-            revisions = commits + _merge_resolved_docs(root, base)
+            revisions = commits + _merge_resolved_docs(root, base, head)
             revisions.sort(key=lambda entry: entry[0], reverse=True)  # ISO dates
             touched = set()
             for commit_date, files in revisions:  # most recent first
@@ -450,7 +457,7 @@ def scan_perenne(
             # nothing in it is the PR's to date (#27838, a revert of
             # docs/reference/cluster-agents.md reddened a PR that no longer
             # modified it). When git cannot answer, keep every touched doc.
-            net = _changed_docs(root, base)
+            net = _changed_docs(root, base, head)
             if net is not None:
                 touched &= net
 
@@ -498,9 +505,10 @@ def run(
     root: Path = REPO_ROOT,
     baseline: int = DEFAULT_BASELINE,
     base: str | None = None,
+    head: str = "HEAD",
 ) -> dict:
     root = Path(root).resolve()
-    findings, stats = scan_perenne(root, baseline, base=base)
+    findings, stats = scan_perenne(root, baseline, base=base, head=head)
     report = dict(stats)
     report.update(
         {
@@ -564,10 +572,21 @@ def main(argv: list[str] | None = None) -> int:
             "seulement (survit au squash-merge)."
         ),
     )
+    parser.add_argument(
+        "--head",
+        default="HEAD",
+        metavar="REV",
+        help=(
+            "tete de la PR (defaut HEAD). A passer quand le checkout est la ref "
+            "de FUSION : la chaine de premiers parents de HEAD y suit la base, "
+            "elle ne contient aucun commit de la PR et la garde rendrait un vert "
+            "vide. Le contenu des docs reste lu dans l'arbre de travail."
+        ),
+    )
     parser.add_argument("--json", action="store_true", help="sortie machine")
     args = parser.parse_args(argv)
 
-    report = run(root=args.root, baseline=args.baseline, base=args.base)
+    report = run(root=args.root, baseline=args.baseline, base=args.base, head=args.head)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

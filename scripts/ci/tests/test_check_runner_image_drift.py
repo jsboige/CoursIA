@@ -163,38 +163,72 @@ def test_le_pas_du_slot_ne_rougit_jamais():
     run = _pas_du_slot()
     assert "::error" not in run
     assert "exit 1" not in run
-    # Le repli : la tete de la PR d'abord, puis `main`, ou l'organe vit.
+    # Le repli : la tete de la PR d'abord, puis sa base, puis `main` --
+    # ou l'organe vit (#32529 : la base de la PR s'intercale entre les deux).
     assert "github.event.pull_request.head.sha" in run
-    assert re.search(r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" main;', run)
+    assert "github.event.pull_request.base.sha" in run
+    assert re.search(
+        r'for ref in "\$\{\{ github\.event\.pull_request\.head\.sha \}\}" '
+        r'"\$\{\{ github\.event\.pull_request\.base\.sha \}\}" main;',
+        run,
+    )
 
 
 def _jouer_le_pas(
-    tmp_path: Path, organe_sur: set[str], expiration: bool = False
+    tmp_path: Path,
+    organe_sur: set[str],
+    expiration: bool = False,
+    succes_tardif: bool = False,
 ) -> subprocess.CompletedProcess:
-    """Joue le pas reel avec curl simule, y compris les expirations."""
+    """Joue le pas reel avec curl simule, y compris les expirations.
+
+    `succes_tardif` : la tete et la base de la PR expirent, `main` repond --
+    le cas que la reserve du coordinateur du 17/12 nomrait ("deux expirations
+    puis succes tardif"), absent des six reponses simulees d'alors.
+    """
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     curl = bin_dir / "curl"
     refs = " ".join(sorted(organe_sur))
-    curl.write_text(
-        "#!/bin/sh\n"
-        + ("[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n" if expiration else "")
-        + (f"echo timeout >> '{tmp_path / 'timeouts'}'\nexit 28\n" if expiration else "")
-        + "url=''; dest=''\n"
-        "while [ $# -gt 0 ]; do\n"
-        "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
-        "done\n"
-        f"for ref in {refs}; do\n"
-        "  case \"$url\" in *\"/$ref/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;; esac\n"
-        "done\n"
-        "exit 22\n",
-        encoding="utf-8",
-    )
+    if succes_tardif:
+        corps = (
+            "#!/bin/sh\n"
+            "[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n"
+            "url=''; dest=''\n"
+            "while [ $# -gt 0 ]; do\n"
+            "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
+            "done\n"
+            "case \"$url\" in\n"
+            "  *\"/main/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;;\n"
+            "esac\n"
+            f"echo timeout >> '{tmp_path / 'timeouts'}'\n"
+            "exit 28\n"
+        )
+    else:
+        corps = (
+            "#!/bin/sh\n"
+            + ("[ \"$2\" = --max-time ] && [ \"$3\" = 15 ] || exit 99\n" if expiration else "")
+            + (f"echo timeout >> '{tmp_path / 'timeouts'}'\nexit 28\n" if expiration else "")
+            + "url=''; dest=''\n"
+            "while [ $# -gt 0 ]; do\n"
+            "  case \"$1\" in -o) dest=\"$2\"; shift 2;; http*) url=\"$1\"; shift;; *) shift;; esac\n"
+            "done\n"
+            f"for ref in {refs}; do\n"
+            "  case \"$url\" in *\"/$ref/\"*) printf 'print(\"scripts du slot : a jour\")\\n' > \"$dest\"; exit 0;; esac\n"
+            "done\n"
+            "exit 22\n"
+        )
+    curl.write_text(corps, encoding="utf-8")
     curl.chmod(0o755)
     python3 = bin_dir / "python3"
     python3.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
     python3.chmod(0o755)
-    script = _pas_du_slot().replace("${{ github.event.pull_request.head.sha }}", "tete0123")
+    # GitHub substitue les expressions AVANT bash : le shim doit les
+    # remplacer toutes les deux, sinon `${{ ... }}` reste litteral et bash
+    # echoue sur une substitution invalide.
+    script = (_pas_du_slot()
+              .replace("${{ github.event.pull_request.head.sha }}", "tete0123")
+              .replace("${{ github.event.pull_request.base.sha }}", "base0456"))
     env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
                RUNNER_TEMP=str(tmp_path), GITHUB_STEP_SUMMARY=str(tmp_path / "summary.md"))
     return subprocess.run(["bash", "-c", script], capture_output=True, text=True,
@@ -221,11 +255,43 @@ def test_organe_introuvable_partout_avertit_sans_rougir(tmp_path):
 
 @pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
                     reason="le pas tourne sous bash sur un slot Linux")
-def test_double_expiration_reserve_la_marge_et_avertit(tmp_path):
+def test_expiration_de_toutes_les_refs_reserve_la_marge_et_avertit(tmp_path):
+    """Toutes les refs expirent : une tentative de 15 s par ref, pas plus.
+
+    Le pas essaie trois refs (tete, base de la PR, main) : trois tentatives
+    de 15 s, soit 45 s sur les 120 s du pas, plus 2 x 30 s pour la sonde de
+    l'organe. L'enveloppe reste bornee et le pas avertit, il ne rougit pas.
+    """
     proc = _jouer_le_pas(tmp_path, set(), expiration=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert (tmp_path / "timeouts").read_text(encoding="utf-8").splitlines() == [
-        "timeout", "timeout"
+        "timeout", "timeout", "timeout"
     ]
     assert "::warning" in proc.stdout
+    assert "::error" not in proc.stdout
+
+
+@pytest.mark.skipif(os.name == "nt" or shutil.which("bash") is None,
+                    reason="le pas tourne sous bash sur un slot Linux")
+def test_deux_expirations_puis_succes_tardif_produit_le_diagnostic(tmp_path):
+    """Tete et base expirent, `main` repond : le diagnostic sort quand meme.
+
+    Reserve du coordinateur (17/12) : deux expirations suffisent a couper le
+    pas avant la NOTE, et une reussite tardive laisse peu de temps aux deux
+    lectures de la sonde. Les reponses simulees d'alors (toutes reussies ou
+    toutes expirees) ne couvraient pas ce cas-ci.
+
+    Le pas tente les trois refs dans l'ordre : deux tentatives de 15 s
+    echeouees, puis `main` repond -- l'organe est donc trouve, la sonde
+    s'execute, le diagnostic est produit. Le pas ne rougit jamais.
+    """
+    proc = _jouer_le_pas(tmp_path, set(), succes_tardif=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    # Deux tentatives d'echec, puis la reussite sur `main` : 2 et non 3.
+    assert (tmp_path / "timeouts").read_text(encoding="utf-8").splitlines() == [
+        "timeout", "timeout"
+    ]
+    assert "organe recupere depuis la ref main" in proc.stdout
+    # La sonde s'est executee : son rapport est dans la sortie du pas.
+    assert "scripts du slot : a jour" in proc.stdout
     assert "::error" not in proc.stdout

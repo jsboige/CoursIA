@@ -306,7 +306,8 @@ class InferenceSolver:
                   "empty_rectangle", "xy_wing", "xyz_wing", "remote_pairs",
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
-                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
+                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+                  "bug_plus_one", "xor_coloring")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1813,6 +1814,118 @@ class InferenceSolver:
                     return step
         return None
 
+    def _bug_plus_one(self) -> Optional[Step]:
+        """Une technique d'unicite : un candidat evite une seconde completion.
+
+        En retirant le candidat surnumeraire, chaque case vide est bivalente
+        et chaque chiffre manquant a exactement deux positions par unite.
+        Toute completion evitant ce candidat admet alors une completion
+        distincte obtenue en echangeant les deux candidats de chaque case.
+        La deduction suppose donc que la grille possede une solution unique.
+        """
+        empty = [(r, c) for r in range(9) for c in range(9)
+                 if not self.grid[r][c]]
+        triples = [(r, c) for r, c in empty if len(self.cands[r][c]) == 3]
+        if len(triples) != 1 or any(len(self.cands[r][c]) != 2
+                                    for r, c in empty if (r, c) != triples[0]):
+            return None
+        row, col = triples[0]
+        for extra in sorted(self.cands[row][col]):
+            valid = True
+            for _, unit in self._all_units():
+                present = {self.grid[r][c] for r, c in unit if self.grid[r][c]}
+                for digit in range(1, 10):
+                    count = sum(digit in self.cands[r][c]
+                                and not ((r, c) == (row, col) and digit == extra)
+                                for r, c in unit if not self.grid[r][c])
+                    if count != (0 if digit in present else 2):
+                        valid = False
+                        break
+                if not valid:
+                    break
+            if valid:
+                elims = self._place(row, col, extra)
+                return Step(0, "bug_plus_one",
+                            f"unicite BUG+1 : case ({row},{col}), candidat {extra}",
+                            placements=[(row, col, extra)], eliminations=elims,
+                            grid_after=grid_to_string(self.grid))
+        return None
+
+    def _xor_coloring(self) -> Optional[Step]:
+        """Colorie les liens exclusifs entre candidats, sans hypothese d'unicite.
+
+        Les deux candidats d'une case bivalente et les deux places d'un chiffre
+        dans une unite sont des paires XOR. Dans une composante connexe
+        bipartie, une couleur entiere est vraie et l'autre fausse. Un candidat
+        incompatible avec au moins un membre de chaque couleur est donc faux.
+        Les composantes impaires sont ignorees : elles ne certifient pas un etat
+        valide. Le graphe est construit avant toute elimination.
+        """
+        Node = Tuple[int, int, int]
+        links: Dict[Node, Set[Node]] = {}
+
+        def connect(a: Node, b: Node) -> None:
+            links.setdefault(a, set()).add(b)
+            links.setdefault(b, set()).add(a)
+
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if self.grid[r][c] == 0 else []
+                if len(values) == 2:
+                    connect((r, c, values[0]), (r, c, values[1]))
+        units = (
+            [[(r, c) for c in range(9)] for r in range(9)]
+            + [[(r, c) for r in range(9)] for c in range(9)]
+            + [[(3 * br + i, 3 * bc + j) for i in range(3) for j in range(3)]
+               for br in range(3) for bc in range(3)]
+        )
+        for unit in units:
+            for value in range(1, 10):
+                spots = [(r, c, value) for r, c in unit
+                         if self.grid[r][c] == 0 and value in self.cands[r][c]]
+                if len(spots) == 2:
+                    connect(*spots)
+
+        def conflicts(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        colors: Dict[Node, int] = {}
+        for start in sorted(links):
+            if start in colors:
+                continue
+            colors[start] = 0
+            component = [start]
+            bipartite = True
+            for node in component:
+                for neighbor in sorted(links[node]):
+                    if neighbor not in colors:
+                        colors[neighbor] = 1 - colors[node]
+                        component.append(neighbor)
+                    elif colors[neighbor] == colors[node]:
+                        bipartite = False
+            if not bipartite:
+                continue
+            groups = [[n for n in component if colors[n] == color]
+                      for color in (0, 1)]
+            for r in range(9):
+                for c in range(9):
+                    if self.grid[r][c] != 0:
+                        continue
+                    for value in sorted(self.cands[r][c]):
+                        target = (r, c, value)
+                        if all(any(conflicts(target, n) for n in group)
+                               for group in groups):
+                            self.cands[r][c].remove(value)
+                            return Step(0, "xor_coloring",
+                                        f"candidat ({r},{c})={value} incompatible "
+                                        f"avec les couleurs XOR {sorted(groups[0])} "
+                                        f"et {sorted(groups[1])}",
+                                        eliminations=[target],
+                                        grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1854,6 +1967,8 @@ class InferenceSolver:
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,
+            "bug_plus_one": self._bug_plus_one,
+            "xor_coloring": self._xor_coloring,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]

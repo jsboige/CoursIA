@@ -1,0 +1,10 @@
+date: '2026-12-18'
+by: myia-po-2025:CoursIA
+python_sha: c806a1046220c8e82200b0b0dbda6c565b684faf
+csharp_sha: 9258be546b9d89626573f4d9fb261cd758afa157
+content_python_sha: 40b0071d7a8067100218983dcbe203225f8abbb6544eadc374ffbe25cdd5a011
+content_csharp_sha: 04130f7c3a02794cb30ae4396fa2df44cf72a32280b36e7751d458dee760a348
+reason: Lecture des deux carnets déjà réalisée ; correction uniquement de la prose
+  Python, durées variables et borne de recherche, sans modification du code ni des
+  sorties. Socle CSP commun préservé.
+audit_kind: manual

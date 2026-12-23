@@ -30,7 +30,9 @@ Ce que fait cet organe
    un constat de regression d'un constat de derive historique, et c'est ce qui
    evite de faire rougir, a chaque PR, les carnets legacy d'une serie en cours
    de convergence. Le mode `--state` (sans base) compare l'etat brut : il sert
-   au recensement d'un carnet donne, et aux controles.
+   au recensement d'un carnet donne, et aux controles. Un carnet **renomme** est compare a sa
+   base, lue a son ancien chemin : un renommage pur n'introduit rien, la
+   derive que la base portait deja reste historique.
 
    Le provisionnement etranger, lui, est signale **sur l'etat** : son
    dommage se produit a l'execution, pas a l'edition. C'est le cas
@@ -157,17 +159,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = Path(__file__).resolve().parent / "lib_versions_manifest.json"
 
 # Racine des series de carnets. Une canonique **par serie** s'ecrit
-# relative a ce prefixe (`RL`, `ML/DataScienceWithAgents/04-Vision`) : le
-# lecteur ne repetera pas le long prefixe a chaque entree.
+# relative a ce prefixe (`ML/ApprentissageParRenforcement`,
+# `ML/DataScienceWithAgents/04-Vision`) : le lecteur ne repetera pas le long
+# prefixe a chaque entree.
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
 
 def series_path(notebook_relative: str) -> str:
     """Chemin d'un carnet (ou d'un prefixe de serie) relatif aux series.
 
-    Un prefixe ecrit avec la racine des series (`MyIA.AI.Notebooks/RL`) et
-    un prefixe ecrit sans (`RL`) designent la meme serie : la normalisation
-    les ramene au meme etat.
+    Un prefixe ecrit avec la racine des series
+    (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement`) et un prefixe ecrit
+    sans (`ML/ApprentissageParRenforcement`) designent la meme serie : la normalisation les
+    ramene au meme etat.
     """
     prefix = NOTEBOOKS_ROOT + "/"
     if notebook_relative.startswith(prefix):
@@ -178,9 +182,10 @@ def series_path(notebook_relative: str) -> str:
 def _series_covers(series_key: str, notebook_relative: str) -> bool:
     """Vrai si le prefixe de serie couvre le carnet, a la frontiere d'un segment.
 
-    `RL` couvre `RL/RL-06-DQN-Policy-Gradient-Python.ipynb` et
-    `RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb` ; il ne couvre pas
-    `RLance/...` -- la frontiere est un segment, pas un prefixe de chaines.
+    `ML` couvre `ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb` et
+    `ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb` ;
+    il ne couvre pas `ML.Net/...` -- la frontiere est un segment, pas un
+    prefixe de chaines.
     """
     key = series_path(notebook_relative)
     entry = series_key.strip("/")
@@ -1011,8 +1016,8 @@ def delta_findings(
 # numeriques. La notation scientifique (`2.22e-16`) et les metriques (`0.4014`)
 # ne sont pas des versions : exiger trois composantes les ecarte, la ou un
 # motif plus permissif les aurait confondues avec des versions -- cas mesure
-# sur `3.2-Optimisateurs.ipynb` (`ecart max apres 1 pas NumPy vs torch =
-# 2.22e-16`) et `3.3-Regularisation.ipynb` (`numpy=0.4014 | torch=0.4007`).
+# sur `DL-02-Optimisateurs-Python.ipynb` (`ecart max apres 1 pas NumPy vs torch =
+# 2.22e-16`) et `DL-03-Regularisation-Python.ipynb` (`numpy=0.4014 | torch=0.4007`).
 _OBSERVED_VERSION = r"(\d+\.\d+\.\d+(?:\.\d+)*(?:\+[0-9A-Za-z][0-9A-Za-z.+-]*)?)"
 
 
@@ -1108,7 +1113,7 @@ def delta_mention_findings(
 
 def _git(repo_root: Path, args: list[str]) -> tuple[int, str, str]:
     proc = subprocess.run(
-        ["git", "-C", str(repo_root)] + args,
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root)] + args,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -1135,6 +1140,13 @@ def _split_range(revision_range: str) -> tuple[str, str]:
     return "", revision_range.strip()
 
 
+def _comparison_start(repo_root: Path, revision_range: str) -> tuple[str | None, str]:
+    """Point de comparaison d'un intervalle : (merge-base, revision de depart)."""
+    left, right = _split_range(revision_range)
+    base = _merge_base(repo_root, left, right) if left else None
+    return base, base or left
+
+
 def changed_notebooks(repo_root: Path, revision_range: str) -> tuple[list[Path], str | None]:
     """Liste les carnets modifies dans un intervalle git.
 
@@ -1143,9 +1155,8 @@ def changed_notebooks(repo_root: Path, revision_range: str) -> tuple[list[Path],
     (cf #23070 : la lecture en deux points attribue a la PR les changements
     venus de la base).
     """
-    left, right = _split_range(revision_range)
-    base = _merge_base(repo_root, left, right) if left else None
-    start = base or left
+    _left, right = _split_range(revision_range)
+    base, start = _comparison_start(repo_root, revision_range)
     code, out, err = _git(
         repo_root,
         ["diff", "--name-only", "--diff-filter=ACMR", f"{start}...{right}"],
@@ -1165,6 +1176,38 @@ def changed_notebooks(repo_root: Path, revision_range: str) -> tuple[list[Path],
             if candidate.is_file():
                 paths.append(candidate)
     return paths, base
+
+
+def renamed_notebooks(repo_root: Path, revision_range: str) -> dict[str, str]:
+    """Carnets renommes dans un intervalle : chemin a la tete -> chemin de la base.
+
+    La base d'un carnet renomme se lit a son **ancien** chemin. Lue au chemin
+    de la tete, elle est absente : le carnet passe pour neuf, le delta
+    degeneere en etat, et la derive historique de la base (epinglage, version
+    chargee, fait de siege) est imputee a un renommage qui n'y a pas touche
+    (cas mesure : PR #33130 -- un carnet renomme sans re-execution, sa
+    version de torch chargee en base rouge comme un recul introduit).
+
+    Les chemins sortent en forme brute (`-z`) : la forme quotee de git ne
+    compare a aucun chemin lu sur le disque. Un intervalle que git ne sait
+    pas lire rend une table vide, c'est-a-dire le comportement d'avant le
+    correctif -- un faux rouge possible, jamais un faux vert.
+    """
+    _left, right = _split_range(revision_range)
+    _base, start = _comparison_start(repo_root, revision_range)
+    args = ["diff", "--name-status", "-z", "-M", "--diff-filter=R"]
+    code, out, _err = _git(repo_root, [*args, f"{start}...{right}"])
+    if code != 0:
+        code, out, _err = _git(repo_root, [*args, start, right])
+    if code != 0:
+        return {}
+    table: dict[str, str] = {}
+    fields = out.split("\0")
+    for index in range(0, len(fields) - 2, 3):
+        status, old, new = fields[index : index + 3]
+        if status.startswith("R") and new.endswith(".ipynb"):
+            table[new] = old
+    return table
 
 
 class BaseReadError(RuntimeError):
@@ -2553,6 +2596,9 @@ def main(argv: list[str] | None = None) -> int:
         except RuntimeError as exc:
             print(f"ERREUR : {exc}", file=sys.stderr)
             return 2
+        # La base d'un carnet renomme se lit a son ancien chemin : sans cette
+        # table, il passait pour neuf et sa derive heritee rougissait.
+        renamed = renamed_notebooks(repo_root, args.changed)
         for notebook in targets:
             relative = _relative_to_repo(notebook, repo_root)
             head_payload = payload_from_file(notebook)
@@ -2588,7 +2634,9 @@ def main(argv: list[str] | None = None) -> int:
                     )
             else:
                 try:
-                    base_payload = notebook_at(repo_root, base, relative)
+                    base_payload = notebook_at(
+                        repo_root, base, renamed.get(relative, relative)
+                    )
                 except BaseReadError as exc:
                     # Point 6 : une base qu'on ne sait pas lire n'est pas
                     # « un carnet neuf » -- c'est une lecture en echec, nommee.

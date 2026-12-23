@@ -10,8 +10,8 @@ Strategy:
   Phase 3: Mixed curriculum (easy + medium + hard)
 
 Usage:
-  python scripts/sudoku_finetune.py --checkpoint sudoku_models/sweep_h256_s16_best.pt
-  python scripts/sudoku_finetune.py --checkpoint sudoku_models/sweep_h128_s16_best.pt --phase curriculum
+  python scripts/sudoku/finetune.py --checkpoint sudoku_models/sweep_h256_s16_best.pt
+  python scripts/sudoku/finetune.py --checkpoint sudoku_models/sweep_h128_s16_best.pt --phase curriculum
 """
 
 import os

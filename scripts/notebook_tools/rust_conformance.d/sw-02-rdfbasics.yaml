@@ -1,0 +1,400 @@
+# Conformité différentielle de SW-02-RDFBasics (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33025, Tolerances, cellule 7) : invariants, pas le committé : chaque triplet ajouté une fois, rendu par `n3` (`"30"^^xsd:integer`) ; `Nombre de triples dans le graphe : 7`
+#   - c10_text: valeur non comparée, déclarée par la spec (#33025, Tolerances, cellule 10) : écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes -- 12 morceaux mesurés
+#   - c15_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33025, Tolerances, cellule 15) : invariants, pas le committé : chaque triplet en N-Triples (`"30"^^<…#integer>`) ; JSON-LD : `@type` en liste, `{"@type": "…#integer", "@value": 30}`
+#   - c18_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33025, Tolerances, cellule 18) : invariants, pas le committé : les 4 triplets de `Example.ttl` (`dc:title`, `ex:editor`, `ex:fullname`, `ex:homePage`), un seul noeud anonyme ; `Triples charges depuis Example.ttl : 4`
+#   - c33_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#33025, Tolerances, cellule 33) : invariants, pas le committé : Turtle de rdflib (préfixes ex, foaf, rdfs, schema, xsd ; publication entre crochets) ; `=== Auteurs trouves avec SPARQL ===`, `Alice Martin`, `Bob Dupont`
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c10_text : valeur non comparée, déclarée par la spec (#33025, Tolerances, cellule 10) : écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes
+- name: "SW-02-RDFBasics"
+  family: "SymbolicAI/SemanticWeb"
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb
+  known_differences:
+    - "Le portage Rust suit la structure du jumeau Python : 45 cellules de chaque cote (15 de code, 30 markdown), 24 des 25 titres de section apparies, 3 des 4 exercices apparies, 11 cellules d'interpretation de chaque cote (check_twin_alignment, mesure du 2026-12-20, lane myia-ai-01:vllm, PR #33054). Ecarts entre le Python et le Rust, declares ci-dessous : le titre d'ouverture propre a chaque langue (« RDF en Python avec rdflib - Fondamentaux » cote Python, « RDF en Rust avec la bibliothèque standard - Fondamentaux » cote Rust) et l'exercice « Exercice 2 : Explorer et filtrer un graphe charge », compte cote Python seulement (l'en-tete est aussi a la cellule 37 cote Rust, mais sa cellule de code 38 n'est pas reconnue comme un stub par count_exercises_in_notebook : en-tete numerote sans stub, regle #12305 ; 3 exercices comptes cote Rust contre 4 cote Python). Les ecarts entre le Rust et le C# sont ceux du Python et du C#, a cet exercice 2 pres, et sont declares par les deux lignes suivantes."
+    - "Structure propre au C#, non alignee par index : Python (45 cellules) et Rust (45 cellules) contre C# (56 cellules), mesure le 2026-12-20. Le C# porte 31 titres de section et 14 cellules d'interpretation contre 25 titres et 11 cellules d'interpretation cote Python et cote Rust ; 7 titres seulement s'apparient. Le C# commente ses resultats dans des sections de lecture titrées, la ou le Python et le Rust portent 11 cellules d'interpretation en tete de cellule chacun. Ses 4 exercices sont propres au C# : « Exercice 1 : Construire un graphe avec les 3 types de noeuds » ; « Exercice 2 : Serialiser un graphe dans les 4 formats » ; « Exercice 3 : Créer un graphe RDF complet avec namespaces » ; « Exercice de synthese : a vous de jouer ». Sections qui n'existent que cote C# : « Les fondamentaux de RDF : Triplets, Noeuds et Serialisation » ; « 0. Installation de dotNetRDF » ; « 1. Les triplets RDF » ; « Anatomie d'un triplet » ; « 2.1 URI Nodes (`IUriNode`) » ; « 2.2 Blank Nodes (`IBlankNode`) » ; « 2.3 Literal Nodes (`ILiteralNode`) » ; « Recapitulatif : les trois types ensemble » ; « 3. Espaces de noms et prefixes » ; « Le problème des URIs longues » ; « Resolution et reduction d'URIs » ; « 4.1 NTriples : le format le plus simple » ; « 4.2 Turtle : le format lisible » ; « 4.3 RDF/XML : le format historique » ; « 4.4 JSON-LD : le format moderne » ; « Comparaison des 4 formats » ; « 5. Exemple guide 1 : Modeliser un reseau social » ; « 6. Exemple guide 2 : Comparer les tailles de serialisation » ; « Exercice 1 : Construire un graphe avec les 3 types de noeuds » ; « Exercice 2 : Serialiser un graphe dans les 4 formats » ; « Exercice 3 : Créer un graphe RDF complet avec namespaces » ; « Exercice de synthese : a vous de jouer » ; « Ce qui vient ensuite » ; « References »."
+    - "Sections du Python et du Rust absentes du C# : « RDF en Python avec rdflib - Fondamentaux » cote Python et « RDF en Rust avec la bibliothèque standard - Fondamentaux » cote Rust ; puis les 16 memes titres des deux cotes : « 1. Installation et Imports » ; « 2. Créer un Graphe et Ajouter des Triples » ; « 5. Charger un Fichier Existant » ; « 6. Tableau de Correspondance dotNetRDF / rdflib » ; « Différences philosophiques » ; « 7. Interroger un graphe avec SPARQL » ; « Exemple guide : Première requête SPARQL SELECT » ; « Exemple guide 1 : Reproduire le graphe \"Hello World\" de SW-2 » ; « Exemple guide 2 : Graphe de livre avec tous les types de noeuds » ; « Exemple guide 3 : Construire un graphe RDF complet » ; « Contraintes » ; « Exercice 1 : Créer un graphe de cours » ; « Exercice 2 : Explorer et filtrer un graphe charge » ; « Exercice 3 : Compter les amis d'Alice avec SPARQL » ; « Exercice de synthese : Construire un graphe pour un reseau social » ; « Prochaines étapes » ; « Resume et perspectives » cote Python et « Résumé et perspectives » cote Rust. Exercices du Python et du Rust absents du C# : « Exercice 1 : Créer un graphe de cours » ; « Exercice 3 : Compter les amis d'Alice avec SPARQL » ; « Exercice de synthese : Construire un graphe pour un reseau social » ; le Python porte en plus « Exercice 2 : Explorer et filtrer un graphe charge », non compte cote Rust (en-tete numerote sans stub, ci-dessus) : 4 exercices comptes cote Python, 3 cote Rust, aucun ne correspond aux 4 exercices du C#."
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 4 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33025, Tolerances, cellule 7) : invariants, pas le committé : chaque triplet ajouté une fois, rendu par `n3` (`\"30\"^^xsd:integer`) ; `Nombre de triples dans le graphe : 7`"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 7 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l1
+      description: "Sortie de la cellule 10, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(URIRef\\ \\ \\ \\ \\ \\ \\ :\\ http://example\\.org/Alice)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(URIRef\\ \\ \\ \\ \\ \\ \\ :\\ http://example\\.org/Alice)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l2
+      description: "Sortie de la cellule 10, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ type\\ \\ \\ \\ \\ \\ \\ :\\ URIRef)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ type\\ \\ \\ \\ \\ \\ \\ :\\ URIRef)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l4
+      description: "Sortie de la cellule 10, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(BNode\\ \\ \\ \\ \\ \\ \\ \\ :)[ \\t\\f\\v]+(?:(?:b1|Nf48655a594f44e21b379e3c535cdcc2a))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(BNode\\ \\ \\ \\ \\ \\ \\ \\ :)[ \\t\\f\\v]+(?:(?:b1|Nf48655a594f44e21b379e3c535cdcc2a))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l5
+      description: "Sortie de la cellule 10, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ type\\ \\ \\ \\ \\ \\ \\ :\\ BNode)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ type\\ \\ \\ \\ \\ \\ \\ :\\ BNode)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l7
+      description: "Sortie de la cellule 10, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(Literal\\ examples:)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(Literal\\ examples:)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l8
+      description: "Sortie de la cellule 10, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ simple\\ \\ \\ \\ \\ :\\ value='Hello\\ World'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=\\(none\\)\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ simple\\ \\ \\ \\ \\ :\\ value='Hello\\ World'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=\\(none\\)\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l9
+      description: "Sortie de la cellule 10, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ lang=fr\\ \\ \\ \\ :\\ value='Bonjour\\ le\\ monde'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=\\(none\\)\\ \\ lang=fr)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ lang=fr\\ \\ \\ \\ :\\ value='Bonjour\\ le\\ monde'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=\\(none\\)\\ \\ lang=fr)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l10
+      description: "Sortie de la cellule 10, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ integer\\ \\ \\ \\ :\\ value=42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#integer\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ integer\\ \\ \\ \\ :\\ value=42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#integer\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l11
+      description: "Sortie de la cellule 10, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ double\\ \\ \\ \\ \\ :\\ value=3\\.14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#double\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ double\\ \\ \\ \\ \\ :\\ value=3\\.14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#double\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l12
+      description: "Sortie de la cellule 10, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ boolean\\ \\ \\ \\ :\\ value=True\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#boolean\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ boolean\\ \\ \\ \\ :\\ value=True\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#boolean\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l13
+      description: "Sortie de la cellule 10, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ date\\ \\ \\ \\ \\ \\ \\ :\\ value=datetime\\.date\\(2025,\\ 1,\\ 15\\)\\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#date\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ date\\ \\ \\ \\ \\ \\ \\ :\\ value=datetime\\.date\\(2025,\\ 1,\\ 15\\)\\ \\ \\ \\ \\ \\ datatype=http://www\\.w3\\.org/2001/XMLSchema\\#date\\ \\ lang=\\(none\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_structure
+      description: "Sortie de la cellule 10 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : étiquette du noeud anonyme tirée de uuid4 par rdflib, numérotée par le portage ; une seule ligne concernée ; 12 autres lignes exactes » (#33025, Tolerances, cellule 10) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*\\s*(URIRef)[ \\t\\f\\v]+:[ \\t\\f\\v]+http://example\\.org/Alice[ \\t]*\\r?\\n[ \\t]*type[ \\t\\f\\v]+:[ \\t\\f\\v]+URIRef[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*BNode[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:(?:b1|Nf48655a594f44e21b379e3c535cdcc2a))[ \\t]*\\r?\\n[ \\t]*type[ \\t\\f\\v]+:[ \\t\\f\\v]+BNode[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Literal[ \\t\\f\\v]+examples:[ \\t]*\\r?\\n[ \\t]*simple[ \\t\\f\\v]+:[ \\t\\f\\v]+value='Hello[ \\t\\f\\v]+World'[ \\t\\f\\v]+datatype=\\(none\\)[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*lang=fr[ \\t\\f\\v]+:[ \\t\\f\\v]+value='Bonjour[ \\t\\f\\v]+le[ \\t\\f\\v]+monde'[ \\t\\f\\v]+datatype=\\(none\\)[ \\t\\f\\v]+lang=fr[ \\t]*\\r?\\n[ \\t]*integer[ \\t\\f\\v]+:[ \\t\\f\\v]+value=42[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#integer[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*double[ \\t\\f\\v]+:[ \\t\\f\\v]+value=3\\.14[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#double[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*boolean[ \\t\\f\\v]+:[ \\t\\f\\v]+value=True[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#boolean[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*date[ \\t\\f\\v]+:[ \\t\\f\\v]+value=datetime\\.date\\(2025,[ \\t\\f\\v]+1,[ \\t\\f\\v]+15\\)[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#date[ \\t\\f\\v]+lang=\\(none\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*\\s*(URIRef)[ \\t\\f\\v]+:[ \\t\\f\\v]+http://example\\.org/Alice[ \\t]*\\r?\\n[ \\t]*type[ \\t\\f\\v]+:[ \\t\\f\\v]+URIRef[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*BNode[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:(?:b1|Nf48655a594f44e21b379e3c535cdcc2a))[ \\t]*\\r?\\n[ \\t]*type[ \\t\\f\\v]+:[ \\t\\f\\v]+BNode[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Literal[ \\t\\f\\v]+examples:[ \\t]*\\r?\\n[ \\t]*simple[ \\t\\f\\v]+:[ \\t\\f\\v]+value='Hello[ \\t\\f\\v]+World'[ \\t\\f\\v]+datatype=\\(none\\)[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*lang=fr[ \\t\\f\\v]+:[ \\t\\f\\v]+value='Bonjour[ \\t\\f\\v]+le[ \\t\\f\\v]+monde'[ \\t\\f\\v]+datatype=\\(none\\)[ \\t\\f\\v]+lang=fr[ \\t]*\\r?\\n[ \\t]*integer[ \\t\\f\\v]+:[ \\t\\f\\v]+value=42[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#integer[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*double[ \\t\\f\\v]+:[ \\t\\f\\v]+value=3\\.14[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#double[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*boolean[ \\t\\f\\v]+:[ \\t\\f\\v]+value=True[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#boolean[ \\t\\f\\v]+lang=\\(none\\)[ \\t]*\\r?\\n[ \\t]*date[ \\t\\f\\v]+:[ \\t\\f\\v]+value=datetime\\.date\\(2025,[ \\t\\f\\v]+1,[ \\t\\f\\v]+15\\)[ \\t\\f\\v]+datatype=http://www\\.w3\\.org/2001/XMLSchema\\#date[ \\t\\f\\v]+lang=\\(none\\)\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 13 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33025, Tolerances, cellule 15) : invariants, pas le committé : chaque triplet en N-Triples (`\"30\"^^<…#integer>`) ; JSON-LD : `@type` en liste, `{\"@type\": \"…#integer\", \"@value\": 30}`"
+        csharp:
+          absent: "La cellule C# 15 diffère du texte Python (ligne 1 : « Plain literal   : \"Hello World\" » contre « === Format N-Triples === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33025, Tolerances, cellule 18) : invariants, pas le committé : les 4 triplets de `Example.ttl` (`dc:title`, `ex:editor`, `ex:fullname`, `ex:homePage`), un seul noeud anonyme ; `Triples charges depuis Example.ttl : 4`"
+        csharp:
+          absent: "La cellule C# 18 diffère du texte Python (ligne 1 : « Graphe avec 9 triplets : » contre « Triples charges depuis Example.ttl : 4 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 diffère du texte Python (ligne 1 : « Graphe de reference cree : 6 triplets. » contre « Nombre de triples : 2 (attendu: 2) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 30 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#33025, Tolerances, cellule 33) : invariants, pas le committé : Turtle de rdflib (préfixes ex, foaf, rdfs, schema, xsd ; publication entre crochets) ; `=== Auteurs trouves avec SPARQL ===`, `Alice Martin`, `Bob Dupont`"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 33 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 36 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 38 diffère du texte Python (ligne 1 : « === Format JSON-LD === » contre « Graphe charge : 4 triples » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c40_text
+      description: "Sortie de la cellule 40, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 40 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 42 diffère du texte Python (ligne 1 : « Reseau social : 17 triplets » contre « Exercice a completer : construisez un graphe RDF pour un res… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

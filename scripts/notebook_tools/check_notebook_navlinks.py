@@ -110,7 +110,7 @@ SUBMODULE_PATHS = _load_submodule_paths()
 def _git_tracked_notebooks() -> set[str] | None:
     """Return set of git-tracked .ipynb paths under NOTEBOOKS_ROOT, or None if not in a git repo.
 
-    Mirrors generate_catalog.py + scripts/lean/regression-scan.py:_git_tracked_files
+    Mirrors generate_catalog.py + scripts/notebook_tools/regression_scan.py:_git_tracked_files
     so axis-2 audits never report on gitignored notebooks (e.g. Papermill `_output.ipynb`
     artefacts, local lean-workspace clones) that live on disk but are never committed
     -> false-positive degradations like the c.529 trap (50 reported, 0 real on COMMITED).

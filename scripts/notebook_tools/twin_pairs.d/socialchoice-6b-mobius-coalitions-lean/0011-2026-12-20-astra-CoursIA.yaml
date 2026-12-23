@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: ad54357a3bfde43ae2dda8081187deb6df885ad4
+content_python_sha: 12ff1ed8bc39785ab164520b8a665661d8cddc886b25fb527cc7e6e340c086b4
+csharp_sha: aa3d754a4deaa6ff2f384453f46452aaa2ef4f3c
+content_csharp_sha: b3d769fec818e03573a335ff28f2923e652e275c98c8e4e81b87ca0e0fb7173a
+rust_sha: 9cf467f9ceb315e74e67b875795dab83ca5f6ead
+content_rust_sha: ccb7585f7b6ac6913c1defde4c4b4f628e90f4c3da2571e10391bb58dfdd0a24
+reason: Navigation de ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp vers ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 9 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base. Les
+  autres éditions restent intactes.
+audit_kind: manual

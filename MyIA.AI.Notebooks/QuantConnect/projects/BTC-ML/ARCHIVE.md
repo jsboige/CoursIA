@@ -66,7 +66,7 @@ live**.
 - **`config.json` manquant** : incohérence documentée (G.1) entre la
   prose README (cloud-id présent) et le disk (config absent). À noter
   pour un futur sweep de cohérence QC Cloud.
-- **quantbook.ipynb** : 8/11 cellules non-exécutées (`execution_count:
+- **quantbook.ipynb** : cellules non-exécutées (`execution_count:
   null`, `outputs: []`) — substance pédagogique préservée dans
   `main.py` + `README.md` + `research.ipynb` (300 KB, fully executed).
 
@@ -89,7 +89,7 @@ live**.
 
 - `main.py` (16 KB) — Stratégie `MyEnhancedCryptoMlAlgorithm`
 - `research.ipynb` (300 KB) — Recherche exécutée localement
-- `quantbook.ipynb` (27 KB) — Exploration QuantBook (8/11 cells unexec)
+- `quantbook.ipynb` (27 KB) — Exploration QuantBook (cells unexec)
 - `README.md` — Description, métriques, verdict
 
 ## References

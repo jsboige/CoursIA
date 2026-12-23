@@ -61,7 +61,7 @@ dur dans les carnets.
 > `[AUTRE] http://127.0.0.1:8001 — HTTP 404` ·
 > `[COMPATIBLE] http://192.168.0.47:5002/v1 — HTTP 200, 2 modèle(s)`.
 
-**Une mesure antérieure à 4 cibles était périmée** : le carnet `09-KernelMemory-Multimodal`
+**Une mesure antérieure à 4 cibles était périmée** : le carnet `RAG-09-KernelMemory-Multimodal-Python`
 ne désigne plus l'endpoint medium sur l'arbre courant (son repli a été renommé
 `CLAUDISH_BASE_URL` sur `main`), donc l'organe ne le découvre plus — il ne le cherchait pas
 aussi, il l'a constaté. C'est le comportement voulu : une liste recopiée aurait gardé une

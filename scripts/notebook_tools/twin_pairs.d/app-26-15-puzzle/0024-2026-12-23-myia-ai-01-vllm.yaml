@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: c944e268ee9a7f2b8496060608db16827f35e708
+csharp_sha: 129c02ae0b57585e9cc3bf0a2294d33a68a593b1
+content_python_sha: 4038e63046608c67776d1c73dd1a70203aa450a6fc27ad297a5d8499141600ff
+content_csharp_sha: 6d56534dd2b04d6c4e50ec95ece294bac55087c8e9020be9195ed7e775214c3b
+rust_sha: 06ccbad429a18df5a9d01409a7c42fd7fae19159
+content_rust_sha: eb109a3665a2b437c661242008cd921821c13604d6f77d0b6105806124ac5b07
+reason: 'Python seul, cellule 18 (markdown) : phrase sur le harnais de vérification
+  retirée, comme dans le carnet Rust. Aucune cellule de code ni sortie changée. Conformité
+  Rust rejouée (rc 0).'
+audit_kind: manual

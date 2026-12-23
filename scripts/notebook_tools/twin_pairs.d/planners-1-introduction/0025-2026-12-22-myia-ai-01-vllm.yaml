@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 1f979373b7b5494534f9872df55b2e2b9d891264
+csharp_sha: 89d5d5d22724c21aea9e9c2ce338fc39477ed6da
+content_python_sha: 648707b45d19285018ffee83faadc055a35701f629b8a7b6b9cb74489629010b
+content_csharp_sha: 1cb96ce6fdfbd08cd557d620227371da4f6f82585707c8f68c56b66ac14c2c9d
+rust_sha: bac8138807a466dbfb08364326d7292ecaf00919
+content_rust_sha: bc69c9bdaddad0c1e13f6a46eb40e9a931ad4f18251344592a15b3b13df8b441
+reason: 'Cellule 22 (markdown) des jumeaux Python et Rust : durées recalculées (1
+  s, 18 min, 12,7 jours, 36 ans) et nombres en forme française, même texte des deux
+  côtés. Aucune cellule de code ni sortie changée. C# relu : il n''a pas ce tableau.
+  Côté Rust déclaré dans la paire ; conformité Rust rejouée (rc 0).'
+audit_kind: manual

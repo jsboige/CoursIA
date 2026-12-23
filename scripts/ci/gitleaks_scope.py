@@ -73,7 +73,7 @@ class ScopeError(RuntimeError):
 
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     proc = subprocess.run(
-        ["git", "-C", str(repo), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
         check=False,
         capture_output=True,
     )

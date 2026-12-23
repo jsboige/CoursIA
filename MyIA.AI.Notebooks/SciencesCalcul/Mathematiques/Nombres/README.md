@@ -1,6 +1,6 @@
 # Nombres — la branche élémentaire de la théorie des nombres
 
-Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que le palier suivant compte déjà les facteurs premiers d'un entier pour définir la fonction de Möbius.
+Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que le palier suivant compte déjà les facteurs premiers d'un entier pour définir la fonction de Möbius. Le dossier porte aussi, au palier P2, le carnet [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) sur l'approximation diophantienne.
 
 ## Objectifs
 
@@ -18,10 +18,10 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 |---|---|
 | **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) et son [jumeau Rust](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb) — ce dossier |
 | P1 | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) (inversion de Möbius, indicatrice d'Euler), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
-| P2 | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
+| P2 | [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) — ce dossier — et carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
 | P3 | carnets `Serre100` (14, 24) |
 
-Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier n'ouvre que le palier P0. Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
+Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier ouvre le palier P0 (NOMBRES-01, en Python et en Rust) et un carnet du palier P2 (NOMBRES-02, en Python seulement). Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
 
 ## Les carnets du palier P0
 
@@ -48,6 +48,21 @@ Prérequis : Python 3 et `sympy`, arithmétique élémentaire. Durée : environ 
 S'y lisent des mesures propres au langage : le reste de `%` suit le signe du dividende, un débordement arithmétique arrête le calcul en mode débogage, et le refus d'un inverse modulaire est une valeur de type `Result`.
 
 Prérequis : le noyau Jupyter `rust` (evcxr) ; aucune dépendance hors de la bibliothèque standard. Durée : environ 60 à 75 minutes, exercices compris.
+
+## Le carnet du palier P2
+
+[NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) est un carnet Python (noyau `python3`, `sympy`), sans jumeau Rust. Il suit une seule question — comment mesurer la qualité d'une approximation rationnelle d'un irrationnel — et la déroule en six sections :
+
+- **exposant de qualité** : records d'approximation pour `√2`, le nombre d'or et π, sur des erreurs calculées en fractions exactes ;
+- **fractions continues** : quotients complets et réduites, algorithme entier pour un irrationnel quadratique, arithmétique décimale à précision fixée pour π, encadrement de l'erreur d'une réduite ;
+- **inégalité de Liouville, démontrée** : deux arguments, et une constante explicite pour `X^2 - 2` (`|√2 - p/q| > 1/(5 q^2)`), traduite en borne sur l'exposant de qualité ;
+- **constante de Liouville** : sommes partielles exactes, dénominateurs `10^(n!)`, queue majorée, exposants mesurés des troncatures, et ce que la constante n'est pas — ni rationnelle, ni algébrique d'aucun degré ;
+- **normes p-adiques** : définition de Mathlib, proposition sur le produit `|x|_ℓ · |y|_ℓ` pour des entiers premiers entre eux, démontrée et mise à l'épreuve par balayage ;
+- **les quatre énoncés d'une archive Lean d'énoncés seuls** (Roth, Ridout, sous-espace, équation à quatre termes), cités caractère pour caractère, traduits, et évalués à petite échelle : seuils, logarithmes, tours de puissances et pièges de noms.
+
+**Statut des énoncés cités.** Les quatre déclarations Lean de la section 6 sont des énoncés annoncés, pas des théorèmes prouvés : l'archive consultée ne contient que `theorem statement : Statement := sorry`, et rien n'a été compilé pour ce carnet. Chaque ligne du bilan final porte un statut daté du 2026-12-17. Les théorèmes classiques que ces déclarations versionnent ne sont pas énoncés dans le carnet.
+
+Quatre exercices à compléter (`# TODO etudiant`) : le développement de `√3`, la constante explicite pour `X^3 - 2`, l'inégalité ultramétrique, le seuil de Roth pour `X^3 - 2`. Prérequis : NOMBRES-01, ou arithmétique élémentaire et Python 3 avec `sympy`. Durée : environ 75 à 90 minutes, exercices compris.
 
 ## Conventions
 

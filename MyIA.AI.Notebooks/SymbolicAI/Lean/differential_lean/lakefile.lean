@@ -17,6 +17,13 @@
   Reference : https://github.com/qinz1yang/differential-geometry
   Licence   : Apache-2.0
   Issue     : #18205 (EPIC origami geometrie differentielle, Pli 1)
+
+  Dépendance Mathlib : INDIRECTE, transitive (déclaré, #33461, mesure du
+  2026-12-21). Ce manifeste ne nomme pas Mathlib, mais le paquet amont
+  `DifferentialGeometry` épinglé (tag v0.1.3) déclare `require mathlib`
+  @ `v4.33.1` (leanprover-community) dans son `lakefile.toml`. L'absence
+  de mention ici n'est donc pas un choix de non-dépendance : c'est une
+  dépendance transitive portée par l'amont.
 -/
 
 import Lake

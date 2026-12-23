@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: b2e802430c2a1a80c1d15736d8db927ae3be640b
+csharp_sha: 266ca8e76e7cf3cf29718d33b035ca120055bcb6
+content_python_sha: 5bced53be5d38461724f8482cd484aeff4672db65fcfa13507a86162985a3837
+content_csharp_sha: 262d00e58ab1449b9929cfad6745e48b386191c2a40b02ebec9dadf388283051
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Seuls des liens de prose vers
+  RL-04, RL-08 et RL-16 changent, vers le nouveau dossier (cellules md 1, 20 et 30,
+  identiques des deux côtés) ; aucune cellule de code, aucune sortie. Les écarts de
+  la paire listés ci-dessous sont inchangés.'
+audit_kind: manual

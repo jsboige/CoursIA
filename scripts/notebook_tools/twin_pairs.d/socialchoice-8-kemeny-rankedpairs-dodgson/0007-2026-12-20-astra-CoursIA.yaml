@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: b9c46135ccdf92b4c683e6f7afea09378a08c813
+content_python_sha: 3d541a1378c28a978b6f768cb444456b7013d78d5bd24a0b7abd1d283ce74a40
+csharp_sha: 4f24ef0b64bbe88378495c3e100922bcbbdd4ad3
+content_csharp_sha: e85b4fef38909b3032a00146b26597c75c51c7337fc0b5a7e0684b7e683b96d9
+rust_sha: fcecfaed4812589ea4c07807f68a9d474393f10e
+content_rust_sha: 1cce0ec2b22132891f2ffc370edb45eb79c342e94e2d14245442837892e094c8
+reason: Navigation de ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp vers ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 11 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

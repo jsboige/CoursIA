@@ -1,10 +1,13 @@
 - name: "RL-10 Reward Shaping Curriculum"
-  family: RL/.NET-Parity
-  python: MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets implémentent le Q-learning tabulaire sans moteur externe ; la BCL permet de conserver les transitions, les quatre bras et les budgets, avec des SVG statiques."
+  bridge_verdict_reason: "Les carnets Python et C# implémentent le Q-learning tabulaire sans moteur externe ; la BCL permet de conserver les transitions, les quatre bras et les budgets, avec des SVG statiques. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 20 ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "System.Random et NumPy produisent des trajectoires différentes ; le test empirique est rapporté séparément de l'oracle de Bellman."
     - "Les figures SVG remplacent Matplotlib et les exercices restent ouverts."
+    - "2026-12-22 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, RL-10-Reward-Shaping-Curriculum-Rust.ipynb, 21 cellules dont 8 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 2, 8). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 16 mesure(s) dans rust_conformance.d/rl-10-reward-shaping-curriculum.yaml. écarts et cellules non mesurées : c2: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; c8: figure côté Python, 9 ligne(s) de son texte mesurée(s)"
