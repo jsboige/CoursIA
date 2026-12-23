@@ -78,9 +78,9 @@
         "evaluation-validation"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.3-Regularisation.ipynb",
+        "ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb",
+        "ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-Python.ipynb",
+        "ML/DataScienceWithAgents/03-Deep-Learning/DL-03-Regularisation-Python.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb"
@@ -120,7 +120,7 @@
       "branch": "evaluation-validation",
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb",
+        "ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb"
       ]

@@ -1,6 +1,8 @@
-# Copilot en C# — du premier fragment à la décision d'autoriser
+# CopilotSDK — Piloter GitHub Copilot en C# et contrôler les permissions
 
 [↑ Intégrations .NET](../README.md) · [← Les routes avec Scrutor](../Scrutor/README.md) · [Le banc d'essai sous Aspire →](../Aspire/09-Aspire-Harness-CopilotSdk.ipynb)
+
+Le SDK GitHub Copilot permet à un programme C# d’ouvrir une session avec un agent, de recevoir sa réponse par fragments et de décider quelles opérations il peut effectuer. Le [carnet sur le SDK](01-GitHub-Copilot-SDK-Binding.ipynb) exécute le projet ASP.NET Core `CopilotAgent.App/`, qui reste donc dans le même dossier. Ses routes typées permettent de comparer les événements du SDK avec la réponse HTTP reçue par un client.
 
 Un agent répond qu'il a respecté votre consigne de lecture seule. Où chercher la trace de ce qui s'est réellement passé ? Dans le carnet, la preuve la plus instructive arrive **avant** la réponse finale. Le programme qui héberge l'agent reçoit une demande d'écriture et consigne sa décision de la refuser.
 
@@ -51,3 +53,8 @@ Les exercices prolongent le service avec le routage par convention, la configura
 - [Scrutor et la découverte des routes](../Scrutor/README.md)
 - [Les gestionnaires HTTP et le service Copilot](CopilotAgent.App/Program.cs)
 - [Documentation du SDK Copilot](https://github.com/github/copilot-sdk)
+
+### Place dans la série .NET
+
+Axe **Copilot SDK** de la série *The Unexpected AI Stack: C#/.NET*
+([EPIC #10473](https://github.com/jsboige/CoursIA/issues/10473)).

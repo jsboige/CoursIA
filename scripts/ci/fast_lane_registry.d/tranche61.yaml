@@ -9,12 +9,25 @@
 # Regles suivies garde par garde :
 # - `name` est celui du job d'origine, a l'octet pres : c'est la cle du portail
 #   (`scripts/pr_gate.py`) et des organes qui lisent les noms de checks ;
-# - `blocking` reproduit l'effet du job d'origine, jamais plus souple ;
+# - `blocking` reproduit l'effet du job d'origine, jamais plus souple. UNE garde change
+#   de regime par rapport a l'etat d'avant #33626, et le changement est mesure : le
+#   workflow `pedagogy-density-advisory.yml` s'appelait alors `Pedagogy Density
+#   Advisory`, et `pr_gate.py::derive_advisory_jobs` rangeait TOUS ses jobs -- y
+#   compris `Pedagogy density baseline orphan guard (#13815, #16122)` -- dans le
+#   seau consultatif : un rouge de cette garde ne bloquait pas la porte. Le rename
+#   en `Pedagogy Density` (meme PR) l'en sort ; `blocking: true` reproduit le regime
+#   d'apres. Mesure : `derive_advisory_jobs` range cette garde parmi les avis sur
+#   le workflow d'avant #33626, et non sur celui d'apres ; sur `main`,
+#   `pedagogy_density.py --check-orphans` rend 0 (1 452 cles, 0 ORPHAN_KEY,
+#   0 LOST_KEY).
 # - `paths` reproduit le declencheur retire, plus l'enveloppe, le moteur et ce fichier : une PR
 #   qui change l'`argv` ou le `blocking` d'une garde la rejoue ;
 # - les pas « tests unitaires » des workflows ne sont pas rejoues : `scripts-tests.yml`
-#   les joue sur toute modification de `scripts/**` et `.github/workflows/**`. Seuls
-#   les `--self-test` d'organe passent en `pre_argv`.
+#   les joue sur toute modification de `scripts/**`, `tests/**`, `pytest.ini` et
+#   quelques fichiers nommes -- PAS sur `.github/workflows/**` en general. Une PR qui
+#   ne touche que des workflows ne rejoue donc pas ces jambes : c'est une garantie
+#   non demontree, pas une couverture etablie. Seuls les
+#   `--self-test` d'organe passent en `pre_argv`.
 #
 # Une PR de fork ne passe plus ces gardes, comme toutes les tranches precedentes : le
 # job hote ne s'execute que pour les branches du depot.
@@ -140,7 +153,7 @@ guards:
     name: "arXiv attributions registry"
     argv: ["python", "scripts/check_arxiv_attributions.py", "--strict"]
     source: "arxiv-attributions-guard.yml"
-    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb", "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: false
     absorbed: true

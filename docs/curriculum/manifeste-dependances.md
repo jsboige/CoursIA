@@ -1,8 +1,8 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `e5e21dcf63534ec899d52c531752637924aad77d`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `b1e795bccf990a13d988547ef4d71333ad14f0f1`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
-Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 308 groupes de repertoires, 83 groupes inclus dans l'image CPU, 57 conflits de versions.
+Mesure : 2841 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 308 groupes de repertoires, 80 groupes inclus dans l'image CPU, 58 conflits de versions.
 
 **Origine des motifs** : `mesure` = deduit d'une lecture du depot ; `declaration` = regle ecrite dans la politique versionnee, contestable.
 
@@ -110,7 +110,7 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement` | ML | ApprentissageParRenforcement | .NET, Python, Rust | MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt | 59 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 2 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining` | ML | ApprentissageParRenforcement | .NET, Python | aucun | 12 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway` | ML | ApprentissageParRenforcement | Python | MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/requirements.txt | 2 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
-| `MyIA.AI.Notebooks/ML/ApprentissageSymbolique` | ML | ApprentissageSymbolique | .NET, Python, autre, Rust | MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt | 34 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | tensorflow, torchvision |
+| `MyIA.AI.Notebooks/ML/ApprentissageSymbolique` | ML | ApprentissageSymbolique | .NET, Python, autre, Rust | MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt | 35 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | tensorflow, torchvision |
 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12` | ML | ApprentissageSymbolique | Python | aucun | 2 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/difflogic/experiments` | ML | ApprentissageSymbolique | - | MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/difflogic/experiments/requirements.txt | 0 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) ; declaration : aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours` | ML | DataScienceWithAgents | Python, .NET, autre, Rust | MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt | 60 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) | transformers |
@@ -275,12 +275,12 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/Search/_archive` | Search | _archive | Python | aucun | 2 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Sudoku` | Sudoku | - | .NET, Rust, Python, autre | MyIA.AI.Notebooks/Sudoku/requirements.txt | 63 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (JAX, PyTorch (roues CUDA)) | python-dotenv |
 | `MyIA.AI.Notebooks/SymbolicAI` | SymbolicAI | - | .NET | aucun | 1 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | SymbolicAI | ArgumentAnalysis | .NET, autre, Rust, Python | MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt | 69 | non | 3 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 14 | scikit-learn, torch, torchvision |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS` | SymbolicAI | ArgumentAnalysis | .NET, autre, Rust | aucun | 6 | non | - | planners-fast-downward | **exclu** | oui | declaration : service conteneurise requis (patron Planners) : planners-fast-downward ; mesure : noyau non-Python (.NET, autre, Rust) : hors image CPU Python ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 3 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive` | SymbolicAI | ArgumentAnalysis | Python | aucun | 4 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic` | SymbolicAI | ArgumentAnalysis | Python | aucun | 1 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | SymbolicAI | ArgumentAnalysis | .NET, autre, Rust, Python | MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt | 69 | non | 3 | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 14 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS` | SymbolicAI | ArgumentAnalysis | .NET, autre, Rust | aucun | 6 | non | - | planners-fast-downward | **exclu** | oui | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) ; declaration : service conteneurise requis (patron Planners) : planners-fast-downward ; mesure : noyau non-Python (.NET, autre, Rust) : hors image CPU Python ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 3 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive` | SymbolicAI | ArgumentAnalysis | Python | aucun | 4 | non | 1 | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic` | SymbolicAI | ArgumentAnalysis | Python | aucun | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) | - |
 | `MyIA.AI.Notebooks/SymbolicAI/CLIPS` | SymbolicAI | CLIPS | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean` | SymbolicAI | Lean | Python, autre, .NET, Rust | MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt | 70 | oui | 4 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | torch |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean` | SymbolicAI | Lean | Python, autre, .NET, Rust | MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt | 71 | oui | 4 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | torch |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse` | SymbolicAI | Lean | Python, .NET, Rust, autre | aucun | 41 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python, .NET | aucun | 19 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie` | SymbolicAI | Lean | Python, autre | aucun | 14 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
@@ -340,15 +340,15 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `gpytorch` | specifier_divergent | ==1.15.2, >=1.15 | ==1.15.2 (MyIA.AI.Notebooks/Probas/requirements.txt); >=1.15 (MyIA.AI.Notebooks/Probas/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.15 |
 | `httpx` | specifier_divergent | >=0.27, >=0.27,<1 | >=0.27 (MyIA.AI.Notebooks/SciencesCalcul/Informatique/requirements.txt); >=0.27,<1 (MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.27,<1 |
 | `ipykernel` | specifier_divergent | ==7.4.0, >=6.0, >=6.29.0 | ==7.4.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=6.0 (MyIA.AI.Notebooks/ML/ML.Net/requirements.txt); >=6.29.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=6.29.0 |
-| `ipywidgets` | specifier_divergent | >=8.0.0, >=8.1 | >=8.0.0 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=8.1 (MyIA.AI.Notebooks/Search/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=8.1 |
-| `jpype1` | specifier_divergent | ==1.8.0, >=1.4 | ==1.8.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.4 (MyIA.AI.Notebooks/Sudoku/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.4 |
+| `ipywidgets` | specifier_divergent | ==8.1.9, >=8.0.0, >=8.1 | ==8.1.9 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=8.0.0 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=8.1 (MyIA.AI.Notebooks/Search/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=8.1 |
+| `jpype1` | specifier_divergent | ==1.8.1, >=1.4 | ==1.8.1 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.4 (MyIA.AI.Notebooks/Sudoku/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.4 |
 | `jupyter-kernel-gateway` | specifier_divergent | >=3.0, >=3.0,<4 | >=3.0 (MyIA.AI.Notebooks/GameTheory/gateway/requirements.txt); >=3.0,<4 (MyIA.AI.Notebooks/Probas/Infer/gateway/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.0,<4 |
 | `langchain` | specifier_divergent | >=0.1.0, >=0.3.0 | >=0.1.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt); >=0.3.0 (MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.3.0 |
 | `langchain-openai` | specifier_divergent | >=0.0.5, >=0.2.0 | >=0.0.5 (MyIA.AI.Notebooks/QuantConnect/requirements.txt); >=0.2.0 (MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.2.0 |
-| `matplotlib` | specifier_divergent | >=3.5, >=3.7, >=3.7,<3.11, >=3.8 | >=3.5 (MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements.txt); >=3.7 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=3.7,<3.11 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=3.8 (MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.8,<3.11 |
+| `matplotlib` | specifier_divergent | ==3.10.9, >=3.5, >=3.7, >=3.7,<3.11, >=3.8 | ==3.10.9 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=3.5 (MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements.txt); >=3.7 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=3.7,<3.11 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=3.8 (MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.8,<3.11 |
 | `moviepy` | specifier_divergent | >=1.0, >=2.0,<3 | >=1.0 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt); >=2.0,<3 (MyIA.AI.Notebooks/GenAI/requirements-video.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0,<3 |
 | `nest-asyncio` | specifier_divergent | ==1.6.0, >=1.6.0 | ==1.6.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.6.0 (MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.6.0 |
-| `networkx` | specifier_divergent | >=3.0, >=3.1, >=3.3 | >=3.0 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=3.1 (MyIA.AI.Notebooks/Search/requirements.txt); >=3.3 (MyIA.AI.Notebooks/SymbolicAI/Planners/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.3 |
+| `networkx` | specifier_divergent | ==3.7, >=3.0, >=3.1, >=3.3 | ==3.7 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=3.0 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=3.1 (MyIA.AI.Notebooks/Search/requirements.txt); >=3.3 (MyIA.AI.Notebooks/SymbolicAI/Planners/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.3 |
 | `numpy` | specifier_divergent | >=1.21,<2.0, >=1.24, >=1.24,<2.5 | >=1.21,<2.0 (MyIA.AI.Notebooks/IIT/requirements.txt); >=1.24 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=1.24,<2.5 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.24,<2.0 |
 | `open-spiel` | specifier_divergent | >=1.4, >=2.0 | >=1.4 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=2.0 (MyIA.AI.Notebooks/GameTheory/gateway/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0 |
 | `openai` | specifier_divergent | ==2.54.0, >=1.0, >=1.12.0, >=1.55,<3, >=2.0.0 | ==2.54.0 (MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt); >=1.0 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=1.12.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=1.55,<3 (MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt); >=2.0.0 (MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0.0,<3 |
@@ -364,16 +364,17 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `python-dotenv` | specifier_divergent | ==1.2.4, >=1.0 | ==1.2.4 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.0 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.0 |
 | `python-sat` | specifier_divergent | ==1.9.dev25, >=0.1, >=0.1.8, >=1.8.dev13 | ==1.9.dev25 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=0.1 (MyIA.AI.Notebooks/SymbolicAI/Tweety/requirements.txt); >=0.1.8 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=1.8.dev13 (MyIA.AI.Notebooks/Search/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.8.dev13 |
 | `qwen-vl-utils` | specifier_divergent | >=0.0.1, >=0.0.8 | >=0.0.1 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=0.0.8 (MyIA.AI.Notebooks/GenAI/requirements-video.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.0.8 |
-| `rdflib` | specifier_divergent | >=7.0, >=7.0.0,<8.0.0 | >=7.0 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=7.0.0,<8.0.0 (MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=7.0,<8.0.0 |
+| `rdflib` | specifier_divergent | ==7.6.0, >=7.0, >=7.0.0,<8.0.0 | ==7.6.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=7.0 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=7.0.0,<8.0.0 (MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=7.0,<8.0.0 |
 | `requests` | specifier_divergent | ==2.34.2, >=2.28, >=2.31 | ==2.34.2 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=2.28 (MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements.txt); >=2.31 (MyIA.AI.Notebooks/GameTheory/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.31 |
-| `scikit-learn` | specifier_divergent | ==1.5.2, >=1.2, >=1.3, >=1.4 | ==1.5.2 (MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt); >=1.2 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=1.3 (MyIA.AI.Notebooks/Search/requirements.txt); >=1.4 (MyIA.AI.Notebooks/CaseStudies/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.4 |
+| `scikit-learn` | pin_exact_divergent | ==1.5.2, ==1.9.1, >=1.2, >=1.3, >=1.4 | ==1.5.2 (MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt); ==1.9.1 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.2 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=1.3 (MyIA.AI.Notebooks/Search/requirements.txt); >=1.4 (MyIA.AI.Notebooks/CaseStudies/requirements.txt) | retenir le pin le plus haut, puis aligner les series en aval -> paquet ecarte |
 | `scipy` | specifier_divergent | ==1.14.1, >=0.13.3, >=1.10, >=1.11,<1.19, >=1.11.0, >=1.13 | ==1.14.1 (MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt); >=0.13.3 (MyIA.AI.Notebooks/IIT/requirements.txt); >=1.10 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=1.11,<1.19 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=1.11.0 (MyIA.AI.Notebooks/GenAI/requirements-audio.txt); >=1.13 (MyIA.AI.Notebooks/ML/ML.Net/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.13,<1.19 |
 | `semantic-kernel` | specifier_divergent | ==1.47.0, >=1.0.0, >=1.39 | ==1.47.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.0.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=1.39 (MyIA.AI.Notebooks/SciencesCalcul/Informatique/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.39 |
+| `spacy` | specifier_divergent | >=3.7.0,<4, >=3.8 | >=3.7.0,<4 (MyIA.AI.Notebooks/NLP/requirements.txt); >=3.8 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.8,<4 |
 | `stable-baselines3` | specifier_divergent | >=2.0, >=2.2.0 | >=2.0 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt); >=2.2.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.2.0 |
 | `sympy` | specifier_divergent | >=1.12, >=1.14 | >=1.12 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=1.14 (MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.14 |
 | `tokenizers` | specifier_divergent | <1, >=0.21 | <1 (MyIA.AI.Notebooks/cross-series/matching-cv/requirements.txt); >=0.21 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.21,<1 |
 | `torch` | incompatible | ==2.14.0, >=2.0, >=2.0,<2.12, >=2.0,<2.16, >=2.1.0, >=2.13 | ==2.14.0 (MyIA.AI.Notebooks/ML/Vision/requirements.txt); >=2.0 (MyIA.AI.Notebooks/Sudoku/requirements.txt); >=2.0,<2.12 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=2.0,<2.16 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=2.1.0 (MyIA.AI.Notebooks/GenAI/PostTraining/requirements.txt); >=2.13 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt) | aucune version commune : le paquet est ecarte du manifeste consolide -> paquet ecarte |
-| `torchvision` | specifier_divergent | ==0.29.0, >=0.15.0 | ==0.29.0 (MyIA.AI.Notebooks/ML/Vision/requirements.txt); >=0.15.0 (MyIA.AI.Notebooks/GenAI/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.15.0 |
+| `torchvision` | pin_exact_divergent | ==0.29.0, ==0.29.1, >=0.15.0 | ==0.29.0 (MyIA.AI.Notebooks/ML/Vision/requirements.txt); ==0.29.1 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=0.15.0 (MyIA.AI.Notebooks/GenAI/requirements.txt) | retenir le pin le plus haut, puis aligner les series en aval -> paquet ecarte |
 | `tqdm` | specifier_divergent | >=4.65, >=4.66.0 | >=4.65 (MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt); >=4.66.0 (MyIA.AI.Notebooks/GenAI/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=4.66.0 |
 | `transformers` | specifier_divergent | >=4.35.0, >=4.37.0, >=4.40.0, >=5.12, >=5.15.0 | >=4.35.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=4.37.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt); >=4.40.0 (MyIA.AI.Notebooks/GenAI/requirements-video.txt); >=5.12 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt); >=5.15.0 (MyIA.AI.Notebooks/GenAI/PostTraining/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=5.15.0 |
 | `trl` | specifier_divergent | >=1.10, >=1.9.2 | >=1.10 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt); >=1.9.2 (MyIA.AI.Notebooks/GenAI/PostTraining/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.10 |
@@ -415,10 +416,10 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `gymnasium` | a resoudre | 7 | non |
 | `hmmlearn` | a resoudre | 2 | non |
 | `httpx` | a resoudre | 7 | oui |
-| `ipykernel` | 7.4.0 | 21 | oui |
+| `ipykernel` | a resoudre | 18 | oui |
 | `ipywidgets` | a resoudre | 13 | oui |
 | `joblib` | a resoudre | 3 | non |
-| `jpype1` | 1.8.0 | 12 | oui |
+| `jpype1` | a resoudre | 9 | oui |
 | `jupyter` | a resoudre | 9 | non |
 | `jupyter-kernel-gateway` | a resoudre | 3 | oui |
 | `jupyterlab` | a resoudre | 1 | non |
@@ -442,21 +443,21 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `mpmath` | a resoudre | 8 | non |
 | `mpyc` | a resoudre | 7 | non |
 | `nashpy` | a resoudre | 7 | non |
-| `nest-asyncio` | 1.6.0 | 12 | oui |
+| `nest-asyncio` | a resoudre | 9 | oui |
 | `networkx` | a resoudre | 23 | oui |
 | `nltk` | a resoudre | 2 | non |
 | `numpy` | a resoudre | 51 | oui |
 | `onnx` | a resoudre | 1 | non |
 | `onnxruntime` | a resoudre | 1 | non |
 | `open-spiel` | a resoudre | 7 | oui |
-| `openai` | 2.54.0 | 26 | oui |
+| `openai` | 2.54.0 | 23 | oui |
 | `opentelemetry-api` | 1.45.2 | 1 | oui |
 | `opentelemetry-sdk` | a resoudre | 1 | non |
 | `optuna` | a resoudre | 7 | oui |
 | `ortools` | a resoudre | 14 | oui |
 | `owlready2` | a resoudre | 1 | non |
 | `owlrl` | a resoudre | 4 | non |
-| `pandas` | 3.0.6 | 55 | oui |
+| `pandas` | a resoudre | 52 | oui |
 | `papermill` | a resoudre | 6 | non |
 | `pettingzoo` | a resoudre | 7 | non |
 | `phe` | a resoudre | 7 | non |
@@ -477,25 +478,25 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `pyproj` | a resoudre | 1 | non |
 | `pyshacl` | a resoudre | 1 | non |
 | `pysui` | a resoudre | 7 | non |
-| `pytest` | 9.2.0 | 13 | oui |
+| `pytest` | a resoudre | 10 | oui |
 | `pytest-asyncio` | a resoudre | 2 | non |
 | `pytest-html` | a resoudre | 1 | non |
 | `pytest-playwright` | a resoudre | 1 | non |
 | `python-bitcoinlib` | a resoudre | 7 | non |
 | `python-constraint` | a resoudre | 6 | non |
-| `python-dotenv` | 1.2.4 | 28 | oui |
-| `python-sat` | 1.9.dev25 | 17 | oui |
+| `python-dotenv` | a resoudre | 25 | oui |
+| `python-sat` | a resoudre | 14 | oui |
 | `pyvis` | a resoudre | 1 | non |
 | `rasterio` | a resoudre | 1 | non |
 | `rdflib` | a resoudre | 4 | oui |
 | `realalg` | a resoudre | 1 | non |
 | `reasonable` | a resoudre | 1 | non |
-| `requests` | 2.34.2 | 20 | oui |
+| `requests` | a resoudre | 17 | oui |
 | `rustuna` | a resoudre | 6 | non |
 | `scikit-learn` | a resoudre | 30 | oui |
 | `scipy` | a resoudre | 32 | oui |
 | `seaborn` | a resoudre | 16 | non |
-| `semantic-kernel` | 1.47.0 | 18 | oui |
+| `semantic-kernel` | a resoudre | 15 | oui |
 | `seqeval` | a resoudre | 2 | non |
 | `setreplace` | a resoudre | 8 | non |
 | `shap` | a resoudre | 1 | non |
@@ -503,7 +504,7 @@ Mesure : 2839 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `skl2onnx` | a resoudre | 1 | non |
 | `sklearn-crfsuite` | a resoudre | 2 | non |
 | `snappy` | a resoudre | 8 | non |
-| `spacy` | a resoudre | 2 | non |
+| `spacy` | a resoudre | 2 | oui |
 | `sparqlwrapper` | a resoudre | 1 | non |
 | `statsmodels` | a resoudre | 1 | non |
 | `stim` | a resoudre | 6 | non |
@@ -560,7 +561,6 @@ Paquets **importes** par les carnets d'un groupe mais **absents** de ses fichier
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge` | torch |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML` | torch |
 | `MyIA.AI.Notebooks/Sudoku` | python-dotenv |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` | scikit-learn, torch, torchvision |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean` | torch |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic` | python-dotenv |
 | `MyIA.AI.Notebooks/cross-series/Evaluation-Livraison` | pyyaml |
