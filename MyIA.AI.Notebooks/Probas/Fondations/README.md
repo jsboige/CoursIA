@@ -29,4 +29,4 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 
 Les noyaux sont `python3` et `.net-csharp` ; les versions C# épinglent `MathNet.Numerics 5.0.0`. Voir les [dépendances Python](../requirements.txt) et le [guide des noyaux](../../../docs/reference/kernels-runtime.md).
 
-Pour distinguer convergence en loi et concentration en grande dimension, poursuivre avec [Concentration de la mesure](../Applications/Probas-KLS-Concentration.ipynb). Le [projet de synthèse sur la percolation](../Probas-Capstone-Percolation-Bayesienne-Python.ipynb) réutilise Metropolis sur une cible dont on cherche cette fois à apprendre les paramètres.
+Pour distinguer convergence en loi et concentration en grande dimension, poursuivre avec [Concentration de la mesure](../Applications/KLS-01-Concentration-Python.ipynb). Le [projet de synthèse sur la percolation](../Probas-Capstone-Percolation-Bayesienne-Python.ipynb) réutilise Metropolis sur une cible dont on cherche cette fois à apprendre les paramètres.

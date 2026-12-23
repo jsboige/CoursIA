@@ -28,6 +28,36 @@ faux positifs mesures sur le log reel le 2026-12-20 (#33193 : #33167 et
 #33168). Le temoin qui porte ce contrat est
 `scripts/tests/test_runner_variance_meme_job.py`.
 
+LES JOBS D'ORCHESTRATION SONT HORS DU COMPARATIF
+--------------------------------------------------
+Un job dont la duree est un TEMPS D'ATTENTE et non un temps de calcul ne
+mesure pas la vitesse d'un runner : il mesure la file. `PR gate :: PR gate`
+est de ceux-la -- le job `gate:` du workflow `pr-gate.yml` attend que les
+jambes constitutives se terminent (`timeout-minutes: 66`), et son auto
+-annulation STARVED (#13510) le termine en CANCELLED apres vingt minutes
+d'attente sans runner (#27768).
+
+Mesure (log glissant du 2026-12-22, branche `data/runner-variance-guard`) :
+la cle `PR gate :: PR gate` est lente sur CINQ runners de DEUX hotes, du
+16,45 min au 33,1 min, toutes en `conclusion: cancelled` ; aucune instance
+ne depasse le budget declare du job. Le signal que la garde produisait
+classait donc des RUNNERS par nombre de tirages, pas par vitesse -- c'est la
+file qui debordait ces deux jours-la (arbitrage du coordinateur sur #33777,
+2026-12-22T19:42Z : « ce signal ne designe pas un runner lent »).
+
+La cle exclue n'entre ni au NUMERATEUR (elle n'est jamais comptee comme
+instance lente) ni au POOL (elle ne tire pas la mediane dont on compare) :
+le pool est etabli PAR CLE DE JOB, si bien qu'une cle laissee au pool
+formerait le sien -- sa mediane, ses instances lentes, et le signal que la
+garde ne doit pas produire, alors qu'il mesure une attente de file et non
+une vitesse de calcul. L'exclusion vaut aussi pour les entrees DEJA
+ecrites dans le log glissant : sans cela la garde continuerait de signaler
+`PR gate` pendant toute la fenetre de 24 h qui suit le deploiement.
+
+La porte reste le seuil lui-meme : 3x, 2 hits, 24 h, pool >= 4, mediane >=
+30 s. L'exclusion porte sur le PERIMETRE du comparatif (quels jobs la garde
+compare entre eux), pas sur le seuil.
+
 CE QUE LE MODULE NE FAIT PAS
 -----------------------------
 Il ne parle a aucune issue : la recherche d'issue par titre et l'ouverture
@@ -47,6 +77,12 @@ DEFAULT_MIN_HITS = 2
 DEFAULT_MIN_POOL = 4
 DEFAULT_MEDIAN_FLOOR_MINUTES = 0.5
 LOG_WINDOW_HOURS = 24.0
+
+# Les cles de job (`workflow :: job`) que la garde NE COMPARE PAS entre elles.
+# Le motif et la mesure sont dans la docstring du module : `PR gate :: PR gate`
+# est un job d'orchestration, sa duree est une attente de file, pas un temps de
+# calcul. La cle exclue n'entre ni au numerateur ni au pool.
+EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
 
 # Le support durable du log glissant : une BRANCHE DE DONNEES, pas une issue.
 # Une branche et un fichier versionne tiennent (durable, lisibles par un
@@ -118,16 +154,23 @@ def find_slow_instances(
     ou trop rapides (mediane < plancher) sont exclus : tripler 8 secondes de
     bruit n'est pas un signal, c'est le moyen de fabriquer un garde rouge
     permanent qu'on apprend a ignorer.
+
+    Les cles de `EXCLUDED_JOB_KEYS` sont hors du comparatif : elles n'entrent
+    ni au numerateur (aucune instance lente comptee) ni au pool (aucune
+    mediane tiree d'elles).
     """
     pools: dict[str, list[tuple[float, dict, dict]]] = {}
     for run in runs:
         for job in run.get("jobs", []):
             if job.get("status") != "completed" or not job.get("runner_name"):
                 continue
+            key = job_key(run, job)
+            if key in EXCLUDED_JOB_KEYS:
+                continue
             minutes = _duration_minutes(job)
             if minutes is None:
                 continue
-            pools.setdefault(job_key(run, job), []).append((minutes, run, job))
+            pools.setdefault(key, []).append((minutes, run, job))
 
     slow: dict[str, list[dict]] = {}
     for key, instances in pools.items():
@@ -225,6 +268,12 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
     que le MEME job a franchi le seuil -- et non le total des instances du
     runner : un total melangerait des jobs et afficherait « 4 fois » la ou
     le contrat dit « 2 fois sur un meme job ».
+
+    Les cles de `EXCLUDED_JOB_KEYS` sont ecartees ici aussi, et pas
+    seulement a la collecte : les entrees DEJA ecrites dans le log glissant
+    portent les instances de ces cles pendant toute la fenetre de 24 h, et
+    la garde doit cesser de les signaler des le deploiement, pas seulement
+    ne plus en produire.
     """
     per_runner: dict[str, dict] = {}
     for entry in log:
@@ -234,6 +283,8 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
             })
             for instance in payload.get("slow", []):
                 job = str(instance.get("job") or "?")
+                if job in EXCLUDED_JOB_KEYS:
+                    continue
                 record["by_job"].setdefault(job, []).append(
                     {"ts": entry.get("ts"), **instance})
 
