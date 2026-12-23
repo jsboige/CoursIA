@@ -4112,7 +4112,7 @@ def gh_json(args: list[str]) -> object:
     # n'est jamais servi sans reponse du serveur), sinon `gh` en subprocess ;
     # sur rate-limit 403/429, bascule UNIQUE vers le jeton App de la lane.
     return _project_gh_payload(args, gh_app_failover.call(
-        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304))
+        args, timeout=GH_CALL_TIMEOUT_S, on_304=_count_rest_304, env=gh_identity.read_env))
 
 
 def _count_rest_304() -> None:

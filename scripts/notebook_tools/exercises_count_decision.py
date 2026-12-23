@@ -849,7 +849,45 @@ _NON_LOGIC_LINE_RE = re.compile(
 )
 
 
-def _body_computes_result(source: str) -> bool:
+_FN_HEADER_RE = re.compile(
+    r"^(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:async\s+)?fn\s+\w+"
+    r"(?:<[^<>{}\n]*>)?\s*\("
+)
+_STRING_OR_COMMENT_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|//.*$')
+
+
+def _return_inside_fn_item(code_lines: list[str], pos: int) -> bool:
+    """True when ``code_lines[pos]`` is a ``return`` inside a ``fn`` item.
+
+    An evcxr exercise cell is autonomous and often re-copies the engine,
+    including a utility ``fn`` whose ``return`` hands control back to its
+    caller -- not the cell's result (#33259, GameTheory-11d c33: ``fn
+    tup_hist`` returning ``"()"`` made a ``// TODO etudiant`` stub read as a
+    computed body). The gate must only credit a ``return`` at the cell's own
+    brace depth. Lines are already stripped by ``_effective_code_lines``, so
+    depth is tracked by net braces, string literals and ``//`` tails
+    excluded. A ``fn`` header without ``{`` on its line (multi-line
+    signature) is not pushed -- the depth check then falls back to the
+    previous behaviour (the return is credited). The caller only applies
+    this exclusion when the fired marker is ``// TODO`` (#33259 rework):
+    complete cells -- whose main function is a ``fn`` item -- keep their
+    returns credited, and only the ``// TODO`` write-hole idiom (utility
+    ``fn`` re-copied beside the hole) discounts returns inside ``fn``
+    items.
+    """
+    depth = 0
+    fn_depths: list[int] = []
+    for ln in code_lines[:pos]:
+        if _FN_HEADER_RE.match(ln) and "{" in ln:
+            fn_depths.append(depth)
+        depth += _STRING_OR_COMMENT_RE.sub("", ln).count("{")
+        depth -= _STRING_OR_COMMENT_RE.sub("", ln).count("}")
+        while fn_depths and depth <= fn_depths[-1]:
+            fn_depths.pop()
+    return bool(fn_depths and depth > fn_depths[-1])
+
+
+def _body_computes_result(source: str, *, fn_depth_gate: bool = False) -> bool:
     """True when a cell's body computes a real result (a solution, not a stub).
 
     Gates the comment-marker override in ``is_stub_code``. A cell needs at
@@ -859,7 +897,13 @@ def _body_computes_result(source: str) -> bool:
     (passthrough), a scaffolded skeleton with no computed return, a template
     dict return, or an empty-typed return remains a stub. This keeps the
     scaffolded C#/Lean exercises (which carry ``// TODO``/``-- TODO`` above a
-    partial skeleton with no computed return) counted as stubs.
+    partial skeleton with no computed return) counted as stubs. A ``return``
+    inside a ``fn`` item re-copied in the cell does not count -- but only
+    when ``fn_depth_gate`` is set, i.e. only for the ``// TODO`` case
+    (#33259 rework): every other call credits fn-internal returns, so a
+    complete cell whose main function is a ``fn`` item is not swept into
+    stubs, and the executable-placeholder credit (``return None`` /
+    ``return null`` in a computing body) is untouched.
     """
     code_lines = _effective_code_lines(source)
     if len(code_lines) < 3:
@@ -870,6 +914,8 @@ def _body_computes_result(source: str) -> bool:
     params = _function_param_names(source)
     for pos, ln in enumerate(code_lines):
         if re.match(r"^return\b", ln.strip()):
+            if fn_depth_gate and _return_inside_fn_item(code_lines, pos):
+                continue
             if _return_is_derived(ln, code_lines[:pos], params, code_lines[pos + 1:]):
                 return True
     return False
@@ -1136,7 +1182,13 @@ def is_stub_code(source: str) -> bool:
             # open stub (#15080 D01: R05 c30/c32/c34). The executable markers
             # (pass / return None / result=None / empty-typed return / "Exercice
             # a completer" print / raise / assert) stay unconditional.
-            if idx in COMMENT_STUB_PATTERN_IDX and _body_computes_result(source):
+            # ``// TODO`` (idx 4) is the only comment case where a return
+            # inside a re-copied ``fn`` item is discounted (#33259): the
+            # write-hole idiom. Other comment markers credit fn-internal
+            # returns, so complete Rust cells keep counting as solutions.
+            if idx in COMMENT_STUB_PATTERN_IDX and _body_computes_result(
+                source, fn_depth_gate=(idx == 4)
+            ):
                 continue
             # ``pass`` / ``return None`` as an incidental FALLBACK of a body
             # that computes a real result is not a stub shape (#18741 PR B,

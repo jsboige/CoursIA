@@ -22,6 +22,7 @@ edite (meme markdown-only) deplace son blob et doit etre re-audite via
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -74,8 +75,19 @@ ALLOWED_KEYS = {
 MIN_ENTRIES = 116
 
 
+@functools.lru_cache(maxsize=1)
+def _entries_lues() -> tuple:
+    return tuple(load_registry(REGISTRY_DIR))
+
+
 def _entries() -> list:
-    return load_registry(REGISTRY_DIR)
+    """Les entrees du registre, lues une fois par processus de test.
+
+    Une quinzaine de tests les parcourent, sans les modifier : relire a chaque
+    fois des milliers de fichiers ne mesurait rien de plus, et portait la suite
+    au-dela du delai de l'arbre combine sur une machine chargee.
+    """
+    return list(_entries_lues())
 
 
 def _has_audit_record(entry: dict) -> bool:

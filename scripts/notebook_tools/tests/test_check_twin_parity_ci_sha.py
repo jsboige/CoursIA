@@ -351,11 +351,18 @@ def test_ci_strict_and_verify_recorded_sha_are_mutually_exclusive():
 
 
 def test_un_seul_job_verifie_les_sha_enregistres_et_il_peut_finir():
-    """Le controle quotidien vit dans UN job, sur un runner ou il aboutit (#25510).
+    """Le controle quotidien fleet-wide vit dans UN job, sur un runner ou il aboutit (#25510).
 
     Retire des poussees de PR, il n'a plus que ce passage : perdu, ou coupe par
     sa borne chaque jour, il disparaitrait sans que rien ne rougisse. Les slots
     locaux ne l'ont jamais mene au bout (14 passages le 22/12).
+
+    Deuxieme porteur admis (#32027) : le cron de rebaseline, qui ne verifie
+    que les paires qu'il vient de changer (un `--pair` par attestation
+    reecrite) et dispose d'une borne de 90 min. Il ne porte pas le controle
+    fleet-wide : sa borne n'a pas a couvrir le maximum mesure sur tout le
+    registre, et son echec ne masque rien, car l'audit quotidien reste le
+    seul passeur fleet-wide.
     """
     yaml = pytest.importorskip("yaml")
     workflows = Path(__file__).resolve().parents[3] / ".github" / "workflows"
@@ -367,10 +374,21 @@ def test_un_seul_job_verifie_les_sha_enregistres_et_il_peut_finir():
         if any("--verify-recorded-sha" in str(pas.get("run", ""))
                for pas in job.get("steps", []))
     }
-    assert list(porteurs) == [("twin-parity-drift-audit.yml", "twin-parity-sha-mismatch")]
-    (job,) = porteurs.values()
+    assert set(porteurs) == {
+        ("twin-parity-drift-audit.yml", "twin-parity-sha-mismatch"),
+        ("twin-rebaseline-cron.yml", "rebaseline"),
+    }
+    job = porteurs[("twin-parity-drift-audit.yml", "twin-parity-sha-mismatch")]
     assert job["runs-on"] == "ubuntu-latest"
     assert job["timeout-minutes"] * 60 >= 2 * 969, "borne sous deux fois le maximum mesure"
+    rebaseline = porteurs[("twin-rebaseline-cron.yml", "rebaseline")]
+    assert rebaseline["timeout-minutes"] == 90
+    verify_steps = [
+        pas for pas in rebaseline.get("steps", [])
+        if "--verify-recorded-sha" in str(pas.get("run", ""))
+    ]
+    assert verify_steps and all("--pair" in str(pas.get("run", "")) for pas in verify_steps), \
+        "le cron de rebaseline ne doit verifier que les paires qu'il vient de changer"
 
 # --- 5. churn metadata-only : INFORMATIF, jamais bloquant ---------------------
 #

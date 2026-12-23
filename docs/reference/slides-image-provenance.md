@@ -254,7 +254,7 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 
 ### 06-apprentissage — 1 image(s)
 
-- `images/learning_curve_ours.png` — sortie de la cellule index 13 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb (execution_count 5) ; remplaçable : non
+- `images/learning_curve_ours.png` — sortie de la cellule index 13 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb (execution_count 5) ; remplaçable : non
 
 ### S1-argumentation — 1 image(s)
 
