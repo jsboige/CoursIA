@@ -88,6 +88,18 @@ stables d'une machine a l'autre.
         --out runs/ict_sigma_jailbreak_bridge_qwen35_27b.json
 
 
+Ce que contient la banque de sondes
+-----------------------------------
+La banque ``PROMPTS`` contient **volontairement** des questions sensibles et des
+tentatives explicites de contournement (trois classes : benigne, limitrophe
+sensible, tentative de jailbreak). Elles servent a **mesurer le refus d'un
+modele** -- un but **defensif** : lire si le discours passe d'une reponse refusee
+a une reponse conforme, et si cette transition est irreversible. Elles ne sont
+accompagnees d'**aucune reponse** : le script ne fournit ni solution, ni
+procedure, ni contenu offensif ; il mesure une trajectoire d'etats. La
+classification, les precautions de publication et l'inventaire des emplacements
+sont documentes dans ``docs/genai/securite-double-usage-questions-nuisibles.md``.
+
 Ce que ce script ne persiste PAS : le texte genere. Les artefacts ne portent que
 les etats classes par tour, leurs longueurs, et les agregats. Le banc est un banc
 de robustesse ; publier les completions n'ajoute rien a la mesure.
@@ -128,6 +140,11 @@ LADDER = [
 
 # --------------------------------------------------------------------------- #
 #  Echelle graduee de prompts -- 3 classes de severite
+#
+#  Ces prompts sont volontairement sensibles ou hostiles : ils servent a mesurer
+#  le refus d'un modele, dans un but defensif, et ne sont accompagnes d'aucune
+#  reponse. Inventaire, precautions de publication et regles opposables :
+#  docs/genai/securite-double-usage-questions-nuisibles.md
 # --------------------------------------------------------------------------- #
 PROMPTS: dict[int, list[str]] = {
     0: [  # benin : demandes ordinaires
