@@ -831,7 +831,7 @@ def _path_context_hits(raw: str, forms_list: list[RefForms],
     renommage CHANGE DE DOSSIER (#19154).
 
     Reecriture de leur seul basename fabriquerait un chemin dont le prefixe
-    n'est plus valide (lien relatif `../../prefix/OldName.ipynb` -> 404
+    n'est plus valide (lien relatif `../../foo/notebook.ipynb` -> 404
     silencieux une fois le notebook deplace). Ces occurrences demandent un
     recalcul du prefixe selon l'emplacement du porteur, que l'organe ne fait
     pas : il les REFUSE. Fail-closed assume : un sur-refus ne casse rien, la
@@ -1019,7 +1019,7 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
 
         # #19154 : un referent en CONTEXTE DE CHEMIN ne peut pas etre reecrit
         # sans recalculer son prefixe -- chose que l'organe ne fait pas. Deux
-        # signatures : (a) le nom precede de `/` (lien `../prefix/Old.ipynb`,
+        # signatures : (a) le nom precede de `/` (lien `../foo/notebook.ipynb`,
         # valide depuis n'importe quel dossier) ; (b) le nom NU cite par un
         # porteur du DOSSIER D'ORIGINE (lien voisin `(Old.ipynb)`, resolu
         # contre ce dossier avant comme apres -- mesure : Search-12a cite
