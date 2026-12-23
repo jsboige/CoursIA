@@ -76,7 +76,7 @@ requests>=2.31.0
 transformers>=4.37.0
 textblob>=0.17.0
 vaderSentiment>=3.3.2
-spacy>=3.7.0
+spacy>=3.7.0,<4  # <4 : aucun modele de langue publie pour la 4.0.0.dev
 
 # ===============================
 # Technical Analysis

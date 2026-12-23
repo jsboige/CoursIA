@@ -510,7 +510,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
           "title": "LINQ to Z3 - Résolution de Contraintes Déclarative",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -523,7 +523,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
           "title": "Sudoku : Théorème Explicite vs Modèle Implicite par Arrays",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -536,7 +536,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
           "title": "Notebook 11 — Ordonnancement d'atelier (Job Shop Scheduling) avec Z3.Linq",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -593,8 +593,8 @@
       ],
       "notebooks": [
         {
-          "path": "Search/Part1-Foundations/Search-03-Informed.ipynb",
-          "title": "Search-03-Informed : Algorithmes de Recherche Informée",
+          "path": "Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+          "title": "Search-03-Informed-Python : Algorithmes de Recherche Informée",
           "duration_minutes": 60,
           "kernel": "Python 3",
           "execution_constraints": {

@@ -100,6 +100,17 @@ extras = [
     "rdflib>=7.0",           # ICT-46b (graphe RDF)
     "owlrl>=0.4.0",          # ICT-46b (inference OWL RL)
 ]
+# Analyse MEG de PharmacoMEG (ict/lsd_pharmacomeg.py, ICT-36j) : filtres, rejet
+# d'epoques, HFD/LZC et parametrisation de spectres. S'installe dans un env
+# Python 3.10+ a part de [iit] : `pip install -e ".[meg]"`.
+meg = [
+    "mne>=1.10",
+    "autoreject>=0.5",
+    "antropy>=0.2.1",        # higuchi_fd : 0.2.1 corrige un increment oublie
+                             # par courbe (HFD trop haute de 0,003 a 1200 Hz)
+    "numba>=0.57",
+    "fooof>=1.1",            # reglages scelles : fooof 1.1, pas specparam 2.0 (rc)
+]
 # Suite de tests : `python -m pytest tests/` depuis ICT-Series/.
 dev = [
     "pytest",
