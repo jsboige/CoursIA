@@ -5,10 +5,9 @@ Service d'orchestration pour la gestion des conteneurs GenAI et monitoring des r
 ## 📋 Description
 
 L'orchestrator est un service Python qui fournit :
-- **Monitoring des ressources** : CPU, GPU, mémoire, disque
+- **Suivi de santé** : interrogation des services toutes les 30 secondes
 - **Gestion des conteneurs** : Démarrage, arrêt, redémarrage
 - **API REST** : Interface pour l'orchestration programmatique
-- **Intégration genai-auth** : Compatible avec les scripts consolidés
 
 ## 🏗️ Architecture
 
@@ -34,11 +33,13 @@ sudo chown 1000:1000 ../shared/models ../shared/cache ../shared/outputs ../../lo
 ```
 
 ```bash
+# depuis la racine du dépôt
+cd docker-configurations/services/orchestrator
+
 # Construction de l'image
 docker build -t genai-orchestrator:latest .
 
 # Démarrage du service avec Docker Compose
-cd docker-configurations/services/orchestrator
 docker compose up -d
 ```
 
@@ -55,19 +56,12 @@ Chaque service utilise les volumes partagés pour les modèles, cache et outputs
 
 ### Variables d'Environnement
 
-- `GENAI_ENVIRONMENT` : Environnement (development/production)
-- `LOG_LEVEL` : Niveau de logging (DEBUG/INFO/WARN/ERROR)
-- `DOCKER_API_VERSION` : Version API Docker (défaut: 1.41)
-- `MAX_CONCURRENT_MODELS` : Nombre maximum de modèles concurrents
-- `API_AUTH_ENABLED` : Activation authentification API
-- `HEALTH_CHECK_INTERVAL` : Intervalle health checks (secondes)
-- `METRICS_ENABLED` : Activation des métriques
+`orchestrator.py` ne lit que deux variables d'environnement :
 
-### Endpoints Services
+- `ORCHESTRATOR_PORT` : port d'écoute (défaut : 8090). Avec Docker Compose, elle change le port publié sur la machine.
+- `CONFIG_PATH` : fichier de configuration (défaut : `/app/config/services.yml`)
 
-- `FLUX_URL` : URL service FLUX (interne)
-- `SD35_URL` : URL service Stable Diffusion 3.5 (interne)
-- `COMFYUI_URL` : URL service ComfyUI (interne)
+Le niveau de journal (INFO) et l'intervalle de 30 secondes sont écrits dans le code. Les ports et les chemins de santé des services se règlent dans [config/services.yml](config/services.yml).
 
 ## 📊 API Endpoints
 
@@ -76,62 +70,43 @@ Chaque service utilise les volumes partagés pour les modèles, cache et outputs
 GET /health
 ```
 
-### Monitoring
+### État et services
 ```
-GET /metrics
-GET /containers
-GET /resources
+GET /status
+GET /services
+GET /service/{id}
 ```
 
 ### Gestion Conteneurs
 ```
-POST /containers/{name}/start
-POST /containers/{name}/stop
-POST /containers/{name}/restart
-GET /containers/{name}/status
+GET /start/{id}
+GET /stop/{id}
+GET /restart/{id}
+POST /route_request
 ```
 
-## 🔍 Intégration Scripts GenAI-Auth
+Les identifiants sont ceux de [config/services.yml](config/services.yml).
 
-L'orchestrator est conçu pour fonctionner avec les scripts genai-auth :
+## 🔍 Outil de la pile GenAI
 
-### Scripts Compatibles
+L'orchestrateur ne fait pas partie des services pilotés par `scripts/genai-stack/genai.py`. Cet outil gère les autres services, dont `comfyui-qwen` :
 
-- `docker_qwen_manager.py` : Gestion conteneur ComfyUI Qwen
-- `validate_genai_ecosystem.py` : Validation écosystème complet
-- `diagnose_comfyui_auth.py` : Diagnostic authentification
-
-### Flux de Travail
-
-1. **Validation** : `validate_genai_ecosystem.py` vérifie tous les services
-2. **Monitoring** : L'orchestrator surveille les ressources en continu
-3. **Gestion** : `docker_qwen_manager.py` gère le cycle de vie des conteneurs
-4. **Diagnostic** : `diagnose_comfyui_auth.py` identifie les problèmes
+```bash
+# depuis la racine du dépôt
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py docker status
+```
 
 ## 📈 Monitoring
 
-### Métriques Collectées
-
-- **CPU** : Utilisation par conteneur et globale
-- **GPU** : VRAM utilisée, température, utilisation
-- **Mémoire** : RAM utilisée par conteneur
-- **Réseau** : Bande passante entrante/sortante
-- **Stockage** : Espace disque utilisé
-
-### Alertes
-
-L'orchestrator peut générer des alertes pour :
-- Utilisation GPU > 90%
-- Mémoire disponible < 1GB
-- Conteneur arrêté inopinément
-- Espace disque < 10%
+L'orchestrateur relève l'état de santé des services listés dans sa configuration et l'expose sur `/status`. Il ne collecte pas de métriques CPU, GPU, mémoire ou disque et n'émet pas d'alertes. Il interroge les services sur `localhost`, c'est-à-dire à l'intérieur de son propre conteneur : leur statut peut y apparaître en échec alors qu'ils fonctionnent.
 
 ## 🔒 Sécurité
 
-- **Socket Docker read-only** : Accès limité à la surveillance
+- **Socket Docker** : le fichier Compose ne le monte pas, les routes `start`, `stop` et `restart` ne peuvent donc pas agir en l'état
 - **Isolation réseau** : Service sur réseau dédié
-- **Authentification optionnelle** : Bearer token pour l'API
-- **Logs structurés** : Traçabilité complète des actions
+- **Aucune authentification** : toutes les routes, dont `stop`, répondent sans contrôle ; le fichier Compose ne publie le port que sur `127.0.0.1`
+- **Journaux** : sur la sortie standard du conteneur
 
 ## 🚨 Dépannage
 
@@ -139,64 +114,61 @@ L'orchestrator peut générer des alertes pour :
 
 ```bash
 # Logs du conteneur orchestrator
-docker logs coursia-orchestrator
+docker logs coursia-genai-orchestrator
 
 # Logs en temps réel
-docker logs -f coursia-orchestrator
+docker logs -f coursia-genai-orchestrator
 ```
 
 ### Diagnostic API
 
 ```bash
 # Test health check
-curl http://localhost:8193/health
+curl http://localhost:8090/health
 
-# Test métriques
-curl http://localhost:8193/metrics
+# État des services
+curl http://localhost:8090/status
 ```
 
-### Intégration avec Scripts
+### Vérifier ComfyUI Qwen avec genai.py
 
 ```bash
-# Validation complète écosystème
-python scripts/genai-auth/core/validate_genai_ecosystem.py
+# depuis la racine du dépôt, service comfyui-qwen démarré
+python scripts/genai-stack/genai.py validate --full
 
-# Diagnostic conteneur ComfyUI
-python scripts/genai-auth/core/diagnose_comfyui_auth.py
+# Authentification seule
+python scripts/genai-stack/genai.py validate --auth-only
 
-# Gestion manuelle conteneur
-python scripts/genai-auth/utils/docker_qwen_manager.py status --container comfyui-qwen
+# Journaux du conteneur
+python scripts/genai-stack/genai.py docker logs comfyui-qwen --tail 100
 ```
 
 ## 📚 Dépendances
 
 ### Python Requirements
 
-- `docker` : Client Docker API
-- `psutil` : Monitoring système
-- `flask` : Framework web API
-- `pydantic` : Validation données
+- `PyYAML` : lecture de la configuration
 - `requests` : Client HTTP
+
+Les autres paquets de `requirements.txt` ne sont pas importés par `orchestrator.py`.
 
 ### Système
 
 - Docker Engine 20.10+
 - Python 3.8+
-- Accès socket Docker
+- Pour la gestion des conteneurs, un accès au socket Docker : le fichier Compose ne le monte pas, et sous Linux l'utilisateur du conteneur (uid 1000) devrait aussi avoir le droit de l'utiliser (non essayé)
 
 ---
 
 **Dernière mise à jour** : 2025-11-26
 **Version** : 2.0.0 (Migration vers volumes partagés)
 **Statut** : Production Ready ✅
-**Compatibilité** : Scripts genai-auth Phase 29+
 
 ## Migration vers les volumes partagés
 
 L'orchestrateur a été migré vers la nouvelle structure avec volumes partagés :
-- Les services utilisent maintenant `../shared/models/` pour les modèles
-- Le cache partagé est `../shared/cache/`
-- Les sorties sont dirigées vers `../shared/outputs/`
+- Les services `stable-diffusion-35` et `comfyui-workflows` montent `docker-configurations/shared/` (modèles, cache, sorties)
+- L'orchestrateur et `flux-1-dev` montent `docker-configurations/services/shared/`, un autre dossier
 
 Cette migration permet :
 - Partage des ressources entre services
