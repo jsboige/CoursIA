@@ -1,0 +1,15 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: aebff518d187ced5995d132efd437761439a4334
+csharp_sha: 39866cba967962e500235d94ca20d2a010aa18f7
+content_python_sha: 110f70bea28a0dee93ca6f41c1f708bfdbda461a7f3a17d5ada8008ca9ad11a3
+content_csharp_sha: 936d3333a66afa8bc303be4c3912fe7c786273fa42fb7218db8fd0f5717a27f2
+rust_sha: fec15f87c7b6a7908ad6d20cfb5c593eb4f924e2
+content_rust_sha: 6e9e9d7b0f623f20cd54c81d43934eb397f6726ea2b97579ea109c1221dc13d2
+reason: 'Reparation #33942 sur la tete neuve f29f3b92 : Sudoku-15-Infer-Rust modifie
+  apres l attestation 0054 -- commentaires francais ajoutes dans les cellules de code
+  7, 12, 15 et 17 ; messages clarifies (cellules 8-9) ; exercice 2 transforme en entropie
+  de Shannon (cellule 10, code et sortie re-executes) ; sorties re-executees dont
+  seuls les temps changent, resultats du benchmark identiques (Easy51 51/51, hardest
+  9/11, top95 10/15). Cotes Python et C# inchanges depuis 0054.'
+audit_kind: manual
