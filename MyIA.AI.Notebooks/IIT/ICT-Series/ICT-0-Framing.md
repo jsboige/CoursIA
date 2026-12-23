@@ -248,6 +248,69 @@ macro-échelle candidate, la structure causale gagne-t-elle en netteté, ou non 
 protocole d'**ICT-5**, qui compare l'information effective et le $\Phi$ aux échelles micro et macro
 avec le vrai `pyphi.macro` — et n'accorde d'émergence qu'à celles qui l'obtiennent réellement.
 
+**Ce que le physicalisme ajoute — et ce qu'il n'ajoute pas.** L'objection s'appuie sur une intuition
+plus générale : si tout est physique, une macro-échelle ne *fait* rien de plus. La thèse mérite
+d'être lue dans sa propre formulation. Daniel Stoljar la résume d'un slogan : le physicalisme est
+« *the thesis that everything is physical* ». Un physicaliste n'ignore pas que le monde peut
+contenir bien des choses qui, de prime abord, ne semblent pas physiques — biologiques,
+psychologiques, morales, sociales, mathématiques ; il soutient qu'au bout du compte elles le sont,
+« *or at least bear an important relation to the physical* ». C'est une thèse **métaphysique**, sur
+la nature du monde, non une thèse linguistique : elle ne dit pas que chaque énoncé est synonyme d'un
+énoncé physique, forme sous laquelle on l'attribue souvent à ceux qui ont introduit le mot dans les
+années 1930. Les deux noms, *materialism* et *physicalism*, s'emploient l'un pour l'autre dans son
+entrée *Physicalism* de la *Stanford Encyclopedia of Philosophy* ; l'entretien cité plus bas les
+enchaîne dans cet ordre.
+
+La leçon utile ici est qu'**être physicaliste n'oblige pas à être réductionniste**. Le mot
+*réductionnisme* recouvre pour Stoljar quatre thèses distinctes : analyser chaque prédicat mental
+en termes physiques (analyse conceptuelle) ; réduire une théorie à une autre par des lois-ponts, à
+la manière de Nagel ; identifier les propriétés mentales à des propriétés physiques (physicalisme
+des types) ; tenir que les énoncés mentaux se déduisent *a priori* des énoncés non mentaux. Aucune
+des trois premières n'est exigée par le physicalisme : la première n'a plus de défenseur sans
+réserve depuis Smart (1959) ; la seconde se heurte à la réalisation multiple — un même processus
+psychologique peut reposer sur des processus neurobiologiques très différents (Fodor 1974, contre
+Kim 1993) ; la troisième non plus, puisque le physicalisme n'est pas forcément un physicalisme des
+types. Seule la quatrième reste débattue, entre physicalisme *a priori* et *a posteriori*.
+
+Reste l'argument que Stoljar présente comme peut-être le dominant en faveur du physicalisme :
+l'**argument de la clôture causale**. Il compose trois prémisses — tout événement qui a une cause a
+une cause physique ; les événements mentaux causent des événements physiques (vouloir lever le bras
+cause le lever du bras) ; et un **principe d'exclusion**, selon lequel si un événement $e$ cause un
+événement $e^*$, aucun événement qui ne supervise pas sur $e$ ne cause $e^*$. Si les trois tiennent,
+le mental supervise sur le physique. La forme est celle de l'alternative citée plus haut : ou bien
+la cause de haut niveau ne fait rien, ou bien tout est surdéterminé. Le rapprochement est nôtre et
+borné — l'argument porte sur le mental et le physique, non sur les échelles d'un même système.
+Deux réserves de Stoljar comptent néanmoins ici. La formulation correcte du principe d'exclusion
+est « *a matter of some controversy* », et il juge « *somewhat unclear* » que l'argument aboutisse.
+Répondre par la surdétermination — les tirs des deux soldats causent chacun la mort du condamné —
+est une voie « *suggestive* », mais « *in fact rather limited* » : l'exception existe, et l'on voit
+mal qu'elle soit générale. Symétriquement, le physicalisme n'est « *not inconsistent with
+explanatory autonomy of the various sciences* » : on ne le rejette pas parce qu'on ne voit pas
+comment réduire une science à une autre.
+
+La conséquence pour ICT tient en une ligne : **l'objection réductionniste ne se déduit pas du
+physicalisme**. Le physicalisme dit ce qui existe ; l'objection réductionniste, ce que fait une
+macro-échelle. La seconde est une hypothèse, et une hypothèse se mesure.
+
+**Ce que l'entretien apporte à cette section.** Dans *The Math That Life Is (Still) Missing* (Curt
+Jaimungal, chaîne *Theories of Everything*, 23 novembre 2026,
+<https://www.youtube.com/watch?v=010zB6EpJYQ>), une question sur la conscience ouvre à 00:52:32 un
+échange d'un peu plus d'une minute. On y répond d'abord par un écart de description : il y a en
+physique, entre le langage de la mécanique quantique et le langage classique, un écart déjà connu,
+et « *they don't fit* » ; le problème est « *much more elementary* », les deux langages « *much
+closer* », et pourtant ils ne se laissent pas ajuster l'un à l'autre (00:53:07–00:53:22). La
+conscience, ajoute-t-on, appartient à une autre couche de notre langage, à nos opérations sur les
+symboles linguistiques (00:53:33–00:53:39). Puis le physicalisme est énoncé à son tour, sous forme
+de slogan : « *all there is, is actually physics and every single thing else, including
+consciousness* » (00:53:48–00:53:53), et l'entrée *Physicalism* de la *Stanford Encyclopedia of
+Philosophy* apparaît à l'écran à 00:53:50.
+
+L'apport de l'entretien tient dans cet enchaînement plus que dans un argument : **la thèse sur ce qui
+existe et le constat d'un écart entre langages sont posés dans la même minute, sans que l'un annule
+l'autre**. Lu avec l'entrée de Stoljar, il éclaire la section : dire que tout est physique ne dit pas
+à quelle échelle la description causale est la plus nette. C'est cette seconde question que la
+définition opérationnelle, ci-dessous, rend mesurable.
+
 ### 2. Une définition opérationnelle : un score sur le treillis des partitions
 
 Pour sortir de la métaphore, il faut, ici aussi, une grandeur **mesurable**. « Émerger » cesse d'être
@@ -612,6 +675,21 @@ poursuit). Spec de cadrage complète : **#5483** ; reframe parent triade moyen /
 - *Causal Emergence 2.0* — [arXiv:2503.13395](https://arxiv.org/abs/2503.13395) — l'arrière-plan
   conceptuel : lever l'axiome d'exclusion de la formulation d'origine (Hoel, Albantakis & Tononi,
   PNAS 2013), pour que l'émergence puisse s'exprimer à *plusieurs* échelles à la fois.
+
+### Pour aller plus loin — le physicalisme et l'écart entre langages (Stoljar, Gromov)
+
+- **Daniel Stoljar, *Physicalism*** (Stanford Encyclopedia of Philosophy, première publication le
+  13 février 2001, révision substantielle le 16 septembre 2026) — le slogan et la thèse métaphysique
+  (introduction), les deux noms du physicalisme (§1.1), les quatre sens du réductionnisme (§3.1),
+  l'argument de la clôture causale et l'autonomie explicative des sciences (§6) :
+  <https://plato.stanford.edu/entries/physicalism/>. (Les citations de Stoljar dans la section
+  « L'objection réductionniste » en sont tirées.)
+- **L'entretien** : Curt Jaimungal, *The Math That Life Is (Still) Missing* (Theories of Everything),
+  23 novembre 2026, <https://www.youtube.com/watch?v=010zB6EpJYQ> — passage utilisé :
+  00:52:32–00:53:53 ; l'entrée de Stoljar est à l'écran à 00:53:50. Le propos est rendu en
+  paraphrase, d'après la transcription automatique de l'entretien, archivée au gisement partagé,
+  rayon *Biology*, et relue sur ces horodatages. Limites : la transcription ne sépare pas les tours
+  de parole ; l'enregistrement n'a pas été écouté.
 
 ---
 

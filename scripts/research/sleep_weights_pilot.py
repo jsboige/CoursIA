@@ -3,11 +3,12 @@
 
 Ce module est l'**executeur** du protocole scelle dans
 `docs/genai/pt16-sleep-poids-protocole.md` (scellement v1 `37a6d65b33`,
-corrections v1.1 `39590dcad2` et v1.2 `3f63555754`, toutes ecrites avant
-toute execution). Il ne concoit rien et ne choisit aucun seuil : bras,
-budgets, grille de calibrage et portes sont lus dans le document scelle,
-qui est sa seule source de verite. Toute divergence entre le document et
-ce code est un defaut de code, jamais un choix.
+corrections v1.1 `39590dcad2`, v1.2 `3f63555754` et v1.3 `f4e33e4f95`, cette
+derniere ecrite apres le calibrage nul de la v1.2 et avant toute graine
+d'etude). Il ne concoit rien et ne choisit aucun seuil : bras, budgets,
+grille de calibrage et portes sont lus dans le document scelle, qui est sa
+seule source de verite. Toute divergence entre le document et ce code est
+un defaut de code, jamais un choix.
 
 Le sujet — vocabulaire, donnees, modele a trois niveaux, primitives
 d'entrainement, de Knowledge Seeding et de dreaming — vit dans
@@ -33,9 +34,9 @@ dispositif CUDA est visible. Les verdicts ne sont pas calcules ici :
 
 Deux details d'instrument, publies dans le document de resultats : la
 precision est l'argument maximum parmi les quatre lettres (la reponse est un
-jeton unique), et tous les bras d'une graine partagent le tirage initial de
-leurs adaptateurs, pour que la premiere veille soit identique d'un bras a
-l'autre.
+jeton unique), et tous les bras d'une graine partagent la base et le tirage
+initial de leurs adaptateurs. La premiere veille n'est pas identique d'un bras
+a l'autre pour autant : l'ordre des exemples derive de (graine, nom de bras).
 
 Usage :
 
@@ -61,21 +62,20 @@ import sys
 import time
 from dataclasses import asdict, replace
 
-# Le frere de dossier pose `CUDA_VISIBLE_DEVICES=""` avant d'importer torch : il
+# Le frere de dossier pose `CUDA_VISIBLE_DEVICES=-1` avant d'importer torch : il
 # s'importe donc avant torch, sinon la variable arriverait trop tard.
 from sleep_weights_toy import (  # noqa: E402
     Config,
+    Donnees,
     Encodees,
     Items,
     ModeleTroisNiveaux,
-    taches_permutees,
+    donnees_de,
     entrainer,
     evaluer,
     fixer_trainable,
     fusionner,
-    generer_taches,
     graine_de,
-    preparer,
     rever,
     sommeil_ks,
     arrondi,
@@ -86,8 +86,8 @@ import torch  # noqa: E402  (importe apres le frere, cf commentaire ci-dessus)
 # --- Scelle (section 10) ------------------------------------------------------
 
 PROTOCOLE = pathlib.Path(__file__).resolve().parents[2] / "docs" / "genai" / "pt16-sleep-poids-protocole.md"
-PROTOCOLE_SHA256 = "fb56bd15eed27e9798941fb6c226755b15cfe2eda545619e1c5ff4981d7f467d"
-SCELLEMENTS = {"v1": "37a6d65b33", "v1.1": "39590dcad2", "v1.2": "3f63555754"}
+PROTOCOLE_SHA256 = "6518baa6a944f0b73ae73de4c9e105d026925a1eb2a9446a3b0ecb67f3fac2d0"
+SCELLEMENTS = {"v1": "37a6d65b33", "v1.1": "39590dcad2", "v1.2": "3f63555754", "v1.3": "f4e33e4f95"}
 GRAINE_PILOTE = 1000
 GRAINES_ETUDE = (0, 1, 7, 42, 99)
 
@@ -102,8 +102,8 @@ BRAS_SOMMEIL = frozenset(b for b in BRAS if b.startswith("sommeil")) | {"control
 POINTS = ("T0", "W1", "S1", "W2", "S2", "W3", "S3")
 PHASES = ("veille", "sommeil", "reve", "supplement")
 
-GRILLE_PRE = (400, 800, 1600)
-GRILLE_VEILLE = (50, 100, 200, 400)
+GRILLE_PRE = (24000,)
+GRILLE_VEILLE = (800, 1600, 2400, 3200)
 GRILLE_SOMMEIL = ((1e-3, 1), (3e-3, 1), (3e-3, 2))
 PORTE_ACQUISITION = 0.90
 PORTE_TRANSFERT = 0.10
@@ -224,8 +224,17 @@ def run_arm(
 # --- Pre-entrainement, calibrage (6.3), etude ------------------------------------------
 
 
+def qualite_base(modele: ModeleTroisNiveaux, d: Donnees) -> dict:
+    """Ce que la base sait faire a l'issue du pre-entrainement ; seule la tache 0 porte une porte."""
+    return {
+        "val": arrondi(evaluer(modele, d.encodees[0].val, ())),
+        "test": arrondi(evaluer(modele, d.encodees[0].test_id, ())),
+        **{f"identite_{nom}": arrondi(evaluer(modele, items, ())) for nom, items in d.identite.items()},
+    }
+
+
 def pre_entrainer(graine: int, items: Items, cfg: Config) -> tuple[ModeleTroisNiveaux, list[torch.Tensor]]:
-    """Base neuve sous la graine `base/<graine>`, puis `steps_pre` pas sur la tache 0."""
+    """Base neuve sous la graine `base/<graine>`, puis `steps_pre` pas sur les enonces donnes."""
     torch.manual_seed(graine_de(f"base/{graine}"))
     modele = ModeleTroisNiveaux(cfg)
     fixer_trainable(modele, modele.params_base())
@@ -236,16 +245,18 @@ def pre_entrainer(graine: int, items: Items, cfg: Config) -> tuple[ModeleTroisNi
 def calibrer(out: pathlib.Path) -> dict:
     """Grille de la section 6.3 sur la graine pilote, arret au premier palier qui passe sa porte."""
     cfg = Config()
-    encodees = preparer(generer_taches(GRAINE_PILOTE, cfg))
+    d = donnees_de(GRAINE_PILOTE, cfg)
+    encodees = d.encodees
     paliers: dict = {"pre_entrainement": [], "veille": [], "sommeil": []}
     rapport: dict = {"graine": GRAINE_PILOTE, "paliers": paliers}
     modele = etat_base = None
     garde = None
     for p in GRILLE_PRE:
-        modele, etat_base = pre_entrainer(GRAINE_PILOTE, encodees[0].train, replace(cfg, steps_pre=p))
-        val, test = evaluer(modele, encodees[0].val, ()), evaluer(modele, encodees[0].test_id, ())
-        paliers["pre_entrainement"].append({"pas": p, "val": arrondi(val), "test": arrondi(test)})
-        if min(val, test) >= PORTE_ACQUISITION:
+        modele, etat_base = pre_entrainer(GRAINE_PILOTE, d.pre, replace(cfg, steps_pre=p))
+        base = qualite_base(modele, d)
+        paliers["pre_entrainement"].append({"pas": p, **base})
+        _suivre(out, rapport)
+        if min(base["val"], base["test"]) >= PORTE_ACQUISITION:
             garde = p
             break
     if garde is None:
@@ -255,6 +266,7 @@ def calibrer(out: pathlib.Path) -> dict:
         res = run_arm(modele, etat_base, encodees, "seq", replace(cfg, steps_pre=garde, steps_wake=w), GRAINE_PILOTE)
         acq = [res["mesures"][f"W{t}"][f"tache{t}"]["val"] for t in range(1, cfg.n_tasks + 1)]
         paliers["veille"].append({"pas": w, "acquisition": acq})
+        _suivre(out, rapport)
         if min(acq) >= PORTE_ACQUISITION:
             veille = w
             break
@@ -266,6 +278,7 @@ def calibrer(out: pathlib.Path) -> dict:
         res = run_arm(modele, etat_base, encodees, "sommeil", c, GRAINE_PILOTE)
         acq, ret = res["mesures"]["W1"]["tache1"]["val"], res["mesures"]["S1"]["tache1"]["val"]
         paliers["sommeil"].append({"lr": lr_s, "pas": mult * veille, "acquisition": acq, "retention": ret})
+        _suivre(out, rapport)
         if ret >= acq - PORTE_TRANSFERT:
             passe = (lr_s, mult)
             break
@@ -278,10 +291,9 @@ def etudier(out: pathlib.Path, calibration: dict, graines: list[int], bras_voulu
     """Graines d'etude, configuration figee : une base par graine, tous les bras demandes."""
     cfg = Config(**calibration["retenue"])
     for graine in graines:
-        taches = generer_taches(graine, cfg)
-        encodees = preparer(taches)
-        permutees = preparer(taches_permutees(taches, graine))
-        modele, etat_base = pre_entrainer(graine, encodees[0].train, cfg)
+        d = donnees_de(graine, cfg)
+        modele, etat_base = pre_entrainer(graine, d.pre, cfg)
+        base = qualite_base(modele, d)
         chemin = out / f"etude_graine{graine}.json"
         bras: dict = {}
         for nom in BRAS:
@@ -290,13 +302,13 @@ def etudier(out: pathlib.Path, calibration: dict, graines: list[int], bras_voulu
                 bras[nom] = run_arm(
                     modele,
                     etat_base,
-                    permutees if permute else encodees,
+                    d.permutees if permute else d.encodees,
                     nom,
                     cfg,
                     graine,
-                    vraies=encodees if permute else None,
+                    vraies=d.encodees if permute else None,
                 )
-                _ecrire(chemin, _meta(cfg, modele) | {"graine": graine, "bras": bras}, indent=1)
+                _ecrire(chemin, _meta(cfg, modele) | {"graine": graine, "base": base, "bras": bras}, indent=1)
 
 
 def fusionner_runs(dossier: pathlib.Path, graines: list[int]) -> dict:
@@ -363,18 +375,43 @@ def _ecrire(chemin: pathlib.Path, contenu: dict, indent: int | None = None) -> N
     )
 
 
+def _suivre(out: pathlib.Path, rapport: dict) -> None:
+    """Paliers deja joues, ecrits au fil de l'eau : un arret brutal ne les perd pas."""
+    _ecrire(out / "calibration_en_cours.json", rapport, indent=1)
+
+
+def lire_graine(dossier: pathlib.Path, graine: int) -> dict:
+    """Mesures publiees d'une graine : son fichier s'il existe, sinon `runs.json`, seul verse au depot."""
+    chemin = dossier / f"etude_graine{graine}.json"
+    if chemin.is_file():
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    runs = dossier / "runs.json"
+    if runs.is_file():
+        for contenu in json.loads(runs.read_text(encoding="utf-8"))["graines"]:
+            if contenu["graine"] == graine:
+                return contenu
+    raise SystemExit(f"graine {graine} absente de {dossier} : ni {chemin.name}, ni entree dans runs.json")
+
+
 def autocontrole(dossier: pathlib.Path, graine: int, bras: str, fils: int) -> int:
     """Rejoue un couple (graine, bras) et exige des mesures identiques (section 10)."""
     calibration = json.loads((dossier / "calibration.json").read_text(encoding="utf-8"))
-    stocke = json.loads((dossier / f"etude_graine{graine}.json").read_text(encoding="utf-8"))
+    stocke = lire_graine(dossier, graine)
     if bras not in stocke["bras"]:
         raise SystemExit(f"bras {bras} absent du fichier de la graine {graine}")
     cfg = Config(**calibration["retenue"])
-    taches = generer_taches(graine, cfg)
-    vraies = preparer(taches)
-    enc = preparer(taches_permutees(taches, graine)) if bras == "controle_permute" else vraies
-    modele, etat_base = pre_entrainer(graine, vraies[0].train, cfg)
-    rejoue = run_arm(modele, etat_base, enc, bras, cfg, graine, vraies=vraies if bras == "controle_permute" else None)
+    d = donnees_de(graine, cfg)
+    permute = bras == "controle_permute"
+    modele, etat_base = pre_entrainer(graine, d.pre, cfg)
+    rejoue = run_arm(
+        modele,
+        etat_base,
+        d.permutees if permute else d.encodees,
+        bras,
+        cfg,
+        graine,
+        vraies=d.encodees if permute else None,
+    )
     reference = stocke["bras"][bras]["mesures"]
     ecarts = [
         (point, tache, cle, valeur, reference[point][tache][cle])
@@ -414,9 +451,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     verifier_scelle()
     if args.commande == "self-check" and not args.threads:
-        fichier = args.dir / f"etude_graine{args.seed}.json"
-        args.threads = json.loads(fichier.read_text(encoding="utf-8"))["fils"]
-    torch.set_num_threads(args.threads)
+        args.threads = lire_graine(args.dir, args.seed)["fils"]
+    if args.commande != "merge":  # la fusion ne calcule rien : elle n'a pas d'option de fils
+        torch.set_num_threads(args.threads)
     if torch.cuda.is_available():
         raise SystemExit("dispositif CUDA visible : le protocole est CPU seulement (section 10)")
     graines = [int(x) for x in args.seeds.split(",")] if args.commande in ("study", "merge") else []
@@ -426,6 +463,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = Config(**retenue) if retenue is not None else None
         # Sans retenue, aucune configuration n'a mesure : `_meta(None, ...)` omet `config`.
         _ecrire(args.out / "calibration.json", rapport | _meta(cfg, ModeleTroisNiveaux(cfg or Config())), indent=1)
+        (args.out / "calibration_en_cours.json").unlink(missing_ok=True)
         if not rapport["interpretable"]:
             raise SystemExit(f"calibrage non interpretable : porte « {rapport['cause']} » echouee")
         print(json.dumps({k: rapport[k] for k in ("interpretable", "sommeil_porte_passee", "retenue")}))

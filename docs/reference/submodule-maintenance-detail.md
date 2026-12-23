@@ -1,6 +1,6 @@
 # Sous-modules — détail : état vérifié, incidents et mesures datées
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Détail déporté de [`.claude/rules/submodule-maintenance.md`](../../.claude/rules/submodule-maintenance.md), qui porte les règles HARD 1 à 7. Ce fichier porte ce qui **date** : la matrice des cinq états de gate, la table de statut, les mesures horodatées, les faux positifs mesurés et les incidents fondateurs. La règle référence ce fichier ; elle ne le duplique pas.
 
@@ -118,8 +118,44 @@ Le passage d'un état à l'autre est un **geste tracké** : PR dédiée sur le d
 
 ***
 
+## 6. Worktree éphémère et sous-module LFS-lourd — matérialiser sans réseau
+
+Distillé de [`docs/archive/submodule-lfs-bypass.md`](../archive/submodule-lfs-bypass.md) (leçon L510-L6, bump Argumentum `053257c7 → 7e72f3e5`, PR #6641, 2026-07-15) le 2026-12-22 (#14623). L'original reste dans l'archive.
+
+**Le problème** : un sous-module LFS-lourd (2 à 4 Go) dans un worktree neuf, `git submodule update --init` coûte ≥ 5 min sur Windows (smudge LFS + fetch) — plus que le créneau d'un cycle worker. Si le sous-module a déjà été fetché un jour sur la machine (`<repo>/.git/modules/<sub_path>/`), le même travail se fait en ~40 s, **sans réseau**.
+
+**Pré-requis vérifiables (HARD)** : les deux SHA (source et cible) existent dans le gitdir partagé, et le dépôt principal est à jour sur `origin/main`.
+
+```bash
+git -C <repo>/.git/modules/<sub_path>/ cat-file -e <source_sha> && echo "source OK"
+git -C <repo>/.git/modules/<sub_path>/ cat-file -e <target_sha> && echo "target OK"
+git -C <repo> fetch origin main
+```
+
+Un des deux `cat-file -e` non-zéro : ne pas tenter la procédure, passer au Fallback.
+
+**Procédure (6 étapes)**, `<repo>` = dépôt principal, `<nouveau>` = worktree neuf, `<sub_path>` = chemin relatif du sous-module dans le dépôt :
+
+1. `git worktree add <nouveau> -b <branche> origin/main`
+2. `mkdir -p <repo>/.git/worktrees/<nom_du_worktree>/modules/<sub_path>` (le gitdir du sous-module vit dans le worktree, `git -C <nouveau> rev-parse --git-dir` donne la base)
+3. `cp -r <repo>/.git/modules/<sub_path>/. <gitdir>/` — le `./` final compte (copie le contenu, pas le dossier)
+4. `git config --file=<gitdir>/config core.worktree "<chemin absolu>/<nouveau>/<sub_path>"` — sinon `fatal: cannot chdir to …` dès que la profondeur dépasse 4 niveaux
+5. écrire `<nouveau>/<sub_path>/.git` = `gitdir: <gitdir absolu>`
+6. `git -C <nouveau>/<sub_path> checkout -- .`
+
+**Vérification** : `git status` montre seulement le pointeur du sous-module ; `git diff` montre `mode 160000`, +1/-1 ; `git submodule status` est OK.
+
+**Performance observée** (L510) : procédure locale ~40 s (setup ~5 s, init ~30 s, checkout ~5 s) contre ≥ 5 min par `git submodule update --init`, souvent en échec sur créneau cron.
+
+**Fallback (pré-requis KO)** : `git submodule update --init --reference <cache>` (~2-3 min sur LFS-lourd) ; `git fetch --recurse-submodules origin` (garanti, à éviter en cron) ; à défaut, demander à une machine au cache LFS chaud de matérialiser et de merger.
+
+**Anti-patterns** : `git submodule update --init` sans `--reference` en cron ; chemin relatif dans `core.worktree` ou dans le fichier `.git` ; oublier le `./` du `cp -r` ; re-binder `core.worktree` après le checkout.
+
+***
+
 ## Voir aussi
 
 - [`.claude/rules/submodule-maintenance.md`](../../.claude/rules/submodule-maintenance.md) — les règles HARD 1 à 7
 - [`.claude/rules/harness-hygiene.md`](../../.claude/rules/harness-hygiene.md) — les 3 tiers, motif de ce déport
 - **Epic #1206** — piste Z3.Linq : fork endjin + port + PRs upstream (issue `endjin/Z3.Linq#29` = pivot de provenance)
+- [`docs/archive/submodule-lfs-bypass.md`](../archive/submodule-lfs-bypass.md) — source du § 6 (archivé 2026-07-20, distillé le 2026-12-22)

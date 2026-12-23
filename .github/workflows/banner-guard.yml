@@ -29,14 +29,12 @@ permissions:
   contents: read
 
 concurrency:
-  # #13363/cascade : `github.ref` vaut `refs/heads/main` pour TOUS les commits
-  # de main, donc `cancel-in-progress: true` faisait tuer le controle du commit
-  # precedent par le merge suivant. Mesure du 2026-08-28 sur 30 runs main :
-  # 26-27 annules, 2-3 verdicts rendus. Le backstop cense attraper une mauvaise
-  # cascade etait tue par la cascade -- il defaillait exactement quand il servait.
-  # Sur une branche de PR, superseder est CORRECT (seule la tete compte) ; sur
-  # main, chaque commit est un sujet distinct qu'aucun autre ne peut remplacer.
-  group: banner-guard-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # Sur main, un seul controle en cours et un seul en attente : la garde relit
+  # tout le corpus a la tete, le passage le plus recent couvre donc les commits
+  # precedents. `cancel-in-progress` reste faux hors PR : un controle commence va
+  # a son terme (la cascade de #13363 ne revient pas). Avec un groupe par commit,
+  # la file du 2026-12-22 portait 103 passages perimes (quatre gardes).
+  group: banner-guard-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -61,8 +59,8 @@ jobs:
     # INFRA qui n'est ni un echec de test ni un supplantement.
     # La marge du succes le plus long (2,43 min) est trop etroite : le
     # plafond doit couvrir le travail mesure, pas le nominal.
-    # Cout en runners : le nombre de runs ne change pas (le groupe de
-    # concurrence de ce workflow est deja par `github.sha` sur push) ; le
+    # Cout en runners : relever le plafond n'ajoute aucun run (sur push, le
+    # groupe de concurrence garde un run en cours et un en attente) ; le
     # surcout est le temps de slot d'un job lent, deja tenu jusqu'a la
     # coupe. Rejouer la mesure :
     #     python scripts/ci/measure_declared_ceiling.py --workflow banner-guard.yml --hours 96 --annotate
