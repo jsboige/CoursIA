@@ -202,13 +202,18 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # argumentation_lib (_bipolar_insight, _shared_state) depuis
         # ArgumentAnalysis via une ancre __file__ (parents[2]) -- #29772
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
+        # arete #33637 : test_lean_python_setup_shell.py execute le script
+        # d'installation du noyau python3-wsl via une ancre __file__
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids
     # stables, tranche 1) met scripts/notebook_tools/ sur sys.path pour charger
     # le lecteur d'identifiant que la garde reutilise -- arete hors du parent-dir
     # scripts/ci/, que la derivation ne voit pas (garde #22468).
-    "scripts/ci/tests": ("scripts/notebook_tools/",),
+    # arete #33539 : test_lot_reel.py met scripts/coordination/ sur sys.path pour
+    # charger install_merge_ready_task, dont il verifie l'action planifiee.
+    "scripts/ci/tests": ("scripts/notebook_tools/", "scripts/coordination/"),
     # arete #13737 V3 : test_quarto_csharp_kernel_fix.py relit scripts/ci/ via
     # une ancre __file__ (SCRIPT_DIR = parents[2] / "ci") -- le relogement V3
     # de quarto_csharp_kernel_fix.py en scripts/ci/ a cree cette arete, que la

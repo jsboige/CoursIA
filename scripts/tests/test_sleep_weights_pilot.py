@@ -15,11 +15,15 @@ Aucun test n'ecrit dans le depot : les `runs` synthetiques vivent en memoire.
 
 from __future__ import annotations
 
+import argparse
 import ast
+import dataclasses
 import hashlib
 import importlib.util
+import json
 import pathlib
 import re
+import subprocess
 import sys
 
 import pytest
@@ -81,19 +85,27 @@ def test_empreinte_du_protocole_scelle() -> None:
 
 
 def test_scellements_versionnes() -> None:
-    """Les trois scellements sont enregistres : v1, v1.1 et v1.2, dans l'ordre."""
+    """Les quatre scellements sont enregistres, de v1 a v1.3, dans l'ordre."""
     scellements = _constante("sleep_weights_pilot.py", "SCELLEMENTS")
-    assert list(scellements) == ["v1", "v1.1", "v1.2"]
-    assert len({v for v in scellements.values()}) == 3
+    assert list(scellements) == ["v1", "v1.1", "v1.2", "v1.3"]
+    assert len({v for v in scellements.values()}) == 4
 
 
-@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+SCRIPTS = [
+    "sleep_weights_toy.py",
+    "sleep_weights_pilot.py",
+    "sleep_weights_report.py",
+    "sleep_weights_probe.py",
+]
+
+
+@pytest.mark.parametrize("nom", SCRIPTS)
 def test_plafond_de_taille(nom: str) -> None:
     """Le cliquet du depot plafonne un script neuf a 800 lignes, comptees par `splitlines`."""
     assert len(_source(nom).splitlines()) < PLAFOND_LIGNES
 
 
-@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+@pytest.mark.parametrize("nom", SCRIPTS)
 def test_pas_de_codeql_inerte_ni_d_emoji(nom: str) -> None:
     """Le depot interdit les commentaires `# codeql[...]` (inertes ici) et les emoji dans le code."""
     texte = _source(nom)
@@ -205,14 +217,29 @@ def test_porte_g2_echouee_rend_tout_non_interpretable() -> None:
     rapport = _rapport()
     ecrase = _temoin_permute_tenu(rapport)
     for g in rapport.GRAINES:
-        for t in ("tache1", "tache2", "tache3"):
-            ecrase[(g, "controle_permute", "S3", t, "test_id_vraie")] = 0.90
+        for n, t in enumerate(("tache1", "tache2", "tache3"), start=1):
+            ecrase[(g, "controle_permute", f"W{n}", t, "test_id_vraie")] = 0.90
     resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
     assert not resultat["portes"]["G2"]["ok"]
     assert all(
         resultat["hypotheses"][h]["verdict"] == rapport.NON_INTERPRETABLE
         for h in ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")
     )
+
+
+def test_toutes_les_graines_ecartees_le_rapport_s_affiche() -> None:
+    """Une veille ratee partout ecarte les cinq graines : les moyennes manquent, le tableau reste lisible."""
+    rapport = _rapport()
+    ecrase = {
+        (g, "seq", f"W{n}", f"tache{n}", "val"): 0.70 for g in rapport.GRAINES for n in (1, 2, 3)
+    } | _temoin_permute_tenu(rapport)
+    resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
+    assert resultat["graines_ecartees"] == sorted(rapport.GRAINES)
+    lignes = rapport.table_hypotheses(resultat).splitlines()[2:]
+    assert len(lignes) == 8 and all(rapport.NON_INTERPRETABLE in ligne for ligne in lignes)
+    # Les ecarts par graine restent publies, et la raison nomme la porte, pas une mesure manquante.
+    h2 = resultat["hypotheses"]["H2"]["retention_vs_acquisition"]
+    assert sorted(h2["par_graine"]) == sorted(rapport.GRAINES) and h2["raison"] == rapport.AUCUNE_GRAINE
 
 
 def test_porte_g0_hors_bande() -> None:
@@ -225,6 +252,43 @@ def test_porte_g0_hors_bande() -> None:
     resultat = rapport.construire(_runs(SAIN | {"initial": 0.25, "sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
     assert not resultat["portes"]["G0"]["ok"]
     assert resultat["portes"]["G0"]["graines_ecartees"] == [0]
+
+
+def test_porte_g0_se_lit_sur_la_moyenne_de_la_graine() -> None:
+    """v1.3 : une tache a 0,10 ne suffit plus si la moyenne des trois taches reste dans la bande."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport) | {(0, "initial", "T0", "tache1", "test_id"): 0.10}
+    porte = rapport.construire(_runs(SAIN, ecrase), {})["portes"]["G0"]
+    assert porte["ok"] and porte["graines_ecartees"] == []
+    assert porte["detail"][0]["valeurs"][0] == 0.10
+    assert porte["detail"][0]["moyenne"] == pytest.approx(0.20)
+
+
+def _g2_vraie_cle(par_graine: dict, point: str | None = None) -> dict:
+    """Porte G2 quand la vraie cle note `par_graine[g]`, a l'issue des veilles ou au point donne."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport) | {
+        (g, "controle_permute", point or f"W{n}", f"tache{n}", "test_id_vraie"): v
+        for g, v in par_graine.items()
+        for n in (1, 2, 3)
+    }
+    return rapport.construire(_runs(SAIN, ecrase), {})["portes"]["G2"]
+
+
+def test_porte_g2_ne_confond_pas_l_oubli_et_l_echec() -> None:
+    """v1.3 : une tache oubliee revient au hasard a S3 sous toute cle ; la porte ne la compte pas."""
+    porte = _g2_vraie_cle({g: 0.25 for g in (0, 1, 7, 42, 99)}, "S3")
+    assert porte["ok"] and porte["graines_ecartees"] == []
+    assert porte["ii"]["detail"][0]["final"] == [0.25, 0.25, 0.25]
+
+
+def test_porte_g2_plafonne_la_moyenne_et_chaque_graine() -> None:
+    """v1.3 : une graine a 0,22 passe si la moyenne tient ; au-dessus de 0,25, ou toutes a 0,22, non."""
+    assert _g2_vraie_cle({0: 0.22})["ok"]
+    seule = _g2_vraie_cle({7: 0.26})
+    assert not seule["ok"] and seule["graines_ecartees"] == [7]
+    toutes = _g2_vraie_cle({g: 0.22 for g in (0, 1, 7, 42, 99)})
+    assert not toutes["ok"] and toutes["ii"]["moyenne"] == pytest.approx(0.22)
 
 
 def test_h8_est_une_tolerance() -> None:
@@ -309,6 +373,52 @@ class TestSujetJouet:
         assert not set(t1.train) & set(t1.test_ood)
 
     @SANS_TORCH
+    def test_extension_v13_tailles_et_decoupes_inchangees(self, toy) -> None:
+        """Tailles de la v1.3 ; validation et tests au triplet pres ceux de la v1.2, sans fuite."""
+        cfg = toy.Config()
+        avant = toy.generer_taches(1000, cfg)
+        apres = toy.etendre(avant, 1000, cfg)
+        assert [len(t.train) for t in apres] == [18432, 9216, 9216, 9216]
+        assert apres[0].train[: len(avant[0].train)] == avant[0].train
+        for a, b in zip(avant, apres):
+            assert (a.val, a.test_id, a.test_ood, a.correspondance) == (b.val, b.test_id, b.test_ood, b.correspondance)
+            vus = toy._triplets(b.train)
+            assert len(vus) == len(b.train)
+            assert not vus & toy._triplets(b.val, b.test_id, b.test_ood)
+        with pytest.raises(ValueError):
+            toy.etendre(avant, 1000, dataclasses.replace(cfg, train_pre=4))
+
+    @SANS_TORCH
+    def test_identite_n_associe_jamais_entite_et_valeur(self, toy) -> None:
+        """L'exercice montre tous les jetons des taches 1 a 3 et aucune de leurs correspondances."""
+        train, val_ent, val_val = toy.exercice_identite(1000, toy.Config())
+        assert [x.ids.shape[0] for x in (train, val_ent, val_val)] == [5760 + 1536, 720, 192]
+        entites = set(range(toy.ENTITE0, toy.ENTITE0 + 120))
+        valeurs = set(range(toy.VALEUR0, toy.VALEUR0 + 32))
+        montres: set[int] = set()
+        for ligne, lg, lettre in zip(train.ids.tolist(), train.length.tolist(), train.letter.tolist()):
+            jetons = [j for j in ligne[:lg] if j in entites or j in valeurs]
+            assert set(jetons) <= entites or set(jetons) <= valeurs  # jamais les deux familles
+            demande, options = jetons[0], jetons[1:]
+            assert len(set(options)) == 4 and options[lettre] == demande
+            montres.add(demande)
+        assert montres == entites | valeurs
+        vus = {tuple(x) for x in train.ids.tolist()}
+        assert not vus & {tuple(x) for x in val_ent.ids.tolist() + val_val.ids.tolist()}
+
+    @SANS_TORCH
+    def test_donnees_d_une_graine(self, toy) -> None:
+        """Le pre-entrainement reunit tache 0 et identite ; le temoin s'elargit sous sa propre cle."""
+        cfg = toy.Config()
+        d = toy.donnees_de(1000, cfg)
+        assert d.pre.ids.shape[0] == 18432 + 5760 + 1536
+        assert [e.train.ids.shape[0] for e in d.encodees] == [18432, 9216, 9216, 9216]
+        assert [e.train.ids.shape[0] for e in d.permutees[1:]] == [9216, 9216, 9216]
+        # Memes entites, autre cle : les enonces du temoin ne sont pas ceux de la sequence.
+        assert not torch.equal(d.permutees[1].train.ids, d.encodees[1].train.ids)
+        assert not torch.equal(d.permutees[1].val.ids, d.encodees[1].val.ids)
+
+    @SANS_TORCH
     def test_options_distinctes_et_correspondance_uniforme(self, toy, petit) -> None:
         """Quatre options distinctes par enonce, et autant d'entites par valeur (chance a 1/4)."""
         t1 = toy.generer_taches(0, petit)[1]
@@ -380,6 +490,20 @@ class TestSujetJouet:
         assert pas["seq"] == pas["reinitialisation"] == 0
 
     @SANS_TORCH
+    def test_replay_passe_la_deuxieme_tache(self, toy, petit) -> None:
+        """Des la deuxieme tache, `replay` reapprend sur la reunion des exemples deja vus."""
+        pilote = _charger("pilote_replay", RESEARCH / "sleep_weights_pilot.py")
+        cfg = dataclasses.replace(petit, n_tasks=2)
+        enc = toy.preparer(toy.generer_taches(0, cfg))
+        reunion = toy.fusionner([enc[1].train, enc[2].train])
+        for champ in ("ids", "length", "letter"):
+            attendu = torch.cat([getattr(enc[1].train, champ), getattr(enc[2].train, champ)])
+            assert torch.equal(getattr(reunion, champ), attendu)
+        modele, etat = pilote.pre_entrainer(0, enc[0].train, cfg)
+        res = pilote.run_arm(modele, etat, enc, "replay", cfg, 0)
+        assert res["pas"]["supplement"] == 2 * cfg.steps_sleep
+
+    @SANS_TORCH
     def test_rejeu_identique(self, toy, petit, donnees) -> None:
         """Deux executions du meme bras sous la meme graine rendent les memes mesures (section 10)."""
         pilote = _charger("pilote_rejeu", RESEARCH / "sleep_weights_pilot.py")
@@ -430,6 +554,14 @@ class TestSujetJouet:
 
 
 @SANS_TORCH
+def test_aucun_gpu_visible_pour_un_processus_neuf(toy) -> None:
+    """Une valeur vide supprime la variable sous Windows : le processus fils revoyait le GPU."""
+    lecture = "import os, torch; print(os.environ.get('CUDA_VISIBLE_DEVICES'), torch.cuda.is_available())"
+    sortie = subprocess.run([sys.executable, "-c", lecture], capture_output=True, text=True, check=True).stdout
+    assert sortie.split() == ["-1", "False"]
+
+
+@SANS_TORCH
 def test_meta_omet_la_config_sans_retenue(toy) -> None:
     """Sans configuration retenue, l'en-tete ne publie pas la config par defaut (revue 6252659729)."""
     pilote = _charger("sleep_weights_pilot_meta", RESEARCH / "sleep_weights_pilot.py")
@@ -441,3 +573,143 @@ def test_meta_omet_la_config_sans_retenue(toy) -> None:
     assert all("steps_pre" not in cle for cle in entete)
     avec = pilote._meta(pilote.Config(), modele)
     assert avec["config"]["steps_pre"] == 0 and "config_absente" not in avec
+
+
+@SANS_TORCH
+def test_la_fusion_passe_par_la_ligne_de_commande(toy, tmp_path) -> None:
+    """`merge` n'a pas d'option `--threads` : `main` la lisait quand meme et tombait avant d'ecrire."""
+    pilote = _charger("sleep_weights_pilot_fusion", RESEARCH / "sleep_weights_pilot.py")
+    for g in (0, 1):
+        contenu = {"graine": g, "protocole_sha256": pilote.PROTOCOLE_SHA256, "bras": {b: {} for b in pilote.BRAS}}
+        (tmp_path / f"etude_graine{g}.json").write_text(json.dumps(contenu), encoding="utf-8")
+    assert pilote.main(["merge", "--dir", str(tmp_path), "--seeds", "0,1"]) == 0
+    runs = json.loads((tmp_path / "runs.json").read_text(encoding="utf-8"))
+    assert [c["graine"] for c in runs["graines"]] == [0, 1]
+    with pytest.raises(SystemExit, match="graine 7 absente"):
+        pilote.main(["merge", "--dir", str(tmp_path), "--seeds", "0,7"])
+    # Seul `runs.json` est verse au depot : l'autocontrole doit pouvoir s'en contenter.
+    for g in (0, 1):
+        (tmp_path / f"etude_graine{g}.json").unlink()
+    assert pilote.lire_graine(tmp_path, 1) == runs["graines"][1]
+    with pytest.raises(SystemExit, match="graine 7 absente"):
+        pilote.lire_graine(tmp_path, 7)
+
+
+@pytest.fixture(scope="module")
+def sonde(toy):
+    if not (RESEARCH / "sleep_weights_probe.py").is_file():
+        pytest.skip("sleep_weights_probe.py absent de ce checkout")
+    import sleep_weights_probe
+
+    return sleep_weights_probe
+
+
+@SANS_TORCH
+class TestSondes:
+    """La sonde ne joue que des graines pilotes, et sa courbe vaut la grille qu'elle remplace."""
+
+    @pytest.mark.parametrize("graine", [0, 1, 7, 42, 99, 1005])
+    def test_refuse_une_graine_d_etude(self, sonde, tmp_path, graine) -> None:
+        for commande in (["pre"], ["wake", "--base", "absente.pt"]):
+            with pytest.raises(SystemExit) as sortie:
+                sonde.main([*commande, "--steps", "1", "--seed", str(graine), "--out", str(tmp_path / "x.json")])
+            assert sortie.value.code == 2
+        assert not (tmp_path / "x.json").exists()
+
+    def test_deux_graines_pilotes_donnent_deux_bases(self, sonde, toy, tmp_path) -> None:
+        """Chaque graine pilote tire ses propres donnees et sa propre base, comme l'instrument."""
+        sorties = {}
+        for graine in (1000, 1001):
+            base = tmp_path / f"{graine}.pt"
+            sortie = tmp_path / f"{graine}.json"
+            sonde.main(
+                ["pre", "--steps", "2", "--every", "2", "--batch", "8", "--threads", "2", "--seed", str(graine),
+                 "--per-pair", "8", "--save-base", str(base), "--out", str(sortie)]
+            )
+            assert json.loads(sortie.read_text(encoding="utf-8"))["graine"] == graine
+            sorties[graine] = torch.load(base, weights_only=True)
+        assert any(not torch.equal(a, b) for a, b in zip(sorties[1000], sorties[1001]))
+
+    def test_pre_refuse_moins_d_enonces_que_la_v12(self, sonde, tmp_path) -> None:
+        with pytest.raises(SystemExit) as sortie:
+            sonde.main(["pre", "--steps", "1", "--per-pair", "4", "--out", str(tmp_path / "x.json")])
+        assert sortie.value.code == 2
+
+    @pytest.mark.parametrize(("options", "enonces"), [([], 2304), (["--per-pair", "16", "--identity", "2"], 6432)])
+    def test_pre_sans_option_garde_les_enonces_de_la_v12(self, sonde, tmp_path, options, enonces) -> None:
+        # 48 entites x 6 gabarits x 8 en v1.2 ; 16 par couple, plus (120 + 32) jetons x 6 gabarits x 2.
+        out = tmp_path / "pre.json"
+        assert sonde.main(["pre", "--steps", "1", "--batch", "8", "--out", str(out), *options]) == 0
+        rapport = json.loads(out.read_text(encoding="utf-8"))
+        assert rapport["enonces_apprentissage"] == enonces
+        assert ("identite_entites" in rapport["points"][0]) == bool(options)
+
+    def test_simulation_de_g2_encadre_un_eleve_qui_sait_et_un_eleve_qui_ignore(self, sonde) -> None:
+        loi = sonde.loi_g2(300)
+        # La valeur vraie n'est choisie que si la valeur permutee manque (4 fois sur 7), une fois sur quatre.
+        assert loi["eleve_parfait"]["moyenne"] == pytest.approx(4 / 7 / 4, abs=0.01)
+        assert loi["eleve_au_hasard"]["moyenne"] == pytest.approx(0.25, abs=0.01)
+        assert loi["eleve_parfait"]["etude_refusee_a_tort"] < 0.05
+        assert loi["eleve_au_hasard"]["etude_acceptee_a_tort"] < 0.05
+        # La lecture de la v1.2, graine par graine, refusait bien plus souvent la meme etude.
+        assert loi["eleve_parfait"]["etude_avec_une_graine_au_dessus"] > loi["eleve_parfait"]["etude_refusee_a_tort"]
+
+    def test_sonde_des_portes_sur_une_base_enregistree(self, sonde, toy, tmp_path) -> None:
+        torch.manual_seed(3)
+        modele = toy.ModeleTroisNiveaux(toy.Config())
+        torch.save([p.detach().clone() for p in modele.params_base()], tmp_path / "base.pt")
+        out = tmp_path / "portes.json"
+        tirages = ["--draws-g0", "4", "--draws-g2", "5"]
+        assert sonde.main(["gates", "--base", str(tmp_path / "base.pt"), "--out", str(out), *tirages]) == 0
+        g0 = json.loads(out.read_text(encoding="utf-8"))["g0"]
+        assert g0["tache_seule"]["moyenne"] == pytest.approx(0.25, abs=0.1)
+        assert g0["moyenne_des_trois"]["ecart_type"] >= 0
+
+    def test_sans_option_le_sujet_est_celui_du_protocole(self, sonde, toy) -> None:
+        scelle = toy.Config()
+        assert sonde.sujet(argparse.Namespace(d_model=64, layers=2, entities=48)) == scelle
+        elargi = sonde.sujet(argparse.Namespace(d_model=128, layers=4, entities=16))
+        assert (elargi.d_model, elargi.n_layers, elargi.d_ff, elargi.entities_pre) == (128, 4, 256, 16)
+
+    def test_separation_distingue_jetons_confondus_et_jetons_propres(self, sonde) -> None:
+        orthogonaux = sonde.separation(torch.eye(4))
+        assert orthogonaux["cosinus_moyen"] == 0.0
+        # Meme direction pour tous, plus un ecart mille fois plus petit : jetons confondus.
+        confondus = sonde.separation(torch.ones(4, 4) + 1e-3 * torch.eye(4))
+        assert confondus["cosinus_moyen"] > 0.999
+        assert confondus["part_propre"] < 1e-2 * orthogonaux["part_propre"]
+
+    def test_sonde_jetons_lit_une_base_enregistree(self, sonde, toy, tmp_path) -> None:
+        torch.manual_seed(3)
+        modele = toy.ModeleTroisNiveaux(toy.Config())
+        torch.save([p.detach().clone() for p in modele.params_base()], tmp_path / "base.pt")
+        out = tmp_path / "jetons.json"
+        assert sonde.main(["tokens", "--base", str(tmp_path / "base.pt"), "--out", str(out)]) == 0
+        rapport = json.loads(out.read_text(encoding="utf-8"))
+        # A l'initialisation, un jeton jamais vu est aussi separable qu'un jeton vu.
+        vus, neufs = (rapport[k]["part_propre"] for k in ("entites_vues", "entites_jamais_vues"))
+        assert 0.8 < neufs / vus < 1.25
+
+    def test_un_point_de_courbe_vaut_un_entrainement_de_meme_longueur(self, sonde, toy) -> None:
+        cfg = toy.Config()
+        t0 = toy.generer_taches(1000, cfg)[0]
+        items = toy.encoder(t0.train, t0.correspondance)
+
+        def base():
+            torch.manual_seed(7)
+            modele = toy.ModeleTroisNiveaux(cfg)
+            toy.fixer_trainable(modele, modele.params_base())
+            return modele
+
+        direct = base()
+        toy.entrainer(direct, items, 4, cfg.lr_pre, 16, ())
+        suivi, releves = base(), {}
+
+        def releve(pas, _perte) -> None:
+            toy.evaluer(suivi, items, ())
+            releves[pas] = [p.detach().clone() for p in suivi.params_base()]
+
+        sonde.courbe(suivi, items, 6, 2, cfg.lr_pre, 16, releve)
+        assert sorted(releves) == [2, 4, 6]
+        for attendu, obtenu in zip(direct.params_base(), releves[4]):
+            assert torch.equal(attendu, obtenu)

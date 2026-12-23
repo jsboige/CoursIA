@@ -12,6 +12,7 @@ import Sudoku.LockedCandidates_en
 import Sudoku.Wings_en
 import Sudoku.Fish_en
 import Sudoku.Chains_en
+import Sudoku.TraceCheck_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -136,6 +137,16 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   hypotheses are not free (`witness_x_chain_not_justified`,
   `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
   `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
+- `Sudoku.TraceCheck`: the **computable checker of the premises of a step and the
+  replay of a trace** (T6 of #29197) — the geometry of the 9×9 as indexed scopes
+  (`Scope9`), the pair and the candidate derived from the state (`isPeer9`, `candB`)
+  proved equal to the abstract predicates, the certificate `StepCert` of the fifteen
+  rules proved in the lake and its predicate `checkStep` (its acceptance proves
+  `Justified`), the replay `checkTrace` (an accepted trace is `TraceJustified` and
+  preserves exactly the compatible solutions), 0 `sorry`. Four witnesses are decided by
+  the kernel: the real 52-step trace of an Easy51 grid is accepted
+  (`trace_corpus_acceptee`), its replayed grid is complete (`trace_corpus_complete`),
+  and two false traces are rejected (`trace_faussee_valeur`, `trace_faussee_portee`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

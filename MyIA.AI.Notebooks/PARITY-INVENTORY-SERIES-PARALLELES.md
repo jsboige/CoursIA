@@ -29,7 +29,7 @@ Vocabulaire aligné sur l'EPIC : `alignée` (même numéro complet et titre base
 
 ### Search/Part1-Foundations — 15 paires, toutes alignées, toutes enregistrées
 
-`Search-01-StateSpace` ↔ `-CSharp` · `02-Uninformed` · `02b-NetworkX` (b des deux côtés) · `03-Informed` · `03b-PatternDatabases` · `03c-LimitedDiscrepancySearch` · `03d-WeightedAstar` · `04-LocalSearch` · `05-GeneticAlgorithms` · `06-AdversarialSearch` · `07-MCTS-And-Beyond` · `08-DancingLinks` · `09-LinearProgramming` · `10-SymbolicAutomata` · `11-Metaheuristics`.
+`Search-01-StateSpace-Python` ↔ `-CSharp` · `02-Uninformed` · `02b-NetworkX` (b des deux côtés) · `03-Informed` · `03b-PatternDatabases` · `03c-LimitedDiscrepancySearch` · `03d-WeightedAstar` · `04-LocalSearch` · `05-GeneticAlgorithms` · `06-AdversarialSearch` · `07-MCTS-And-Beyond` · `08-DancingLinks` · `09-LinearProgramming` · `10-SymbolicAutomata` · `11-Metaheuristics`.
 
 Note registre : `03b`/`03c`/`03d` sont enregistrées sous les numéros historiques `search-12/13/14` (mapping par chemin vérifié, numéro de fichier ≠ numéro d'entrée).
 
@@ -136,7 +136,7 @@ Hors périmètre nominal, même constat : `Probas/Applications/Percolation/Perco
 
 ## 4. Extensions unilatérales (célibataires) — grep registre NONE sauf mention
 
-- **Search/Part1** : `Search-02c-QuikGraph`, `03e-AStar-Optimality`, `03f-Reparer-Localement-Sous-Garantie-Python`, `05b-NaturalEvolutionStrategies`, `09b-SpuriousMinima`, `09c-CombinatorialDiscrepancy`, `09d-BeckFiala-Lean-Python`, `09e-Komlos-Lean`, `09f-ConvexOptimisation-Python`, `11b-Metaheuristiques-Deep` (+Part2/3/4), `11c`, `11d`, `12a-Composer-Regards`, `13a-Traverser-Murs-Certifies`.
+- **Search/Part1** : `Search-02c-QuikGraph-CSharp`, `03e-AStar-Optimality`, `03f-Reparer-Localement-Sous-Garantie-Python`, `05b-NaturalEvolutionStrategies`, `09b-SpuriousMinima`, `09c-CombinatorialDiscrepancy`, `09d-BeckFiala-Lean-Python`, `09e-Komlos-Lean`, `09f-ConvexOptimisation-Python`, `11b-Metaheuristiques-Deep` (+Part2/3/4), `11c`, `11d`, `12a-Composer-Regards`, `13a-Traverser-Murs-Certifies`.
 - **Search/Part3** : `App-02-GraphColoring-Statistical-Validity-Python`, `App-17-VRP-Logistics-Metaheuristiques-Python` (ex-17b), `App-18-HyperparameterTuning-Implementation-Manuelle-Python` (ex-18b), `App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python`, `App-21-VoiceLeading-Python`, `App-22-AlgorithmSelection-Python`, `App-23-PRESENT-Differential-Cryptanalysis-SAT-Python`, `App-24-Sparse-Index-Tracking-Walk-Forward-Python`. *(Corrigé le 2026-11-08 : `App-26b-…-CSharp` n'est plus célibataire — le Python 34 ajouté le 2026-10-30 #21756 forme avec lui la paire enregistrée `app-34`, alignée par #25341.)*
 - **Sudoku** : `Sudoku-00-Environment-CSharp` (setup, cité en prose dans `sudoku-02-dancinglinks.yaml`), `Sudoku-12b-Z3-Linq2Z3-CSharp`, `Sudoku-16-NeuralNetwork-Python`, `Sudoku-17-LLM-Python`, `Sudoku-18b-Statistical-Comparison-Python`, `Sudoku-19-Lean-Propagation-Lean`.
 - **GameTheory racine** : `01-Setup-Python` ; compagnons Lean `02b-Lean-Definitions`, `04b`, `05b`, `06b/06d–06k`, `08b`, `08d`, `11b`, `15b`, `16b–16k` (hors `16f` pairé §1), `17c`, `17d` ; Python `02e`, `03b–03f`, `04d–04j`, `05c`, `06e`, `09b–09d`, `11d`, `13d–13h`, `15d–15g`, `17e/17f`, `18/18b/18c`, `19/19b`, `20/20b/20c`, `21` ; `02d` (cité en prose dans `gametheory-2-normalform.yaml`) ; `gateway/openspiel-cfr-service.ipynb`.

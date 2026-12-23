@@ -45,9 +45,21 @@ def _load(name: str) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+#: Le script qui porte le fetch borne, et l'appel que le workflow en fait.
+ASCENDANCE = "scripts/ci/ascendance.sh"
+APPEL = f"bash {ASCENDANCE}"
+
+
 def _steps(workflow: str, job: str) -> list[dict]:
-    data = _load(workflow)
-    return list(data["jobs"][job].get("steps") or [])
+    """Les etapes du job, l'appel du script remplace par ce qu'il execute."""
+    corps = (REPO_ROOT / ASCENDANCE).read_text(encoding="utf-8")
+    code = "\n".join(ligne for ligne in corps.splitlines() if not ligne.lstrip().startswith("#"))
+    steps = []
+    for step in _load(workflow)["jobs"][job].get("steps") or []:
+        if APPEL in str(step.get("run") or ""):
+            step = {**step, "run": step["run"].replace(APPEL, code)}
+        steps.append(step)
+    return steps
 
 
 def _checkouts(steps: list[dict]) -> list[dict]:

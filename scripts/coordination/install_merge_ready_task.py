@@ -105,6 +105,10 @@ INTERVAL_MINUTES = 20
 #: ecrire 60 lignes par passe.
 HEARTBEAT_S = 60.0
 
+#: Borne du pas de lot avant la passe : il lit ~200 tetes et pousse une
+#: branche (moins de deux minutes) ; au-dela il est en panne.
+LOT_TIMEOUT_S = 600
+
 # --- miroir du journal ------------------------------------------------------------
 #
 # Pourquoi ce miroir existe (mesure du 2026-11-23)
@@ -372,6 +376,47 @@ def rotation_du_journal(journal: Path, fh) -> dict | None:
     return rapport
 
 
+#: `SetPriorityClass` : NORMAL_PRIORITY_CLASS.
+_CPU_NORMAL = 0x20
+#: `NtSetInformationProcess` : (classe d'information, valeur normale).
+_ES_NORMALE = (33, 2)       # ProcessIoPriority -> IoPriorityNormal
+_MEMOIRE_NORMALE = (39, 5)  # ProcessPagePriority -> MEMORY_PRIORITY_NORMAL
+
+
+def priorite_normale() -> str:
+    """Rend au processus courant, donc a ses enfants, une priorite NORMALE.
+
+    Le planificateur de Windows lance une tache a la priorite 7 : processeur
+    « inferieur a la normale », disque « bas », memoire « basse » -- et tout
+    sous-processus en herite. Sur une machine chargee, la passe n'avancait
+    plus : l'arbre combine, 120 a 166 s de pytest, n'aboutissait pas en 600 s
+    (22/12, #33434, #33455 et #33172, #25510). `schtasks /Create` n'a pas
+    d'option de priorite : elle se corrige donc ici, a chaque tour.
+
+    Hors Windows, ou si l'appel est refuse, rien ne change : la passe se joue
+    a la priorite recue. La valeur rendue est ecrite dans le journal.
+    """
+    if sys.platform != "win32":
+        return "inchangee (hors Windows)"
+    import ctypes
+
+    noyau = ctypes.WinDLL("kernel32", use_last_error=True)
+    noyau.GetCurrentProcess.restype = ctypes.c_void_p
+    noyau.SetPriorityClass.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    poignee = noyau.GetCurrentProcess()
+    refus = []
+    if not noyau.SetPriorityClass(poignee, _CPU_NORMAL):
+        refus.append("processeur")
+    regler = ctypes.WinDLL("ntdll").NtSetInformationProcess
+    regler.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32)
+    for nom, (classe, valeur) in (("disque", _ES_NORMALE),
+                                  ("memoire", _MEMOIRE_NORMALE)):
+        tampon = ctypes.c_uint32(valeur)
+        if regler(poignee, classe, ctypes.byref(tampon), ctypes.sizeof(tampon)):
+            refus.append(nom)
+    return "normale" + (f" (refus : {', '.join(refus)})" if refus else "")
+
+
 def journal_path() -> Path:
     """Chemin du journal de l'organe.
 
@@ -570,6 +615,31 @@ def append_pass_timing(repo: Path, journal: Path, log_fh) -> str:
     return f"rc={getattr(res, 'returncode', 0)}"
 
 
+def tour_de_lot(repo: Path, log_fh) -> str:
+    """Un pas de `lot_reel.py` (#25510) avant la passe : conclure, puis lancer.
+
+    `--auto` : la variable de depot `CI_HEAVY_IN_LOT` decide. Eteinte, absente
+    ou illisible, aucun lot ne part et une ligne du journal le dit. Un lot en
+    panne ne retient pas les fusions deja vertes : la passe continue.
+
+    La sortie va droit au journal. Par un tube, un `gh` survivant au processus
+    coupe garderait la passe au-dela de `LOT_TIMEOUT_S`.
+    """
+    organ = repo / "scripts" / "ci" / "lot_reel.py"
+    log_fh.flush()
+    try:
+        res = subprocess.run(
+            [sys.executable, "-u", str(organ), "tour", "--auto"],
+            stdout=log_fh, stderr=subprocess.STDOUT, check=False, cwd=str(repo),
+            timeout=LOT_TIMEOUT_S,
+        )
+        return f"rc={res.returncode}"
+    except subprocess.TimeoutExpired:
+        log_fh.write(f"[lot] ERREUR : plus de {LOT_TIMEOUT_S} s\n")
+        log_fh.flush()
+        return "timeout"
+
+
 def cmd_run(repo: Path) -> int:
     """Invoque par la tache planifiee (via le lanceur VBS masque) : journal
     horodate, pas de TTY.
@@ -578,17 +648,20 @@ def cmd_run(repo: Path) -> int:
     geste : la tache lance --apply (c'est le mandat Q40 -- sans --apply le
     cablage ne ferait rien).
     """
+    priorite = priorite_normale()
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     log = log_path_for()
     stamp = _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
     with log.open("a", encoding="utf-8") as fh:
         fh.write(f"\n=== {stamp} run start ===\n")
+        fh.write(f"priorite du processus : {priorite}\n")
         ok, msg = sync_repo(repo)
         if not ok:
             fh.write(f"=== tour REFUSE : {msg} ===\n")
             return 2
         fh.write(f"depot synchronise sur {msg}\n")
         fh.flush()
+        tour_de_lot(repo, fh)
         # Le journal de l'organe est lu PENDANT le run : une ligne par PR,
         # avec la duree de l'evaluation, dans le journal de la tache.
         # L'organe n'imprime ses verdicts qu'apres sa boucle (mesure du
