@@ -184,6 +184,43 @@ def test_deplacement_atteste_excuse(tmp_path):
     assert rc == w.EXIT_CLEAN, text
 
 
+def _renomme_sur_pr(tmp_path: Path, nb_old: Path, entree_neuve: bool) -> None:
+    """PR qui renomme le carnet et sa cle, puis ``main`` qui avance : un autre
+    renommage reecrit la meme baseline entre l'ouverture de la PR et la garde."""
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    old_key = nb_old.relative_to(tmp_path).as_posix()
+    nb_new = nb_old.with_name("Foo-01-Renomme-Python.ipynb")
+    _git(tmp_path, "mv", str(nb_old), str(nb_new))
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data[nb_new.relative_to(tmp_path).as_posix()] = data.pop(old_key)
+    if entree_neuve:
+        data["MyIA.AI.Notebooks/Foo/Foo-02-Python.ipynb"] = 55.0
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    _git(tmp_path, "checkout", "-q", "main")
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["MyIA.AI.Notebooks/Bar/Bar-01-Python.ipynb"] = 42.0
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+
+
+def test_deplacement_excuse_quand_main_a_avance(tmp_path):
+    """La preuve se fait contre le point de divergence, pas contre la pointe de
+    ``main`` : un autre renommage fusionne entre-temps ne rougit pas la PR
+    (faux rouge mesure sur #33726 et #33413 a la fusion de #32580)."""
+    _renomme_sur_pr(tmp_path, _make_rename_repo(tmp_path), entree_neuve=False)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_entree_ajoutee_reste_rouge_quand_main_a_avance(tmp_path):
+    """TEMOIN NEGATIF : le point de divergence n'excuse pas une entree ajoutee
+    a cote du renommage atteste."""
+    _renomme_sur_pr(tmp_path, _make_rename_repo(tmp_path), entree_neuve=True)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
 def test_ecriture_libre_toujours_rouge(tmp_path):
     """Une ecriture de la baseline qui AJOUTE une entree (pas un renommage)
     reste rouge : l'exception ne s'applique qu'a un deplacement attesté."""

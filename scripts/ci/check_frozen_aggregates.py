@@ -171,6 +171,21 @@ def show_at(rev: str, path: str, repo: Path,
     return out if rc == 0 else None
 
 
+def common_base(base: str, head: str, repo: Path,
+                runner: Runner = run_subprocess) -> str:
+    """Point de divergence de ``base`` et ``head`` (``git merge-base``).
+
+    Le diff est borne a ``base...head`` ; la version de reference d'un agregat
+    gele doit l'etre aussi. Lue a la pointe de ``base``, elle contient les
+    renommages fusionnes depuis l'ouverture de la PR, et le deplacement atteste
+    de la PR devient indemontrable (faux rouge mesure sur #33726 et #33413 a la
+    fusion de #32580). Repli sur ``base`` si git ne rend rien.
+    """
+    rc, out, _ = runner(["git", "-C", str(repo), "merge-base", base, head],
+                        timeout=60.0)
+    return out.strip() if rc == 0 and out.strip() else base
+
+
 def _is_ledger_file(rel: str) -> bool:
     """True si ``rel`` est une entree du registre des renommages (``.tsv`` sous
     ``rename-ledger.d/``)."""
@@ -372,7 +387,8 @@ def verdict(base: str, head: str, repo: Path,
         return (f"VERDICT : CLEAN -- {len(changed)} fichier(s) dans le diff, "
                 "aucun agrégat gelé touché.", EXIT_CLEAN)
     attested = renamed_pairs(base, head, repo, changed, runner)
-    excused = [p for p in hits if is_pure_rename_move(base, head, repo, p, attested, runner)]
+    ref = common_base(base, head, repo, runner)
+    excused = [p for p in hits if is_pure_rename_move(ref, head, repo, p, attested, runner)]
     real = [p for p in hits if p not in excused]
     if real:
         lines = ["VERDICT : FROZEN WRITE -- le diff écrit dans un agrégat gelé :"]
