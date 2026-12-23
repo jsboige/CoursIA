@@ -436,6 +436,39 @@ def test_un_return_dans_fn_externe_apres_fn_interieur_est_un_stub():
         + "}") is True
 
 
+def test_une_cellule_rust_complete_sans_todo_nest_pas_un_stub():
+    """Sans ``// TODO``, les ``return`` d'une ``fn`` principale comptent
+    comme un corps qui calcule (#33259 rework) : le calcul de profondeur
+    de ``fn`` ne se limite qu'au cas ``// TODO``. Un ``// Indice``
+    residuel au-dessus d'une solution complete ne fait pas de la cellule
+    un stub."""
+    assert ecd.is_stub_code(
+        "// Indice : cumuler les valeurs" + chr(10)
+        + "fn solution(xs: &[i32]) -> i32 {" + chr(10)
+        + "    let mut total = 0;" + chr(10)
+        + "    for x in xs {" + chr(10)
+        + "        total += x;" + chr(10)
+        + "    }" + chr(10)
+        + "    return total;" + chr(10)
+        + "}") is False
+
+
+def test_le_credit_return_none_nest_pas_mange_par_la_profondeur_fn():
+    """Le ``return None`` incidentel d'un corps qui calcule garde son
+    credit (#33259 rework) : la profondeur de ``fn`` ne s'applique qu'au
+    cas ``// TODO``, jamais au marqueur executable. Les ``return`` d'une
+    ``fn`` interne comptent donc pour le gate ``return None``."""
+    assert ecd.is_stub_code(
+        "fn solution(xs: &[i32]) -> i32 {" + chr(10)
+        + "    let mut total = 0;" + chr(10)
+        + "    for x in xs {" + chr(10)
+        + "        total += x;" + chr(10)
+        + "    }" + chr(10)
+        + "    return total;" + chr(10)
+        + "}" + chr(10)
+        + "return None") is False
+
+
 def test_un_placeholder_none_est_un_stub():
     """`resultat = None` rendu par la suite est le trou laissé à l'étudiant."""
     assert ecd.is_stub_code(
