@@ -2,7 +2,7 @@
 
 [← Série ICT](../README.md) | [↑ Notebooks](../../../README.md) | [Strate 3 — la marche de la série](../README.md#strate-3--trajectoires-intégrées-régime-dépendance)
 
-> **Tête du palier 08** : le capstone [ICT-Dissociation-SaillancePregnance](../ICT-Dissociation-SaillancePregnance-Python.ipynb), posé à la racine de la série. Ce dossier regroupe la famille des carnets `ICT-08a` à `ICT-08e` que le capstone **consomme** — le dossier n'en est pas la tête ; la tête est le capstone, ci-dessus.
+> **Tête du palier 08** : le capstone [ICT-08-DissociationSaillancePregnance](../ICT-08-DissociationSaillancePregnance-Python.ipynb), posé à la racine de la série. Il rejoue les organes que les carnets `ICT-08a` à `ICT-08c` installent (champ de valence, valence apprise, prégnance incarnée) et la batterie saillance / prégnance que déroule [ICT-Dissociation-SaillancePregnance](../ICT-Dissociation-SaillancePregnance-Python.ipynb). `ICT-08d` (action inhibée) et `ICT-08e` (valeur de l'information) prolongent la famille sans entrer dans son verdict.
 
 ## Ouverture — ce que cette sous-série enseigne
 

@@ -50,9 +50,12 @@ Chaque test en echec de la PR est classe :
 ``candidat_introduit_par_la_pr``
     le test echoue ici et n'apparait pas dans les echecs de la base. Ce n'est
     **pas** encore une preuve : la base a pu ne pas exercer ce fichier. Avec
-    ``--replay``, le rejeu sur la base tranche.
+    ``--replay``, le même identifiant doit réussir sur la base, de la
+    préparation au nettoyage du test.
 ``inconnu``
-    ni la base n'a rendu de verdict, ni le rejeu n'a pu trancher.
+    la comparaison ne permet pas de conclure. Un fichier manquant, une
+    collecte interrompue ou un test ignoré lors du rejeu laissent le
+    verdict ouvert, même si le fichier ne signale aucun échec.
 ``infra_pas_contenu``
     le rouge **n'est pas** un echec de contenu : le gate nomme un check mort
     sans verdict (mur de temps declare, annulation, runner perdu). Mesure du

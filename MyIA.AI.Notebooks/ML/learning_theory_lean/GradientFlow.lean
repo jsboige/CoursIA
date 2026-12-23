@@ -22,7 +22,7 @@ grille à 10 points ; elle est déroulée ici.
    lecture ensembliste : Veit, Wilber & Belongie, *Residual Networks Behave
    Like Ensembles of Relatively Shallow Networks*, arXiv:1605.06431 (2016).
    Le contenu digéré est **notre propre notebook**
-   `DataScienceWithAgents/04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb`
+   `DataScienceWithAgents/04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb`
    (§3 : mesure du facteur ≈ 0,4/bloc ; §6 : plain 43,1 % vs prenorm 58,4 %
    d'accuracy pairwise sur 3 graines).
 3. **Nouveauté réelle.** Premier module du lake (et du dépôt, grep vain) à
@@ -51,7 +51,7 @@ grille à 10 points ; elle est déroulée ici.
    propres, pas de pré-norme/LayerNorm. La formalisation capture la survie
    par raccourci identité, **pas** la réparation par normalisation (le
    notebook distingue les deux ; le lake ne couvre que la première).
-9. **Raccord corpus.** Notebook `4.2-ConvNet-Profonde-Residuelles` (§3, §6) ;
+9. **Raccord corpus.** Notebook `CV-02-ConvNet-Profonde-Residuelles-Python` (§3, §6) ;
    lake `learning_theory_lean` (frères `Perceptron`, `PacLearning`) ; README
    du lake mis à jour (section module + références).
 10. **Transmission.** Docstrings FR (canoniques) + siblings EN

@@ -272,18 +272,24 @@ jobs:
           python-version: '3.9'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29919 : la restauration du cache pip partage est RETIREE de ce job.
+      #
+      # Mesure du 22/12 (trois runs recents du pilote, etapes lues via l'API) :
+      #   - 49658284360 (15/12, myia-po-2028-linux-docker-3) : `Restore pip
+      #     cache` 286 s (4 min 46 s) pour 1 367 821 816 octets ; installation
+      #     59 s (19 wheels / 74,6 Mo servis par le cache, 2 wheels / 24,5 Mo
+      #     telecharges) ; `Save pip cache` 181 s (3 min 01 s) ;
+      #   - 48072069828 (08/12, myia-po-2028-linux-docker-2) : restauration
+      #     207 s (3 min 27 s) pour 1 520 219 697 octets ; installation 44 s ;
+      #     enregistrement 192 s (3 min 12 s) ;
+      #   - 46730568912 (01/12, myia-po-2023-linux-docker-3) : restauration
+      #     605 s (10 min 05 s) interrompue a 66,2 % (`Server failed to
+      #     authenticate` -> `Cache not found`), installation 456 s (7 min 36 s,
+      #     20 wheels / 98,8 Mo telecharges), enregistrement 22 s.
+      # Le job epingle Python 3.9.25 mais le repli `pip-Linux-` servait des
+      # entrees py3.11.18 : la cle `hashFiles('**/requirements.txt')` ne
+      # represente pas les dependances du paquet ICT-Series (`pyproject.toml`).
+      # Cout certain, gain nul : l'etape est retiree avec son enregistrement.
 
       - name: Install ICT-Series package
         working-directory: MyIA.AI.Notebooks/IIT/ICT-Series
@@ -291,12 +297,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29919 : l'enregistrement du cache pip disparait avec la restauration
+      # (cle primaire non rendue -> enregistrement sur une cle vide).
 
       - name: Run ict-tests suite
         id: pytest
@@ -477,18 +479,20 @@ jobs:
           python-version: '3.11'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29919 : la restauration du cache pip partage est RETIREE de ce job.
+      #
+      # Mesure du 22/12 (trois runs recents du lot, etapes lues via l'API) :
+      #   - 50921238565 (job 157190931562, ubuntu-24.04) : `Restore pip cache`
+      #     8 s pour 736 403 081 octets (cle exacte) ; installation 93 s, 185
+      #     wheels / 730,2 Mo servis par le cache, aucun telechargement ;
+      #   - 50956271032 (job 157307705565, ubuntu-24.04) : restauration 9 s ;
+      #     installation 76 s, memes 185 wheels servis par le cache ;
+      #   - 50795425342 (job 156756579761, ubuntu-24.04) : cache MANQUE
+      #     (`Cache not found for input keys`) ; restauration 2 s, installation
+      #     93 s avec 185 wheels / 730,2 Mo telecharges, enregistrement 4 s.
+      # L'installation sans cache (93 s) dure autant qu'avec (93 s) : le cache
+      # n'evite rien et ajoute 8-9 s de restauration quand il est servi.
+      # Cout certain, gain nul : l'etape est retiree avec son enregistrement.
 
       - name: "Dependances de la suite (script partage)"
         # L'environnement du lot est celui de la jambe `Scripts Tests` --
@@ -500,12 +504,8 @@ jobs:
         # lieu de la faire echouer).
         run: bash scripts/ci/install_scripts_tests_deps.sh
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29919 : l'enregistrement du cache pip disparait avec la restauration
+      # (cle primaire non rendue -> enregistrement sur une cle vide).
 
       - name: "Planifier le lot"
         env:

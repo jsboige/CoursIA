@@ -42,6 +42,7 @@ non numerique n'est jamais traite comme une jambe.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Collection
 from typing import Mapping
 
 #: Suffixe de matrice GitHub accepte : ` (1)`, ` (1, 2)`.
@@ -84,3 +85,34 @@ def resolve_declared_limit(name: str | None, limits: Mapping[str, int]) -> int |
     if name in limits:
         return limits[name]
     return limits.get(base_leg_name(name))
+
+
+# --- jambes jugees par un lot (#25510) --------------------------------------------------
+
+#: Statut de commit pose sur chaque tete testee dans un lot (organe du lot, #33539).
+CONTEXTE_DU_LOT = "Lot (tests mutualises)"
+#: Jobs de `scripts-tests.yml` qu'un lot joue a la place de la PR, sans leur suffixe.
+JOBS_DU_LOT = frozenset({"Scripts Tests (CPU)", "qc-mcp-lite suite", "ADK runtime contracts"})
+
+
+def est_du_lot(nom: str | None) -> bool:
+    """Le check-run est-il une jambe des tests mutualises ?"""
+    return base_leg_name(nom) in JOBS_DU_LOT
+
+
+def sans_jambes_jugees_par_le_lot(
+    checks: list[dict], jamais_conclu: Collection[str], dire: Callable[[str], None] = print
+) -> list[dict]:
+    """Retire les jambes lourdes qui n'ont jamais conclu quand le lot est vert a cette tete.
+
+    Une jambe annulee n'a rien mesure. Le lot a joue la meme suite sur `main` +
+    cette tete : son verdict la remplace. Une jambe ROUGE a mesure quelque chose
+    et reste bloquante. Sans statut de lot vert, rien ne change.
+    """
+    if not any(c.get("name") == CONTEXTE_DU_LOT and c.get("conclusion") == "success" for c in checks):
+        return checks
+    retirees = [c for c in checks
+                if est_du_lot(c.get("name")) and (c.get("conclusion") or "").lower() in jamais_conclu]
+    for check in retirees:
+        dire(f"[pr-gate] jugee par le lot a cette tete : {check['name']} ({check['conclusion']})")
+    return [c for c in checks if c not in retirees]

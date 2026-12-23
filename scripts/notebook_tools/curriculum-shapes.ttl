@@ -16,6 +16,14 @@ cursus:NotebookShape a sh:NodeShape ;
     sh:property [ sh:path cursus:requiresCloud ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
     sh:property [ sh:path cursus:requiresWSL ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
     sh:property [ sh:path cursus:estimatedDuration ; sh:maxCount 1 ; sh:datatype rdf:langString ] ;
+    # Durée comparable (#32111) : la même durée que `estimatedDuration`, en
+    # minutes entières (xsd:integer >= 1) pour que ORDER BY et les filtres
+    # comparent des nombres. Pas de `sh:minCount` ici : le TTL committé est
+    # régénéré par le bot (catalog-cron) et la passerelle le revalide au
+    # chargement ; l'exigence « libellé => minutes » viendra après cette
+    # régénération.
+    sh:property [ sh:path cursus:estimatedDurationMinutes ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
     sh:property [ sh:path cursus:status ; sh:maxCount 1 ; sh:datatype rdf:langString ] ;
     # Qualifications du cursus (#29007) : un niveau au plus par axe, dans
     # l'échelle du manifeste (docs/curriculum/qualification/). Un niveau hors

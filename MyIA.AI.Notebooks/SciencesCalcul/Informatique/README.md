@@ -139,6 +139,14 @@ Chaque série dit dans son README ce que ses carnets supposent ; les noyaux empl
 - **Rust** : noyau `rust` pour les jumeaux Rust de Complexity.
 - **Lean 4** : noyau `lean4-wsl` et la chaîne Lean du lac [Compression_lean](Compression/Compression_lean/README.md), pour ses carnets compagnons.
 
+Les paquets des carnets Python sont listés dans [requirements.txt](requirements.txt). Depuis la racine du dépôt :
+
+```bash
+python -m pip install -r MyIA.AI.Notebooks/SciencesCalcul/Informatique/requirements.txt
+```
+
+Compression-05 et Complexity-02d demandent en plus PyTorch : `python -m pip install "torch>=2.8"`. Le CPU suffit.
+
 Versions, chemins et environnements : [noyaux et environnements d'exécution](../../../docs/reference/kernels-runtime.md) et [commandes de référence](../../../docs/reference/common-commands.md).
 
 ## Pour aller plus loin — Recherche

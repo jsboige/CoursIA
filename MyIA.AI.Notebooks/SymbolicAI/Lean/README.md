@@ -446,10 +446,13 @@ pip install lean4_jupyter
 jupyter kernelspec list
 ```
 
-### 4. Configuration API pour notebooks LLM (optionnel)
+### 4. Dépendances Python et configuration des notebooks LLM
+
+La commande `pip` installe les paquets des carnets Python. Lean-11b demande en plus PyTorch : `pip install "torch>=2.0"`. La configuration du fichier `.env` n'est utile que pour les carnets qui appellent un LLM.
 
 ```bash
 cd MyIA.AI.Notebooks/SymbolicAI/Lean
+pip install -r requirements.txt
 cp .env.example .env
 # Éditer .env et ajouter OPENAI_API_KEY ou ANTHROPIC_API_KEY
 ```

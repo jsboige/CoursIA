@@ -2,14 +2,19 @@
 #
 # Ecrite a la livraison par la lane myia-ai-01:CoursIA-2 (tranche F2 de #30490).
 #
-# CORRESPONDANCE : par index de cellule, cote Python <-> cote Rust. Les deux cotes ont la
-# MEME structure (16 cellules, 7 cellules code aux memes index 2, 4, 7, 9, 12, 13, 14) et leurs
+# CORRESPONDANCE : par index de cellule, cote Python <-> cote Rust. Le jumeau Rust garde la
+# structure du jumeau Python (16 cellules, 7 cellules code aux index 2, 4, 7, 9, 12, 13, 14) et leurs
 # sorties sont identiques au caractere pres (mesurees sur les sorties commitees de `main`).
 #
-# Le jumeau C# existe mais n'a PAS la meme structure (18 cellules, 8 cellules code) : la cellule de
-# configuration C# occupe l'index 2, ses cellules de contenu sont decalees d'une unite par rapport au
-# Python et au Rust. La correspondance C# est donc ecrite CELLULE PAR CELLULE dans chaque grandeur
+# Depuis la vignette (#27750), le jumeau Python porte en tete une cellule de vignette : ses index
+# bruts sont decales d'une unite (17 cellules, cellules code 3, 5, 8, 10, 13, 14, 15). La
+# correspondance Python <-> Rust est donc ecrite CELLULE PAR CELLULE dans chaque grandeur
 # ci-dessous, et non reprise d'un index.
+#
+# Le jumeau C# existe mais n'a PAS la meme structure (18 cellules, 8 cellules code) : la cellule de
+# configuration C# occupe l'index 2, ses cellules de contenu sont décalées de deux unités par rapport
+# au Rust et d'une unité par rapport aux index bruts du Python (vignette). La correspondance C# est
+# donc écrite CELLULE PAR CELLULE dans chaque grandeur ci-dessous, et non reprise d'un index.
 #
 # Six grandeurs sont comparees sur les TROIS cotes ; quatre le sont sur les deux cotes Python et Rust
 # seulement, le cote C# y etant declare ABSENT avec sa divergence mesuree ; une grandeur (la figure)
@@ -32,7 +37,7 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 3
           pattern: "(Règles définies : .*)"
           transform: text_lf
         rust:
@@ -48,7 +53,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(Profils testés\\s*: 2,779,920)"
           transform: text_lf
         rust:
@@ -65,7 +70,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "(No-show de Borda trouvés: 0)"
           transform: text_lf
         rust:
@@ -82,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(\\A== SANS v \\(4 votants\\) ==.*?élimine A \\(2 voix\\).*?GAGNANT sans v : C)"
           transform: text_lf
         rust:
@@ -98,7 +103,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(== AVEC v \\(5 votants\\).*?élimine C \\(1 voix\\).*?GAGNANT avec v : A)"
           transform: text_lf
         rust:
@@ -114,7 +119,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "(NO-SHOW PARADOX : CONFIRMÉ)"
           transform: text_lf
         rust:
@@ -131,7 +136,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "(<Figure size 900x340 with 2 Axes>)"
           transform: text
         rust:
@@ -146,7 +151,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(\\ANone\\s*\\Z)"
           transform: text_lf
         rust:
@@ -162,7 +167,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "(no-show trouvé : à compléter)"
           transform: text_lf
         rust:
@@ -179,7 +184,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(à compléter)"
           transform: text_lf
         rust:

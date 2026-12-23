@@ -68,15 +68,10 @@ REQUIRED_UNFILTERED_WORKFLOWS: set[str] = {
     # workflows `pull_request` SANS filtre -- un `paths:` le sortirait du
     # canari, et le verdict d'effets de bord doit exister a chaque tete.
     "always-on-commenters.yml",
-    # #21922 : le garde perimeter a retrouve son declencheur `pull_request`
-    # (restaure dans perimeter-review-guard.yml -- le levier du garde est le
-    # nom de check-run que CE fichier publie, cf. son en-tete).
-    # Un filtre `paths:` le desarmerait : il lit une METADONNEE (assertion
-    # de perimetre dans le body ou dans une review) et la confronte au
-    # diff -- une PR qui ne touche QUE son body porte pourtant l'assertion a
-    # surveiller. Meme contrat que le verrou
-    # `test_13246_metadata_dependent_guard_has_no_paths_filter`.
-    "perimeter-review-guard.yml",
+    # (perimeter-review-guard.yml, retire le 2026-12-22 : #25510 lui ote ses
+    # declencheurs de PR, son garde tourne dans always-on-guards-edited.yml
+    # ci-dessus -- sans filtre `paths:`, le verrou
+    # `test_13246_metadata_dependent_guard_has_no_paths_filter` l'y suit.)
     "translation-guard.yml",
     # #14057 (Vague 2 tranche 1) : fusion des trois gardes metadata always-on
     # (base-not-main-advisory, stale-base-warning, concurrency-conj-guard --

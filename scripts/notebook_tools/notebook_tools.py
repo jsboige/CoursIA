@@ -164,7 +164,7 @@ NOTEBOOK_FAMILIES = {
         "notes": "Cloud-first design (QuantConnect.com). Local Docker optional. Python + C# dual notebooks.",
         "expected_notebooks": [f"QC-Py-{i:02d}-*.ipynb" for i in range(1, 28)] + [f"QC-CS-{i:02d}-*.ipynb" for i in range(1, 28)],
         "dependencies": {
-            "python": ["quantconnect-lean>=2.5.14000", "xgboost", "tensorflow", "stable-baselines3"],
+            "python": ["quantconnect-stubs>=14.0.0", "xgboost", "tensorflow", "stable-baselines3"],
             "csharp": [".NET 9.0", "QuantConnect.Lean", "Accord.NET"]
         },
         "validation_script": "scripts/validate_qc_notebooks.py",
@@ -1070,6 +1070,8 @@ class NotebookExecutor:
             return '.net-fsharp'
         elif 'lean' in kernel:
             return 'lean4'
+        elif 'rust' in kernel:
+            return 'rust'
         return 'python3'
 
     # Keys scrubbed by --scrub-keys to prevent live API calls during validation
@@ -1740,6 +1742,9 @@ def cmd_execute(args):
                 kernel_override=kernel_override,
             )
         else:
+            # -v doit aussi faire parler l'executeur (parametres non injectes)
+            if args.verbose and executor._base_executor:
+                executor._base_executor.verbose = True
             result = executor.execute_with_papermill(
                 timeout=args.timeout,
                 batch_mode=args.batch_mode,

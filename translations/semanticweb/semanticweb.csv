@@ -437,7 +437,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb,24ac542f,cod
 // avec leur graphe d'origine ; un GROUP BY ?s ?o HAVING(COUNT(*)>1) trouve les faits multi-sources.
 Console.WriteLine(""Exercice 3 a completer : 3e graphe nommé + detection des faits multi-sources."");
 ",,,,,,,,c061d22e74ec02c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb,7527bc67,markdown,fr,920ba810b9dedd5a,"## Conclusion — synthèse
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb,7527bc67,markdown,fr,e4888b76582dd02e,"## Conclusion — synthèse
 
 | Mécanisme | Coût (triplets) | Lisibilité | Portabilité |
 |-----------|----------------|------------|-------------|
@@ -450,7 +450,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb,7527bc67,mar
 
 ***
 
-**Navigation** : [`<< SW-9 JSONLD`](SW-09-JSONLD-CSharp.ipynb) | [Index SemanticWeb](README.md) | Jumeau Python : [`SW-10-RDFStar-Python`](SW-10-RDFStar-Python.ipynb) | [SW-11 KG C# >>](SW-11-CSharp-KnowledgeGraphs.ipynb)
+**Navigation** : [`<< SW-9 JSONLD`](SW-09-JSONLD-CSharp.ipynb) | [Index SemanticWeb](README.md) | Jumeau Python : [`SW-10-RDFStar-Python`](SW-10-RDFStar-Python.ipynb) | [SW-11 KG C# >>](SW-11-KnowledgeGraphs-CSharp.ipynb)
 
 *Marathon #4956 — parité .NET ⇄ Python. Prong A : vrai moteur dotNetRDF 3.5.2 natif invoqué.*
 
@@ -472,10 +472,10 @@ Les gestes du notebook se traduisent un-à-un vers rdflib (`Graph` ↔ `rdflib.G
 Le parcours chiffré du notebook condense le tableau ci-dessus : **7** triplets pour le premier fait annoté (section 2), **14** après le second (section 3), **35** pour le graphe de connaissances complet (section 4) — la réification facture partout ses 4 auxiliaires par fait, et la sérialisation finale (1370 caractères, section 8) en montre le volume. Les graphes nommés (section 7) n'ont facturé que 2 nœuds-noms pour 2 relations — l'économie mesurée du mécanisme alternatif. Toutes ces valeurs concordent avec le twin Python aux vocabulaires d'annotation près (37 vs 35 : deux annotations `since` de plus côté Python), et c'est la discipline de la paire : mêmes concepts, mêmes scénarios, mesures en regard.
 
 Ce qui doit rester du côté C# spécifiquement : les trois marches d'API franchies ici — nœuds-réifications **URI nommés** (adressables) plutôt que blank nodes, littéraux typés en **culture invariante** (sinon le `xsd:double` casse silencieusement en culture française), identité des graphes nommés par **nœud-nom** `Graph(IRefNode)` (le piège de migration 3.x). Trois détails qui ne touchent pas au modèle RDF — et c'est le point : le modèle, lui, est exactement le même des deux côtés de la paire.
-",,,,,,,,920ba810b9dedd5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,header-nav,markdown,fr,84a304eb6436c490,"# SW-10-RDFStar-Python
+",,,,,,,,e4888b76582dd02e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,header-nav,markdown,fr,1b10d6a98b400e4d,"# SW-10-RDFStar-Python
 
-**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [Version Rust](SW-10-RDFStar-Rust.ipynb) | [11-KnowledgeGraphs >>](SW-11-Python-KnowledgeGraphs.ipynb)
+**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [Version Rust](SW-10-RDFStar-Rust.ipynb) | [11-KnowledgeGraphs >>](SW-11-KnowledgeGraphs-Python.ipynb)
 
 ## RDF 1.2 (RDF-Star) : Assertions sur des Assertions
 
@@ -512,7 +512,7 @@ Cependant, rdflib 7.x ne supporte pas encore le parsing Turtle-Star ni la classe
 Nous utilisons donc la **reification standard** et les **graphes nommes** comme implementations pratiques,
 tout en montrant comment RDF-Star simplifierait l'ecriture.
 
-***",,,,,,,,84a304eb6436c490,,,,,,,,,,,,,,,
+***",,,,,,,,1b10d6a98b400e4d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,install-intro,markdown,fr,c7402abcec729010,## Installation des dependances,,,,,,,,c7402abcec729010,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,install-pip,code,fr,948dfd69d63b0c63,"# Dependances pre-provisionnees (rdflib) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
 ",,,,,,,,948dfd69d63b0c63,,,,,,,,,,,,,,,
@@ -2147,13 +2147,13 @@ Une façon de réviser ce tableau : pour chaque concept de la colonne de gauche,
 
 La ligne « Quoted Triple » du tableau porte la nuance la plus importante à emporter : RDF-Star n'est pas « une meilleure réification », c'est un changement de statut — le triplet devient une *valeur* du langage. La réification décrit un triplet avec quatre autres ; le quoted triple le cite directement. Toute la différence de coût mesurée dans ce notebook (4+ contre 0 par annotation) vient de là.
 ",,,,,,,,5c81cc0937b342e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,footer-nav,markdown,fr,47a232cf790f944b,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,footer-nav,markdown,fr,467db3698d446507,"***
 
 Le notebook suivant explore les graphes de connaissances (Knowledge Graphs), en combinant les technologies RDF, SPARQL et les patterns vus dans cette serie.
 
 ***
 
-**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [11-KnowledgeGraphs >>](SW-11-Python-KnowledgeGraphs.ipynb)",,,,,,,,47a232cf790f944b,,,,,,,,,,,,,,,
+**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [11-KnowledgeGraphs >>](SW-11-KnowledgeGraphs-Python.ipynb)",,,,,,,,467db3698d446507,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,exemples-guides-sosolalt,markdown,fr,54570cb13c6a6aba,"***
 
 ## Exemples guides (solutions proposees par @Sosolalt)
@@ -2466,9 +2466,9 @@ Le fil des mesures du notebook raconte la même histoire que ce tableau : 7 trip
 
 Ce qui doit survivre à la lecture de ce notebook n'est pourtant ni la syntaxe `<< ... >>`, ni le motif `rdf:Statement` — l'un n'est pas encore exécutable, l'autre est en voie d'obsolescence. Ce sont les **quatre questions d'annotation** que chaque mécanisme a permises : *qui affirme* (provenance), *à quel degré* (confiance), *de quand à quand* (temporalité), *confirmé par qui d'autre* (fusion). Les poser avant de choisir l'outillage — et exiger d'un candidat mécanisme qu'il y réponde à un coût mesurable — est la compétence qui restera vraie quand RDF 1.2 sera déployé partout, et après.
 ",,,,,,,,97d1faac7bd028b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,9f7b0d71,markdown,fr,451dbf60315da106,"# SW-11-CSharp-KnowledgeGraphs
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,9f7b0d71,markdown,fr,a5591fe312c00c18,"# SW-11-KnowledgeGraphs-CSharp
 
-**Navigation** : [Index](./README.md) | [10-RDFStar](SW-10-RDFStar-CSharp.ipynb) | [11-Python-KG](SW-11-Python-KnowledgeGraphs.ipynb) | [13-Reasoners >>](SW-13-Reasoners-CSharp.ipynb)
+**Navigation** : [Index](./README.md) | [10-RDFStar](SW-10-RDFStar-CSharp.ipynb) | [11-Python-KG](SW-11-KnowledgeGraphs-Python.ipynb) | [13-Reasoners >>](SW-13-Reasoners-CSharp.ipynb)
 
 Notebook C# / .NET Interactive sur les **Knowledge Graphs** (KG) dans dotNetRDF 3.5.2 : construction, interrogation SPARQL, parcours de graphe, centralite, qualite.
 
@@ -2492,8 +2492,8 @@ Notebook C# / .NET Interactive sur les **Knowledge Graphs** (KG) dans dotNetRDF 
 - **Ontologie** : schema formel qui definit les classes et proprietes d'un domaine.
 - **Triple store** : moteur de stockage optimise pour les graphes RDF (ici, en memoire via IGraph).
 
-**Prerequis** : SW-3 Graph Operations, SW-4 SPARQL. Pas de requetes distantes ici (KG local).",,,,,,,,451dbf60315da106,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,ea75cca7,markdown,fr,c22cbfde0599b314,"## 0. Installation de dotNetRDF
+**Prerequis** : SW-3 Graph Operations, SW-4 SPARQL. Pas de requetes distantes ici (KG local).",,,,,,,,a5591fe312c00c18,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,ea75cca7,markdown,fr,c22cbfde0599b314,"## 0. Installation de dotNetRDF
 
 L'installation epingle `dotNetRDF 3.5.2` — la meme version que le reste de la serie C# (SW-1 a SW-13), valeur fixee par le manifeste `scripts/notebook_tools/lib_versions_manifest.json` depuis le 2026-11-22. Cette version inclut des corrections pour `TurtleFormatter` et `IGraph.GetTriplesWithX`.
 
@@ -2504,7 +2504,7 @@ L'installation epingle `dotNetRDF 3.5.2` — la meme version que le reste de la 
 - La correction de `TurtleFormatter` et de `IGraph.GetTriplesWithX` citee ci-dessus est incluse dans la version chargee, donc dans tous les carnets de la serie.
 
 **Compatibilite** : les APIs de base (Graph, Triple, INode, SPARQL) sont stables depuis 3.0. Aucun breaking change entre les versions successives de la serie n'affecte les concepts couverts. La seule incompatibilite mesuree a la montee (parser SPARQL XML strict, SW-05) est documentee dans ce carnet voisin.",,,,,,,,c22cbfde0599b314,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,05ccae9b,code,fr,5571244b9eab220d,"#r ""nuget: dotNetRDF, 3.5.2""
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,05ccae9b,code,fr,5571244b9eab220d,"#r ""nuget: dotNetRDF, 3.5.2""
 using VDS.RDF;
 using VDS.RDF.Parsing;
 using VDS.RDF.Query;
@@ -2520,7 +2520,7 @@ static IUriNode U(IGraph g, string qname) => g.CreateUriNode(qname);
 static ILiteralNode LitInt(IGraph g, int v) => g.CreateLiteralNode(v.ToString(), new Uri(XSD + ""integer""));
 
 Console.WriteLine(""dotNetRDF charge."");",,,,,,,,5571244b9eab220d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,0f46745a,markdown,fr,f0eb9017500921ac,"## 1. Qu'est-ce qu'un Knowledge Graph ?
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,0f46745a,markdown,fr,f0eb9017500921ac,"## 1. Qu'est-ce qu'un Knowledge Graph ?
 
 Un **Knowledge Graph** (KG) est un graphe RDF qui contient a la fois :
 - Une **ontologie** (T-Box) : classes, proprietes, hierarchies.
@@ -2534,7 +2534,7 @@ Un **Knowledge Graph** (KG) est un graphe RDF qui contient a la fois :
 **Exemple canonique** : Google Knowledge Graph (2012, 3 milliards de faits), Wikidata (100+ millions d'entites), DBpedia (15+ milliards de triplets).
 
 La definition complete -- pourquoi les KG comptent, la comparaison avec une base relationnelle, les cas d'usage industriels -- est en **annexe A**.",,,,,,,,f0eb9017500921ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,5228f7d5,markdown,fr,c63e365442f8b88f,"## 2. Construire un Knowledge Graph a partir de donnees structurees
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,5228f7d5,markdown,fr,c63e365442f8b88f,"## 2. Construire un Knowledge Graph a partir de donnees structurees
 
 La construction d'un KG suit 3 etapes :
 1. **Modeliser le domaine** : definir les classes (Film, Realisateur, Genre) et proprietes (directedBy, releasedIn, hasGenre).
@@ -2549,7 +2549,7 @@ La construction d'un KG suit 3 etapes :
 **Sortie observee de code[1]** (verbatim) : `Vocabulaire cinema defini.`. La cellule cree le graphe et declare les classes/proprietes via `g.CreateUriNode(""ex:Film"")`.
 
 **Note de portee** : la definition de l'ontologie est faite **dans le graphe lui-meme** (les classes sont des URIs comme les instances). C'est l'auto-description du Web semantique. L'extrait C# correspondant est en **annexe A**.",,,,,,,,c63e365442f8b88f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,50bbd2f2,code,fr,48eca1ee1ac4cd22,"var g = new Graph();
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,50bbd2f2,code,fr,48eca1ee1ac4cd22,"var g = new Graph();
 g.NamespaceMap.AddNamespace(""ex"", new Uri(""http://example.org/cinema#""));
 g.NamespaceMap.AddNamespace(""rdf"", new Uri(""http://www.w3.org/1999/02/22-rdf-syntax-ns#""));
 g.NamespaceMap.AddNamespace(""rdfs"", new Uri(""http://www.w3.org/2000/01/rdf-schema#""));
@@ -2564,7 +2564,7 @@ foreach (var d in new[]{""Director"",""Film"",""Genre""})
     g.Assert(U(g, ""ex:""+d), RDF_TYPE, U(g, ""ex:Class""));
 
 Console.WriteLine(""Vocabulaire cinema defini."");",,,,,,,,48eca1ee1ac4cd22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,03363154,markdown,fr,74ee433ea4c0e9d4,"### 2.2 Transformation de donnees structurees en triplets
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,03363154,markdown,fr,74ee433ea4c0e9d4,"### 2.2 Transformation de donnees structurees en triplets
 
 Les donnees source sont typiquement dans une table (CSV, base de donnees) :
 ```
@@ -2589,7 +2589,7 @@ Parasite       Bong          2019    Drama, Thriller
 - **Donnees heterogenes** : on peut avoir des genres multiples (1 film a 2-3 genres).
 - **Inference** : on peut deriver de nouveaux triplets (par exemple, ""Inception est un film de Nolan"").
 - **Evolutivite** : on peut ajouter de nouvelles proprietes sans modifier le schema.",,,,,,,,74ee433ea4c0e9d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8a80d072,code,fr,ffa3933b3ff705a0,"// Donnees source : (titre, realisateur, annee, genres) -- equivalent d'un DataFrame Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8a80d072,code,fr,ffa3933b3ff705a0,"// Donnees source : (titre, realisateur, annee, genres) -- equivalent d'un DataFrame Python
 var films = new[] {
     (Title:""Inception"",       Director:""Nolan"",     Year:2010, Genres:new[]{""SciFi"",""Action""}),
     (Title:""Interstellar"",    Director:""Nolan"",     Year:2014, Genres:new[]{""SciFi"",""Drama""}),
@@ -2615,8 +2615,8 @@ foreach (var f in films) {
     }
 }
 Console.WriteLine($""KG cinema : {g.Triples.Count} triplets assertes."");",,,,,,,,ffa3933b3ff705a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,899cccff,markdown,fr,d5812ed4c5b8c0f0,"**Interprétation** : chaque ligne de la table source engendre plusieurs triplets (type, directedBy, releasedIn, hasGenre × nombre de genres). Le KG est maintenant un graphe RDF interrogable. Le compte exact de triplets reflète la taille du domaine — on le retrouve dans le twin Python.",,,,,,,,d5812ed4c5b8c0f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,adbda9c8,markdown,fr,1edcfa67a701cb51,"### 2.3 Serialisation Turtle
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,899cccff,markdown,fr,d5812ed4c5b8c0f0,"**Interprétation** : chaque ligne de la table source engendre plusieurs triplets (type, directedBy, releasedIn, hasGenre × nombre de genres). Le KG est maintenant un graphe RDF interrogable. Le compte exact de triplets reflète la taille du domaine — on le retrouve dans le twin Python.",,,,,,,,d5812ed4c5b8c0f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,adbda9c8,markdown,fr,1edcfa67a701cb51,"### 2.3 Serialisation Turtle
 
 Turtle est le format de serialisation recommande pour les KG (compact, lisible). La cellule utilise `TurtleFormatter` (une variante de `TurtleWriter`) pour formatter le graphe.
 
@@ -2647,13 +2647,13 @@ Console.WriteLine(turtle);
 - **JSON-LD** : compatible avec les APIs web.
 - **N-Triples** : canonique (un triplet par ligne, pas de prefixes).
 - **Turtle Star** : extension pour les annotations (cf. SW-10).",,,,,,,,1edcfa67a701cb51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,1a760825,code,fr,17ae57e3eb931460,"var fmt = new TurtleFormatter(g);
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,1a760825,code,fr,17ae57e3eb931460,"var fmt = new TurtleFormatter(g);
 foreach (var t in g.Triples.Take(6))
     Console.WriteLine(fmt.Format(t));",,,,,,,,17ae57e3eb931460,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,e259bc3e,markdown,fr,0b7d3926ce83471a,"## 3. Interrogation SPARQL
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,e259bc3e,markdown,fr,0b7d3926ce83471a,"## 3. Interrogation SPARQL
 
 SPARQL est le langage de requete standard pour les KG. Le notebook utilise les memes APIs que SW-4 (SparqlQueryParser, LeviathanQueryProcessor), mais appliquees a un KG local. Deux requetes d'abord : la filmographie d'un realisateur (3.1), puis un agregat `COUNT`/`GROUP BY` (3.2). Les patterns complets, les agregats disponibles et l'ordre d'evaluation du moteur sont en **annexe B**.",,,,,,,,0b7d3926ce83471a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,11c60b1e,markdown,fr,7b359307bc3ca4c1,"### 3.1 Films d'un realisateur donne
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,11c60b1e,markdown,fr,7b359307bc3ca4c1,"### 3.1 Films d'un realisateur donne
 
 Cette requete est un pattern classique : ""quels sont les films d'un realisateur X ?"".
 
@@ -2664,7 +2664,7 @@ Cette requete est un pattern classique : ""quels sont les films d'un realisateur
 - DESC = decroissant (plus recent en premier).
 
 Les cas d'usage (site web, recommandation, analyse de carriere) et l'analyse de performance sont en **annexe B**.",,,,,,,,7b359307bc3ca4c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8d4f23d7,code,fr,b28f32b5c9eaaba5,"string q1 = @""
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8d4f23d7,code,fr,b28f32b5c9eaaba5,"string q1 = @""
 PREFIX ex: <http://example.org/cinema#>
 SELECT ?title ?year WHERE {
     ?title ex:directedBy ex:Nolan ;
@@ -2674,7 +2674,7 @@ var results = (SparqlResultSet)g.ExecuteQuery(q1);
 Console.WriteLine($""Films de Nolan (ordre annee desc) : {results.Count}"");
 foreach (SparqlResult r in results)
     Console.WriteLine($""  {r[""title""].ToString().Replace(""http://example.org/cinema#"","""")} ({((ILiteralNode)r[""year""]).Value})"");",,,,,,,,b28f32b5c9eaaba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,0b29a659,markdown,fr,d45a9324bda28dee,"### 3.2 Agregats : nombre de films par genre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,0b29a659,markdown,fr,d45a9324bda28dee,"### 3.2 Agregats : nombre de films par genre
 
 Cette requete utilise `COUNT` et `GROUP BY` pour compter les films par genre.
 
@@ -2696,7 +2696,7 @@ Nombre de films par genre :
 - `ORDER BY DESC(?count)` : on trie par popularite.
 
 Les agregats disponibles en SPARQL et l'ordre d'evaluation (WHERE, GROUP BY, agregats, HAVING, ORDER BY, SELECT) sont en **annexe B**.",,,,,,,,d45a9324bda28dee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,456d463a,code,fr,13579cfe1060705e,"string q2 = @""
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,456d463a,code,fr,13579cfe1060705e,"string q2 = @""
 PREFIX ex: <http://example.org/cinema#>
 SELECT ?genre (COUNT(?film) AS ?n) WHERE {
     ?film ex:hasGenre ?genre .
@@ -2705,8 +2705,8 @@ var res2 = (SparqlResultSet)g.ExecuteQuery(q2);
 Console.WriteLine(""Nombre de films par genre :"");
 foreach (SparqlResult r in res2)
     Console.WriteLine($""  {r[""genre""].ToString().Replace(""http://example.org/cinema#"","""")} : {((ILiteralNode)r[""n""]).Value}"");",,,,,,,,13579cfe1060705e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,fde56847,markdown,fr,2aee12299ce0000f,"**Interprétation** : SPARQL permet de projeter, filtrer, agréger — exactement comme SQL, mais sur un graphe RDF. Les comptes (Drama, SciFi, Crime…) concordent avec la table source : Drama apparaît 6 fois (Inception non, Interstellar oui, Dunkirk oui, PulpFiction oui, Django oui, Parasite oui, MemoriesOfMurder oui → vérifiez à la main). On retrouve ces nombres dans le twin Python.",,,,,,,,2aee12299ce0000f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,024b8a0c,markdown,fr,1df143d9ba4c349d,"## 4. Adjacence et parcours de graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,fde56847,markdown,fr,2aee12299ce0000f,"**Interprétation** : SPARQL permet de projeter, filtrer, agréger — exactement comme SQL, mais sur un graphe RDF. Les comptes (Drama, SciFi, Crime…) concordent avec la table source : Drama apparaît 6 fois (Inception non, Interstellar oui, Dunkirk oui, PulpFiction oui, Django oui, Parasite oui, MemoriesOfMurder oui → vérifiez à la main). On retrouve ces nombres dans le twin Python.",,,,,,,,2aee12299ce0000f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,024b8a0c,markdown,fr,1df143d9ba4c349d,"## 4. Adjacence et parcours de graphe
 
 Au-dela de SPARQL, on peut parcourir le KG avec des algorithmes de theorie des graphes (BFS, DFS, Dijkstra). C'est utile pour :
 - **Exploration locale** : tous les voisins d'une entite.
@@ -2731,7 +2731,7 @@ BFS depuis Inception (profondeur<=2) : 9 noeuds atteints.
 - Profondeur N : N-1 sauts.
 
 Les implémentations C# complètes (adjacence et BFS), l'analyse de complexité et les algorithmes voisins (PageRank, A*) sont en **annexe C**.",,,,,,,,1df143d9ba4c349d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,44512542,code,fr,ea321789e5c806d6,"// Construction de la liste d'adjacence : noeud -> voisins sortants
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,44512542,code,fr,ea321789e5c806d6,"// Construction de la liste d'adjacence : noeud -> voisins sortants
 var adj = new Dictionary<INode, List<INode>>();
 foreach (var t in g.Triples) {
     if (!adj.ContainsKey(t.Subject)) adj[t.Subject] = new List<INode>();
@@ -2756,8 +2756,8 @@ static List<INode> Bfs(Dictionary<INode,List<INode>> adj, INode start, int maxDe
 }
 var reach = Bfs(adj, U(g, ""ex:Inception""), 2);
 Console.WriteLine($""BFS depuis Inception (profondeur<=2) : {reach.Count} noeuds atteints."");",,,,,,,,ea321789e5c806d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,24b5489d,markdown,fr,b1b7754429fbe162,"**Interprétation** : `Inception` → `Nolan` (directedBy), `2010` (releasedIn), `SciFi`/`Action` (hasGenre), puis depuis `Nolan` → autres films Nolan, etc. Le BFS explore le voisinage en éventail, exactement comme `networkx.single_source_shortest_path_length`. La profondeur 2 atteint le co-voisinage direct.",,,,,,,,b1b7754429fbe162,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,0b676708,markdown,fr,48a44780065dce81,"### 4.1 Visualisation ASCII du sous-graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,24b5489d,markdown,fr,b1b7754429fbe162,"**Interprétation** : `Inception` → `Nolan` (directedBy), `2010` (releasedIn), `SciFi`/`Action` (hasGenre), puis depuis `Nolan` → autres films Nolan, etc. Le BFS explore le voisinage en éventail, exactement comme `networkx.single_source_shortest_path_length`. La profondeur 2 atteint le co-voisinage direct.",,,,,,,,b1b7754429fbe162,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,0b676708,markdown,fr,48a44780065dce81,"### 4.1 Visualisation ASCII du sous-graphe
 
 Pour visualiser un sous-graphe, on peut utiliser une representation ASCII. C'est utile pour les notebooks (pas de graphiques externes).
 
@@ -2782,7 +2782,7 @@ L'extrait C# de la visualisation est en **annexe C**.
 - **Pas d'interaction** : impossible de zoomer ou filtrer.
 
 **Pour de vrais graphes** : utiliser des outils comme Graphviz (`dot`), Cytoscape, ou D3.js.",,,,,,,,48a44780065dce81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8fa4126e,code,fr,7bc5a4a1e7184bb6,"static string Short(INode n) {
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8fa4126e,code,fr,7bc5a4a1e7184bb6,"static string Short(INode n) {
     var s = n.ToString();
     return s.Replace(""http://example.org/cinema#"","""")
             .Replace(""http://www.w3.org/1999/02/22-rdf-syntax-ns#"",""rdf:"")
@@ -2801,7 +2801,7 @@ foreach (var t in g.Triples.Where(t => t.Subject.Equals(center) || t.Object.Equa
     var obj = t.Object is ILiteralNode lit ? lit.Value : Short(t.Object);
     Console.WriteLine($""  {Short(t.Subject)} {Pred((IUriNode)t.Predicate, DIRECTED_BY, HAS_GENRE, RELEASED, RDF_TYPE)} {obj}"");
 }",,,,,,,,7bc5a4a1e7184bb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,02f2688a,markdown,fr,4e8bcd9eb7dd1824,"## Annexe D -- Qualite et validation d'un Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,02f2688a,markdown,fr,4e8bcd9eb7dd1824,"## Annexe D -- Qualite et validation d'un Knowledge Graph
 
 Un KG peut avoir des problemes de qualite :
 - **Classes orphelines** : declarees mais jamais utilisees.
@@ -2850,7 +2850,7 @@ Console.WriteLine($""Annees : min={years.First()}, max={years.Last()}, mediane={
 - **Confiance** : un KG avec beaucoup d'orphelines est suspect.
 - **Inference** : les classes orphelines ne peuvent pas etre utilisees pour l'inference.
 - **Maintenance** : detecter les problemes tot (avant qu'ils ne se propagent).",,,,,,,,4e8bcd9eb7dd1824,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,16a0821c,code,fr,d57e916b8da7948a,"// 5.1 Classes declarees mais jamais instanciees (orphelines au sens large)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,16a0821c,code,fr,d57e916b8da7948a,"// 5.1 Classes declarees mais jamais instanciees (orphelines au sens large)
 var classes = g.Triples.Where(t => t.Predicate.Equals(RDF_TYPE) && t.Object.Equals(U(g,""ex:Class"")))
                       .Select(t=>t.Subject).ToList();
 var orphans = classes.Where(c => !g.Triples.Any(t => t.Subject.Equals(c) && !t.Predicate.Equals(RDF_TYPE))).ToList();
@@ -2872,8 +2872,8 @@ Console.WriteLine($""Films complets (directeur+annee+genre) : {complete}/{allFil
 var years = g.Triples.Where(t => t.Predicate.Equals(RELEASED))
     .Select(t => int.Parse(((ILiteralNode)t.Object).Value)).OrderBy(y=>y).ToList();
 Console.WriteLine($""Annees : min={years.First()}, max={years.Last()}, mediane={years[years.Count/2]}"");",,,,,,,,d57e916b8da7948a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8e097143,markdown,fr,8ecb5b05fb675ca4,"**Interprétation** : sur les 3 métriques de qualité, **deux mesurent réellement les données** et **la troisième ne peut pas en signaler** -- il faut les distinguer. (1) **Complétude** : `complete == allFilms.Count` (8/8) confirme qu'aucun film n'a de champ manquant (directeur, année, genre). (2) **Cohérence du range** : les années s'étalent de 1994 à 2019, médiane 2012 — une plage réaliste pour un corpus de cinéma moderne. (3) **Orphelins** : la métrique affiche 3 classes « orphelines » (`Director`, `Film`, `Genre`), mais c'est un **artefact de construction**, pas un défaut de données — ces 3 nœuds n'apparaissent comme sujet que de leur propre `rdf:type ex:Class`, et la métrique teste précisément l'absence de ce genre de triplet. Sur le patron de ce graphe (classes déclarées uniquement par `rdf:type ex:Class`), elle vaut donc **3/3 par construction** : elle ne peut signaler aucun défaut sur les données de ce carnet — elle documente le patron de déclaration, elle ne valide rien. Ce qui atteste la qualité des données, c'est que les deux autres métriques soient vraies ; la troisième ne fait que rappeler d'où viennent les classes. Ces vérifications sont l'équivalent C# du bloc « Qualité » du twin Python.",,,,,,,,8ecb5b05fb675ca4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,48f5fd4d,markdown,fr,a8f355df111dfd54,"## Annexe E -- Centralite : degre des realisateurs
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8e097143,markdown,fr,8ecb5b05fb675ca4,"**Interprétation** : sur les 3 métriques de qualité, **deux mesurent réellement les données** et **la troisième ne peut pas en signaler** -- il faut les distinguer. (1) **Complétude** : `complete == allFilms.Count` (8/8) confirme qu'aucun film n'a de champ manquant (directeur, année, genre). (2) **Cohérence du range** : les années s'étalent de 1994 à 2019, médiane 2012 — une plage réaliste pour un corpus de cinéma moderne. (3) **Orphelins** : la métrique affiche 3 classes « orphelines » (`Director`, `Film`, `Genre`), mais c'est un **artefact de construction**, pas un défaut de données — ces 3 nœuds n'apparaissent comme sujet que de leur propre `rdf:type ex:Class`, et la métrique teste précisément l'absence de ce genre de triplet. Sur le patron de ce graphe (classes déclarées uniquement par `rdf:type ex:Class`), elle vaut donc **3/3 par construction** : elle ne peut signaler aucun défaut sur les données de ce carnet — elle documente le patron de déclaration, elle ne valide rien. Ce qui atteste la qualité des données, c'est que les deux autres métriques soient vraies ; la troisième ne fait que rappeler d'où viennent les classes. Ces vérifications sont l'équivalent C# du bloc « Qualité » du twin Python.",,,,,,,,8ecb5b05fb675ca4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,48f5fd4d,markdown,fr,a8f355df111dfd54,"## Annexe E -- Centralite : degre des realisateurs
 
 La **centralite de degre** mesure combien de connexions sortantes (ou entrantes) un noeud a. C'est la metrique la plus simple mais utile pour identifier les acteurs cles.
 
@@ -2908,7 +2908,7 @@ var ranking = deg.OrderByDescending(kv => kv.Value);
 - **Analyse de reseau social** : influenceurs, communautes.
 
 **Note de portee** : la centralite de degre est biaisee par la taille du voisinage. Pour des graphes heterogenes (certains noeuds ont beaucoup de voisins, d'autres peu), preferer PageRank.",,,,,,,,a8f355df111dfd54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,6c2384d5,code,fr,fd8508cd8d152223,"var deg = new Dictionary<string,int>();
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,6c2384d5,code,fr,fd8508cd8d152223,"var deg = new Dictionary<string,int>();
 foreach (var t in g.Triples.Where(t => t.Predicate.Equals(DIRECTED_BY))) {
     var dir = Short(t.Object);
     deg[dir] = deg.GetValueOrDefault(dir, 0) + 1;
@@ -2917,8 +2917,8 @@ var ranked = deg.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).ToList()
 Console.WriteLine(""Classement des realisateurs par productivite (nb films) :"");
 for (int i = 0; i < ranked.Count; i++)
     Console.WriteLine($""  {i+1}. {ranked[i].Key} : {ranked[i].Value} films"");",,,,,,,,fd8508cd8d152223,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8bfb7394,markdown,fr,bb7d4d790fc8fe50,"**Interprétation** : le degré sortant (`directedBy` inversé) classe les réalisateurs par productivité dans le KG. Nolan mène (3 films), suivi de Bong et Tarantino (2 chacun), puis Cameron (1). C'est le **degree centrality** — la métrique de centralité la plus directe. Le PageRank du twin Python raffine en pondérant par l'importance des voisins, mais le classement brut par degré est déjà une excellente approximation sur un petit graphe.",,,,,,,,bb7d4d790fc8fe50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,5cb2179e,markdown,fr,e49a6b3d49d64e21,"## 6. Verdict SOTA -- ce qui est couvert et ce qui ne l'est pas
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8bfb7394,markdown,fr,bb7d4d790fc8fe50,"**Interprétation** : le degré sortant (`directedBy` inversé) classe les réalisateurs par productivité dans le KG. Nolan mène (3 films), suivi de Bong et Tarantino (2 chacun), puis Cameron (1). C'est le **degree centrality** — la métrique de centralité la plus directe. Le PageRank du twin Python raffine en pondérant par l'importance des voisins, mais le classement brut par degré est déjà une excellente approximation sur un petit graphe.",,,,,,,,bb7d4d790fc8fe50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,5cb2179e,markdown,fr,e49a6b3d49d64e21,"## 6. Verdict SOTA -- ce qui est couvert et ce qui ne l'est pas
 
 Le KG cinema illustre les concepts fondamentaux. Comparons aux standards de l'industrie :
 
@@ -2935,7 +2935,7 @@ Le KG cinema illustre les concepts fondamentaux. Comparons aux standards de l'in
 - **Embeddings** : representation vectorielle des entites (TransE, RDF2Vec). Cf. SW-13.
 - **Reasoners** : inference automatisee (Pellet, ELK). Cf. SW-13.
 - **Linked Data** : integration avec DBpedia/Wikidata (cf. SW-5).",,,,,,,,e49a6b3d49d64e21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,10de7768,markdown,fr,d86f47c1947b89a2,"## 5. Exemples guides
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,10de7768,markdown,fr,d86f47c1947b89a2,"## 5. Exemples guides
 
 Cette section contient 2 exemples resolus :
 1. **Exemple guide 1** : paires de realisateurs partageant des genres.
@@ -2949,7 +2949,7 @@ Cette section contient 2 exemples resolus :
 3. **Exercice 3** : Chemin le plus court entre deux entites.
 
 **Difficulte progressive** : facile -> moyenne -> moyenne-avancee.",,,,,,,,d86f47c1947b89a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,8804a63b,code,fr,c7930c9b715953e6,"// Exemple guide 1 : paires de realisateurs partageant des genres
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,8804a63b,code,fr,c7930c9b715953e6,"// Exemple guide 1 : paires de realisateurs partageant des genres
 string q3 = @""
 PREFIX ex: <http://example.org/cinema#>
 SELECT ?d1 ?d2 (COUNT(DISTINCT ?g) AS ?shared) WHERE {
@@ -2961,7 +2961,7 @@ var res3 = (SparqlResultSet)g.ExecuteQuery(q3);
 Console.WriteLine(""Paires de realisateurs partageant des genres :"");
 foreach (SparqlResult r in res3)
     Console.WriteLine($""  {Short(r[""d1""])} & {Short(r[""d2""])} : {((ILiteralNode)r[""shared""]).Value} genre(s) commun(s)"");",,,,,,,,c7930c9b715953e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,aa1b5416,code,fr,7faedaffc9c5c913,"// Exemple guide 2 : filmographie de Bong avec genres agreges
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,aa1b5416,code,fr,7faedaffc9c5c913,"// Exemple guide 2 : filmographie de Bong avec genres agreges
 // En C# verbatim string (@""...""), un "" litteral s'ecrit """" (double quote)
 string q4 = @""
 PREFIX ex: <http://example.org/cinema#>
@@ -2972,7 +2972,7 @@ var res4 = (SparqlResultSet)g.ExecuteQuery(q4);
 Console.WriteLine(""Filmographie de Bong (genres agreges) :"");
 foreach (SparqlResult r in res4)
     Console.WriteLine($""  {Short(r[""film""])} : {((ILiteralNode)r[""genres""]).Value.Replace(""http://example.org/cinema#"","""")}"");",,,,,,,,7faedaffc9c5c913,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,e698f783,markdown,fr,caff815bc0fc50a7,"## 7. Exercices a completer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,e698f783,markdown,fr,caff815bc0fc50a7,"## 7. Exercices a completer
 
 Cette section contient 3 exercices progressifs :
 
@@ -3006,7 +3006,7 @@ Inception --hasGenre--> SciFi
 ```
 
 **Note pedagogique** : les exercices combinent SPARQL (SW-4) avec theorie des graphes (SW-11). L'exercice 3 introduit l'algorithme BFS pour les graphes RDF.",,,,,,,,caff815bc0fc50a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,4ac36fa4,markdown,fr,cb03d9550f56fd03,"### Exercice 1 : Films d'une annee donnee
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,4ac36fa4,markdown,fr,cb03d9550f56fd03,"### Exercice 1 : Films d'une annee donnee
 
 **Objectif** : Ecrivez une requete SPARQL qui retourne tous les films sortis en 2010.
 
@@ -3021,12 +3021,12 @@ Inception (Nolan)
 - Jointure : `ex:directedBy ?director`.
 
 **Difficulte** : facile. Application directe de SW-4.",,,,,,,,cb03d9550f56fd03,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,6a15ff81,code,fr,5040329d5c476277,"// Exercice 1 : a completer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,6a15ff81,code,fr,5040329d5c476277,"// Exercice 1 : a completer
 // string q = ""PREFIX ex: <http://example.org/cinema#> SELECT ?film ?year WHERE { ?film ex:releasedIn ?year . FILTER(?year > 2010) } ORDER BY ?year"";
 // var res = (SparqlResultSet)g.ExecuteQuery(q);
 // foreach (SparqlResult r in res) Console.WriteLine($""  {Short(r[""film""])} ({r[""year""]})"");
 Console.WriteLine(""Exercice 1 a completer"");",,,,,,,,5040329d5c476277,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,2cb9e511,markdown,fr,2489a930e1843e40,"### Exercice 2 : Degre entrant d'un genre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,2cb9e511,markdown,fr,2489a930e1843e40,"### Exercice 2 : Degre entrant d'un genre
 
 **Objectif** : comptez, **en C#**, combien de films appartiennent a chaque genre -- c'est l'equivalent du ""degre entrant"" du noeud genre (nombre de films qui pointent vers lui). La section 3.2 a deja fait ce decompte **en SPARQL** ; ici vous le refaites **en LINQ sur les triplets** (`g.Triples`), comme le prevoit le squelette de la cellule suivante.
 
@@ -3054,11 +3054,11 @@ Les 8 films portent chacun 2 genres : le graphe contient donc **16 liens** `ex:h
 
 **Difficulte** : moyenne. GROUP BY + ORDER BY, transposes en LINQ.
 ",,,,,,,,2489a930e1843e40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,59952cf6,code,fr,55dd240d47d48810,"// Exercice 2 : a completer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,59952cf6,code,fr,55dd240d47d48810,"// Exercice 2 : a completer
 // var genreCount = new Dictionary<string,int>();
 // foreach (var t in g.Triples.Where(t => t.Predicate.Equals(HAS_GENRE))) { ... }
 Console.WriteLine(""Exercice 2 a completer"");",,,,,,,,55dd240d47d48810,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,4d6ead3d,markdown,fr,a4c2ed2d070ee365,"### Exercice 3 : Chemin le plus court entre deux entites
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,4d6ead3d,markdown,fr,a4c2ed2d070ee365,"### Exercice 3 : Chemin le plus court entre deux entites
 
 **Objectif** : Trouvez le chemin le plus court entre `ex:Inception` et `ex:Drama` dans le KG. Utilisez BFS (largeur).
 
@@ -3075,11 +3075,11 @@ Inception --hasGenre--> ?  (1 saut si directement lie, sinon intermediaire)
 **Difficulte** : moyenne-avancee. Combine theorie des graphes + implementation C#.
 
 **Note pedagogique** : le BFS est O(V + E) en temps et O(V) en espace. Pour les graphes denses, considerer A* avec heuristique (cf. notebook Search/Part1).",,,,,,,,a4c2ed2d070ee365,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,4d3f9b5f,code,fr,4e5e09a330f06ab4,"// Exercice 3 : a completer
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,4d3f9b5f,code,fr,4e5e09a330f06ab4,"// Exercice 3 : a completer
 // var path = Bfs(adj, U(g, ""ex:Inception""), 3);
 // if (path.Contains(U(g, ""ex:PulpFiction""))) Console.WriteLine(""PulpFiction atteint depuis Inception"");
 Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,4e5e09a330f06ab4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,aa05ae47,markdown,fr,119cb52e871929ae,"## 8. Resume et perspectives
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,aa05ae47,markdown,fr,119cb52e871929ae,"## 8. Resume et perspectives
 
 | Section | Concepts cles | Algorithmes / APIs |
 |---------|--------------|-------------------|
@@ -3106,7 +3106,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,aa05
 - **SW-8 SHACL** : validation par contraintes (Cardinality, Datatype).
 - **SW-10 RDFStar** : annotations sur les triplets (qualifie les assertions).
 - **SW-13 Reasoners** : inference automatisee (Pellet, ELK).",,,,,,,,119cb52e871929ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,header,markdown,fr,413f2fdddca413e4,"# SW-11-Python-KnowledgeGraphs
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,header,markdown,fr,cac2697cc8dcbcc9,"# SW-11-KnowledgeGraphs-Python
 
 **Navigation** : [<< 10-RDFStar](SW-10-RDFStar-Python.ipynb) | [Index](README.md) | [SW-11b Analyse >>](SW-11b-Analyse-Graphe-Python.ipynb)
 
@@ -3141,16 +3141,16 @@ L'analyse topologique du graphe -- conversion RDF vers `networkx`, centralites, 
 - SW-8 (SHACL) et SW-9 (JSON-LD) pour les fondations RDF ; SW-04-Python (SPARQL) et SW-05-Python (Linked Data) pour les fondations de requête
 - SW-07 (OWL) et SW-13 (raisonneurs) pour la suite ontologique, traitee hors de ce carnet
 - Python 3.10+ avec les dependances du fichier `requirements.txt`
-",,,,,,,,413f2fdddca413e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,install-intro,markdown,fr,d5c22a87e7e64c91,"***
+",,,,,,,,cac2697cc8dcbcc9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,install-intro,markdown,fr,d5c22a87e7e64c91,"***
 
 ## 0. Installation des dependances
 
 Installons les bibliotheques necessaires pour ce notebook. Si elles sont déjà presentes dans votre environnement, cette étape sera rapide.",,,,,,,,d5c22a87e7e64c91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,install-cell,code,fr,e6bbeeb51881c0b5,"# Dependances pre-provisionnees (rdflib pandas networkx matplotlib kglab pyshacl) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,install-cell,code,fr,e6bbeeb51881c0b5,"# Dependances pre-provisionnees (rdflib pandas networkx matplotlib kglab pyshacl) : voir SemanticWeb/requirements.txt ; imports dans les cellules suivantes.
 ",,,,,,,,e6bbeeb51881c0b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,install-verify-intro,markdown,fr,7c555ee99ae0d194,Verifions que les imports fonctionnent correctement.,,,,,,,,7c555ee99ae0d194,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,install-verify,code,fr,2f97ab50c8077540,"import rdflib
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,install-verify-intro,markdown,fr,7c555ee99ae0d194,Verifions que les imports fonctionnent correctement.,,,,,,,,7c555ee99ae0d194,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,install-verify,code,fr,2f97ab50c8077540,"import rdflib
 import pandas as pd
 import networkx as nx
 import matplotlib
@@ -3170,7 +3170,7 @@ except ImportError as e:
 
 print(""\nEnvironnement pret."")
 ",,,,,,,,2f97ab50c8077540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,install-interp,markdown,fr,8c6bf02bd5489e5b,"### Interpretation — le role de chaque bibliotheque
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,install-interp,markdown,fr,8c6bf02bd5489e5b,"### Interpretation — le role de chaque bibliotheque
 
 | Bibliotheque | Rôle dans ce notebook |
 |--------------|----------------------|
@@ -3182,7 +3182,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,inst
 
 > **Note technique** : kglab est optionnel. L'annexe B utilise un bloc `try/except` pour fonctionner meme si la bibliotheque n'est pas installee.
 ",,,,,,,,8c6bf02bd5489e5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section1-title,markdown,fr,633b8ffc9fc29efc,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section1-title,markdown,fr,633b8ffc9fc29efc,"***
 
 ## 1. Qu'est-ce qu'un Knowledge Graph ?
 
@@ -3211,7 +3211,7 @@ Les Knowledge Graphs sont aujourd'hui une technologie mature avec un retour sur 
 
 *Comparaison detaillee et panorama des KG industriels : annexe A.*
 ",,,,,,,,633b8ffc9fc29efc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section1-comparison,markdown,fr,ce061f3cc8c4ec95,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section1-comparison,markdown,fr,ce061f3cc8c4ec95,"***
 
 ## Annexe A - Le Knowledge Graph en contexte
 
@@ -3264,7 +3264,7 @@ Un Knowledge Graph n'est ni une simple base de données relationnelle, ni un gra
 | Visualisation graphe | Manuel (NetworkX) | Integre |
 | Chargement multi-fichiers | Boucle manuelle | `load_rdf()` iteratif |
 | Statistiques du graphe | A coder | Méthodes integrees |",,,,,,,,ce061f3cc8c4ec95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section1-major-kgs,markdown,fr,f1ffac793883bd34,"### Principaux Knowledge Graphs dans le monde
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section1-major-kgs,markdown,fr,f1ffac793883bd34,"### Principaux Knowledge Graphs dans le monde
 
 | Knowledge Graph | Organisation | Taille estimee | Usage principal |
 |----------------|-------------|---------------|----------------|
@@ -3276,7 +3276,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sect
 | Microsoft Academic Graph | Microsoft | 250+ millions d'articles | Recherche scientifique |
 
 > **Point cle** : Tous ces KG utilisent des standards du Web sémantique (RDF, OWL, SPARQL) comme fondation, même s'ils ajoutent des couches proprietaires au-dessus.",,,,,,,,f1ffac793883bd34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-title,markdown,fr,c37604066b0785c6,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-title,markdown,fr,c37604066b0785c6,"***
 
 ## 2. Construire un Knowledge Graph a partir de données structurees
 
@@ -3288,17 +3288,17 @@ Dans cette section, nous allons transformer un fichier CSV de films en un Knowle
 2. Définir un vocabulaire RDF (classes et proprietes)
 3. Transformer chaque ligne en triplets RDF
 4. Verifier le graphe resultant",,,,,,,,c37604066b0785c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-load-intro,markdown,fr,3bf4273092bf4d7f,"### 2.1 Chargement des données CSV
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-load-intro,markdown,fr,3bf4273092bf4d7f,"### 2.1 Chargement des données CSV
 
 Le fichier `data/movies.csv` contient 12 films avec les colonnes : titre, annee, realisateur, genre, acteur principal, second acteur, note.",,,,,,,,3bf4273092bf4d7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,load-csv,code,fr,9c4bb5c2752a879f,"import pandas as pd
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,load-csv,code,fr,9c4bb5c2752a879f,"import pandas as pd
 
 df = pd.read_csv(""data/movies.csv"")
 print(f""Nombre de films : {len(df)}"")
 print(f""Colonnes : {list(df.columns)}"")
 print()
 df",,,,,,,,9c4bb5c2752a879f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,load-csv-interp,markdown,fr,ac3cf4a01fe0b279,"### Interpretation — le dataset : douze films aux relations croisees
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,load-csv-interp,markdown,fr,ac3cf4a01fe0b279,"### Interpretation — le dataset : douze films aux relations croisees
 
 Le dataset charge par `pandas.read_csv` contient **12 films** et **7 colonnes** (`title`, `year`, `director`, `genre`, `actor1`, `actor2`, `rating`). La table affiche les douze lignes : d'`Inception` (2010, Christopher Nolan, Science-Fiction, note 8.8) en tete, jusqu'a `Intouchables` (2011, Olivier Nakache, Comedie, note 8.5) en fin de tableau.
 
@@ -3309,7 +3309,7 @@ Ce qui compte pedagogiquement, ce n'est pas le contenu cinematographique mais la
 - **Genres et notes sont des attributs** : chaque film porte un genre (Science-Fiction, Action, Crime, Western, Comedie, Romance) et une note comprise entre 7.9 et 9.0. Ce sont des *proprietes* de l'entite film, pas des liens vers d'autres entites.
 
 Cette distinction — **attribut** (une propriete locale du film) contre **relation** (un lien vers un autre film, un acteur, un realisateur) — est le coeur de la modelisation qui suit. Le CSV est une *table plate* : toute la structure relationnelle y est dissimulee sous forme de chaines de caracteres repetees a l'identique. Le Knowledge Graph la rend explicite en la decoupant en triplets (sujet, predicat, objet). Les lignes du tableau, une fois leurs chaines dedoublonnees en entites, vont produire 164 triplets : c'est le premier signe que le graphe est plus riche que la table, car il y compte non seulement les 12 films, mais aussi les acteurs, les realiseurs et les genres comme des entites a part entiere, reliées entre elles.",,,,,,,,ac3cf4a01fe0b279,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-vocab-intro,markdown,fr,71eb2b5df664caf3,"### 2.2 Definition du vocabulaire RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-vocab-intro,markdown,fr,71eb2b5df664caf3,"### 2.2 Definition du vocabulaire RDF
 
 Avant de créer les triplets, nous definissons les classes et proprietes de notre Knowledge Graph. Nous utilisons le vocabulaire **schema.org** quand il existe un terme equivalent, et un namespace local pour les extensions.
 
@@ -3323,7 +3323,7 @@ Avant de créer les triplets, nous definissons les classes et proprietes de notr
 | a pour genre | `schema:genre` | - |
 | annee de sortie | `schema:datePublished` | - |
 | note | `schema:aggregateRating` | - |",,,,,,,,71eb2b5df664caf3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,define-vocab,code,fr,73fb3df5cccbf2e2,"from rdflib import Graph, Namespace, Literal, URIRef, RDF, RDFS, XSD
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,define-vocab,code,fr,73fb3df5cccbf2e2,"from rdflib import Graph, Namespace, Literal, URIRef, RDF, RDFS, XSD
 from rdflib.namespace import FOAF
 import re
 
@@ -3351,7 +3351,7 @@ print(""Exemples de conversion URI :"")
 print(f""  'Christopher Nolan' -> {to_uri_id('Christopher Nolan')}"")
 print(f""  'Kill Bill Vol.1'   -> {to_uri_id('Kill Bill Vol.1')}"")
 print(f""  'Science-Fiction'   -> {to_uri_id('Science-Fiction')}"")",,,,,,,,73fb3df5cccbf2e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,define-vocab-interp,markdown,fr,ff10ae5660204324,"### Interpretation — quatre espaces de noms pour des URIs propres
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,define-vocab-interp,markdown,fr,ff10ae5660204324,"### Interpretation — quatre espaces de noms pour des URIs propres
 
 Nous avons défini quatre espaces de noms :
 - **SCHEMA** : vocabulaire standard schema.org pour les types et proprietes connus
@@ -3362,7 +3362,7 @@ Nous avons défini quatre espaces de noms :
 La fonction `to_uri_id()` nettoie les noms pour produire des URIs valides (pas d'accents, pas d'espaces).
 
 > **Bonne pratique** : Reutiliser des vocabulaires existants (schema.org, FOAF, Dublin Core) avant de créer ses propres termes. Cela favorise l'interoperabilite avec d'autres KG.",,,,,,,,ff10ae5660204324,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-build-intro,markdown,fr,903ce6f131c48da6,"### 2.3 Transformation CSV vers triplets RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-build-intro,markdown,fr,903ce6f131c48da6,"### 2.3 Transformation CSV vers triplets RDF
 
 Chaque ligne du CSV va generer plusieurs triplets. Pour un film donne, nous creons :
 - L'entite film (type `schema:Movie`)
@@ -3370,7 +3370,7 @@ Chaque ligne du CSV va generer plusieurs triplets. Pour un film donne, nous creo
 - Les entites acteurs (type `schema:Person`)
 - L'entite genre (type `movies:Genre`)
 - Les relations entre ces entites",,,,,,,,903ce6f131c48da6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,build-kg,code,fr,1305eaf9e3c3ac43,"# Creation du graphe RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,build-kg,code,fr,1305eaf9e3c3ac43,"# Creation du graphe RDF
 g = Graph()
 g.bind(""schema"", SCHEMA)
 g.bind(""movies"", MOVIES)
@@ -3418,7 +3418,7 @@ print(f""  Films      : {stats['movies']}"")
 print(f""  Personnes  : {len(stats['persons'])} (realisateurs + acteurs uniques)"")
 print(f""  Genres     : {len(stats['genres'])}"")
 print(f""  Triplets   : {len(g)}"")",,,,,,,,1305eaf9e3c3ac43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,build-kg-interp,markdown,fr,cccfdfa62fe5d614,"### Interpretation — pourquoi douze films produisent 164 triplets
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,build-kg-interp,markdown,fr,cccfdfa62fe5d614,"### Interpretation — pourquoi douze films produisent 164 triplets
 
 Le graphe contient **164 triplets** pour seulement **12 films**. Cet ecart avec le nombre de lignes du CSV (12) est le signe que le modele RDF est plus riche que la table : chaque ligne du CSV ne produit pas un triplet, elle en produit une **famille**.
 
@@ -3437,10 +3437,10 @@ Soit 4 + 3 + 6 + 3 = **16 triplets par film**, 16 × 12 = **192** ecrits en brut
 | Genre (`movies:Genre`) | 6 | Science-Fiction, Action, Crime |
 
 > **Point cle** : les 28 personnes et les 6 genres sont des entites **partagees** — le meme realisateur, le meme acteur, le meme genre servent a plusieurs films — et ne sont declarees qu'une seule fois grace a leurs URIs uniques. C'est precisement la force du modele graphe par rapport aux tables relationnelles : la duplication de donnees du CSV (le nom « Christopher Nolan » ecrit trois fois, une fois par film) devient une unique entite reliee a trois films.",,,,,,,,cccfdfa62fe5d614,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-sparql-intro,markdown,fr,88c1cb46c756daed,"### 2.4 Verification par SPARQL
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-sparql-intro,markdown,fr,88c1cb46c756daed,"### 2.4 Verification par SPARQL
 
 Interrogeons le graphe pour verifier que les relations sont correctes. Listons les films avec leur realisateur et leur note.",,,,,,,,88c1cb46c756daed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sparql-verify,code,fr,a34ba2f5be7c6a1a,"# Requete SPARQL : films, realisateurs et notes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,sparql-verify,code,fr,a34ba2f5be7c6a1a,"# Requete SPARQL : films, realisateurs et notes
 query = """"""
 PREFIX schema: <http://schema.org/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -3461,7 +3461,7 @@ print(f""{'Film':<30} {'Realisateur':<25} {'Note'}"")
 print(""-"" * 65)
 for row in results:
     print(f""{str(row.title):<30} {str(row.director_name):<25} {row.rating}"")",,,,,,,,a34ba2f5be7c6a1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sparql-verify-interp,markdown,fr,b67c5b374c365e7c,"### Interpretation — premier SPARQL : notes et realisateurs
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,sparql-verify-interp,markdown,fr,b67c5b374c365e7c,"### Interpretation — premier SPARQL : notes et realisateurs
 
 La requete produit une ligne par film, avec le realisateur resolu et la note, triee par note decroissante : `The Dark Knight` (Christopher Nolan, 9.0) en tete, `Titanic` et `Avatar` (James Cameron, 7.9) en bas. Le contenu est exactement celui du dataset du debut, mais **reconstitué a partir du graphe** plutot que lu dans une table.
 
@@ -3474,8 +3474,8 @@ Ce qui change, c'est la **maniere dont la reponse est produite** :
 On note aussi que Christopher Nolan apparait trois fois (The Dark Knight, Inception, Interstellar) et Quentin Tarantino trois fois (Pulp Fiction, Django Unchained, Kill Bill Vol.1) : la filmographie se lit d'emblee dans le resultat, sans qu'aucune jointure n'ait ete demandee.
 
 > **Lien avec SW-04-Python** : cette requete mobilise les memes formes SPARQL vues dans le notebook dedie (SELECT, WHERE, ORDER BY, triplets enchaînes par `;`) ; seule la base de donnees change. Le pattern est identique, qu'il s'agisse d'interroger un DBpedia distant ou le petit graphe local que nous venons de construire.",,,,,,,,b67c5b374c365e7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sparql-actors-intro,markdown,fr,3448fa9c585c1df5,Cherchons maintenant les acteurs qui apparaissent dans plusieurs films -- une requête qui serait complexe en SQL mais naturelle en SPARQL.,,,,,,,,3448fa9c585c1df5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sparql-actors,code,fr,b66e618104ffd233,"# Requete : acteurs apparaissant dans plus d'un film
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,sparql-actors-intro,markdown,fr,3448fa9c585c1df5,Cherchons maintenant les acteurs qui apparaissent dans plusieurs films -- une requête qui serait complexe en SQL mais naturelle en SPARQL.,,,,,,,,3448fa9c585c1df5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,sparql-actors,code,fr,b66e618104ffd233,"# Requete : acteurs apparaissant dans plus d'un film
 query_actors = """"""
 PREFIX schema: <http://schema.org/>
 
@@ -3496,7 +3496,7 @@ print(f""{'Acteur':<25} {'Nb films':<10} {'Films'}"")
 print(""-"" * 70)
 for row in results_actors:
     print(f""{str(row.actor_name):<25} {row.nb_films:<10} {row.films}"")",,,,,,,,b66e618104ffd233,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sparql-actors-interp,markdown,fr,203c414c7257950e,"### Interpretation — les acteurs partages emergent du graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,sparql-actors-interp,markdown,fr,203c414c7257950e,"### Interpretation — les acteurs partages emergent du graphe
 
 La requete est une **agregation** : `GROUP BY ?actor_name` regroupe tous les films qui partagent un meme acteur, `COUNT(?movie)` compte leurs occurrences, et `HAVING (COUNT(?movie) > 1)` ne retient que les acteurs presents dans **au moins deux** films. Le resultat nomme precisement deux acteurs :
 
@@ -3512,17 +3512,17 @@ Ces deux lignes sont le message pedagogique du graphe. En SQL, trouver les acteu
 | Genre partage | Communaute semantique |
 
 La fonction `GROUP_CONCAT(?title; separator="", "")` assemble les titres dans un seul champ — d'ou `Inception, Titanic` et `Amelie, Le Fabuleux Destin` — ce qui rend le resultat lisible d'un coup d'oeil : on voit d'emblee, pour chaque acteur retenu, la paire de films qu'il fait dialoguer. C'est l'equivalent graphe d'une colonne « aussi dans » que le tableau CSV n'offrait pas. La deduplication du noeud acteur est ce qui rend cette agregation possible : le graphe a fusionné les occurrences repetees du meme nom en une seule entite, et la requete exploite cette fusion.",,,,,,,,203c414c7257950e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section2-serialize-intro,markdown,fr,8f2bfd9a856ef759,"### 2.5 Serialisation du Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section2-serialize-intro,markdown,fr,8f2bfd9a856ef759,"### 2.5 Serialisation du Knowledge Graph
 
 Exportons le KG en format Turtle pour inspection et reutilisation.",,,,,,,,8f2bfd9a856ef759,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,serialize-kg,code,fr,98cca3e631a99986,"# Serialisation en Turtle (affichage des 50 premieres lignes)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,serialize-kg,code,fr,98cca3e631a99986,"# Serialisation en Turtle (affichage des 50 premieres lignes)
 turtle_output = g.serialize(format=""turtle"")
 lines = turtle_output.split(""\n"")
 print(f""Taille totale : {len(lines)} lignes\n"")
 print(""--- Extrait (50 premieres lignes) ---\n"")
 for line in lines[:50]:
     print(line)",,,,,,,,98cca3e631a99986,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,serialize-kg-interp,markdown,fr,f8996c24ecafeb2b,"### Interpretation — Turtle, un format lisible par l'humain
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,serialize-kg-interp,markdown,fr,f8996c24ecafeb2b,"### Interpretation — Turtle, un format lisible par l'humain
 
 La serialisation en Turtle produit un document complet ; l'extrait affiche les 50 premieres. On y distingue trois niveaux de lecture :
 
@@ -3531,7 +3531,7 @@ La serialisation en Turtle produit un document complet ; l'extrait affiche les 5
 3. **Le typage des valeurs** : `""8.3""^^xsd:float` declare explicitement que la note est un flottant et non une chaine — c'est ce qui a permis le tri numerique de la section precedante ; `""Amelie""@en` marque une chaine localisee en anglais.
 
 > **Note** : en production, ce fichier Turtle s'importerait dans un triple store (cf. SW-10) pour devenir interrogeable par un endpoint SPARQL. Le format reste identique ; seul le support de stockage change. Ces lignes sont l'integralite des 164 triplets du graphe, a la difference des prefixes declares une fois en tete et des entites regroupees par bloc : c'est la meme information, presentee pour etre lue par un humain plutot que consommee par un moteur.",,,,,,,,f8996c24ecafeb2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section3-title,markdown,fr,03b481e0e5f0f933,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section3-title,markdown,fr,03b481e0e5f0f933,"---
 
 ## 3. kglab : couche d'abstraction Knowledge Graph
 
@@ -3549,10 +3549,10 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sect
 | Visualisation graphe | Manuel (NetworkX) | Integre |
 | Chargement multi-fichiers | Boucle manuelle | `load_rdf()` iteratif |
 | Statistiques du graphe | A coder | Méthodes integrees |",,,,,,,,03b481e0e5f0f933,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section3-create-intro,markdown,fr,e96c53ecfa651914,"### Annexe B.1 Creation d'un KnowledgeGraph kglab
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section3-create-intro,markdown,fr,e96c53ecfa651914,"### Annexe B.1 Creation d'un KnowledgeGraph kglab
 
 Nous allons créer un objet `kglab.KnowledgeGraph` et y charger les triplets de notre graphe de films.",,,,,,,,e96c53ecfa651914,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,kglab-create,code,fr,ca8802461a8a7fc8,"try:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,kglab-create,code,fr,ca8802461a8a7fc8,"try:
     import kglab
 
     # Definir les namespaces pour kglab
@@ -3591,7 +3591,7 @@ except Exception as e:
     print(f""Erreur lors de la creation du KG kglab : {e}"")
     print(""Nous continuerons avec rdflib directement."")
     KGLAB_AVAILABLE = False",,,,,,,,ca8802461a8a7fc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,kglab-create-interp,markdown,fr,ce4c6f82368d75fb,"### Interpretation — kglab, une couche au-dessus de rdflib
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,kglab-create-interp,markdown,fr,ce4c6f82368d75fb,"### Interpretation — kglab, une couche au-dessus de rdflib
 
 La creation reussit : l'objet `kglab.KnowledgeGraph` s'appelle `Movie Knowledge Graph` et porte **164 triplets** — exactement le compte du graphe rdflib d'origine. L'egalite des deux nombres confirme que le chargement `for s, p, o in g: kg._g.add((s, p, o))` a transfere l'integralite des donnees sans perte ni duplication.
 
@@ -3602,10 +3602,10 @@ kglab est une **bibliotheque de convenance** : elle encapsule un graphe rdflib (
 - **Le bloc try/except est deliberate** : si kglab n'est pas installe, le notebook bascule sur rdflib pur et reste executable de bout en bout (règle C.1 — pas d'erreur volontaire). L'indicateur booleen `KGLAB_AVAILABLE` porte cette decision et gate les cellules suivantes.
 
 > **Note technique** : kglab est en maintenance depuis 2023 ; dans un projet neuf on orienterait vers un store SPARQL dedie (hors du perimetre de ce carnet) ou resterait sur rdflib pur. Le choix pedagogique fait ici est de montrer le *patron* — une API de haut niveau posee au-dessus du graphe de base — que l'on retrouve, sous des noms differents, dans la plupart des bibliotheques de knowledge graphs.",,,,,,,,ce4c6f82368d75fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section3-sparql-intro,markdown,fr,f9170f81a37fb432,"### Annexe B.2 Requêtes SPARQL via kglab
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section3-sparql-intro,markdown,fr,f9170f81a37fb432,"### Annexe B.2 Requêtes SPARQL via kglab
 
 L'un des avantages de kglab est la conversion directe des résultats SPARQL en DataFrame pandas.",,,,,,,,f9170f81a37fb432,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,kglab-sparql,code,fr,08cd67a60dc47239,"# Requete SPARQL avec conversion DataFrame
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,kglab-sparql,code,fr,08cd67a60dc47239,"# Requete SPARQL avec conversion DataFrame
 sparql_query = """"""
 PREFIX schema: <http://schema.org/>
 
@@ -3643,7 +3643,7 @@ if not KGLAB_AVAILABLE:
     result_df = pd.DataFrame(rows)
     print(""Resultats via rdflib + pandas :\n"")
     print(result_df.to_string(index=False))",,,,,,,,08cd67a60dc47239,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,kglab-sparql-interp,markdown,fr,a9c38353106706bb,"### Interpretation — kglab ou rdflib pur : le meme moteur SPARQL
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,kglab-sparql-interp,markdown,fr,a9c38353106706bb,"### Interpretation — kglab ou rdflib pur : le meme moteur SPARQL
 
 Le tableau montre la note moyenne par realisateur. Les realisateurs ayant plusieurs films permettent de calculer une moyenne significative :
 
@@ -3654,17 +3654,17 @@ Le tableau montre la note moyenne par realisateur. Les realisateurs ayant plusie
 | Code necessaire | Minimal | Verbeux |
 
 > **Point cle** : Que l'on utilise kglab ou rdflib, le moteur SPARQL sous-jacent est le même. kglab ajoute simplement du sucre syntaxique pour les workflows data science.",,,,,,,,a9c38353106706bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section4-title,markdown,fr,3ebf00aa6f7ee754,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section4-title,markdown,fr,3ebf00aa6f7ee754,"***
 
 ## 3. Analyse et visualisation du graphe : voir SW-11b
 
 L'analyse topologique d'un Knowledge Graph -- la conversion des triplets en graphe `networkx`, les rendus statique (matplotlib) et interactif (pyvis), la sélection d'un sous-graphe par SPARQL, et les mesures de centralité -- est l'objet de **[SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb)**.
 
 Ce carnet s'arrête à la construction et à l'interrogation du Knowledge Graph. Les exemples guidés 2, 6 et 8 montrent malgré tout le graphe en construction : ils construisent leur propre graphe pour le rendre lisible, ce qui relève d'une autre pédagogie -- celle du graphe que l'on fabrique.",,,,,,,,3ebf00aa6f7ee754,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section4-convert-intro,markdown,fr,93d35a14d7014064,"### 3.1 Conversion RDF vers NetworkX
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section4-convert-intro,markdown,fr,93d35a14d7014064,"### 3.1 Conversion RDF vers NetworkX
 
 Nous allons extraire les relations cles (realisateur, acteur, genre) et les convertir en aretes d'un graphe NetworkX oriente.",,,,,,,,93d35a14d7014064,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,rdf-to-networkx,code,fr,da1e2839bf7b3e10,"import networkx as nx
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,rdf-to-networkx,code,fr,da1e2839bf7b3e10,"import networkx as nx
 
 # Requete SPARQL pour extraire les relations du KG
 extract_query = """"""
@@ -3719,7 +3719,7 @@ print(f""Graphe NetworkX construit :"")
 print(f""  Noeuds : {G.number_of_nodes()}"")
 print(f""  Aretes : {G.number_of_edges()}"")
 print(f""  Types  : {dict((t, sum(1 for v in node_types.values() if v == t)) for t in set(node_types.values()))}"")",,,,,,,,da1e2839bf7b3e10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,rdf-to-networkx-interp,markdown,fr,aa7ed5dc26b1b640,"### Interpretation — le graphe NetworkX et ses trois types de noeuds
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,rdf-to-networkx-interp,markdown,fr,aa7ed5dc26b1b640,"### Interpretation — le graphe NetworkX et ses trois types de noeuds
 
 La conversion du KG RDF vers un graphe `networkx` aboutit a **46 noeuds** et **48 aretes**, repartis en trois categories :
 
@@ -3734,10 +3734,10 @@ Le compte des noeuds (12 + 28 + 6 = 46) reprend exactement la decomposition de l
 Ce qui change par rapport au KG RDF, c'est la **provenance des aretes** : au lieu d'etre stockees, elles sont **reconstruites par une requete SPARQL** — l'`UNION` des trois branches `director` / `actor` / `genre` de la cellule ci-dessus. Chaque arete porte un attribut `relation` qui encode le type de lien, ce qui permet aux visualisations de les distinguer. Les 48 aretes sont exactement les 48 relations « film → cible » extraites par cette requete.
 
 > **Note** : un graphe NetworkX oriente (`DiGraph`) preserve la direction des relations (film → realisateur, film → acteur, film → genre), ce que les visualisations de la section suivante rendent visible par des fleches.",,,,,,,,aa7ed5dc26b1b640,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section4-matplotlib-intro,markdown,fr,737404f5615bbedb,"### 3.2 Visualisation statique avec matplotlib
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section4-matplotlib-intro,markdown,fr,737404f5615bbedb,"### 3.2 Visualisation statique avec matplotlib
 
 Nous allons colorer les noeuds par type et dimensionner les labels pour une bonne lisibilite.",,,,,,,,737404f5615bbedb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,matplotlib-viz,code,fr,de53bca3b0119886,"%matplotlib inline
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,matplotlib-viz,code,fr,de53bca3b0119886,"%matplotlib inline
 import matplotlib.pyplot as plt
 
 try:
@@ -3792,7 +3792,7 @@ try:
 except Exception as e:
     print(f""Erreur lors de la visualisation matplotlib : {e}"")
     print(""Verifiez que matplotlib est correctement installe."")",,,,,,,,de53bca3b0119886,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,matplotlib-viz-interp,markdown,fr,39a56888d1973f4f,"### Interpretation : structure du Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,matplotlib-viz-interp,markdown,fr,39a56888d1973f4f,"### Interpretation : structure du Knowledge Graph
 
 **Sortie obtenue** : Un graphe oriente avec des noeuds colores par type et des aretes colorees par relation.
 
@@ -3811,12 +3811,12 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,matp
 3. Les acteurs partages créent des ponts entre clusters de realisateurs
 
 > **Limite** : Avec plus de 50-100 noeuds, la visualisation statique devient difficile a lire. On passe alors a pyvis pour l'exploration interactive.",,,,,,,,39a56888d1973f4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section4-pyvis-intro,markdown,fr,b26228697639d927,"### 3.3 Visualisation interactive avec pyvis
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section4-pyvis-intro,markdown,fr,b26228697639d927,"### 3.3 Visualisation interactive avec pyvis
 
 pyvis genere un fichier HTML interactif ou l'on peut zoomer, deplacer les noeuds et explorer les connexions. C'est particulierement utile pour les graphes de taille moyenne (50-500 noeuds).
 
 > **Note** : pyvis genere un fichier `.html`. Dans un environnement Jupyter standard, il s'affiche dans un iframe. En environnement headless, seul le fichier est créé.",,,,,,,,b26228697639d927,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,pyvis-viz,code,fr,32cac44ced2c7437,"try:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,pyvis-viz,code,fr,32cac44ced2c7437,"try:
     from pyvis.network import Network
     import os
 
@@ -3878,7 +3878,7 @@ except ImportError:
 except Exception as e:
     print(f""Erreur pyvis : {e}"")
     print(""La visualisation interactive n'a pas pu etre generee."")",,,,,,,,32cac44ced2c7437,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,pyvis-viz-interp,markdown,fr,fbf912a4840eb29a,"### Interpretation — pyvis : exploration interactive contre rendu statique
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,pyvis-viz-interp,markdown,fr,fbf912a4840eb29a,"### Interpretation — pyvis : exploration interactive contre rendu statique
 
 pyvis genere un fichier HTML autonome qui permet :
 - **Zoom** : molette de la souris
@@ -3895,10 +3895,10 @@ pyvis genere un fichier HTML autonome qui permet :
 | Interactivite | Aucune | Survol, clic, physique |
 
 > **Bonne pratique** : Pour l'exploration et la decouverte, utiliser pyvis. Pour les rapports et publications, utiliser matplotlib.",,,,,,,,fbf912a4840eb29a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section4-filtered-intro,markdown,fr,c726f104bfe7ad59,"### 3.4 Visualisation filtree : filmographie d'un realisateur
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section4-filtered-intro,markdown,fr,c726f104bfe7ad59,"### 3.4 Visualisation filtree : filmographie d'un realisateur
 
 Pour mieux comprendre les sous-structures du KG, visualisons uniquement les films d'un realisateur donne et leurs connexions.",,,,,,,,c726f104bfe7ad59,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,filtered-viz,code,fr,b92b331ec2911646,"%matplotlib inline
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,filtered-viz,code,fr,b92b331ec2911646,"%matplotlib inline
 import matplotlib.pyplot as plt
 
 try:
@@ -3982,7 +3982,7 @@ try:
 
 except Exception as e:
     print(f""Erreur lors de la visualisation filtree : {e}"")",,,,,,,,b92b331ec2911646,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,filtered-viz-interp,markdown,fr,b6eff6eeae426cc2,"### Interpretation : filmographie Nolan
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,filtered-viz-interp,markdown,fr,b6eff6eeae426cc2,"### Interpretation : filmographie Nolan
 
 **Sortie obtenue** : Le sous-graphe de Christopher Nolan montre ses 3 films (Inception, The Dark Knight, Interstellar) avec leurs acteurs et genres.
 
@@ -3996,7 +3996,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,filt
 1. Le filtrage SPARQL est plus efficace que le filtrage Python post-hoc
 2. Les sous-graphes permettent d'analyser des clusters spécifiques du KG
 3. Cette technique est utilisee en production pour les ""profils"" d'entites (ex: fiche artiste)",,,,,,,,b6eff6eeae426cc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section5-title,markdown,fr,42b8afbd2c0986d6,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section5-title,markdown,fr,42b8afbd2c0986d6,"***
 
 ## Annexe C -  OWLReady2 pour la manipulation d'ontologies
 
@@ -4017,10 +4017,10 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,sect
 | Standards | OWL 2 complet | OWL partiel |
 
 > **Lien avec SW-7** : Dans le notebook sur OWL, nous avons utilise dotNetRDF pour manipuler des ontologies en C#. Ici, nous explorons l'equivalent Python avec OWLReady2.",,,,,,,,42b8afbd2c0986d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section5-load-intro,markdown,fr,edd62827cc110b57,"### Annexe C.1 Chargement de l'ontologie universitaire
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section5-load-intro,markdown,fr,edd62827cc110b57,"### Annexe C.1 Chargement de l'ontologie universitaire
 
 Le fichier `data/university.owl` contient une ontologie OWL 2 avec des classes (Person, Student, Professor, Course, Department), des proprietes (enrolledIn, teaches, memberOf) et des instances.",,,,,,,,edd62827cc110b57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-load,code,fr,afb4c76f2b1489b4,"try:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-load,code,fr,afb4c76f2b1489b4,"try:
     import owlready2
     import os
 
@@ -4043,7 +4043,7 @@ except ImportError:
 except Exception as e:
     print(f""Erreur lors du chargement de l'ontologie : {e}"")
     OWLREADY_AVAILABLE = False",,,,,,,,afb4c76f2b1489b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-load-interp,markdown,fr,a16cd483cfa442a7,"### Interpretation — OWLReady2 charge l'ontologie en objets Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-load-interp,markdown,fr,a16cd483cfa442a7,"### Interpretation — OWLReady2 charge l'ontologie en objets Python
 
 Le chargement reussit : l'ontologie `data/university.owl` est ouverte, son `base_iri` est `http://example.org/university#` et son nom `university`. Contrairement au graphe RDF « plat » de la section 2 — des triplets, et rien d'autre — une ontologie OWL porte une **semantique formelle** : des classes, des proprietes, des restrictions et des axiomes que le moteur de raisonnement va ensuite exploiter pour deduire de nouveaux faits.
 
@@ -4054,10 +4054,10 @@ Ce que ce chargement prepare pour la suite :
 - **La double cotation d'un identifiant** : le `base_iri` (`http://example.org/university#`) est un *identifiant* unique — il n'implique aucune ressource HTTP reellement resolue sur le reseau — tandis que le `name` (`university`) est l'etiquette locale. Les deux coexistent, exactement comme pour les URIs du graphe de films.
 
 > **Note technique** : OWLReady2 utilise SQLite en arriere-plan pour stocker l'ontologie de facon persistante, alors que rdflib travaille uniquement en memoire. Cette difference est observable ici : l'ontologie chargee reste coherente d'un appel a l'autre au sein du kernel, ce qui permet aux cellules suivantes de raisonner sur un meme jeu d'axiomes stable.",,,,,,,,a16cd483cfa442a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section5-explore-intro,markdown,fr,38d711a96e0ea587,"### Annexe C.2 Exploration : classes, proprietes, instances
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section5-explore-intro,markdown,fr,38d711a96e0ea587,"### Annexe C.2 Exploration : classes, proprietes, instances
 
 Listons les éléments de l'ontologie pour comprendre sa structure.",,,,,,,,38d711a96e0ea587,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-explore,code,fr,0b910cbf705a1918,"if OWLREADY_AVAILABLE:
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-explore,code,fr,0b910cbf705a1918,"if OWLREADY_AVAILABLE:
     # --- Classes ---
     print(""=== Classes ==="")
     for cls in onto.classes():
@@ -4085,7 +4085,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlr
         print(f""  {ind.name} (type: {', '.join(types)})"")
 else:
     print(""OWLReady2 non disponible. Section ignoree."")",,,,,,,,0b910cbf705a1918,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-explore-interp,markdown,fr,c035431f2e065107,"### Interpretation — l'ontologie universitaire et sa hierarchie de classes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-explore-interp,markdown,fr,c035431f2e065107,"### Interpretation — l'ontologie universitaire et sa hierarchie de classes
 
 L'ontologie universitaire contient une hiérarchie de classes bien structuree :
 
@@ -4107,7 +4107,7 @@ Thing
 | Instances | 6 | prof_dupont, course_ia, course_web_sem, dept_info, etud_martin, etud_bernard |
 
 > **Point cle** : La contrainte `disjointWith` entre Professor et Student signifie qu'une personne ne peut pas etre les deux a la fois. Le raisonneur peut detecter des violations de cette contrainte.",,,,,,,,c035431f2e065107,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section5-reasoner-intro,markdown,fr,502eda4cdbc9dcd1,"### Annexe C.3 Raisonnement avec HermiT
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section5-reasoner-intro,markdown,fr,502eda4cdbc9dcd1,"### Annexe C.3 Raisonnement avec HermiT
 
 Le raisonneur **HermiT** est un raisonneur OWL 2 DL complet, integre a OWLReady2 (via Java). Il peut :
 - Inferer les types d'instances (classification)
@@ -4116,7 +4116,7 @@ Le raisonneur **HermiT** est un raisonneur OWL 2 DL complet, integre a OWLReady2
 - Verifier la satisfaisabilite
 
 Lancons le raisonneur sur notre ontologie.",,,,,,,,502eda4cdbc9dcd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-reasoner,code,fr,23d2c4643cef2915,"import os
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-reasoner,code,fr,23d2c4643cef2915,"import os
 import shutil
 
 if OWLREADY_AVAILABLE:
@@ -4165,7 +4165,7 @@ if OWLREADY_AVAILABLE:
 else:
     print(""OWLReady2 non disponible. Section ignoree."")
 ",,,,,,,,23d2c4643cef2915,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,owlready-reasoner-interp,markdown,fr,50dae0d1d1c45431,"### Interpretation — HermiT : l'ontologie est logiquement coherente
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,owlready-reasoner-interp,markdown,fr,50dae0d1d1c45431,"### Interpretation — HermiT : l'ontologie est logiquement coherente
 
 Le raisonneur **HermiT s'est execute avec succes** (JRE Java requis, fourni ici via l'environnement de développement). La sortie ci-dessus confirme : `Raisonnement termine.` puis `Aucune inconsistance detectee. L'ontologie est coherente.` HermiT a verifie l'ensemble des contraintes OWL 2 de `university.owl` sans trouver de contradiction logique.
 
@@ -4185,7 +4185,7 @@ Un raisonneur OWL comme HermiT effectue plusieurs types d'inferences :
 3. En production, le raisonnement est souvent execute hors-ligne (materialisation) plutot qu'a la volee
 
 > **Note technique** : HermiT necessite une JVM (JRE Java). La variable d'environnement `JAVA_HOME` doit pointer vers une installation Java valide pour qu'owlready2 (`owlready2.JAVA_EXE`) puisse l'invoquer. En l'absence de Java, `sync_reasoner_pellet()` est une alternative (également basee sur Java).",,,,,,,,50dae0d1d1c45431,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section6-title,markdown,fr,239fedc06b5113cf,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section6-title,markdown,fr,239fedc06b5113cf,"***
 
 ## Annexe D -  Qualite et validation d'un Knowledge Graph
 
@@ -4199,10 +4199,10 @@ Un Knowledge Graph n'a de valeur que si ses données sont **completes**, **coher
 | Coherence | Les valeurs sont-elles valides ? | Contraintes de domaine/range |
 | Unicite | Y a-t-il des doublons ? | SPARQL COUNT + GROUP BY |
 | Conformite | Le KG respecte-t-il son schema ? | SHACL (cf. SW-8) |",,,,,,,,239fedc06b5113cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section6-completeness-intro,markdown,fr,47936f7f31a2f5da,"### Annexe D.1 Verification de completude
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section6-completeness-intro,markdown,fr,47936f7f31a2f5da,"### Annexe D.1 Verification de completude
 
 Verifions si tous les films ont un realisateur, un genre et une note.",,,,,,,,47936f7f31a2f5da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-completeness,code,fr,f6ed1d96cdf98f7d,"# Verification de completude
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-completeness,code,fr,f6ed1d96cdf98f7d,"# Verification de completude
 completeness_query = """"""
 PREFIX schema: <http://schema.org/>
 
@@ -4240,7 +4240,7 @@ for row in results:
     print(f""{str(row.title):<30} {has_dir:<13} {has_rat:<8} {has_gen:<8} {nb_act}"")
 
 print(f""\nCompletude : {complete}/{total} films complets ({100*complete/total:.0f}%)"")",,,,,,,,f6ed1d96cdf98f7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-completeness-interp,markdown,fr,1601255e9ccd73cd,"### Interpretation — completude : complete ici, rare en production
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-completeness-interp,markdown,fr,1601255e9ccd73cd,"### Interpretation — completude : complete ici, rare en production
 
 La verification montre que notre KG est complet pour les proprietes verifiees. Tous les films ont :
 - Un realisateur
@@ -4254,10 +4254,10 @@ En production, les KG sont rarement complets a 100%. Les lacunes typiques inclue
 - Genres multiples non captures (un film peut etre a la fois Action et Science-Fiction)
 
 > **Lien avec SW-8** : La validation SHACL permet de formaliser ces règles de completude sous forme de ""shapes"" (contraintes declaratives) plutot que de requêtes ad-hoc.",,,,,,,,1601255e9ccd73cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section6-consistency-intro,markdown,fr,51b20bd956e87ce7,"### Annexe D.2 Verification de coherence
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section6-consistency-intro,markdown,fr,51b20bd956e87ce7,"### Annexe D.2 Verification de coherence
 
 Verifions que les valeurs sont dans des plages raisonnables (annees, notes) et que les genres sont valides.",,,,,,,,51b20bd956e87ce7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-consistency,code,fr,092c3e764f9056d1,"# Verification de coherence des valeurs
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-consistency,code,fr,092c3e764f9056d1,"# Verification de coherence des valeurs
 consistency_checks = []
 
 # Check 1 : Annees dans une plage valide (1900-2025)
@@ -4341,7 +4341,7 @@ for check_name, passed, detail in consistency_checks:
 
 total_pass = sum(1 for _, p, _ in consistency_checks if p)
 print(f""\nResultat : {total_pass}/{len(consistency_checks)} verifications reussies"")",,,,,,,,092c3e764f9056d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-consistency-interp,markdown,fr,c6d91bdbf4743b89,"### Interpretation — coherence : quatre controles ad-hoc vers SHACL
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-consistency-interp,markdown,fr,c6d91bdbf4743b89,"### Interpretation — coherence : quatre controles ad-hoc vers SHACL
 
 Le rapport de coherence verifie quatre aspects cles :
 
@@ -4358,10 +4358,10 @@ Le rapport de coherence verifie quatre aspects cles :
 3. Les pipelines de construction de KG incluent systematiquement une étape de validation
 
 > **Bonne pratique** : Définir les règles de qualite en SHACL des la conception du KG, et les executer a chaque mise a jour (CI/CD sémantique).",,,,,,,,c6d91bdbf4743b89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,section6-stats-intro,markdown,fr,7b8454a64e231b96,"### Annexe D.3 Statistiques globales du Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,section6-stats-intro,markdown,fr,7b8454a64e231b96,"### Annexe D.3 Statistiques globales du Knowledge Graph
 
 Pour completer l'analyse, calculons des metriques structurelles du KG.",,,,,,,,7b8454a64e231b96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-stats,code,fr,f6304ada6c24d86e,"# Statistiques structurelles du KG
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-stats,code,fr,f6304ada6c24d86e,"# Statistiques structurelles du KG
 stats_queries = {
     ""Triplets totaux"": ""SELECT (COUNT(*) AS ?c) WHERE { ?s ?p ?o }"",
     ""Sujets uniques"": ""SELECT (COUNT(DISTINCT ?s) AS ?c) WHERE { ?s ?p ?o }"",
@@ -4384,7 +4384,7 @@ total_subjects = int(list(g.query(stats_queries[""Sujets uniques""]))[0][0])
 if total_subjects > 0:
     print(f""\n  Ratio triplets/entite   : {total_triples/total_subjects:.1f}"")
     print(f""  (mesure la richesse descriptive moyenne par entite)"")",,,,,,,,f6304ada6c24d86e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,quality-stats-interp,markdown,fr,2a59e05165a5f97b,"### Interpretation — richesse : le ratio triplets par entite
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,quality-stats-interp,markdown,fr,2a59e05165a5f97b,"### Interpretation — richesse : le ratio triplets par entite
 
 Les six requetes de statistics dressent le bilan structurel du KG : **164 triplets** au total, portés par **46 sujets uniques** (les films, personnes et genres), a travers **8 predicats** differents (`rdf:type`, `schema:name`, `schema:director`, `schema:actor`, `schema:genre`, `schema:datePublished`, `schema:aggregateRating`, `rdfs:label`). Les compteurs par type confirment la decomposition de la construction : 12 films, 28 personnes, 6 genres.
 
@@ -4409,7 +4409,7 @@ A 3.6, le graphe se situe dans la bande « KG de base » : chaque film porte son
 | Richesse | Ratio triplets/entite ≈ 3.6 | Statistiques globales |
 
 > **Point de synthese** : les 164 triplets, 46 entites et 8 predicats mesures ici par requete SPARQL sont l'empreinte structurelle du KG — elle correspond au graphe que les annexes visualisent et que le bloc de qualite preceding a controle (completude, coherence, unicite). Le ratio 3.6 en est la signature de densite.",,,,,,,,2a59e05165a5f97b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercises-title,markdown,fr,eeb7535fffe724d9,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercises-title,markdown,fr,eeb7535fffe724d9,"***
 
 ## Exemples guides et Exercices
 
@@ -4421,7 +4421,7 @@ A partir du modèle de la section 2, construisons un Knowledge Graph representan
 - Utilisation des namespaces `schema:Person`, `schema:Course`
 - Propriete `ex:enrolledIn` pour la relation etudiant -> cours
 - Noeuds blank (BNode) pour stocker les notes comme proprietes de la relation",,,,,,,,eeb7535fffe724d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercise1,code,fr,866a43e101982824,"# Exemple guide 1 : Construire un KG etudiants/cours
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercise1,code,fr,866a43e101982824,"# Exemple guide 1 : Construire un KG etudiants/cours
 
 # Etape 1 : Creer un DataFrame
 student_data = {
@@ -4496,12 +4496,12 @@ print(""=== Inscriptions et notes ==="")
 for row in g_students.query(sparql_check):
     print(f""  {row.student_name} -> {row.course_name} : {row.grade}/20"")
 ",,,,,,,,866a43e101982824,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercise2-intro,markdown,fr,65e69520d23b2d58,"### Exemple guide 2 : Visualiser le KG filtre par realisateur
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercise2-intro,markdown,fr,65e69520d23b2d58,"### Exemple guide 2 : Visualiser le KG filtre par realisateur
 
 En reprenant la requête SPARQL de filtrage par réalisateur, modifions-la pour viser les films de **Quentin Tarantino** et visualisons le sous-graphe résultant.
 
 **Bonus demontre** : Les notes des films sont utilisees comme taille des noeuds (film mieux note = noeud plus gros).",,,,,,,,65e69520d23b2d58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercise2,code,fr,ee66d9a1abe48cc8,"# Exemple guide 2 : Sous-graphe de Quentin Tarantino
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercise2,code,fr,ee66d9a1abe48cc8,"# Exemple guide 2 : Sous-graphe de Quentin Tarantino
 # Modifiez la requete filter_query pour viser un autre realisateur
 # Remplacez ""Christopher Nolan"" par ""Quentin Tarantino""
 # Visualisez le resultat
@@ -4599,7 +4599,7 @@ if movie_ratings:
     for movie, rating in sorted(movie_ratings.items()):
         print(f""  {movie} : {rating}"")
 ",,,,,,,,ee66d9a1abe48cc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercise3-intro,markdown,fr,b2fd14eeccf8022c,"### Exemple guide 3 : Charger et raisonner avec OWLReady2
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercise3-intro,markdown,fr,b2fd14eeccf8022c,"### Exemple guide 3 : Charger et raisonner avec OWLReady2
 
 Chargons l'ontologie `data/university.owl` avec OWLReady2, puis :
 1. Ajoutons programmatiquement un nouvel etudiant (instance de `GraduateStudent`)
@@ -4608,7 +4608,7 @@ Chargons l'ontologie `data/university.owl` avec OWLReady2, puis :
 4. Verifions que le raisonneur infere bien qu'il est aussi `Student` et `Person`
 
 **Technique demontree** : `onto.GraduateStudent(""new_student"")` pour créer une instance, puis `sync_reasoner_hermit()` pour le raisonnement.",,,,,,,,b2fd14eeccf8022c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercise3,code,fr,df88a5e650deaba2,"import os
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercise3,code,fr,df88a5e650deaba2,"import os
 import shutil
 
 # Exemple guide 3 : Ajouter un etudiant et raisonner
@@ -4671,7 +4671,7 @@ if OWLREADY_AVAILABLE:
 else:
     print(""OWLReady2 non disponible. Section ignoree."")
 ",,,,,,,,df88a5e650deaba2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,summary,markdown,fr,20ca934cb8e6167b,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,summary,markdown,fr,20ca934cb8e6167b,"***
 
 ## Resume
 
@@ -4703,7 +4703,7 @@ Dans le notebook suivant (**SW-12-GraphRAG**), nous verrons comment combiner un 
 
 **Navigation** : [<< 10-RDFStar](SW-10-RDFStar-Python.ipynb) | [Index](README.md) | [SW-11b Analyse >>](SW-11b-Analyse-Graphe-Python.ipynb)
 ",,,,,,,,20ca934cb8e6167b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,aa80c570,markdown,fr,3efb081f691c7042,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,aa80c570,markdown,fr,3efb081f691c7042,"***
 
 ### Exemple guide 4 : Construire et interroger un Knowledge Graph complet (jeux video)
 
@@ -4714,7 +4714,7 @@ Construisons un Knowledge Graph complet sur le domaine des jeux video, en combin
 - 3 types d'entites différents (jeux, developpeurs, genres)
 - 3 requêtes SPARQL : SELECT, FILTER, et une agregation (COUNT + AVG)
 - Visualisation du graphe avec networkx et matplotlib",,,,,,,,3efb081f691c7042,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,24a8e526,code,fr,4dbcd47f3fd4b1b9,"# construire et interroger votre Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,24a8e526,code,fr,4dbcd47f3fd4b1b9,"# construire et interroger votre Knowledge Graph
 from rdflib import Graph, Namespace, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD
 import re
@@ -4869,17 +4869,17 @@ plt.tight_layout()
 plt.show()
 plt.close()
 ",,,,,,,,4dbcd47f3fd4b1b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemples-guides-sosolalt,markdown,fr,e94210eb22f03f76,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemples-guides-sosolalt,markdown,fr,e94210eb22f03f76,"***
 
 ## Exemples guides (solutions proposees par @Sosolalt)
 
 *Les exemples ci-dessous ont ete resolus par @Sosolalt (EPITA-IS, promo 2028).*
 *Ils servent de modèle pour comprendre les concepts abordes dans ce notebook.*
 ",,,,,,,,e94210eb22f03f76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-fbb579e8,markdown,fr,e63c9cc4a7baff15,"### Exemple guide 5 : Ajouter des proprietes au KG etudiants/cours
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-fbb579e8,markdown,fr,e63c9cc4a7baff15,"### Exemple guide 5 : Ajouter des proprietes au KG etudiants/cours
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,e63c9cc4a7baff15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-fbb579e8,code,fr,eb1500ece42e9d56,"# Exemple guide 5 : Ajouter des proprietes au KG etudiants/cours
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-fbb579e8,code,fr,eb1500ece42e9d56,"# Exemple guide 5 : Ajouter des proprietes au KG etudiants/cours
 
 # 1. Ajouter une propriete ex:hasEmail (datatype property) pour chaque etudiant
 emails = {
@@ -4934,10 +4934,10 @@ print(""\n=== Meilleure moyenne ==="")
 for row in g_students.query(query_best):
     print(f""  {str(row.student_name)} avec {float(row.moyenne):.2f}/20"")
 ",,,,,,,,eb1500ece42e9d56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-75ce8c2d,markdown,fr,59850f1ea1283f2c,"### Exemple guide 6 : Visualiser le KG filtre par genre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-75ce8c2d,markdown,fr,59850f1ea1283f2c,"### Exemple guide 6 : Visualiser le KG filtre par genre
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,59850f1ea1283f2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-75ce8c2d,code,fr,5d44d827cb506702,"# Exemple guide 6 : Visualiser le KG filtre par genre (Science-Fiction)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-75ce8c2d,code,fr,5d44d827cb506702,"# Exemple guide 6 : Visualiser le KG filtre par genre (Science-Fiction)
 
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -5033,10 +5033,10 @@ if scifi_ratings:
     for movie, rating in sorted(scifi_ratings.items()):
         print(f""  {movie} : {rating}"")
 ",,,,,,,,5d44d827cb506702,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-25b71618,markdown,fr,e29a559536ac4e4c,"### Exemple guide 7 : Explorer l ontologie et verifier les contraintes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-25b71618,markdown,fr,e29a559536ac4e4c,"### Exemple guide 7 : Explorer l ontologie et verifier les contraintes
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,e29a559536ac4e4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-25b71618,code,fr,380b2efea8ed4173,"# Exemple guide 7 : Explorer l'ontologie et verifier les contraintes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-25b71618,code,fr,380b2efea8ed4173,"# Exemple guide 7 : Explorer l'ontologie et verifier les contraintes
 
 if OWLREADY_AVAILABLE:
     import shutil
@@ -5098,10 +5098,10 @@ if OWLREADY_AVAILABLE:
 else:
     print(""OWLReady2 non disponible. Section ignoree."")
 ",,,,,,,,380b2efea8ed4173,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-1bdc2891,markdown,fr,47369f54b154bced,"### Exemple guide 8 : Construire votre propre Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-1bdc2891,markdown,fr,47369f54b154bced,"### Exemple guide 8 : Construire votre propre Knowledge Graph
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,47369f54b154bced,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-1bdc2891,code,fr,e4f8157c9e61143f,"# Exemple guide 8 : Construire votre propre Knowledge Graph (domaine : musique)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-1bdc2891,code,fr,e4f8157c9e61143f,"# Exemple guide 8 : Construire votre propre Knowledge Graph (domaine : musique)
 
 from rdflib import Graph, Namespace, Literal
 from rdflib.namespace import RDF, RDFS, XSD
@@ -5220,10 +5220,10 @@ plt.tight_layout()
 plt.show()
 plt.close()
 ",,,,,,,,e4f8157c9e61143f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-bcb96a10,markdown,fr,bd2cf0e1f0748ded,"### Exemple guide 9 : Centralite dans le Knowledge Graph (PageRank)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-bcb96a10,markdown,fr,bd2cf0e1f0748ded,"### Exemple guide 9 : Centralite dans le Knowledge Graph (PageRank)
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,bd2cf0e1f0748ded,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-bcb96a10,code,fr,8fc2a07a448f5c08,"# Exemple guide 9 : Centralite dans le Knowledge Graph (PageRank)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-bcb96a10,code,fr,8fc2a07a448f5c08,"# Exemple guide 9 : Centralite dans le Knowledge Graph (PageRank)
 
 import matplotlib.pyplot as plt
 
@@ -5277,10 +5277,10 @@ plt.tight_layout()
 plt.show()
 plt.close()
 ",,,,,,,,8fc2a07a448f5c08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-15069084,markdown,fr,996d83b620b16b8c,"### Exemple guide 10 : Visualisation pyvis interactive personnalisee
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-15069084,markdown,fr,996d83b620b16b8c,"### Exemple guide 10 : Visualisation pyvis interactive personnalisee
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,996d83b620b16b8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-15069084,code,fr,3fd9d51588563fcf,"# Exemple guide 10 : Visualisation pyvis interactive personnalisee (films recents)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-15069084,code,fr,3fd9d51588563fcf,"# Exemple guide 10 : Visualisation pyvis interactive personnalisee (films recents)
 # Note : l'enonce suggere >= 2015, mais le jeu de donnees movies.csv s'arrete
 # en 2014. On utilise donc le seuil >= 2010 pour obtenir un sous-graphe non vide.
 YEAR_THRESHOLD = 2010
@@ -5356,10 +5356,10 @@ except Exception as e:
         noeuds = [n for n in G_recent.nodes() if recent_types.get(n) == ntype]
         print(f""  {ntype}: {len(noeuds)} -> {sorted(noeuds)}"")
 ",,,,,,,,3fd9d51588563fcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-368085e9,markdown,fr,aeab71bd209c15d9,"### Exemple guide 11 : Property paths transitifs sur l ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-368085e9,markdown,fr,aeab71bd209c15d9,"### Exemple guide 11 : Property paths transitifs sur l ontologie
 
 *Solution proposee par @Sosolalt (EPITA-IS, promo 2028).*",,,,,,,,aeab71bd209c15d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exemple-code-368085e9,code,fr,d8cff74286a05aa9,"# Exemple guide 11 : Property paths transitifs sur l'ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exemple-code-368085e9,code,fr,d8cff74286a05aa9,"# Exemple guide 11 : Property paths transitifs sur l'ontologie
 
 from rdflib import Graph as RDFGraph
 
@@ -5406,13 +5406,13 @@ print(f""  type/rdfs:subClassOf*  : {len(transitive_results)} instance(s)"")
 print(f""  Instances supplementaires revelees par la hierarchie : ""
       f""{len(transitive_results) - len(direct_results)}"")
 ",,,,,,,,d8cff74286a05aa9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,exercices-a-completer,markdown,fr,11be939f6c5956c2,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,exercices-a-completer,markdown,fr,11be939f6c5956c2,"***
 
 ## Exercices a completer
 
 *Ces exercices sont a realiser par l'etudiant.*
 ",,,,,,,,11be939f6c5956c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,ae35c86d,markdown,fr,d69b08abbae7c29a,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,ae35c86d,markdown,fr,d69b08abbae7c29a,"---
 
 ### Exercice 1 : Ajouter des proprietes au KG etudiants/cours
 
@@ -5426,7 +5426,7 @@ En reprenant le graphe `g_students` construit dans l'Exemple guide 1, ajoutez le
 - Utilisez `g_students.add((student_uri, EX.hasEmail, Literal(""alice@example.com"")))` pour ajouter un email
 - Pour la moyenne, utilisez `AVG(?grade)` avec `GROUP BY ?student_name` dans SPARQL
 - Pour le meilleur, ajoutez `ORDER BY DESC(?avg_grade) LIMIT 1`",,,,,,,,d69b08abbae7c29a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,fbb579e8,code,fr,c492637dcc7ef83d,"# Exercice 1 : Ajouter des proprietes au KG etudiants/cours
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,fbb579e8,code,fr,c492637dcc7ef83d,"# Exercice 1 : Ajouter des proprietes au KG etudiants/cours
 
 # TODO etudiant : ajouter la propriete ex:hasEmail pour chaque etudiant
 # g_students.add((UNI[to_uri_id(""Alice Dupont"")], EX.hasEmail, Literal(""alice@univ.fr"")))
@@ -5442,7 +5442,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,fbb5
 # query_best = None  # remplacer par la requete avec ORDER BY DESC LIMIT 1
 
 print(""Exercice a completer : ajouter des proprietes au KG etudiants/cours"")",,,,,,,,c492637dcc7ef83d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,5b5aba30,markdown,fr,261147aae2026235,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,5b5aba30,markdown,fr,261147aae2026235,"---
 
 ### Exercice 2 : Visualiser le KG filtre par genre
 
@@ -5456,7 +5456,7 @@ En reprenant le code de la section 4.4, modifiez la requête SPARQL pour filtrer
 **Bonus** : Ajoutez les notes des films comme taille des noeuds (film mieux note = noeud plus gros).
 
 **Indice** : Remplacez le filtre `?director schema:name ""Christopher Nolan""` par un filtre sur le genre : `?movie schema:genre ?g . ?g rdfs:label ""Science-Fiction""@fr .`",,,,,,,,261147aae2026235,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,75ce8c2d,code,fr,6934341465c8eb2f,"# Exercice 2 : Visualiser le KG filtre par genre (Science-Fiction)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,75ce8c2d,code,fr,6934341465c8eb2f,"# Exercice 2 : Visualiser le KG filtre par genre (Science-Fiction)
 
 # TODO etudiant : ecrire la requete SPARQL pour filtrer par genre Science-Fiction
 # query_scifi = """"""
@@ -5472,7 +5472,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,75ce
 # Utiliser le meme style que la section 4.4 (couleurs par type, layout spring)
 
 print(""Exercice a completer : visualisation du sous-graphe Science-Fiction"")",,,,,,,,6934341465c8eb2f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,f801188a,markdown,fr,1348910dafc36948,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,f801188a,markdown,fr,1348910dafc36948,"---
 
 ### Exercice 3 : Explorer l'ontologie et verifier les contraintes
 
@@ -5486,7 +5486,7 @@ En utilisant l'ontologie `data/university.owl` chargee dans l'Exemple guide 3 :
 - Utilisez `onto.search(type=onto.Student)` pour trouver les instances
 - Explorez les proprietes `teaches` et `enrolledIn` pour croiser les données
 - Pour la contrainte, créez une instance qui viole la disjonction et observez le résultat du raisonneur",,,,,,,,1348910dafc36948,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,25b71618,code,fr,9fc785333728af28,"# Exercice 3 : Explorer l'ontologie et verifier les contraintes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,25b71618,code,fr,9fc785333728af28,"# Exercice 3 : Explorer l'ontologie et verifier les contraintes
 
 # TODO etudiant : lister toutes les instances de Student (y compris sous-classes)
 # instances_student = None  # remplacer par la requete appropriee
@@ -5498,7 +5498,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,25b7
 # et verifier avec le raisonneur
 
 print(""Exercice a completer : exploration de l'ontologie universitaire"")",,,,,,,,9fc785333728af28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,a4cfc7c0,markdown,fr,233f166e4b60dc57,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,a4cfc7c0,markdown,fr,233f166e4b60dc57,"---
 
 ### Exercice 4 : Construire votre propre Knowledge Graph
 
@@ -5514,7 +5514,7 @@ Choisissez un domaine qui vous interesse (musique, sport, cuisine, astronomy...)
 1. Créer le graphe RDF avec rdflib (ou charger depuis un fichier CSV)
 2. Ecrire et executer 2 requêtes SPARQL
 3. (Bonus) Visualiser les entites principales",,,,,,,,233f166e4b60dc57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,1bdc2891,code,fr,67a279de7bdd6131,"# Exercice 4 : Construire votre propre Knowledge Graph
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,1bdc2891,code,fr,67a279de7bdd6131,"# Exercice 4 : Construire votre propre Knowledge Graph
 
 # TODO etudiant : choisir un domaine et definir vos namespaces
 # MON_DOMAINE = Namespace(""http://example.org/mon_domaine/"")
@@ -5527,7 +5527,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,1bdc
 # (Bonus) TODO etudiant : visualiser avec networkx
 
 print(""Exercice a completer : construisez votre propre Knowledge Graph"")",,,,,,,,67a279de7bdd6131,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,33dd22f5,markdown,fr,41846382c4c55a43,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,33dd22f5,markdown,fr,41846382c4c55a43,"---
 
 ### Exercice 5 : Centralite dans le Knowledge Graph (PageRank)
 
@@ -5544,7 +5544,7 @@ En reprenant le graphe NetworkX `G` construit dans la section 4.1 (films, realis
 - La PageRank pondere par les voisins importants ; le degree compte juste les voisins. Une entite peu connectee mais reliee a des hubs peut avoir une PageRank elevee.
 
 **Bonus** : Visualiser avec matplotlib en faisant varier la taille des noeuds proportionnellement a la PageRank.",,,,,,,,41846382c4c55a43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,bcb96a10,code,fr,c9d0898262c4281b,"# Exercice 5 : Centralite dans le Knowledge Graph (PageRank)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,bcb96a10,code,fr,c9d0898262c4281b,"# Exercice 5 : Centralite dans le Knowledge Graph (PageRank)
 
 # TODO etudiant : passer le graphe G en non oriente
 # G_und = None  # remplacer par G.to_undirected()
@@ -5563,7 +5563,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,bcb9
 # (Bonus) TODO etudiant : visualiser avec node_size proportionnel a pr_scores
 
 print(""Exercice a completer : PageRank et degree centrality sur le KG"")",,,,,,,,c9d0898262c4281b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,ad8e6d33,markdown,fr,314a3a4d9799321d,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,ad8e6d33,markdown,fr,314a3a4d9799321d,"---
 
 ### Exercice 6 : Visualisation pyvis interactive personnalisee
 
@@ -5581,7 +5581,7 @@ En reprenant la section 4.3 qui utilise pyvis pour generer une visualisation int
 - Construire un `nx.DiGraph` puis le passer a `Network(notebook=True).from_nx(G_recent)`
 - Iterer sur les noeuds pour mettre a jour `color`, `size`, `title` via `net.get_node(node_id)` ou en passant les attributs lors de `add_node`
 - Sauvegarder avec `net.save_graph(""output_kg_recent.html"")` ; ouvrir le fichier dans un navigateur pour verifier l'interactivite",,,,,,,,314a3a4d9799321d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,15069084,code,fr,2ad39fa10eac8caf,"# Exercice 6 : Visualisation pyvis interactive personnalisee
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,15069084,code,fr,2ad39fa10eac8caf,"# Exercice 6 : Visualisation pyvis interactive personnalisee
 
 # TODO etudiant : ecrire la requete SPARQL avec FILTER(?year >= 2015)
 # query_recent = """"""
@@ -5604,7 +5604,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,1506
 # net.save_graph(""output_kg_recent.html"")
 
 print(""Exercice a completer : visualisation pyvis personnalisee du KG (films >= 2015)"")",,,,,,,,2ad39fa10eac8caf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,bee96adf,markdown,fr,db64c98bde8c8a55,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,bee96adf,markdown,fr,db64c98bde8c8a55,"---
 
 ### Exercice 7 : Property paths transitifs sur l'ontologie
 
@@ -5625,7 +5625,7 @@ En reprenant l'ontologie `data/university.owl` chargee dans la section 5, exploi
   ```
 - La requête 2 utilise le path compose `rdf:type/rdfs:subClassOf*` pour traverser le type ET la hiérarchie
 - Le namespace de l'ontologie est `http://example.org/university#` (inspecter avec `list(g_owl.namespaces())`)",,,,,,,,db64c98bde8c8a55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,368085e9,code,fr,c9ae1ae981e644d8,"# Exercice 7 : Property paths transitifs sur l'ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,368085e9,code,fr,c9ae1ae981e644d8,"# Exercice 7 : Property paths transitifs sur l'ontologie
 
 # TODO etudiant : charger l'ontologie dans un graphe rdflib
 # from rdflib import Graph as RDFGraph
@@ -5653,12 +5653,12 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,3680
 # print(f""Direct: {len(direct_results)}, Avec subClassOf*: {len(transitive_results)}"")
 
 print(""Exercice a completer : property paths transitifs sur l'ontologie"")",,,,,,,,c9ae1ae981e644d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,conclusion-sw11,markdown,fr,50730184b2519f69,"## Resume et perspectives
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,conclusion-sw11,markdown,fr,50730184b2519f69,"## Resume et perspectives
 
 Ce notebook a explore la construction et l'exploration de Knowledge Graphs a partir de données structurees. Nous avons vu le pipeline complet : chargement CSV, definition d'un vocabulaire RDF, transformation en triplets, verification par SPARQL, puis serialisation dans plusieurs formats (Turtle, JSON-LD, N-Triples). La bibliotheque kglab offre une couche d'abstraction qui simplifie la creation et l'interrogation de Knowledge Graphs en encapsulant les opérations rdflib courantes.
 
 La visualisation, qu'elle soit statique (matplotlib + NetworkX) ou interactive (pyvis), permet de comprendre la topologie du graphe et d'identifier des patterns structurels. Nous avons également introduit OWLReady2 pour la manipulation d'ontologies OWL et le raisonnement automatique via HermiT, ainsi que les dimensions de qualite (completude, coherence) essentielles pour valider un Knowledge Graph en production. Ces competences constituent le socle technique necessaire pour aborder les systèmes de GraphRAG et le raisonnement avance sur données liees.",,,,,,,,50730184b2519f69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb,header-nav,markdown,fr,262637e1899b47e9,"# SW-12-GraphRAG-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb,header-nav,markdown,fr,07cd5944b8338b68,"# SW-12-GraphRAG-Python
 
 **Navigation** : [<< 11b-Analyse](SW-11b-Analyse-Graphe-Python.ipynb) | [Index](README.md) | [12b-Extraction >>](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb)
 
@@ -5691,8 +5691,8 @@ Ce notebook est le **carnet de tete** de la serie GraphRAG : il pose le fil (int
 
 ### Prerequis
 - Python 3.10+
-- Notebook [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) (construction de KG avec rdflib)
-- (Optionnel) Cle API OpenAI ou Anthropic (le notebook fonctionne sans grace aux donnees de demonstration)",,,,,,,,262637e1899b47e9,,,,,,,,,,,,,,,
+- Notebook [SW-11-KnowledgeGraphs-Python](SW-11-KnowledgeGraphs-Python.ipynb) (construction de KG avec rdflib)
+- (Optionnel) Cle API OpenAI ou Anthropic (le notebook fonctionne sans grace aux donnees de demonstration)",,,,,,,,07cd5944b8338b68,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb,install-title,markdown,fr,2cef89fa4ba5cef0,"## Installation des dependances
 
 Chaque dépendance a un rôle précis dans le pipeline : `rdflib` porte les triplets RDF (la construction du graphe est présente en section 4 de SW-12b, l'interrogation en section 5 de SW-12c), `networkx` l'analyse structurelle et la détection de communautés (section 4 de SW-12b, section 7 de SW-12d), `matplotlib` les visualisations, `openai` / `anthropic` l'extraction LLM réelle (optionnelle — le notebook fonctionne sans), `python-dotenv` le chargement des clés, `pandas` l'intégration tabulaire de l'exercice 5. Rien n'est installé à l'exécution : un notebook de cours doit rester déterministe et hors-ligne sur ce plan.",,,,,,,,2cef89fa4ba5cef0,,,,,,,,,,,,,,,
@@ -9906,7 +9906,7 @@ Nous avons créé un graphe contenant **deux triplets** qui partagent le même s
 > **Point cle** : La méthode `g.Assert()` ajoute un triplet au graphe. La méthode `UriFactory.Create()` interne les URIs pour optimiser la memoire et les comparaisons d'egalite.
 
 > **Attention** : La sortie affichée par `ToString()` n'est pas une syntaxe RDF standard. C'est une representation de debogage. Pour une serialisation conforme, il faut utiliser un Writer (cf. SW-2).",,,,,,,,2603d04d84b4fb46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb,11b846cd,markdown,fr,c6a25813f50f994a,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb,11b846cd,markdown,fr,1403a074f6e489f3,"***
 
 ## 4. Vue d'ensemble de la serie Semantic Web
 
@@ -9941,7 +9941,7 @@ Ce notebook est le premier d'une serie progressive organisee en 4 parties, couvr
 
 | # | Notebook | Duree | Sujet | Jumeau .NET |
 |---|----------|-------|-------|-------------|
-| 11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | 55 min | Graphes de connaissances : construction et exploration | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) |
+| 11 | [SW-11-KnowledgeGraphs-Python](SW-11-KnowledgeGraphs-Python.ipynb) | 55 min | Graphes de connaissances : construction et exploration | [SW-11-KnowledgeGraphs-CSharp](SW-11-KnowledgeGraphs-CSharp.ipynb) |
 | 12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | 50 min | GraphRAG : graphes de connaissances et LLMs | - |
 | 12b | [SW-12b-Extraction-LLM-et-Graphe-RDF-Python](SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb) | 50 min | Extraction d'entites par LLM et construction du graphe RDF | - |
 | 12c | [SW-12c-Interrogation-et-Evaluation-Python](SW-12c-Interrogation-et-Evaluation-Python.ipynb) | 50 min | Interrogation augmentee par le graphe et evaluation | - |
@@ -9954,7 +9954,7 @@ Ce notebook est le premier d'une serie progressive organisee en 4 parties, couvr
 > **Duree totale du parcours** : celle du [catalogue du depot](../../../COURSE_CATALOG.generated.md), regenere a chaque ajout de carnet.
 
 Le detail de chaque notebook et les parcours alternatifs sont dans le [README de la serie](README.md).
-",,,,,,,,c6a25813f50f994a,,,,,,,,,,,,,,,
+",,,,,,,,1403a074f6e489f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb,64752199,markdown,fr,c1ad3876e0c665ad,"***
 
 ## Resume
@@ -18357,7 +18357,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,exercise-2-code
     print(f""Interstellar : {[c.name for c in interstellar.is_a]}"")
 else:
     print(""OWLReady2 non disponible : exemple guide 2 ignore."")",,,,,,,,76ed013f2b49273f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,summary-title,markdown,fr,713ee0d23f03973c,"---
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,summary-title,markdown,fr,6672a290f433a1ad,"---
 
 ## Resume
 
@@ -18377,18 +18377,18 @@ Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec **OWLRea
 
 - **SW-08-SHACL-Python** : Validation de données avec pySHACL
 - **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-Python-KnowledgeGraphs** : Graphes de connaissances avec kglab
+- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
 
 ---
 
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,713ee0d23f03973c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,5045fbe7,markdown,fr,02d360a682ae65f5,"## Resume et perspectives
+**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,6672a290f433a1ad,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
 
 Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere la différence de philosophie avec dotNetRDF. Alors que dotNetRDF travaille au niveau des triples (bas niveau), OWLReady2 offre une API orientee classes (haut niveau) ou les ontologies sont définies comme des classes Python heritant de `Thing`, les proprietes comme des sous-classes d'`ObjectProperty` ou `DataProperty`, et les restrictions OWL s'expriment naturellement (`manages.some(Department)` pour `someValuesFrom`).
 
 Le point fort d'OWLReady2 est l'integration du raisonneur **HermiT** (OWL 2 DL complet), qui permet de deduire automatiquement de nouvelles connaissances. Les exemples guides ont illustre cette puissance : classification automatique d'individus en `Employee` ou `Manager` selon leurs proprietes, classification en `Parent`/`Child` via les restrictions `equivalent_to`, et même la categorisation de films en `ActionMovie` selon leur genre. L'exemple de synthese sur les ecosystemes a combine hiérarchie de classes, restrictions et raisonnement pour classifier le renard et le loup comme carnivores.
 
-Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation de données avec pySHACL, puis **SW-09-JSONLD-Python** presentera le format JSON-LD pour l'integration web, avant le notebook **SW-11-Python-KnowledgeGraphs** qui combine ces technologies pour construire des graphes de connaissances.
+Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation de données avec pySHACL, puis **SW-09-JSONLD-Python** presentera le format JSON-LD pour l'integration web, avant le notebook **SW-11-KnowledgeGraphs-Python** qui combine ces technologies pour construire des graphes de connaissances.
 
 ### Concepts cles
 
@@ -18404,12 +18404,12 @@ Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation
 
 - **SW-08-SHACL-Python** : Validation de données avec pySHACL
 - **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-Python-KnowledgeGraphs** : Graphes de connaissances avec kglab
+- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
 
 ***
 
 **Retour au sommaire** : [Index SemanticWeb](README.md)
-",,,,,,,,02d360a682ae65f5,,,,,,,,,,,,,,,
+",,,,,,,,6401e841913fd344,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07b-OWL-Python.ipynb,3b081608,markdown,fr,27dc7ca620b94b1c,"***
 
 ## Exemple guide de synthese : Ontologie avec raisonnement
@@ -27177,14 +27177,14 @@ Les fonctionnalités de Trinity RDF et les capacités d'inférence d'OWL dans RD
 ***
 
 **Retour au sommaire** : [Index SemanticWeb](../README.md)",,,,,,,,b033c1ad6ececcc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,e85c0675,markdown,fr,3f361a45b2d8a242,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,e85c0675,markdown,fr,467db3698d446507,"***
 
 Le notebook suivant explore les graphes de connaissances (Knowledge Graphs), en combinant les technologies RDF, SPARQL et les patterns vus dans cette serie.
 
 ***
 
-**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [11-KnowledgeGraphs >>](SW-11-Python-KnowledgeGraphs.ipynb)",,,,,,,,3f361a45b2d8a242,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11interp1,markdown,fr,c115dd21f2677f7e,"**Interprétation — Exemple 1.** Cette requête mesure une *affinité cinématographique* entre réalisateurs : combien de genres deux réalisateurs partagent-ils, tous films confondus ?
+**Navigation** : [<< 9-JSONLD](SW-09-JSONLD-Python.ipynb) | [Index](README.md) | [11-KnowledgeGraphs >>](SW-11-KnowledgeGraphs-Python.ipynb)",,,,,,,,467db3698d446507,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11interp1,markdown,fr,c115dd21f2677f7e,"**Interprétation — Exemple 1.** Cette requête mesure une *affinité cinématographique* entre réalisateurs : combien de genres deux réalisateurs partagent-ils, tous films confondus ?
 
 Trois astuces SPARQL méritent d'être soulignées :
 
@@ -27193,7 +27193,7 @@ Trois astuces SPARQL méritent d'être soulignées :
 3. **`COUNT(DISTINCT ?g) AS ?shared`** + `GROUP BY ?d1 ?d2` agrège : on compte les genres *distincts* partagés par chaque paire, puis `ORDER BY DESC(?shared)` trie les paires les plus proches stylistiquement en premier.
 
 **Lecture du résultat** (genres vérifiés sur le graphe source, cellule 7) : Cameron (*Avatar* : SciFi, Action) et Nolan (*Inception*, *Interstellar* : SciFi, …) partagent **SciFi + Action** — le cinéma de spectacle à grand budget. Bong (*Parasite*, *Memories of Murder*) et Tarantino (*Pulp Fiction*, *Django*) partagent **Crime + Drama** — le polar dramatique. Les deux paires à 1 genre commun (Bong & Nolan, Nolan & Tarantino) ne croisent que sur **Drama**, qui est aussi le genre le plus représenté du graphe (6 films sur 8). Sur un graphe de milliers de films, cette même requête alimente un *recommender system* de type filtrage collaboratif basé sur les attributs.",,,,,,,,c115dd21f2677f7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11interp2,markdown,fr,9aecfdbeabbc5c68,"**Interprétation — Exemple 2.** Cette requête produit, pour chaque film de Bong Joon-ho, la liste agrégée de ses genres sur une seule ligne.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11interp2,markdown,fr,9aecfdbeabbc5c68,"**Interprétation — Exemple 2.** Cette requête produit, pour chaque film de Bong Joon-ho, la liste agrégée de ses genres sur une seule ligne.
 
 - **`GROUP_CONCAT(DISTINCT ?g; SEPARATOR="", "") AS ?genres`** est l'opérateur-clé : il *aplatit* les plusieurs lignes `(film, genre)` d'un même film en une unique chaîne `""Crime, Drama""`. `DISTINCT` dédoublonne les genres répétés ; le `SEPARATOR` contrôle le séparateur affiché.
 - **`GROUP BY ?film`** garantit une ligne de sortie **par film** (sans lui, `GROUP_CONCAT` fusionnerait tous les genres de toute la filmographie en une seule chaîne).
@@ -27436,7 +27436,7 @@ Les compteurs donnent la densité exacte : **1370 caractères pour 35 triplets, 
 
 L'extrait s'interrompt au milieu du nom de Carol — il ne montre que les 500 premiers caractères (coupure `Substring(0, 500)` du code), pas une sérialisation tronquée : les 870 caractères restants contiennent les noms manquants et les quatre blocs `rdf:Statement`. Détail de lecture : la sérialisation n'affiche *aucun* `ex:Alice foaf:knows ex:Dave` — la relation mentionnée de la section 4 est invisible hors de son bloc de réification, comme prévu.
 ",,,,,,,,2ed8ecb4c44163c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11-arc-annexe-a,markdown,fr,c69eb05ff0871976,"## Annexe A -- Le Knowledge Graph en contexte
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11-arc-annexe-a,markdown,fr,c69eb05ff0871976,"## Annexe A -- Le Knowledge Graph en contexte
 
 Approfondissement de la section 1 : pourquoi les KG comptent, ce qui les distingue d'une base relationnelle, et les usages industriels. Suit l'extrait C# de creation d'ontologie commente en section 2.
 
@@ -27469,7 +27469,7 @@ var title = g.CreateUriNode(""ex:title"");
 ```
 
 ",,,,,,,,c69eb05ff0871976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11-arc-annexe-b,markdown,fr,8f532bb0e9a628b4,"## Annexe B -- Patterns SPARQL et semantique d'evaluation
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11-arc-annexe-b,markdown,fr,8f532bb0e9a628b4,"## Annexe B -- Patterns SPARQL et semantique d'evaluation
 
 Approfondissement de la section 3 : les patterns des deux requetes principales (avec leurs sorties verbatim), les cas d'usage et la performance de la requete par realisateur, puis les agregats disponibles et l'ordre d'evaluation du moteur.
 
@@ -27546,7 +27546,7 @@ ORDER BY DESC(?count)
 4. HAVING (filtre post-agregat, optionnel).
 5. ORDER BY (tri final).
 6. SELECT (projection).",,,,,,,,8f532bb0e9a628b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11-arc-annexe-c,markdown,fr,74c6d91f551fcbfe,"## Annexe C -- Implémentations C# des parcours
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11-arc-annexe-c,markdown,fr,74c6d91f551fcbfe,"## Annexe C -- Implémentations C# des parcours
 
 Approfondissement de la section 4 : les implémentations complètes de la liste d'adjacence et du BFS, l'extrait de la visualisation ASCII, l'analyse de complexité et les familles d'algorithmes voisins.
 
@@ -27606,10 +27606,10 @@ foreach (var t in g.Triples.Where(t => sub.Contains(t.Subject) && sub.Contains(t
 ```
 
 ",,,,,,,,74c6d91f551fcbfe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb,sw11-arc-annexe-d-intro,markdown,fr,703e97cf3f8f7e45,"## Annexes D et E -- Qualite et centralite du KG
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb,sw11-arc-annexe-d-intro,markdown,fr,703e97cf3f8f7e45,"## Annexes D et E -- Qualite et centralite du KG
 
 Les deux metriques d'analyse statistique du KG -- qualite (classes orphelines, completude, distribution) puis centralite (degre des realisateurs) -- sont approfondies ici, apres la ligne principale. Leur execution ne depend que du graphe `g` et des helpers definis en section 4 ; l'ordre d'execution du carnet reste valide.",,,,,,,,703e97cf3f8f7e45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,abaa47ac,markdown,fr,49074c5eabb9fda5,"### Exercice 1 : détecter les triplets redondants dans `g_students`
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,abaa47ac,markdown,fr,49074c5eabb9fda5,"### Exercice 1 : détecter les triplets redondants dans `g_students`
 
 L'exemple guide 5 ajoute `hasEmail` et calcule la moyenne. Dans l'état actuel du KG, chaque couple (sujet, propriété) porte un objet unique : une requête de détection n'y trouverait **rien**. L'exercice commence donc par **injecter** un triplet redondant — une seconde adresse, différente, pour Alice :
 
@@ -27620,13 +27620,13 @@ Détecter ensuite les couples (sujet, propriété) déclarés plusieurs fois ave
 **Indice 1** : `g_students.query(""SELECT ?s ?p (COUNT(?o) AS ?n) WHERE { ?s ?p ?o } GROUP BY ?s ?p HAVING (COUNT(?o) > 1)"")` — le `HAVING` doit porter sur l'expression `COUNT(?o)`, pas sur l'alias `?n` (rdflib évalue l'alias à zéro ligne même en présence d'un vrai doublon).
 
 **Indice 2** : le triplet redondant révèle une **erreur de modélisation** — la propriété devrait être fonctionnelle (`owl:FunctionalProperty`), sinon elle n'a pas de sémantique unique : les deux adresses d'Alice se contredisent au lieu de se compléter.",,,,,,,,49074c5eabb9fda5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,b7d9abad,code,fr,aae02c007202fbc6,"# Exercice 1 : triplets redondants
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,b7d9abad,code,fr,aae02c007202fbc6,"# Exercice 1 : triplets redondants
 # Grandeur mesuree : nombre de triplets (s, p) declares plusieurs fois.
 # Indice : GROUP BY ?s ?p HAVING(COUNT(?o) > 1).
 result = None  # TODO etudiant
 print(""=== Exercice 1 : triplets redondants ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,aae02c007202fbc6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,74b1e7c1,markdown,fr,e307f18382129003,"### Exercice 2 : entropie de Shannon sur la distribution des genres
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,74b1e7c1,markdown,fr,e307f18382129003,"### Exercice 2 : entropie de Shannon sur la distribution des genres
 
 L'exemple guide 6 visualise le KG filtré par genre. Cet exercice calcule l'**entropie de Shannon** de la distribution des genres de films dans le KG :
 
@@ -27637,13 +27637,13 @@ où `p(g)` est la proportion de films du genre `g`. Comparer à l'entropie maxim
 **Indice 1** : les genres vivent dans le graphe RDF (`?movie schema:genre ?genre`), pas dans une liste Python de tuples : `Counter(str(gr) for _, _, gr in g.triples((None, SCHEMA.genre, None)))`, puis normaliser par le nombre total de films.
 
 **Indice 2** : la diversité lexicale des genres est une mesure indirecte de la **couverture du monde** par le KG — un KG qui n'a qu'un genre a `H = 0`, un KG bien diversifié a `H ≈ H_max`.",,,,,,,,e307f18382129003,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,6438b1cb,code,fr,6de5deeccad59089,"# Exercice 2 : entropie de Shannon sur la distribution des genres
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,6438b1cb,code,fr,6de5deeccad59089,"# Exercice 2 : entropie de Shannon sur la distribution des genres
 # Grandeur mesuree : H = -Σ p(g) * log2(p(g)) vs H_max = log2(N_genres).
 # Indice : Counter + boucle sur les genres.
 result = None  # TODO etudiant
 print(""=== Exercice 2 : entropie de Shannon sur la distribution des genres ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,6de5deeccad59089,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,9f88fc14,markdown,fr,f60e1f28e5360c3a,"### Exercice 3 : taux de re-qualification après `rdf:type`
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,9f88fc14,markdown,fr,f60e1f28e5360c3a,"### Exercice 3 : taux de re-qualification après `rdf:type`
 
 L'exemple guide 1 type les étudiants et les professeurs d'un même `schema:Person` : ce qui les distingue n'est pas le type, mais le rôle -- `ex:student` dans une inscription, `ex:taughtBy` sur un cours. Cet exercice mesure le **taux de re-qualification** : parmi les `Person` du KG étudiants/cours (`g_students`), combien portent les deux rôles à la fois -- donc combien un typage qui ne regarde que le type laisserait mal classifiées ?
 
@@ -27653,26 +27653,26 @@ L'idée : un raisonneur d'ontologie (cf. SW-07 et SW-13) déduirait un type plus
 
 **Indice 2** : la mesure attendue est le **ratio** `#(Person étudiant et professeur) / #(Person)` -- les préfixes `ex:` et `schema:` sont déjà liés dans `g_students`. Une `Person` qui cumule les deux rôles est un signal d'incohérence de modélisation, pas une erreur de mesure.
 ",,,,,,,,f60e1f28e5360c3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,83151bc2,code,fr,404522d231319280,"# Exercice 3 : taux de re-qualification
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,83151bc2,code,fr,404522d231319280,"# Exercice 3 : taux de re-qualification
 # Grandeur mesuree : #(Person ∧ teaches ∧ enrolledIn) / #(Person).
 # Indice : rdflib.query avec UNION de triplets.
 result = None  # TODO etudiant
 print(""=== Exercice 3 : taux de re-qualification ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,404522d231319280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,683899b3,markdown,fr,c924bc736814dc4c,"### Exercice 4 : couverture de l'ontologie sur les triplets RDF
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,683899b3,markdown,fr,c924bc736814dc4c,"### Exercice 4 : couverture de l'ontologie sur les triplets RDF
 
 L'exemple guide 4 construit un KG complet. Cet exercice évalue la **couverture de l'ontologie** : parmi les triplets RDF du KG, combien ont **un type (rdf:type) défini dans l'ontologie** vs des types littéraux ou non-définis ?
 
 **Indice 1** : `len([t for t in g if (t[1] == RDF.type)])` donne le nombre de triplets de typage ; comparer au nombre de triplets total et au nombre d'`owl:Class` définies dans l'ontologie.
 
 **Indice 2** : un KG bien construit a un ratio `#(typed_in_ontology) / #(total_typed)` ≥ 0.8. En-dessous, le KG est dit *peu typé* — la navigation par classe sera impraticable.",,,,,,,,c924bc736814dc4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,ffeb923d,code,fr,402a694564c6cb45,"# Exercice 4 : couverture de l'ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,ffeb923d,code,fr,402a694564c6cb45,"# Exercice 4 : couverture de l'ontologie
 # Grandeur mesuree : #(typed_in_ontology) / #(total_typed).
 # Indice : filtrer sur (triplet[1] == RDF.type).
 result = None  # TODO etudiant
 print(""=== Exercice 4 : couverture de l'ontologie ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,402a694564c6cb45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,9b403bb5,markdown,fr,5ec3b717ac52d82c,"### Exercice 5 : divergence entre 4 mesures de centralité
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,9b403bb5,markdown,fr,5ec3b717ac52d82c,"### Exercice 5 : divergence entre 4 mesures de centralité
 
 L'exemple guide 9 compare PageRank et degree centrality. Cet exercice ajoute **betweenness** et **eigenvector centrality**, puis mesure la **divergence** entre les 4 classements :
 
@@ -27682,13 +27682,13 @@ L'exemple guide 9 compare PageRank et degree centrality. Cet exercice ajoute **b
 **Indice 1** : `nx.betweenness_centrality(G_und)`, `nx.eigenvector_centrality_numpy(G_und)`.
 
 **Indice 2** : la divergence entre PageRank et betweenness signale des **nœuds-passerelles** (hubs qui ne dominent pas en centralité spectrale mais qui contrôlent les chemins).",,,,,,,,5ec3b717ac52d82c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,797ffbcf,code,fr,34bde538ef99a250,"# Exercice 5 : divergence entre 4 centralites
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,797ffbcf,code,fr,34bde538ef99a250,"# Exercice 5 : divergence entre 4 centralites
 # Grandeur mesuree : Jaccard top-5 entre les classements, Kendall tau.
 # Indice : nx.betweenness_centrality + nx.eigenvector_centrality_numpy.
 result = None  # TODO etudiant
 print(""=== Exercice 5 : divergence entre 4 centralites ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,34bde538ef99a250,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,61a8bb72,markdown,fr,62b5fb00aad907e4,"### Exercice 6 : benchmarker pyvis vs taille du graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,61a8bb72,markdown,fr,62b5fb00aad907e4,"### Exercice 6 : benchmarker pyvis vs taille du graphe
 
 L'exemple guide 10 génère un fichier HTML pyvis. Cet exercice **benchmarque le temps de rendu** en fonction de la taille du sous-graphe :
 
@@ -27697,20 +27697,20 @@ Pour `n ∈ {50, 100, 200, 500}` nœuds, mesurer le temps moyen sur 3 exécution
 **Indice 1** : `time.time()` avant/après chaque appel.
 
 **Indice 2** : tracer `n -> temps` et estimer la **complexité asymptotique** (linéaire, quadratique ?). pyvis est typiquement O(n) en layout mais O(n log n) en interactivité navigateur.",,,,,,,,62b5fb00aad907e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,f5eb3b4e,code,fr,399d0bb241b67e20,"# Exercice 6 : benchmark pyvis vs taille
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,f5eb3b4e,code,fr,399d0bb241b67e20,"# Exercice 6 : benchmark pyvis vs taille
 # Grandeur mesuree : temps de rendu pour n ∈ {50, 100, 200, 500}.
 # Indice : time.time() avant/apres net.show(...).
 result = None  # TODO etudiant
 print(""=== Exercice 6 : benchmark pyvis vs taille ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,399d0bb241b67e20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,85824cfe,markdown,fr,9144f30180f12397,"### Exercice 7 : profondeur transitive de `rdfs:subClassOf+`
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,85824cfe,markdown,fr,9144f30180f12397,"### Exercice 7 : profondeur transitive de `rdfs:subClassOf+`
 
 L'exemple guide 11 utilise `rdfs:subClassOf+` pour la clôture transitive. Cet exercice mesure la **profondeur transitive** de chaque classe : pour `GraduateStudent`, combien de sauts faut-il pour atteindre `owl:Thing` (la racine) ?
 
 **Indice 1** : `len(list(g.transitive_objects(subj=RDFS.subClassOf, , obj=OWL.Thing)))`.
 
 **Indice 2** : la distribution des profondeurs dans l'ontologie est un **proxy de la complexité du domaine** — une ontologie profonde (>5 niveaux) indique un domaine fortement stratifié.",,,,,,,,9144f30180f12397,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,f534e172,code,fr,8f11f5215c603078,"# Exercice 7 : profondeur transitive
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,f534e172,code,fr,8f11f5215c603078,"# Exercice 7 : profondeur transitive
 # Grandeur mesuree : nombre de sauts de subClassOf vers owl:Thing.
 # Indice : g.transitive_objects(subj=RDFS.subClassOf, obj=OWL.Thing).
 result = None  # TODO etudiant
@@ -30903,13 +30903,13 @@ else:
     print(""OWLReady2 non disponible : exemple guide 2 ignore."")",,,,,,,,76ed013f2b49273f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,lecture-guide2-films,markdown,fr,f2d4fc9b8b03f6b5,"**Lecture de la sortie.** Après raisonnement, la sortie affiche `DarkKnight   : ['ActionMovie']` tandis qu'`Interstellar : ['Movie']` est inchangé : seul le film dont le genre est `Action` satisfait la restriction `ActionMovie = Movie & has_genre.some(Action)`.
 ",,,,,,,,f2d4fc9b8b03f6b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,5045fbe7,markdown,fr,02d360a682ae65f5,"## Resume et perspectives
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,5045fbe7,markdown,fr,6401e841913fd344,"## Resume et perspectives
 
 Ce sidetrack a presente la manipulation d'ontologies OWL en Python avec OWLReady2, en mettant en lumiere la différence de philosophie avec dotNetRDF. Alors que dotNetRDF travaille au niveau des triples (bas niveau), OWLReady2 offre une API orientee classes (haut niveau) ou les ontologies sont définies comme des classes Python heritant de `Thing`, les proprietes comme des sous-classes d'`ObjectProperty` ou `DataProperty`, et les restrictions OWL s'expriment naturellement (`manages.some(Department)` pour `someValuesFrom`).
 
 Le point fort d'OWLReady2 est l'integration du raisonneur **HermiT** (OWL 2 DL complet), qui permet de deduire automatiquement de nouvelles connaissances. Les exemples guides ont illustre cette puissance : classification automatique d'individus en `Employee` ou `Manager` selon leurs proprietes, classification en `Parent`/`Child` via les restrictions `equivalent_to`, et même la categorisation de films en `ActionMovie` selon leur genre. L'exemple de synthese sur les ecosystemes a combine hiérarchie de classes, restrictions et raisonnement pour classifier le renard et le loup comme carnivores.
 
-Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation de données avec pySHACL, puis **SW-09-JSONLD-Python** presentera le format JSON-LD pour l'integration web, avant le notebook **SW-11-Python-KnowledgeGraphs** qui combine ces technologies pour construire des graphes de connaissances.
+Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation de données avec pySHACL, puis **SW-09-JSONLD-Python** presentera le format JSON-LD pour l'integration web, avant le notebook **SW-11-KnowledgeGraphs-Python** qui combine ces technologies pour construire des graphes de connaissances.
 
 ### Concepts cles
 
@@ -30925,12 +30925,12 @@ Dans le notebook suivant (**SW-08-SHACL-Python**), nous aborderons la validation
 
 - **SW-08-SHACL-Python** : Validation de données avec pySHACL
 - **SW-09-JSONLD-Python** : Données structurees pour le web
-- **SW-11-Python-KnowledgeGraphs** : Graphes de connaissances avec kglab
+- **SW-11-KnowledgeGraphs-Python** : Graphes de connaissances avec kglab
 
 ***
 
 **Retour au sommaire** : [Index SemanticWeb](README.md)
-",,,,,,,,02d360a682ae65f5,,,,,,,,,,,,,,,
+",,,,,,,,6401e841913fd344,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb,3b081608,markdown,fr,27dc7ca620b94b1c,"***
 
 ## Exemple guide de synthese : Ontologie avec raisonnement
@@ -32252,28 +32252,28 @@ La progression n'est pas décorative : chaque exercice reprend une brique *démo
 
 En cas de blocage, la méthode donnée en fin de cellule vaut pour les trois : lire la solution guide *en entier* d'abord, la faire tourner, puis revenir à l'énoncé et n'en reprendre que la structure — pas les littéraux. Un exercice « résolu » en copiant les valeurs du guide n'a rien transposé.
 ",,,,,,,,d3762a821d579600,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-1,markdown,fr,af08852a9786fa60,"### Interprétation — KG étudiants/cours : 41 triplets
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-1,markdown,fr,af08852a9786fa60,"### Interprétation — KG étudiants/cours : 41 triplets
 
 La sortie liste les 5 inscriptions avec leurs notes et annonce un graphe de 41 triplets : chaque ligne du DataFrame produit une famille de triplets (étudiant, cours, professeur, note), pas un seul.",,,,,,,,af08852a9786fa60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-2,markdown,fr,2fd3a2b51293f983,"### Interprétation — sous-graphe de Tarantino
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-2,markdown,fr,2fd3a2b51293f983,"### Interprétation — sous-graphe de Tarantino
 
 Le sous-graphe filtré compte 13 nœuds et 12 arêtes, et rappelle les notes des trois films : Pulp Fiction 8.9, Django Unchained 8.4, Kill Bill Vol.1 8.2.",,,,,,,,2fd3a2b51293f983,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-5,markdown,fr,a059298dadf6c997,"### Interprétation — e-mails et moyennes
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-5,markdown,fr,a059298dadf6c997,"### Interprétation — e-mails et moyennes
 
 Les trois adresses e-mail sont ajoutées aux étudiants, et les moyennes calculées classent Claire Leroy en tête (18.00/20), devant Alice Dupont (15.50/20) et Bob Martin (13.00/20).",,,,,,,,a059298dadf6c997,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-6,markdown,fr,4e94b3347a93ccaf,"### Interprétation — sous-graphe Science-Fiction
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-6,markdown,fr,4e94b3347a93ccaf,"### Interprétation — sous-graphe Science-Fiction
 
 Le filtre par genre produit un sous-graphe de 16 nœuds et 16 arêtes, avec les notes des quatre films du genre : Inception 8.8, Interstellar 8.7, The Matrix 8.7, Avatar 7.9.",,,,,,,,4e94b3347a93ccaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-7,markdown,fr,608137e9245cd864,"### Interprétation — exploration de l'ontologie
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-7,markdown,fr,608137e9245cd864,"### Interprétation — exploration de l'ontologie
 
 Trois étudiants sont recensés (dont `etudiant_lefevre`, ajouté dans l'exemple 3), `prof_dupont` enseigne à deux d'entre eux, et la disjonction Professor/Student est rappelée comme une incohérence attendue du raisonneur.",,,,,,,,608137e9245cd864,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-8,markdown,fr,6956ab26d72d66da,"### Interprétation — KG musique
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-8,markdown,fr,6956ab26d72d66da,"### Interprétation — KG musique
 
 Le graphe musique compte 42 triplets ; les requêtes listent les cinq albums par année et calculent la note moyenne par genre (Electro 9.10, Rock 9.30, Pop 9.40).",,,,,,,,6956ab26d72d66da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-9,markdown,fr,1e79bd1c1a361966,"### Interprétation — PageRank contre degré
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-9,markdown,fr,1e79bd1c1a361966,"### Interprétation — PageRank contre degré
 
 Le top 5 PageRank est mené par Pulp Fiction et Django Unchained (PR = 0.0443), tandis que la centralité de degré retient d'abord les films de Nolan (degré 0.0889) : seules 2 entités sur 5 sont communes aux deux classements.",,,,,,,,1e79bd1c1a361966,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,interp-exemple-10,markdown,fr,285d165c2b64a01d,"### Interprétation — films récents en pyvis
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,interp-exemple-10,markdown,fr,285d165c2b64a01d,"### Interprétation — films récents en pyvis
 
 Le filtre sur les films récents produit un sous-graphe de 18 nœuds et 16 arêtes, exporté en HTML interactif dans `output_kg_recent.html`.",,,,,,,,285d165c2b64a01d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb,annexe-a-limites-sw12-18703,markdown,fr,79736f4018556a37,"#### Limites methodologiques et ce que le protocole atteint
@@ -35642,7 +35642,7 @@ print(f""Construction du graphe (rdflib) : {t_build * 1000:.0f} ms"")
 print(f""Requête query_high : {len(lignes)} lignes"")
 print(""Cinq exécutions (ms) : "" + "", "".join(f""{d:.0f}"" for d in durees))
 print(f""Médiane : {statistics.median(durees):.0f} ms | minimum : {min(durees):.0f} ms"")",,,,,,,,c3e49084227ddf8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb,sw10rust-000,markdown,fr,915e128e406d3f8a,"**Navigation** : [Index](README.md) | [SW-10 C#](SW-10-RDFStar-CSharp.ipynb) | [SW-10 Python — source du portage](SW-10-RDFStar-Python.ipynb) | [SW-11 Python >>](SW-11-Python-KnowledgeGraphs.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb,sw10rust-000,markdown,fr,5fdea98932b65a43,"**Navigation** : [Index](README.md) | [SW-10 C#](SW-10-RDFStar-CSharp.ipynb) | [SW-10 Python — source du portage](SW-10-RDFStar-Python.ipynb) | [SW-11 Python >>](SW-11-KnowledgeGraphs-Python.ipynb)
 
 # SW-10-RDFStar-Rust
 
@@ -35660,7 +35660,7 @@ A la fin de ce carnet, vous saurez :
 4. **Interroger** les annotations en SPARQL avec `oxigraph::Store` charge en memoire
 5. **Comparer** reification, graphes nommes et quoted triples sur des criteres mesures : nombre de triplets, expressivite, interoperabilite
 
-Le texte pedagogique suit celui du jumeau Python ; les exemples executes ici sont en Rust, sur le noyau `rust` (evcxr).",,,,,,,,915e128e406d3f8a,,,,,,,,,,,,,,,
+Le texte pedagogique suit celui du jumeau Python ; les exemples executes ici sont en Rust, sur le noyau `rust` (evcxr).",,,,,,,,5fdea98932b65a43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb,sw10rust-001,markdown,fr,cc2e62b18750cab9,"## 0. Installation des dependances
 
 La pile vient de **oxigraph**, un projet Rust dedie a RDF (base de donnees, moteur SPARQL, parsers, serialiseurs). Le carnet charge cinq crates, tous de la meme famille et de la meme licence (`MIT OR Apache-2.0`) :
@@ -37548,7 +37548,7 @@ Cote Rust, la pile `oxrdf` + `oxigraph` fournit tout ce que le carnet demande, y
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb,sw10rust-074,markdown,fr,802e5adb7a0a003e,"***
 
 Jumeau Rust du carnet [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb). Exemples guides 4 a 6 : solutions proposees par @Sosolalt dans le jumeau Python. Pile : famille oxigraph (`MIT OR Apache-2.0`), executee sur le noyau `rust` (evcxr). Mesures de conformite : `scripts/notebook_tools/rust_conformance.d/sw-10-rdfstar.yaml`.",,,,,,,,802e5adb7a0a003e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,ceb0bd3a,markdown,fr,39fb36b7d656463c,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,ceb0bd3a,markdown,fr,39fb36b7d656463c,"***
 
 ## Annexe C - Ontologies et raisonnement : ou les apprendre
 
@@ -37568,7 +37568,7 @@ Cote C#, l'equivalent s'appelle `dotNetRDF OntologyGraph` : il charge et manipul
 
 Ce carnet reste sur la construction et l'interrogation du graphe RDF, qui se suffisent a elles seules pour la suite ([SW-11b](SW-11b-Analyse-Graphe-Python.ipynb), [SW-12-GraphRAG](SW-12-GraphRAG-Python.ipynb)).
 ",,,,,,,,39fb36b7d656463c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,0707c270,markdown,fr,945ef5d3eb1e9553,"## 4. Le cursus comme graphe de connaissances
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,0707c270,markdown,fr,945ef5d3eb1e9553,"## 4. Le cursus comme graphe de connaissances
 
 Jusqu'ici, le Knowledge Graph construit dans ce carnet decrit une **micro-structure** : douze films, leurs realisateurs, leurs acteurs. Le cursus du depot est une **macro-structure** : tous les carnets du depot, repartis en series, en sous-series, et en sous-sous-series.
 
@@ -37586,7 +37586,7 @@ La projection est produite par un outil unique du depot, `scripts/notebook_tools
 Ce que le catalogue ne porte pas -- prerequis entre concepts, cartographie des notions -- vient des taxonomies validees par leur propre organe (`curriculum_taxonomy.py` : chaque citation renvoie a une cellule reelle d'un carnet reel). Ce qu'il porte, l'export le projette sans l'interpreter : les deux axes de qualification sont declares et justifies dans `docs/curriculum/qualification/manifest.json`, le catalogue les reprend depuis #24996, et le graphe les recoit tels quels. Un carnet non qualifie n'emet rien : aucun niveau n'est deduit du titre, de la maturite ou du chemin.
 
 *Provenance : `sous_serie_levels` introduit dans le catalogue genere par #24994 ; fusion des taxonomies dans l'export par #25001 ; projection des qualifications par #29007, sur les champs poses par #24996.*",,,,,,,,945ef5d3eb1e9553,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,11504233,code,fr,5b3c75af5b38783c,"# Le catalogue est la source de verite ; l'export RDF en est genere par
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,11504233,code,fr,5b3c75af5b38783c,"# Le catalogue est la source de verite ; l'export RDF en est genere par
 # l'outil du depot, jamais ecrit a la main. Les taxonomies de concepts
 # (docs/curriculum/taxonomy) sont fusionnees par-dessus (#25001).
 import json
@@ -37644,7 +37644,7 @@ qualifies = [carnet for carnet in graphe_cursus.subjects(RDF.type, VOCAB.Noteboo
              or (carnet, VOCAB.dimensionRecherche, None) in graphe_cursus]
 print(""Carnets qualifies (au moins un axe) :"", len(qualifies), ""/"", len(ENTREES))
 print(""SHACL :"", ""conforme"" if conforme else ""NON CONFORME"")",,,,,,,,5b3c75af5b38783c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,efa1f2e8,markdown,fr,80717d8e4b07a21e,"### Interpretation -- ce que l'export dit du cursus
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,efa1f2e8,markdown,fr,80717d8e4b07a21e,"### Interpretation -- ce que l'export dit du cursus
 
 Les mesures ci-dessus decrivent **le graphe du cursus**, pas celui des films de la section 2 : meme vocabulaire RDF, mais une population qui est celle de tout le catalogue, augmentee des concepts des taxonomies.
 
@@ -37668,7 +37668,7 @@ Deux familles de faits cohabitent dans ce graphe, chacune avec **une seule sourc
 Les qualifications sont la **troisieme** famille, et elle a la meme source unique : le manifeste `docs/curriculum/qualification/manifest.json`, que le generateur de catalogue lit depuis #24996. L'export le projette sans l'interpreter -- deux predicats, un par axe, parce que la difficulte et la dimension de recherche sont deux echelles independantes. Le premier jalon (`pilot-nlp.md`) qualifie une seule serie, `NLP` : c'est l'etat de la qualification, pas une propriete du graphe, et les formes SHACL n'enferment aucun carnet dans cette serie -- elles fixent les echelles, pas la population.
 
 *Provenance : hierarchie multi-niveaux par `scripts/notebook_tools/generate_curriculum_rdf.py` ; fusion des taxonomies par `build_taxonomy_graph` (#25001) ; projection des qualifications (#29007), sur les champs poses par #24996.*",,,,,,,,80717d8e4b07a21e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,efa4371b,code,fr,c4a7bf2b61dd0357,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,efa4371b,code,fr,a097e362856fa675,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
 # que la lecture plate du catalogue ne permettait pas de poser.
 # 1. Le chemin complet de chaque sous-serie, avec l'effectif de carnets.
 requete_chemins = """"""
@@ -37705,7 +37705,7 @@ for ligne in graphe_cursus.query(requete_ancetres % (
 
 print(""\nChaine d'ancetres de ce carnet (profondeur 1) :"")
 for ligne in graphe_cursus.query(requete_ancetres % (
-        ""SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb"")):
+        ""SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb"")):
     print(""  -"", ligne.chemin)
 
 # 3. Les prerequis : depuis la fusion des taxonomies (#25001), la donnee existe.
@@ -37744,8 +37744,8 @@ LIMIT 5
 print(""\nChemins transitifs de prerequis (echantillon) :"")
 for ligne in graphe_cursus.query(requete_transitif):
     print(""  -"", ligne.chaine)
-",,,,,,,,c4a7bf2b61dd0357,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,91621750,markdown,fr,26da5c2a2abf2cb0,"### Interpretation -- trois requetes, deux familles de faits, une jointure
+",,,,,,,,a097e362856fa675,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,91621750,markdown,fr,26da5c2a2abf2cb0,"### Interpretation -- trois requetes, deux familles de faits, une jointure
 
 La premiere requete liste les **chemins de sous-serie par effectif** : elle donne la carte du cursus par branches. Un chemin a un seul niveau -- `ICT-Series`, `Python`, `Lean` -- est une branche de premier niveau ; un chemin a plusieurs niveaux -- `DataScienceWithAgents/02-ML-Cours` -- est une branche a l'interieur d'une autre. C'est la repartition des effectifs, affichee juste au-dessus, qui dit laquelle de ces branches est large et laquelle est une niche. C'est la lecture que la lecture plate du catalogue ne permettait pas : les carnets concernes etaient ranges dans une sous-serie unique, sans distinction de niveau.
 
@@ -37754,7 +37754,7 @@ La deuxieme remonte la **chaine d'ancetres** d'un carnet donne : `partOfSubserie
 La troisieme requete est celle qui **change d'etat avec la fusion des taxonomies** (#25001) : `cursus:requiresConcept` rend maintenant des lignes -- l'echantillon affiche des relations directes (un concept qui en requiert un autre), et les chemins transitifs `requiresConcept+` suivent la chaine complete : « A* Search » rejoint par exemple « Recherche non informee » a travers les concepts intermediaires, et la requete rend le trajet entier. Avant la fusion, cette meme requete rendait zero ligne : la donnee existait dans les fichiers de taxonomie, mais l'export du cursus ne les lisait pas.
 
 La **qualification** a suivi le meme chemin, en deux temps : le catalogue a recu les deux champs (#24996), puis l'export les a projetes (#29007). La cellule suivante les interroge -- et interroge aussi le carnet que vous lisez, qui n'en porte aucun : ce zero-la n'est pas une lacune de l'export, c'est la reponse juste d'un graphe qui n'invente rien.",,,,,,,,26da5c2a2abf2cb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,5987b60d,code,fr,965c00c7c2f79d90,"# 4. Les qualifications du cursus (#29007) : le graphe les porte, un predicat
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,5987b60d,code,fr,3ad09119fd13439c,"# 4. Les qualifications du cursus (#29007) : le graphe les porte, un predicat
 # par axe. Le comptage se fait par axe et par niveau -- une note unique ne
 # pourrait pas rendre cette repartition.
 requete_niveaux = """"""
@@ -37800,7 +37800,7 @@ requete_temoin = """"""
 PREFIX cursus: <https://github.com/jsboige/CoursIA/vocab/cursus#>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT ?niveau WHERE {
-    ?carnet dct:identifier ""SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb"" ;
+    ?carnet dct:identifier ""SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb"" ;
             cursus:difficulte ?niveau .
 }
 """"""
@@ -37818,8 +37818,8 @@ SELECT (COUNT(?carnet) AS ?effectif) WHERE {
 }
 """"""
 for ligne in graphe_cursus.query(requete_sans_qualification):
-    print(""Carnets sans aucune qualification :"", ligne.effectif)",,,,,,,,965c00c7c2f79d90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,ca027eea,markdown,fr,6689a6b1d20c3c48,"### Interpretation -- une qualification se lit, un zero se comprend
+    print(""Carnets sans aucune qualification :"", ligne.effectif)",,,,,,,,3ad09119fd13439c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,ca027eea,markdown,fr,6689a6b1d20c3c48,"### Interpretation -- une qualification se lit, un zero se comprend
 
 La premiere requete compte les **carnets qualifies par axe et par niveau** : elle rend la repartition de chaque echelle separement, les niveaux de difficulte d'un cote et ceux de la dimension recherche de l'autre. Une note unique aurait ecrase cette information en un chiffre, et c'est precisement ce que la qualification veut eviter : deux echelles independantes, deux predicats.
 
@@ -37828,7 +37828,7 @@ La deuxieme requete joint les deux axes sur un meme carnet, par l'egalite d'URI 
 Le troisieme bloc est le **temoin negatif**, et c'est lui qui donne son sens aux deux autres. SW-11, le carnet que vous lisez, ne porte aucun niveau declare : la requete rend zero ligne. Ce zero n'est pas un trou dans l'export, c'est son contrat -- aucun niveau n'est deduit du titre, de la serie ou du chemin. La derniere requete etend ce temoin a tout le cursus : elle compte les carnets qui ne portent aucun niveau, sur aucun des deux axes, et le graphe ne comble pas ce vide par une valeur par defaut.
 
 C'est la difference entre un graphe qui decrit et un graphe qui juge : la qualification est une **donnee declaree**, justifiee carnet par carnet dans `docs/curriculum/qualification/manifest.json`, et la justification reste la-bas. Le graphe ne porte que les niveaux.",,,,,,,,6689a6b1d20c3c48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,97db2865,code,fr,362a4bb0f68516c6,"# Les formes SHACL ne sont pas decoratives : on le prouve par un temoin negatif.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,97db2865,code,fr,362a4bb0f68516c6,"# Les formes SHACL ne sont pas decoratives : on le prouve par un temoin negatif.
 from pyshacl import validate
 from rdflib import Graph, Literal, URIRef
 
@@ -37865,14 +37865,14 @@ violations = [ligne.strip() for ligne in rapport_casse.splitlines()
               if ""Constraint Violation in"" in ligne or ""sh:path"" in ligne]
 for ligne in violations[:12]:
     print(""  "", ligne[:170])",,,,,,,,362a4bb0f68516c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,45100e7f,markdown,fr,26ea36b005019a7c,"### Interpretation -- le contrat tient, et il sait dire non
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,45100e7f,markdown,fr,26ea36b005019a7c,"### Interpretation -- le contrat tient, et il sait dire non
 
 Le temoin positif est la validation du graphe **reel**, pris tout entier : il est conforme, aucune violation.
 
 Le temoin negatif est plus interessant : on ajoute au graphe un carnet sans titre, sans identifiant, rattache a une serie fantome, et qualifie `D9` -- un niveau hors de l'echelle declaree -- et **les formes le refusent**. Le rapport nomme les quatre contraintes tombees : `ClassConstraintComponent` sur la serie, `MinCountConstraintComponent` sur le titre et sur l'identifiant, et `InConstraintComponent` sur le niveau. Un SHACL qui n'a jamais rien refuse ne prouve rien ; celui-ci produit un rapport de violations nomme. C'est le meme principe que le temoin arme de la section D : une mesure n'est une mesure que si l'instrument sait detecter le defaut qu'elle cherche.
 
 La fusion des taxonomies (#25001) a suivi cette regle a la lettre : les concepts sont arrives **avec leurs formes** (`ConceptShape`, `CellCitationShape`) -- un prerequis qui viserait un concept absent du graphe est refuse par `sh:class`, et c'est ce refus qui garantit que les identifiants cites existent tous. La projection des qualifications (#29007) a fait de meme : les deux predicats sont arrives **avec** `sh:in`, qui enumere `D1` a `D4` sur un axe et `R0` a `R3` sur l'autre, et `sh:maxCount 1`, qui interdit deux niveaux sur le meme axe. Une echelle n'est donc pas une convention que l'export respecte : c'est une contrainte que le graphe ne peut pas violer. La validation n'est pas un controle de sortie, c'est une condition d'existence du graphe.",,,,,,,,26ea36b005019a7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,1d2f157c,code,fr,b2032892c013d542,"# Le carnet expose son graphe : un petit service de consultation, sur le
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,1d2f157c,code,fr,b2032892c013d542,"# Le carnet expose son graphe : un petit service de consultation, sur le
 # motif de #21100 (un carnet de cours et de TP qui devient aussi un service web).
 import threading
 import urllib.parse
@@ -37934,7 +37934,7 @@ try:
 finally:
     serveur.shutdown()
     serveur.server_close()",,,,,,,,b2032892c013d542,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb,574faf0a,markdown,fr,6476fd086456cca5,"### Interpretation -- le meme graphe, deux acces
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,574faf0a,markdown,fr,6476fd086456cca5,"### Interpretation -- le meme graphe, deux acces
 
 La section 2 montrait un graphe petit, interroge en memoire. La section 4 montre le graphe du cursus, dont la cellule de l'export affiche la taille, lui aussi interroge en memoire -- et, depuis une seconde, **interroge a travers HTTP**.
 
@@ -37946,9 +37946,9 @@ C'est le motif retenu pour le carnet phare Z3-Sudoku : le carnet de cours et de 
 
 *Provenance : le motif et l'alternative retenue sont documentes dans #21100 (carnet phare Z3-Sudoku).*
 ",,,,,,,,6476fd086456cca5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,header,markdown,fr,c72e8e503bde082a,"# SW-11b-Analyse-Graphe-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,header,markdown,fr,56045833e00121bb,"# SW-11b-Analyse-Graphe-Python
 
-**Navigation** : [<< SW-11](SW-11-Python-KnowledgeGraphs.ipynb) | [Index](README.md) | [12-GraphRAG >>](SW-12-GraphRAG-Python.ipynb)
+**Navigation** : [<< SW-11](SW-11-KnowledgeGraphs-Python.ipynb) | [Index](README.md) | [12-GraphRAG >>](SW-12-GraphRAG-Python.ipynb)
 
 ## Analyse d'un Knowledge Graph : conversion, visualisations, centralités
 
@@ -37978,7 +37978,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,head
 ### Prerequis
 - SW-11 (Knowledge Graphs) : la construction du Knowledge Graph RDF, reprise ici en rappel
 - SW-03 (GraphOperations) : les opérations de graphe (parcours, filtrage) ; SW-04 (SPARQL) : l'interrogation
-- Python 3.10+ avec les dépendances du fichier `requirements.txt`",,,,,,,,c72e8e503bde082a,,,,,,,,,,,,,,,
+- Python 3.10+ avec les dépendances du fichier `requirements.txt`",,,,,,,,56045833e00121bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,install-intro,markdown,fr,458ab11d71054c0f,"***
 
 ## 0. Environnement
@@ -38618,7 +38618,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,exo3
 result = None  # TODO etudiant
 print(""=== Exercice 3 : composantes connexes et 2-coeur ==="")
 print(""TODO : completer la mesure ci-dessus"")",,,,,,,,5f00eef83036c0a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,footer,markdown,fr,955683b29cd8c2ee,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,footer,markdown,fr,160e79783142e9d1,"***
 
 ## A retenir
 
@@ -38634,7 +38634,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb,foot
 - [SW-14-Coup-Ontologique-Python](SW-14-Coup-Ontologique-Python.ipynb) : le delta d'un vocabulaire mesuré comme un diff de graphe
 - La documentation de `networkx` : `nx.centrality`, `nx.algorithms.community` pour les mesures au-delà de celles vues ici
 
-**Navigation** : [<< SW-11](SW-11-Python-KnowledgeGraphs.ipynb) | [Index](README.md) | [12-GraphRAG >>](SW-12-GraphRAG-Python.ipynb)",,,,,,,,955683b29cd8c2ee,,,,,,,,,,,,,,,
+**Navigation** : [<< SW-11](SW-11-KnowledgeGraphs-Python.ipynb) | [Index](README.md) | [12-GraphRAG >>](SW-12-GraphRAG-Python.ipynb)",,,,,,,,160e79783142e9d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb,9ab52cc8,markdown,fr,28120d37e0b9559f,"## Le fil de la serie
 
 La serie GraphRAG decompose le pipeline en carnets qui se lisent dans l'ordre : le carnet de tete que vous avez sous les yeux (introduction, architecture, exemple execute), puis une accretion par etape du pipeline.

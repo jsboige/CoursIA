@@ -168,7 +168,7 @@
       "notebooks": [
         "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
         "GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
-        "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+        "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
         "GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb",
         "GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb",
         "GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb"

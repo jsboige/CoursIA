@@ -1,0 +1,409 @@
+# Conformité différentielle de GameTheory-11f-Jeux-Globaux-Selection-Equilibre (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c11: figure côté Python, aucune ligne chiffrée à comparer
+#   - c18: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c6_text : lignes déclarées par la spec (#32595, Tolerances, cellule 6) : réconciliation de séquences -- absent côté Rust : « Monte-Carlo 0.94337 » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Monte-Carlo 0.94431 » (1 ligne(s) retirée(s) côté Rust) ; 9 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : toutes les autres lignes (1 à 9 et 11, dont la ligne vide 8) sont identiques à l'octet près ; ligne 10 : moyenne 0.94337 côté Python contre 0.94431 côté Rust (écart 0,00094, 0,37 erreur-type), autre générateur (PCG64 + tirage normal de NumPy contre StdRng + Box-Muller) ; cette ligne 10 côté Rust : 10480 tirages contre 10494 côté Python (écart 14, 0,14 écart-type) ; le portage ne réimplémente ni PCG64 ni le tirage normal de NumPy, par choix de coût
+#   - c21_text : lignes déclarées par la spec (#32595, Tolerances, cellule 21) : réconciliation de séquences -- absent côté Rust : aucun (0 ligne(s) retirée(s) côté Python) ; propres à Rust : « pleine precision », « differences », « bornes de la bissection » (3 ligne(s) retirée(s) côté Rust) ; 16 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : ces trois lignes sont propres à Rust (sortie Rust mesurée), les 16 lignes communes non vides restent comparées à l'octet près
+#   - c28_text : lignes déclarées par la spec (#32595, Tolerances, cellule 28) : réconciliation de séquences -- absent côté Rust : « 0.080 », « 0.945 », « 0.055 » (3 ligne(s) retirée(s) côté Python) ; propres à Rust : « 0.140 », « 0.920 », « 1.000 1.000 » (3 ligne(s) retirée(s) côté Rust) ; 5 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : lignes 1, 2, 4, 5 et 9 identiques à l'octet près (ligne vide 6 ignorée) ; ligne 3 : π min 0.080 côté Python contre 0.140 côté Rust (écart 0,060), π max 0.725 contre 0.850 (écart 0,125) ; ligne 3 côté Rust : π min 0.140 et π max 0.850, extrêmes de 20 trajectoires ; le portage ne réimplémente ni PCG64 ni le tirage normal de NumPy, par choix de coût ; assertion de la cellule : extrêmes à 0.15 des valeurs citées du jumeau ; ligne 7 : π min 0.945 côté Python contre 0.920 côté Rust (écart 0,025), π max 0.970 contre 0.965 (écart 0,005) ; autre générateur, extrêmes de 20 trajectoires ; tolérance propre à cette ligne 0.05 ; ligne 7 côté Rust : π min 0.920 et π max 0.965 ; assertion de la cellule : extrêmes à 0.05 des valeurs citées du jumeau ; ligne 8 : comptes 19/0/1 et verdict « selection partielle » côté Python (π min 0.055, π max 1.000) contre 20/0/0 et « selection nette » côté Rust (π min et π max 1.000) ; une trajectoire sur 20 bascule selon le générateur ; ligne 8 côté Rust : 20/0/0, π min et π max 1.000 ; assertion de la cellule vérifiée (n_nn = 0, n_ii = 20), aucune trajectoire (N,N) et au moins 19 trajectoires (I,I)
+- name: "GameTheory-11f-Jeux-Globaux-Selection-Equilibre"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-11f-Jeux-Globaux-Selection-Equilibre-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11f-Jeux-Globaux-Selection-Equilibre-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11f-Jeux-Globaux-Selection-Equilibre-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « …_theta = 0.5   c = 1   gamma = 0.6 » contre « …_theta = 0.5   c = 1.0   gamma = 0.6 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c3_bande_de_multiplicite_attendue_c_gamma_c
+      description: "« bande de multiplicite attendue (c - gamma, c) = » de la cellule 3, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ attendue\\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ attendue\\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ attendue\\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6 : séquence identique au jumeau Python après réconciliation des lignes déclarées (9 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32595, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A(\\ sigma_eps\\ \\ \\ \\ lambda\\ \\ \\ Var\\(theta\\|x\\)\\ \\ \\ sqrt\\(Var\\))[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 1\\.000\\ \\ 0\\.200000\\ \\ \\ \\ \\ \\ \\ 0\\.200000\\ \\ \\ \\ 0\\.447214[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.500\\ \\ 0\\.500000\\ \\ \\ \\ \\ \\ \\ 0\\.125000\\ \\ \\ \\ 0\\.353553[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.300\\ \\ 0\\.735294\\ \\ \\ \\ \\ \\ \\ 0\\.066176\\ \\ \\ \\ 0\\.257248[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.100\\ \\ 0\\.961538\\ \\ \\ \\ \\ \\ \\ 0\\.009615\\ \\ \\ \\ 0\\.098058[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.020\\ \\ 0\\.998403\\ \\ \\ \\ \\ \\ \\ 0\\.000399\\ \\ \\ \\ 0\\.019984[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.001\\ \\ 0\\.999996\\ \\ \\ \\ \\ \\ \\ 0\\.000001\\ \\ \\ \\ 0\\.001000[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)controle\\ a\\ x\\ =\\ 1\\.0,\\ sigma_eps\\ =\\ 0\\.3\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Monte\\-Carlo\\ 0\\.94337\\ \\ \\(10494\\ tirages\\ autour\\ de\\ x\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ formule\\ \\ \\ \\ \\ 0\\.94706[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A(\\ sigma_eps\\ \\ \\ \\ lambda\\ \\ \\ Var\\(theta\\|x\\)\\ \\ \\ sqrt\\(Var\\))[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 1\\.000\\ \\ 0\\.200000\\ \\ \\ \\ \\ \\ \\ 0\\.200000\\ \\ \\ \\ 0\\.447214[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.500\\ \\ 0\\.500000\\ \\ \\ \\ \\ \\ \\ 0\\.125000\\ \\ \\ \\ 0\\.353553[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.300\\ \\ 0\\.735294\\ \\ \\ \\ \\ \\ \\ 0\\.066176\\ \\ \\ \\ 0\\.257248[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.100\\ \\ 0\\.961538\\ \\ \\ \\ \\ \\ \\ 0\\.009615\\ \\ \\ \\ 0\\.098058[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.020\\ \\ 0\\.998403\\ \\ \\ \\ \\ \\ \\ 0\\.000399\\ \\ \\ \\ 0\\.019984[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.001\\ \\ 0\\.999996\\ \\ \\ \\ \\ \\ \\ 0\\.000001\\ \\ \\ \\ 0\\.001000[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)controle\\ a\\ x\\ =\\ 1\\.0,\\ sigma_eps\\ =\\ 0\\.3\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Monte\\-Carlo\\ 0\\.94431\\ \\ \\(10480\\ tirages\\ autour\\ de\\ x\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ formule\\ \\ \\ \\ \\ 0\\.94706[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c6_controle_a_x
+      description: "« controle a x = » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^controle\\ a\\ x\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^controle\\ a\\ x\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^controle\\ a\\ x\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 4 : « …c-gamma/2)            p » contre « …c-gamma/2)          p » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_seuil_de_dominance_du_risque_c_gamma_2
+      description: "« seuil de dominance du risque   c - gamma/2 = » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\ \\ c\\ \\-\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\ \\ c\\ \\-\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\ \\ c\\ \\-\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_bande_de_multiplicite_c_gamma_c
+      description: "« bande de multiplicite          (c - gamma, c) = » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^bande\\ de\\ multiplicite\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(c\\ \\-\\ gamma,\\ c\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 diffère du texte Python (ligne 8 : «      0.800   -0.1353085   -0.1353085   -0.1353085   -0.13530… » contre «  sigma_eps    depart -3     depart 0     depart 1   depart 2… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « theta  produit (I,I)  produit (N,N)  risque-dominant » contre « theta   produit (I,I)   produit (N,N)  risque-dominant » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_seuil_de_dominance_du_risque_produits_de
+      description: "« seuil de dominance du risque (produits de Nash) : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\(produits\\ de\\ Nash\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\(produits\\ de\\ Nash\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^seuil\\ de\\ dominance\\ du\\ risque\\ \\(produits\\ de\\ Nash\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_c_gamma_2
+      description: "« c - gamma/2                                     : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^c\\ \\-\\ gamma/2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^c\\ \\-\\ gamma/2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^c\\ \\-\\ gamma/2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_c_mesure_a_sigma_eps
+      description: "« c* mesure a sigma_eps = » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^c\\*\\ mesure\\ a\\ sigma_eps\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^c\\*\\ mesure\\ a\\ sigma_eps\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^c\\*\\ mesure\\ a\\ sigma_eps\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_seuil_de_dominance_pareto_bord_bas_de_ba
+      description: "« seuil de dominance Pareto (bord bas de bande)   : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^seuil\\ de\\ dominance\\ Pareto\\ \\(bord\\ bas\\ de\\ bande\\)\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^seuil\\ de\\ dominance\\ Pareto\\ \\(bord\\ bas\\ de\\ bande\\)\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^seuil\\ de\\ dominance\\ Pareto\\ \\(bord\\ bas\\ de\\ bande\\)\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21 : séquence identique au jumeau Python après réconciliation des lignes déclarées (16 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32595, Tolerances, cellule 21))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A(H1\\ \\-\\-\\ l'ecart\\ survit\\-il\\ au\\ raffinement\\ de\\ la\\ resolution\\ \\?)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-06\\ :\\ c\\*\\ =\\ 0\\.6999325752\\ \\ \\ ecart\\ =\\ \\-6\\.742e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-09\\ :\\ c\\*\\ =\\ 0\\.6999318511\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-13\\ :\\ c\\*\\ =\\ 0\\.6999318510\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-16\\ :\\ c\\*\\ =\\ 0\\.6999318510\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(tol\\ =\\ 1e\\-13\\ est\\ la\\ resolution\\ du\\ carnet\\ ;\\ les\\ autres\\ ne\\ doivent\\ rien\\ changer\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)H2\\ \\-\\-\\ l'ecart\\ en\\ fonction\\ du\\ bruit\\ :\\ un\\ terme\\ de\\ premier\\ ordre\\ \\?[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ sigma_eps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ c\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ ecart\\ \\ \\ ecart/sigma_eps[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.10000\\ \\ \\ 0\\.6883697876\\ \\ \\-1\\.163021e\\-02\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.116302[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.01000\\ \\ \\ 0\\.6992780172\\ \\ \\-7\\.219828e\\-04\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.072198[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00100\\ \\ \\ 0\\.6999318510\\ \\ \\-6\\.814896e\\-05\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.068149[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00010\\ \\ \\ 0\\.6999932253\\ \\ \\-6\\.774734e\\-06\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.067747[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00001\\ \\ \\ 0\\.6999993229\\ \\ \\-6\\.770714e\\-07\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.067707[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)coefficient\\ predit\\ \\ \\(developpement\\ de\\ Taylor\\)\\ :\\ \\-0\\.067703[ \\t]*(?:\\r\\n|\\r|\\n)coefficient\\ mesure\\ \\(ecart/sigma_eps\\ a\\ 1e\\-05\\)\\ \\ :\\ \\-0\\.067707[ \\t]*(?:\\r\\n|\\r|\\n)ecart\\ relatif\\ des\\ deux\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 6\\.49e\\-05[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A(H1\\ \\-\\-\\ l'ecart\\ survit\\-il\\ au\\ raffinement\\ de\\ la\\ resolution\\ \\?)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-06\\ :\\ c\\*\\ =\\ 0\\.6999325752\\ \\ \\ ecart\\ =\\ \\-6\\.742e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-09\\ :\\ c\\*\\ =\\ 0\\.6999318511\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-13\\ :\\ c\\*\\ =\\ 0\\.6999318510\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tol\\ =\\ 1e\\-16\\ :\\ c\\*\\ =\\ 0\\.6999318510\\ \\ \\ ecart\\ =\\ \\-6\\.815e\\-05[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(tol\\ =\\ 1e\\-13\\ est\\ la\\ resolution\\ du\\ carnet\\ ;\\ les\\ autres\\ ne\\ doivent\\ rien\\ changer\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ pleine\\ precision\\ :\\ tol\\ =\\ 1e\\-9\\ \\->\\ 0\\.6999318511225283\\ \\|\\ tol\\ =\\ 1e\\-13\\ \\->\\ 0\\.6999318510443686\\ \\|\\ tol\\ =\\ 1e\\-16\\ \\->\\ 0\\.6999318510444226[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ differences\\ :\\ 1e\\-9\\ \\-\\ 1e\\-13\\ =\\ 7\\.82e\\-11\\ \\|\\ 1e\\-13\\ \\-\\ 1e\\-16\\ =\\ \\-5\\.40e\\-14[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ bornes\\ de\\ la\\ bissection\\ :\\ lo\\ =\\ \\-20\\.0,\\ hi\\ =\\ 20\\.0\\ \\(coupure\\(sigma_eps,\\ \\-20\\.0,\\ 20\\.0,\\ tol\\)\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)H2\\ \\-\\-\\ l'ecart\\ en\\ fonction\\ du\\ bruit\\ :\\ un\\ terme\\ de\\ premier\\ ordre\\ \\?[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ sigma_eps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ c\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ ecart\\ \\ \\ ecart/sigma_eps[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.10000\\ \\ \\ 0\\.6883697876\\ \\ \\-1\\.163021e\\-02\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.116302[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.01000\\ \\ \\ 0\\.6992780172\\ \\ \\-7\\.219828e\\-04\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.072198[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00100\\ \\ \\ 0\\.6999318510\\ \\ \\-6\\.814896e\\-05\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.068149[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00010\\ \\ \\ 0\\.6999932253\\ \\ \\-6\\.774734e\\-06\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.067747[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ 0\\.00001\\ \\ \\ 0\\.6999993229\\ \\ \\-6\\.770714e\\-07\\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.067707[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)coefficient\\ predit\\ \\ \\(developpement\\ de\\ Taylor\\)\\ :\\ \\-0\\.067703[ \\t]*(?:\\r\\n|\\r|\\n)coefficient\\ mesure\\ \\(ecart/sigma_eps\\ a\\ 1e\\-05\\)\\ \\ :\\ \\-0\\.067707[ \\t]*(?:\\r\\n|\\r|\\n)ecart\\ relatif\\ des\\ deux\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 6\\.49e\\-05[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c21_coefficient_predit_developpement_de_tayl
+      description: "« coefficient predit  (developpement de Taylor) : » de la cellule 21, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^coefficient\\ predit\\ \\ \\(developpement\\ de\\ Taylor\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m:^coefficient\\ predit\\ \\ \\(developpement\\ de\\ Taylor\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(?m:^coefficient\\ predit\\ \\ \\(developpement\\ de\\ Taylor\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c21_coefficient_mesure_ecart_sigma_eps_a_1e_
+      description: "« coefficient mesure (ecart/sigma_eps a 1e-05)  : » de la cellule 21, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^coefficient\\ mesure\\ \\(ecart/sigma_eps\\ a\\ 1e\\-05\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m:^coefficient\\ mesure\\ \\(ecart/sigma_eps\\ a\\ 1e\\-05\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(?m:^coefficient\\ mesure\\ \\(ecart/sigma_eps\\ a\\ 1e\\-05\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 diffère du texte Python (ligne 1 : « …ma_eps    c* (S3)   F(0)   F(1)   taux terminal pour pi0 = 0… » contre « …ma_eps    c* (S3)     F(0)     F(1)   taux terminal pour pi0… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « …a_eps    c* (S3)    pi_3   F(pi_3)  F(pi_3) - pi_3 » contre « …a_eps    c* (S3)     pi_3   F(pi_3)  F(pi_3) - pi_3 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28 : séquence identique au jumeau Python après réconciliation des lignes déclarées (5 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32595, Tolerances, cellule 28))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A(\\ theta\\ \\ sigma_eps\\ \\|\\ \\ \\(I,I\\)\\ \\ \\(N,N\\)\\ \\ interieur\\ \\|\\ \\ pi\\ min\\ \\ pi\\ max\\ \\|\\ verdict)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.60\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ 20\\ \\|\\ \\ \\ 0\\.080\\ \\ \\ 0\\.725\\ \\|\\ aucune\\ selection\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.10\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ 20\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 0\\.000\\ \\|\\ selection\\ nette\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.01\\ \\|\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 1\\.000\\ \\|\\ selection\\ partielle\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.60\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ 20\\ \\|\\ \\ \\ 0\\.945\\ \\ \\ 0\\.970\\ \\|\\ aucune\\ selection\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.10\\ \\|\\ \\ \\ \\ \\ 19\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\|\\ \\ \\ 0\\.055\\ \\ \\ 1\\.000\\ \\|\\ selection\\ partielle\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.01\\ \\|\\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 1\\.000\\ \\|\\ selection\\ partielle\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A(\\ theta\\ \\ sigma_eps\\ \\|\\ \\ \\(I,I\\)\\ \\ \\(N,N\\)\\ \\ interieur\\ \\|\\ \\ pi\\ min\\ \\ pi\\ max\\ \\|\\ verdict)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.60\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ 20\\ \\|\\ \\ \\ 0\\.140\\ \\ \\ 0\\.850\\ \\|\\ aucune\\ selection\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.10\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ 20\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 0\\.000\\ \\|\\ selection\\ nette\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.55\\ \\ \\ \\ \\ \\ \\ 0\\.01\\ \\|\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 1\\.000\\ \\|\\ selection\\ partielle\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.60\\ \\|\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ 20\\ \\|\\ \\ \\ 0\\.920\\ \\ \\ 0\\.965\\ \\|\\ aucune\\ selection\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.10\\ \\|\\ \\ \\ \\ \\ 20\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 1\\.000\\ \\ \\ 1\\.000\\ \\|\\ selection\\ nette\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 0\\.85\\ \\ \\ \\ \\ \\ \\ 0\\.01\\ \\|\\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ 0\\.000\\ \\ \\ 1\\.000\\ \\|\\ selection\\ partielle\\ \\ \\(non\\ converge\\ :\\ 0/20\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 31 diffère du texte Python (ligne 1 : « sigma_eps    c* exact        p   c - gamma*p        ecart » contre « sigma_eps     c* exact          p   c - gamma*p       ecart » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 34 diffère du texte Python (ligne 1 : « … sigma_eps = 0.05 : null » contre « … sigma_eps = 0.05 : None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 36 diffère du texte Python (ligne 1 : « …rvalle de conflit : null » contre « …rvalle de conflit : None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_largeur_attendue_gamma_2
+      description: "« largeur attendue gamma/2 = » de la cellule 36, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^largeur\\ attendue\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "(?m:^largeur\\ attendue\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 36
+          pattern: "(?m:^largeur\\ attendue\\ gamma/2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 38 diffère du texte Python (ligne 1 : « … = 0.3 : departs [-3, 0, 1, 2.5] -> arrives [null, null, nul… » contre « … = 0.3 : departs [-3.0, 0.0, 1.0, 2.5] -> arrives [None, Non… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

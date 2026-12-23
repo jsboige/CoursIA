@@ -44,7 +44,7 @@ Le bras `control` est un **contrôle négatif**. S'il fait aussi bien que le sig
   - **au deuxième jour de bourse du trimestre**, il rééquilibre en équipondéré.
 - Un exercice n'est utilisé que **90 jours après sa clôture**, le temps de sa publication. Un exercice manquant remet l'historique du titre à zéro.
 
-Paramètres QuantConnect : `arm` (`peers`, `signal`, `heavy`, `control`, `wide`, `value`, `momentum`, `quality`), `start` et `end` (AAAA-MM-JJ). Les quatre derniers bras servent les suites 3 et 4 (#32901), décrites plus bas.
+Paramètres QuantConnect : `arm` (`peers`, `signal`, `heavy`, `control`, `wide`, `value`, `momentum`, `quality`, `combo`), `start` et `end` (AAAA-MM-JJ). Les bras `wide`, `value`, `momentum` et `quality` servent les suites 3 et 4 (#32901), le bras `combo` sert la suite 5 (#33344) ; toutes sont décrites plus bas.
 
 Trois paramètres de robustesse, dont la valeur par défaut laisse l'algorithme inchangé :
 
@@ -62,6 +62,8 @@ Deux fenêtres chronologiques, mesurées séparément, chacune avec quatre ans e
 - **F2** : du 2019-01-01 au 2026-09-18.
 
 La fin de F2 est imposée par la réserve hors échantillon de 90 jours de l'espace de backtest.
+
+La suite 5 ajoute une troisième fenêtre, **F0**, du 2005-01-01 au 2011-12-31, avec le même préchauffage. Aucun choix du projet n'avait été fait sur cette période : c'est une fenêtre neuve.
 
 ## Résultats (QC Cloud, 18/12/2026)
 
@@ -87,7 +89,7 @@ Ce que disent les deux bras de lecture :
 
 Ce qui tempère le verdict :
 
-- **L'écart est descriptif.** Le protocole ne prévoyait aucun test statistique. Le *Probabilistic Sharpe Ratio* rapporté par QuantConnect reste bas pour le signal : 11,9 % en F1, 10,6 % en F2.
+- **L'écart est descriptif.** Le protocole ne prévoyait aucun test statistique. Le *Probabilistic Sharpe Ratio* rapporté par QuantConnect vaut 11,9 % en F1 et 10,6 % en F2 pour le signal : c'est la probabilité que le vrai Sharpe dépasse 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)), pas un test de l'écart.
 - **Le portefeuille est concentré.** Il compte une quinzaine de titres en moyenne, quatre au plus bas. Quelques titres peuvent donc porter l'écart.
 - **La perte maximale ne baisse pas.** En F1, elle est même plus forte que celle des pairs (33,1 % contre 25,4 %).
 - **Le signal tourne davantage.** Son volume échangé vaut environ cinq fois celui des pairs en F1, et quatre fois en F2. Avec les frais par défaut, l'effet reste faible, mais il faut le vérifier avec des frais doublés.
@@ -230,7 +232,53 @@ L'élargissement diversifie bien le portefeuille. L'effectif passe d'environ 14 
 
 Le signal ne se ramène ni à la valorisation ni au momentum : il partage avec eux entre 5 et 10,5 % de ses titres. Mais son avance repose sur une poignée de gagnants, et l'élargir ne la rend pas plus solide. **Ce n'est pas une stratégie à suivre seule.** Au mieux, c'est un filtre qui oriente vers des entreprises dont l'investissement commence à payer. Pour le cours, le projet montre une démarche complète : un signal fondamental prometteur au premier backtest, puis passé au crible de quatre suites pré-inscrites qui en mesurent les limites.
 
-Une question reste ouverte. Elle **n'a pas été pré-inscrite** et ne compte donc dans aucun verdict. Le signal et le momentum choisissent des titres différents, et chacun devance l'autre dans une fenêtre différente : le signal en F1, le momentum en F2. Un portefeuille qui combinerait les deux serait-il plus régulier que chacun pris seul ? Ce test devra être pré-inscrit avant tout calcul.
+Une question restait ouverte. Le signal et le momentum choisissent des titres différents, et chacun devance l'autre dans une fenêtre différente : le signal en F1, le momentum en F2. Un portefeuille qui combinerait les deux serait-il plus régulier que chacun pris seul ? Elle a été pré-inscrite, puis testée : c'est la suite 5.
+
+## Suite 5 : signal et momentum combinés, sur une fenêtre neuve (QC Cloud, 21/12/2026)
+
+Le protocole et la règle de verdict ont été pré-inscrits dans l'issue #33344 **avant tout calcul**. Une précision a été publiée avant le premier backtest : le Sharpe des critères est celui de QuantConnect, qui déduit un taux sans risque. Six backtests, tous issus de la même compilation, frais par défaut de LEAN.
+
+**Le bras `combo`** tient deux poches de 49,5 % chacune. La poche signal prend les titres du bras `signal`. La poche momentum prend autant de titres, classés par `momentum_12_1` parmi les mêmes candidats. Chaque poche est équipondérée, et un titre présent dans les deux cumule ses deux poids. Si une poche est vide, l'autre reçoit 99 %. Les poids viennent de `sleeve_weights` (`payoff_rules.py`), testée par trois tests.
+
+**La fenêtre F0** (2005-2011) n'avait servi à aucun choix du projet. Elle ne comptait que si les pairs y gardaient en moyenne au moins 100 titres par rééquilibrage, faute de quoi la suite était déclarée non concluante, sans repli sur F1 et F2. Avec 181 titres en moyenne, la condition est remplie.
+
+Règle de verdict :
+
+- **A** : le plus faible Sharpe du combo sur F0, F1 et F2 dépasse le plus faible Sharpe du signal **et** celui du momentum ;
+- **B** : sur F0, le combo devance les pairs en Sharpe **et** en CAGR.
+
+La suite **tient** si A et B tiennent, elle est **fragile** si une seule tient, et elle **tombe** si aucune ne tient.
+
+| Fenêtre | Bras | Sharpe | CAGR | Drawdown max | Effectif moyen (min-max) | Backtest |
+| --- | --- | --- | --- | --- | --- | --- |
+| F0 2005-2011 | `peers` | 0,216 | 7,3 % | 57,4 % | 181,4 (148-220) | `fd3671adfce86f0de84d523d5cdcff73` |
+| F0 2005-2011 | `signal` | −0,054 | −2,2 % | 61,3 % | 12,9 (3-21) | `a38bc8e396a07c36de519fcb45d5528f` |
+| F0 2005-2011 | `momentum` | 0,049 | −0,3 % | 64,4 % | 12,9 (3-21) | `711176dfa997b7740e2a2278d2c0f676` |
+| F0 2005-2011 | **`combo`** | **0,001** | **−0,8 %** | 62,8 % | 24,5 (6-40) | `46c43d657398efaf0ab7892bc215dfab` |
+| F1 2012-2018 | `signal` | 0,666 | 14,8 % | 33,1 % | — | tableau des résultats |
+| F1 2012-2018 | `momentum` | 0,336 | 8,0 % | 31,0 % | — | suite 3 |
+| F1 2012-2018 | **`combo`** | **0,511** | **11,5 %** | 28,4 % | 26,1 (12-46) | `b7841998b04017289965690c0cff1f7a` |
+| F2 2019-2026 | `signal` | 0,693 | 23,9 % | 43,8 % | — | tableau des résultats |
+| F2 2019-2026 | `momentum` | 0,728 | 30,6 % | 48,1 % | — | suite 3 |
+| F2 2019-2026 | **`combo`** | **0,758** | **28,1 %** | 45,5 % | 26,5 (8-62) | `82aad172ae268febaaec3d9a651f8721` |
+
+- **A : ne tient pas.** Le plus faible Sharpe du combo est celui de F0, 0,001. Il reste sous le plus faible Sharpe du momentum, 0,049, également en F0. Il dépasse celui du signal (−0,054), mais la règle exige les deux.
+- **B : ne tient pas.** Sur F0, les pairs font mieux que le combo, en Sharpe (0,216 contre 0,001) comme en CAGR (7,3 % contre −0,8 %).
+
+**Verdict de la suite 5 : TOMBE.** Le verdict ne dépend pas du choix du Sharpe : sans taux sans risque, le combo fait 0,131 en F0, le momentum 0,169 et les pairs 0,384.
+
+Quatre lectures, hors verdict :
+
+- **Sur la fenêtre neuve, le signal seul ne devance pas ses pairs.** Il perd 2,2 % par an quand les pairs gagnent 7,3 %. L'avance mesurée en F1 et en F2 ne se retrouve pas sur 2005-2011, une période qui contient la crise de 2008. Tous les bras y perdent plus de la moitié de leur valeur au pire moment, les pairs compris (57,4 %).
+- **Des titres différents, mais des rendements qui bougent ensemble.** Le signal et le momentum ne partagent que 7 à 8,5 % de leurs titres selon la fenêtre. Pourtant, la corrélation de leurs rendements quotidiens vaut 0,83 en F0, 0,76 en F1 et 0,71 en F2. Les deux poches sont tirées du même univers d'industrielles moyennes et suivent le même mouvement d'ensemble. Les combiner ne lisse presque rien.
+- **En F2, le combo a le meilleur Sharpe des trois.** En F1, le combo se range entre ses deux poches : Sharpe 0,511, entre le momentum (0,336) et le signal (0,666), et son drawdown maximal (28,4 %) est plus faible que celui des deux poches (33,1 % pour le signal, 31,0 % pour le momentum). En F2, où la corrélation descend à 0,71, il fait le meilleur Sharpe des trois : 0,758, contre 0,693 pour le signal et 0,728 pour le momentum. Son CAGR (28,1 %) reste entre les deux, et son drawdown maximal (45,5 %) est plus faible que celui du momentum (48,1 %) mais dépasse celui du signal (43,8 %). Ce gain d'une fenêtre ne rattrape pas F0, où le combo ne fait rien.
+- **Le combo est le bras le moins régulier sur les trois fenêtres.** L'écart entre son meilleur et son plus faible Sharpe vaut 0,757 (0,758 en F2, 0,001 en F0), le plus grand des quatre bras : 0,747 pour le signal (0,693 en F2, −0,054 en F0), 0,679 pour le momentum (0,728 en F2, 0,049 en F0) et 0,356 pour les pairs (0,572 en F2, 0,216 en F0). Sur cette mesure, le combo est donc le bras le moins régulier.
+
+| Suite | Question | Verdict |
+| --- | --- | --- |
+| 5 | Combiner le signal et le momentum donne-t-il un portefeuille plus régulier, y compris sur une fenêtre neuve ? | TOMBE |
+
+La suite 5 confirme et durcit le bilan des quatre premières : le signal ne devance pas ses pairs sur une fenêtre qui n'avait servi à aucun choix du projet, et l'associer au momentum n'y change rien.
 
 ## Écart au protocole
 
@@ -239,6 +287,6 @@ Le protocole prévoyait des ordres à l'ouverture suivant la sélection. L'algor
 ## Limites, à garder en tête
 
 - **Données américaines seulement.** L'idée vise des industrielles moyennes du monde entier. Les fondamentaux de QuantConnect ne couvrent que les actions américaines : ce projet est un **témoin**, pas la version mondiale.
-- **Deux fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les quatre suites sont faites : le signal tient aux coûts, mais pas sans ses gagnants ; il devance la valorisation, mais pas le momentum dans les deux fenêtres ; l'élargir ne rend pas son avance plus solide.
-- **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur quinze ans.
+- **Trois fenêtres ne font pas un test statistique.** Un verdict « à poursuivre » ouvre des tests supplémentaires ; il ne prouve pas que la stratégie bat le marché. Les cinq suites sont faites. Le signal tient aux coûts, mais pas sans ses gagnants. Il devance la valorisation, mais pas le momentum dans les deux fenêtres. L'élargir ne rend pas son avance plus solide. Sur la fenêtre neuve F0, il ne devance plus ses pairs, et l'associer au momentum n'y change rien.
+- **Seuils nominaux.** Les bornes de capitalisation sont en dollars courants : la population « moyenne » glisse un peu avec l'inflation sur près de vingt-deux ans.
 - **Champs non renseignés.** Une dette, une variation de besoin en fonds de roulement ou des investissements non renseignés valent zéro, ce qui peut flatter un titre mal couvert par Morningstar.

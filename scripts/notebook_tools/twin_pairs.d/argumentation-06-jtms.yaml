@@ -2,6 +2,7 @@
   family: SymbolicAI/ArgumentAnalysis
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le JTMS et ses instruments sont une implémentation pédagogique BCL en C#. Les étiquettes et justifications sont versées dans le véritable UnifiedAnalysisState du dépôt via Python.NET."
@@ -10,3 +11,4 @@
     - "Le calcul d'étiquetage est présenté dans son domaine de validité positif, avec un avertissement sur les cycles à conditions OUT. Le code ne démarre ni service ni JVM."
     - "2026-12-08 (myia-ai-01:CoursIA-2, #31158) : le Python range désormais les croyances dans l'ORDRE CANONIQUE (trié) — l'itération d'un `set` suivait le seed de hachage du processus, donc l'ordre des clés renvoyées par `label()` n'était pas reproductible. Les deux côtés versent alors les trois croyances du témoin dans le même ordre (`X_is_true`, `decide_X`, `expert_claims_X`) : l'ordre du port C# (SortedSet ordinal) et celui de la source Python coïncident."
     - "2026-12-08 (myia-po-2028:CoursIA, #29732 lot 4) : le Python porte un prolongement de fin de section 4 que le port C# ne porte pas — le contrefactuel (`argumentation_lib/_jtms_counterfactual.py`, adaptation locale déclarée du tronc EPITA) : retirer chaque prémisse sur une copie du réseau et lire ce qui perd sa seule justification. Le port C# garde la cascade, Tarjan, l'application argumentative et les trois exercices, inchangés."
+    - "2026-12-22 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Argumentation-06-JTMS-Rust.ipynb, 30 cellules dont 10 de code, toutes exécutées sous evcxr sans erreur. conformité : 10 mesure(s) dans rust_conformance.d/argumentation-06-jtms.yaml"
