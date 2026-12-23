@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 76b7d47dd251394c8755c631fec8de04e0aa5ab5
+csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
+content_python_sha: 6cc3ffa8e99946ac81236db49626cf6a05b5b3cb0cf1754b97914b2faf3afa6c
+content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
+reason: 'Re-attestation sur l''arbre fusionne de #33184 : liens reecrits par le renommage,
+  empreintes de main superieures'
+audit_kind: manual
