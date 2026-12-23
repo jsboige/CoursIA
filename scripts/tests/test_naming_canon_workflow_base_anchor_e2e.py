@@ -369,6 +369,10 @@ def sandbox(tmp_path_factory) -> _Sandbox:
     real_tools = _repo_root() / "scripts" / "notebook_tools"
     for name in _TOOLCHAIN:
         (tools / name).write_bytes((real_tools / name).read_bytes())
+    # `inventory_names_strict.py` lit la liste des langues dans ce module.
+    perimetre = Path("scripts") / "translation" / "check_perimeter.py"
+    (build / perimetre).parent.mkdir()
+    (build / perimetre).write_bytes((_repo_root() / perimetre).read_bytes())
     # Un registre d'exemptions VIDE : la mesure du bac a sable ne depend pas du
     # registre reel (un glob large pourrait exempter un carnet du scenario).
     (tools / "naming_canon_exceptions.json").write_text('{"exceptions": []}\n', encoding="utf-8")
