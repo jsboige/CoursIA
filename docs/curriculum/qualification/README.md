@@ -33,13 +33,13 @@ veut empêcher.
 
 ```bash
 # la table de qualification
-python scripts/notebook_tools/curriculum_qualification.py --report
+python scripts/notebook_tools/curriculum/curriculum_qualification.py --report
 
 # la vérification : forme, couverture, dérivation du niveau, dérive des mesures
-python scripts/notebook_tools/curriculum_qualification.py --check
+python scripts/notebook_tools/curriculum/curriculum_qualification.py --check
 
 # les deux champs par carnet, pour le crochet du générateur (#24994)
-python scripts/notebook_tools/curriculum_qualification.py --fields --json
+python scripts/notebook_tools/curriculum/curriculum_qualification.py --fields --json
 ```
 
 `--check` **échoue** (exit 1) sur un carnet absent du manifeste, une valeur hors
@@ -67,7 +67,7 @@ fraîcheur — pas le jugement.
 2. fixer les trois critères de difficulté et la valeur `recherche` ;
 3. écrire **une ligne de justification** qui cite la section du carnet qui
    fonde la valeur ;
-4. re-mesurer : `python scripts/notebook_tools/curriculum_qualification.py --refresh`
+4. re-mesurer : `python scripts/notebook_tools/curriculum/curriculum_qualification.py --refresh`
    (seul le bloc `mesures` est réécrit — les valeurs déclarées ne le sont
    jamais) ;
 5. relancer `--check`.

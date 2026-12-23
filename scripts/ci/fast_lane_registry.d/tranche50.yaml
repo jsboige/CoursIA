@@ -44,9 +44,9 @@ guards:
     # qui n'exige l'alignement nom-du-garde == nom-de-job que pour un garde
     # absorbe depuis un workflow pull_request.
     name: "H1 hygiene scan (changed notebooks, advisory)"
-    argv: ["python", "scripts/notebook_tools/h1_hygiene_scan.py", "--json", "{changed_paths}"]
+    argv: ["python", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "--json", "{changed_paths}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/h1_hygiene_scan.py", "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"]
     blocking: false
     iterates_paths: true
     iterate_paths: ["**.ipynb"]
@@ -55,4 +55,4 @@ guards:
     # tire est indiscernable d'un detecteur debranche (#11685). Le self-test
     # de l'organe (cas synthetiques, sans lire le depot) est cable ici, comme
     # la jambe soeur d'ordinal.
-    pre_argv: ["python", "scripts/notebook_tools/h1_hygiene_scan.py", "--self-test"]
+    pre_argv: ["python", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "--self-test"]

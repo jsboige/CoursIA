@@ -80,7 +80,7 @@ from pathlib import Path
 
 # La couche de CORRECTION vit dans le module PUR accents_canonical_cure.py.
 # L'organe l'importe et re-expose ses noms : comportement observable inchange.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from accents_canonical_cure import (  # noqa: E402,F401
     ACCENT_PAIRS,
     CONTEXTUAL_PAIRS,

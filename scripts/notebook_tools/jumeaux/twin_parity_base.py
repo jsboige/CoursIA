@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from twin_pairs_layout import PairPaths, resolve_pair_paths as _resolve_pair_paths
+from jumeaux.twin_pairs_layout import PairPaths, resolve_pair_paths as _resolve_pair_paths
 
 
 def cotes_declarees(pair: dict) -> tuple:

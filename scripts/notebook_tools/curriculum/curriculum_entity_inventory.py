@@ -15,12 +15,17 @@ import json
 from collections import Counter
 from pathlib import Path
 
-if __package__:
-    from .check_credited_examples import is_credited_example_header
-    from .count_exercises import count_exercises_in_notebook
-else:
-    from check_credited_examples import is_credited_example_header
-    from count_exercises import count_exercises_in_notebook
+# Les organes freres vivent a plat dans notebook_tools/, un cran au-dessus
+# du sous-paququet curriculum/ (#32982) : on met notebook_tools/ sur le
+# chemin, puis on importe a nu, que le module soit lance en script ou
+# importe comme `curriculum.curriculum_entity_inventory`.
+import sys
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from check_credited_examples import is_credited_example_header
+from count_exercises import count_exercises_in_notebook
 
 
 def inventory(path: Path, notebook_path: str) -> dict:

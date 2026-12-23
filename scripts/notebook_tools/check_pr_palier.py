@@ -100,7 +100,7 @@ from check_credited_examples import (  # noqa: E402
     _read_git_blob,
     _read_nb,
 )
-from _markdown_headings import first_attribution_title_line  # noqa: E402
+from prose._markdown_headings import first_attribution_title_line  # noqa: E402
 
 LABEL_PALIER = "palier-manquant"
 # A SECOND, distinct label for notebooks the checker could NOT READ (cf.

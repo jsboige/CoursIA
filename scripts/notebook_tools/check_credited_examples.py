@@ -54,7 +54,7 @@ _TOOLS_DIR = Path(__file__).resolve().parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
-from _markdown_headings import (  # noqa: E402
+from prose._markdown_headings import (  # noqa: E402
     first_attribution_title_line,
 )
 

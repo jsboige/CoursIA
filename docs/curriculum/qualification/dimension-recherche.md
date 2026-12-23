@@ -68,7 +68,7 @@ constate un résultat inattendu **et l'explique** reste `R2` ; il ne devient pas
 
 Chaque valeur `R` porte **une ligne de justification** qui cite la section du
 carnet qui la fonde. L'organe
-(`scripts/notebook_tools/curriculum_qualification.py`) refuse une entrée sans
+(`scripts/notebook_tools/curriculum/curriculum_qualification.py`) refuse une entrée sans
 justification, mais **ne calcule jamais** la valeur : un axe qui se déduirait
 d'un scan serait un axe que le prochain scan invaliderait.
 

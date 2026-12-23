@@ -6,7 +6,7 @@ L'organe d'alignement de structure des carnets jumeaux
 DÉCIDEAIT dans le même fichier : quels écarts séparent deux membres d'une
 famille, et si chacun d'eux est DÉCLARÉ par le registre. La tranche T7 sort
 cette DÉCISION dans un module NEUF et PUR
-(`scripts/notebook_tools/twin_alignment_gaps.py`), et ne laisse à l'organe
+(`scripts/notebook_tools/jumeaux/twin_alignment_gaps.py`), et ne laisse à l'organe
 que la LECTURE (les carnets, les registres) et les EFFETS (le rapport).
 
 Ce fichier prouve deux choses :
@@ -34,7 +34,7 @@ TESTS = Path(__file__).resolve().parent
 SCRIPTS = TESTS.parent
 REPO = SCRIPTS.parent
 TOOLS = SCRIPTS / "notebook_tools"
-MODULE_PUR = TOOLS / "twin_alignment_gaps.py"
+MODULE_PUR = TOOLS / "jumeaux" / "twin_alignment_gaps.py"
 ORGANE = TOOLS / "check_twin_alignment.py"
 
 # Le module pur est chargé EN PREMIER et enregistré dans `sys.modules` :

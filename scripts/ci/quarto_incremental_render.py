@@ -60,7 +60,7 @@ RENDER_PIPELINE_SCRIPTS = {
     "scripts/curriculum/generate_prereq_map.py",
     "scripts/curriculum/prereq_map_derive.py",
     "scripts/notebook_tools/build_jupyterlite_site.py",
-    "scripts/notebook_tools/launch_buttons.py",
+    "scripts/notebook_tools/curriculum/launch_buttons.py",
     "scripts/notebook_tools/pyodide_eligibility.py",
     "scripts/notebook_tools/pyodide_eligibility_report.py",
     "scripts/notebook_tools/pyodide_suffisance.py",

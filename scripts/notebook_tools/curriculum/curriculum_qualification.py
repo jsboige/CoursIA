@@ -28,13 +28,13 @@ Ce qu'il signale sans faire echouer (avertissement) :
 
 Usage :
 
-    python scripts/notebook_tools/curriculum_qualification.py --report
-    python scripts/notebook_tools/curriculum_qualification.py --check
-    python scripts/notebook_tools/curriculum_qualification.py --fields --json
+    python scripts/notebook_tools/curriculum/curriculum_qualification.py --report
+    python scripts/notebook_tools/curriculum/curriculum_qualification.py --check
+    python scripts/notebook_tools/curriculum/curriculum_qualification.py --fields --json
 
 Usage depuis un autre module (crochet du generateur, #24994) :
 
-    from curriculum_qualification import load_manifest, qualification_for
+    from curriculum.curriculum_qualification import load_manifest, qualification_for
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 _REPO_ROOT = _TOOLS_DIR.parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))

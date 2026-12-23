@@ -55,7 +55,7 @@ import re
 import unicodedata
 from collections import Counter
 
-from _markdown_headings import (
+from prose._markdown_headings import (
     HTML_ANCHOR_ONLY_RE,
     HORIZONTAL_RULE_RE,
     first_title_line,

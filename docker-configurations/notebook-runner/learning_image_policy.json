@@ -39,7 +39,7 @@
       "source": "MyIA.AI.Notebooks/IIT/requirements.txt:65 (`cryptography>=3.4,<44`, commentaire « dernier train Python 3.9 ») ; MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml:53 (`cryptography>=3.4`) ; revue du coordinateur sur #33421 (22/12, 17:59Z)"
     }
   ],
-  "_bounds_rule": "Une borne declaree ici remplace, POUR L'IMAGE SEULEMENT, la borne que le manifeste consolide porte pour ce paquet. Elle ne modifie ni le manifeste ni les fichiers d'exigences des series : la serie IIT garde `numpy<2` pour `pyemd`/`pyphi`, dont l'env dedie a besoin. L'emetteur (`scripts/notebook_tools/emit_learning_requirements.py`) applique ces bornes en marquant l'origine `politique:borne` ; une borne sans spec, qui nomme un paquet absent du manifeste ou vise un paquet ecarte est une ERREUR, pas une declaration ignoree.",
+  "_bounds_rule": "Une borne declaree ici remplace, POUR L'IMAGE SEULEMENT, la borne que le manifeste consolide porte pour ce paquet. Elle ne modifie ni le manifeste ni les fichiers d'exigences des series : la serie IIT garde `numpy<2` pour `pyemd`/`pyphi`, dont l'env dedie a besoin. L'emetteur (`scripts/notebook_tools/curriculum/emit_learning_requirements.py`) applique ces bornes en marquant l'origine `politique:borne` ; une borne sans spec, qui nomme un paquet absent du manifeste ou vise un paquet ecarte est une ERREUR, pas une declaration ignoree.",
   "extras": {
     "eth-tester": [
       "py-evm"

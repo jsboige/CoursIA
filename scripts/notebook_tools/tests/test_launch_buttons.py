@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import launch_buttons as lb  # noqa: E402
+from curriculum import launch_buttons as lb  # noqa: E402
 
 CARNET_PYTHON = {
     "cells": [],

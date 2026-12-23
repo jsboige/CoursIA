@@ -1,6 +1,6 @@
 """Tests du module pur de verdict des collisions d'index twin-pairs (#26364, T7).
 
-`scripts/notebook_tools/twin_index_collision_verdict.py` est la couche de
+`scripts/notebook_tools/jumeaux/twin_index_collision_verdict.py` est la couche de
 VERDICT de l'organe `scripts/notebook_tools/check_twin_index_collisions.py` :
 elle reçoit des registres, des listes de collisions ou des revendications
 déjà lues et rend les structures de décision. Ce module ne parle à personne —
@@ -25,10 +25,10 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 sys.path.insert(0, str(TOOLS_DIR))
 
 import check_twin_index_collisions as organe  # noqa: E402
-import twin_index_collision_verdict as tiv  # noqa: E402
-import twin_open_claims as toc  # noqa: E402
+from jumeaux import twin_index_collision_verdict as tiv  # noqa: E402
+from jumeaux import twin_open_claims as toc  # noqa: E402
 
-MODULE_PATH = TOOLS_DIR / "twin_index_collision_verdict.py"
+MODULE_PATH = TOOLS_DIR / "jumeaux" / "twin_index_collision_verdict.py"
 ORGANE_PATH = TOOLS_DIR / "check_twin_index_collisions.py"
 
 NOMS_EXTRAITS = (

@@ -3,7 +3,7 @@
 > REFERENCE — vivante — dernière révision 2026-12-15
 
 **Issue** : [#31232](https://github.com/jsboige/CoursIA/issues/31232) (escalade EPF des soutenances du 08/12 : « Faire en sorte que les collisions entre deux classes ne soient plus possibles »).
-**Organe** : [`scripts/notebook_tools/exercise_key.py`](../../scripts/notebook_tools/exercise_key.py) — calcul de clé, résolution de réservation, état d'un catalogue.
+**Organe** : [`scripts/notebook_tools/curriculum/exercise_key.py`](../../scripts/notebook_tools/curriculum/exercise_key.py) — calcul de clé, résolution de réservation, état d'un catalogue.
 **Porteur de la conception** : lane `myia-ai-01:CoursIA-2` ; conception postée dans le fil de l'issue le 08/12/2026.
 
 ## 1. Le problème, mesuré
@@ -48,15 +48,15 @@ L'ancre d'exercice est calculée avec les règles d'extraction déjà en usage p
 
 ```bash
 # les clés des exercices d'un carnet
-python scripts/notebook_tools/exercise_key.py key --carnet <chemin relatif au dépôt>
+python scripts/notebook_tools/curriculum/exercise_key.py key --carnet <chemin relatif au dépôt>
 # la clé d'un exercice précis
-python scripts/notebook_tools/exercise_key.py key --carnet <chemin> --exercice 3
+python scripts/notebook_tools/curriculum/exercise_key.py key --carnet <chemin> --exercice 3
 # les clés d'un catalogue de cohorte (dump JSON ou TSV à 9 colonnes)
-python scripts/notebook_tools/exercise_key.py catalogue --fichier cat_APP3.json
+python scripts/notebook_tools/curriculum/exercise_key.py catalogue --fichier cat_APP3.json
 # la clé d'une ligne de réservation (code d'abord, puis chemin + rang)
-python scripts/notebook_tools/exercise_key.py resolve --catalogue cat_APP3.json --code EX-1750
+python scripts/notebook_tools/curriculum/exercise_key.py resolve --catalogue cat_APP3.json --code EX-1750
 # l'état d'un catalogue : ancres en collision, chemins périmés, identifiants absents
-python scripts/notebook_tools/exercise_key.py check --fichier cat_APP3.json --json
+python scripts/notebook_tools/curriculum/exercise_key.py check --fichier cat_APP3.json --json
 ```
 
 Codes de sortie : `0` rien à signaler · `1` constats · `2` lecture impossible (jamais un « tout va bien »).

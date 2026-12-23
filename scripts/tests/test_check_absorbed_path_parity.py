@@ -51,7 +51,7 @@ def test_covered_by_litteral_absent():
     C'est la classe mesuree le 2026-10-09 : les detecteurs et outils perdus
     (`audit_pip_install_cells.py`, `pip_leak_delta.py`).
     """
-    assert covered_by("scripts/notebook_tools/pip_leak_delta.py",
+    assert covered_by("scripts/notebook_tools/dependances/pip_leak_delta.py",
                       ["**/*.ipynb"]) is None
     assert covered_by("scripts/x.py", []) is None
 

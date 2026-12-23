@@ -43,14 +43,14 @@
     "**/*.ipynb",
     ".github/workflows/pip-leak-guard.yml",
     "scripts/notebook_tools/audit_pip_install_cells.py",
-    "scripts/notebook_tools/pip_leak_delta.py"
+    "scripts/notebook_tools/dependances/pip_leak_delta.py"
    ],
    "blocking": true,
    "needs_base": true,
    "diff_bounded": false,
    "delta_argv": [
     "python",
-    "scripts/notebook_tools/pip_leak_delta.py",
+    "scripts/notebook_tools/dependances/pip_leak_delta.py",
     "{base_json}",
     "{head_json}"
    ],
@@ -78,7 +78,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/notebook_tools/audit_solution_leaks.py",
-    "scripts/notebook_tools/solution_leak_delta.py",
+    "scripts/notebook_tools/curriculum/solution_leak_delta.py",
     ".github/workflows/solution-leak-guard.yml"
    ],
    "blocking": false,
@@ -86,7 +86,7 @@
    "diff_bounded": false,
    "delta_argv": [
     "python",
-    "scripts/notebook_tools/solution_leak_delta.py",
+    "scripts/notebook_tools/curriculum/solution_leak_delta.py",
     "{base_json}",
     "{head_json}"
    ],
@@ -724,7 +724,7 @@
    "paths": [
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/notebook_tools/detect_solution_leaks.py",
-    "scripts/notebook_tools/exercise_leak_delta.py",
+    "scripts/notebook_tools/curriculum/exercise_leak_delta.py",
     ".github/workflows/exercise-leak-ci.yml"
    ],
    "blocking": true,
@@ -732,7 +732,7 @@
    "diff_bounded": false,
    "delta_argv": [
     "python",
-    "scripts/notebook_tools/exercise_leak_delta.py",
+    "scripts/notebook_tools/curriculum/exercise_leak_delta.py",
     "{base_json}",
     "{head_json}"
    ],
@@ -2158,7 +2158,7 @@
     "**/*README*",
     ".github/workflows/markdown-table-guard.yml",
     "scripts/notebook_tools/scan_md_table_syntax.py",
-    "scripts/notebook_tools/md_table_sweep_comment.py"
+    "scripts/notebook_tools/prose/md_table_sweep_comment.py"
    ],
    "blocking": false,
    "needs_base": false,
@@ -2528,7 +2528,7 @@
    "paths": [
     "scripts/notebook_tools/twin_pairs.d/**",
     "scripts/notebook_tools/check_twin_index_collisions.py",
-    "scripts/notebook_tools/twin_open_claims.py",
+    "scripts/notebook_tools/jumeaux/twin_open_claims.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -3680,14 +3680,14 @@
    "name": "H1 hygiene scan (changed notebooks, advisory)",
    "argv": [
     "python",
-    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "scripts/notebook_tools/prose/h1_hygiene_scan.py",
     "--json",
     "{changed_paths}"
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "**.ipynb",
-    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "scripts/notebook_tools/prose/h1_hygiene_scan.py",
     "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"
    ],
    "blocking": false,
@@ -3705,7 +3705,7 @@
    ],
    "pre_argv": [
     "python",
-    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "scripts/notebook_tools/prose/h1_hygiene_scan.py",
     "--self-test"
    ],
    "commenters": [],
@@ -4059,7 +4059,7 @@
    "name": "Dependency manifest freshness (advisory, non-blocking)",
    "argv": [
     "python",
-    "scripts/notebook_tools/dependency_manifest.py",
+    "scripts/notebook_tools/dependances/dependency_manifest.py",
     "--check"
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
@@ -4069,7 +4069,7 @@
     "MyIA.AI.Notebooks/**/environment*.yml",
     "MyIA.AI.Notebooks/**/pyproject.toml",
     "docs/curriculum/manifeste-dependances.*",
-    "scripts/notebook_tools/dependency_manifest.py",
+    "scripts/notebook_tools/dependances/dependency_manifest.py",
     "scripts/notebook_tools/dependency_manifest_policy.json",
     "scripts/notebook_tools/tests/test_dependency_manifest_refresh.py",
     "scripts/ci/fast_lane.py",
@@ -4951,7 +4951,7 @@
     "scripts/notebook_tools/twin_pairs.d/**",
     "scripts/notebook_tools/check_twin_index_collisions.py",
     "scripts/notebook_tools/check_twin_parity.py",
-    "scripts/notebook_tools/twin_open_claims.py",
+    "scripts/notebook_tools/jumeaux/twin_open_claims.py",
     ".github/workflows/twin-index-collision-gate.yml",
     "scripts/ci/run_absorbed_gate.py",
     "scripts/ci/fast_lane.py",

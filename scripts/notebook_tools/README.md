@@ -49,9 +49,9 @@ n'etablit de contrainte de licence, et simuler un inventaire serait une
 invention.
 
 ```bash
-python scripts/notebook_tools/dependency_manifest.py --write   # ecrit docs/curriculum/manifeste-dependances.{md,json}
-python scripts/notebook_tools/dependency_manifest.py --print    # table sur la sortie standard
-python scripts/notebook_tools/dependency_manifest.py --check    # garde de fraicheur : 0 frais, 1 perime, 2 incident
+python scripts/notebook_tools/dependances/dependency_manifest.py --write   # ecrit docs/curriculum/manifeste-dependances.{md,json}
+python scripts/notebook_tools/dependances/dependency_manifest.py --print    # table sur la sortie standard
+python scripts/notebook_tools/dependances/dependency_manifest.py --check    # garde de fraicheur : 0 frais, 1 perime, 2 incident
 ```
 
 Les sorties versionnees decrivent l'etat du depot : elles derivent. La mode
@@ -859,13 +859,13 @@ python scripts/notebook_tools/generate_curriculum_rdf.py --output /tmp/cursus.tt
 Exemples de requêtes locales sur ce Turtle :
 
 ```bash
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl series
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl list --series SymbolicAI --subseries SemanticWeb
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl resources api --limit 10
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl resources cloud --state not-required --limit 10
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl --graph /tmp/taxonomie.ttl concepts --query graphe
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl show SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl prerequisites SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl series
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl list --series SymbolicAI --subseries SemanticWeb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl resources api --limit 10
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl resources cloud --state not-required --limit 10
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl --graph /tmp/taxonomie.ttl concepts --query graphe
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl show SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl prerequisites SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
 ```
 
 Les chemins de parcours reflètent la structure disponible (série, sous-série,

@@ -26,7 +26,7 @@ between base and head with ``git checkout``)::
     git checkout baseref -- MyIA.AI.Notebooks
     python scripts/notebook_tools/audit_pip_install_cells.py --scan-all --json > base.json
     git checkout HEAD -- MyIA.AI.Notebooks
-    python scripts/notebook_tools/pip_leak_delta.py base.json head.json
+    python scripts/notebook_tools/dependances/pip_leak_delta.py base.json head.json
 
 Standalone (local, no git): the two JSON files may be produced by any means.
 

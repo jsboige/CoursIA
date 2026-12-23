@@ -263,7 +263,7 @@ repos:
           blocking verdict is available by running the script without
           ``--advisory`` (a PR reviewer, or the author who wants the check).
           Acceptance path chosen for #20628: the "organ" one, this hook.
-        entry: python scripts/notebook_tools/list_data_consumers.py --advisory
+        entry: python scripts/notebook_tools/dependances/list_data_consumers.py --advisory
         language: system
         pass_filenames: false
         files: '^MyIA\.AI\.Notebooks/SymbolicAI/ArgumentAnalysis/(ontologies/.*\.owl|data/.*taxonomy.*\.csv)$'

@@ -4,7 +4,7 @@
 
 Ce document decrit les **boutons de lancement** que porte chaque page de
 carnet du site publie : Codespaces, Colab, JupyterLite. Il decrit l'organe
-(`scripts/notebook_tools/launch_buttons.py`), les **mesures** qui
+(`scripts/notebook_tools/curriculum/launch_buttons.py`), les **mesures** qui
 autorisent chaque bouton, et ce que la passe ne fait pas.
 
 Il ne decrit pas le critere d'eligibilite (pli 2.1,
@@ -53,8 +53,8 @@ empêcher la publication du site (meme doctrine que les decks Slidev et le
 lot JupyterLite). Le compte rendu reste dans le log du job.
 
 ```bash
-python scripts/notebook_tools/launch_buttons.py --site-dir _site --repo-root .
-python scripts/notebook_tools/launch_buttons.py --site-dir _site --check   # rc 1 si des insertions sont dues
+python scripts/notebook_tools/curriculum/launch_buttons.py --site-dir _site --repo-root .
+python scripts/notebook_tools/curriculum/launch_buttons.py --site-dir _site --check   # rc 1 si des insertions sont dues
 ```
 
 La page de carnet est reconnue par son **carnet source** : une page
@@ -123,5 +123,5 @@ passe ne touche que les pages de carnet, les codes de sortie (`0` / `1` en
 
 - [pyodide-eligibilite.md](pyodide-eligibilite.md) — le critere (pli 2.1)
 - [jupyterlite-deploy.md](jupyterlite-deploy.md) — le bundle et son manifeste (pli 2.2)
-- `scripts/notebook_tools/launch_buttons.py` — l'organe
+- `scripts/notebook_tools/curriculum/launch_buttons.py` — l'organe
 - `scripts/ci/quarto_site_link_targets.py` — la passe de reecriture des liens (#10921), meme famille de mechanism

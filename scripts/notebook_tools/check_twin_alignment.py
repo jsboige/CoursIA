@@ -57,7 +57,7 @@ La decision sortie du fichier
 -----------------------------
 #26364 (tranche T7) : la **DECISION** -- quels ecarts existent, et si chacun
 est declare par le registre -- vit desormais dans un module NEUF et PUR,
-`scripts/notebook_tools/twin_alignment_gaps.py`. L'organe garde la LECTURE
+`scripts/notebook_tools/jumeaux/twin_alignment_gaps.py`. L'organe garde la LECTURE
 (les carnets, les registres, l'arbre git) et les EFFETS (le rapport, l'ecriture
 sur stdout) : il lit les carnets, en tire les signatures, puis demande la
 decision au module. La frontiere est un contrat, verifie sur l'arbre
@@ -103,7 +103,7 @@ from check_interp_positioning import INTERP_HEADER_RE  # noqa: E402
 # #26364 tranche T7 : la DECISION des ecarts d'alignement sort dans un module
 # PUR (`twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
 # des registres, et les effets (le rapport). Le module ne lit rien.
-import twin_alignment_gaps as _gaps  # noqa: E402
+from jumeaux import twin_alignment_gaps as _gaps  # noqa: E402
 
 # Les deux registres de familles : une paire Python/C# du registre de parite,
 # un triplet Python/C#/Rust du registre de conformance Rust.
@@ -434,7 +434,7 @@ def alignment_gaps(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
     findings.
 
     L'organe lit les carnets ; la DECISION (quels ecarts, et quel statut)
-    est dans `scripts/notebook_tools/twin_alignment_gaps.py`.
+    est dans `scripts/notebook_tools/jumeaux/twin_alignment_gaps.py`.
     """
     return _gaps.family_gaps(
         family, _signatures(repo, family), vocabulaire=_vocabulaire())

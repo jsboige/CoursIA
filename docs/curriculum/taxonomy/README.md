@@ -34,7 +34,7 @@ Trois règles ont guidé la densification. **Les 18 concepts du pilote sont inta
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py --density --json
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
   concepts --notebook MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb
 ```
 
@@ -241,8 +241,8 @@ L'export porte chaque pont :
 `query_curriculum.py` lit ces liens dans l'export réuni :
 
 ```bash
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
   concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb
 ```
 

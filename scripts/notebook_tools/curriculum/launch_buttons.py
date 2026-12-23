@@ -29,9 +29,9 @@ pipeline de publication.
 
 Usage
 -----
-    python scripts/notebook_tools/launch_buttons.py --site-dir _site --repo-root .
-    python scripts/notebook_tools/launch_buttons.py --site-dir _site --check
-    python scripts/notebook_tools/launch_buttons.py --site-dir _site --rapport rapport.json
+    python scripts/notebook_tools/curriculum/launch_buttons.py --site-dir _site --repo-root .
+    python scripts/notebook_tools/curriculum/launch_buttons.py --site-dir _site --check
+    python scripts/notebook_tools/curriculum/launch_buttons.py --site-dir _site --rapport rapport.json
 
 Sorties : 0 rien a faire (ou ecrit), 1 insertions dues en --check,
 2 instrument casse (repertoire _site/ illisible, manifeste illisible).

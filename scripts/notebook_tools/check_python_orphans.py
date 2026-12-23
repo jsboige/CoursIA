@@ -93,7 +93,7 @@ if __package__:
     from .python_orphans_imports import _imports_de_sources, _sources_du_carnet
 else:
     import python_orphans_analyse as analyse
-    from python_orphans_imports import _imports_de_sources, _sources_du_carnet
+    from dependances.python_orphans_imports import _imports_de_sources, _sources_du_carnet
 
 #: La surface publique de l'organe : la mesure et la commande. Le symbole
 #: `_imports_de_sources` reste EXPOSE (il est defini dans

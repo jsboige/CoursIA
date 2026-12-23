@@ -97,7 +97,7 @@ import json
 import sys
 import pathlib
 
-from md_table_syntax_detect import (  # noqa: F401 -- re-exporte l'espace de noms
+from prose.md_table_syntax_detect import (  # noqa: F401 -- re-exporte l'espace de noms
     CODE_SPAN_RE,
     COND_NOTATION_RE,
     ESCAPED_PIPE_RE,

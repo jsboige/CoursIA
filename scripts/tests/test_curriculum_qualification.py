@@ -19,7 +19,7 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import curriculum_qualification as cq  # noqa: E402
+from curriculum import curriculum_qualification as cq  # noqa: E402
 
 
 def _manifest(notebooks: list[dict]) -> dict:

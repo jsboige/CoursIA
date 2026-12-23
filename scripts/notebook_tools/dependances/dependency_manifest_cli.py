@@ -13,18 +13,18 @@ import json
 import sys
 from pathlib import Path
 
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
-from dependency_manifest_lecture import (
+from dependances.dependency_manifest_lecture import (
     DEFAULT_OUT_DIR,
     _REPO_ROOT,
 )
-from dependency_manifest_construction import (
+from dependances.dependency_manifest_construction import (
     build_manifest,
 )
-from dependency_manifest_rendu import (
+from dependances.dependency_manifest_rendu import (
     _diff_paths,
     _normalize_for_freshness,
     _normalize_markdown,

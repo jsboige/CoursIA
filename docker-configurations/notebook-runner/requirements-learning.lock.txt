@@ -17,7 +17,7 @@
 # donc celui du blob versionne (mesure du 2026-12-23).
 #
 # Commande de regeneration (dans docker-configurations/notebook-runner/) :
-#   python ../../scripts/notebook_tools/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
+#   python ../../scripts/notebook_tools/curriculum/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
 # (sur une branche ou le manifeste n'est pas encore fusionne, ajouter
 #  `--manifest <chemin>/manifeste-dependances.json` -- c'est ce que fait la
 #  regeneration de ce verrou : il vise le manifeste regenere sur la

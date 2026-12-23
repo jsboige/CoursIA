@@ -132,7 +132,7 @@ ENTRYPOINT ["/scripts/h7_p3_notebook_runner.sh"]
 #
 # Les paquets Python ne sont PAS ecrits a la main ici : ils sont la projection
 # du manifeste consolide du pli 1.1 (#27544), produite par
-# scripts/notebook_tools/emit_learning_requirements.py a partir de
+# scripts/notebook_tools/curriculum/emit_learning_requirements.py a partir de
 # docs/curriculum/manifeste-dependances.json. Le fichier `requirements` est
 # versionne dans le depot et verifie par `--check`.
 FROM lean-env AS learning

@@ -43,7 +43,7 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from twin_open_claims import collisions_by_ordinal
+from jumeaux.twin_open_claims import collisions_by_ordinal
 
 
 def find_conflicts(refs: dict) -> dict:

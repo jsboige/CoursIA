@@ -22,8 +22,8 @@ from collections import defaultdict
 from pathlib import PurePath, PurePosixPath
 from typing import Callable
 
-import dependency_manifest_lecture as lecture
-import dependency_manifest_rendu as rendu
+from dependances import dependency_manifest_lecture as lecture
+from dependances import dependency_manifest_rendu as rendu
 
 #: Extensions des fichiers de dependances, toutes conventions de nom confondues.
 _DEPENDENCY_FILE_SUFFIXES = (".txt", ".yml", ".yaml")

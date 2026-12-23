@@ -77,9 +77,9 @@ Usage
 
 ::
 
-    python scripts/notebook_tools/dependency_manifest.py --out-dir docs/curriculum
-    python scripts/notebook_tools/dependency_manifest.py --print
-    python scripts/notebook_tools/dependency_manifest.py --check
+    python scripts/notebook_tools/dependances/dependency_manifest.py --out-dir docs/curriculum
+    python scripts/notebook_tools/dependances/dependency_manifest.py --print
+    python scripts/notebook_tools/dependances/dependency_manifest.py --check
 
 Les sorties par defaut sont versionnees dans le depot :
 
@@ -109,11 +109,11 @@ from pathlib import Path
 
 # Les modules voisins sont importes par leur nom simple : le dossier des
 # outils doit etre dans le `sys.path` (import en package compris).
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
-from dependency_manifest_lecture import (  # noqa: E402
+from dependances.dependency_manifest_lecture import (  # noqa: E402
     CODE_MENTION_RE,
     COMPANION_CODE_SUFFIXES,
     COMPANION_MAX_BYTES,
@@ -167,7 +167,7 @@ from dependency_manifest_lecture import (  # noqa: E402
     run_census,
     version_key,
 )
-from dependency_manifest_construction import (  # noqa: E402
+from dependances.dependency_manifest_construction import (  # noqa: E402
     _propose_resolution,
     _record_endpoints,
     _record_service_calls,
@@ -176,7 +176,7 @@ from dependency_manifest_construction import (  # noqa: E402
     build_manifest,
     is_dependency_file,
 )
-from dependency_manifest_rendu import (  # noqa: E402
+from dependances.dependency_manifest_rendu import (  # noqa: E402
     FRESHNESS_IGNORED_COUNTS,
     FRESHNESS_IGNORED_TOP,
     SHA_RE,
@@ -188,7 +188,7 @@ from dependency_manifest_rendu import (  # noqa: E402
     _yes,
     render_markdown,
 )
-from dependency_manifest_cli import (  # noqa: E402
+from dependances.dependency_manifest_cli import (  # noqa: E402
     check_freshness,
     main,
 )
