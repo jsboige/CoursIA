@@ -174,15 +174,33 @@ def extract_symbols(notebook: dict[str, Any]) -> dict[str, Any]:
 
 
 def resolve_target(target: str) -> str:
-    """Resout `module:attribut` par introspection du paquet installe."""
+    """Resout `module:attribut` par introspection du paquet installe.
+
+    Une cible non resolvable se lit `ABSENT`, **jamais une exception**.
+
+    Deux pieges, mesures :
+
+    * l'import du module peut echouer (`ModuleNotFoundError`) : le paquet
+      n'est pas installe ;
+    * `hasattr` ne propage que `AttributeError`. Un module a **chargement
+      paresseux** dont le paquet tiers manque leve `ModuleNotFoundError`
+      **depuis** `__getattr__` — `agent_framework.anthropic` sans
+      `agent-framework-anthropic` installe leve exactement cela. Sans
+      protection, l'organe s'arrete au lieu de repondre `ABSENT`.
+
+    L'etat `ABSENT` signifie « non resoluble **localement** » : la cible
+    peut exister dans un autre siege, ou sous une autre version.
+    """
     module_name, _, attribute = target.partition(":")
     try:
         module = importlib.import_module(module_name)
     except Exception:
         return "ABSENT"
-    if not hasattr(module, attribute):
+    try:
+        found = hasattr(module, attribute)
+    except Exception:
         return "ABSENT"
-    return "PRESENT"
+    return "PRESENT" if found else "ABSENT"
 
 
 def counterpart(symbol: str) -> list[dict[str, str]]:

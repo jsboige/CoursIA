@@ -100,6 +100,38 @@ def test_resolve_target_ne_leve_pas_une_module_absente():
     assert etat == "ABSENT"
 
 
+def test_resolve_target_absorbe_un_module_a_chargement_paresseux(monkeypatch):
+    """Un module dont `__getattr__` leve `ModuleNotFoundError` se lit `ABSENT`.
+
+    Cas mesure : `agent_framework.anthropic` sans `agent-framework-anthropic`
+    installe leve exactement cela depuis son `__getattr__`. `hasattr` ne
+    propage que `AttributeError`, donc l'organe **s'arretait** au lieu de
+    repondre `ABSENT`.
+    """
+
+    class _ModuleParesseux:
+        def __getattr__(self, name):
+            raise ModuleNotFoundError(f"le paquet '{name}' manque")
+
+    import importlib
+
+    vrai = importlib.import_module
+
+    def _fake(name):
+        if name == "agent_framework.anthropic":
+            return _ModuleParesseux()
+        return vrai(name)
+
+    monkeypatch.setattr(sk_surface_census.importlib, "import_module", _fake)
+    assert (
+        sk_surface_census.resolve_target("agent_framework.anthropic:AnthropicClient")
+        == "ABSENT"
+    )
+    # L'organe complet repond au lieu de s'arreter.
+    rows = sk_surface_census.counterpart("AnthropicChatCompletion")
+    assert [row["etat"] for row in rows] == ["ABSENT"]
+
+
 def test_markdown_porte_les_deux_tableaux():
     data = {
         "Serie/Carnet-Python.ipynb": {
