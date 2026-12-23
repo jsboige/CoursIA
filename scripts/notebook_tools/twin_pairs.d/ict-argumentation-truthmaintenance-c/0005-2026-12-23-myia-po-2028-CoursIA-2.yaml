@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 0e2e6e3d8cede56af473a8787bc0a84eaa37dcf7
+csharp_sha: 7f4650a1f2325d14eaec64affcaab019a5997bd8
+content_python_sha: c8b3b186745729440e5808bb7fed89cb3dec0ac97e7833ac0c9ed7bc6473f67d
+content_csharp_sha: 91438eb463faedb4b20b6ea3f96b571d60a8ff44406448a46e444034e6c84681
+reason: 'Re-scellement apres correction du lien 06d descendu (#33274 tranche 2, PR
+  #33945) : les deux jumeaux ICT-Argumentation-TruthMaintenance edites en markdown
+  ; attestations re-emises sur les blobs de la branche'
+audit_kind: manual
