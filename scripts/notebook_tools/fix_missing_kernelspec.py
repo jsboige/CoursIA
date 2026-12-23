@@ -10,14 +10,19 @@ de cellule, kernelspecs).
 Cet organe comble ce trou :
 
 - sans argument : recense les carnets sans `kernelspec` dont la
-  technologie est resolue ; code de sortie 1 s'il y en a (c'est une
-  garde, pas un inventaire de confort) ;
+  technologie est resolue, et les carnets dont le noyau est un alias
+  mesure d'un canon (`a-aligner`, #33432) ; code de sortie 1 s'il y en a
+  (c'est une garde, pas un inventaire de confort) ;
 - `--apply CHEMIN...` : ecrit `metadata.kernelspec` sur les seuls chemins
-  nommes, et **rien d'autre**.
+  nommes, et **rien d'autre** ;
+- `--align-alias CHEMIN...` (#33432) : remplace le bloc `kernelspec`
+  ALIAS par le bloc canonique de sa technologie, sur les seuls chemins
+  nommes.
 
-Perimetre : la cle `kernelspec` ABSENTE seulement. Un noyau present mais
-inconnu de la table des familles (`arviz110`, ...) releve de la table des
-noyaux d'environnement de l'inventaire, pas d'ici.
+Perimetre : la cle `kernelspec` ABSENTE (pose) et le noyau ALIAS d'un
+canon mesure (alignement). Un noyau present mais inconnu de la table des
+familles (`arviz110`, ...) releve de la table des noyaux d'environnement
+de l'inventaire, pas d'ici.
 
 Garde-fous, tous fail-closed :
 
@@ -36,12 +41,19 @@ Garde-fous, tous fail-closed :
 - le round-trip JSON doit etre byte-identique avant mutation ; sinon refus
   `round-trip-non-fidele` -- reecrire un carnet au mauvais style
   produirait un diff de tout le fichier ;
-- un carnet dont le `kernelspec` n'est pas absent est refuse
-  (`kernelspec-deja-present`) : l'organe ne remplace jamais un noyau.
+- un carnet dont le `kernelspec` n'est pas absent est refuse par la pose
+  (`kernelspec-deja-present`) : l'organe ne remplace jamais un noyau
+  qu'il ne reconnait pas comme alias ;
+- en alignement, le nom du noyau doit etre dans `_KERNELSPEC_ALIASES`
+  (sinon refus `alias-inconnu`), et la technologie lue du carnet doit
+  etre celle du canon vise (sinon refus `alias-d-une-autre-technologie`) ;
+  les gardes de ligne d'interpreteur et de round-trip s'appliquent comme
+  a la pose. L'inverse (canon -> alias) n'a pas d'entree : il est refuse.
 
 Les sorties, les `execution_count` et les sources des cellules sont
-preserves octet pour octet : le seul ajout est la cle `kernelspec`, en
-tete de `metadata`, comme l'ecrit nbformat.
+preserves octet pour octet : a la pose, le seul ajout est la cle
+`kernelspec`, en tete de `metadata`, comme l'ecrit nbformat ; a
+l'alignement, la cle garde sa place et seuls ses trois champs changent.
 
 Ce que l'organe ne sait PAS : quel environnement un carnet attend. Il pose
 le noyau le plus frequent de la technologie, mesure sur l'arbre ; un carnet
@@ -90,6 +102,26 @@ _CANONICAL_VERSION_LINE: dict[str, str] = {
     ".NET (C#)": "13.0",
 }
 
+#: Bloc canonique indexe par nom de noyau (l'inverse de la table par
+#: technologie) : un alias vise un nom, pas une technologie devinee.
+_CANONICAL_BY_NAME: dict[str, tuple[str, dict[str, str]]] = {
+    spec["name"]: (technology, spec)
+    for technology, spec in _CANONICAL_KERNESPEC.items()
+}
+
+#: Alias de nom de noyau mesures dans l'arbre, -> nom canonique (#33432).
+#: Mesure du 21/12 sur les 2736 carnets suivis (`main` `a478505aa4a3`,
+#: branche de la tranche 5 fusionnee) : `.net-csharp` sur 731 carnets,
+#: deux ecarts et deux seulement. Un alias est un NOM : `display_name` et
+#: `language` du bloc alias sont faux aussi (`" .Net-Csharp"`,
+#: `" .net-csharp"` comme langage), le bloc entier est remplace. Tout nom
+#: hors table est refuse (`alias-inconnu`) : la table dit le mode mesure,
+#: elle ne corrige pas au juge.
+_KERNELSPEC_ALIASES: dict[str, str] = {
+    " .net-csharp": ".net-csharp",  # espace initial : PyDS-06 (C#)
+    "dotnet-csharp": ".net-csharp",  # Evolution-03 (C#)
+}
+
 #: Motifs de refus, lisibles dans le compte rendu.
 REFUS_NON_RESOLU = "technologie-non-resolue"
 REFUS_NON_MESUREE = "technologie-non-mesuree"
@@ -98,8 +130,15 @@ REFUS_ROUND_TRIP = "round-trip-non-fidele"
 REFUS_ILLISIBLE = "carnet-illisible"
 REFUS_ENV_DEDIE = "noyau-dedie-dans-la-serie"
 REFUS_VERSION = "version-incompatible-avec-le-noyau-canonique"
+REFUS_ALIAS_INCONNU = "alias-inconnu"
+REFUS_ALIAS_TECHNO = "alias-d-une-autre-technologie"
+REFUS_ABSENT = "kernelspec-absent"
+MOTIF_ALIAS = "alias-de-noyau"
 ACTION_A_POSE = "a-poser"
 ACTION_POSE = "pose"
+ACTION_A_ALIGNER = "a-aligner"
+ACTION_ALIGNE = "aligne"
+ACTION_DEJA_CANONIQUE = "deja-canonique"
 
 #: Voisins d'un dossier, mis en cache : un carnet sans noyau est decide
 #: par le milieu qui l'entoure, et le milieu se lit une fois par dossier.
@@ -187,8 +226,11 @@ def _dedicated_siblings(path: Path, technology: str) -> list[str]:
 def examine(path: Path) -> dict:
     """Verdict d'un carnet sans rien ecrire.
 
-    `action` vaut `a-poser` quand l'organe peut poser le noyau ; sinon
-    `refuse`, et `reason` nomme le motif.
+    `action` vaut `a-poser` quand l'organe peut poser le noyau,
+    `a-aligner` quand le noyau present est un alias mesure d'un canon
+    (#33432, le recensement le signale ; l'ecriture passe par
+    `--align-alias`), `deja-pourvu` quand la cle existe deja ; sinon
+    `refus`, et `reason` nomme le motif.
     """
     verdict = {"path": str(path).replace("\\", "/"), "technology": "",
                "source": "", "kernel": "", "action": "refus", "reason": "",
@@ -205,8 +247,13 @@ def examine(path: Path) -> dict:
 
     kernelspec = _metadata(notebook).get("kernelspec")
     if isinstance(kernelspec, dict) and kernelspec.get("name"):
+        nom = str(kernelspec.get("name"))
+        verdict["kernel"] = nom
+        if nom in _KERNELSPEC_ALIASES:
+            # Le recensement porte le meme verdict que l'alignement : un
+            # alias non alignable reste un refus motive, jamais `a-aligner`.
+            return examine_alias(path)
         verdict["action"] = "deja-pourvu"
-        verdict["kernel"] = str(kernelspec.get("name"))
         verdict["reason"] = REFUS_DEJA_PRESENT
         return verdict
 
@@ -271,6 +318,101 @@ def apply(path: Path) -> dict:
     return done
 
 
+def _detail_alias(nom: str) -> str:
+    return "alias %r -> %s" % (nom, _KERNELSPEC_ALIASES[nom])
+
+
+def examine_alias(path: Path) -> dict:
+    """Verdict d'alignement d'un carnet sans rien ecrire (#33432).
+
+    `action` vaut `a-aligner` quand l'organe peut remplacer le bloc alias
+    par le bloc canonique, `deja-canonique` quand le bloc est deja le
+    canon (rien a faire) ; sinon `refus`, et `reason` nomme le motif.
+    """
+    verdict = {"path": str(path).replace("\\", "/"), "technology": "",
+               "source": "", "kernel": "", "action": "refus", "reason": "",
+               "detail": ""}
+    try:
+        raw = path.read_bytes()
+        notebook = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        verdict["reason"] = REFUS_ILLISIBLE
+        return verdict
+    if not isinstance(notebook, dict):
+        verdict["reason"] = REFUS_ILLISIBLE
+        return verdict
+
+    kernelspec = _metadata(notebook).get("kernelspec")
+    if not (isinstance(kernelspec, dict) and kernelspec.get("name")):
+        verdict["reason"] = REFUS_ABSENT
+        verdict["detail"] = "la pose d'un noyau absent passe par --apply"
+        return verdict
+    nom = str(kernelspec.get("name"))
+    verdict["kernel"] = nom
+    cible = _KERNELSPEC_ALIASES.get(nom)
+    if cible is None:
+        # Hors table : canon deja en place, ou un bloc que l'organe ne
+        # connait pas. Dans les deux cas rien n'est ecrit.
+        canon = _CANONICAL_BY_NAME.get(nom)
+        if canon and dict(kernelspec) == dict(canon[1]):
+            verdict["action"] = ACTION_DEJA_CANONIQUE
+            verdict["technology"] = canon[0]
+            return verdict
+        verdict["reason"] = REFUS_ALIAS_INCONNU
+        verdict["detail"] = "bloc lu %s" % json.dumps(
+            kernelspec, ensure_ascii=False, sort_keys=True)
+        return verdict
+
+    technology, canon = _CANONICAL_BY_NAME[cible]
+    verdict["detail"] = _detail_alias(nom)
+    lue, source = resolve_technology(notebook)
+    verdict["technology"], verdict["source"] = lue, source
+    if lue != technology:
+        verdict["reason"] = REFUS_ALIAS_TECHNO
+        verdict["detail"] += " ; technologie lue %s, canon %s" % (
+            lue, technology)
+        return verdict
+
+    ligne = _CANONICAL_VERSION_LINE.get(technology)
+    version = _language_info(notebook).get("version")
+    if ligne and version and _version_line(version) != ligne:
+        verdict["reason"] = REFUS_VERSION
+        verdict["detail"] = "version %s, ligne canonique %s" % (
+            _version_line(version), ligne)
+        return verdict
+
+    if not _roundtrip_faithful(raw, notebook):
+        verdict["reason"] = REFUS_ROUND_TRIP
+        return verdict
+    verdict["action"] = ACTION_A_ALIGNER
+    verdict["reason"] = MOTIF_ALIAS
+    return verdict
+
+
+def align_alias(path: Path) -> dict:
+    """Remplace le bloc `kernelspec` ALIAS par le canon, d'apres `examine_alias`.
+
+    La cle garde sa place dans `metadata` (affectation d'une cle
+    existante) : hors ses trois champs, le fichier est reecrit octet pour
+    octet. Rien n'est ecrit sur un refus ni sur un bloc deja canonique.
+    """
+    verdict = examine_alias(path)
+    if verdict["action"] != ACTION_A_ALIGNER:
+        return verdict
+
+    raw = path.read_bytes()
+    notebook = json.loads(raw.decode("utf-8"))
+    _, canon = _CANONICAL_BY_NAME[_KERNELSPEC_ALIASES[verdict["kernel"]]]
+    notebook["metadata"]["kernelspec"] = dict(canon)
+    path.write_bytes(_dump(notebook) + _trailing_newline(raw))
+
+    done = dict(verdict)
+    done["action"] = ACTION_ALIGNE
+    done["reason"] = ""
+    done["kernel"] = canon["name"]
+    return done
+
+
 def _report(verdicts, as_json: bool) -> None:
     if as_json:
         if hasattr(sys.stdout, "reconfigure"):
@@ -293,12 +435,26 @@ def main(argv: list[str] | None = None) -> int:
                     help="corpus a recenser (defaut: %s)" % DEFAULT_ROOT)
     ap.add_argument("--apply", nargs="+", metavar="CHEMIN",
                     help="ecrire le kernelspec sur ces chemins seulement")
+    ap.add_argument("--align-alias", nargs="+", metavar="CHEMIN",
+                    help="remplacer un noyau ALIAS par le bloc canonique, "
+                         "sur ces chemins seulement (#33432)")
     ap.add_argument("--json", action="store_true", help="sortie JSON machine")
     a = ap.parse_args(argv)
+
+    if a.apply and a.align_alias:
+        ap.error("--apply et --align-alias s'excluent : un carnet a un noyau "
+                 "absent ou un noyau alias, jamais les deux")
 
     # Le cache des voisins vaut pour une execution : une pose ecrit dans
     # le dossier, il ne doit pas survivre a l'ecriture.
     _SIBLINGS_CACHE.clear()
+
+    if a.align_alias:
+        verdicts = [align_alias(Path(p)) for p in a.align_alias]
+        _report(verdicts, a.json)
+        # Reussi seulement si CHAQUE chemin demande a ete aligne : un bloc
+        # deja canonique, absent ou un refus n'est pas un succes silencieux.
+        return 0 if all(v["action"] == ACTION_ALIGNE for v in verdicts) else 2
 
     if a.apply:
         verdicts = [apply(Path(p)) for p in a.apply]
@@ -314,6 +470,10 @@ def main(argv: list[str] | None = None) -> int:
     if poses:
         sys.stderr.write("%d carnet(s) sans kernelspec, noyau mesurable -- "
                          "`--apply <chemins>` pour les poser\n" % len(poses))
+    alias = [v for v in verdicts if v["action"] == ACTION_A_ALIGNER]
+    if alias:
+        sys.stderr.write("%d carnet(s) a noyau alias d'un canon -- "
+                         "`--align-alias <chemins>` pour les aligner\n" % len(alias))
     refuses = [v for v in verdicts if v["action"] == "refus"]
     if refuses:
         sys.stderr.write("%d carnet(s) a tranche hors organe (%s)\n"
