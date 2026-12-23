@@ -148,6 +148,46 @@ fn paire_cachee_sans_elimination_ne_change_rien() {
 }
 
 #[test]
+fn alignement_ligne_elimine_hors_bloc() {
+    let mut state = empty();
+    for r in 1..3 {
+        for c in 0..3 {
+            state.candidates[r][c] &= !(1 << 5);
+        }
+    }
+    let step = state.pointing_pair().expect("alignement attendu");
+    assert_eq!(step.rule, "pointing_pair");
+    assert_eq!(
+        step.eliminations,
+        (3..9).map(|c| (0, c, 5)).collect::<Vec<_>>()
+    );
+    assert_ne!(state.candidates[0][0] & (1 << 5), 0);
+}
+
+#[test]
+fn alignement_colonne_elimine_hors_bloc() {
+    let mut state = empty();
+    for r in 0..3 {
+        for c in 1..3 {
+            state.candidates[r][c] &= !(1 << 5);
+        }
+    }
+    let step = state.pointing_pair().expect("alignement attendu");
+    assert_eq!(
+        step.eliminations,
+        (3..9).map(|r| (r, 0, 5)).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn sans_alignement_aucune_mutation() {
+    let mut state = empty();
+    let before = state.clone();
+    assert_eq!(state.pointing_pair(), None);
+    assert_eq!(state, before);
+}
+
+#[test]
 fn format_invalide_est_refuse() {
     assert!(State::parse("0").is_err());
     assert!(State::parse(&format!("{}x", "0".repeat(80))).is_err());

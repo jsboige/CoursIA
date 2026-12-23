@@ -219,6 +219,63 @@ impl State {
         None
     }
 
+    /// Élimine une valeur alignée dans un bloc du reste de sa ligne ou colonne.
+    pub fn pointing_pair(&mut self) -> Option<Step> {
+        for br in 0..3 {
+            for bc in 0..3 {
+                for value in 1..=9 {
+                    let bit = 1 << value;
+                    let mut spots = Vec::new();
+                    for i in 0..3 {
+                        for j in 0..3 {
+                            let (r, c) = (3 * br + i, 3 * bc + j);
+                            if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                spots.push((r, c));
+                            }
+                        }
+                    }
+                    if spots.len() < 2 {
+                        continue;
+                    }
+                    let same_row = spots.iter().all(|&(r, _)| r == spots[0].0);
+                    let same_col = spots.iter().all(|&(_, c)| c == spots[0].1);
+                    let mut eliminations = Vec::new();
+                    for i in 0..9 {
+                        let target = if same_row && i / 3 != bc {
+                            Some((spots[0].0, i))
+                        } else if !same_row && same_col && i / 3 != br {
+                            Some((i, spots[0].1))
+                        } else {
+                            None
+                        };
+                        if let Some((r, c)) = target {
+                            if self.grid[r][c] == 0 && self.candidates[r][c] & bit != 0 {
+                                self.candidates[r][c] &= !bit;
+                                eliminations.push((r, c, value));
+                            }
+                        }
+                    }
+                    if !eliminations.is_empty() {
+                        return Some(Step {
+                            index: 0,
+                            rule: "pointing_pair",
+                            premises: format!("valeur {value} alignee dans le bloc ({br},{bc})"),
+                            placements: Vec::new(),
+                            eliminations,
+                            grid_after: self
+                                .grid
+                                .iter()
+                                .flatten()
+                                .map(|v| char::from(b'0' + *v))
+                                .collect(),
+                        });
+                    }
+                }
+            }
+        }
+        None
+    }
+
     fn place(
         &mut self,
         r: usize,
