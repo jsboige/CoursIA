@@ -7,7 +7,7 @@
 | Fichier | Série | Notebooks | Cellules |
 |---------|-------|-----------|----------|
 | [`z3-api.csv`](z3-api.csv) | `SymbolicAI/SMT/Z3-API/` | 24 (`Z3-Python-01-Introduction` → `Z3-Python-24`, parité Python ⇄ C# `-Csharp`) | 541 (315 markdown + 226 code, 20 colonnes) |
-| [`z3-linq2z3.csv`](z3-linq2z3.csv) | `SymbolicAI/SMT/Z3-Linq2Z3/` | 18 (`01_Linq2Z3_Intro` → `18_Einsteins_Riddle`, C# LINQ-to-Z3 déclaratif) | 525 (323 markdown + 202 code, 20 colonnes) |
+| [`z3-linq2z3.csv`](z3-linq2z3.csv) | `SymbolicAI/SMT/Z3-Linq2Z3/` | 18 (`Linq2Z3-01-Intro-CSharp` → `Linq2Z3-18-Einsteins-Riddle-CSharp`, C# LINQ-to-Z3 déclaratif) | 525 (323 markdown + 202 code, 20 colonnes) |
 
 **Schéma** : 20 colonnes (#4957 §1). `src_lang=fr`, `src_hash` (sha256-16) + `text_fr` remplies ; colonnes cibles (`text_en/es/ar/...`) vides pour le moteur T3 Argumentum (#1650 Phase 1).
 

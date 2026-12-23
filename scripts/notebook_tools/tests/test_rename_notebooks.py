@@ -181,23 +181,35 @@ class TestAbbreviatedKernelForm(unittest.TestCase):
 
 class TestDeclaredFixtureUntouched(unittest.TestCase):
     """Defaut 3 : une fixture declaree avait ete reecrite et le test qui la
-    fixait a echoue. Les fixtures s'excluent par liste DECLAREE, jamais par
-    heuristique -- et la liste se monkeypathe par test."""
+    fixait a echoue. Les fixtures declarees et le repertoire scripts/tests
+    sont exclus du balayage des referents."""
 
     def test_declared_fixture_is_scanned_out(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             _init_repo(repo)
-            _write(repo, "scripts/tests/fixtures/old_names.json",
-                   json.dumps({"cite": OLD}))
+            _write(repo, "docs/fixture.json", json.dumps({"cite": OLD}))
             _git(repo, "add", "-A")
             _git(repo, "commit", "-qm", "fixture")
 
-            with mock.patch.object(rn, "FIXTURES_DECLARED",
-                                   ("scripts/tests/fixtures/old_names.json",)):
+            with mock.patch.object(rn, "FIXTURES_DECLARED", ("docs/fixture.json",)):
                 plan = rn.scan_referents(_forms(), repo)
-            self.assertNotIn("scripts/tests/fixtures/old_names.json",
-                             plan.rewrites)
+            self.assertNotIn("docs/fixture.json", plan.rewrites)
+
+    def test_scripts_tests_are_excluded_but_live_references_are_scanned(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, "scripts/tests/test_sample.py", f'path = "{OLD}"\n')
+            _write(repo, "scripts/tests/fixtures/sample.json", json.dumps({"cite": OLD}))
+            _write(repo, "docs/live.md", OLD)
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "references")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn("scripts/tests/test_sample.py", plan.rewrites)
+            self.assertNotIn("scripts/tests/fixtures/sample.json", plan.rewrites)
+            self.assertIn("docs/live.md", plan.rewrites)
 
 
 class TestHistoryAndCatalogScannedOut(unittest.TestCase):
