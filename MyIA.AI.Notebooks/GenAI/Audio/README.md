@@ -77,10 +77,10 @@ Une fois la forme d'onde acquise, on passe à la décomposition temps-fréquence
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
-| [Audio-01-1-OpenAI-TTS-Intro-Python](01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) | API TTS (6 voix, formats, vitesse) | OpenAI API | 0 |
-| [Audio-01-2-OpenAI-Whisper-STT-Python](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) | Whisper API + GPT-4o-Transcribe | OpenAI API | 0 |
+| [Audio-01-1-TTS-Par-API-Intro-Python](01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb) | API TTS (6 voix, formats, vitesse) | OpenAI API | 0 |
+| [Audio-01-2-STT-Par-API-Python](01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) | Whisper API + GPT-4o-Transcribe | OpenAI API | 0 |
 | [Audio-01-3-Basic-Audio-Operations-Python](01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb) | librosa, spectrogrammes, MFCC, pydub | Local | 0 |
-| [Audio-01-4-Whisper-Local-Python](01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) | Whisper V3 Turbo local, batch | Local GPU | ~10 GB |
+| [Audio-01-4-STT-Local-GPU-Python](01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) | Whisper V3 Turbo local, batch | Local GPU | ~10 GB |
 | [Audio-01-5-TTS-Local-ONNX-Python](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) | Kokoro 82M, TTS légère | Local GPU | ~2 GB |
 
 Une fois le signal compris, les deux briques opérationnelles sont la transcription (STT) et la synthèse (TTS). Le panneau ci-dessous montre le volet STT validé — Whisper `large-v3-turbo` restituant le texte en 0,47 s — mais les trois sous-figures TTS portent la mention « Pas de resultats TTS » dans l'environnement de test ayant produit l'image ; ce volet reste à re-exécuter :
@@ -200,8 +200,8 @@ Parcours de lecture de ce bloc, qui fait suite aux implémentations du bloc 05 :
 
 | Notebook | Contenu | Moteur |
 |----------|---------|--------|
-| [Audio-06-1-AudioLDM-SOTA-Comparison-Python](06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb) | `diffusers.AudioLDMPipeline` (`cvssp/audioldm-s-full-v2`, ~400 M paramètres) : anatomie de l'appel, latence froide et chaude, effet du `guidance scale`, comparaison spectrale contre de vrais enregistrements ESC-50 sur trois classes et quatre graines | diffusers, GPU 24 Go |
-| [Audio-06-2-HiFiGAN-SOTA-Comparison-Python](06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb) | Le vocodeur HiFi-GAN pré-entraîné sur l'intégralité de LJ Speech, confronté au 05-2 sur les mêmes témoins et la même métrique (MCD, plus RMSE de F0) ; l'inférence chaude y est mesurée à 25 ms | HiFi-GAN pré-entraîné, GPU CUDA |
+| [Audio-06-1-Diffusion-Audio-SOTA-Python](06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) | `diffusers.AudioLDMPipeline` (`cvssp/audioldm-s-full-v2`, ~400 M paramètres) : anatomie de l'appel, latence froide et chaude, effet du `guidance scale`, comparaison spectrale contre de vrais enregistrements ESC-50 sur trois classes et quatre graines | diffusers, GPU 24 Go |
+| [Audio-06-2-Vocodeur-SOTA-Python](06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb) | Le vocodeur HiFi-GAN pré-entraîné sur l'intégralité de LJ Speech, confronté au 05-2 sur les mêmes témoins et la même métrique (MCD, plus RMSE de F0) ; l'inférence chaude y est mesurée à 25 ms | HiFi-GAN pré-entraîné, GPU CUDA |
 | [Audio-06-3-Diffusion-Comparison-A-vs-B-Python](06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) | Le tableau croisé Bloc A (from scratch) contre Bloc B (SOTA) : qualité, latence, paramètres, lignes de code, dépendances — ce que le from scratch explique, et ce que le SOTA achète en production | — |
 
 Le carnet [06-3](06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) est la sortie du bloc : il ne réexécute rien, il rassemble les mesures des quatre carnets précédents et tranche le *pourquoi* du from scratch contre le *quand* du SOTA.
@@ -232,8 +232,8 @@ Le carnet [06-3](06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python
 
 ## Concepts clés
 
-- **STT (Speech-to-Text)** — reconnaître la parole pour la transcrire en texte. Cœur des notebooks [01-2](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) (API cloud) et [01-4](01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) (Whisper local).
-- **TTS (Text-to-Speech)** — synthétiser de la parole à partir de texte. Cœur des notebooks [01-1](01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) (OpenAI) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (Kokoro local).
+- **STT (Speech-to-Text)** — reconnaître la parole pour la transcrire en texte. Cœur des notebooks [01-2](01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) (API cloud) et [01-4](01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) (Whisper local).
+- **TTS (Text-to-Speech)** — synthétiser de la parole à partir de texte. Cœur des notebooks [01-1](01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb) (OpenAI) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (Kokoro local).
 - **Voice cloning** — reproduire l'identité vocale d'un locuteur à partir d'un court échantillon, pour un narrateur cohérent. Notebook [02-2](02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb) (XTTS v2).
 - **Singing voice conversion (SVC)** — remplacer le timbre d'un chant enregistré en préservant la mélodie, mesurée note par note. Notebook [02-12](02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) (RVC v2, CPU).
 - **LLM audio omni-modal** — un modèle unique qui écoute de l'audio (parole, mais aussi son non verbal) et répond en texte, dans le même tour de conversation qu'un chat textuel ; la génération Qwen3 sépare cette capacité de la transcription dédiée (Qwen3-ASR). Notebooks [02-13](02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb) (Qwen2-Audio), [02-14](02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb) (Qwen3-ASR) et [02-15](02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) (Qwen3-Omni).
@@ -313,7 +313,7 @@ Video/ (série complémentaire)
 
 Le fil rouge de cette série est la création d'un podcast généré par IA. Voici comment les niveaux s'articulent pour y parvenir :
 
-1. **01-Foundation** (TTS + STT) : [01-1](01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) vous donnent les bases de la synthèse vocale. [01-2](01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb) et [01-4](01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) couvrent la reconnaissance vocale. À la fin de ce niveau, vous savez transformer du texte en audio et inversement.
+1. **01-Foundation** (TTS + STT) : [01-1](01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb) et [01-5](01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) vous donnent les bases de la synthèse vocale. [01-2](01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) et [01-4](01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) couvrent la reconnaissance vocale. À la fin de ce niveau, vous savez transformer du texte en audio et inversement.
 
 2. **02-Advanced** (voix + musique + effets) : [02-2](02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb) clone une voix pour créer un narrateur cohérent. [02-3](02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb) génère le jingle et le fond sonore. [02-4](02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb) isole les pistes si besoin, et [02-8](02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb) ajoute de l'expressivité. Pour l'habillage, [02-10](02-Advanced/Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb) peut fournir les effets sonores décrits par le texte.
 

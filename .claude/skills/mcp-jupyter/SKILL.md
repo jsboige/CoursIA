@@ -13,11 +13,11 @@ description: Reference for MCP Jupyter tools (kernel management, cell execution,
 | Batch execution (Python) | `scripts/notebook_tools/notebook_tools.py execute` | Papermill CLI, simpler |
 | Structure analysis | `scripts/notebook_tools/notebook_helpers.py list --verbose` | Local, instant |
 | Find enrichment gaps | `NotebookHelper.find_cells_needing_enrichment()` | Python API |
-| Cell-by-cell .NET execution | **MCP** `execute_on_kernel` | Only option (Papermill blocked) |
+| .NET execution | **Papermill** `.net-csharp` (preferred, `#!import` cells included) ; **MCP** `execute_on_kernel` for interactive debugging | Papermill runs the whole `.net-csharp` notebook (SW-3, 50/50) ; MCP is for interactive debugging |
 | Interactive debugging | **MCP** `manage_kernel` + `execute_on_kernel` | Live kernel state |
 | Notebook read/write via API | **MCP** `read_cells`, `add_cell` | Remote/programmatic |
 
-**Rule**: Prefer local scripts for Python notebooks. Use MCP for .NET kernels and interactive sessions. See `notebook-helpers` skill for full script reference.
+**Rule**: Prefer local scripts for Python notebooks. Use Papermill `.net-csharp` for .NET notebooks (it runs them end to end, `#!import` cells included) and MCP cell-by-cell for interactive debugging sessions only. See `notebook-helpers` skill for full script reference.
 
 ## Available MCP Tools
 
@@ -63,9 +63,9 @@ execute_on_kernel(kernel_id="...", mode="notebook_cell", path="notebook.ipynb", 
 manage_kernel(action="stop", kernel_id="...")
 ```
 
-### .NET notebooks - Cell-by-cell ONLY
+### .NET notebooks - Papermill preferred, MCP for interactive debugging
 
-**IMPORTANT**: Papermill does NOT work with .NET notebooks. Always use cell-by-cell.
+**Papermill** with kernel `.net-csharp` is preferred (verified SW-3, 50/50 cells, cf [notebook-conventions.md](../../rules/notebook-conventions.md)). It runs the notebook end to end, **`#!import` cells included** — measured on 2026-12-22 over the `.net-csharp` notebooks of the repo: 14 `#!import` cells in 13 notebooks, **no error**, 3 of them carrying `papermill.status = completed` with real outputs (cf [kernels-runtime.md](../../../docs/reference/kernels-runtime.md) §Exécution). The MCP is for **interactive debugging**, never the re-execution path for a .NET notebook.
 
 ```python
 manage_kernel(action="start", kernel_name=".net-csharp")
@@ -87,8 +87,8 @@ manage_kernel(action="stop", kernel_id="...")
 
 | Problem | Workaround |
 |---------|------------|
-| Papermill + `#!import` | Use cell-by-cell execution |
-| Papermill + .NET kernels | Kernel hangs at startup; use cell-by-cell |
+| Papermill + `#!import` | Not an issue: Papermill executes those cells (measured 2026-12-22) ; the MCP is for interactive debugging |
+| Papermill + .NET kernel cold start | May hang 30-60s at startup; retry once, then check the `.net-csharp` kernelspec is installed (`jupyter kernelspec list`) — the MCP cell-by-cell path is never the re-execution fallback (it hangs, #835) |
 | .NET cold start timeout | Normal (30-60s); retry once |
 | Async progress values incorrect | Known bug; ignore progress numbers |
 | Kernel unresponsive after failed Papermill | Stop and restart kernel |

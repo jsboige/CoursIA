@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 0f54e9e6b69f4e4f98b127f872ad1917fc5935fb
+csharp_sha: ad1cf61e1c9e2f8c0ca77b267c19e9cd235da658
+content_python_sha: 68d03e803082c0fc144d8ce7197196b2ee58f556ea2002374b21915d4e430e91
+content_csharp_sha: a2684214cfe6b05f3545d428b9b5167c81a560fa327c01a367b77f943899d1dd
+reason: 'tranche ordre #33471 : references deplacees en fin de carnet et usages avant
+  definition leves (markdown seul)'
+audit_kind: manual

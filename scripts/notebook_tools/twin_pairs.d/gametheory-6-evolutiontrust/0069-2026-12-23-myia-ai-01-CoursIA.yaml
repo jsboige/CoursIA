@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: a9aecc867bef499fd40ff4970614f275d036af44
+csharp_sha: 85ab9b964b32ab8a5889364a3b9bc26cf0fe56c2
+content_python_sha: 4e6f98c93a9797411ff3ee435a818c1d0a456a683e9beaebb0d11ed70ac8c733
+content_csharp_sha: deff90d8353f0b255747d4fb958492c69fb668ac969cd44427d528f7d0b0edc2
+reason: 'fusion de main dans #33543 : le cote Python recoit de main la seule cellule
+  brute de vignette (#33150), le cote C# de 6 et 10 une liste de prerequis en markdown
+  (#33436) ; les editions de la branche etaient deja attestees, aucune cellule de
+  calcul n''est changee par la fusion'
+audit_kind: manual

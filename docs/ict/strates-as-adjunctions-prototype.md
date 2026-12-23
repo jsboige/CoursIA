@@ -47,7 +47,7 @@ Urs Schreiber, dans *Perì Pantheōrías* (nLab, 2025-03-08), pose trois triplet
 
 **Conjecture forte** : *les trois triplets de Schreiber sont les adjonctions qui, ajoutées successivement à un substrat markovien S1, construisent S2 (cohésion), S4 (élasticité), S⊥ (solidité) — les trois jambes de la tresse sont des adjonctions, pas des « analogies »*. Cette conjecture est **plus forte** que le prototype ci-dessus : elle identifie la séquence modale de Schreiber à la séquence verticale d'ICT.
 
-**Ce que ce n'est pas** : Schreiber pose ces triplets au grade A d'une physique dérivée (SUGRA 11D, M-théorie). ICT les pose au grade C documentaire (cf. `grothendieckian-lens.md` § *« Quand le recollement échoue — l'obstruction pour seul invariant »*, où le témoignage de Schreiber figure en prose). **L'isomorphisme formel n'est pas garanti** — la transitivité du grade A vers le grade C est une **hypothèse de travail**, pas un théorème.
+**Ce que ce n'est pas** : Schreiber pose ces triplets au grade A d'une physique dérivée (SUGRA 11D, M-théorie). ICT les pose au grade C documentaire (cf. [`grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md), « Réconciliation avec les Epics » : le socle de Schreiber y est « au grade A côté physique, C côté conscience »). **L'isomorphisme formel n'est pas garanti** — la transitivité du grade A vers le grade C est une **hypothèse de travail**, pas un théorème.
 
 ## 4. Prédiction chiffrée falsifiable sur ICT-12c
 
@@ -316,5 +316,5 @@ C'est la même **forme** de verdict que ce § 4.5, sur un substrat où la critiq
 - **Tresse conceptuelle** : [#7738](https://github.com/jsboige/CoursIA/issues/7738) — CLOSED, cadrage livré.
 - **Substrat-test proposé** : ICT-12c `PregnanceAnimat` (`MyIA.AI.Notebooks/IIT/ICT-Series/ict/pregnance_animat.py`).
 - **Matrice de dissociation** : `docs/ict/dissociations-matrix.md` (la case « s ⟂ π » est déjà testée).
-- **Lens grothendieckienne** : `docs/cadrage/grothendieckian-lens.md` § *« Quand le recollement échoue — l'obstruction pour seul invariant »* (témoignage de Schreiber en prose, pas une section nommée).
+- **Lens grothendieckienne** : [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md), sections « Quand le recollement échoue — que mesure le désaccord ? » et « Réconciliation avec les Epics » (où Schreiber est cité en une ligne).
 
