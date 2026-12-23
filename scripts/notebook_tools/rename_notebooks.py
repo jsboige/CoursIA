@@ -54,8 +54,8 @@ BASELINE DE DENSITE (#32047) : en `--apply`, les cles renommees sont deplacees
 dans `pedagogy_density_baseline.json` (ou son fragment proprietaire) via
 `pedagogy_density.py --update-baseline --move-key OLD NEW` : valeur conservee
 telle quelle, aucune re-mesure, ordre canonique et fins de ligne du fichier
-inchanges. Les surfaces `.qmd` sont balayees ; les fixtures et exemples declares
-non referents vivent dans `FIXTURES_DECLARED` (liste fermee).
+inchanges. Les surfaces `.qmd` sont balayees ; `scripts/tests/` est exclu et
+les autres fixtures et exemples non referents sont declares dans `FIXTURES_DECLARED`.
 
 HOOKS PRE-COMMIT : les commits de l'outil passent par les hooks du depot. Un
 hook qui CORRIGE un fichier indexe (fix-hr-separator sur un carnet renomme) ou
@@ -175,7 +175,7 @@ from rename_notebooks_plan import (  # noqa: E402
 # reference a tenir a jour.
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
                        "docs/reference/rename-ledger.d", "docs/transients",
-                       "_archive", ".lake", ".git")
+                       "_archive", ".lake", ".git", "scripts/tests")
 # Fixtures a nom volontairement NON reecrit : liste DECLAREE (chemins relatifs
 # au depot), remplie par chaque tranche pour ses propres series.
 FIXTURES_DECLARED: tuple[str, ...] = (

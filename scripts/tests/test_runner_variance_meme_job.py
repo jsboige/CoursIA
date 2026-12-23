@@ -21,7 +21,7 @@ recopie telle quelle, c'est elle qui a produit les deux signaux.
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -31,9 +31,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # scripts/tests, pas scripts/ci).
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
+import runner_variance_decision  # noqa: E402
 from runner_variance_decision import (  # noqa: E402
     decide,
     evaluate_signals,
+    find_slow_instances,
     render_issue_body,
     render_log_document,
 )
@@ -208,21 +210,39 @@ def test_la_decision_n_ouvre_plus_d_issue_pour_ces_deux_runners():
     assert verdict["log_entries"] == 2
 
 
-def test_le_vrai_signal_du_2026_12_18_reste_signale():
-    """Le cas #32806 : deux instances de `PR gate :: PR gate` -- un signal.
+def test_le_cas_32806_pr_gate_est_hors_du_perimetre_de_la_garde():
+    """Le cas #32806 : deux instances de `PR gate :: PR gate` ne sont PLUS un signal.
 
-    Le correctif ne doit pas eteindre les signaux que le contrat couvre.
+    Ce temoin fixait l'ancien perimetre. La cle `PR gate :: PR gate` est un job
+    d'ORCHESTRATION -- le job `gate:` attend que les jambes constitutives se
+    terminent -- : sa duree est une attente de file, pas un temps de calcul
+    (arbitrage du coordinateur sur #33777, 2026-12-22T19:42Z). Le seuil ne
+    change pas (3x, 2 hits, 24 h) ; le PERIMETRE du comparatif, si.
     """
     log = [_entree("2026-12-18T07:10:00Z", "myia-ai-01-linux-waiter-5",
                    "myia-ai-01-linux-waiter", [
                        _hit("PR gate :: PR gate", 22.4, 1.83),
                        _hit("PR gate :: PR gate", 31.7, 1.83),
                    ])]
+    assert evaluate_signals(log) == []
+
+
+def test_le_meme_cas_sur_un_job_compare_reste_signale():
+    """La meme forme, sur un job que la garde compare : le signal reste.
+
+    L'exclusion ne doit pas eteindre les signaux que le contrat couvre : elle
+    porte sur la CLE exclue, pas sur le runner, ni sur le job voisin.
+    """
+    log = [_entree("2026-12-18T07:10:00Z", "myia-ai-01-linux-waiter-5",
+                   "myia-ai-01-linux-waiter", [
+                       _hit("CI :: tests", 22.4, 1.83),
+                       _hit("CI :: tests", 31.7, 1.83),
+                   ])]
     signals = evaluate_signals(log)
     assert len(signals) == 1
     assert signals[0]["runner"] == "myia-ai-01-linux-waiter-5"
     assert signals[0]["hit_count"] == 2
-    assert signals[0]["job_counts"] == {"PR gate :: PR gate": 2}
+    assert signals[0]["job_counts"] == {"CI :: tests": 2}
 
 
 # --- Le rendu : le corps dit le job qui a franchi le seuil ----------------
@@ -239,6 +259,101 @@ def test_le_rendu_dit_le_job_qui_a_franchi_le_seuil():
     assert "## SIGNAL runner-1 (hote host-1)" in body
     assert "2 instance(s) sur un MEME job" in body
     assert "`CI :: tests`" in body
+
+
+# --- Le perimetre du comparatif : `PR gate` est un job d'orchestration ------
+
+
+def _pr_gate_run(runner: str, minutes: float) -> dict:
+    """Un run `PR gate` et son job `PR gate` : la cle `PR gate :: PR gate`."""
+    started = datetime(2026, 12, 22, 9, 0, 0, tzinfo=timezone.utc)
+    return {
+        "name": "PR gate",
+        "jobs": [{
+            "name": "PR gate",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "started_at": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "completed_at": (started + timedelta(minutes=minutes)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"),
+            "runner_name": runner,
+        }],
+    }
+
+
+#: La fenetre mesuree du 2026-12-22 (log glissant `data/runner-variance-guard`) :
+#: un pool de `PR gate` a mediane ~3,35 min, et deux instances a 20,3 et 31,8 min
+#: sur le MEME runner -- les deux qui produisaient le signal de #33777. Toutes
+#: les instances sont en `cancelled` : le job de garde s'auto-annule en
+#: STARVED quand la file de runners deborde (#13510, #27768).
+FENETRE_PR_GATE = [
+    _pr_gate_run("myia-ai-01-linux-waiter-1", 1.9),
+    _pr_gate_run("myia-ai-01-linux-waiter-2", 2.2),
+    _pr_gate_run("myia-ai-01-linux-waiter-3", 2.5),
+    _pr_gate_run("myia-ai-01-linux-waiter-4", 3.0),
+    _pr_gate_run("myia-ai-01-linux-waiter-6", 3.7),
+    _pr_gate_run("myia-ai-01-linux-waiter-7", 4.0),
+    _pr_gate_run("myia-ai-01-linux-waiter-8", 20.3),
+    _pr_gate_run("myia-ai-01-linux-waiter-8", 31.8),
+]
+
+
+def test_la_cle_exclue_est_bien_celle_du_job_de_garde():
+    """La cle exclue est `PR gate :: PR gate` -- workflow ET job, pas le job seul.
+
+    Le nom du job ne suffit pas : la cle porte le workflow, parce que c'est
+    elle que la mediane du pool partage.
+    """
+    assert runner_variance_decision.EXCLUDED_JOB_KEYS == frozenset(
+        {"PR gate :: PR gate"})
+
+
+def test_la_fixture_pr_gate_signalerait_sans_l_exclusion(monkeypatch):
+    """LE TEMOIN : sans l'exclusion, cette fenetre produit bien le signal.
+
+    C'est la contre-mesure du temoin suivant : la fixture est celle qui
+    produisait le signal de #33777, et elle le reproduit quand on retire
+    l'exclusion. Sans cette contre-mesure, le temoin suivant pourrait passer
+    pour la mauvaise raison (une fixture qui n'aurait jamais signale).
+    """
+    monkeypatch.setattr(runner_variance_decision, "EXCLUDED_JOB_KEYS",
+                        frozenset(), raising=False)
+    lente = find_slow_instances(FENETRE_PR_GATE)
+    assert "myia-ai-01-linux-waiter-8" in lente
+    assert len(lente["myia-ai-01-linux-waiter-8"]) == 2
+    verdict = decide(FENETRE_PR_GATE, "", NOW, _host_of)
+    assert len(verdict["signals"]) == 1
+    assert verdict["signals"][0]["hit_count"] == 2
+    assert verdict["signals"][0]["job_counts"] == {"PR gate :: PR gate": 2}
+
+
+def test_le_job_pr_gate_n_est_plus_compare():
+    """La cle exclue n'entre ni au numerateur ni au pool : plus aucun signal.
+
+    La duree du job de garde est une ATTENTE (les jambes constitutives
+    doivent finir), pas un temps de calcul : la comparer a la mediane du pool
+    classe des runners par nombre de tirages, pas par vitesse.
+    """
+    assert find_slow_instances(FENETRE_PR_GATE) == {}
+    verdict = decide(FENETRE_PR_GATE, "", NOW, _host_of)
+    assert verdict["signals"] == []
+    assert verdict["issues"] == []
+    assert verdict["window_slow_runners"] == []
+
+
+def test_le_log_glissant_deja_ecrit_ne_signale_plus_pr_gate():
+    """Les entrees DEJA ecrites dans le log sont ecartees aussi.
+
+    Sans cela, la garde continuerait de signaler `PR gate` pendant toute la
+    fenetre de 24 h qui suit le deploiement : le log porte les instances
+    collectees avant l'exclusion.
+    """
+    log = [_entree("2026-12-22T09:00:00Z", "myia-ai-01-linux-waiter-8",
+                   "myia-ai-01-linux-waiter", [
+                       _hit("PR gate :: PR gate", 20.3, 3.35),
+                       _hit("PR gate :: PR gate", 31.8, 3.35),
+                   ])]
+    assert evaluate_signals(log) == []
 
 
 if __name__ == "__main__":  # pragma: no cover

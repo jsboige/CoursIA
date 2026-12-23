@@ -167,7 +167,7 @@ Une version antérieure du carnet 4 est conservée dans [`_archive/`](_archive/F
 | Série | Ce que le pont apporte |
 |---|---|
 | [Search](../../Search/README.md) | BFS, DFS et A* de Search sont les briques des planificateurs classiques ; le CSP de Search est le même moteur que le CP-SAT du carnet 7 |
-| [SMT](../SMT/README.md) | Le job-shop du carnet 7 est aussi résolu par Z3, en Python avec ses jumeaux C# et Rust ([Z3-API 08](../SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb)) et en C# déclaratif ([Z3-Linq2Z3 11](../SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb)) : un même problème, deux familles de solveurs |
+| [SMT](../SMT/README.md) | Le job-shop du carnet 7 est aussi résolu par Z3, en Python avec ses jumeaux C# et Rust ([Z3-API 08](../SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb)) et en C# déclaratif ([Z3-Linq2Z3 11](../SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb)) : un même problème, deux familles de solveurs |
 | [Lean](../Lean/README.md) | La vérification formelle certifie ce que la planification calcule ; le lake `planning_lean` en est l'application intra-série |
 | [SmartContracts](../SmartContracts/README.md) | Les liquidations et l'arbitrage sont des problèmes de planification sous contraintes temporelles et de coût |
 | [GameTheory](../../GameTheory/README.md) | A* en planification et minimax en jeux partagent la même structure de graphe d'états ; la recherche adverse s'ajoute à la recherche mono-agent |

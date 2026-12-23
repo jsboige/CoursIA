@@ -1,6 +1,6 @@
 # Clé unique d'exercice — l'identité d'un exercice de TP, partageable entre classes
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 **Issue** : [#31232](https://github.com/jsboige/CoursIA/issues/31232) (escalade EPF des soutenances du 08/12 : « Faire en sorte que les collisions entre deux classes ne soient plus possibles »).
 **Organe** : [`scripts/notebook_tools/exercise_key.py`](../../scripts/notebook_tools/exercise_key.py) — calcul de clé, résolution de réservation, état d'un catalogue.
@@ -34,7 +34,7 @@ ancre-exercice  = titre normalisé de l'exercice, préfixe ordinal retiré
 sujets          = "S:<code>"                 code de l'enseignant (hors catalogue reconstruit)
 ```
 
-Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:S01`.
+Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:S01`.
 
 Trois propriétés, chacune vérifiée :
 

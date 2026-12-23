@@ -28,17 +28,17 @@ Run le plus récent via QC Cloud MCP, 2026-10-20 (`main.py` tel que committé, p
 | CAGR | **10,845 %** | sous le buy-hold SPY, dividendes réinvestis (13,731 % sur la même fenêtre) |
 | Drawdown max | **21,000 %** | sous SPY (33,717 % au krach COVID 2020) |
 | Profit net total | **105,691 %** (+105 691,36 $) | equity finale 205 691,36 $ ; la part réalisée seule est de 77 750,40 $ |
-| PSR (Probabilistic Sharpe Ratio) | **3,263 %** | indistinguable du bruit |
+| PSR (Probabilistic Sharpe Ratio) | **3,263 %** | probabilité que le vrai Sharpe dépasse 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | Ordres | 84 | turnover très faible (mensuel) |
 
-**Verdict : NO-BEATS.** Le vol targeting sur SPY seul ne bat pas le buy-and-hold SPY : CAGR 10,8 % contre 13,7 %, Sharpe sous celui du benchmark, PSR 3,3 % — indistinguable du bruit. Ce qu'il achète en échange n'est pas le rendement ajusté du risque mais le drawdown (21,0 % contre 33,7 %).
+**Verdict : NO-BEATS.** Le vol targeting sur SPY seul ne bat pas le buy-and-hold SPY : CAGR 10,8 % contre 13,7 %, Sharpe sous celui du benchmark, écart de Sharpe non significatif. Ce qu'il achète en échange n'est pas le rendement ajusté du risque mais le drawdown (21,0 % contre 33,7 %).
 
 Sous-performance et significativité sont mesurées séparément, pas confondues :
 
-- **Rendements excédentaires** — test apparié des 1756 séances où les deux jambes sont observées (bootstrap circulaire par blocs de 21 séances, 10 000 tirages, graine 18921, instrument `voltarget_strategy_verdict.circular_block_diff` du dépôt) : différence de Sharpe **-0,015**, **p unilatérale 0,556**, IC 95 % [-0,374 ; +0,307]. La sous-performance cumulée est réelle (+106,5 % contre +146,9 % pour SPY sur la fenêtre) ; la différence de Sharpe, elle, est du bruit.
-- **PSR de QC** — 3,263 % : le Sharpe 0,438 n'est pas distinguable du bruit.
+- **Rendements excédentaires** — test apparié des 1756 séances où les deux jambes sont observées (bootstrap circulaire par blocs de 21 séances, 10 000 tirages, graine 18921, instrument `voltarget_strategy_verdict.circular_block_diff` du dépôt) : différence de Sharpe **-0,015**, **p unilatérale 0,556**, IC 95 % [-0,374 ; +0,307]. La sous-performance cumulée est réelle (+106,5 % contre +146,9 % pour SPY sur la fenêtre) ; la différence de Sharpe, elle, n'est pas significative.
+- **PSR de QC** — 3,263 % : un vrai Sharpe supérieur à 1 est très improbable. Ce chiffre ne teste ni un Sharpe nul, ni l'écart à SPY.
 
-Fenêtre longue 2007-2026 (`21585-v1-warmup-oos` = `f3839e9e82a78d83bb45d37045864c6e`, 4946 dates négociables, 235 ordres) : Sharpe 0,488, CAGR 10,630 %, drawdown max 31,300 %, profit net 630,024 % (+630 024,26 $), PSR 0,229 % — même verdict. Aucune jambe SPY n'y est disponible (le run frère qui expose `set_benchmark("SPY")` porte la fenêtre alignée 2018-2025), donc le test apparié n'y est pas calculé et la PSR de QC y reste le seul instrument de significativité.
+Fenêtre longue 2007-2026 (`21585-v1-warmup-oos` = `f3839e9e82a78d83bb45d37045864c6e`, 4946 dates négociables, 235 ordres) : Sharpe 0,488, CAGR 10,630 %, drawdown max 31,300 %, profit net 630,024 % (+630 024,26 $), PSR 0,229 %. **Pas de verdict sur cette fenêtre** : aucune jambe SPY n'y est disponible (le run frère qui expose `set_benchmark("SPY")` porte la fenêtre alignée 2018-2025), donc ni l'écart de Sharpe ni son test n'y sont calculés, et le PSR ne les remplace pas. Le run d'avant le warm-up portait un test de QuantConnect sur les rendements excédentaires (p = 0,298, voir plus bas), non repris pour celui-ci.
 
 ### Effet des correctifs sur ces chiffres (#18941 puis #21585)
 
@@ -66,7 +66,7 @@ Le v1 ajuste l'allocation SPY en fonction de la volatilité réalisée : `alloca
 - **Signal retardé (lag de volatilité).** La volatilité réalisée augmente typiquement **après** le début d'un drawdown (krach COVID 2020, bear 2022). La réduction d'allocation arrive donc trop tard pour éviter la queue de perte, mais à temps pour rater le rebond qui suit.
 - **Plancher d'exposition à 30 %.** Même en forte volatilité, la stratégie reste au moins 30 % investie — la protection à la baisse est donc partielle, tandis que le rendement est amputé côté hausse.
 - **Levier en période calme.** `max_allocation = 1,50` ajoute du levier quand la vol est basse (bull markets), ce qui accrît le risque sans amélioration proportionnelle du Sharpe.
-- **PSR ≈ 3 %.** Le Sharpe 0,438 n'est pas statistiquement significatif : indistinguable du bruit. Tout claim de bord serait trompeur (règle C, PR-review-discipline §C).
+- **PSR ≈ 3 %.** Un vrai Sharpe supérieur à 1 est très improbable, et l'écart de Sharpe à SPY n'est pas significatif (test ci-dessus). Tout claim de bord serait trompeur (règle C, PR-review-discipline §C).
 
 Les variants v2 (diversification multi-actifs + contribution en risque égale) et v3 (+ momentum + défensif IEF) visent à corriger ces faiblesses (diversifier réduit le drawdown, le momentum filtre les actifs en baisse), mais ne sont pas backtestés ici : un honest-read documente le variant baseline et son verdict honnête, sans re-tuning. Ré-optimiser la cible de vol, le lookback ou les bornes d'allocation pour récupérer un Sharpe positif sur cette seule fenêtre serait du surapprentissage jusqu'à preuve du contraire (EPIC #9768, D2 « fenêtre non figée »). La stratégie est livrée avec ses paramètres codés tels quels, verdict honnête rendu.
 

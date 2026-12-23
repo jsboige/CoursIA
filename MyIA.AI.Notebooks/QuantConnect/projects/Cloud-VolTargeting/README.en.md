@@ -22,25 +22,25 @@ Project 30823587. Upload `main.py`, compile and run a backtest. Hard-coded perio
 
 ## Backtest Metrics
 
-Run le plus récent via QC Cloud MCP, 2026-10-20 (`main.py` tel que committé, projet 30823587, compile `BuildSuccess`, backtest `21585-v1-warmup-2018-2025` = `cc01cc58067e2021aadfa3c1dbb3fb1c`, 1761 dates négociables, 84 ordres) :
+Latest run through the QC Cloud MCP, 2026-10-20 (`main.py` as committed, project 30823587, compile `BuildSuccess`, backtest `21585-v1-warmup-2018-2025` = `cc01cc58067e2021aadfa3c1dbb3fb1c`, 1761 tradeable dates, 84 orders):
 
 | Indicator | Value | Reading |
 |---|---|---|
 | Sharpe ratio | **0.438** | weakly positive |
-| CAGR | **10.845%** | sous le buy-hold SPY, dividendes réinvestis (13,731 % sur la même fenêtre) |
-| Max drawdown | **21.000%** | sous SPY (33,717 % au krach COVID 2020) |
-| Total net profit | **105.691%** (+$105,691.36) | equity finale 205 691,36 $ ; la part réalisée seule est de 77 750,40 $ |
-| PSR (Probabilistic Sharpe Ratio) | **3.263%** | indistinguable du bruit |
+| CAGR | **10.845%** | below SPY buy-and-hold, dividends reinvested (13.731% over the same window) |
+| Max drawdown | **21.000%** | below SPY (33.717% in the 2020 COVID crash) |
+| Total net profit | **105.691%** (+$105,691.36) | final equity $205,691.36; the realized part alone is $77,750.40 |
+| PSR (Probabilistic Sharpe Ratio) | **3.263%** | probability that the true Sharpe exceeds 1 ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | Orders | 84 | very low turnover (monthly) |
 
-**Verdict : NO-BEATS.** Le vol targeting sur SPY seul ne bat pas le buy-and-hold SPY : CAGR 10,8 % contre 13,7 %, Sharpe sous celui du benchmark, PSR 3,3 % — indistinguable du bruit. Ce qu'il achète en échange n'est pas le rendement ajusté du risque mais le drawdown (21,0 % contre 33,7 %).
+**Verdict: NO-BEATS.** Vol targeting on SPY alone does not beat SPY buy-and-hold: CAGR 10.8% vs 13.7%, Sharpe below the benchmark's, Sharpe gap not significant. What it buys instead is not risk-adjusted return but drawdown (21.0% vs 33.7%).
 
-Sous-performance et significativité sont mesurées séparément, pas confondues :
+Underperformance and significance are measured separately, not conflated:
 
-- **Rendements excédentaires** — test apparié des 1756 séances où les deux jambes sont observées (bootstrap circulaire par blocs de 21 séances, 10 000 tirages, graine 18921, instrument `voltarget_strategy_verdict.circular_block_diff` du dépôt) : différence de Sharpe **-0,015**, **p unilatérale 0,556**, IC 95 % [-0,374 ; +0,307]. La sous-performance cumulée est réelle (+106,5 % contre +146,9 % pour SPY sur la fenêtre) ; la différence de Sharpe, elle, est du bruit.
-- **PSR de QC** — 3,263 % : le Sharpe 0,438 n'est pas distinguable du bruit.
+- **Excess returns** — paired test over the 1756 sessions where both legs are observed (circular block bootstrap, 21-session blocks, 10,000 draws, seed 18921, the repository's `voltarget_strategy_verdict.circular_block_diff`): Sharpe difference **-0.015**, **one-sided p 0.556**, 95% CI [-0.374; +0.307]. The cumulative underperformance is real (+106.5% vs +146.9% for SPY over the window); the Sharpe difference is not significant.
+- **QC's PSR** — 3.263%: a true Sharpe above 1 is very unlikely. This figure tests neither a zero Sharpe nor the gap to SPY.
 
-Fenêtre longue 2007-2026 (`21585-v1-warmup-oos` = `f3839e9e82a78d83bb45d37045864c6e`, 4946 dates négociables, 235 ordres) : Sharpe 0,488, CAGR 10,630 %, drawdown max 31,300 %, profit net 630,024 % (+630 024,26 $), PSR 0,229 % — même verdict. Aucune jambe SPY n'y est disponible (le run frère qui expose `set_benchmark("SPY")` porte la fenêtre alignée 2018-2025), donc le test apparié n'y est pas calculé et la PSR de QC y reste le seul instrument de significativité.
+Long window 2007-2026 (`21585-v1-warmup-oos` = `f3839e9e82a78d83bb45d37045864c6e`, 4946 tradeable dates, 235 orders): Sharpe 0.488, CAGR 10.630%, max drawdown 31.300%, net profit 630.024% (+$630,024.26), PSR 0.229%. **No verdict on this window**: no SPY leg is available there (the sibling run that exposes `set_benchmark("SPY")` covers the aligned 2018-2025 window), so neither the Sharpe gap nor its test is computed, and the PSR does not replace them. The run before the warm-up fix carried a QuantConnect test on excess returns (p = 0.298, see below), not repeated for this one.
 
 ### Effet des correctifs sur ces chiffres (#18941 puis #21585)
 
@@ -68,7 +68,7 @@ v1 scales the SPY allocation from realized volatility: `allocation = vol_target 
 - **Lagged signal (volatility lag).** Realized volatility typically rises **after** a drawdown begins (2020 COVID crash, 2022 bear). The allocation cut therefore arrives too late to avoid the loss tail, but in time to miss the ensuing rebound.
 - **30% exposure floor.** Even in high volatility, the strategy stays at least 30% invested — downside protection is partial, while upside return is curtailed.
 - **Leverage in calm periods.** `max_allocation = 1.50` adds leverage when vol is low (bull markets), increasing risk without a proportional Sharpe improvement.
-- **PSR ≈ 3%.** The 0.438 Sharpe is not statistically significant: indistinguishable from noise. Any edge claim would be misleading (rule C, PR-review-discipline §C).
+- **PSR ≈ 3%.** A true Sharpe above 1 is very unlikely, and the Sharpe gap to SPY is not significant (test above). Any edge claim would be misleading (rule C, PR-review-discipline §C).
 
 The v2 (multi-asset diversification + equal risk contribution) and v3 (+ momentum + IEF defensive) variants aim to correct these weaknesses (diversifying reduces drawdown, momentum filters declining assets), but are not backtested here: an honest read documents the baseline variant and its honest verdict, without re-tuning. Re-optimizing the vol target, lookback, or allocation bounds to recover a positive Sharpe on this single window would be overfitting until proven otherwise (EPIC #9768, D2 "unfixed window"). The strategy is shipped with its parameters coded as-is, honest verdict rendered.
 

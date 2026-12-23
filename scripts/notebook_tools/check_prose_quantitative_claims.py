@@ -405,6 +405,20 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
+    # Audit date du 2026-08-13 (#10678) : meme mecanisme que l'entree QC-Py-08
+    # ci-dessus. Le renommage canonique Search/Part1-Foundations (#32015, #31808)
+    # reecrit le chemin de ces deux carnets ; la ligne reapparait en ajout, le
+    # nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"Search-(?:03-Informed|10-SymbolicAutomata)(?:-Python)?\.ipynb` \(1 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
+        ),
+    ),
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
         motif=re.compile(
@@ -914,7 +928,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"\(81 cellules\)"),
         raison=(
@@ -925,7 +939,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"les 9 cellules de chaque (ligne|colonne|sous-grille)"),
         raison=(
@@ -936,7 +950,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"81 lignes de proprietes"),
         raison=(
@@ -948,7 +962,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"parcourt les 81 cellules"),
         raison=(
@@ -959,7 +973,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"9 lambdas enumerant 9 cellules chacune"),
         raison=(
@@ -971,7 +985,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "02_Sudoku_Theorem_vs_Array.ipynb"
+            "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"une \*\*rangee\*\* de 4 cellules"),
         raison=(
@@ -983,7 +997,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"(les|des) 4 cellules du bloc"),
         raison=(
@@ -994,7 +1008,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
-            "05_Nested_Arrays_2D.ipynb"
+            "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"`Z3Methods\.Distinct` sur les 9 cellules"),
         raison=(
@@ -1370,7 +1384,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
-            "Search-08-DancingLinks.ipynb"
+            "Search-08-DancingLinks-Python.ipynb"
         ),
         motif=re.compile(r"grille de 3 lignes par 5 colonnes"),
         raison=(
