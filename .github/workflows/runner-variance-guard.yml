@@ -107,6 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/ci/check_runner_variance.py \
+            --repo "${GITHUB_REPOSITORY}" \
             --window-minutes "$WINDOW" --log-file log.json --json > decision.json
           jq '{runs_measured, window_slow_runners, log_entries, signals: (.signals | length), issues: (.issues | length), comments: (.comments | length)}' decision.json
 
