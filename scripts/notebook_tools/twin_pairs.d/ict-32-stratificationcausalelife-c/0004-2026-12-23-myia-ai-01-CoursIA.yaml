@@ -1,0 +1,19 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 9cd86c4b1a582f8344a5faf636e2eec2895dea9f
+csharp_sha: 267a551d8f115d45956143860212a4ef6a16c821
+content_python_sha: 150aefbc610a3a1668a966d8c13907577d005db8f9f7e75e3559477b826ee64d
+content_csharp_sha: bbdc85f0c6a8e57f643c4c88304886f13912d2dd27a1750d5903475e6e6ad767
+reason: 'Attestation apres la PR #32149 : les deux cotes ont ete edites en parallele,
+  relus cellules par cellule. (1) Cellule 22 : ajout du temoin negatif (partition
+  par population sur le tore 3x3) des deux cotes avec les memes valeurs imprimees
+  (10 strates, effectiveness 0.2775, EI 0.922 bits, determinisme 1.0000, degenerescence
+  0.7225, cibles [0, 0, 0, 9, 4, 0, 0, 0, 0, 0]) ; le C# ajoute ses assertions Verif
+  sur ces memes valeurs. (2) Exercice 2 remplace des deux cotes (tailles maximales
+  des strates de destin sur les tores 2x2 et 3x3) : meme enonce, meme fonction, memes
+  etapes, stubs vides (pass / return (0,0)). (3) Cellules 23, 27 et 32 : prose alignee
+  (lecture du temoin negatif, enonce de l exercice 2, liste des exercices). (4) Cellule
+  2 : sources inchangees, seuls les bandeaux d environnement different (numpy 2.4.4
+  -> 2.3.4, .NET 10.0.15 -> 10.0.16). Les 33 cellules (12 code) ont la meme structure
+  ; la parite semantic tient.'
+audit_kind: manual
