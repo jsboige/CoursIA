@@ -2,7 +2,7 @@
 """po-2026 — local lake-build recovery recipe (script codification of #6771).
 
 Source issue : #6771 (priority-high, owner po-2026, self-repair rule F).
-Canonical recipe documented in : docs/lean/po2026-local-build-troubleshooting.md
+Canonical recipe documented in : docs/archive/po2026-local-build-troubleshooting.md
 (PR #6789 MERGED c.472, validated firsthand c.473 on knot_lean).
 
 Background. ``lake build`` on po-2026 was unreliable for cold rebuilds of
@@ -248,7 +248,7 @@ def _safe_path_env() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="po-2026 lake-build recovery recipe (codification of #6771).",
-        epilog="Canonical docs: docs/lean/po2026-local-build-troubleshooting.md",
+        epilog="Canonical docs: docs/archive/po2026-local-build-troubleshooting.md",
     )
     parser.add_argument("lake_dir", type=Path, help="Path to the Lean lake directory (containing lakefile.lean)")
     parser.add_argument("--target", type=str, default=None, help="Build only this target module (e.g. Knots)")
@@ -299,7 +299,7 @@ def main() -> int:
     all_ok = all(ok for _, ok in results)
     print()
     if all_ok:
-        print("Recipe completed successfully. See docs/lean/po2026-local-build-troubleshooting.md for details.")
+        print("Recipe completed successfully. See docs/archive/po2026-local-build-troubleshooting.md for details.")
         return 0
     print("Some steps failed. See output above. Re-run the script after fixing the underlying issue.")
     return 1
