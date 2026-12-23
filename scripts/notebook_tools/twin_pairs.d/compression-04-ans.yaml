@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets construisent les machines rANS et tANS pédagogiques depuis leurs transitions ; zlib Python et ZLibStream .NET sont réellement invoqués pour la comparaison de production."
   known_differences:
+    - "2026-12-21 (myia-po-2024:CoursIA, #29605) : le carnet 04d (bits-back avec ANS) est Python seul ; la barre de navigation du 04-ANS Python gagne le lien vers Compression-04d, la version C# ne porte pas ce lien (comme pour le 04c). Le delta du jumeau 04-ANS se limite donc a cette seule ligne de navigation ; le carnet 04d est un ajout Python seul, hors paire."
     - "Le flot Python stocke une liste de bits et le C# les empaquette ; les coûts logiques et physiques sont distingués. Les générateurs aléatoires sont propres à chaque runtime."
     - "Le cadre version 1 ajoute une version et le total de symboles au format précédent ; le modèle reste externe. Les deux implémentations valident le cadre et le retour à l'état initial."
     - "Python utilise zlib.compress(..., 9), le C# ZLibStream avec CompressionLevel.SmallestSize : les taux observés sont 3,5986 et 3,6016 bits/octet. Ces API ne garantissent pas la même version ni les mêmes paramètres internes du moteur ; aucune identité des flux compressés n'est annoncée. La cause précise du delta de taille n'a pas été isolée."

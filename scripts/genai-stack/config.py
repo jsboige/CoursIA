@@ -241,11 +241,11 @@ NOTEBOOK_SERVICE_MAP = {
     ],
     "audio_tts_heavy": [
         "Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
-        "Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+        "Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
     ],
     "audio_music": [
-        "Audio-02-03-MusicGen-Generation-Python.ipynb",
-        "Audio-02-04-Demucs-Source-Separation-Python.ipynb",
+        "Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
+        "Audio-02-04-Separation-Sources-Audio-Python.ipynb",
     ],
     "audio_orchestration": [
         "Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
@@ -497,6 +497,7 @@ MODEL_CONFIGS = {
         "vram_required_mb": 13100,
         "steps": 4,
         "cfg": 1.0,
+        "workflow": "workflow_qwen_edit_2511.json",
     },
     "qwen_fp8": {
         "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",

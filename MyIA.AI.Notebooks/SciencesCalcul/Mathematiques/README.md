@@ -74,10 +74,10 @@ Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas compl
 
 ## Installation — pratique, tous niveaux
 
-Les carnets tournent sur le noyau `python3`, sans GPU. Le calcul repose sur `mpmath`, en précision arbitraire, et sur la bibliothèque standard.
+Les carnets tournent sur le noyau `python3`, sans GPU. La commande ci-dessous installe les paquets des carnets Python du dossier et de ses sous-séries : `mpmath` pour la précision arbitraire, NumPy, Matplotlib, SymPy et `pypdf`.
 
 ```bash
-python -m pip install jupyterlab ipykernel mpmath
+python -m pip install jupyterlab ipykernel mpmath numpy matplotlib sympy pypdf
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb
 ```

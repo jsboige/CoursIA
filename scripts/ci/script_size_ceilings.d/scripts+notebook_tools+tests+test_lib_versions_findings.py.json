@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/tests/test_lib_versions_findings.py",
+  "lines": 877,
+  "note": "Releve du 22/12 dans cette PR (#33696) : les temoins du prefiltre (motifs non litteraux, formes fermees, refus de \\z, quantificateurs possessifs) portent le fichier de 754 a 877 lignes (+123). Plafond ecrit a la MESURE de l'arbre de cette PR ; aucun plancher n'est releve."
+}

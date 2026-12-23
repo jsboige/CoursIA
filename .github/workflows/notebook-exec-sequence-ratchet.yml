@@ -19,23 +19,14 @@ name: Notebook Exec Sequence Ratchet
 # docs/reference/regles-validation-detail.md ("Ratchet exec-sequence
 # fail-by-design") and get an explicit reviewer ack before merge.
 on:
-  pull_request:
-    # `labeled` (#21332) : l'ack de l'echec fail-by-design se pose par le
-    # LABEL `exec-sequence-ack` (double cle : label + marker
-    # `[EXEC-SEQ-ACK] head=<sha40>`, cf scripts/ci/exec_sequence_ack_required.py).
-    # Sans `labeled`, poser le label ne relanceait rien : la garde attendait
-    # l'evenement suivant et le gate restait rouge malgre l'ack. Le
-    # COMMENTAIRE doit preceder le LABEL : au moment ou `labeled` declenche,
-    # l'organe lit les deux surfaces en direct.
-    types: [opened, synchronize, edited, reopened, labeled]
-    paths:
-      - '**.ipynb'
-      - 'scripts/notebook_tools/check_exec_sequence.py'
-      - 'scripts/notebook_tools/check_exec_ratchet.py'
-      - 'scripts/notebook_tools/tests/**'
-      - 'scripts/ci/exec_sequence_ack_required.py'
-      - 'scripts/tests/test_exec_sequence_ack_required.py'
-      - '.github/workflows/notebook-exec-sequence-ratchet.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # L'accord fail-by-design (label `exec-sequence-ack` + marker, #21332) est lu en
+  # direct : une fois les deux poses, relancer le job « Always-on guards », sans pousser.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
     inputs:
       base_ref:
@@ -127,6 +118,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BASE="${BASE_REF:-origin/${PR_BASE:-main}}"
+          # Relance manuelle : pas de numero de PR, donc pas d'accord a lire.
           python scripts/notebook_tools/check_exec_ratchet.py "$BASE" \
-            --pr-number "${PR_NUMBER}" \
-            --head-sha "${HEAD_SHA}"
+            ${PR_NUMBER:+--pr-number "$PR_NUMBER"} \
+            ${HEAD_SHA:+--head-sha "$HEAD_SHA"}

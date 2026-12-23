@@ -920,7 +920,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
           "title": "XTTS v2 - Clonage Vocal Zero-Shot",
           "duration_minutes": 45,
           "kernel": "Python 3",
