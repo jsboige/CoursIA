@@ -9,8 +9,10 @@
 #
 # - la correspondance des cellules n'est PAS l'index : le jumeau C# a 31
 #   cellules avec 11 cellules de code (2, 5, 7, 10, 12, 15, 17, 19, 22, 25, 27)
-#   la ou Python et Rust ont 25 cellules avec 9 cellules de code (2, 4, 6, 8,
-#   11, 14, 18, 20, 22). Le C# redistribue ses exercices (10, 15, 17, 25) ; le
+#   la ou Rust a 25 cellules avec 9 cellules de code (2, 4, 6, 8,
+#   11, 14, 18, 20, 22) et Python 26 avec 9 cellules de code (3, 5, 7, 9, 12,
+#   15, 19, 21, 23) -- l'index du Python est decale d'une unite depuis la
+#   vignette (#27750). Le C# redistribue ses exercices (10, 15, 17, 25) ; le
 #   registre ECRIT donc la correspondance, il ne la deduit pas.
 # - l'affichage des vecteurs : NumPy imprime `[3.8 4. ]` (espaces, point
 #   final), Rust `[3.8000, 4.0000]`, le C# une liste separee par des virgules.
@@ -47,7 +49,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Valeur statique etat 0 = ([-0-9.]+)"
           transform: float
         rust:
@@ -64,7 +66,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Valeur statique etat 1 = ([-0-9.]+)"
           transform: float
         rust:
@@ -81,7 +83,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "->\\s+v = ([-0-9.]+)"
           transform: float
         rust:
@@ -98,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "p_rang = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -115,7 +117,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "q_colonne = \\[[-0-9.]+ +([-0-9.]+)\\]"
           transform: float
         rust:
@@ -133,7 +135,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Valeur dynamique V = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -150,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "V = \\[[-0-9.]+ +([-0-9.]+)\\s*\\]"
           transform: float
         rust:
@@ -167,7 +169,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "converge en (\\d+)"
           transform: int
         rust:
@@ -184,7 +186,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "2\\*gamma = ([-0-9.]+)"
           transform: float
         rust:
@@ -207,7 +209,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "etat 0 : ecart = ([-+0-9.]+)"
           transform: float
         rust:
@@ -224,7 +226,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "etat 1 : ecart = ([-+0-9.]+)"
           transform: float
         rust:
@@ -242,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "myope qui reste\\s*\\|\\s*([-0-9.]+)"
           transform: float
         rust:
@@ -259,7 +261,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "myope qui saute\\s*\\|\\s*([-0-9.]+)"
           transform: float
         rust:
@@ -276,7 +278,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "gamma\\*4 = ([-0-9.]+)"
           transform: float
         rust:
@@ -294,7 +296,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "contestee : V = \\[([-0-9.]+)"
           transform: float
         rust:
@@ -311,7 +313,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "contestee : V = \\[[-0-9.]+ +([-0-9.]+)\\]"
           transform: float
         rust:

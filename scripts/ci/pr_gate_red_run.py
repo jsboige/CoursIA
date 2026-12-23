@@ -30,6 +30,13 @@ jette plus la cause que le mode PR rend (P2-2).
 Une jambe rouge dont le journal n'a pas pu etre lu sort en `inconnu` : elle
 ne peut ni disparaitre ni se lire comme un verdict de contenu (revue Hermes
 de #32384, 2026-12-16).
+
+Le mode run nomme aussi le **pas** qui porte le rouge quand ce rouge n'est
+dans aucun test : il se lit dans la charge utile du job (`steps[]`), pas dans
+le journal -- un journal pytest ne dit pas dans quel pas l'echec a eu lieu
+(mesure du 2026-12-18 sur #32802). Une charge utile illisible est declaree :
+le pas reste inconnu, et l'organe ne se tait pas sur une lecture qui a
+echoue.
 """
 from __future__ import annotations
 
@@ -50,10 +57,21 @@ RED = _pur.RED
 classify_legs = _pur.classify_legs
 classify_tronque = _pur.classify_tronque
 classify_unreadable = _pur.classify_unreadable
+classify_steps = _pur.classify_steps
+failing_steps = _pur.failing_steps
 parse_dwell = _pur.parse_dwell
 parse_failing_tests = _pur.parse_failing_tests
 parse_gate_checks = _pur.parse_gate_checks
 summarize = _pur.summarize
+
+#: Le remede d'une **charge utile** illisible : le pas qui porte le rouge
+#: reste inconnu. Ce n'est pas « rien a corriger » : la lecture a echoue.
+REMEDE_CHARGE_UTILE_ILLEGIBLE = (
+    "remede : la charge utile du job n'a pas pu etre lue -- le pas qui porte "
+    "le rouge reste inconnu ; relire la jambe a la main (`gh run view --job "
+    "<job_id>`) ; NE PAS conclure « rien a corriger » sur une lecture qui a "
+    "echoue"
+)
 
 
 def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
@@ -85,6 +103,8 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
         job_id = job.get("id")
         log = ""
         log_error = ""
+        steps: list[dict] = []
+        payload_error = ""
         if job_id:
             try:
                 log = lectures.read_job_log(int(job_id))
@@ -93,6 +113,26 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
                 # jambe est muette, pas verte (revue Hermes de #32384).
                 log = ""
                 log_error = str(exc)
+            # Le pas qui porte le rouge ne se lit pas dans le journal : il se
+            # lit dans la charge utile du job (`steps[]`). Sans cette lecture,
+            # une jambe rouge dont l'echec n'est dans aucun test disparaissait
+            # du verdict (mesure du 2026-12-18 sur #32802, reprise en mode
+            # run : meme question, meme silence).
+            try:
+                payload = lectures.read_job_payload(int(job_id))
+                # Une charge utile lisible mais de structure inattendue n'est
+                # pas « aucun pas rouge » : la lecture n'a pas abouti. Seule
+                # une liste `steps[]` -- meme vide -- est une structure
+                # valide ; un `steps` absent ou d'un autre type se dit.
+                brut = payload.get("steps") if isinstance(payload, dict) else None
+                if not isinstance(brut, list):
+                    raise ValueError(
+                        "charge utile du job : `steps[]` absent ou de type "
+                        f"{type(brut).__name__}"
+                    )
+                steps = failing_steps(payload)
+            except Exception as exc:  # lecture impossible : le pas reste inconnu
+                payload_error = f"{type(exc).__name__}: {exc}"
         else:
             log_error = "aucun identifiant de job dans le job du run"
         name = job.get("name") or ""
@@ -104,8 +144,11 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
                 "failing_tests": parse_failing_tests(log),
                 "gate_checks": parse_gate_checks(log),
                 "dwell": parse_dwell(log),
+                "steps": steps,
                 "journal_illisible": bool(log_error),
                 "raison_illisible": log_error,
+                "charge_utile_illisible": bool(payload_error),
+                "raison_charge_utile": payload_error,
                 "url": job.get("html_url") or "",
             }
         )
@@ -195,6 +238,34 @@ def analyse_run(run_id: int, base_branch: str, lectures) -> dict:
     classification = classify_legs(
         legs, base_tests, base_verdict, base_checks, base_read_errors
     )
+    # Le rouge porte par un **PAS** du workflow (un script qui sort en 1, un
+    # garde-fou qui refuse) ne porte ni identifiant de test ni clause de
+    # gate : sans ces lignes, il disparait du verdict. C'est ce qui se
+    # produisait en mode PR (mesure du 2026-12-18 sur #32802) et le mode run
+    # rendait le meme silence.
+    base_green = bool(
+        base_verdict and not base_tests and not any(base_checks.values())
+    )
+    classification += classify_steps(run_jobs, base_green)
+    # Une charge utile illisible est **declaree** : le pas qui porte le
+    # rouge reste inconnu, et l'organe ne se tait pas sur une lecture qui a
+    # echoue.
+    for job in run_jobs:
+        if job.get("charge_utile_illisible"):
+            classification.append(
+                {
+                    "test": job["name"],
+                    "kind": "check",
+                    "verdict": "inconnu",
+                    "raison": (
+                        f"charge utile de la jambe rouge « {job['name']} » "
+                        f"illisible : {job['raison_charge_utile']} -- le pas "
+                        "qui porte le rouge reste inconnu"
+                    ),
+                    "remede": REMEDE_CHARGE_UTILE_ILLEGIBLE,
+                    "cause": "charge_utile_illisible",
+                }
+            )
     # Une jambe rouge dont le journal n'a pas pu etre lu sort en `inconnu` :
     # elle ne peut ni disparaitre ni se lire comme un verdict de contenu.
     for job in run_jobs:

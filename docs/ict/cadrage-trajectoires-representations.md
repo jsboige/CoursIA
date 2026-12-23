@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # ICT — Cadrage « trajectoires de représentations » : le pivot états → représentations (N2)
 
@@ -167,5 +167,5 @@ sur la *production* du représentant, non sur sa *forme*).
 - Grille 3-régimes (transversale, orthogonale au fil diachronique) : [`synthese-invariants-dissociations-obstructions.md`](synthese-invariants-dissociations-obstructions.md).
 - Matrice de dissociations (colonne `q_t` indexée par la généalogie, `W_t` distinct) : [`dissociations-matrix.md`](dissociations-matrix.md).
 - Jambes strate 5 : [ICT-17b](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) (grokking, #7258) · [ICT-21](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) (SAE, #5101) · [ICT-22](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb) (substrat LLM, #5102) · [ICT-23](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb) (persona, #5104) · [ICT-24](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (workspace, #5635) · [ICT-17](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb) (inoculation, #5105).
-- Cadrage `p̂`/`q_t` vs prégnance thomienne : [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) §3 (post-rectification A1, PR #7889).
+- `p̂`/`q_t` et prégnance thomienne : [note de rigueur d'ICT-0-Framing](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md#note-de-rigueur--prégnance-thomienne-vs-représentant-interne-p̂-audit-4-7733) ; pour la lecture en termes de recollement, [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md), section « Quand le recollement échoue — que mesure le désaccord ? ».
 - Issue-source : [#7396](https://github.com/jsboige/CoursIA/issues/7396) · Epic umbrella [#4588](https://github.com/jsboige/CoursIA/issues/4588).

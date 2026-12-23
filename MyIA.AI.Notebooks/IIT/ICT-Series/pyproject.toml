@@ -78,6 +78,8 @@ iit = [
                              # et antropy >=0.2.0 exige >=3.10 -- sans borne, pip
                              # resout 0.1.9 et la version validee diverge (cf.
                              # ../../requirements.txt, meme borne)
+    "gudhi>=3.6.0",          # nerf simplicial de ict/nerve_discriminant.py, charge
+                             # par ICT-09, ICT-09b, ICT-11, ICT-15j et ICT-15l
 ]
 # Strates LLM/SAE (ICT-21/22/24, ICT-SAE-JLens) -- GPU requis, optionnelles.
 # Note : `sae_traces` et `jlens_traces` sont des modules INTERNES du package
@@ -85,10 +87,29 @@ iit = [
 llm = [
     "torch",
     "transformers",
+    "datasets>=5.0",         # ICT-17 (jeu de donnees)
+    "trl>=1.10",             # ICT-17 (entrainement GRPO)
+    "peft>=0.13.0",          # ICT-17 (adaptateurs LoRA)
 ]
 # Dependances utilitaires ponctuelles (1-2 usages a travers la serie).
 extras = [
     "sympy",
+    "scikit-learn>=1.2",     # lentilles ICT-35 et ICT-36h
+    "joblib>=1.3.0",         # ICT-36h (calculs en parallele)
+    "fooof>=1.1",            # ICT-36f (parametrisation de spectres)
+    "rdflib>=7.0",           # ICT-46b (graphe RDF)
+    "owlrl>=0.4.0",          # ICT-46b (inference OWL RL)
+]
+# Analyse MEG de PharmacoMEG (ict/lsd_pharmacomeg.py, ICT-36j) : filtres, rejet
+# d'epoques, HFD/LZC et parametrisation de spectres. S'installe dans un env
+# Python 3.10+ a part de [iit] : `pip install -e ".[meg]"`.
+meg = [
+    "mne>=1.10",
+    "autoreject>=0.5",
+    "antropy>=0.2.1",        # higuchi_fd : 0.2.1 corrige un increment oublie
+                             # par courbe (HFD trop haute de 0,003 a 1200 Hz)
+    "numba>=0.57",
+    "fooof>=1.1",            # reglages scelles : fooof 1.1, pas specparam 2.0 (rc)
 ]
 # Suite de tests : `python -m pytest tests/` depuis ICT-Series/.
 dev = [

@@ -21,6 +21,7 @@ from payoff_rules import (  # noqa: E402
     momentum_12_1,
     overlap,
     select_arm,
+    sleeve_weights,
     top_n,
 )
 
@@ -167,6 +168,25 @@ def test_overlap_is_share_of_signal_found_in_twin():
     assert overlap(["A", "B", "C", "D"], ["B", "D", "X"]) == pytest.approx(0.5)
     assert overlap(["A"], []) == 0.0
     assert overlap([], ["A"]) is None
+
+
+def test_sleeve_weights_splits_equally_between_sleeves_then_titles():
+    w = sleeve_weights([["A", "B"], ["C", "D", "E", "F"]], invested=0.99)
+    assert w["A"] == pytest.approx(0.2475) and w["B"] == pytest.approx(0.2475)
+    assert w["C"] == pytest.approx(0.12375)
+    assert sum(w.values()) == pytest.approx(0.99)
+
+
+def test_sleeve_weights_cumulates_a_title_held_by_both_sleeves():
+    w = sleeve_weights([["A", "B"], ["B", "C"]], invested=1.0)
+    assert w == pytest.approx({"A": 0.25, "B": 0.5, "C": 0.25})
+
+
+def test_sleeve_weights_gives_an_empty_sleeve_share_to_the_other():
+    assert sleeve_weights([["A", "B"], []], invested=0.99) == pytest.approx({"A": 0.495, "B": 0.495})
+    assert sleeve_weights([[], []]) == {}
+    # Un doublon dans une poche ne double pas son poids.
+    assert sleeve_weights([["A", "A", "B"]], invested=1.0) == pytest.approx({"A": 0.5, "B": 0.5})
 
 
 def test_history_keeps_last_four_years_and_respects_publication_lag():

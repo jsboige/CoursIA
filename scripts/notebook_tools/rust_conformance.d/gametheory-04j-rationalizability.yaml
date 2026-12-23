@@ -2,8 +2,6 @@
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Rust.ipynb
-  known_differences:
-    - "2026-12-20 (myia-po-2026:CoursIA) #32246 : les trois en-tetes d'exercice existent cote Rust avec le meme libelle que cote Python (« Exercice 1 : IDSDS cardinal sur une 3×3 (Bonanno, exercice 5.12) », « Exercice 2 : vrai ou faux — mixtures de rationalisables (Bonanno, exercice 5.13) », « Exercice 3 : à trois joueurs, la croyance corrélée (Bonanno, exercice 5.14) ») ; leurs cellules sont des squelettes Rust qui affichent « Exercice N à compléter » sans marqueur de stub reconnu par l'organe count_exercises (pas de // TODO ni de // Indice), si bien que l'organe compte 0 exercice cote Rust. Les trois libelles idsds cardinal 3 3 bonanno 12, vrai faux mixtures rationalisables bonanno 13 et trois joueurs croyance correlee bonanno 14 sont donc declares absents cote Rust, bien que les trois exercices soient presents, ouverts et a completer. Presents, non reconnus par l'organe : angle mort de count_exercises sur les squelettes Rust (aucune forme println! ni { None } dans STUB_PATTERNS), voir #33091."
   measures:
     - id: python_runtime
       description: "Cellule 2 : versions Python affichées ; absence correspondante côté Rust"
@@ -212,17 +210,17 @@
           pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
     - id: idsds_trace
-      description: "Cellule 10 : trace IDSDS calculée par HiGHS, identique à la référence"
+      description: "Cellule 10 : trace IDSDS calculée par HiGHS, identique à la référence ; la figure qui suit le texte est hors mesure (le jumeau Rust ne porte pas matplotlib)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 10
-          pattern: "(?s)^(.*)"
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
         rust:
           cell: 10
-          pattern: "(?s)^(.*)"
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
     - id: nash_profile
       description: "Cellule 12 : profil d'équilibre pur (A,D) de G0"

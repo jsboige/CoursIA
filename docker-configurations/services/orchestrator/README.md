@@ -25,13 +25,21 @@ orchestrator/
 
 ### Construction et Démarrage
 
+**Sous Linux**, avant le premier démarrage, créer les dossiers montés (sinon Docker les
+crée au nom de root) et les donner à l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p ../shared/models ../shared/cache ../shared/outputs ../../logs
+sudo chown 1000:1000 ../shared/models ../shared/cache ../shared/outputs ../../logs
+```
+
 ```bash
 # Construction de l'image
 docker build -t genai-orchestrator:latest .
 
 # Démarrage du service avec Docker Compose
 cd docker-configurations/services/orchestrator
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Intégration avec Docker Compose
