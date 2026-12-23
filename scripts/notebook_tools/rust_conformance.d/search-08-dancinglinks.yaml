@@ -25,7 +25,7 @@
 #   - c58: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Constat : sur les pentominoes, le DLX est en moyenne environ 3.2x plus rapide qu »
 - name: "Search-08-DancingLinks"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Rust.ipynb
   measures:

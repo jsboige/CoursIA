@@ -1373,12 +1373,11 @@ jobs:
       # outcome comme bloquant (#32933), mais le rouge qu'il rend dit
       # « annulé », pas « mesure incomplète » : seul le plafond interne
       # produit le rc 124 nommé qui dit POURQUOI la mesure n'a pas eu lieu.
-      # La branche coûteuse est le `git grep` de `_referents` sur les six
-      # globs de surface : c'est la passe `-F` (noms entiers, TOUTES les
-      # surfaces) qui est la plus longue, pas l'ERE sur les seuls carnets.
-      # Mesure locale (clone COMPLET, pas un runner hébergé, sur l'arbre
-      # fusionné) : 11,6 s pour 5 noms ; ~0,3 à 0,45 s par nom au-delà
-      # (100 noms : 52,7 s ; 300 noms : 105,6 s).
+      # La branche coûteuse est la présélection de `_referents` : une lecture
+      # de toutes les surfaces, puis une passe ERE sur les carnets. Son coût
+      # suit la taille du corpus, plus le nombre de noms retirés (#31742).
+      # Mesure locale (clone COMPLET, pas un runner hébergé) : 26 s au total
+      # pour les 5 855 noms de #32023.
       # 540 s (9 min) reste sous le plafond du step (20 min) : le filet de
       # sécurité ne déclenche jamais avant le plafond interne, donc le rouge
       # nommé est toujours celui du step.
@@ -1389,9 +1388,8 @@ jobs:
       # queue = 34 min 17 s sur le run 50477254195) ; sous 25 min, le mur
       # tranchait avant le plafond interne et le dépassement devenait un
       # `cancelled` muet.
-      # Au-delà de ~1 500 noms -- un déplacement de masse comme #31742
-      # (~7 745 fichiers) -- le job finit en ROUGE NOMMÉ qui dit « mesure
-      # incomplète », jamais en vert muet.
+      # Un dépassement finit en ROUGE NOMMÉ qui dit « mesure incomplète »,
+      # jamais en vert muet.
       - name: "Chemins cités (diff de PR)"
         id: cited_paths
         if: github.event_name == 'pull_request'

@@ -31,7 +31,7 @@ Fresh backtest via QC Cloud MCP, 2026-08-14 (`RiskParity-Composite-2018-2025-ali
 | CAGR | **3.50%** | below buy-and-hold SPY over the period |
 | Max drawdown | **24.400%** | high |
 | Total net profit | **27.282%** (+$17,435) | over the period |
-| PSR (Probabilistic Sharpe Ratio) | **0.094%** | indistinguishable from noise |
+| PSR (Probabilistic Sharpe Ratio) | **0.094%** | a true Sharpe above 1 is very unlikely ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | Orders | 297 | real backtest |
 
 **Verdict of this measurement (2026-08-14): NO-BEATS.** It compared the strategy's CAGR (~3.5%) with SPY's double-digit CAGR over 2018-2025, without a SPY backtest or a test. The section [Verdict against held references](#verdict-against-held-references-21534) replaces it with a tested comparison: `NO BEATS` on the coded window, `INCONCLUSIVE` out of sample.

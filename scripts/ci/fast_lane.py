@@ -36,6 +36,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -111,6 +112,22 @@ GUARD_TIMEOUT_S = 600
 # le quota d'ecriture de l'API Checks.
 CHECK_RUN_RETRY_S = 8
 OUTPUT_LIMIT = 60000  # marge sous la limite de 65535 de l'API Checks
+# #25510 : la phase 1 lance plusieurs gardes de front. Plafond a 3 : les
+# runners maison sont bornes en CPU et en memoire, et la chaine la plus longue
+# (nav-chain, rendu markdown) borne de toute facon le gain au-dela.
+MAX_PHASE1_JOBS = 3
+
+
+def phase1_jobs() -> int:
+    """Nombre de gardes de phase 1 executes de front.
+
+    `FAST_LANE_JOBS` fixe la valeur (1 = execution en serie) ; absente ou
+    illisible, c'est le nombre de coeurs, plafonne a `MAX_PHASE1_JOBS`.
+    """
+    raw = os.environ.get("FAST_LANE_JOBS", "").strip()
+    if raw.isdigit() and int(raw) >= 1:
+        return int(raw)
+    return max(1, min(MAX_PHASE1_JOBS, os.cpu_count() or 1))
 
 # Le nom d'un garde est un NOM DE CHECK-RUN (display string), jamais un nom de
 # fichier : il peut porter des caracteres que le systeme de fichiers refuse.
@@ -1202,24 +1219,22 @@ def main(argv: list[str] | None = None) -> int:
             ctx["name_status_file"] = str(ns_path)
 
     # -- phase 1 : HEAD, aucun garde ne mute l'arbre -------------------------
-    for guard in selected:
-        if guard.commenters:
-            rc, log, failures = run_effects(guard, ctx, args.dry_run)
-            effect_failures.extend(f"{guard.name} / {f}" for f in failures)
-            results[guard.name] = (rc, log)
-            print(f"[fast-lane] effets {guard.name} : exit {rc}"
-                  f"{' (detecteur en panne)' if failures else ''}")
-            continue
+    def scan_head(guard: Guard) -> tuple[int, str, str, str | None]:
+        """Un garde de phase 1 -> (rc, log, ligne de journal, cle a memoriser).
+
+        Appelee depuis plusieurs fils (#25510) : elle ne lit que des donnees
+        figees (`ctx`, `changed`, `cache`) et n'ecrit rien de partage. Resultats,
+        cache et journal sont ecrits par le fil principal, dans l'ordre du
+        registre.
+        """
         if guard.pre_argv:
             # Pre-controle (self-test du detecteur, #11685) : un rc non nul
             # EST le verdict du garde et le scan n'est pas execute -- un
             # detecteur qui ne prouve pas qu'il tire ne doit pas rendre vert.
             rc, log = run_argv(guard.pre_argv, ctx)
             if rc != 0:
-                results[guard.name] = (rc, log)
-                print(f"[fast-lane] pre-contrôle {guard.name} : exit {rc} "
-                      "-- garde non execute")
-                continue
+                return rc, log, (f"[fast-lane] pre-contrôle {guard.name} : "
+                                 f"exit {rc} -- garde non execute"), None
         if guard.iterates_paths:
             # Fidelite aux boucles d'origine : les workflows iteratifs
             # sautent les fichiers SUPPRIMES par la PR (`[ -f "$nb" ] ||
@@ -1242,39 +1257,58 @@ def main(argv: list[str] | None = None) -> int:
                                    tuple(arg_paths))
                 hit = cache.get(key)
                 if hit is not None and hit[0] == 0:
-                    results[guard.name] = (0, hit[1])
-                    print(f"[fast-lane] cache {guard.name} : exit 0 "
-                          f"({len(arg_paths)} fichier(s), verdict reutilise)")
-                    continue
+                    return 0, hit[1], (
+                        f"[fast-lane] cache {guard.name} : exit 0 "
+                        f"({len(arg_paths)} fichier(s), verdict reutilise)"
+                    ), None
             rc, log = run_iter(guard.argv, arg_paths, ctx,
                                warn_rc=guard.warn_rc,
                                fail_on_all_warn=guard.fail_on_all_warn)
-            results[guard.name] = (rc, log)
-            print(f"[fast-lane] phase 1 {guard.name} (iter sur {len(arg_paths)} "
-                  f"fichier(s)) : exit {rc}")
-            if key is not None and rc == 0:
-                cache[key] = [rc, log]
-            continue
+            return rc, log, (f"[fast-lane] phase 1 {guard.name} (iter sur "
+                             f"{len(arg_paths)} fichier(s)) : exit {rc}"), key
         key = None
         if cache_active and not guard.delta_argv:
             key = _verdict_key(head_tree, base_sha_resolved, guard)
             hit = cache.get(key)
             if hit is not None and hit[0] == 0:
-                results[guard.name] = (0, hit[1])
-                print(f"[fast-lane] cache {guard.name} : exit 0 "
-                      "(verdict reutilise)")
-                continue
+                return 0, hit[1], (f"[fast-lane] cache {guard.name} : exit 0 "
+                                   "(verdict reutilise)"), None
         rc, log = run_argv(guard.argv, ctx)
         if guard.delta_argv:
             dest = tmp / f"{tmp_id(guard.name)}.head.json"
             dest.write_text(payload_of(log), encoding="utf-8")
-            head_json[guard.name] = str(dest)
-            print(f"[fast-lane] phase 1 (HEAD) {guard.name} : scan capture")
-        else:
+            return rc, log, (f"[fast-lane] phase 1 (HEAD) {guard.name} : "
+                             "scan capture"), None
+        return rc, log, f"[fast-lane] phase 1 {guard.name} : exit {rc}", key
+
+    # Les detecteurs a effets de bord (`commenters`) ecrivent sur la PR : ils
+    # restent en serie, a leur rang, dans le fil principal.
+    jobs = phase1_jobs()
+    pool = ThreadPoolExecutor(max_workers=jobs) if jobs > 1 else None
+    try:
+        pending = {g.name: pool.submit(scan_head, g)
+                   for g in selected if pool and not g.commenters}
+        for guard in selected:
+            if guard.commenters:
+                rc, log, failures = run_effects(guard, ctx, args.dry_run)
+                effect_failures.extend(f"{guard.name} / {f}" for f in failures)
+                results[guard.name] = (rc, log)
+                print(f"[fast-lane] effets {guard.name} : exit {rc}"
+                      f"{' (detecteur en panne)' if failures else ''}")
+                continue
+            rc, log, line, key = (pending[guard.name].result() if pool
+                                  else scan_head(guard))
+            print(line)
+            head = tmp / f"{tmp_id(guard.name)}.head.json"
+            if guard.delta_argv and line.endswith("scan capture"):
+                head_json[guard.name] = str(head)
+                continue
             results[guard.name] = (rc, log)
-            print(f"[fast-lane] phase 1 {guard.name} : exit {rc}")
             if key is not None and rc == 0:
                 cache[key] = [rc, log]
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
 
     if args.cache:
         _cache_save(cache_path, cache)
