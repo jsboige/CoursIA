@@ -5,8 +5,9 @@
 # rejoue exactement les memes matrices et les memes calculs que le jumeau
 # Python (NumPy) : tests de supermodularite et de differences croissantes,
 # correspondances de meilleure reponse, treillis des equilibria purs,
-# balayage en theta et Gale-Shapley. Les deux cotes partagent les memes
-# index de cellule (0-39) ; le C# a son propre decoupage et n'est pas
+# balayage en theta et Gale-Shapley. Le jumeau Python porte une
+# cellule brute de vignette en tete : ses index valent ceux du Rust + 1.
+# Le C# a son propre decoupage et n'est pas
 # compare ici (conformance Rust = Python + Rust, comme l'exige le schema).
 # Les formateurs Rust (py_bool, py_tuple2, py_list_tuples, py_list_br,
 # py_dict_str) reproduisent le repr Python, donc les sorties se lisent
@@ -27,7 +28,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "standard / modernisation : supermodulaire=(True|False)"
           transform: text
         rust:
@@ -40,7 +41,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "standard / modernisation : supermodulaire=True  \\| differences croissantes=True  \\| violations=\\((\\d+), (\\d+)\\)"
           transform: text
         rust:
@@ -53,7 +54,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\(\\d+, (\\d+)\\)"
           transform: int
         rust:
@@ -66,7 +67,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "BR\\(b\\), pour b = 0\\.\\.1 : (\\[.*\\])"
           transform: text
         rust:
@@ -79,7 +80,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "BR\\(b\\), pour b = 0\\.\\.9 : (\\[.*\\])"
           transform: text
         rust:
@@ -92,7 +93,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Equilibria purs        : (\\[.*\\])"
           transform: text
         rust:
@@ -105,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Nombre d'equilibria    : (\\d+)"
           transform: int
         rust:
@@ -118,7 +119,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Plus petit equilibre   : (\\(\\d+, \\d+\\))"
           transform: text
         rust:
@@ -131,7 +132,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "Plus grand equilibre   : (\\(\\d+, \\d+\\))"
           transform: text
         rust:
@@ -144,7 +145,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\(1, 2\\) \\^ \\(2, 1\\) = (\\(\\d+, \\d+\\))"
           transform: text
         rust:
@@ -157,7 +158,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\(1, 2\\) v \\(2, 1\\) = (\\(\\d+, \\d+\\))"
           transform: text
         rust:
@@ -170,7 +171,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "1\\.00 \\| (\\[.*\\])"
           transform: text
         rust:
@@ -183,7 +184,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "2\\.00 \\| (\\[.*\\])"
           transform: text
         rust:
@@ -196,7 +197,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "3\\.00 \\| (\\[.*\\])"
           transform: text
         rust:
@@ -209,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "Nombre de matchings stables : (\\d+)"
           transform: int
         rust:
@@ -222,7 +223,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "Gale-Shapley, hommes proposants : (\\{.*\\})"
           transform: text
         rust:
@@ -235,7 +236,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "Gale-Shapley, femmes proposantes : (\\{.*\\})"
           transform: text
         rust:
@@ -262,7 +263,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "Exercice 1 à compléter"
           transform: text
         rust:
@@ -275,7 +276,7 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "Exercice 4 à compléter"
           transform: text
         rust:
