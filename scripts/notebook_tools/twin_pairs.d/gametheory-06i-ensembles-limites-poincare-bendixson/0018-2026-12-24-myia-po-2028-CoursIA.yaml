@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 7fafb1804e7945b87d215f58036c564c7be1a8f2
+csharp_sha: 898786fe7ce50ed603a41f5b34ec4f70fefa2e97
+content_python_sha: 43e33dd5ac0f42a533333097fa597084fba56debe4f0e03efd9e14bc7410a7c7
+content_csharp_sha: 6d831c4d1ed029dbab148cd85edef0323b5ef2219653df67bc2cadd3cf2e5c06
+reason: 'Jumeau C# seul modifie : liens de navigation (6-EvolutionTrust et 3b pointent
+  vers les versions C#). Aucune cellule de code ni sortie touchee ; jumeau Python
+  inchange.'
+audit_kind: manual
