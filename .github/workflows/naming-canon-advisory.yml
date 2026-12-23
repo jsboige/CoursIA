@@ -50,7 +50,7 @@ jobs:
             "refs/pull/${PR_NUMBER}/head"
           git -C "$checkout_dir" config core.sparseCheckout true
           git -C "$checkout_dir" config core.sparseCheckoutCone true
-          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n' \
+          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n/scripts/translation/\n' \
             > "$checkout_dir/.git/info/sparse-checkout"
           git -C "$checkout_dir" checkout --detach FETCH_HEAD
 
