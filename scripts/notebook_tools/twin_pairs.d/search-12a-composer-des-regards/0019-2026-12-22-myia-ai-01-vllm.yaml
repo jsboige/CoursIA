@@ -7,7 +7,7 @@ content_csharp_sha: 09f94fc81e48f12c7a482eb3be70b3a632ca362fac00bbf356670c2e0981
 rust_sha: 01d40a3b03feb04091eb8c27fad54bba21394c18
 content_rust_sha: e5965adbb39f23ceef7a5de5249babc5eefa2611bc4daf44a71b74902981ea9f
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Search-12a-Composer-Regards-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards.ipynb
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb
   (libellé « Version Rust », cellules 0,27) ; comparée exactement au jumeau du commit
   parent (blob 0d2b40c58dc4, contenu identique au content_python_sha attesté 16e216b6817d
   — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 27ee1e63bbc0

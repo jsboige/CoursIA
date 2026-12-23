@@ -3010,7 +3010,7 @@ layout: section
 - **Théorie formelle (Lean)** : `ML/learning_theory_lean/` — PAC, perceptron, flot de gradient
 - **ML.NET** (C#) : `ML/ML.Net/` — classification, régression, clustering
 - **Reinforcement Learning** : `ML/ApprentissageParRenforcement/` — CartPole, DQN, Stable Baselines3
-- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb`
+- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb`
 - **Deep Learning et GenAI** : `GenAI/` — transformers, diffusion, LLMs
 - **Post-training LLM** : `GenAI/PostTraining/` — SFT, DPO, GRPO, RLVR
 - **Probabilités et inférence** : `Probas/` — Infer.NET, réseaux bayésiens

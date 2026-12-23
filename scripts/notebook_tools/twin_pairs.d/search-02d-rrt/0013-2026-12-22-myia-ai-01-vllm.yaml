@@ -7,7 +7,7 @@ content_csharp_sha: ef5b887600cdfff0d8a8e4aa2c5f0d1c1f4e72e384f9844e2cdd4b18bb5e
 rust_sha: f25063ff0b94d5aa87c3f6a230bc470f9a2e091d
 content_rust_sha: c1c5d34db0ff82b568bed2ec0cfacd4303b210558addb27037279af2089b031d
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
-  de [Search-02d-RRT-Recherche-Continue-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue.ipynb
+  de [Search-02d-RRT-Recherche-Continue-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb
   (libellé « Version Rust, version Rust », cellules 0,26) ; comparée exactement au
   jumeau du commit parent (blob fe84bc95d8d9, contenu identique au content_python_sha
   attesté ec2096f23a74 — hors métadonnées de premier niveau, à canonicalisation près

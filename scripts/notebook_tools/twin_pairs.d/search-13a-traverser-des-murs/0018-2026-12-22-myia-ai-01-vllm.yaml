@@ -5,7 +5,7 @@ csharp_sha: c82a0abf83826d29af4323ff1c90d9a936e42d68
 content_python_sha: dc300a4f42a7bda6e7acbf0134e0aa33bcb606ed9622ebb736ddcea99a514b0b
 content_csharp_sha: 973f3821471acdbaf24935e16e51c384c34707d51036a8e21fdbe1db18140f2e
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
-  de [Search-13a-Traverser-Murs-Certifies-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies.ipynb
+  de [Search-13a-Traverser-Murs-Certifies-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb
   (libellé « Version Rust, version Rust », cellules 0,37) ; comparée exactement au
   blob attesté 10799f1ac53c / contenu aad1e090ca3e (attestation scripts/notebook_tools/twin_pairs.d/search-13a-traverser-des-murs/0017-2026-12-21-myia-po-2023-CoursIA-2.yaml)
   : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
