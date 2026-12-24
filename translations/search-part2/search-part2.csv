@@ -1305,18 +1305,6 @@ print(""="" * 50)
 sol = backtracking_search_verbose(small_csp)
 print(f""\nSolution : {sol}"")
 print(f""Assignations tentees : {small_csp.n_assigns}"")",,,,,,,,e3deb776113ecc4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,bdb687f0,markdown,fr,18037145c59a79c7,"### Interprétation : trace du backtracking
-
-La trace montre le processus de décision pas à pas :
-
-1. L'algorithme assigne une valeur à la première variable
-2. Il détecte les conflits immédiatement grâce à la vérification de consistance
-3. Quand un conflit survient sur toutes les valeurs, il revient en arrière (backtrack)
-
-**Observations** :
-- Les conflits sont détectés **dès l'assignation**, pas à la fin
-- Le ""backtrack"" est visible dans la trace par les retours en arrière
-- L'indentation montre la profondeur de recursion",,,,,,,,18037145c59a79c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,l07u2toghu,markdown,fr,e467b369a295dea0,"### 4.3 Visualisation du processus de backtracking
 
 Visualiser l'arbre de recherche du backtracking permet de comprendre comment l'algorithme explore et élague l'espace de solutions.
@@ -1477,21 +1465,6 @@ print(f""Nombre de valeurs rejetees : {sum(1 for n in viz.nodes if n[3] == 'fail
 
 # Afficher l'arbre (limite a profondeur 4 pour lisibilite)
 viz.draw(max_depth=4, title=""Arbre de Backtracking - Coloration Australie"")",,,,,,,,3675ce2944f43455,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,tgyto74w32o,markdown,fr,19151ab5395b576a,"### Interprétation de la visualisation
-
-L'arbre de recherche montre :
-
-- **Noeuds verts** : Assignations réussies (la valeur est cohérente avec l'assignation partielle)
-- **Noeuds rouges** : Assignations échouées (conflit détecté immédiatement)
-- **Profondeur** : Correspond au nombre de variables assignées
-- **Largeur** : Correspond aux différentes valeurs essayees pour chaque variable
-
-**Observations clés** :
-
-1. L'élagage est visible : les branches rouges sont coupées dès qu'un conflit est détecté
-2. Le backtrack se produit quand toutes les valeurs d'une variable echouent
-3. L'ordre des variables influence la forme de l'arbre (variables a petit domaine en premier = arbre plus etroit)
-",,,,,,,,19151ab5395b576a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,67a79e8a,markdown,fr,d14c8056fe0a4c63,"***
 
 ## 5. Heuristiques : MRV et LCV (~8 min)
@@ -1736,21 +1709,6 @@ print(f""Verification           : {'VALIDE' if csp_queens.is_solution(sol_queens
 
 draw_queens(sol_queens, n, f""Solution des {n}-Reines ({csp_queens.n_assigns} assignations)"")
 plt.show()",,,,,,,,b28cb659de097ed7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,39daf9c3,markdown,fr,1d1b6582b0a5475f,"### Interprétation : 8-Reines
-
-**Sortie obtenue** : le backtracking avec MRV + LCV résout les 8-Reines en 677 assignations.
-
-| Mesure | Valeur |
-|--------|--------|
-| Espace brut | $8^8 = 16\,777\,216$ |
-| Plain backtracking | 876 assignations |
-| + MRV | 572 assignations |
-| + MRV + LCV | 677 assignations |
-
-**Points clés** :
-1. L'echiquier montre qu'aucune reine n'est sur la même ligne, colonne ou diagonale
-2. La modélisation CSP (une variable par colonne) résout le problème en ~$10^3$ assignations au lieu des $16{,}8$ millions de l'espace brut
-3. MRV (876 -> 572) réduit nettement le compte ; en revanche, ajouter LCV le remonte à 677 : l'ordonnancement des valeurs par LCV est ici moins favorable que l'ordre naïf combiné à MRV -- c'est un effet connu, l'ordonnancement des valeurs étant moins robuste que celui des variables",,,,,,,,1d1b6582b0a5475f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,8b79451e,code,fr,812d07eb06dd86c6,"# Comparaison des variantes sur les deux problemes
 def benchmark_csp(make_csp_func, csp_name, csp_args=None):
     """"""Benchmark des variantes de backtracking sur un CSP.""""""
@@ -1980,22 +1938,6 @@ plt.suptitle(f""Les {len(queens_solutions)} solutions du probleme des {n}-Reines
              fontsize=14, fontweight='bold')
 plt.tight_layout()
 plt.show()",,,,,,,,40a815e32a624d58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,feb7518b,markdown,fr,8261db7eca9ef64c,"### Interprétation : 4-Reines avec la bibliothèque
-
-**Sortie obtenue** : le problème des 4-Reines a exactement 2 solutions (symetriques l'une de l'autre).
-
-| Aspect | Valeur |
-|--------|--------|
-| Solutions | 2 (symetrie miroir) |
-| Espace brut | $4^4 = 256$ |
-| Code | ~10 lignes vs ~50 en manuel |
-
-**Points clés** :
-1. La bibliothèque gère automatiquement le backtracking et les heuristiques
-2. `getSolutions()` retourne la liste exhaustive des solutions
-3. En production, on préfère utiliser une bibliothèque pour gagner en fiabilité et en temps de développement
-
-> **Quand utiliser quoi ?** Implémentation manuelle pour **apprendre** les mécanismes. Bibliothèque pour **résoudre** des problèmes réels.",,,,,,,,8261db7eca9ef64c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,nav-restored,markdown,fr,ef24f17d5c313737,"***
 
 **Navigation** : [<< Search-5 GeneticAlgorithms](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | [Index CSP](README.md) | [CSP-2-Consistance >>](CSP-02-Consistency-Python.ipynb) | [jumeau Rust](CSP-01-Fundamentals-Rust.ipynb)
@@ -5466,8 +5408,6 @@ def draw_gantt(schedule, capacity, title=""Diagramme de Gantt""):
     plt.show()
 
 draw_gantt(schedule, capacity, ""Ordonnancement optimal - 4 taches, 2 machines"")",,,,,,,,07ed7e36eafd032f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,2iu8j8r9vmh,markdown,fr,f302ae654e021749,"Après avoir défini la contrainte Cumulative, nous allons visualiser l'ordonnancement résultant.
-",,,,,,,,f302ae654e021749,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,cumulative-interp,markdown,fr,dd90ac261cce6eea,"### Interprétation : lecture du Gantt, makespan et profil de charge
 
 **Sortie obtenue** : le diagramme de Gantt montre l'ordonnancement optimal et le profil de charge.
@@ -5768,8 +5708,6 @@ print()
 print(""Comparaison avec notre backtracking (CSP-1) :"")
 print(""  - Backtracking + MRV : N=12 peut prendre des secondes"")
 print(""  - CP-SAT : N=100 en quelques millisecondes"")",,,,,,,,3a0c6f534e90d3ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,w2lk5hu7uc,markdown,fr,d272f865a311da5f,"Nous allons maintenant évaluer la scalabilité de la contrainte AllDifferent sur des instances de N-Reines croissantes.
-",,,,,,,,d272f865a311da5f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale-interp,markdown,fr,9df036b6a876d933,"### Interpretation : CP-SAT vs backtracking
 
 **Sortie obtenue** : le temps de resolution croit (Runtime *machine-dep*) de N=8 a N=100. CP-SAT reste praticable jusqu'a N=100 (Runtime *machine-dep*), la ou le backtracking devient intraitable.
@@ -6326,8 +6264,6 @@ if best_sol:
 
 plt.tight_layout()
 plt.show()",,,,,,,,4ee901e203e43470,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nbq7h7xm8ib,markdown,fr,c0b0c05b18708700,"Après avoir implémenté LNS, nous allons visualiser son amélioration progressive de la solution.
-",,,,,,,,c0b0c05b18708700,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,lns-interp,markdown,fr,8dfbf1beb2fefbfe,"### Interpretation : LNS pour l'ordonnancement
 
 **Sortie obtenue** : la solution initiale calculee par l'heuristique gloutonne LPT donne un makespan de **20**, au-dessus de la borne inferieure $\lceil 76/4 \rceil = 19$. La courbe de convergence montre alors une **vraie amelioration** : LNS fait chuter le makespan de 20 a 19 (la borne inferieure, donc l'optimum) des l'itération 6, en liberant les tâches $[3, 6, 8, 11]$ puis en re-optimisant le sous-problème avec CP-SAT.
@@ -6515,8 +6451,6 @@ if planning:
                    ""Emploi du temps optimal"")
 else:
     print(""Pas de solution a visualiser."")",,,,,,,,9232dd0d0cfc322e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,e7odetcr96k,markdown,fr,946f42b471556b06,"Après avoir défini le modèle combiné, nous allons visualiser la solution de planification de cours.
-",,,,,,,,946f42b471556b06,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,combined-interp,markdown,fr,43102986f73e309f,"### Interpretation : planification de cours
 
 **Sortie obtenue** : un emploi du temps complet respectant toutes les contraintes et maximisant les préférences.
@@ -6714,11 +6648,6 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,39e38657,markdow
 
 Les exercices 4 a 6 (sections précédentes) vous ont fait mettre en pratique ces techniques sur SEND+MORE=MONEY, le cassage de symetries et un mini-VRP.
 ",,,,,,,,0996e00bfbfe6b39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,1f4c1044,markdown,fr,48335188d126d279,"## Resume et perspectives
-
-Ce notebook a couvert les techniques avancees de programmation par contraintes : contraintes globales (AllDifferent, Cumulative, Circuit, Table), solveur industriel CP-SAT, cassage de symetries et recherche a grand voisinage (LNS). Ces outils sont aujourd'hui au coeur d'applications industrielles critiques : ordonnancement d'ateliers, planification de personnel, routage de vehicules, conception de circuits.
-
-La transition est naturelle vers la sous-serie **Applications** (N-Queens a grande echelle, Nurse Scheduling, Job-Shop, VRP) et la serie **Sudoku**, ou ces mêmes techniques sont deployees sur des problemes concrets de taille reelle. Le fil conducteur reste le même : modeliser finement les contraintes du domaine, exploiter la structure du problème, et laisser le solveur explorer efficacement l'espace des solutions.",,,,,,,,48335188d126d279,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,473f905b,markdown,fr,829e977479b61a56,"## À retenir
 
 Ce notebook a couvert les techniques avancées de programmation par contraintes au-delà du backtracking manuel : les **contraintes globales** (AllDifferent, Cumulative, Circuit, Table), le solveur industriel **OR-Tools CP-SAT**, le **cassage de symétries**, la **réification**, les **set variables** et trois techniques qui exploitent la **structure du problème** — backjumping, coupe-cycle, décomposition arborescente.
@@ -6796,62 +6725,6 @@ Le solveur est chargé via le package officiel `Google.OrTools` (Apache-2.0, mai
 ### Pourquoi CP-SAT natif pour l'ordonnancement
 
 Le scheduling (`IntervalVar`, `NoOverlap`, `Cumulative`) est natif en CP-SAT : c'est le terrain où OR-Tools brille pour l'ordonnancement (design option b, [#4956](https://github.com/jsboige/CoursIA/issues/4956)). La route alternative — Choco-solver (Java) via IKVM — est démontrée dans les binômes CSP-1/2/3/5/7 de cette même série et dans [Sudoku-11-Choco-CSharp](../../Sudoku/Sudoku-11-Choco-CSharp.ipynb) : les deux sont des moteurs SOTA réels, le choix est documenté par binôme dans le registre de parité.",,,,,,,,1a5f8c8dae305d91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb,7f2ca686,code,fr,cf255e109854a395,"// Configuration IKVM 8.15.0 pour Choco-solver -- exécution réelle en-kernel (See #4956, See #3801)
-//
-// Deux verrous documentés dans #4711 (Sudoku-11) sont levés ici :
-//   1. Conflit System.Text.Json 8.0.0.5 : on charge IKVM via NuGet (et non des DLL IKVM locales
-//      qui épinglaient 8.0.0.5), ce qui laisse le kernel résoudre une version compatible.
-//   2. ""Could not locate ikvm home path"" : IKVM 8.15 ne consulte PAS la variable d'env IKVM_HOME ;
-//      il lit AppContext[""IKVM.Home""]. On assemble le home complet (fusion de l'image arch-indépendante
-//      any/any -- classes + tzdb.dat -- et de l'image native win-x64) puis on le déclare via AppContext,
-//      AVANT tout premier appel Java (l'init de la JVM se déclenche au premier type java.*, en cellule suivante).
-#r ""nuget: IKVM, 8.15.0""
-#r ""nuget: IKVM.Image, 8.15.0""
-#r ""nuget: IKVM.Image.runtime.win-x64, 8.15.0""
-
-using System.IO;
-
-string ikvmVer = ""8.15.0"", ikvmRid = ""win-x64"";
-string nugetRoot = Environment.GetEnvironmentVariable(""NUGET_PACKAGES"")
-    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "".nuget"", ""packages"");
-string ikvmBaseAny = Path.Combine(nugetRoot, ""ikvm.image"", ikvmVer, ""ikvm"", ""any"", ""any"");
-string ikvmArchDir = Path.Combine(nugetRoot, ""ikvm.image.runtime."" + ikvmRid, ikvmVer, ""ikvm"", ""any"", ikvmRid);
-string ikvmHome    = Path.Combine(Path.GetTempPath(), ""ikvm-home-"" + ikvmVer + ""-"" + ikvmRid);
-
-void IkvmCopyMerge(string src, string dst)
-{
-    foreach (var d in Directory.GetDirectories(src, ""*"", SearchOption.AllDirectories))
-        Directory.CreateDirectory(d.Replace(src, dst));
-    foreach (var f in Directory.GetFiles(src, ""*"", SearchOption.AllDirectories))
-    {
-        var t = f.Replace(src, dst);
-        Directory.CreateDirectory(Path.GetDirectoryName(t));
-        File.Copy(f, t, overwrite: true);
-    }
-}
-
-if (Directory.Exists(ikvmBaseAny) && Directory.Exists(ikvmArchDir))
-{
-    Directory.CreateDirectory(ikvmHome);
-    IkvmCopyMerge(ikvmBaseAny, ikvmHome);   // classes Java + tzdb.dat (arch-indépendant)
-    IkvmCopyMerge(ikvmArchDir, ikvmHome);   // bibliothèques natives win-x64 (bin/ + lib/)
-}
-AppContext.SetData(""IKVM.Home"", ikvmHome);
-
-bool tzdbOk = File.Exists(Path.Combine(ikvmHome, ""lib"", ""tzdb.dat""));
-Console.WriteLine(""IKVM 8.15.0 prêt (home="" + Path.GetFileName(ikvmHome) + "", tzdb="" + tzdbOk + "") - Choco-solver charge"");",,,,,,,,cf255e109854a395,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb,24fa8629,code,fr,f6a201b820c9ebac,"// DLL Choco-solver pré-compilée : référencée ici (après la config IKVM), avant les imports de namespaces.
-#r ""org.chocosolver.solver.dll""
-
-// Imports Choco via IKVM (espaces de noms Java mappés vers .NET)
-using System;
-using System.Linq;
-using System.Collections.Generic;
-
-// Désambiguïsation : org.chocosolver.solver.variables.Task vs System.Threading.Tasks.Task
-using Task = System.Threading.Tasks.Task;
-
-Console.WriteLine(""Choco-solver via IKVM 8.15.0 - Prêt pour ordonnancement industriel"");",,,,,,,,f6a201b820c9ebac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb,aa38fd1d,markdown,fr,73bebfd3a9b990e9,## Configuration OR-Tools CP-SAT (solveur natif .NET),,,,,,,,73bebfd3a9b990e9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb,c56bcec5,code,fr,c131443a9acfaf99,"// Configuration OR-Tools CP-SAT (solveur natif .NET, NuGet -- pas de bridge IKVM)
 // Le scheduling (IntervalVar / NoOverlap / Cumulative) est natif en CP-SAT :
@@ -11610,88 +11483,6 @@ Description NL → LLM → Structure JSON → Génération Code CSP → Résolut
 
 ### Exemple: Génération de Modèle
 La section 4.1 interroge réellement un service vLLM en *function-calling* ; la section 4.2 conserve le mock de référence, qui garde la forme attendue et sert de repli lorsque le service n'est pas joignable.",,,,,,,,0fb77239d9ee1c3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-06-Hybridization-Python.ipynb,1b5cf512,code,fr,21b63980e3b7bbf9,"# Simulation de sortie LLM pour un problème de planification
-llm_output = {
-    ""problem_type"": ""scheduling"",
-    ""description"": ""Planifier 3 tâches sur 2 machines avec contraintes de précédence"",
-    ""variables"": [
-        {""name"": ""start_A"", ""type"": ""int"", ""domain"": [0, 20]},
-        {""name"": ""start_B"", ""type"": ""int"", ""domain"": [0, 20]},
-        {""name"": ""start_C"", ""type"": ""int"", ""domain"": [0, 20]}
-    ],
-    ""intervals"": [
-        {""name"": ""task_A"", ""start"": ""start_A"", ""duration"": 3, ""machine"": 0},
-        {""name"": ""task_B"", ""start"": ""start_B"", ""duration"": 4, ""machine"": 0},
-        {""name"": ""task_C"", ""start"": ""start_C"", ""duration"": 2, ""machine"": 1}
-    ],
-    ""constraints"": [
-        {""type"": ""precedence"", ""before"": ""task_A"", ""after"": ""task_C""},
-        {""type"": ""no_overlap"", ""machine"": 0}
-    ],
-    ""objective"": {""type"": ""minimize"", ""target"": ""makespan""}
-}
-
-def build_model_from_llm_output(llm_spec: Dict) -> Tuple[cp_model.CpModel, Dict]:
-    """"""
-    Construit un modèle CP-SAT à partir d'une spécification LLM.
-    """"""
-    model = cp_model.CpModel()
-    horizon = 20
-    
-    # Création des variables
-    variables = {}
-    for var_spec in llm_spec['variables']:
-        variables[var_spec['name']] = model.NewIntVar(
-            var_spec['domain'][0], 
-            var_spec['domain'][1], 
-            var_spec['name']
-        )
-    
-    # Création des intervalles
-    intervals = {}
-    machine_intervals = {}
-    for int_spec in llm_spec['intervals']:
-        start_var = variables[int_spec['start']]
-        end_var = model.NewIntVar(0, horizon, f""end_{int_spec['name']}"")
-        interval = model.NewIntervalVar(
-            start_var, int_spec['duration'], end_var, int_spec['name']
-        )
-        intervals[int_spec['name']] = (start_var, end_var, interval)
-        
-        machine = int_spec['machine']
-        if machine not in machine_intervals:
-            machine_intervals[machine] = []
-        machine_intervals[machine].append(interval)
-    
-    # Ajout des contraintes
-    for con_spec in llm_spec['constraints']:
-        if con_spec['type'] == 'precedence':
-            before_end = intervals[con_spec['before']][1]
-            after_start = intervals[con_spec['after']][0]
-            model.Add(after_start >= before_end)
-        elif con_spec['type'] == 'no_overlap':
-            machine = con_spec['machine']
-            model.AddNoOverlap(machine_intervals[machine])
-    
-    # Objectif
-    if llm_spec['objective']['type'] == 'minimize':
-        if llm_spec['objective']['target'] == 'makespan':
-            makespan = model.NewIntVar(0, horizon, 'makespan')
-            all_ends = [intervals[k][1] for k in intervals]
-            model.AddMaxEquality(makespan, all_ends)
-            model.Minimize(makespan)
-    
-    return model, intervals
-
-# Construction et résolution
-model, intervals = build_model_from_llm_output(llm_output)
-solver = cp_model.CpSolver()
-status = solver.Solve(model)
-
-print(f""Status: {'OPTIMAL' if status == cp_model.OPTIMAL else 'FEASIBLE' if status == cp_model.FEASIBLE else 'INFEASIBLE'}"")
-if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
-    for name, (start, end, _) in intervals.items():
-        print(f""  {name}: [{solver.Value(start)}, {solver.Value(end)}]"")",,,,,,,,21b63980e3b7bbf9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-06-Hybridization-Python.ipynb,0b579d13,markdown,fr,17ed5afbe4852e43,"### Interpretation : LLM + CSP pour la modélisation conversationnelle
 
 **Sortie obtenue** : le modèle CP-SAT construit depuis la specification LLM trouve un ordonnancement optimal.
@@ -14609,10 +14400,6 @@ Console.WriteLine(""Enum Allen + table de composition chargees."");
 Console.WriteLine($""  - 13 relations : {Enum.GetNames(typeof(AllenRelation)).Length}"");
 Console.WriteLine($""  - Entrees table (manuelle, controle de l'Exemple 1) : {AllenTable.COMPOSITION.Count}"");
 ",,,,,,,,a2b54ac8a4c337d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb,59b19ae7,markdown,fr,df7f8cb08f0178ea,"### Interpretation : Relations d'Allen
-
-Les **13 relations** couvrent l'exhaustivite de tous les positionnements possibles entre 2 intervalles. La **transitivite** de la relation `equals` reflete le fait qu'un intervalle est transparent (egal a lui-même). Les compositions non triviales (`Overlaps o Overlaps`) peuvent degenerer en plusieurs relations, ce qui reflete l'incertitude temporelle inherente au problème.
-",,,,,,,,df7f8cb08f0178ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb,ad397beb,markdown,fr,596f4162a52f315b,***,,,,,,,,596f4162a52f315b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb,20747c70,markdown,fr,5a4935b5db058907,"## Section 2 : Simple Temporal Problem (STP) + Floyd-Warshall
 
@@ -20629,12 +20416,6 @@ if queen_ok:
 else:
     print(""Pas de solution trouvee."")
 ",,,,,,,,b0d319e1708f67eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,ca6c8261,markdown,fr,e4662e47a61e9fa1,"### Lecture du resultat : 8-Reines avec Choco
-
-**Sortie obtenue** : une solution valide des 8-Reines, quasi instantanee (temps en ms en sortie live de la cellule ci-dessus). La contrainte globale `all_different` remplace la paire de boucles `!=` du modele manuel -- c'est la propagation native du solveur qui prune l'espace.
-
-**Note de parite** : la *premiere* solution affichee peut differer de celle du jumeau C# -- l'ordre de creation des variables auxiliaires diagonales influence l'heuristique de recherche par defaut, et les deux notebooks ne les construisent pas dans le meme ordre. Les deux sont des solutions valides du **meme** modele, resolu par le **meme** moteur (Choco) : l'espace des solutions est identique par construction.
-",,,,,,,,e4662e47a61e9fa1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,9adb6bad,markdown,fr,839aaf3c3b9946ec,"### Garde anti-régression : contrainte diagonale (Bug 1, See #7721)
 
 Le bug #7721 (placeholder inerte `=> true` à la place de la contrainte diagonale) avait dégénéré les 8-Reines en une simple permutation de lignes (8! = 40320 solutions), rendant fausse toute la comparaison BT vs FC vs MAC et induisant les étudiants en erreur. La cellule suivante vérifie **explicitement** que la contrainte diagonale est active : `IsConsistent` doit rejeter deux reines alignées sur une même diagonale (`Q0=0, Q1=1` → refusé) et accepter une paire sûre (`Q0=0, Q1=4` → accepté). Cette garde empêche le placeholder de réapparaître lors d'une modification future des contraintes.",,,,,,,,839aaf3c3b9946ec,,,,,,,,,,,,,,,
@@ -21362,24 +21143,6 @@ ax.set_title('Progression de l\'incumbent CP-SAT (16 jobs x 12 machines, budget 
 ax.legend(loc='upper right')
 ax.grid(alpha=0.3, which='both')
 plt.show()",,,,,,,,15d25eb302498e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Python.ipynb,g5-lect,markdown,fr,54c6ba31cab8e6eb,"### Interprétation : ce que les leviers changent vraiment
-
-**Sortie obtenue** : trois statuts FEASIBLE — aucune configuration ne prouve l'optimalité en 6 s sur cette instance.
-
-| Aspect | Observation (section 5, passage unique) | Lecture |
-|--------|--------------------------------|---------|
-| Makespan final | 1231 (défaut), 1241 (stratégie), 1243 (hint) — moins de 1 % d'écart | les trois configurations terminent dans le même intervalle ; le cadran montre que cet écart tient dans la dispersion d'une même configuration |
-| Premières solutions (hint) | 10209 puis 4307 dès t = 0,00 s | le makespan SPT est accepté à l'instant zéro : une solution faisable existe avant même que la recherche ne commence |
-| Solutions trouvées | 150 pour la stratégie, contre 106 (défaut) et 89 (hint) | la stratégie tire davantage de solutions du même budget |
-| Branches | 41 (stratégie), 84 (hint), 30 (défaut) | sur un passage unique cette grandeur saute du simple au quadruple ; seules les moyennes de trois exécutions la stabilisent |
-| Borne duale | 1151 (défaut), 1154 (stratégie), 1155 (hint) — quasi identiques | le guidage agit sur la recherche de solutions, pas sur la preuve d'optimalité |
-
-**Points clés** :
-1. **Hint = assurance de faisabilité immédiate**, pas accélérateur. La sortie le montre littéralement : à t = 0,00 s, le hint fait accepter 10209 puis 4307 — le makespan SPT lui-même. Le défaut trouve certes 1611 dès t = 0,00 s, mais rien ne le garantissait : sans hint, l'existence d'une première solution faisable dépend de la recherche.
-2. **La stratégie change la trajectoire, pas le verdict** : 150 solutions trouvées contre 106, et un makespan final à 1 % du défaut. Le cadran du paragraphe précédent précise où la différence devient lisible : nulle à 6 s, défavorable à 0,5 s (1407 contre 1339), c'est-à-dire quand le budget cesse de couvrir l'espace de recherche.
-3. **Sur une instance facile, ces leviers n'apportent rien** : le petit atelier du paragraphe 1 est prouvé optimal par le défaut en une fraction de seconde. Le guidage a un sens quand le budget est limité face à un problème que l'on ne peut pas prouver — ou quand garantir une solution faisable immédiate compte plus que quelques pourcents de makespan.
-
-> **Note technique** : `add_hint` ne **force** pas la solution — si elle violait une contrainte, le solveur la réparerait ; la sortie le montre en miniature : les premières valeurs acceptées descendent en cascade (10209, 4307, 4208...) avant que la vraie recherche ne prenne le relais. `AddDecisionStrategy` fixe l'ordre d'exploration des variables citées ; le solveur conserve le reste de son arsenal (propagation, bornes, portefeuille parallèle sur 8 workers).",,,,,,,,54c6ba31cab8e6eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb,c131csp5-portfolio-tie,markdown,fr,8109fc5d89c2ba48,"### Lecture de la sortie : deux optima ex aequo, un seul affiché
 
 La cellule imprime `rendement optimal = 27 (risque 48/50, 3/3 actifs)` avec `Actifs selectionnes : [0,1,4]` ; or son commentaire tablait sur l'optimum {1, 3} : 12+15 = 27 à risque 20+30 = 50. Deux sélections distinctes, même valeur : 5+12+10 = 27, mais risque 48 contre 50. L'objectif maximise le rendement seul — toute sélection qui respecte la cardinalité et totalRisk <= 50 lui est équivalente ; celle qui s'affiche est la dernière amélioration capturée par la boucle while (solverPf.solve()). La marge de 2 unités (48/50) n'est ni cherchée ni garantie. Non mesuré ici : le nombre exact d'ex aequo — l'énumérer exigerait solveAll, absent de la cellule ; un second objectif minimisant le risque trancherait le tie.
