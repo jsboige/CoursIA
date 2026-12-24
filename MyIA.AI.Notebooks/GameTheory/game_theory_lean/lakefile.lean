@@ -38,7 +38,7 @@ require mathlib from git
 --
 -- c.371 (po-2023) : absorption `RepeatedGames` (Stage + GrimTrigger + Discounting
 -- + Folk, FR+EN i18n EPIC #4980). 9 fichiers (4 modules FR + 4 siblings _en +
--- 1 root RepeatedGames.lean) deplaces byte-identique depuis `repeated_games_lean/`
+-- 1 root agregateur) deplaces byte-identique depuis `repeated_games_lean/`
 -- vers `game_theory_lean/RepeatedGames/`. Lake source `repeated_games_lean/`
 -- reste en place (docs + lakefile + manifest archives), pattern identique a
 -- c.357 pour `social_choice_lean/`. Theoreme-phare `grim_trigger_sustains_iff`

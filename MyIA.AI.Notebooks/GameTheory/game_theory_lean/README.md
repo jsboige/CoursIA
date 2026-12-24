@@ -101,7 +101,7 @@ Le pattern Lake retenu est celui de `decision_theory_lean/` : plusieurs
 sans coupler les graphes d'imports. Chaque `lean_lib` racine
 (`StableMarriage.lean` / `CooperativeGames.lean`, ré-importés par
 l'agrégateur `GameTheory.lean` ; les lakes autonomes suivent le même pattern
-avec `SocialChoice.lean` et `RepeatedGames.lean`) sert d'**agrégateur** qui re-importe ses
+avec `SocialChoice.lean` et `../Dynamics/dynamics_lean/RepeatedGames.lean`) sert d'**agrégateur** qui re-importe ses
 sous-modules FR ; les siblings `_en.lean` restent accessibles via
 `import <Module>.<SousModule>_en` direct.
 
