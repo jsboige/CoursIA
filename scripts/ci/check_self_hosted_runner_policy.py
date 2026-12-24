@@ -71,6 +71,8 @@ LINUX_RUNNER_LABELS = _runs_on.LINUX_RUNNER_LABELS
 HEAVY_RUNNER_LABELS = _runs_on.HEAVY_RUNNER_LABELS
 MAIN_RUNNER_LABELS = _runs_on.MAIN_RUNNER_LABELS
 MAIN_PUSH_GUARD = _runs_on.MAIN_PUSH_GUARD
+LOT_MAIN_GUARD = _runs_on.LOT_MAIN_GUARD
+MAIN_RESERVED_GUARDS = _runs_on.MAIN_RESERVED_GUARDS
 MAIN_PUSH_FALLBACK_LABELS = _runs_on.MAIN_PUSH_FALLBACK_LABELS
 CI_HEAVY_PERSISTENT_VAR = _runs_on.CI_HEAVY_PERSISTENT_VAR
 CI_OVERFLOW_LOCAL_VAR = _runs_on.CI_OVERFLOW_LOCAL_VAR
@@ -443,6 +445,11 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "translation-parity.yml",
     "twin-parity-cron.yml",
     "twin-parity-drift-audit.yml",
+    # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
+    # rebaseline les attestations orphelines par squash (contenu identique
+    # prouve par content_<side>_sha) ; declencheurs schedule +
+    # workflow_dispatch uniquement, jamais de payload de fork.
+    "twin-rebaseline-cron.yml",
     "workflow-path-filter-audit.yml",
 
     # - tranche 5 (#13378/#14283, decision ai-01 2026-09-02) : le solde des
@@ -1411,9 +1418,13 @@ def _main_audit_defect(runs_on: Any) -> str:
     """
     base = (
         "the reserved `main` label set {self-hosted, coursia-main, coursia-linux} "
-        "is admitted only in the audited hybrid form: the guard "
-        "`github.event_name == 'push'` and the enumerated fallback to the PR "
-        "pool {self-hosted, coursia-ephemeral, coursia-linux}"
+        "is admitted only in the audited form: the guard "
+        "`github.event_name == 'push'`, or the lot guard "
+        "`github.event_name == 'workflow_dispatch' && "
+        "startsWith(github.ref, 'refs/heads/lot/')` as a leg of the routing "
+        "chain, and the enumerated fallback to the PR "
+        "pool {self-hosted, coursia-ephemeral, coursia-linux} (a routing chain "
+        "that also carries the overflow leg may fall back to a hosted label)"
     )
     if not _contains_expression(runs_on):
         return (
@@ -1421,7 +1432,7 @@ def _main_audit_defect(runs_on: Any) -> str:
             "any trigger reach the reserved slot"
         )
     text = " ".join(str(runs_on).split())
-    if MAIN_PUSH_GUARD not in text:
+    if MAIN_PUSH_GUARD not in text and LOT_MAIN_GUARD not in text:
         return base + "; the push guard is missing"
     return (
         base + "; the enumerated fallback to the PR pool is missing, or names "
@@ -2058,17 +2069,30 @@ def scan_workflows(
             )
             main_audited = (
                 hybrid is not None
-                and hybrid["guard"] == MAIN_PUSH_GUARD
+                and hybrid["guard"] in MAIN_RESERVED_GUARDS
                 and hybrid["labels"] == MAIN_RUNNER_LABELS
                 and hybrid.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
             ) or (
                 chain is not None
                 and any(
-                    leg["guard"] == MAIN_PUSH_GUARD
+                    leg["guard"] in MAIN_RESERVED_GUARDS
                     and leg["labels"] == MAIN_RUNNER_LABELS
                     for leg in chain["legs"]
                 )
-                and chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                and (
+                    chain.get("fallback_labels") == MAIN_PUSH_FALLBACK_LABELS
+                    # Jobs courts de `main` : jambe reservee sur push, puis
+                    # la forme de debordement (#22461) INCHANGEE pour les
+                    # PRs. Le repli heberge n'est admis que derriere cette
+                    # jambe ; la forme hybride a deux morceaux reste refusee.
+                    or (
+                        chain.get("fallback") in HYBRID_RUNS_ON_FALLBACKS
+                        and any(
+                            leg["guard"] == HYBRID_RUNS_ON_OVERFLOW_GUARD
+                            for leg in chain["legs"]
+                        )
+                    )
+                )
             )
             if main_set:
                 missing: list[str] = []

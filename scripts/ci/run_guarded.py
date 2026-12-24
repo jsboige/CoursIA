@@ -515,7 +515,7 @@ def _ledger_organ_path():
     ``scripts/coordination/`` : le chemin est relatif au fichier, jamais un
     chemin absolu code en dur.
     """
-    return Path(__file__).resolve().parents[1] / "coordination" / "debt_ledger.py"
+    return Path(__file__).resolve().parents[1] / "coordination" / "ledger" / "debt_ledger.py"
 
 
 def _run_ledger_organ(args, timeout=120):
@@ -719,7 +719,7 @@ def _release_gpu_if_held(gpu_res, fh, ended_reason,
                      f"{gpu_res['entity']} n'a pas pu etre PUBLIE -- "
                      f"{pub_detail} -- la flotte peut encore voir le hold et "
                      f"croire le device tenu. Remediation : "
-                     f"python scripts/coordination/debt_ledger.py publish --git "
+                     f"python scripts/coordination/ledger/debt_ledger.py publish --git "
                      f"--ledger {GPU_LEDGER_NAME} --emit")
             return False
     else:
@@ -1106,7 +1106,7 @@ def main(argv=None):
                      f"PUBLIEE pour {args.gpu_entity} -- {pub_detail} -- "
                      f"fail-CLOSED : une reservation invisible de la flotte "
                      f"n'est pas une reservation. Remediation : "
-                     f"python scripts/coordination/debt_ledger.py publish --git "
+                     f"python scripts/coordination/ledger/debt_ledger.py publish --git "
                      f"--ledger {GPU_LEDGER_NAME} --emit")
             # Le `held` EST ecrit (dans le spool) : le refus doit le CLORE.
             # Sans ce release, la reservation reste VIVANTE -- et, si le push

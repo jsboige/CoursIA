@@ -1991,7 +1991,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Écouter un extrait et noter les mots attendus. Après filtrage, combien de mots faux ont disparu ? Combien de mots justes ont aussi été supprimés ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-Whisper-Local-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-STT-Local-GPU-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -2003,7 +2003,7 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-OpenAI-TTS-Intro-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-TTS-Par-API-Intro-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Le signal audio</p><p class="nb-what">Les opérations de base sur un son.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb" target="_blank" rel="noopener">Audio-01-3-Basic-Audio-Operations-Python</a></p></div>
 
@@ -2117,7 +2117,7 @@ class: nb-map nb-k110
 
 </v-clicks>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb">Audio-01-2-OpenAI-Whisper-STT-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb">Audio-01-2-STT-Par-API-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
 
 ---
 class: nb-map nb-k92
@@ -2205,7 +2205,7 @@ class: nb-map nb-k110
 
 <div class="nb-card"><p class="nb-step">Vocodeur</p><p class="nb-what">Un mini HiFi-GAN : revenir de la représentation au signal qu’on entend.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/05-Diffusion-from-scratch/Audio-05-2-Vocoder-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Audio-05-2-Vocoder-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-AudioLDM-SOTA-Comparison-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-HiFiGAN-SOTA-Comparison-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-Diffusion-Audio-SOTA-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-Vocodeur-SOTA-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Comparer les deux</p><p class="nb-what">Fait main contre état de l’art : ce que l’un apprend, ce que l’autre produit.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb" target="_blank" rel="noopener">Audio-06-3-Diffusion-Comparison-A-vs-B-Python</a></p></div>
 
