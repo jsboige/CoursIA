@@ -109,15 +109,22 @@ def _word_count(text: str) -> int:
 
 
 def _declared_duration_minutes(head_text: str) -> int | None:
-    """Duree annoncee dans la tete du carnet (ex. « 30 min », « 2 h »)."""
-    m = re.search(r"dur(?:ée|ee)\s*(?:estimee?|estimee)?\s*[:\-]?\s*(\d+)\s*(min|h)\b",
-                  head_text, re.I)
-    if not m:
-        m = re.search(r"\btemps estime\s*[:\-]?\s*(\d+)\s*(min|h)\b", head_text, re.I)
+    """Duree annoncee dans la tete du carnet (ex. « 30 min », « 2 h »).
+
+    Les declarations reelles portent les accents (« Durée estimée ») et les
+    unites completes (« 45 minutes », « ~1 h ») ; on cherche donc sur le texte
+    aplati (accents retires, minuscules)."""
+    flat = plat(head_text).replace("*", "")
+    m = re.search(
+        r"(?:duree|temps estime)\s*(?:estimee?)?\s*[:\-]?\s*~?\s*"
+        r"(?:(\d+)\s*(?:h|heures?)\s*(?:(\d+)\s*(?:min|minutes?)?)?|(\d+)\s*(?:min|minutes?))",
+        flat)
     if not m:
         return None
-    value = int(m.group(1))
-    return value * 60 if m.group(2).lower() == "h" else value
+    hours = int(m.group(1)) if m.group(1) else 0
+    extra = int(m.group(2)) if m.group(2) else 0
+    minutes = int(m.group(3)) if m.group(3) else 0
+    return hours * 60 + extra + minutes
 
 
 # ---------------------------------------------------------------------------
@@ -429,7 +436,9 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
             continue
         resolved = os.path.normpath(here / unquote(target)).replace("\\", "/")
         if os.path.exists(resolved):
-            ok.append(resolved)
+            rel_target = os.path.relpath(resolved, REPO_ROOT).replace("\\", "/")
+            if not rel_target.startswith("../"):
+                ok.append(rel_target)
         else:
             broken += 1
     values["8 liens croises"] = broken == 0 and any(
@@ -438,7 +447,7 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
     # 10 - Lisibilite
     try:
         import scan_cell_ordering as so
-        findings = so.scan_notebook(str(path))["findings"]
+        findings = so.scan_notebook(path)["findings"]
         bad_order = any(f.get("severity") in ("HIGH", "MED") for f in findings)
     except Exception as exc:
         errors.append(f"scan_cell_ordering: {exc}")
