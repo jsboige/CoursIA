@@ -98,6 +98,7 @@ GenAI
 ├── Video/ - Génération vidéo, animation
 ├── Texte/ - LLMs, RAG, reasoning, arc agentique + test-time compute
 ├── SemanticKernel/ - SDK Microsoft
+├── AgentFramework/ - Semantic Kernel porté sur Microsoft Agent Framework
 ├── FineTuning/ - Fine-tuning LoRA, adapters
 ├── PostTraining/ - Chaîne SOTA : SFT, DPO, GRPO, RLVR
 ├── CaseStudies/ - Études de cas étudiants
