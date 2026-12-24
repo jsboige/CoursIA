@@ -1314,6 +1314,18 @@ layout: dense
 layout: default
 ---
 
+# La dictature aléatoire
+
+> **Énoncé (Hylland).** Avec au moins trois issues, une règle qui associe une loterie aux utilités déclarées par les votants — chacun déclare une fonction d’utilité de von Neumann-Morgenstern, et les loteries sont comparées par leur espérance d’utilité — qui donne toute la probabilité à l’issue préférée de tous quand il y en a une (unanimité), et où aucun votant ne peut augmenter son espérance d’utilité en déclarant de fausses utilités, est une dictature aléatoire : un votant est tiré selon des poids fixés d’avance, et son issue préférée est retenue.
+
+<div class="gt-projection-step"><div><h2>Deux familles de scrutins aléatoires</h2><p>Le support de référence range les scrutins stochastiques en deux entrées : le scrutin stochastique, où l’option préférée est tirée au sort, et la méthode de Condorcet randomisé, qui pondère le peloton de tête selon un équilibre de Nash — l’exemple du shifumi, qui satisfait le critère de Condorcet. Le théorème d’Hylland borne l’ensemble : tirer un bulletin au hasard est la seule façon d’être unanime et non manipulable ; la loterie maximale gagne le critère de Condorcet et perd cette garantie — sur trois issues et cinq votants, la loterie maximale {⅓, ⅓, ⅓} devient {⅗, ⅕, ⅕} dès qu’un votant ment sur ses préférences.</p></div></div>
+
+*Sources : Dutta, Peters et Sen, « Strategy-proof Cardinal Decision Schemes » (version de travail, janvier 2005) — le théorème est dû à Hylland, resté non publié ; Aziz, Brandl, Brandt et Brill, « On the Tradeoff between Efficiency and Strategyproofness » (2018) pour le contre-exemple. Copies archivées au gisement GDrive *Bibliographie IA* (hors dépôt). Support de référence du cours, page 19 (`slides/05-theorie-des-jeux/pptx-reference/slide-19.png`).*
+
+---
+layout: default
+---
+
 # Allocation par la négociation
 
 <div class="gt-projection-step">
