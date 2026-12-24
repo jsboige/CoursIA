@@ -42,6 +42,7 @@ Les deux modèles partagent l'encodeur de texte et le VAE :
 Depuis la racine du dépôt :
 
 ```bash
+pip install -r scripts/genai-stack/requirements.txt
 python scripts/genai-stack/genai.py models download-qwen-edit-2511   # édition
 python scripts/genai-stack/genai.py models download-qwen             # génération
 ```
@@ -50,33 +51,34 @@ python scripts/genai-stack/genai.py models download-qwen             # générat
 
 ### Volumes dans Docker Compose
 
-Les modèles sont montés en lecture seule pour la sécurité :
+Le service `comfyui-qwen` monte ce répertoire, en lecture et écriture ([docker-compose.yml](../../services/comfyui-qwen/docker-compose.yml)) :
 
 ```yaml
 volumes:
-  - genai-models:/app/models:ro
+  - type: bind
+    source: ../../shared/models
+    target: /workspace/ComfyUI/models
 ```
 
-### Permissions
+Dans `source`, le chemin est relatif au dossier du fichier Compose, soit `docker-configurations/services/comfyui-qwen/`.
 
-- **Lecture seule** : Les conteneurs ne peuvent pas modifier les modèles
-- **Partage** : Accessible par tous les services GenAI
-- **Backup** : Inclu dans les sauvegardes système
+Le service `forge-turbo` monte les sous-dossiers `checkpoints/`, `loras/` et `vae/`.
 
 ## 📊 Gestion des Modèles
 
 ### Téléchargement
 
-**Via le CLI `genai.py`** :
+**Via le CLI `genai.py`**, depuis la racine du dépôt :
 ```bash
 # Modèle d'édition Qwen, sa LoRA, l'encodeur et le VAE
 python scripts/genai-stack/genai.py models download-qwen-edit-2511
 
-# Validation des services et des modèles
-python scripts/genai-stack/genai.py validate --full
+# Variante quantifiée Nunchaku INT4 (liste des variantes, puis téléchargement)
+python scripts/genai-stack/genai.py models download-nunchaku --list
+python scripts/genai-stack/genai.py models download-nunchaku
 ```
 
-**Via HuggingFace CLI** :
+**Via HuggingFace CLI**, depuis ce répertoire :
 ```bash
 # Téléchargement manuel du modèle d'édition, à la révision épinglée
 hf download unsloth/Qwen-Image-Edit-2511-GGUF qwen-image-edit-2511-Q4_K_M.gguf --revision 0d33d9692b4b26212297240d87b0d4719aa4fd06 --local-dir diffusion_models
@@ -84,12 +86,21 @@ hf download unsloth/Qwen-Image-Edit-2511-GGUF qwen-image-edit-2511-Q4_K_M.gguf -
 
 ### Validation
 
-**Vérification intégrité** :
+Les fichiers téléchargés se vérifient directement sur le disque :
+
 ```bash
-# Validation complète
+# depuis docker-configurations/shared/
+ls -lh models/diffusion_models models/text_encoders models/vae models/loras
+```
+
+Une fois le service `comfyui-qwen` démarré, la commande `validate` contrôle l'authentification, les nœuds et une génération d'image :
+
+```bash
+# depuis la racine du dépôt
 python scripts/genai-stack/genai.py validate --full
 
-# Checkpoints vus par ComfyUI
+# Checkpoints vus par ComfyUI (dossier checkpoints/ seulement).
+# Cette commande ne liste pas les fichiers GGUF : vérifiez-les avec `ls -lh` ci-dessus.
 python scripts/genai-stack/genai.py models list-checkpoints
 ```
 
@@ -112,7 +123,6 @@ python scripts/genai-stack/genai.py models list-checkpoints
 
 ### Isolation
 
-- **Read-only mounts** : Protection contre les modifications
 - **Permissions restreintes** : Accès uniquement aux services autorisés
 - **Backup automatique** : Inclusion dans les sauvegardes système
 
@@ -129,25 +139,22 @@ Les tokens pour les téléchargements sont gérés via :
 
 1. **Modèles non trouvés** :
    ```bash
-   # Vérifier la structure
-   ls -la models/checkpoints/
-   
-   # Valider avec scripts
-   python scripts/genai-stack/genai.py models list-checkpoints
+   # depuis docker-configurations/shared/
+   ls -lh models/diffusion_models models/text_encoders models/vae
    ```
 
 2. **Espace insuffisant** :
    ```bash
-   # Vérifier l'espace disponible
+   # depuis docker-configurations/shared/
    df -h models/
-   
    # Repérer les fichiers les plus lourds avant toute suppression manuelle
    du -ah models/ | sort -rh | head -20
    ```
+   Il n'y a pas de commande de nettoyage : arrêtez les services, puis supprimez à la main les fichiers de modèles que vous n'utilisez plus.
 
 3. **Permissions incorrectes** :
    ```bash
-   # Corriger les permissions
+   # depuis docker-configurations/shared/
    chmod -R 755 models/
    chown -R $USER:$USER models/
    ```
@@ -155,12 +162,10 @@ Les tokens pour les téléchargements sont gérés via :
 ### Diagnostic Complet
 
 ```bash
-# Validation complète du système
-python scripts/genai-stack/genai.py validate --full
-
-# Diagnostic détaillé
-python scripts/genai-stack/genai.py gpu
+# depuis la racine du dépôt
 python scripts/genai-stack/genai.py docker status
+python scripts/genai-stack/genai.py gpu
+python scripts/genai-stack/genai.py validate --full
 ```
 
 ## 📚 Références
