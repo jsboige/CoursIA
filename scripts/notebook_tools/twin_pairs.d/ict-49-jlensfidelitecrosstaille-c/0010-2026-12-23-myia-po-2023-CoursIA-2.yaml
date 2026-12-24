@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 2aa919867c8bd0b1e998a19a0bde12ca05a05412
+csharp_sha: 685ba110aeafb6995f916a1d04fcda969bdad634
+content_python_sha: 8e656ea2eeaadf5e2aa70eede3331c627fc0035f755d8b7ada7a1b7cc122b866
+content_csharp_sha: 1f9cdec7e27dc465a96870766bf8d994ac498222e44f57167aab60d30fcb8dbc
+reason: 'Correctif PR #33982 (commit 2fef0cbcd1) : reformulation prose seule dans
+  les deux jumeaux ICT-49 (conclusion kl/generation, commentaire ICT-Series, grothendieckian-lens,
+  ICT-Series README) ; aucune cellule code ni sortie modifiee. Reserve CHANGES_REQUESTED
+  ai-01 levee par phrase (commentaire 7999016262).'
+audit_kind: manual

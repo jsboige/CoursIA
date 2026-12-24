@@ -316,6 +316,36 @@ def test_replay_reports_entrypoint_failure(repo):
     assert len(_git(repo, "worktree", "list").splitlines()) == 1
 
 
+@pytest.mark.parametrize("args", [["validate"], ["due"], ["replay-local"],
+                                  ["plan-qc", "--out-dir", "plans"]])
+def test_le_cli_refuse_un_registre_absent(tmp_path, capsys, args):
+    rc = main(["--registry", str(tmp_path / "absent.json"), "--csv", str(tmp_path / "passes.csv"),
+               *args])
+    assert rc == 1
+    assert "registre absent" in capsys.readouterr().out
+
+
+def test_une_candidate_locale_en_echec_n_arrete_pas_la_passe(repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    base = ["--registry", str(reg), "--csv", str(out)]
+    for cid, func in (("a-panne", "absente"), ("b-saine", "run")):
+        assert main(base + ["freeze", "--id", cid, "--kind", "local", "--sha", "HEAD",
+                            "--entrypoint", f"strats/strat.py:{func}", "--params", '{"level": 2}',
+                            "--fee-model", "5bps notional", "--frozen-on", "2026-10-01",
+                            "--repo", str(repo)]) == 0
+    capsys.readouterr()
+    replay = base + ["replay-local", "--pass-date", "2026-11-02", "--repo", str(repo)]
+    assert main(replay) == 1
+    captured = capsys.readouterr()
+    assert "FAILED a-panne: AttributeError" in captured.out
+    assert "a-panne: frozen entrypoint failed" in captured.err
+    assert [r["candidate"] for r in load_rows(out)] == ["b-saine"]
+
+    # La candidate en echec n'a pas de ligne : elle reste due, la saine ne l'est plus.
+    assert main(base + ["due", "--pass-date", "2026-11-20"]) == 0
+    assert [line.split()[0] for line in capsys.readouterr().out.splitlines()] == ["a-panne"]
+
+
 def test_cli_freeze_validate_replay(repo, tmp_path, capsys):
     reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
     base = ["--registry", str(reg), "--csv", str(out)]

@@ -34,8 +34,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from coordination import (gh_bulk, tapis_cap_livraisons, tapis_leger_rapport,
-                         tapis_repli, tapis_repli_cause)
+from coordination import (gh_bulk, tapis_cap_livraisons, tapis_diff,
+                         tapis_leger_rapport, tapis_repli, tapis_repli_cause)
 from coordination import tapis_service_secours
 from coordination import tapis_qualification as tq
 
@@ -80,9 +80,16 @@ def qualifier(file: list, lane: str, maintenant: datetime, jours: int,
     fin = (echeance - RESERVE_REPLI_S if echeance is not None
            else debut + MUR_QUALIFICATION_S)
     try:
+        # La PREUVE de la livraison, comme sur les deux autres appelants de
+        # cette qualification (`tapis_prise_en_charge.py`, `tapis_vagues.py`) :
+        # sans elle, `tapis_reprise_livree` rend la main aussitot et la
+        # doctrine de la livraison prouvee (#33316) ne joue jamais -- la
+        # fenetre servait alors des issues livrees et fusionnees (#32138,
+        # #33309). La sonde est paresseuse : deux appels REST par PR
+        # designee, aucun pour un grain sans marqueur de livraison.
         servis, ecartees, illisibles, arrete, appels, chrono = tq.qualifier(
             nums, lane, maintenant, jours, prs, run,
-            fin, debut=debut)
+            fin, debut=debut, preuve=tapis_diff.preuve_gh(run))
     except Exception as exc:  # noqa: BLE001 - une qualification en panne ne sert rien
         return file, {}, exc
     confirmes = {e.numero for e in servis}

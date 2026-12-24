@@ -24,11 +24,24 @@ name: notebook-link-render-check
 # README de serie ; delta 0 = PR neutre.
 
 on:
-  pull_request:
-    paths:
-      - 'MyIA.AI.Notebooks/**/README.md'
-      - 'scripts/notebook_tools/check_notebook_link_render.py'
-      - '.github/workflows/notebook-link-render-check.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 64) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche64.yaml`.
+  # DELTA DECLARE : le LABEL `notebook-link-render-delta` n'est plus pose ni
+  # retire par la voie rapide (elle ne pose pas de label) ; le signal est le
+  # CORPS DU CHECK-RUN, qui porte le JSON de l'organe -- il contient les DEUX
+  # termes (`head_brut`, `base_brut`), dont le delta se deduit (le workflow
+  # d'origine le calculait dans le shell et le portait par un label signe).
+  # L'ancre reste la souche de la PR : le moteur fournit `{merge_base}` (le
+  # point de branchement), ce que le workflow d'origine calculait lui-meme
+  # (`MERGE_BASE=$(git merge-base origin/main HEAD)`) -- l'organe compare deux
+  # points, donc la tete de `main` y imputerait a la PR l'avance de `main`.
+  # Le rc 2 de l'organe (comparaison Git impossible) devient un `warn_rc` :
+  # l'instrument n'a pas mesure, donc neutre, jamais un echec.
+  # Reste ici : la relance manuelle (`workflow_dispatch`).
   workflow_dispatch: {}
 
 concurrency:

@@ -1099,58 +1099,76 @@
           pattern: "Milieu de la note grave : pic a = \\d+, valeur ([\\d.]+)"
           transform: float
 
-    - id: max_grandes_echelles
-      description: "Maximum des grandes echelles (a >= 100)"
+    - id: reponse_ton_echelle_120
+      description: "Reponse de l'echelle 120 sur le ton etabli au milieu de la note grave"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          pattern: "Echelle 120, milieu de la note \\(0,30 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
         csharp:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          pattern: "Echelle 120, milieu de la note \\(0,30 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
         rust:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max ([\\d.]+)"
+          pattern: "Echelle 120, milieu de la note \\(0,30 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
 
-    - id: instant_max_grandes_echelles
-      description: "Instant du maximum des grandes echelles"
+    - id: reponse_front_debut_echelle_120
+      description: "Reponse de l'echelle 120 autour du debut de la note grave (0,2 s)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          pattern: "Echelle 120, autour du debut \\(0,2 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
         csharp:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          pattern: "Echelle 120, autour du debut \\(0,2 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
         rust:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = ([\\d.]+) s"
+          pattern: "Echelle 120, autour du debut \\(0,2 s\\)\\s*:\\s*([\\d.]+)"
           transform: float
 
-    - id: ratio_pic_grandes_echelles
-      description: "Part du pic du milieu de note tenue par les grandes echelles (en %)"
+    - id: reponse_front_fin_echelle_120
+      description: "Reponse de l'echelle 120 autour de la fin de la note grave (0,4 s)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          pattern: "Echelle 120, autour de la fin \\(0,4 s\\)\\s*:\\s*([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 21
+          pattern: "Echelle 120, autour de la fin \\(0,4 s\\)\\s*:\\s*([\\d.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "Echelle 120, autour de la fin \\(0,4 s\\)\\s*:\\s*([\\d.]+)"
+          transform: float
+
+    - id: ratio_front_debut_pic_ton
+      description: "Part du pic du milieu de note tenue par le debut de note a l'echelle 120 (en %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Reponse au debut rapportee au pic du ton\\s*:\\s*(\\d+) %"
           transform: int
         csharp:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          pattern: "Reponse au debut rapportee au pic du ton\\s*:\\s*(\\d+) %"
           transform: int
         rust:
           cell: 21
-          pattern: "Grandes echelles \\(a >= 100\\) : max [\\d.]+ a t = [\\d.]+ s, soit (\\d+) %"
+          pattern: "Reponse au debut rapportee au pic du ton\\s*:\\s*(\\d+) %"
           transform: int
 
     - id: consigne_exercice_clic

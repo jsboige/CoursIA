@@ -17,7 +17,7 @@ Le [carnet orchestrateur](Audio-04-06-Audiobook-Pipeline-Python.ipynb) donne la 
 | [04-10 — Annotation prosodique](Audio-04-10-Annotation-Prosodique-Python.ipynb) | Annoter les répliques pour guider l'expression et le rythme de la voix générée. | Prépare un script expressif avant la synthèse. |
 | [04-11 — Génération TTS](Audio-04-11-Generation-TTS-Python.ipynb) | Générer des segments parlés et comparer les choix de synthèse employés par le pipeline. | Produit les segments audio. |
 | [04-12 — Compilation audio](Audio-04-12-Compilation-Audio-Python.ipynb) | Assembler les segments, gérer les transitions et préparer le fichier final. | Termine la chaîne de production. |
-| [04-13 — Audiobook FishAudio S2-Pro](Audio-04-13-Audiobook-Agentique-Python.ipynb) | Suivre une chaîne intégrée fondée sur FishAudio, ses annotations prosodiques et la vérification du résultat. | Capstone : relie les étapes dans une architecture plus complète. |
+| [04-13 — Audiobook agentique](Audio-04-13-Audiobook-Agentique-Python.ipynb) | Suivre une chaîne intégrée fondée sur FishAudio, ses annotations prosodiques et la vérification du résultat. | Capstone : relie les étapes dans une architecture plus complète. |
 
 ## Approfondissements — Pratique
 
