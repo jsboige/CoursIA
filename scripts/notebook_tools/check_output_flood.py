@@ -51,12 +51,49 @@ the branch has no baseline and is reported ADVISORY, never gated.
 
 Usage:
     python check_output_flood.py <base-ref> [--json]
+    python check_output_flood.py <base-ref> --pr-body-file <file>
     python check_output_flood.py --all [--json]
     python check_output_flood.py --self-test
 
 Base ref is resolved to merge-base(base-ref, HEAD), same as the sibling.
 
-Exit 1 iff at least one changed notebook grew either axis.
+Exit 1 iff at least one changed notebook grew either axis -- unless that
+growth is a declared AND verified restoration (next section).
+
+Declared restoration
+--------------------
+A PR may RESTORE a notebook to a byte-identical version that the repository
+already carries: #34220 restores the Fort Boyard notebook that an in-place
+migration had rewritten (#34102). The ratchet then compares the restored
+version (60 output objects in one cell) with the migrated one (2 objects) and
+reports a growth that is NOT a growth -- the 60 objects were already
+published on main, and re-executing the notebook would DESTROY the
+restoration.
+
+The gate cannot tell that case from a real flood, so the author DECLARES the
+restoration in the PR body and the gate VERIFIES it. The declaration is one
+line, starting at the beginning of a line:
+
+    output-flood: restauration assumee -- <notebook.ipynb> : <reason>
+
+Both conditions must hold for the notebook to be accepted:
+
+  1. the body carries such a marker naming THIS notebook, with a non-empty
+     reason (an em-dash is accepted in place of ``--``; the notebook may be
+     named by its file name or by its full path);
+  2. the CURRENT content of the notebook (``git hash-object -- <path>``) is
+     a blob that already existed AT THIS PATH in the history of the base
+     (``git log --raw --no-abbrev --no-renames <base> -- <path>``, blobs
+     before and after).
+
+Neither condition suffices alone: a notebook that was never published stays
+blocked (the marker alone would whitewash a fresh flood), and an old copy
+brought back by a late branch IS a regression to catch (the identity alone
+is not a declaration). A history that cannot be read (shallow or broken
+clone) is reported UNVERIFIED, never "never published": the notebook stays
+blocked, but nobody is sent to re-execute a restoration on a measurement
+that did not take place. Without ``--pr-body-file``, or with an unreadable
+file, the verdict is unchanged.
 """
 
 import argparse
@@ -68,9 +105,16 @@ import sys
 from check_output_failure_text import (
     EXCLUDE_MARKERS,
     changed_notebooks,
+    git,
     renamed_notebooks,
     resolve_base,
     read_notebook_at,
+)
+from output_flood_restauration import (
+    _parse_restoration_markers,
+    _read_pr_body,
+    apply_restorations,
+    self_test_restoration,
 )
 
 CELL_CAP = 50
@@ -320,8 +364,48 @@ def self_test(cwd=None):
     if not analyze(nb9b, nb13h)["cells"]:
         failures.append("markdown flood in non-import cell masked")
 
+    # 14. declared restoration: the MARKER parser is pure. A marker naming
+    #     ANOTHER notebook, or without a reason, opens nothing; a marker
+    #     that does not start a line is not a marker.
+    body14 = (
+        "output-flood: restauration assumee -- Series/NB.ipynb : old copy (#34220)\n"
+        "output-flood: restauration assumée — NB-Autre.ipynb : autre carnet\n"
+        "output-flood: restauration assumee -- Series/NB.ipynb :   \n"
+        "texte output-flood: restauration assumee -- Series/NB.ipynb : pas en tete\n"
+    )
+    got14 = _parse_restoration_markers(body14, "Series/NB.ipynb")
+    if got14 != ["old copy (#34220)"]:
+        failures.append("restoration marker parser: " + repr(got14))
+
+    # 15. declared restoration, git-backed: v1 (published) -> v2 (base) ->
+    #     v1 again (head). The marker AND the published blob open the
+    #     notebook; either half alone, an unpublished content, or no body
+    #     keeps it blocked.
+    failures += self_test_restoration(compare)
+
+    # 16. the PR body file: absent or unreadable means NO body -- the
+    #     ratchet then runs unchanged (no restoration can open anything);
+    #     a readable file yields its text.
+    import os
+    import tempfile
+    if _read_pr_body("") != "":
+        failures.append("absent --pr-body-file read as a body")
+    absent = os.path.join(tempfile.gettempdir(),
+                          "flood-absent-body-" + str(os.getpid()) + ".md")
+    if _read_pr_body(absent) != "":
+        failures.append("unreadable --pr-body-file read as a body")
+    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False,
+                                     encoding="utf-8") as handle:
+        handle.write("output-flood: restauration assumee -- X.ipynb : raison\n")
+        body_file = handle.name
+    if "restauration assumee" not in _read_pr_body(body_file):
+        failures.append("readable --pr-body-file not read")
+    try:
+        os.unlink(body_file)
+    except OSError:
+        pass
+
     # Replay the founding commit against its parent.
-    from check_output_failure_text import git
     if git("cat-file", "-e", SELF_TEST_COMMIT, cwd=cwd) is None:
         print("SKIP replay: " + SELF_TEST_COMMIT[:12] + " not in this clone")
     else:
@@ -362,6 +446,12 @@ def main(argv=None):
                     help="Positive + negative control, then replay the founding"
                          " commit")
     ap.add_argument("--json", action="store_true", dest="as_json")
+    ap.add_argument("--pr-body-file", default="",
+                    help="File holding the PR body. A declared restoration "
+                         "(`output-flood: restauration assumee -- <notebook> "
+                         ": <reason>`) opens a notebook whose current content "
+                         "is a blob already published at that path. Absent or "
+                         "unreadable file: behaviour unchanged.")
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -399,20 +489,28 @@ def main(argv=None):
     base = resolve_base(args.base)
     paths = changed_notebooks(base)
     rows = compare(base, None, paths, renames=renamed_notebooks(base))
-    bad = [r for r in rows if r["regressed"]]
+    body = _read_pr_body(args.pr_body_file)
+    bad, restored = apply_restorations(
+        [r for r in rows if r["regressed"]], base, body)
 
     if args.as_json:
         print(json.dumps({"base_ref": args.base, "merge_base": base,
                           "changed": len(paths), "regressions": len(bad),
+                          "restored": len(restored),
                           "rows": rows}, indent=2, ensure_ascii=False))
     else:
         print("base " + str(args.base) + " -> merge-base " + base[:12]
               + " | " + str(len(paths)) + " changed notebooks | "
-              + str(len(bad)) + " regressed")
+              + str(len(bad)) + " regressed | " + str(len(restored))
+              + " restored (declared)")
         for r in rows:
             if r.get("added") and (r["cells"] or r["total"]):
                 print("  ADVISORY (added by this branch, no baseline) "
                       + r["notebook"])
+        for r in restored:
+            print("RESTORED " + r["notebook"] + " = blob "
+                  + r["restored_blob"][:12])
+            print("  declared: " + r["restored_reason"])
         for r in bad:
             print("\nFAIL " + r["notebook"])
             for cf in r["cells"]:
@@ -427,6 +525,8 @@ def main(argv=None):
                 t = r["total"]
                 print("  TOTAL: " + str(t["base"]) + " -> " + str(t["head"])
                       + " (+" + str(t["delta"]) + ")")
+            if r.get("restoration_note"):
+                print("  " + r["restoration_note"])
         if bad:
             print("\nContent-object growth (terminal repaint writes -- "
                   "\\r with no newline -- are already excluded on both "

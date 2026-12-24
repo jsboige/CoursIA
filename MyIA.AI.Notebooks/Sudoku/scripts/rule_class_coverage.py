@@ -44,6 +44,9 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
     examine explicitement une hypothese de valeur, la ou ``skyscraper`` et
     ``two_string_kite`` concluent par propagation sans hypothese ;
+  - ``als_xz`` : deux ensembles presque verrouilles, meme critere -- la preuve
+    suppose la cible porte Z, ce qui force le candidat restreint dans les deux
+    ensembles ;
   - les trois rectangles : supposent la grille a solution unique.
 
 Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
@@ -116,7 +119,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 31 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 32 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -153,6 +156,9 @@ RULE_CLASSES: Dict[str, str] = {
     # Lot 11 (#27533) : la preuve suppose la cible porte la valeur et en tire
     # une contradiction -- un cas examine, comme ``xy_chain``.
     "empty_rectangle": "cas_borne",
+    # ALS-XZ : la preuve suppose la cible porte Z et en tire que le candidat
+    # restreint figure dans les deux ensembles -- meme critere.
+    "als_xz": "cas_borne",
     # Unicite : suppose la grille a solution unique (hypothese du corpus).
     "unique_rectangle": "unicite",
     "hidden_rectangle": "unicite",
