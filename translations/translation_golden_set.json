@@ -2,6 +2,83 @@
  "pairs": [
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Basic.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Basic_en.lean",
+   "sha1_fr": "06720cde1322527db6601bb6e82215294e7e5bdd",
+   "sha1_en": "527c286aed069769d55745c1dda74646eff23eb6"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Bounded.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Bounded_en.lean",
+   "sha1_fr": "6b07dab9dccbb8157ab58c173ac1f42fa6737fe4",
+   "sha1_en": "3fd90dcfbf9367438d0a38c221ac5246a8c35b65"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/FairBot.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/FairBot_en.lean",
+   "sha1_fr": "c4b2341cf97cad83669973c266d2acd2603ef4e9",
+   "sha1_en": "37d1c0e31ae4737db659306558b41ad0b4089ff4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Payor.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Payor_en.lean",
+   "sha1_fr": "7583f12b560f4ba86d11e900cba0a3e9b22cd296",
+   "sha1_en": "b23572e8e0318f34222dbb73e0710b7d9a758173"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames_en.lean",
+   "sha1_fr": "deaa8c744b8eace7ffdab10309f1ae2396b5349d",
+   "sha1_en": "4f9720634c96125707ebe53a9ca835d55cd6334a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Discounting.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Discounting_en.lean",
+   "sha1_fr": "d0547cb73f6969be5d1a8cfed460a1e9b9c0dacc",
+   "sha1_en": "b33bba5cedeb21636dcd07934df18b935225c149"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk_en.lean",
+   "sha1_fr": "6eee8a2fd7e2c118e62c86f762c3c6d6f333fe99",
+   "sha1_en": "0ce409cb37ae26611bfbc76dcc091080cd2ad098"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/GrimTrigger.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/GrimTrigger_en.lean",
+   "sha1_fr": "8f3a1ddbfaeae300b1b69294759aa504eb471849",
+   "sha1_en": "2f074029715d2c997c2b2e60a61efc839ad79958"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel_en.lean",
+   "sha1_fr": "4078ed3662bd81bbd6ba80941c8ac5bfac31b53e",
+   "sha1_en": "6fd2e1b2313fab2be6e37dc9d1fa54b9118a0326"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Perfect.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Perfect_en.lean",
+   "sha1_fr": "1bfd4e333c75a12f71b3a280a323d0a0a3720fa6",
+   "sha1_en": "fef38d311fdeafcb5f897ab9855afc6a15942335"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Stage.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Stage_en.lean",
+   "sha1_fr": "0cb39d2b32feaaa5b5b0eb122f168a5b99932130",
+   "sha1_en": "4c038df9b6e58893fbca080a20ba1ca6209f5e6e"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow_en.lean",
    "sha1_fr": "92a1de676e2b9228237911a2b054089e272fb8f1",
@@ -244,83 +321,6 @@
    "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley_en.lean",
    "sha1_fr": "4c4a0c1e976c60e83764fce3d7f7997f7fdc6b0c",
    "sha1_en": "fe966bf107f44006670b584be7ce984869bdfe4f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Basic.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Basic_en.lean",
-   "sha1_fr": "06720cde1322527db6601bb6e82215294e7e5bdd",
-   "sha1_en": "527c286aed069769d55745c1dda74646eff23eb6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Bounded.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Bounded_en.lean",
-   "sha1_fr": "6b07dab9dccbb8157ab58c173ac1f42fa6737fe4",
-   "sha1_en": "3fd90dcfbf9367438d0a38c221ac5246a8c35b65"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/FairBot.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/FairBot_en.lean",
-   "sha1_fr": "c4b2341cf97cad83669973c266d2acd2603ef4e9",
-   "sha1_en": "37d1c0e31ae4737db659306558b41ad0b4089ff4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Payor.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/Payor_en.lean",
-   "sha1_fr": "7583f12b560f4ba86d11e900cba0a3e9b22cd296",
-   "sha1_en": "b23572e8e0318f34222dbb73e0710b7d9a758173"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames_en.lean",
-   "sha1_fr": "deaa8c744b8eace7ffdab10309f1ae2396b5349d",
-   "sha1_en": "4f9720634c96125707ebe53a9ca835d55cd6334a"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Discounting.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Discounting_en.lean",
-   "sha1_fr": "d0547cb73f6969be5d1a8cfed460a1e9b9c0dacc",
-   "sha1_en": "b33bba5cedeb21636dcd07934df18b935225c149"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Folk.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Folk_en.lean",
-   "sha1_fr": "6eee8a2fd7e2c118e62c86f762c3c6d6f333fe99",
-   "sha1_en": "0ce409cb37ae26611bfbc76dcc091080cd2ad098"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/GrimTrigger.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/GrimTrigger_en.lean",
-   "sha1_fr": "8f3a1ddbfaeae300b1b69294759aa504eb471849",
-   "sha1_en": "2f074029715d2c997c2b2e60a61efc839ad79958"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel_en.lean",
-   "sha1_fr": "4078ed3662bd81bbd6ba80941c8ac5bfac31b53e",
-   "sha1_en": "6fd2e1b2313fab2be6e37dc9d1fa54b9118a0326"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Perfect.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Perfect_en.lean",
-   "sha1_fr": "1bfd4e333c75a12f71b3a280a323d0a0a3720fa6",
-   "sha1_en": "fef38d311fdeafcb5f897ab9855afc6a15942335"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Stage.lean",
-   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Stage_en.lean",
-   "sha1_fr": "0cb39d2b32feaaa5b5b0eb122f168a5b99932130",
-   "sha1_en": "4c038df9b6e58893fbca080a20ba1ca6209f5e6e"
   },
   {
    "kind": "lean",
@@ -1786,6 +1786,48 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/README.en.md",
    "sha1_fr": "57adcd39b63e22ad5e27cfdd09fb9663fb55542b",
    "sha1_en": "33dc60a7267f94fb5c4f34e45bd525a88c3528c8"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100_en.lean",
+   "sha1_fr": "2ac6a6c6de1dd52d912f039c7bc08e0edc7c5e80",
+   "sha1_en": "3f8797379ceb620d6907a1ca9bbb29d483dd23b7"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/CaracteresComputes.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/CaracteresComputes_en.lean",
+   "sha1_fr": "b7d61552c02d779d5253a1098fb8ef32f3a6a504",
+   "sha1_en": "9fdca09255da50c9cbc2075ed4308ae27cd35061"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/HasseComputee.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/HasseComputee_en.lean",
+   "sha1_fr": "f5906cc407e2b7068941bcfc75bc975db23a58f3",
+   "sha1_en": "f175ee6d4b9c6075a1312934336e787b9bb8ca44"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/MZVFinies.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/MZVFinies_en.lean",
+   "sha1_fr": "21114b2fae1a8c105086794758c158d1e925c049",
+   "sha1_en": "6e062bf96e6a5894626729f648ca486c52a63a70"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/Tour.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/Tour_en.lean",
+   "sha1_fr": "a93cd96f12fab788e20a42140357cb9d37f6cee5",
+   "sha1_en": "0e8bf57ac8107a9b83eb141aa25d554c1dd43792"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/YonedaCalcule.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/YonedaCalcule_en.lean",
+   "sha1_fr": "9050754384a175db90d4bae0378a73606f6bb54a",
+   "sha1_en": "f836486d85431d18716a001a40edca95dc132a3a"
   },
   {
    "kind": "lean",
@@ -3459,48 +3501,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.en.md",
    "sha1_fr": "385bb87ec3cb9ecf07b4014810cc9216a05967d7",
    "sha1_en": "7bc0c050340c609b9d9241064330d8b13d8e5d48"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100_en.lean",
-   "sha1_fr": "2ac6a6c6de1dd52d912f039c7bc08e0edc7c5e80",
-   "sha1_en": "3f8797379ceb620d6907a1ca9bbb29d483dd23b7"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/CaracteresComputes.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/CaracteresComputes_en.lean",
-   "sha1_fr": "b7d61552c02d779d5253a1098fb8ef32f3a6a504",
-   "sha1_en": "9fdca09255da50c9cbc2075ed4308ae27cd35061"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/HasseComputee.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/HasseComputee_en.lean",
-   "sha1_fr": "f5906cc407e2b7068941bcfc75bc975db23a58f3",
-   "sha1_en": "f175ee6d4b9c6075a1312934336e787b9bb8ca44"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/MZVFinies.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/MZVFinies_en.lean",
-   "sha1_fr": "21114b2fae1a8c105086794758c158d1e925c049",
-   "sha1_en": "6e062bf96e6a5894626729f648ca486c52a63a70"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/Tour.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/Tour_en.lean",
-   "sha1_fr": "a93cd96f12fab788e20a42140357cb9d37f6cee5",
-   "sha1_en": "0e8bf57ac8107a9b83eb141aa25d554c1dd43792"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/YonedaCalcule.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/YonedaCalcule_en.lean",
-   "sha1_fr": "9050754384a175db90d4bae0378a73606f6bb54a",
-   "sha1_en": "f836486d85431d18716a001a40edca95dc132a3a"
   },
   {
    "kind": "lean",
