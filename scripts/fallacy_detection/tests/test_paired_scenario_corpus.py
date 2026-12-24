@@ -339,6 +339,30 @@ def test_audit_target_mentions_normalises_apostrophes(title, text):
     assert P.audit_target_mentions(rows, texts)["matched"] == 1
 
 
+def test_all_title_candidates_include_other_fallacies_but_not_virtues():
+    texts = {"nodes": {
+        "F1": {"fr": ("Appel à la peur", "", [])},
+        "F2": {"fr": ("Engagement", "", [])},
+        "V1": {"fr": ("Courage", "", [])},
+    }}
+    rows = [
+        {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+         "lang": "fr", "text": "Mon engagement demande du courage."},
+        {"arm": "without_fallacy", "pair_id": "b", "target_node": "F1",
+         "lang": "fr", "text": "Un préengagement ne correspond pas."},
+        {"arm": "with_fallacy", "pair_id": "c", "target_node": "F1",
+         "lang": "fr", "text": "Engagement"},
+    ]
+    assert P.audit_target_mentions(rows, texts)["matched"] == 0
+    assert P.audit_all_title_candidates(rows, texts) == {
+        "total": 2, "candidate_texts": 1,
+        "candidates": [{"pair_id": "a", "node": "F2", "title": "Engagement"}],
+    }
+    assert P.audit_all_title_candidates([rows[0], rows[0]], texts)["candidate_texts"] == 2
+    with pytest.raises(ValueError, match="aucun negatif"):
+        P.audit_all_title_candidates(rows[2:], texts)
+
+
 def test_audit_published_does_not_call_teacher_or_write(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(P.G, "HubTeacher", lambda **_kwargs: (_ for _ in ()).throw(
         AssertionError("l'audit ne doit pas construire de maitre")))
@@ -351,4 +375,10 @@ def test_audit_published_does_not_call_teacher_or_write(monkeypatch, tmp_path, c
     report = json.loads(capsys.readouterr().out)
     assert (report["matched"], report["total"]) == (1, 1)
     assert report["corpus_sha256"] == P.sha256_file(source)
+    assert P.main(["--audit-published", str(source), "--all-fallacy-titles"]) == 0
+    expanded = json.loads(capsys.readouterr().out)
+    assert expanded["all_title_candidates"]["candidate_texts"] == 1
+    assert "lecture humaine requise" in expanded["candidate_scope"]
+    with pytest.raises(ValueError, match="requiert --audit-published"):
+        P.main(["--all-fallacy-titles"])
     assert list(tmp_path.iterdir()) == [source]
