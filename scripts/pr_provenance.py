@@ -51,8 +51,12 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
+from pathlib import Path
 
-from pr_provenance_shallow import is_shallow_repo, shallow_clone_refusal
+sys.path.insert(0, str(Path(__file__).resolve().parent / "coordination"))
+
+from pr_provenance_shallow import is_shallow_repo, shallow_clone_refusal  # noqa: E402
 
 # Meme borne que `_GH_OPEN_PRS_TIMEOUT_S` du lecteur de claims ; le lecteur
 # lui passe sa valeur, celle-ci ne sert qu'aux appels directs.
