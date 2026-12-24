@@ -727,9 +727,20 @@ def main():
         if envelopes:
             detail += ", %d empty envelope(s)" % envelopes
         if do_apply:
-            ok = fixed == expected and envelopes_left == 0
+            # FIXED requires a post-strip re-measurement: detection counts
+            # (lines, full set) and apply units (probe-only lines + outputs)
+            # are different bases, so comparing them flags nothing. A
+            # discovery-only notebook under --variant probe keeps
+            # count_defects == 1 after the strip and must not report a
+            # repair it did not make (#34317 point 3).
+            defects_left = count_defects(p, args.variant) if (found or envelopes) else 0
+            ok = defects_left == 0 and envelopes_left == 0
             tag = "FIXED" if ok else ("PARTIAL" if (fixed or envelopes_left < envelopes) else "SKIP")
             print("[%s] %s  (%s%s)" % (tag, rel, detail, ", %d banner fixed" % fixed))
+            if defects_left:
+                print("    [hint] %d defect(s) remain: "
+                      "python scripts/notebook_tools/strip_probe_banner.py "
+                      "--variant both --apply %s" % (defects_left, rel))
             if not ok:
                 skipped.append(rel)
         else:

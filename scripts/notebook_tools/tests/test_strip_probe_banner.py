@@ -14,6 +14,7 @@ Uses synthetic notebook dicts and tmp_path for filesystem isolation.
 """
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -809,3 +810,44 @@ class TestDiscoveryVariant:
         new_nb = json.loads(nb.read_text(encoding="utf-8"))
         assert new_nb["cells"][0]["source"] == [quoted], "source must be intact"
         assert count_discovery_outputs(str(nb)) == 0
+
+
+class TestApplyReporting:
+    """`--apply` must never report a repair it did not make (#34317 point 3).
+
+    Under the default probe variant, a discovery-only notebook is detected
+    (full BANNER_SIGNATURES) but the probe strip removes nothing; the
+    report used to print [FIXED] because 0 fixed equalled 0 expected.
+    The working invocation is `--variant both --apply <path>` (--apply is
+    nargs="+", so the option must precede the paths).
+    """
+
+    def _run(self, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, "scripts/notebook_tools/strip_probe_banner.py", *argv],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+
+    def test_probe_apply_does_not_claim_fixed_on_discovery_only(self, tmp_path):
+        # Stage under the repo (pytest tmp_path may sit on another drive
+        # than the worktree, where os.path.relpath raises).
+        staging = Path.cwd() / ".tmp-strip-reporting-test"
+        staging.mkdir(exist_ok=True)
+        try:
+            nb = _write_nb(staging / "disc.ipynb",
+                           [_code(["x = 1"], outputs=[_discovery_output()])])
+            before = nb.read_bytes()
+
+            result = self._run("--apply", str(nb))
+
+            assert "[FIXED]" not in result.stdout
+            assert "[SKIP]" in result.stdout
+            assert nb.read_bytes() == before, "probe strip must not touch it"
+
+            result = self._run("--variant", "both", "--apply", str(nb))
+            assert "[FIXED]" in result.stdout
+            assert count_discovery_outputs(str(nb)) == 0
+        finally:
+            for child in staging.iterdir():
+                child.unlink()
+            staging.rmdir()
