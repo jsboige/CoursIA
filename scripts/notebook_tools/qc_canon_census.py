@@ -61,7 +61,7 @@ def _is_excluded(path: str) -> bool:
 
 def _list_notebooks(ref: str, root: str | None) -> list[str]:
     out = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", ref],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", ref],
         check=True,
         capture_output=True,
         text=True,
