@@ -1,0 +1,17 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA-2
+python_sha: 46bb334b7bd2119a84218cfab32fe2a2fc8b7cae
+csharp_sha: 43d2b99f86f8a59fee7fbdc4b43ea5ed5a5259c2
+content_python_sha: 0cee4cc57543fce0dbbce5e9490a6200ac2a28185384bc55447e0df6c28be621
+content_csharp_sha: 38139dbd16dcf7ea60c6dd85526d681772c5a594cb78d27ec07345c0015ca9ab
+rust_sha: 626d48bf816d2c37783bb606a5265549e9aafb63
+content_rust_sha: 22ad87259bf3ae85069fb44d2ecdff0696390dcb75c06b3ea8c4ca26f14ca8a7
+reason: 'Renumerotation ICT de la bande 10-15 (#28195, PR #34189) : le lien de navigation
+  de la cellule markdown d''indice 0 est retargete en lockstep sur les TROIS cotes
+  (Python, C#, Rust) de ICT-MUH-FibreTegmark-Python.ipynb vers ICT-13d-MUHFibreTegmark-Python.ipynb
+  (le lien du cote Rust etait reste sur l''ancien nom : consommateur orphelin signale
+  par check_extraction_orphans.py). Substitution identique sur les trois cotes, verifiee
+  par comparaison base/head de la cellule 0 ; aucune cellule code, sortie ou metadonnee
+  modifiee. Attestation ecrite EN DERNIER, apres le commit du contenu (regle #8957
+  : l''attestation decrit le notebook tel qu''il est).'
+audit_kind: measured
