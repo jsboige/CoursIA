@@ -543,7 +543,7 @@ def test_un_client_dda_seul_ne_compte_pas_comme_un_job_de_calcul(monkeypatch):
     calcul : le compte de processus vaut zero, et le registre ne peut pas
     dire « en usage ».
     """
-    simuler_nvidia(monkeypatch, processus=(0, (
+    _mesure_simulee(monkeypatch, processus=(0, (
         "    2       8452   C+G      -      -      -      -      -      -    ShellHost.exe\n"
         "    2      52928   C+G      -      -      -      -      -      -    msedge.exe\n"
         "    2      64492   C+G      -      -      -      -      -      -    msedge.exe\n"), ""))
@@ -560,7 +560,7 @@ def test_un_job_de_calcul_reel_compte_comme_un_job_de_calcul(monkeypatch):
     `--query-compute-apps`, il rendait `[N/A]` comme les clients -- la
     memoire ne separait rien. C'est ce job qui rend le device « en usage ».
     """
-    simuler_nvidia(monkeypatch, processus=(0, (
+    _mesure_simulee(monkeypatch, processus=(0, (
         "    2      27604   C      -      -      -      -      -      -    python.exe\n"
         "    2       8452   C+G      -      -      -      -      -      -    ShellHost.exe\n"), ""))
     mesure = mod.mesurer(2)
@@ -574,7 +574,7 @@ def test_un_type_de_processus_inconnu_est_compte_comme_un_job(monkeypatch):
     """Fail-CLOSED : un type que le temoin ne sait pas classer ne vaut pas
     un feu vert. Il est compte comme un job -- le device est declare
     occupe, jamais libre par defaut."""
-    simuler_nvidia(monkeypatch, processus=(0, (
+    _mesure_simulee(monkeypatch, processus=(0, (
         "    2      27604   M      -      -      -      -      -      -    python.exe\n"), ""))
     mesure = mod.mesurer(2)
     assert mesure.gpu_compute_processes == 1
