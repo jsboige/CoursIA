@@ -11,10 +11,10 @@ qui touche les cibles `[texte](cible)` exactement comme le texte du lien. Si le
 nom de fichier Notebook contient un accent (ou en gagnait un par coherence
 linguistique), la cure casse silencieusement la cible :
 
-    AVANT : | [Infer-09-Model-Selection](Infer-09-Model-Selection.ipynb) |
+    AVANT : | [Infer-09-Model-Selection-CSharp](Infer-09-Model-Selection-CSharp.ipynb) |
     APRES : | [Infer-09-Model-sélection](Infer-09-Model-sélection.ipynb) |  <-- cassé
 
-Sur disque le fichier s'appelle `Infer-09-Model-Selection.ipynb` (sans accent),
+Sur disque le fichier s'appelle `Infer-09-Model-Selection-CSharp.ipynb` (sans accent),
 donc le lien resolu `Infer-09-Model-sélection.ipynb` n'existe pas.
 
 Pourquoi ce defaut passe les gardes existants
