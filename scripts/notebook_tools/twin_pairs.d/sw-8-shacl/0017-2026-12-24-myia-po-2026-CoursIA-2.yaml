@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 32e9090dc11e372228fef500c93e4111e45634a9
+csharp_sha: bd0cdbf42be1de5bb166a906bf17ed416908a91b
+content_python_sha: df4c78414b5014d88fb9c0465f49a4d9b1f553afe18101f853c90a83915b9c9c
+content_csharp_sha: ecdc84f2785ea851071f68bad3ba0b3bd8d3686ffbae823d30e0a64c6ba73f66
+rust_sha: e0366954a6af8c4128b9c9aa9da1e10e874d919b
+content_rust_sha: 795d4a6a87aa15c8e29c154d0731b8b8488eb64e209b844bf246a0c854ce6d7e
+reason: 'Lecture des trois côtés avant attestation : Python présente pySHACL/rdflib,
+  C# dotNetRDF 3.5.2 et Rust rudof/oxigraph ; les formulations d''introduction et
+  les objectifs reflètent les piles propres sans revendiquer leur identité fonctionnelle.
+  Le changement C# retire le verdict de fabrication et rétablit les accents ; aucune
+  cellule exécutable, sortie ou compteur n''a changé.'
+audit_kind: manual

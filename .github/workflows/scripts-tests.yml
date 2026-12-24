@@ -208,6 +208,17 @@ on:
       # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
+      # #27547 : les tests de `scripts/notebook_tools/tests/test_launch_buttons.py`
+      # et de `scripts/tests/test_check_learning_image_size.py` relisent le
+      # `devcontainer`, les trois pages qui portent le badge Codespaces et la
+      # politique de l'image d'apprentissage. Sans ces declencheurs, une PR qui
+      # ne touche QUE l'un de ces fichiers n'executerait jamais le test qu'elle
+      # casse (motif #10416 / #31204).
+      - '.devcontainer/devcontainer.json'
+      - 'README.md'
+      - 'index.md'
+      - 'docs/parcours.qmd'
+      - 'docker-configurations/notebook-runner/learning_image_policy.json'
   workflow_dispatch:
 
 permissions:
