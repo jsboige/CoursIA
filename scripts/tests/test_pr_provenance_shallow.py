@@ -109,3 +109,47 @@ def test_full_clone_is_not_shallow_and_provenance_measures(tmp_path, monkeypatch
     assert pp.is_shallow_repo() is False
     assert pp.files_against_main({"number": 1, "headRefOid": head}) == [
         "own/pr.txt"]
+
+
+def test_shallow_clone_detected_from_a_subdirectory(tmp_path, monkeypatch):
+    # Depuis un sous-dossier, `.git` n'est pas dans le repertoire courant :
+    # la detection remonte les parents, comme Git (#34171).
+    _source, head = _source_with_pr_branch(tmp_path)
+    target = tmp_path / "shallow"
+    _clone(_source, target, "--depth", "1")
+    nested = target / "a" / "b"
+    nested.mkdir(parents=True)
+    monkeypatch.chdir(nested)
+
+    assert not (nested / ".git").exists()
+    assert pp.is_shallow_repo() is True
+    assert pp.files_against_main({"number": 1, "headRefOid": head}) is None
+
+
+def test_shallow_worktree_detected_from_a_subdirectory(tmp_path, monkeypatch):
+    # Meme lecture depuis le sous-dossier d'un worktree : le `gitdir:` se
+    # resout par rapport au dossier qui porte le fichier `.git`.
+    _source, _head = _source_with_pr_branch(tmp_path)
+    target = tmp_path / "shallow"
+    _clone(_source, target, "--depth", "1")
+    worktree = tmp_path / "shallow-wt"
+    subprocess.run(["git", "-C", str(target), "worktree", "add", "-q",
+                    str(worktree)], check=True, capture_output=True,
+                   text=True, encoding="utf-8", errors="replace")
+    nested = worktree / "a"
+    nested.mkdir()
+    monkeypatch.chdir(nested)
+
+    assert pp.is_shallow_repo() is True
+
+
+def test_full_clone_subdirectory_is_not_shallow(tmp_path, monkeypatch):
+    # Controle : le meme sous-dossier d'un clone complet.
+    _source, _head = _source_with_pr_branch(tmp_path)
+    target = tmp_path / "full"
+    _clone(_source, target)
+    nested = target / "a" / "b"
+    nested.mkdir(parents=True)
+    monkeypatch.chdir(nested)
+
+    assert pp.is_shallow_repo() is False
