@@ -30,9 +30,11 @@ Si vous n'avez qu'une cle OpenRouter, passez au notebook 01-2 (GPT-5 analyse d'i
 
 
 **Ancrage savant.** DALL-E 3 n'a pas de papier scientifique dedie ; OpenAI l'a annonce dans un billet de blog (octobre 2023) accompagne d'une *System Card* officielle. Sa principale innovation -- la **reecriture automatique des prompts** (la fameuse prompt revision enseignee plus bas) -- provient d'un modèle de langage (GPT-4) qui densifie la description, et d'un **entrainement sur captions ameliorees** (recaptioning) : voir la *DALL-E 3 System Card* (OpenAI, 2023) et, pour la filiation architecturale (CLIP latents + diffusion), le papier DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].
-","# OpenAI DALL-E 3 - Image Generation
+","# Text-to-Image Generation via API
 
 **Navigation** : [Index](../README.md) | [Next >>](01-2-Generation-Image-API.ipynb)
+
+**French version** : [01-1 - Generation d'images texte-a-image par API (fr)](01-1-Generation-Image-Texte-API.ipynb)
 
 **Module :** 01-Images-Foundation
 **Level :** Beginner
@@ -86,7 +88,7 @@ OpenRouter НЕ поддерживает endpoint `/v1/images/generations`.
 Если у вас есть только ключ OpenRouter, перейдите к notebook 01-2 (анализ изображений GPT-5).
 
 
-**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,4eb1fe81dc8a61be,208d02230ee0c368,,,,,5f92a7b4fd831656,,c6864a39d64ffbcd,,,,,c6864a39d64ffbcd,,
+**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,4eb1fe81dc8a61be,fb4aa7d4cb896b0d,,,,,5f92a7b4fd831656,,4eb1fe81dc8a61be,,,,,c6864a39d64ffbcd,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,02190507,code,fr,58bec2d4319d6420,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration generation
@@ -407,7 +409,7 @@ print(f""- Mentionnez le style artistique desire"")
 print(f""- Precisez l'eclairage et l'atmosphere"")
 print(f""- Utilisez des termes techniques (8K, cinematic, etc.)"")
 print(f""- DALL-E 3 revise automatiquement vos prompts"")",,,,,,,,96a69c546f5c870d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,a02bbf24,markdown,fr,650045fe05a32e03,"### Exemple guidé 1 : Construction progressive de prompts
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,a02bbf24,markdown,fr,c05e8a358b4c32d8,"### Exemple guidé 1 : Construction progressive de prompts
 
 La démonstration précédente envoie un prompt déjà riche. Cet exemple guidé part au contraire d'une description minimale et l'enrichit en **3 itérations successives**, pour une image de « robot assistant dans un bureau moderne » :
 
@@ -419,7 +421,7 @@ Les trois images sont générées puis affichées côte à côte. Le groupe a co
 
 **À savoir** : contrairement à DALL-E 3, `gpt-image-1` ne renvoie pas de prompt révisé, et `generate_image()` retombe alors sur le prompt d'origine. La cellule le signale au lieu d'afficher le prompt d'origine comme s'il avait été réécrit.
 
-*Contribution étudiante de Yao LIU (@liuyao0010-debug), Zihao CHENG et Ruofan ZHAO : les trois prompts dans la PR #18449, la génération et la comparaison des images dans la PR #18561, intégrées comme exemple guidé.*","### Guided example 1 : Progressive prompt construction
+*Contribution étudiante de @liuyao0010-debug et deux co-auteurs : les trois prompts dans la PR #18449, la génération et la comparaison des images dans la PR #18561, intégrées comme exemple guidé.*","### Guided example 1 : Progressive prompt construction
 
 The previous demonstration sends an already rich prompt. This guided example instead starts from a minimal description and enriches it over **3 successive iterations**, for an image of a ""robot assistant in a modern office"":
 
@@ -431,7 +433,7 @@ The three images are generated then displayed side by side. The group recorded i
 
 **Worth knowing** : unlike DALL-E 3, `gpt-image-1` does not return a revised prompt, and `generate_image()` then falls back to the original prompt. The cell reports this instead of displaying the original prompt as if it had been rewritten.
 
-*Student contribution by Yao LIU (@liuyao0010-debug), Zihao CHENG and Ruofan ZHAO: the three prompts in PR #18449, the generation and comparison of the images in PR #18561, integrated as a guided example.*",,,,,"### Упражнение 1 : Постепенное построение промптов
+*Student contribution by @liuyao0010-debug and two co-authors: the three prompts in PR #18449, the generation and comparison of the images in PR #18561, integrated as a guided example.*",,,,,"### Упражнение 1 : Постепенное построение промптов
 
 Промптинг для генерации изображений — это итеративное искусство. Начав с базового описания и постепенно добавляя уточнения (стиль, освещение, композиция), можно значительно улучшить качество результата.
 
@@ -443,7 +445,7 @@ The three images are generated then displayed side by side. The group recorded i
 3. Добавьте технические детали (разрешение, композиция, цветовая палитра)
 4. Сравните три промпта и определите, какие элементы оказали наибольшее влияние
 
-**Подсказка** : Технические термины, такие как ""cinematic lighting"", ""ultra-detailed"", ""8K"", ""shallow depth of field"", направляют DALL-E 3 к более профессиональному рендерингу.",,650045fe05a32e03,2eab2bc45e9007cc,,,,,1113ce73c942fa9c,,,,,,,,,
+**Подсказка** : Технические термины, такие как ""cinematic lighting"", ""ultra-detailed"", ""8K"", ""shallow depth of field"", направляют DALL-E 3 к более профессиональному рендерингу.",,c05e8a358b4c32d8,96b3d730bebf4011,,,,,1113ce73c942fa9c,,c05e8a358b4c32d8,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,61d83ca5,code,fr,35c71cc5d4dd23ed,"# ============================================================
 # Exemple guide 1 : Construction progressive de prompts (contribution etudiante, PR #18449 et #18561)
 # ============================================================
@@ -636,7 +638,7 @@ else:
     print(f""\n[err] Echec de la generation"")
     print(f""[err] Erreur: {result['error']}"")
     print(f""[hint] Prompt teste: {result['prompt'][:100]}..."")",,,,,,,,f3dedfa41be1c423,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,c244fd12,markdown,fr,9224b2182f586c27,"### Exemple guidé 2 : `vivid` contre `natural` — prompt engineering, pas `style=`
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,c244fd12,markdown,fr,23a6aa64dedc2cce,"### Exemple guidé 2 : `vivid` contre `natural` — prompt engineering, pas `style=`
 
 **Contexte** : un client hésite entre un visuel « vif et créatif » et un visuel « naturel et réaliste ». DALL-E 3 exposait pour cela un paramètre `style` à deux valeurs : `vivid` (couleurs saturées, rendu dramatique) et `natural` (rendu photographique plus discret). La cellule 18 d'origine utilisait `style=""vivid""` et `style=""natural""` avec un prompt identique.
 
@@ -646,7 +648,7 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipyn
 
 La cellule 18 ci-dessous applique ce levier, génère les deux images, et finit par une mesure de saturation (écart-type des canaux RGB) et de luminosité (moyenne globale) sur les deux images. Une cellule 20 utilise une mesure complémentaire (PIL.ImageStat en HSV) pour vérifier la robustesse de la comparaison.
 
-*Contribution étudiante de Yao LIU (@liuyao0010-debug), Zihao CHENG et Ruofan ZHAO (PR #18561), intégrée comme exemple guidé. Révision issue #20682 : remplacement du paramètre `style=` (ignoré) par un levier prompt engineering réellement transmis à `gpt-image-1`.*
+*Contribution étudiante de @liuyao0010-debug et deux co-auteurs (PR #18561), intégrée comme exemple guidé. Révision issue #20682 : remplacement du paramètre `style=` (ignoré) par un levier prompt engineering réellement transmis à `gpt-image-1`.*
 ","### Guided example 2 : `vivid` versus `natural` — prompt engineering, not `style=`
 
 **Context** : a client hesitates between a ""vivid and creative"" visual and a ""natural and realistic"" visual. DALL-E 3 exposed a `style` parameter with two values for this: `vivid` (saturated colors, dramatic rendering) and `natural` (more discreet photographic rendering). The original cell 18 used `style=""vivid""` and `style=""natural""` with the same prompt.
@@ -657,7 +659,7 @@ La cellule 18 ci-dessous applique ce levier, génère les deux images, et finit 
 
 The cell 18 below applies this lever, generates the two images, and ends with a measure of saturation (standard deviation of the RGB channels) and of brightness (overall mean) on the two images. A cell 20 uses a complementary measure (PIL.ImageStat in HSV) to check the robustness of the comparison.
 
-*Student contribution by Yao LIU (@liuyao0010-debug), Zihao CHENG and Ruofan ZHAO (PR #18561), integrated as a guided example. Revision for issue #20682 : the ignored `style=` parameter is replaced by a prompt engineering lever that is actually transmitted to `gpt-image-1`.*",,,,,"### Упражнение 2: Исследование параметров генерации
+*Student contribution by @liuyao0010-debug and two co-authors (PR #18561), integrated as a guided example. Revision for issue #20682 : the ignored `style=` parameter is replaced by a prompt engineering lever that is actually transmitted to `gpt-image-1`.*",,,,,"### Упражнение 2: Исследование параметров генерации
 
 DALL-E 3 предлагает несколько параметров, которые влияют на итоговый результат: `size`, `quality` и `style`. Цель — сгенерировать ОДНО И ТО ЖЕ изображение с разными конфигурациями и наблюдать влияние на визуальный результат.
 
@@ -670,7 +672,7 @@ DALL-E 3 предлагает несколько параметров, кото�
 4. Сравните два изображения и пересмотренный prompt в каждом случае
 5. Обобщите свои наблюдения в сравнительной таблице
 
-**Подсказка**: Стиль ""vivid"" даёт более насыщенные цвета и более драматичный результат. Стиль ""natural"" нацелен на более сдержанный фотографический результат.",,9224b2182f586c27,091f5feaa38c6d9d,,,,,a17b839b106e66b2,,,,,,,,,
+**Подсказка**: Стиль ""vivid"" даёт более насыщенные цвета и более драматичный результат. Стиль ""natural"" нацелен на более сдержанный фотографический результат.",,23a6aa64dedc2cce,259f086cf1f559ea,,,,,a17b839b106e66b2,,23a6aa64dedc2cce,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,081a2f47,code,fr,59870467a4f7cbf2,"# Exemple guide 2 : vivid contre natural -- levier prompt engineering (issue #20682)
 #
 # Le parametre style= de DALL-E 3 (vivid/natural) n'est pas transmis par generate_image()
@@ -1035,7 +1037,7 @@ Section 5 shows optimized prompts with:
 - **OpenAI** (2023). *DALL-E 3 System Card*. — Документирует автоматическую перепись промптов через GPT-4 и обучение на улучшенных подписях (recaptioning), центральные характеристики модели, преподаваемые в этом ноутбуке.
 - **Ramesh, A. et al.** (2022). *Hierarchical Text-Conditional Image Generation with CLIP Latents* (DALL-E 2). arXiv:2204.06125. — Архитектурная преемственность: CLIP latents + процесс диффузии, основа, на которую опирается DALL-E 3.
 - **OpenAI** (2021). *DALL-E: Creating Images from Text* (DALL-E 1, Ramesh et al.). arXiv:2102.12092. — Предшественник: авторегрессионный трансформер dVAE, исток линейки DALL-E.",,5394464675537db5,e72ed447b003e91f,,,,,30531e1b2f9da2b8,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,776936fd,markdown,fr,ccb73cfaea675bb8,"### Exemple guidé 3 : Optimiser un prompt pour la page d'accueil d'une startup
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,776936fd,markdown,fr,36808f0a6f9fca26,"### Exemple guidé 3 : Optimiser un prompt pour la page d'accueil d'une startup
 
 **Contexte** : une startup a besoin d'un visuel pour sa page d'accueil, sur le thème « collaboration humaine et technologie ». L'énoncé d'origine proposait d'écrire un prompt simple, de le comparer au `revised_prompt` renvoyé par le modèle, puis d'écrire un second prompt enrichi de ce que la révision avait ajouté.
 
@@ -1043,7 +1045,7 @@ Le groupe a constaté que ce plan ne tient pas avec `gpt-image-1` : le modèle n
 
 Comme dans les exemples précédents, la liste `differences` décrit les images **du groupe** ; la lecture sous la cellule la confronte aux images de cette exécution.
 
-*Contribution étudiante de Yao LIU (@liuyao0010-debug), Zihao CHENG et Ruofan ZHAO (PR #18561), intégrée comme exemple guidé.*","### Guided example 3 : Optimizing a prompt for a startup homepage
+*Contribution étudiante de @liuyao0010-debug et deux co-auteurs (PR #18561), intégrée comme exemple guidé.*","### Guided example 3 : Optimizing a prompt for a startup homepage
 
 **Context** : a startup needs a visual for its homepage, on the theme of ""human collaboration and technology"". The original statement proposed writing a simple prompt, comparing it to the `revised_prompt` returned by the model, then writing a second prompt enriched with what the revision had added.
 
@@ -1051,7 +1053,7 @@ The group found that this plan does not hold with `gpt-image-1`: the model does 
 
 As in the previous examples, the `differences` list describes the **group's** images; the reading below the cell confronts it with the images of this run.
 
-*Student contribution by Yao LIU (@liuyao0010-debug), Zihao CHENG and Ruofan ZHAO (PR #18561), integrated as a guided example.*",,,,,"### Упражнение 3 : Оптимизация промптов для профессионального сценария использования
+*Student contribution by @liuyao0010-debug and two co-authors (PR #18561), integrated as a guided example.*",,,,,"### Упражнение 3 : Оптимизация промптов для профессионального сценария использования
 
 DALL-E 3 автоматически пересматривает промпты, чтобы улучшить качество генерации. Цель этого упражнения — разработать промпт для конкретного сценария использования (иллюстрация к статье, визуал для социальной сети, мокап продукта) и проанализировать ревизию, выполненную моделью.
 
@@ -1064,7 +1066,7 @@ DALL-E 3 автоматически пересматривает промпты,
 4. Определите добавленные элементы (освещение, стиль, технические детали)
 5. Напишите второй, ""улучшенный"" промпт, интегрировав эти уроки, и сгенерируйте заново
 
-**Подсказка** : Обратите внимание, как DALL-E 3 систематически добавляет уточнения об освещении, композиции и уровне детализации.",,ccb73cfaea675bb8,3d3fedfbf21bdf52,,,,,f9c1e7dde6502d1c,,,,,,,,,
+**Подсказка** : Обратите внимание, как DALL-E 3 систематически добавляет уточнения об освещении, композиции и уровне детализации.",,36808f0a6f9fca26,5236de136bec1305,,,,,f9c1e7dde6502d1c,,36808f0a6f9fca26,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb,21ab51ad,code,fr,ca7b8f75d700d3b4,"# Exemple guide 3 : Optimisation d'un prompt pour une page d'accueil (contribution etudiante, PR #18561)
 import base64
 from io import BytesIO
