@@ -54,9 +54,20 @@ fichier de réglages d’interface à créer pour ce lancement.
 
 ## Demarrage
 
-```powershell
-# Depuis la racine du projet
+Avant le premier démarrage, si le fichier `.env` n'existe pas encore, créez-le à partir du modèle et renseignez `FORGE_PASSWORD` dedans : Compose refuse de démarrer sans lui.
+
+```bash
+# depuis la racine du dépôt
+cp docker-configurations/services/forge-turbo/.env.example docker-configurations/services/forge-turbo/.env
+```
+
+```bash
+# depuis la racine du dépôt
 docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml up -d
+
+# Ou avec l'outil de la pile GenAI
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py docker start forge-turbo
 ```
 
 ## Acces
@@ -81,8 +92,10 @@ RUN pip uninstall -y numpy opencv-python opencv-python-headless scikit-image Pil
 
 | Volume Host | Volume Container | Description |
 |-------------|------------------|-------------|
-| `../../shared/models` | `/opt/storage/stable_diffusion/models` | Modeles partages |
-| `../../shared/outputs` | `/opt/storage/stable_diffusion/outputs` | Images generees |
+| `../../shared/models/checkpoints` | `/opt/stable-diffusion-webui-forge/models/Stable-diffusion` | Modeles |
+| `../../shared/models/loras` | `/opt/stable-diffusion-webui-forge/models/Lora` | Adaptateurs LoRA |
+| `../../shared/models/vae` | `/opt/stable-diffusion-webui-forge/models/VAE` | VAE |
+| `../../shared/outputs` | `/opt/stable-diffusion-webui-forge/outputs` | Images generees |
 
 ## Monitoring
 
@@ -183,9 +196,13 @@ RTX 3080 Ti (GPU 0) -> Forge (port 17861)
 RTX 3090 (GPU 1)    -> ComfyUI (port 8188)
 ```
 
-Utiliser le script de gestion pour orchestrer les deux:
-```powershell
-.\scripts\genai-stack\manage-genai-stack.ps1 -Action start
+Avec la configuration du dépôt, les deux services utilisent déjà deux GPU différents. Forge est fixé sur le GPU 0 dans son fichier Compose (`device_ids: ['0']`). `comfyui-qwen` lit la variable `GPU_PCI_INDEX`, qui vaut 1 par défaut. Sur une machine à deux cartes, conservez ces valeurs. Pour placer `comfyui-qwen` sur une autre carte, indiquez son index dans `GPU_PCI_INDEX` dans `docker-configurations/services/comfyui-qwen/.env` avant de démarrer les deux services. Pour mettre les deux services sur le GPU 0, écrivez `GPU_PCI_INDEX=0`, en tenant compte de la mémoire disponible. Avec une seule carte, démarrez-les l'un après l'autre.
+
+Utiliser l'outil de la pile GenAI pour demarrer les deux :
+```bash
+# depuis la racine du dépôt
+python scripts/genai-stack/genai.py docker start comfyui-qwen
+python scripts/genai-stack/genai.py docker start forge-turbo
 ```
 
 ## Co-résidence GPU

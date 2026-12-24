@@ -20,19 +20,19 @@
 
 ### 1. Preparer le repertoire
 
+Copiez les deux fichiers fournis dans [`configs/`](../configs/) vers le répertoire de déploiement. Selon les droits de `/opt`, les premières commandes demandent `sudo`.
+
 ```bash
-mkdir -p /opt/nanoclaw && cd /opt/nanoclaw
+# depuis la racine du dépôt
+mkdir -p /opt/nanoclaw
+cp MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/configs/docker-compose.nanoclaw.yml /opt/nanoclaw/
+cp MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/configs/nanoclaw.env.example /opt/nanoclaw/nanoclaw.env
+cd /opt/nanoclaw
 ```
 
 ### 2. Configuration
 
-Créer le fichier `.env` a partir du template :
-
-```bash
-cp nanoclaw.env.example .env
-```
-
-Editer `.env` avec vos acces :
+Editer `nanoclaw.env`, le fichier que lit le service Compose, avec vos acces :
 
 ```env
 # OBLIGATOIRE
@@ -53,7 +53,10 @@ SYSTEM_PROMPT=Tu es NanoClaw, un assistant autonome.
 
 ### 3. Lancer le service
 
+Le fichier Compose attend une image locale `nanoclaw:latest`. Ce dépôt ne fournit ni le code qui la construit, ni Dockerfile, ni commande `docker build`. L'origine de cette image n'est pas documentée ici : obtenez-la avec le projet NanoClaw que vous déployez, construisez-la sous le nom `nanoclaw:latest`, puis lancez le service.
+
 ```bash
+# depuis /opt/nanoclaw
 docker compose -f docker-compose.nanoclaw.yml up -d
 ```
 
@@ -165,11 +168,13 @@ services:
 | Erreur LLM 404 sur `/chat/completions` | NanoClaw envoie du wire OpenAI au lieu d'Anthropic | Claudish ne sert que le wire Anthropic — vérifier que NanoClaw utilise le transport Anthropic (voir `Claudish-Proxy.md` §5, lecon Hermes) |
 | Slug modèle 404 (`glm-5-2`) | Tiret au lieu du point | Utiliser `glm-5.2` (point), pas `glm-5-2` |
 | Timeout ASR | whisper-api down | `curl whisper-api.myia.io/health` |
-| Container restart loop | `.env` manquant | Vérifier `docker logs nanoclaw` |
+| Container restart loop | `nanoclaw.env` manquant | Vérifier `docker logs nanoclaw` |
 
 ## Mise a jour
 
+L'image `nanoclaw:latest` est locale : il n'y a rien à télécharger. Reconstruisez-la, puis relancez le service.
+
 ```bash
-docker compose pull
-docker compose up -d
+# depuis /opt/nanoclaw
+docker compose -f docker-compose.nanoclaw.yml up -d
 ```
