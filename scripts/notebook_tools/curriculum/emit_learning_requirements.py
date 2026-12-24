@@ -320,7 +320,7 @@ def render_requirements(plan: dict[str, Any], manifest_path: str) -> str:
         f"# Bornes declarees par la politique : {len(plan['bounds_applied'])} "
         "(motif + source dans learning_image_policy.json)",
         "#",
-        "# Ne pas editer a la main : `python scripts/notebook_tools/"
+        "# Ne pas editer a la main : `python scripts/notebook_tools/curriculum/"
         "emit_learning_requirements.py --check` verifie la concordance.",
         "",
     ]
