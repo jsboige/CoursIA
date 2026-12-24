@@ -1,9 +1,0 @@
-date: '2026-12-22'
-by: myia-po-2023:CoursIA-2
-python_sha: 8419b0a5f849027bf93c503b6d3458ad4ef2a9dc
-csharp_sha: 0aa7241508129769fb63e5b122b15d3ef0a6ed88
-content_python_sha: a5e36b37b5944923983aa5f0904235dc858314c3f51b62b5bb096f26c92b39e2
-content_csharp_sha: 8bb63a098a4d1022eaaac5bbe24afcee3f1bd882e13dac6a05c9f58a91c19da9
-reason: liens markdown vers les noms canoniques (renommage de la tranche 1) ; main
-  integre sans metadata papermill
-audit_kind: manual
