@@ -22,6 +22,14 @@ delete = 403, rerun = "already running"):
   "pr-closed" ghosts. The 82 carry no pull request, so "pr-closed" cannot
   reach them: the watch recognises them by identity
   (LIMBO_2026_11_11_RUN_IDS).
+* 2026-12-07 19:12-19:29Z : 29 runs, all `queued` with an EMPTY `jobs`
+  list when probed on 2026-12-24 (29 on 29) -- never admitted, no
+  check-run, and the API refuses them ("has not been queued yet"). 24 of
+  them sit on closed pull requests ("pr-closed" / "scheduled-orphan", so
+  already explained); the 5 on `main` had no structural class and kept the
+  watch in DRIFT every day. The watch recognises them by identity, each
+  one registered WITH the workflow it belongs to
+  (LIMBO_2026_12_07_RUN_IDS).
 
 The first two classes are reported as ghosts with a `reason` field, so the
 live count stays unbiased and the ghost floor is auditable. A queued run
@@ -200,8 +208,62 @@ LIMBO_2026_11_11_RUN_IDS = frozenset({
     43097811487, 43097844484, 43097855112, 43097859307, 43097862382, 43097865785, 43097873262,
     43098308644, 43098389661, 43098584161, 43098688143, 43098738366,
 })
+# Quatrieme vague d'admission (issue #26357, mesuree le 2026-12-24 sur
+# CoursIA) : 29 runs crees le 2026-12-07 entre 19:12Z et 19:29Z, tous
+# `queued` avec une liste `jobs` VIDE -- sonde directe du 2026-12-24 : 29
+# runs sur 29 a zero job. Jamais admis sur un runner, donc sans check-run
+# (ils ne gate rien) et non annulables : l'API refuse `cancel` comme
+# `force-cancel` (409 "has not been queued yet").
+#
+# 24 d'entre eux portent une PR fermee : ils sont deja expliques par la
+# structure ("pr-closed" / "scheduled-orphan") et n'alarmaient pas. Les 5
+# autres sont sur `main` et n'avaient AUCUNE classe structurelle -- ils
+# restaient dans `stale_live`, et c'est ce stock-la qui faisait sortir le
+# watch en DRIFT chaque jour.
+#
+# Reconnus par IDENTITE, comme les trois vagues precedentes : le watch ne
+# paie jamais la sonde par run (un appel API par run en file), il lit donc la
+# liste. Chaque run est inscrit AVEC le workflow qui le porte -- le "test qui
+# va avec" -- : la liste est relisible sans seconde source.
+LIMBO_2026_12_07_RUNS: dict[int, str] = {
+    # -- les 5 runs sur `main`, sans PR : ceux qui armaient le watch ------
+    47900732027: "Variation Tag Guard (.github/workflows/variation-tag-guard.yml)",
+    47900579458: "markdown-rendering-guard (.github/workflows/markdown-rendering-guard.yml)",
+    47900345027: "Variation Tag Guard (.github/workflows/variation-tag-guard.yml)",
+    47900240244: "banner-guard (.github/workflows/banner-guard.yml)",
+    47900240257: "Scripts & Notebook-Tools Tests (.github/workflows/scripts-tests.yml)",
+    # -- les 24 runs sur PR fermee : deja expliques par la structure -------
+    47900470809: "Twin index collision gate (.github/workflows/twin-index-collision-gate.yml)",
+    47900470815: "Creation provenance advisory (.github/workflows/creation-provenance-advisory.yml)",
+    47900468275: "Twin attestation name guard (.github/workflows/twin-attestation-name-guard.yml)",
+    47900354725: "Local path waiver guard (.github/workflows/local-path-waiver-guard.yml)",
+    47900354692: "quarto-render-list-freshness (.github/workflows/quarto-render-list-freshness.yml)",
+    47900211196: "Notebook Exec Sequence Ratchet (.github/workflows/notebook-exec-sequence-ratchet.yml)",
+    47900211007: "Slides Composition PR Relay (.github/workflows/slides-composition-pr-relay.yml)",
+    47900209633: "Local path waiver guard (.github/workflows/local-path-waiver-guard.yml)",
+    47900208741: "GameTheory-Tests (.github/workflows/gametheory-tests.yml)",
+    47899952891: "Secret Scan (.github/workflows/secret-scan.yml)",
+    47899952876: "Paragraph Length Advisory (.github/workflows/paragraph-length-advisory.yml)",
+    47899952870: "Always-on commenters (.github/workflows/always-on-commenters.yml)",
+    47899870533: "Notebook Exec Sequence Ratchet (.github/workflows/notebook-exec-sequence-ratchet.yml)",
+    47899840261: "Always-on guards (.github/workflows/always-on-guards.yml)",
+    47899763308: "Notebook Kernel Drift Guard (.github/workflows/notebook-kernel-drift-guard.yml)",
+    47899704101: "Twin Parity Cron (.github/workflows/twin-parity-cron.yml)",
+    47899654454: "Creation provenance advisory (.github/workflows/creation-provenance-advisory.yml)",
+    47899654464: "quarto-render-list-freshness (.github/workflows/quarto-render-list-freshness.yml)",
+    47899654658: "Validation Matrix (.github/workflows/validation-matrix.yml)",
+    47899654583: "Notebook Exec Sequence Ratchet (.github/workflows/notebook-exec-sequence-ratchet.yml)",
+    47899618545: "Waiter runner starvation advisory (.github/workflows/coursia-waiter-starvation-advisory.yml)",
+    47899618446: "Runner starvation advisory (ephemeral) (.github/workflows/runner-starvation-advisory.yml)",
+    47899534982: "Runner starvation advisory (ephemeral) (.github/workflows/runner-starvation-advisory.yml)",
+    47899535336: "Linux runner starvation advisory (.github/workflows/linux-runner-starvation-advisory.yml)",
+}
+#: Les 29 runs de la vague du 2026-12-07, identifies par leur numero.
+LIMBO_2026_12_07_RUN_IDS = frozenset(LIMBO_2026_12_07_RUNS)
 #: Every run the watch recognises by identity, whatever the incident.
-KNOWN_ZOMBIE_IDS = KNOWN_ZOMBIE_RUN_IDS | LIMBO_2026_11_11_RUN_IDS
+KNOWN_ZOMBIE_IDS = (
+    KNOWN_ZOMBIE_RUN_IDS | LIMBO_2026_11_11_RUN_IDS | LIMBO_2026_12_07_RUN_IDS
+)
 # A live run queued longer than this is no longer backlog: it is a candidate
 # zombie. Below it, a queued run is ordinary pool saturation, not drift.
 DEFAULT_STALE_HOURS = 24.0

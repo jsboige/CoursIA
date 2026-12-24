@@ -1015,6 +1015,113 @@ def test_26357_replay_without_now_keeps_the_stock_known(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# #26357 -- fourth admission incident (the 2026-12-07 stock) recognised by
+# identity, each run registered WITH the workflow it belongs to. Measured on
+# 2026-12-24: 29 runs created between 19:12Z and 19:29Z, all `queued` with an
+# EMPTY `jobs` list (29 on 29) -- never admitted to a runner, hence no
+# check-run and no cancellation. Five of them sit on `main` and had no
+# structural class: they kept the watch in DRIFT every day.
+# ---------------------------------------------------------------------------
+
+_NOW_1207 = "2026-12-24T01:40:00Z"
+
+
+def _limbo_1207_runs() -> list[dict]:
+    """The 2026-12-07 stock as the watch reads it: queued, job list unprobed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gh_queue_health", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return [
+        {"id": rid, "name": "limbo-12-07", "created_at": "2026-12-07T19:22:00Z",
+         "event": "push", "head_branch": "main",
+         "html_url": f"https://gh/limbo/{rid}"}
+        for rid in sorted(mod.LIMBO_2026_12_07_RUN_IDS)
+    ]
+
+
+def test_26357_stock_1207_is_the_measured_incident() -> None:
+    """The set holds exactly the 29 run IDs probed job-less on 2026-12-24."""
+    runs = _limbo_1207_runs()
+    assert len(runs) == 29
+    ids = {r["id"] for r in runs}
+    assert 47900732027 in ids and 47900240257 in ids  # the two ends of the evening
+    # one stock per incident: the identity sets never overlap
+    assert not ids & {r["id"] for r in _known_zombie_runs()}
+    assert not ids & {r["id"] for r in _limbo_runs()}
+
+
+def test_26357_stock_1207_carries_its_workflow() -> None:
+    """Each registered run names the workflow it belongs to (its 'test')."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gh_queue_health", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert len(mod.LIMBO_2026_12_07_RUNS) == 29
+    assert mod.LIMBO_2026_12_07_RUN_IDS == frozenset(mod.LIMBO_2026_12_07_RUNS)
+    for rid, workflow in mod.LIMBO_2026_12_07_RUNS.items():
+        assert workflow.strip(), rid
+        assert ".github/workflows/" in workflow, (rid, workflow)
+
+
+def test_26357_stock_1207_no_longer_alarms(tmp_path: Path) -> None:
+    """Negative control: the ghost floor + the four explained stocks = steady state."""
+    fresh = [
+        {"id": 51480000000 + i, "name": f"fresh-{i}", "created_at": "2026-12-24T01:35:00Z",
+         "event": "push", "head_branch": "main", "html_url": f"https://gh/fresh/{i}"}
+        for i in range(9)
+    ]
+    runs = (
+        _floor_runs() + _known_zombie_runs() + _limbo_runs()
+        + _limbo_1207_runs() + fresh
+    )
+    proc = _watch(tmp_path, runs, "limbo-1207.json", now=_NOW_1207)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    body = json.loads(proc.stdout)
+    assert body["verdict_watch"] == "OK"
+    # the measurement verdict is unchanged: it still sees the four live stocks
+    assert body["verdict_measurement"] == "GHOST_RUNS_DETECTED"
+    assert body["counts"]["known_zombies"] == 37 + 82 + 29
+    assert body["counts"]["stale_live"] == 0
+    assert body["counts"]["fresh_live"] == 9
+
+
+def test_26357_sibling_outside_the_stock_1207_still_alarms(tmp_path: Path) -> None:
+    """Positive control: recognition is by identity, never by shape.
+
+    A run created the same evening, same event, same branch, but outside the
+    set is a candidate NEW zombie: the watch alarms on it as before.
+    """
+    sibling = [{"id": 47900240299, "name": "limbo-sibling",
+                "created_at": "2026-12-07T19:22:00Z", "event": "push",
+                "head_branch": "main", "html_url": "https://gh/limbo/sibling"}]
+    runs = (
+        _floor_runs() + _known_zombie_runs() + _limbo_runs()
+        + _limbo_1207_runs() + sibling
+    )
+    proc = _watch(tmp_path, runs, "sibling-1207.json", now=_NOW_1207)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    body = json.loads(proc.stdout)
+    assert body["verdict_watch"] == "DRIFT"
+    assert [r["id"] for r in body["stale_live"]] == [47900240299]
+    assert body["counts"]["known_zombies"] == 37 + 82 + 29
+
+
+def test_26357_stock_1207_is_recognised_without_a_clock(tmp_path: Path) -> None:
+    """The scheduled watch passes no `--now`: identity must not depend on it.
+
+    The stock stays explained whatever day the replay runs, while a run
+    outside the set, aged past the threshold, still alarms.
+    """
+    stocks = _floor_runs() + _known_zombie_runs() + _limbo_runs() + _limbo_1207_runs()
+    snapshot = tmp_path / "wall-1207.json"
+    snapshot.write_text(_make_snapshot(stocks), encoding="utf-8")
+    ok = _run("--watch", "--input", str(snapshot))
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    assert json.loads(ok.stdout)["counts"]["known_zombies"] == 37 + 82 + 29
+
+
+# ---------------------------------------------------------------------------
 # #17397 -- stale-runs-on ghost class. A run was queued against a workflow
 # that requested runners X; main HEAD now requests Y. The API will never
 # admit the run (it waits for X, the workflow asks for Y). Cancellation
