@@ -1,0 +1,226 @@
+Temoin d'execution fnp-* (FrankenNumPy) contre NumPy
+==============================================================================
+
+Entrees    : scripts/notebook_tools/franken_witness/entrees.txt
+Comparateur: scripts/notebook_tools/franken_witness/run_witness.py
+
+Commandes rejouees (<cible> = repertoire de compilation cargo)
+------------------------------------------------------------------------------
+  RUSTUP_TOOLCHAIN=stable cargo build --release --target-dir <cible>/stable --manifest-path scripts/notebook_tools/franken_witness/Cargo.toml
+  RUSTUP_TOOLCHAIN=stable cargo run --release --target-dir <cible>/stable --manifest-path scripts/notebook_tools/franken_witness/Cargo.toml -- scripts/notebook_tools/franken_witness/entrees.txt
+  cargo +nightly build --release --features linalg --target-dir <cible>/nightly --manifest-path scripts/notebook_tools/franken_witness/Cargo.toml
+  cargo +nightly run --release --quiet --features linalg --target-dir <cible>/nightly --manifest-path scripts/notebook_tools/franken_witness/Cargo.toml -- scripts/notebook_tools/franken_witness/entrees.txt
+  python -I scripts/notebook_tools/franken_witness/reference_numpy.py scripts/notebook_tools/franken_witness/entrees.txt
+
+Versions
+------------------------------------------------------------------------------
+  rustc_stable     rustc 1.100.0 (0ef1bc386 2026-11-09)
+  rustc_nightly    rustc 1.103.0-nightly (9431e4e32 2026-12-23)
+  python           3.13.16
+  numpy            2.5.3
+
+Tolerances declarees
+------------------------------------------------------------------------------
+  valeurs ordinaires : relative 1e-12, absolue 1e-12
+  valeurs spectrales : relative 1e-09, absolue 1e-09
+  dispositions        : exact (0) pour les strides et les formes
+
+Sortie brute -- stable
+------------------------------------------------------------------------------
+  CAS solve4 numerique fnp ERR:crate_numerique_absente
+  CAS solve4 numerique nalgebra ERR:crate_numerique_absente
+  CAS sym4 numerique fnp ERR:crate_numerique_absente
+  CAS sym4 numerique nalgebra ERR:crate_numerique_absente
+  CAS rect53 numerique fnp ERR:crate_numerique_absente
+  CAS rect53 numerique nalgebra ERR:crate_numerique_absente
+  CAS svd43 numerique fnp ERR:crate_numerique_absente
+  CAS svd43 numerique nalgebra ERR:crate_numerique_absente
+  CAS sing2 numerique fnp ERR:crate_numerique_absente
+  CAS sing2 numerique nalgebra ERR:crate_numerique_absente
+  CAS nonspd2 numerique fnp ERR:crate_numerique_absente
+  CAS nonspd2 numerique nalgebra ERR:crate_numerique_absente
+  CAS badsolve numerique fnp ERR:crate_numerique_absente
+  CAS badsolve numerique nalgebra ERR:crate_numerique_absente
+  CAS nonsym3 numerique fnp ERR:crate_numerique_absente
+  CAS nonsym3 numerique nalgebra ERR:crate_numerique_absente
+  CAS layout broadcast_shape_ok fnp OK 3.00000000000000000e0 4.00000000000000000e0
+  CAS layout broadcast_shape_ok ndarray OK 3.00000000000000000e0 4.00000000000000000e0
+  CAS layout broadcast_shape_ko fnp ERR:IncompatibleBroadcast { lhs: [3], rhs: [4] }
+  CAS layout broadcast_shape_ko ndarray ERR:diffusion_refusee
+  CAS layout strides_c fnp OK 3.20000000000000000e1 8.00000000000000000e0
+  CAS layout strides_c ndarray OK 3.20000000000000000e1 8.00000000000000000e0
+  CAS layout strides_f fnp OK 8.00000000000000000e0 2.40000000000000000e1
+  CAS layout broadcast_strides fnp OK 8.00000000000000000e0 0.00000000000000000e0
+  CAS layout broadcast_strides ndarray OK 8.00000000000000000e0 0.00000000000000000e0
+
+Sortie brute -- nightly
+------------------------------------------------------------------------------
+  CAS solve4 solve fnp OK 8.65671641791044721e-1 1.34328358208955212e0 -4.92537313432835744e-1 -2.68656716417910446e-1
+  CAS solve4 solve nalgebra OK 8.65671641791044721e-1 1.34328358208955212e0 -4.92537313432835744e-1 -2.68656716417910446e-1
+  CAS solve4 det fnp OK 1.34000000000000000e2
+  CAS solve4 det nalgebra OK 1.34000000000000000e2
+  CAS sym4 eigvalsh fnp OK 1.99999999999999956e0 3.99999999999999867e0 4.00000000000000089e0 5.99999999999999911e0
+  CAS sym4 eigvalsh nalgebra OK 6.00000000000000178e0 4.00000000000000178e0 2.00000000000000044e0 4.00000000000000000e0
+  CAS sym4 cholesky fnp OK 2.00000000000000000e0 0.00000000000000000e0 0.00000000000000000e0 0.00000000000000000e0 5.00000000000000000e-1 1.93649167310370851e0 0.00000000000000000e0 0.00000000000000000e0 -5.00000000000000000e-1 1.29099444873580549e-1 1.93218356615859177e0 0.00000000000000000e0 0.00000000000000000e0 -5.16397779494322196e-1 5.52052447473883379e-1 1.85164019954510306e0
+  CAS sym4 cholesky nalgebra OK 2.00000000000000000e0 5.00000000000000000e-1 -5.00000000000000000e-1 0.00000000000000000e0 0.00000000000000000e0 1.93649167310370851e0 1.29099444873580549e-1 -5.16397779494322196e-1 0.00000000000000000e0 0.00000000000000000e0 1.93218356615859177e0 5.52052447473883379e-1 0.00000000000000000e0 0.00000000000000000e0 0.00000000000000000e0 1.85164019954510306e0
+  CAS sym4 norme_fro fnp OK 8.48528137423856954e0
+  CAS sym4 norme_fro nalgebra OK 8.48528137423856954e0
+  CAS rect53 lstsq fnp OK 4.08450704225352346e-1 1.45070422535211163e0 3.21126760563380387e0
+  CAS rect53 lstsq nalgebra OK 4.08450704225354788e-1 1.45070422535211274e0 3.21126760563380209e0
+  CAS svd43 valeurs_singulieres fnp OK 1.74508955846366369e1 9.86939165736586910e-1 7.01565661392128948e-1
+  CAS svd43 valeurs_singulieres nalgebra OK 1.74508955846366476e1 9.86939165736589463e-1 7.01565661392130502e-1
+  CAS sing2 solve fnp ERR:linalg_solver_singularity
+  CAS sing2 solve nalgebra ERR:non_inversible
+  CAS nonspd2 cholesky fnp ERR:linalg_cholesky_contract_violation
+  CAS nonspd2 cholesky nalgebra ERR:non_positive_definite
+  CAS badsolve solve fnp ERR:linalg_shape_contract_violation
+  CAS badsolve solve nalgebra ERR:panic
+  CAS nonsym3 eigvalsh fnp OK -4.32100328501200259e0 3.28693673928510330e-2 1.72881339176191489e1
+  CAS nonsym3 eigvalsh nalgebra OK 1.42740102961381723e1 1.85709578697833333e0 -3.13110608311649319e0
+  CAS layout broadcast_shape_ok fnp OK 3.00000000000000000e0 4.00000000000000000e0
+  CAS layout broadcast_shape_ok ndarray OK 3.00000000000000000e0 4.00000000000000000e0
+  CAS layout broadcast_shape_ko fnp ERR:IncompatibleBroadcast { lhs: [3], rhs: [4] }
+  CAS layout broadcast_shape_ko ndarray ERR:diffusion_refusee
+  CAS layout strides_c fnp OK 3.20000000000000000e1 8.00000000000000000e0
+  CAS layout strides_c ndarray OK 3.20000000000000000e1 8.00000000000000000e0
+  CAS layout strides_f fnp OK 8.00000000000000000e0 2.40000000000000000e1
+  CAS layout broadcast_strides fnp OK 8.00000000000000000e0 0.00000000000000000e0
+  CAS layout broadcast_strides ndarray OK 8.00000000000000000e0 0.00000000000000000e0
+
+Sortie brute -- numpy
+------------------------------------------------------------------------------
+  CAS solve4 solve numpy OK 8.65671641791044721e-01 1.34328358208955212e+00 -4.92537313432835744e-01 -2.68656716417910446e-01
+  CAS solve4 det numpy OK 1.33999999999999972e+02
+  CAS sym4 eigvalsh numpy OK 1.99999999999999911e+00 3.99999999999999911e+00 4.00000000000000000e+00 6.00000000000000000e+00
+  CAS sym4 cholesky numpy OK 2.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 5.00000000000000000e-01 1.93649167310370851e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.00000000000000000e-01 1.29099444873580549e-01 1.93218356615859177e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.16397779494322196e-01 5.52052447473883379e-01 1.85164019954510306e+00
+  CAS sym4 norme_fro numpy OK 8.48528137423856954e+00
+  CAS rect53 lstsq numpy OK 4.08450704225352734e-01 1.45070422535211208e+00 3.21126760563380254e+00
+  CAS svd43 valeurs_singulieres numpy OK 1.74508955846366440e+01 9.86939165736587909e-01 7.01565661392129170e-01
+  CAS sing2 solve numpy ERR:LinAlgError
+  CAS nonspd2 cholesky numpy ERR:LinAlgError
+  CAS badsolve solve numpy ERR:ValueError
+  CAS nonsym3 eigvalsh numpy OK -3.13110608311649230e+00 1.85709578697832911e+00 1.42740102961381634e+01
+  CAS nonsym3 eigvalsh_symmetrise numpy OK -3.13110608311649230e+00 1.85709578697832911e+00 1.42740102961381634e+01
+  CAS layout broadcast_shape_ok numpy OK 3.00000000000000000e+00 4.00000000000000000e+00
+  CAS layout broadcast_shape_ko numpy ERR:ValueError
+  CAS layout strides_c numpy OK 3.20000000000000000e+01 8.00000000000000000e+00
+  CAS layout strides_f numpy OK 8.00000000000000000e+00 2.40000000000000000e+01
+  CAS layout broadcast_strides numpy OK 8.00000000000000000e+00 0.00000000000000000e+00
+
+Comparaison
+------------------------------------------------------------------------------
+[CONFORME] solve4 / solve  (valeurs)
+  note : témoin positif : résolution LU d'un système 4x4 non symétrique
+  numpy      OK 8.65671641791044721e-01 1.34328358208955212e+00 -4.92537313432835744e-01 -2.68656716417910446e-01  (reference)
+  fnp        OK 8.65671641791044721e-01 1.34328358208955212e+00 -4.92537313432835744e-01 -2.68656716417910446e-01
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  nalgebra   OK 8.65671641791044721e-01 1.34328358208955212e+00 -4.92537313432835744e-01 -2.68656716417910446e-01
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] solve4 / det  (valeurs)
+  note : témoin positif : déterminant par la même décomposition LU
+  numpy      OK 1.33999999999999972e+02  (reference)
+  fnp        OK 1.34000000000000000e+02
+             conforme : ecart absolu 2.842e-14, relatif 2.121e-16
+  nalgebra   OK 1.34000000000000000e+02
+             conforme : ecart absolu 2.842e-14, relatif 2.121e-16
+[CONFORME] sym4 / eigvalsh  (valeurs)
+  note : témoin positif : valeurs propres d'une matrice symétrique définie positive
+  numpy      OK 1.99999999999999911e+00 3.99999999999999911e+00 4.00000000000000000e+00 6.00000000000000000e+00  (reference)
+  fnp        OK 1.99999999999999956e+00 3.99999999999999867e+00 4.00000000000000089e+00 5.99999999999999911e+00
+             conforme : ecart absolu 8.882e-16, relatif 2.220e-16
+  nalgebra   OK 6.00000000000000178e+00 4.00000000000000178e+00 2.00000000000000044e+00 4.00000000000000000e+00
+             conforme : ecart absolu 1.776e-15, relatif 6.661e-16
+[CONFORME] sym4 / cholesky  (valeurs)
+  note : témoin positif : facteur de Cholesky ; fnp et NumPy rendent le facteur en rangée-major, nalgebra en colonne-major (stockage DMatrix)
+  numpy      OK 2.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 5.00000000000000000e-01 1.93649167310370851e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.00000000000000000e-01 1.29099444873580549e-01 1.93218356615859177e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.16397779494322196e-01 5.52052447473883379e-01 1.85164019954510306e+00  (reference)
+  fnp        OK 2.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 5.00000000000000000e-01 1.93649167310370851e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.00000000000000000e-01 1.29099444873580549e-01 1.93218356615859177e+00 0.00000000000000000e+00 0.00000000000000000e+00 -5.16397779494322196e-01 5.52052447473883379e-01 1.85164019954510306e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  nalgebra   OK 2.00000000000000000e+00 5.00000000000000000e-01 -5.00000000000000000e-01 0.00000000000000000e+00 0.00000000000000000e+00 1.93649167310370851e+00 1.29099444873580549e-01 -5.16397779494322196e-01 0.00000000000000000e+00 0.00000000000000000e+00 1.93218356615859177e+00 5.52052447473883379e-01 0.00000000000000000e+00 0.00000000000000000e+00 0.00000000000000000e+00 1.85164019954510306e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] sym4 / norme_fro  (valeurs)
+  note : témoin positif : norme de Frobenius
+  numpy      OK 8.48528137423856954e+00  (reference)
+  fnp        OK 8.48528137423856954e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  nalgebra   OK 8.48528137423856954e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] rect53 / lstsq  (valeurs)
+  note : témoin positif : moindres carrés d'un système surdimensionné 5x3
+  numpy      OK 4.08450704225352734e-01 1.45070422535211208e+00 3.21126760563380254e+00  (reference)
+  fnp        OK 4.08450704225352346e-01 1.45070422535211163e+00 3.21126760563380387e+00
+             conforme : ecart absolu 1.332e-15, relatif 9.513e-16
+  nalgebra   OK 4.08450704225354788e-01 1.45070422535211274e+00 3.21126760563380209e+00
+             conforme : ecart absolu 2.054e-15, relatif 5.029e-15
+[CONFORME] svd43 / valeurs_singulieres  (valeurs)
+  note : témoin positif : valeurs singulières d'une matrice 4x3
+  numpy      OK 1.74508955846366440e+01 9.86939165736587909e-01 7.01565661392129170e-01  (reference)
+  fnp        OK 1.74508955846366369e+01 9.86939165736586910e-01 7.01565661392128948e-01
+             conforme : ecart absolu 7.105e-15, relatif 1.012e-15
+  nalgebra   OK 1.74508955846366476e+01 9.86939165736589463e-01 7.01565661392130502e-01
+             conforme : ecart absolu 3.553e-15, relatif 1.899e-15
+[CONFORME] sing2 / solve  (echec_attendu)
+  note : témoin négatif : matrice de rang 1, le système n'est pas résoluble
+  numpy      ERR:LinAlgError  (echec attendu)
+  fnp        ERR:linalg_solver_singularity
+  nalgebra   ERR:non_inversible
+[CONFORME] nonspd2 / cholesky  (echec_attendu)
+  note : témoin négatif : matrice symétrique non définie positive
+  numpy      ERR:LinAlgError  (echec attendu)
+  fnp        ERR:linalg_cholesky_contract_violation
+  nalgebra   ERR:non_positive_definite
+[CONFORME] badsolve / solve  (echec_attendu)
+  note : témoin négatif : second membre de longueur 2 pour une matrice 3x3
+  numpy      ERR:ValueError  (echec attendu)
+  fnp        ERR:linalg_shape_contract_violation
+  nalgebra   ERR:panic
+[DIVERGENCE DECLAREE] nonsym3 / eigvalsh  (divergence_declaree)
+  note : cas limite déclaré : la matrice n'est pas symétrique ; NumPy et nalgebra lisent le triangle inférieur, fnp lit la matrice entière
+  numpy      OK -3.13110608311649230e+00 1.85709578697832911e+00 1.42740102961381634e+01  (reference)
+  fnp        OK -4.32100328501200259e+00 3.28693673928510330e-02 1.72881339176191489e+01
+             divergence declaree : ecart absolu 3.014e+00, relatif 9.823e-01
+  nalgebra   OK 1.42740102961381723e+01 1.85709578697833333e+00 -3.13110608311649319e+00
+             conforme : ecart absolu 8.882e-15, relatif 2.272e-15
+[CONFORME] layout / broadcast_shape_ok  (valeurs)
+  note : partie disposition : diffusion (3,1) x (1,4)
+  numpy      OK 3.00000000000000000e+00 4.00000000000000000e+00  (reference)
+  fnp        OK 3.00000000000000000e+00 4.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  ndarray    OK 3.00000000000000000e+00 4.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] layout / broadcast_shape_ko  (echec_attendu)
+  note : partie disposition : diffusion refusée pour (3,) et (4,)
+  numpy      ERR:ValueError  (echec attendu)
+  fnp        ERR:IncompatibleBroadcast { lhs: [3], rhs: [4] }
+  ndarray    ERR:diffusion_refusee
+[CONFORME] layout / strides_c  (valeurs)
+  note : partie disposition : strides d'un tableau 3x4 en ordre C (octets)
+  numpy      OK 3.20000000000000000e+01 8.00000000000000000e+00  (reference)
+  fnp        OK 3.20000000000000000e+01 8.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  ndarray    OK 3.20000000000000000e+01 8.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] layout / strides_f  (valeurs)
+  note : partie disposition : strides d'un tableau 3x4 en ordre F (octets)
+  numpy      OK 8.00000000000000000e+00 2.40000000000000000e+01  (reference)
+  fnp        OK 8.00000000000000000e+00 2.40000000000000000e+01
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  numpy      OK 8.00000000000000000e+00 2.40000000000000000e+01
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+[CONFORME] layout / broadcast_strides  (valeurs)
+  note : partie disposition : strides de la vue diffusée (3,1) -> (3,4)
+  numpy      OK 8.00000000000000000e+00 0.00000000000000000e+00  (reference)
+  fnp        OK 8.00000000000000000e+00 0.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+  ndarray    OK 8.00000000000000000e+00 0.00000000000000000e+00
+             conforme : ecart absolu 0.000e+00, relatif 0.000e+00
+
+Lecture stable (partie disposition, sans la feature linalg)
+  les valeurs de disposition sont identiques à la lecture nightly.
+
+Verdict
+------------------------------------------------------------------------------
+  conformes              : 15/16
+  divergences declarees  : 1
+  ecarts inattendus      : 0
+
+VERDICT: OK
