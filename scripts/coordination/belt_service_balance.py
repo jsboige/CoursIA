@@ -233,7 +233,8 @@ def fetch_services(
 
     Pagination via `gh api graphql --input <JSON>` avec variables JSON
     (null pour la premiere page, string pour les suivantes). Plafonnee a
-    `max_pages` (defaut 30 = 1500 PRs explorees).
+    `max_pages` (defaut 30 = 1500 PRs explorees). Si ce plafond est atteint
+    avant la fin de la fenetre, une erreur signale la mesure incomplete.
     """
     services: list[Service] = []
     end_cursor: str | None = None
@@ -248,6 +249,7 @@ def fetch_services(
         "      nodes {\n"
         "        number\n"
         "        mergedAt\n"
+        "        updatedAt\n"
         "        closingIssuesReferences(first: 10) { nodes { number createdAt } }\n"
         "        body\n"
         "      }\n"
@@ -289,8 +291,8 @@ def fetch_services(
             data.get("data", {}).get("repository", {})
             .get("pullRequests", {})
         )
-        page_earliest: datetime | None = None
-        for pr in prs.get("nodes", []):
+        nodes = prs.get("nodes", [])
+        for pr in nodes:
             merged_at = pr.get("mergedAt")
             if not merged_at:
                 continue
@@ -298,8 +300,6 @@ def fetch_services(
                 d_merge = _parse_iso(merged_at)
             except Exception:
                 continue
-            if page_earliest is None or d_merge < page_earliest:
-                page_earliest = d_merge
             if d_merge < window_start:
                 continue
             body = pr.get("body") or ""
@@ -317,12 +317,19 @@ def fetch_services(
                 )
                 attribute_service(svc)
                 services.append(svc)
-        # Stop paginating if this page's earliest merge is well before window
-        if page_earliest is not None and page_earliest < window_start - timedelta(days=14):
-            break
+        # Le tri porte sur updatedAt, jamais sur mergedAt : une vieille PR
+        # reactualisee peut preceder une fusion recente sur la page suivante.
+        if nodes:
+            try:
+                if _parse_iso(nodes[-1]["updatedAt"]) < window_start:
+                    return services
+            except (KeyError, TypeError, ValueError):
+                pass  # Sans borne fiable, poursuivre jusqu'a la fin ou au plafond.
         pi = prs.get("pageInfo", {})
         has_next = bool(pi.get("hasNextPage"))
         end_cursor = pi.get("endCursor")
+    if has_next:
+        raise RuntimeError(f"fetch_services: pagination incomplete apres {max_pages} pages")
     return services
 
 

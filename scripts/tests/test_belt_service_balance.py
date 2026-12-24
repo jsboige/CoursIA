@@ -500,6 +500,64 @@ def test_dedup_keeps_separate_issues_separate():
     assert {s.issue_number for s in deduped} == {42, 43}
 
 
+def test_fetch_services_pagine_selon_updated_at(monkeypatch):
+    """Une ancienne fusion reactivee ne masque pas une fusion recente."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    pages = [
+        {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                    "updatedAt": "2026-12-24T00:00:00Z"}],
+         "pageInfo": {"hasNextPage": True, "endCursor": "next"}},
+        {"nodes": [{"number": 2, "mergedAt": "2026-12-20T00:00:00Z",
+                    "updatedAt": "2026-12-20T00:00:00Z", "body": "",
+                    "closingIssuesReferences": {"nodes": [
+                        {"number": 42, "createdAt": "2026-01-01T00:00:00Z"}]}}],
+         "pageInfo": {"hasNextPage": False, "endCursor": None}},
+    ]
+    calls = []
+
+    def run(*args, **kwargs):
+        calls.append(json.loads(kwargs["input"]))
+        payload = {"data": {"repository": {"pullRequests": pages.pop(0)}}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps(payload), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    services = bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc))
+    assert [s.issue_number for s in services] == [42]
+    assert calls[1]["variables"]["endCursor"] == "next"
+
+
+def test_fetch_services_arrete_sur_mise_a_jour_ancienne(monkeypatch):
+    """La borne de tri permet un arret meme si une autre page existe."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    page = {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                       "updatedAt": "2026-12-14T00:00:00Z"}],
+            "pageInfo": {"hasNextPage": True, "endCursor": "next"}}
+    payload = {"data": {"repository": {"pullRequests": page}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    assert bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1) == []
+
+
+def test_fetch_services_refuse_plafond_incomplet(monkeypatch):
+    """Une pagination interrompue au plafond ne produit pas un faux compte."""
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    page = {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                       "updatedAt": "2026-12-24T00:00:00Z"}],
+            "pageInfo": {"hasNextPage": True, "endCursor": "next"}}
+    payload = {"data": {"repository": {"pullRequests": page}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    with pytest.raises(RuntimeError, match="pagination incomplete"):
+        bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1)
+
+
 def test_main_raises_on_gh_failure_exit_2_unknown():
     """Si fetch_services leve (panne gh), main retourne 2 + UNKNOWN sur stderr.
 
