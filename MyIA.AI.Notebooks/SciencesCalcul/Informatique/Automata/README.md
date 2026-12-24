@@ -48,7 +48,7 @@ permet de choisir sa profondeur de lecture.
   de l'une à l'autre ; le 03 ajoute la pile, la mémoire qui manquait au 01, et la construction
   qui transforme une grammaire en machine ; le 04 ajoute la bande infinie, les quatre verdicts d'une machine qui
   peut boucler, et la machine universelle qui prend un programme en donnée.
-- **Vous préférez C#** : les carnets 01 et 02 ont un jumeau .NET qui parcourt les mêmes
+- **Vous préférez C#** : les carnets 01, 02 et 04 ont un jumeau .NET qui parcourt les mêmes
   exemples avec la seule bibliothèque standard (BCL) ; la section « Jumeaux Python et C# »
   dit ce qui coïncide d'un langage à l'autre.
 - **Vous creusez** : les exercices de fin de carnet, puis la section « Approfondissements »,
@@ -63,12 +63,13 @@ permet de choisir sa profondeur de lecture.
 | 02 | [Expressions régulières : le théorème de Kleene, dans les deux sens](Automata-02-ExpressionsRegulieres-Python.ipynb) · [jumeau C#](Automata-02-ExpressionsRegulieres-CSharp.ipynb) · [jumeau Rust](Automata-02-ExpressionsRegulieres-Rust.ipynb) | Arbre d'expression et construction de Thompson (de l'expression à l'AFN, deux états par nœud), élimination d'états (de l'automate à l'expression), aller-retour vérifié mot par mot contre le moteur d'expressions régulières du langage ; coût mesuré sur deux familles paramétrées, l'explosion de la déterminisation et l'effet de l'ordre d'élimination. | Découverte ; après 01. | Les exercices du carnet : construire l'automate de `(ab\|c)*a`, éliminer les états d'un AFD à la main, et expliquer pourquoi l'ordre d'élimination change la taille de l'expression. |
 | 03 | [Automates à pile et langages algébriques : le lien avec l'analyse syntaxique](Automata-03-AutomatesPile-Python.ipynb) · [jumeau Rust](Automata-03-AutomatesPile-Rust.ipynb) | Le PDA du manuel (Hopcroft–Motwani–Ullman, chapitre 6) : configurations `(q, w, γ)` sommet de pile à gauche, transitions `ε`, les deux critères d'acceptation — par état final et par pile vide ; le PDA de `L_wwr` de l'exemple 6.2 vérifié sur 511 mots contre un prédicat de palindrome écrit sans automate (31 acceptés, zéro divergence), et sa variante fautive qui mélange les règles (105 mots acceptés à tort) ; la construction grammaire → PDA du §6.3.1 confrontée à une expansion directe de la grammaire (73 mots testés, 52 mots produits, zéro divergence dans les deux sens) ; les deux conditions du déterminisme mesurées sur le PDA du manuel (6 conflits) et sur un PDA à marqueur central (aucun). | Découverte ; après 01 (aucune dépendance à 02 ni à 04). | Les exercices du carnet : construire le PDA de `aⁿbⁿ`, transformer le PDA de l'exemple 6.2 en un PDA acceptant par pile vide, et mesurer le déterminisme de trois automates. |
 | 04 | [Machines de Turing : décider, simuler, et la machine universelle](Automata-04-MachinesDeTuring-Python.ipynb) · [jumeau C#](Automata-04-MachinesDeTuring-CSharp.ipynb) · [jumeau Rust](Automata-04-MachinesDeTuring-Rust.ipynb) | Le modèle de la bande inférieure avec ses **quatre verdicts** — accepté, rejeté, **bloqué** (aucune règle applicable) et budget épuisé, trois choses qu'un booleen de reconnaissance confond ; décision de `aⁿbⁿ` en deux phases, avec la loi de coût `2n² + 6n + 3` établie sur `n ≤ 8` puis vérifiée hors échantillon (`n = 20` : 923 pas prédits, 923 mesurés) ; la **machine universelle**, dont la table est figée et qui lit le programme encodé sur sa bande — accord 15/15 avec le simulateur par une voie de code indépendante ; la réfutation expérimentale d'un décideur borné, qui se trompe dès qu'on lui donne un budget trop court. | Découverte ; après 01 (aucune dépendance à 02 ni à 03). | Les exercices du carnet : décider `#a = #b` quel que soit l'ordre, mesurer le coût d'un rejet qui dépend de l'endroit où la machine abandonne, et constater que la détection de cycle ne décide pas l'arrêt (une machine qui fuit ne répète aucune configuration). |
+| 05 | [Transducteurs pondérés : choisir un chemin, pas seulement accepter un mot](Automata-05-TransducteursPonderes-Python.ipynb) | Transduction pondérée dans le semi-anneau tropical ; composition par raccordement des étiquettes intermédiaires ; rescoring d'un treillis à quatre hypothèses par un modèle de langue, qui change le meilleur chemin de `he red` à `he read`. | Découverte ; après 01, sans dépendance à 02–04. | Les exercices du carnet : construire une variante lexicale, composer deux transducteurs et modifier un coût acoustique pour changer le classement du treillis. |
 
 ## Jumeaux Python et C#
 
 Chaque carnet de la série existe en Python et en C# (.NET Interactive, BCL uniquement), **à
-l'exception d'Automata-03 et d'Automata-04**, livrés en Python seul : leur jumeau C# reste à
-écrire, et la ligne du carnet le dit. Là où les deux versions existent, elles suivent le même
+l'exception d'Automata-03 et d'Automata-05**, dont le jumeau C# reste à écrire. Les carnets 01 à 04
+ont aussi un jumeau Rust. Là où les deux versions existent, elles suivent le même
 plan, les mêmes exemples et les mêmes exercices ; seules les références externes changent de
 bibliothèque. L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas
 remplacer une bibliothèque d'automates de production.
@@ -128,10 +129,9 @@ définitions (AFD, AFN, epsilon-transition) et apporte le pont entre les deux no
 **Automata-03** ne suppose que le 01 : il ajoute la pile, mesure ce qu'elle rend possible
 (`L_wwr`, la construction d'une grammaire en PDA) et ce qu'elle coûte (la devinette, donc le
 non-déterminisme). **Automata-04** ne dépend que du 01 : il reprend `aⁿbⁿ`, que le 01 laisse
-hors de portée d'un automate fini. Restent à écrire les carnets 05 (transducteurs finis
-pondérés), 06 (automates d'arbres) et 07 (synthèse) de la trame de l'EPIC
-[#27158](https://github.com/jsboige/CoursIA/issues/27158), ainsi que les jumeaux C# du 03 et du
-04. De là, la série rejoint
+hors de portée d'un automate fini. Restent à écrire les carnets 06 (automates d'arbres) et 07
+(synthèse) de la trame de l'EPIC [#27158](https://github.com/jsboige/CoursIA/issues/27158), ainsi
+que les jumeaux C# des carnets 03 et 05. De là, la série rejoint
 [Complexity-01](../Complexity/Complexity-01-StepCounting-Python.ipynb), qui ajoute une bande
 à la machine et compte ses pas.
 
