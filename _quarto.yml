@@ -1348,6 +1348,7 @@ project:
     - "MyIA.AI.Notebooks/GenAI/3D/Gen3D-09-Photogrammetrie-MNT-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/3D/Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb"
+    - "MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb"
