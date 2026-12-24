@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: aaa921c8919ecec60b9f350c78c1f0e285c07458
+csharp_sha: 02e956567cdef0072b93b7b4840432007374b496
+content_python_sha: 3fbb33341b3273628961d0e3ae0630b4a51ccf80eb0af1edfd91fa7aaa3df08f
+content_csharp_sha: 9684e636be7766a965b51004f66e7646054d993f37f1fe17e8ef5c1215ad3f22
+rust_sha: 2afec5c8b6e344ac8fe75eb04f36556ddd5320e6
+content_rust_sha: 63842dffb7dc8d78fe0cd00d19bc75684bbf903fac61bb6702a32667ed72101e
+reason: 'Jumeau C# seul modifie : liens de navigation (8-CombinatorialGames pointe
+  vers la version C#). Code et sorties intacts ; jumeaux Python et Rust inchanges.'
+audit_kind: manual

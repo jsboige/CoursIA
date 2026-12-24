@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: b191ab08e156ebc83cc93977a9c37dc5804b4f2e
+csharp_sha: ef8b2b45a27e3f06ae448188ade672dab3fe2b77
+content_python_sha: 9a491e2b3a4ce32b89f8a71d48d9f9c6da7b44994f1cb164d14d6523a8bbb130
+content_csharp_sha: 8395e87a43fed72c2e09d4ea9e81bc97d9843ad58e7e0016cb2f681a332e24b2
+rust_sha: 0151c903675775e06cd181f782eb40fcad336054
+content_rust_sha: 57c9d0bbe2c86a01bbbb3f5a4a701896445a157545b601ed9e9ae2b20f76e09b
+reason: Portages Rust Kelly 00 a 04 ajoutes ; memes phrases corrigees dans les jumeaux
+  Python, sorties texte inchangees ; jumeaux C# non modifies
+audit_kind: manual

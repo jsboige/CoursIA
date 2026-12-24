@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2025:CoursIA
+python_sha: 6898346011c01e7240792f01165ae97f64a6b260
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 5f82e21c7424504bcf1b08834ca8c4197f3cc5da7422f3c4057df9d1123e64da
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+reason: 'La section 11 propre au carnet Python appelle inference_trace : la mise a
+  jour nomme als_xz, explique les ensembles presque verrouilles et actualise les sorties
+  mesurees ; les phrases sur les chronos ne fixent plus de rapport propre a une execution.
+  Le carnet C# conserve son solveur humain et ne porte pas cette section. Les objectifs
+  communs et la divergence de perimetre sont conserves ; aucune equivalence des resultats
+  de couverture n''est revendiquee.'
+audit_kind: manual

@@ -74,6 +74,14 @@ racine qui les porte est surchargeable par `COURSIA_LEAN_PIVOT_ROOT` ou par
 `--pivots-root` (meme effet : la variable est lue a chaque appel de
 `pivot_root()`).
 
+Par defaut, cette racine est `<clone principal>/.tmp/pivots` : le clone
+principal est resolu par git (`--git-common-dir`), et le scratch partage
+est le SEUL endroit ou un organe ecrit depuis le 23/12 (la racine des
+disques des machines est tenue propre). Un dossier ancien deja populate
+(pose a cote du depot, donc a la racine du disque) reste utilise tant que
+le nouveau n'existe pas : un cache chaud se reconstruit en heures, et rien
+n'est deplace ni supprime.
+
 La surcharge n'est pas un caprice : sur Windows, `lean.exe` (elan) n'est pas
 `longPathAware` -- son executable reste plafonne (mesure du 2026-12-15 :
 aucune occurrence de `longPathAware` en ASCII ni en UTF-16LE dans les
@@ -112,8 +120,9 @@ Portee du build (#26699)
 `--modules auto` (defaut) ne construit que les modules **touches** par le
 diff, leurs **jumeaux `_en`** et leurs **dependants** dans le lac ; le lac
 entier (`--modules all`) reste disponible. Le `.lake/build` du projet est
-**conserve** entre deux essais (`--cache-root`, par defaut a cote du
-depot) : un timeout ne jette plus une heure de compilation.
+**conserve** entre deux essais (`--cache-root`, par defaut sous le
+scratch du clone principal) : un timeout ne jette plus une heure de
+compilation.
 
 Sortie : JSON sur stdout avec le verdict, les lakes, les cibles construites,
 la duree, le SHA atteste et l'identifiant du commentaire poste (vide si rien
@@ -274,10 +283,59 @@ BACKENDS = ("native", "wsl")
 MODULES_AUTO = "auto"
 MODULES_ALL = "all"
 
-#: Repertoire du cache de build du projet. Par defaut, a cote du depot ( meme
-#: volume que les worktrees : le deplacement du cache est un renommage, pas
-#: une copie) et HORS du depot -- un cache n'est jamais commite.
-DEFAULT_CACHE_DIRNAME = "attest-lean-cache"
+# --------------------------------------------------------------------------
+# #34120 -- plus AUCUN dossier a la RACINE d'un disque.
+#
+# Depuis le 23/12, la racine des disques des machines est tenue propre : tout
+# ce qu'un organe ecrit passe par `<clone principal>/.tmp/`. Trois
+# emplacements de cet organe vivaient A COTE du depot -- donc a la racine du
+# disque quand le clone y est pose (`D:\coursia-lean-pivots`,
+# `D:\attest-lean-cache`, `D:\attest-lean-wt-pr-42`).
+#
+# La racine par defaut devient `<clone principal>/.tmp/...`, ou le clone
+# principal est resolu par GIT et non par `REPO_ROOT.parent` : dans un
+# worktree lie, `REPO_ROOT.parent` est le dossier du worktree ; dans le
+# clone principal pose a la racine du disque, c'est la racine DU DISQUE.
+# `git rev-parse --path-format=absolute --git-common-dir` rend le depot
+# COMMUN : son parent est le clone principal, dans les deux cas.
+#
+# Les noms restent COURT, deliberement : `lean.exe` n'est pas `longPathAware`
+# et le plafond d'ECRITURE mesure vaut 249 caracteres (`LEAN_WRITE_MAX_PATH`)
+# -- un chemin par defaut plus long que l'ancien rendrait chaque build un
+# peu moins viable. Mesure sur le siege d'ai-01 :
+# `D:\CoursIA\.tmp\pivots` (21 caracteres) contre `D:\coursia-lean-pivots`
+# (22) ; `D:\CoursIA\.tmp\wt-<PR>` (22) contre `D:\attest-lean-wt-pr-<PR>`
+# (24). Aucun defaut n'est plus long que l'ancien.
+# --------------------------------------------------------------------------
+
+#: Dossier de scratch du clone principal : le seul ou l'on ecrit depuis le
+#: 23/12 (les lanes y posent leurs worktrees).
+SCRATCH_DIRNAME = ".tmp"
+
+#: Racine des pivots prechauffes, sous le scratch du clone principal.
+PIVOT_DIRNAME = "pivots"
+
+#: Nom ANCIEN de la racine des pivots, pose A COTE du depot -- donc a la
+#: racine du disque quand le clone y est pose. Il reste lu : un cache
+#: chaud deja populate est trouve la ou il est, plutot que reconstruit.
+OLD_PIVOT_DIRNAME = "coursia-lean-pivots"
+
+#: Repertoire du cache de build du projet, sous le scratch du clone
+#: principal : meme volume que les worktrees (le deplacement du cache est
+#: alors un renommage, pas une copie). Le dossier est IGNORE par git : un
+#: cache n'est jamais commite.
+CACHE_DIRNAME = "cache"
+
+#: Nom ANCIEN du cache de build, pose A COTE du depot. Il reste lu, pour la
+#: meme raison que `OLD_PIVOT_DIRNAME`.
+OLD_CACHE_DIRNAME = "attest-lean-cache"
+
+#: Prefixe du worktree d'attestation, sous le scratch du clone principal.
+WORKTREE_PREFIX = "wt-"
+
+#: Racines dont le choix a ete annonce (une ligne par racine et par
+#: processus : l'organe appelle ces resolveurs plusieurs fois par tour).
+_RACINES_ANNONCEES: set[str] = set()
 
 
 class OrganError(RuntimeError):
@@ -516,6 +574,161 @@ def cache_pivot_candidates(manifest: dict) -> list[Path]:
     return out
 
 
+#: Clone principal resolu, par `REPO_ROOT` (le depot courant ne change pas
+#: au cours d'un tour ; la table est donc un memo, pas un etat). Une
+#: resolution IMPOSSIBLE n'est pas memorisee : un appel plus tard, dans un
+#: contexte sain, doit pouvoir reussir.
+_CLONE_PRINCIPAL: dict[str, Path] = {}
+
+#: Variables GIT_* qui peuvent faire porter un appel git sur un AUTRE depot
+#: que celui demande (redirection) ou en casser le resultat (configuration
+#: injectee). Meme liste que `scripts/ci/measure_checkout_volume.py` : le
+#: tri natif existe deja.
+_GIT_ENV_DROP = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_COMMON_DIR",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_QUARANTINE_PATH",
+    "GIT_NAMESPACE",
+    "GIT_CONFIG_COUNT",
+)
+
+
+def main_clone_root() -> Path:
+    """RACINE du clone principal, resolue par git.
+
+    `git rev-parse --path-format=absolute --git-common-dir` rend le depot
+    COMMUN : dans un worktree lie, c'est le `.git` du clone principal, et
+    son parent est donc le clone principal. `REPO_ROOT.parent` ne peut pas
+    servir : dans un worktree lie, c'est le dossier du worktree ; dans le
+    clone principal pose a la racine du disque, c'est la RACINE DU DISQUE.
+
+    Repli : `REPO_ROOT` (le depot courant) -- jamais la racine du disque.
+    """
+    cle = str(REPO_ROOT)
+    if cle in _CLONE_PRINCIPAL:
+        return _CLONE_PRINCIPAL[cle]
+    racine = _resout_clone_principal()
+    if racine is None:
+        return REPO_ROOT
+    _CLONE_PRINCIPAL[cle] = racine
+    return racine
+
+
+def _resout_clone_principal() -> Path | None:
+    """Resout le clone principal par git (lecture seule), ou `None`.
+
+    L'appel est DIRECT (`subprocess.run`) et non le helper `_run` de
+    l'organe : la resolution doit etre la MEME quel que soit le contexte.
+    Un `_run` remplace (par un test, par exemple), une redirection `GIT_DIR`
+    dans l'environnement, ou un repertoire courant disparu ne doivent pas
+    pouvoir la faire echouer -- ni la faire reussir sur le MAUVAIS depot.
+    """
+    env = {k: v for k, v in os.environ.items() if k not in _GIT_ENV_DROP}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    try:
+        proc = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(REPO_ROOT),
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    raw = (proc.stdout or "").strip()
+    if not raw:
+        return None
+    parent = Path(raw).resolve().parent
+    # Le parent du depot commun doit etre un ARBRE de travail : un depot a
+    # git separe (`--separate-git-dir`) ne l'est pas.
+    if parent.is_dir() and ((parent / ".git").exists() or parent == REPO_ROOT):
+        return parent
+    return None
+
+
+def scratch_root() -> Path:
+    """Racine de scratch du clone principal : `<clone principal>/.tmp`.
+
+    C'est le SEUL endroit ou cet organe ecrit par defaut : depuis le 23/12,
+    la racine des disques des machines est tenue propre.
+    """
+    return main_clone_root() / SCRATCH_DIRNAME
+
+
+def _anciennes_racines(nom: str) -> list[Path]:
+    """Les emplacements ANCIENS d'un dossier ecrit A COTE du depot.
+
+    L'ancien defaut etait `REPO_ROOT.parent / <nom>` : pose a la racine du
+    disque (`D:/CoursIA`), c'etait `D:/<nom>`. Un worktree lie, ou un clone
+    de production, a un autre pere -- les deux emplacements sont donc
+    regardes. Aucun n'est jamais ecrit par cette fonction.
+    """
+    out: list[Path] = []
+    for base in (REPO_ROOT.parent, main_clone_root().parent):
+        candidat = base / nom
+        if candidat not in out:
+            out.append(candidat)
+    return out
+
+
+def _dire_racine(libelle: str, choisi: Path, nouveau: Path,
+                 anciens: list[Path]) -> None:
+    """Annonce (UNE ligne, sur stderr) la racine employee.
+
+    `stdout` porte le JSON de l'organe : l'annonce passe donc par `stderr`.
+    Elle n'est emise qu'une fois par racine et par processus.
+    """
+    if libelle in _RACINES_ANNONCEES:
+        return
+    _RACINES_ANNONCEES.add(libelle)
+    if choisi == nouveau:
+        print(
+            "[ATTEST] racine {} : {} (l'ancien dossier {} existe encore ; "
+            "rien n'est deplace)".format(
+                libelle, choisi, ", ".join(str(a) for a in anciens)
+            ),
+            file=sys.stderr,
+        )
+    else:
+        print(
+            "[ATTEST] racine {} : ancien dossier {} -- le nouveau {} n'existe "
+            "pas encore ; rien n'est deplace".format(libelle, choisi, nouveau),
+            file=sys.stderr,
+        )
+
+
+def _racine_avec_repli(nouveau: Path, anciens: list[Path], libelle: str) -> Path:
+    """Racine employee : la nouvelle, sinon un ancien dossier deja en place.
+
+    Aucun deplace, aucun supprime. Un dossier ancien deja **popule** doit
+    rester TROUVE : un cache chaud se reconstruit en heures. Si le nouveau
+    n'existe pas encore et qu'un ancien existe, c'est l'ancien qui sert, et
+    une ligne le dit.
+    """
+    presents = [a for a in anciens if a.exists()]
+    if not presents:
+        return nouveau
+    choisi = nouveau if nouveau.exists() else presents[0]
+    _dire_racine(libelle, choisi, nouveau, presents)
+    return choisi
+
+
 def pivot_root() -> Path:
     """RACINE des pivots prechauffes, hors du clone principal.
 
@@ -527,11 +740,18 @@ def pivot_root() -> Path:
 
     La racine est surchargeable par `COURSIA_LEAN_PIVOT_ROOT` (les clones
     de travail et les clones de production ne sont pas forcement voisins).
+    Par defaut, c'est `<clone principal>/.tmp/pivots` (#34120) : le scratch
+    partage, jamais la racine d'un disque. Un dossier ancien deja populate
+    (`a cote du depot`) reste utilise tant que le nouveau n'existe pas.
     """
     raw = os.environ.get(PIVOT_ROOT_ENV, "").strip()
     if raw:
         return Path(raw).expanduser()
-    return REPO_ROOT.parent / "coursia-lean-pivots"
+    return _racine_avec_repli(
+        scratch_root() / PIVOT_DIRNAME,
+        _anciennes_racines(OLD_PIVOT_DIRNAME),
+        "racine des pivots",
+    )
 
 
 def physical_root(base: Path) -> Path:
@@ -1552,12 +1772,19 @@ def run_lake_build(lake_dir: Path, timeout: float,
 def build_cache_root(explicit: Path | None = None) -> Path:
     """Repertoire du cache de build. Hors du depot, par defaut.
 
-    Il est place a cote du depot (meme volume que les worktrees) : le
-    deplacement du cache est alors un renommage, pas une copie.
+    Il est place sous le scratch du clone principal (`<clone>/.tmp/cache`) :
+    meme volume que les worktrees (le deplacement du cache est alors un
+    renommage, pas une copie), et jamais a la racine d'un disque (#34120).
+    L'ancien dossier, pose a cote du depot, reste utilise s'il est deja
+    populate et que le nouveau n'existe pas encore.
     """
     if explicit is not None:
         return explicit
-    return REPO_ROOT.parent / DEFAULT_CACHE_DIRNAME
+    return _racine_avec_repli(
+        scratch_root() / CACHE_DIRNAME,
+        _anciennes_racines(OLD_CACHE_DIRNAME),
+        "cache de build",
+    )
 
 
 def build_cache_dir(root: Path, pr: int, lake: str) -> Path:
@@ -1980,8 +2207,17 @@ def _worktree_path(pr: int) -> Path:
     ailleurs invaliderait le cache de build conserve, et l'on retomberait
     dans le piege que #26699 veut lever (une compilation jetee a chaque
     essai).
+
+    Il vit sous le scratch du clone principal (`<clone>/.tmp/wt-<PR>`),
+    jamais a la racine d'un disque (#34120). Le nom est court : `lean.exe`
+    n'est pas `longPathAware` et le chemin de l'artefact ecrit compte
+    (plafond mesure : 249 caracteres).
+
+    Le DEPLACEMENT du chemin (l'ancien etait `a cote du depot`) coute une
+    re-elaboration par PR en cours : le cache de build conserve porte des
+    traces attachees a l'ancien chemin absolu. C'est un cout, pas une panne.
     """
-    return REPO_ROOT.parent / ("attest-lean-wt-pr-%d" % pr)
+    return scratch_root() / ("%s%d" % (WORKTREE_PREFIX, pr))
 
 
 def _worktree_path_backend(pr: int, backend: str) -> Path:
@@ -1998,12 +2234,11 @@ def _worktree_path_backend(pr: int, backend: str) -> Path:
     epinglage -- ne sont pas touche. Ni `--repin`, ni purge d'un cache
     natif : c'est le remede du critere 2 de #32283.
 
-    Le chemin natif reste celui de `_worktree_path` : les attestations deja
-    faites ne sont pas invalidees.
+    Le chemin natif reste celui de `_worktree_path`.
     """
     if not backend or backend == "native":
         return _worktree_path(pr)
-    return REPO_ROOT.parent / ("attest-lean-wt-pr-%d-%s" % (pr, backend))
+    return scratch_root() / ("%s%d-%s" % (WORKTREE_PREFIX, pr, backend))
 
 
 def _clear_stale_worktree(worktree: Path) -> None:
@@ -2298,6 +2533,11 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         builds = []
         candidates = _pivot_candidates(base_manifest, head_manifest)
         cache_root_dir = build_cache_root(cache_root)
+        # Les racines employees, dans la charge : l'organe ecrit la ou il
+        # dit qu'il ecrit (#34120).
+        result["worktree"] = str(worktree)
+        result["cache_root"] = str(cache_root_dir)
+        result["pivot_root"] = str(pivot_root())
         for lake in lakes:
             lake_dir = worktree / lake["project-path"]
             if guest_root:
@@ -2564,16 +2804,18 @@ def main(argv: list[str] | None = None) -> int:
         "--cache-root",
         default=None,
         help=(
-            "repertoire du cache de build du projet (defaut : a cote du "
-            "depot). Le cache est conserve entre deux essais."
+            "repertoire du cache de build du projet (defaut : sous le "
+            "scratch du clone principal, `<clone>/.tmp/cache`). Le cache est "
+            "conserve entre deux essais."
         ),
     )
     ap.add_argument(
         "--pivots-root",
         default=None,
         help=(
-            "racine des pivots prechauffes (defaut : a cote du depot, "
-            "surchargeable aussi par {}). Une racine COURTE est le recours "
+            "racine des pivots prechauffes (defaut : sous le scratch du "
+            "clone principal, `<clone>/.tmp/pivots`, surchargeable aussi "
+            "par {}). Une racine COURTE est le recours "
             "au plafond d'ecriture de `lean.exe` ({} caracteres mesures) : "
             "`lean.exe` n'est pas `longPathAware`. La courture doit etre "
             "**physique** : un lecteur de substitution est resolu par Lean "

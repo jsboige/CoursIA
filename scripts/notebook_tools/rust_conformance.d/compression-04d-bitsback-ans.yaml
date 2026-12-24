@@ -1,0 +1,688 @@
+# Conformité différentielle de Compression-04d-BitsBack-ANS (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: côté Rust déclaré absent -- ecart declare par la spec (#33971, Tolerances, cellule 2), seule difference entre les deux textes : écart déclaré : `Imports Python chargés.` côté Python, `Imports : bibliothèque standard de Rust, aucune crate.` côté Rust ; sorties Python
+#   - c22: figure côté Python, 19 ligne(s) de son texte mesurée(s)
+#   - c25: figure côté Python, 20 ligne(s) de son texte mesurée(s) sur les 20 premières (26 en tout)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c40_text : lignes déclarées par la spec (#33971, Tolerances, cellule 40) : réconciliation de séquences -- absent côté Rust : « sur les mêmes 16384 octets : zlib … » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 5 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : ligne absente côté Rust : la bibliothèque standard n'a ni zlib ni lzma ; ne pas l'imprimer, ne pas en recopier les nombres -- 1 mesure de séquence
+- name: "Compression-04d-BitsBack-ANS"
+  family: "SciencesCalcul/Informatique/Compression"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04d-BitsBack-ANS-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04d-BitsBack-ANS-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#33971, Tolerances, cellule 2), seule difference entre les deux textes : écart déclaré : `Imports Python chargés.` côté Python, `Imports : bibliothèque standard de Rust, aucune crate.` côté Rust ; sorties Python"
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ blocs\\ :\\ blocs\\ restitués\\ à\\ l'identique\\ True,\\ recettes\\ retrouvées\\ True,\\ pile\\ revenue\\ à\\ l'amorce\\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ blocs\\ :\\ blocs\\ restitués\\ à\\ l'identique\\ True,\\ recettes\\ retrouvées\\ True,\\ pile\\ revenue\\ à\\ l'amorce\\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(bits\\-back,\\ q\\ =\\ postérieure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40518\\ \\ \\ \\ \\ \\ 40517\\.6\\ \\ \\ \\ \\ \\ \\ \\ 40517\\.4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(bits\\-back,\\ q\\ =\\ postérieure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40518\\ \\ \\ \\ \\ \\ 40517\\.6\\ \\ \\ \\ \\ \\ \\ \\ 40517\\.4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(deux\\ parties\\ \\(plus\\ probable\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42337\\ \\ \\ \\ \\ \\ 42336\\.8\\ \\ \\ \\ \\ \\ \\ \\ 42336\\.1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(deux\\ parties\\ \\(plus\\ probable\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42337\\ \\ \\ \\ \\ \\ 42336\\.8\\ \\ \\ \\ \\ \\ \\ \\ 42336\\.1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(écart\\ pile\\ \\-\\ fréquences,\\ par\\ bloc\\ :\\ bits\\-back\\ \\+0\\.00009,\\ deux\\ parties\\ \\+0\\.00005)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(écart\\ pile\\ \\-\\ fréquences,\\ par\\ bloc\\ :\\ bits\\-back\\ \\+0\\.00009,\\ deux\\ parties\\ \\+0\\.00005)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\.5000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.5000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\.5000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.5000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\.2500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.2500)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\.2500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.2500)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\.8750\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8750)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\.8750\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8750)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.8125\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8125)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.8125\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8125)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(32\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.6250\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.6250)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(32\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.6250\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.6250)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig11
+      description: "Ligne 11 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(64\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.2500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7500)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(64\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.2500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7500)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig12
+      description: "Ligne 12 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(128\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.0078\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7578)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(128\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.0078\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7578)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig13
+      description: "Ligne 13 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(256\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9023\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7773)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(256\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9023\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.7773)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig14
+      description: "Ligne 14 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(512\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8965\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8340)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(512\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8965\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8340)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig15
+      description: "Ligne 15 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1024\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9277\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8965)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1024\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9277\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8965)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig16
+      description: "Ligne 16 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2048\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9014\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8857)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2048\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.9014\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8857)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig17
+      description: "Ligne 17 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8999\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8921)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8999\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.8921)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig18
+      description: "Ligne 18 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ bloc\\ seul,\\ sans\\ information\\ supplémentaire\\ :\\ il\\ faut\\ choisir\\ y\\ ;\\ le\\ meilleur\\ choix\\ \\(y\\ =\\ 1\\)\\ paie\\ le\\ log\\-joint,\\ 10\\.088\\ bits)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ bloc\\ seul,\\ sans\\ information\\ supplémentaire\\ :\\ il\\ faut\\ choisir\\ y\\ ;\\ le\\ meilleur\\ choix\\ \\(y\\ =\\ 1\\)\\ paie\\ le\\ log\\-joint,\\ 10\\.088\\ bits)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c22_fig19
+      description: "Ligne 19 du texte imprimé avec la figure de la cellule 22"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ bloc\\ seul,\\ avec\\ 32\\ bits\\ propres\\ \\ \\ \\ :\\ le\\ bloc\\ a\\ coûté\\ 9\\.659\\ bits\\ pour\\ une\\ marginale\\ de\\ 9\\.654\\ ;\\ l'amorce\\ est\\ rendue\\ à\\ la\\ fin)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ bloc\\ seul,\\ avec\\ 32\\ bits\\ propres\\ \\ \\ \\ :\\ le\\ bloc\\ a\\ coûté\\ 9\\.659\\ bits\\ pour\\ une\\ marginale\\ de\\ 9\\.654\\ ;\\ l'amorce\\ est\\ rendue\\ à\\ la\\ fin)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ blocs\\ par\\ taille\\ ;\\ bits\\ par\\ bloc)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4096\\ blocs\\ par\\ taille\\ ;\\ bits\\ par\\ bloc)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ 2\\.5814\\ \\ \\ \\ \\ \\ \\ \\ 3\\.2856\\ \\ \\ \\ \\ 3\\.1062\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ \\ \\ \\ 2\\.5813)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ 2\\.5814\\ \\ \\ \\ \\ \\ \\ \\ 3\\.2856\\ \\ \\ \\ \\ 3\\.1062\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ \\ \\ \\ 2\\.5813)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ 5\\.0793\\ \\ \\ \\ \\ \\ \\ \\ 5\\.7419\\ \\ \\ \\ \\ 6\\.2539\\ \\ \\ \\ \\ \\ \\ \\ 5\\.3396\\ \\ \\ \\ 5\\.0793)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ 5\\.0793\\ \\ \\ \\ \\ \\ \\ \\ 5\\.7419\\ \\ \\ \\ \\ 6\\.2539\\ \\ \\ \\ \\ \\ \\ \\ 5\\.3396\\ \\ \\ \\ 5\\.0793)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ 9\\.8389\\ \\ \\ \\ \\ \\ \\ 10\\.2681\\ \\ \\ \\ 12\\.4521\\ \\ \\ \\ \\ \\ \\ 10\\.3101\\ \\ \\ \\ 9\\.8389)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ 9\\.8389\\ \\ \\ \\ \\ \\ \\ 10\\.2681\\ \\ \\ \\ 12\\.4521\\ \\ \\ \\ \\ \\ \\ 10\\.3101\\ \\ \\ \\ 9\\.8389)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ 19\\.1899\\ \\ \\ \\ \\ \\ \\ 19\\.4551\\ \\ \\ \\ 25\\.0090\\ \\ \\ \\ \\ \\ \\ 19\\.8242\\ \\ \\ 19\\.1897)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ 19\\.1899\\ \\ \\ \\ \\ \\ \\ 19\\.4551\\ \\ \\ \\ 25\\.0090\\ \\ \\ \\ \\ \\ \\ 19\\.8242\\ \\ \\ 19\\.1897)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ 37\\.3481\\ \\ \\ \\ \\ \\ \\ 37\\.4817\\ \\ \\ \\ 49\\.6587\\ \\ \\ \\ \\ \\ \\ 38\\.0325\\ \\ \\ 37\\.3506)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ 37\\.3481\\ \\ \\ \\ \\ \\ \\ 37\\.4817\\ \\ \\ \\ 49\\.6587\\ \\ \\ \\ \\ \\ \\ 38\\.0325\\ \\ \\ 37\\.3506)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.5248\\ \\ \\ \\ \\ \\ \\ 0\\.3927\\ \\+\\-\\ 0\\.0030\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.3924)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.5248\\ \\ \\ \\ \\ \\ \\ 0\\.3927\\ \\+\\-\\ 0\\.0030\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.3924)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.0001\\ \\ \\ \\ \\ \\ \\-0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.0001\\ \\ \\ \\ \\ \\ \\-0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.1746\\ \\ \\ \\ \\ \\ \\ 0\\.8634\\ \\+\\-\\ 0\\.0051\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.8611)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.1746\\ \\ \\ \\ \\ \\ \\ 0\\.8634\\ \\+\\-\\ 0\\.0051\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.8611)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2603\\ \\ \\ \\ \\ \\ \\ 0\\.2786\\ \\+\\-\\ 0\\.0026\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2753)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2603\\ \\ \\ \\ \\ \\ \\ 0\\.2786\\ \\+\\-\\ 0\\.0026\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.2753)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig11
+      description: "Ligne 11 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0001\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0001\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig12
+      description: "Ligne 12 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.6133\\ \\ \\ \\ \\ \\ \\ 2\\.0527\\ \\+\\-\\ 0\\.0091\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.0478)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.6133\\ \\ \\ \\ \\ \\ \\ 2\\.0527\\ \\+\\-\\ 0\\.0091\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.0478)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig13
+      description: "Ligne 13 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4712\\ \\ \\ \\ \\ \\ \\ 0\\.4553\\ \\+\\-\\ 0\\.0038\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4608)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4712\\ \\ \\ \\ \\ \\ \\ 0\\.4553\\ \\+\\-\\ 0\\.0038\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4608)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig14
+      description: "Ligne 14 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\ \\ \\ \\ \\ \\-0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\ \\ \\ \\ \\ \\-0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig15
+      description: "Ligne 15 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.8191\\ \\ \\ \\ \\ \\ \\ 4\\.5685\\ \\+\\-\\ 0\\.0163\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.5751)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.8191\\ \\ \\ \\ \\ \\ \\ 4\\.5685\\ \\+\\-\\ 0\\.0163\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.5751)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig16
+      description: "Ligne 16 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6343\\ \\ \\ \\ \\ \\ \\ 0\\.6263\\ \\+\\-\\ 0\\.0053\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6199)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6343\\ \\ \\ \\ \\ \\ \\ 0\\.6263\\ \\+\\-\\ 0\\.0053\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6199)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig17
+      description: "Ligne 17 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.0002\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.0002\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig18
+      description: "Ligne 18 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 12\\.3106\\ \\ \\ \\ \\ \\ 10\\.1515\\ \\+\\-\\ 0\\.0305\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.2215)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ prior\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 12\\.3106\\ \\ \\ \\ \\ \\ 10\\.1515\\ \\+\\-\\ 0\\.0305\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.2215)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig19
+      description: "Ligne 19 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6843\\ \\ \\ \\ \\ \\ \\ 0\\.6597\\ \\+\\-\\ 0\\.0067\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6527)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ paresseuse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6843\\ \\ \\ \\ \\ \\ \\ 0\\.6597\\ \\+\\-\\ 0\\.0067\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6527)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_fig20
+      description: "Ligne 20 du texte imprimé avec la figure de la cellule 25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0025\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ exacte\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0025\\ \\ \\ \\ \\ \\ \\ 0\\.0000\\ \\+\\-\\ 0\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c40_text
+      description: "Sortie de la cellule 40 : séquence identique au jumeau Python après réconciliation des lignes déclarées (5 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33971, Tolerances, cellule 40))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A(le_horla_1887\\.txt\\ :\\ 251105\\ octets\\ ;\\ apprentissage\\ sur\\ 131072\\ \\(quatre\\ quarts\\),\\ test\\ sur\\ 16384\\ \\(71\\ octets\\ distincts\\)\\ ;\\ M\\ =\\ 65536,\\ M_q\\ =\\ 4096)[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ \\ 16\\ octets\\ \\(1024\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.7139\\ ;\\ bits\\-back\\ 4\\.6207\\ ;\\ marginale\\ 4\\.6206\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ \\ 64\\ octets\\ \\(\\ 256\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.6351\\ ;\\ bits\\-back\\ 4\\.6190\\ ;\\ marginale\\ 4\\.6189\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ 256\\ octets\\ \\(\\ \\ 64\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.6210\\ ;\\ bits\\-back\\ 4\\.6190\\ ;\\ marginale\\ 4\\.6189\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ par\\ bloc\\ de\\ 256\\ octets\\ :\\ regret\\ du\\ code\\ en\\ deux\\ parties\\ 0\\.5397\\ bit,\\ entropie\\ moyenne\\ de\\ la\\ postérieure\\ 1\\.0059\\ bits,\\ gain\\ du\\ bits\\-back\\ sur\\ le\\ modèle\\ unique\\ 1\\.2031\\ bits[ \\t]*(?:\\r\\n|\\r|\\n)sur\\ les\\ mêmes\\ 16384\\ octets\\ :\\ zlib\\ 3\\.5889\\ ;\\ lzma\\ 3\\.5078\\ bits/octet[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "\\A(le_horla_1887\\.txt\\ :\\ 251105\\ octets\\ ;\\ apprentissage\\ sur\\ 131072\\ \\(quatre\\ quarts\\),\\ test\\ sur\\ 16384\\ \\(71\\ octets\\ distincts\\)\\ ;\\ M\\ =\\ 65536,\\ M_q\\ =\\ 4096)[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ \\ 16\\ octets\\ \\(1024\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.7139\\ ;\\ bits\\-back\\ 4\\.6207\\ ;\\ marginale\\ 4\\.6206\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ \\ 64\\ octets\\ \\(\\ 256\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.6351\\ ;\\ bits\\-back\\ 4\\.6190\\ ;\\ marginale\\ 4\\.6189\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)blocs\\ de\\ 256\\ octets\\ \\(\\ \\ 64\\ blocs\\)\\ :\\ deux\\ parties\\ 4\\.6210\\ ;\\ bits\\-back\\ 4\\.6190\\ ;\\ marginale\\ 4\\.6189\\ ;\\ modèle\\ unique\\ 4\\.6237[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ par\\ bloc\\ de\\ 256\\ octets\\ :\\ regret\\ du\\ code\\ en\\ deux\\ parties\\ 0\\.5397\\ bit,\\ entropie\\ moyenne\\ de\\ la\\ postérieure\\ 1\\.0059\\ bits,\\ gain\\ du\\ bits\\-back\\ sur\\ le\\ modèle\\ unique\\ 1\\.2031\\ bits[ \\t]*\\s*\\Z"
+          transform: text

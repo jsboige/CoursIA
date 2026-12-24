@@ -1,0 +1,8 @@
+bibliotheque: axelrod
+cote: python
+cibles:
+  - type: réécriture
+    description: Stratégies en pointeurs de fonction, tournoi écrit dans la cellule.
+    amorce: type Strategie = fn(&[char], &[char], &mut Pcg64) -> char;
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

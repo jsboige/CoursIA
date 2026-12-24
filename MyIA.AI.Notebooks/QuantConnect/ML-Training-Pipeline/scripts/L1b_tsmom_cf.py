@@ -409,7 +409,14 @@ def _walk_forward_returns(pos, ret, cost_rate: float,
 
 def run_config(pre: dict, config: dict, seeds: list, n_splits: int = 5,
                gap: int = 21, rebalance: int = REBALANCE_MONTHLY) -> dict:
-    """Walk-forward multi-graines pour une configuration de l'ablation."""
+    """Rendements par plis d'une configuration de l'ablation, une vue par graine.
+
+    Rien n'est entraine : les positions suivent des regles fixes. Chaque graine
+    tire une vue differente des donnees (`seed_view` : un sous-panier d'actifs et
+    un decalage de la date d'origine), puis les rendements sont lus sur des plis
+    de test contigus. L'ecart entre graines mesure donc la sensibilite au panier
+    et a la date de depart, pas celle d'un apprentissage.
+    """
     seed_results = []
     for seed in seeds:
         symbols, offset = seed_view(pre, seed)
@@ -596,7 +603,9 @@ def vol_estimator_dm(panier: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 7, 42],
-                        help="graines walk-forward (>= 4 exigees par la regle C)")
+                        help="graines de tirage des vues : sous-panier et date "
+                             "d'origine, sans entrainement (>= 4 exigees par la "
+                             "regle C)")
     parser.add_argument("--n-splits", type=int, default=5)
     parser.add_argument("--gap", type=int, default=21)
     parser.add_argument("--rebalance", type=int, default=REBALANCE_MONTHLY,
