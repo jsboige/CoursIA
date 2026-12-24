@@ -1,6 +1,6 @@
 # Statut des stratégies QuantConnect — source de vérité
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 > **Issue parente** : [#1621 EPIC Consolidation QC/Trading](https://github.com/jsboige/CoursIA/issues/1621) (mandat user 2026-05-27).
 > **Partition** : `po-2024:CoursIA` (QC). **Tranche 1** (livrable incrémental — l'EPIC demande explicitement « un sujet par PR, ne pas tout faire d'un coup »).
@@ -124,7 +124,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 | Recherche uniquement (pas d'algo déployable) | 5 | notebook de recherche sans `main.py` déployable |
 | Stub (code non créé) | 2 | README : exercice planifié, fichiers de code non créés |
 | Squelette/template (pas de stratégie active) | 2 | README : template/skeleton, pas de stratégie active |
-| Contre-exemple pédagogique (BROKEN) | 2 | README : intentionnellement BROKEN (pédagogie) |
+| Contre-exemple pédagogique | 2 | `PairsTrading` BROKEN (pédagogie) ; `ETF-Pairs` dispatch du modèle alpha corrigé le 24/12/2026 (mesuré QC Cloud 2015-2024 : Sharpe 0,186 / PSR 0,084 % — reste un contre-exemple) |
 | Archivé / superseded | 3 | README/en-tête : archived / plafond structurel documenté (MomentumStrategy, SectorMomentum reclassés firsthand c.570) |
 | Research phase | 1 | README : research phase (WIP) |
 | Démonstration pédagogique | 1 | README : educational demo |
@@ -914,11 +914,11 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 | `RL-Portfolio` | `projects/RL-Portfolio/` | RL (squelette) | Squelette | README : « Template/skeleton (no active strategy) » + main.py: class RLPortfolioAlgorithm(QCAlgorithm) |
 | `Reinforcement-Learning-Trading` | `projects/Reinforcement-Learning-Trading/` | RL (squelette) | Squelette | README : « Template/skeleton (no active strategy) » + main.py: class ReinforcementLearningTrading(QCAlgorithm) |
 
-#### Contre-exemple pédagogique (BROKEN) (2)
+#### Contre-exemple pédagogique (1 BROKEN + 1 dispatch corrigé) (2)
 
 | Stratégie | Chemin | Type | Statut (best-guess) | Signal source (fichier/ligne ou nom) |
 |-----------|--------|------|---------------------|--------------------------------------|
-| `ETF-Pairs` | `projects/ETF-Pairs/` | Pairs (cassé) | Contre-exemple | README : « Statut : ❌ BROKEN — contre-exemple à visée pédagogique » + main.py: class ETFPairsTrading(QCAlgorithm) |
+| `ETF-Pairs` | `projects/ETF-Pairs/` | Pairs (dispatch corrigé) | Contre-exemple (mesuré) | README : « Statut : DEFAUT CORRIGE (24/12/2026) » + main.py: class ETFPairsTrading(QCAlgorithm) — mesuré QC Cloud 2015-2024 : Sharpe 0,186 / CAGR 4,9 % / MaxDD 13,7 % / PSR 0,084 % — reste un contre-exemple, le signal est trop faible |
 | `PairsTrading` | `projects/PairsTrading/` | Pairs (cassé) | Contre-exemple | README : « Statut : BROKEN — contre-exemple à visée pédagogique » + main.py: class PairsTrading(QCAlgorithm) |
 
 #### Archivé / superseded (3)
