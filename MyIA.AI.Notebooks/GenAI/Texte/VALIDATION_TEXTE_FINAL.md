@@ -72,7 +72,7 @@
 ### Exécution Partielle
 
 #### 9_Production_Patterns.ipynb
-- **Statut**: Exécution partielle (toutes les cellules ne sont pas exécutées)
+- **Statut**: Seulement 2 cellules sur 10 exécutées (20%)
 - **Cause**: Probablement une interruption lors de l'exécution Papermill
 - **Action requise**: Réexécuter complètement
 
