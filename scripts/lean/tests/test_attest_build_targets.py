@@ -112,6 +112,54 @@ def test_le_srcdir_est_honore(tmp_path):
     _write(lake / "src" / "S" / "Sub.lean", "theorem sub : True := trivial\n")
     assert source_root(lake) == (lake / "src").resolve()
     assert set(enumerate_modules(lake)) == {"S", "S.Sub"}
+    # Le chemin porte la racine du lac, pas celle de la bibliotheque.
+    assert enumerate_modules(lake)["S.Sub"] == "src/S/Sub.lean"
+
+
+LAKEFILE_NF_BB_185 = """import Lake
+open Lake DSL
+
+@[default_target]
+lean_lib «Amont» where
+  srcDir := ".lake/upstream/nf185/src"
+  roots := #[`Boot, `Count]
+
+@[default_target]
+lean_lib «Temoin» where
+"""
+
+
+def test_chaque_lean_lib_porte_sa_propre_racine_de_sources(tmp_path):
+    """nf-bb-185 (#27537) : l'amont sous son `srcDir`, le temoin a la racine."""
+    lake = tmp_path / "nf_bb_lean"
+    _write(lake / "lakefile.lean", LAKEFILE_NF_BB_185)
+    _write(lake / ".lake" / "upstream" / "nf185" / "src" / "Boot.lean",
+           "theorem boot : True := trivial\n")
+    _write(lake / ".lake" / "upstream" / "nf185" / "src" / "Count.lean",
+           "theorem count : True := trivial\n")
+    _write(lake / "Temoin.lean", "theorem temoin : True := trivial\n")
+    modules = enumerate_modules(lake)
+    # Une seule racine lue pour tout le lac laissait `Temoin` hors enumeration.
+    assert set(modules) == {"Boot", "Count", "Temoin"}
+    assert modules["Boot"] == ".lake/upstream/nf185/src/Boot.lean"
+    assert modules["Temoin"] == "Temoin.lean"
+
+
+def test_le_temoin_a_la_racine_reste_enumere_sans_les_sources_amont(tmp_path):
+    """Checkout frais : `.lake/upstream` absent, le temoin est toujours la."""
+    lake = tmp_path / "nf_bb_lean"
+    _write(lake / "lakefile.lean", LAKEFILE_NF_BB_185)
+    _write(lake / "Temoin.lean", "theorem temoin : True := trivial\n")
+    assert set(enumerate_modules(lake)) == {"Temoin"}
+
+
+def test_un_temoin_a_la_racine_se_resout_a_cote_d_une_lib_a_srcdir(tmp_path):
+    lake = tmp_path / "nf_bb_lean"
+    _write(lake / "lakefile.lean", LAKEFILE_NF_BB_185)
+    _write(lake / "Temoin.lean", "theorem temoin : True := trivial\n")
+    verdict = resolve_targets(lake, ["nf_bb_lean/Temoin.lean"], lake_prefix="nf_bb_lean/")
+    assert verdict["ok"], verdict["reason"]
+    assert verdict["targets"] == ["Temoin"]
 
 
 def test_un_lakefile_illisible_ne_devine_pas(tmp_path):
