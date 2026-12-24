@@ -543,8 +543,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python_en.ipynb",
-   "sha1_fr": "7d7a8681504f43f0358d34a100bf18508a0cbfb0",
-   "sha1_en": "881b8aab0d8aa9457e40e28efb331b7b81c850e9",
+   "sha1_fr": "166b2c485565864f6a5041a74ebff4009fc147d2",
+   "sha1_en": "01ac81c4d37e5e819dbbdfd46fdafcd027d334d0",
    "sources_sha1_fr": "4ea3f81f1db73ea602d02da4e434ff1dcc68eb13",
    "sources_sha1_en": "857b3186238aaa7d6998b095fe3c17f2d0d39dfd"
   },
@@ -552,8 +552,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python_en.ipynb",
-   "sha1_fr": "5672ca534249cbe9996bb82fafe42037e936677f",
-   "sha1_en": "81bfaba1ef5e3822efde2e5058780263937cb977",
+   "sha1_fr": "6dbd0606d17d12099a99035905d2eecfb1347a55",
+   "sha1_en": "d7d62b6ebf25b16c4ffd8281620b02685b55176d",
    "sources_sha1_fr": "fe9880915385a88c90789fb26e12110df893be3f",
    "sources_sha1_en": "9b485cb6fc9a58a69c39d22691ff3c7665b20daf"
   },
@@ -561,8 +561,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python_en.ipynb",
-   "sha1_fr": "db3b495fb5f818db68756e93174411d8cd4e69ab",
-   "sha1_en": "e5fc83abc1ef3e4b856571630a26c176570f1c63",
+   "sha1_fr": "526b68de5079419323ee3ba9559c0382a6556f43",
+   "sha1_en": "c18c0f5f576d6239516624ad0c5d60c7223fa0bb",
    "sources_sha1_fr": "24488e904f44fc5d3ac215ffebc8e81dbf47a094",
    "sources_sha1_en": "1a318e25303b60b405735234bb128187d44010c6"
   },
@@ -570,8 +570,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python_en.ipynb",
-   "sha1_fr": "df98ccce4f609d43fbdd36ff1e5ba832ea123f14",
-   "sha1_en": "05a115e2c742aecdc70ecdff6a74056c2aa44656",
+   "sha1_fr": "1041f3d470e1801ba7d8c28a0a9a458e39530711",
+   "sha1_en": "584faa68c12d333f0a773a8354dd7471f36d6e22",
    "sources_sha1_fr": "d9065ad829b33afd788b5a0aae03290752f1fd87",
    "sources_sha1_en": "366fc780624e97e09fa03c21b86281fd65bc670e"
   },
@@ -597,10 +597,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb",
-   "sha1_fr": "93b3edbc2040af99e34a04cfdedabe7993c15ab2",
-   "sha1_en": "35862baccce4a4b554f53c0a11ed40c0351c17a2",
-   "sources_sha1_fr": "cd0c4bef4674277be65e35063aa73419d7d25292",
-   "sources_sha1_en": "da230bd8ae0476154264a5367ac419b4dea7a8c4"
+   "sha1_fr": "a737e607cd143dd39dce5d1c00be75870a3c6d98",
+   "sha1_en": "2e249348e97abadef9a9d8d24ac652ba06691c93",
+   "sources_sha1_fr": "fee981b97f54b715e8457975ade0ce2fd5911960",
+   "sources_sha1_en": "930d15193ee887071e1a59863311a071acaa75e5"
   },
   {
    "kind": "notebook",
@@ -660,10 +660,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python_en.ipynb",
-   "sha1_fr": "3ca5bfacd837a346fd7890f3dbbf5915b5c5d7c3",
-   "sha1_en": "7bfebe93175a46df321b92a3be08da8e09142389",
-   "sources_sha1_fr": "5410dcaa398a044452a1787797c6e5f85d9994c8",
-   "sources_sha1_en": "b500b9e1361da5902d50fa700e6316f8d3d9b6ec"
+   "sha1_fr": "2d94284af9431fe5db36dd288ed3b4e814c13dd2",
+   "sha1_en": "8bb75aa6fd3e81f4b05b63d3a70b3cf52336ffc7",
+   "sources_sha1_fr": "5a959c3601dceb99938dad44c5322d34211317e1",
+   "sources_sha1_en": "414accb4d427815203eb333c999aadbc9bf2db42"
   },
   {
    "kind": "notebook",
@@ -1056,8 +1056,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.en.md",
-   "sha1_fr": "6f1cc1ca339b1837af8d40316543290260d06899",
-   "sha1_en": "210b99a7ebd4e75fd16e95b21d7a233ec00d8062"
+   "sha1_fr": "6e63eb06426955819d330c285b5cf94e632fede7",
+   "sha1_en": "e079eb51db568df111f29e7b6abb8725edaa8fa3"
   },
   {
    "kind": "readme",
@@ -1318,7 +1318,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Stocks/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Stocks/README.en.md",
-   "sha1_fr": "196ab5bc15f0b8a44997aa553433c72666c6c44d",
+   "sha1_fr": "3fb37f4bc4e292d8076e4e852cf49c91ba10bb17",
    "sha1_en": "ece4f005467c26ef4e4d1c1398fb01e0be5f500b"
   },
   {
@@ -1626,7 +1626,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/TrendFilteredMeanReversion/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/TrendFilteredMeanReversion/README.en.md",
-   "sha1_fr": "7d2ae1d1858521265b049766548c8d20d88e47d3",
+   "sha1_fr": "c0bc142630b7cbb0a07e02e4b900fb4b45698d4e",
    "sha1_en": "8d286869af3c8a4713aceb9c95cbfcd56ed82dae"
   },
   {
@@ -1805,15 +1805,15 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Basic.lean",
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Basic_en.lean",
-   "sha1_fr": "fc4d4337e19ea5cfb83f196092c448bdd33ae610",
-   "sha1_en": "486fae4e00f7a615d99fa1ec348706547ed00a00"
+   "sha1_fr": "0c37e3a10f26b623a9d9afd41214cce97c5b2347",
+   "sha1_en": "2eecddeb948b4bfb5fa628e995d2f74d1884fc0e"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos.lean",
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos_en.lean",
-   "sha1_fr": "f9b08709747f25e1152d4a9369b5a0226a725d9e",
-   "sha1_en": "f285dbff792ce6c07d778acc0ede4a5e5eacc2bb"
+   "sha1_fr": "c9289976a36ea1b1a1f49163a5d0a3d50d55e40f",
+   "sha1_en": "19e5e0ae71412548d3ce66f0f28d018b93cf6544"
   },
   {
    "kind": "lean",
@@ -1861,15 +1861,15 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/GridApproximation.lean",
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/GridApproximation_en.lean",
-   "sha1_fr": "e123a3386c80a00d9131c984fea17c666d51ade2",
-   "sha1_en": "6051a3554d26c822c22aa6388621b986de1543b4"
+   "sha1_fr": "d611076b2a6cf75162f096dc0a224cc92f335a4e",
+   "sha1_en": "a78b7e8e1562bda340445d68f059ca595728590b"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/GridCase.lean",
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/GridCase_en.lean",
-   "sha1_fr": "722028cb10fe9e324262abe9a4741a1b052a2e7f",
-   "sha1_en": "e63671e206f1e94e9dcf84822034d974af6f690b"
+   "sha1_fr": "f5fdf2b75875b706ef8f195a38122c12a96b4765",
+   "sha1_en": "cdf258c99f147886fbe5a31f09be8f999d790ffd"
   },
   {
    "kind": "lean",
@@ -1891,6 +1891,13 @@
    "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/LiftSplit_en.lean",
    "sha1_fr": "1ad8bb49957a760b5db58ce45ee4611faaa7263e",
    "sha1_en": "8e8cd4e7ae8cadc6f4e4d29dbe82db62cc14137c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Main.lean",
+   "en": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Main_en.lean",
+   "sha1_fr": "8172bc6b95caf01dcdabb92c146180ba3902b45b",
+   "sha1_en": "d427abc1aaa618eb4e6bc28c0f7909d0e153aaaa"
   },
   {
    "kind": "lean",
@@ -3821,8 +3828,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean/Planning/Admissibility.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean/Planning/Admissibility_en.lean",
-   "sha1_fr": "c89f057be8b9d7c58892411a02098e9e008a710c",
-   "sha1_en": "1902e94deeda4aca0a39704b6403bf199f0659ec"
+   "sha1_fr": "f6f2829212577f2f76707bdd7883e56266cc7f63",
+   "sha1_en": "abd1dbb47abf28788c281c29fb86044ca35fa2fe"
   },
   {
    "kind": "lean",
@@ -3926,7 +3933,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 427
+  "lean": 428
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

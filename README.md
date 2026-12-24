@@ -605,6 +605,8 @@ pip install -r MyIA.AI.Notebooks/<Serie>/requirements.txt
 git submodule update --init --recursive <chemin du sous-module>
 ```
 
+**Clone léger (facultatif)** : si votre TP ne porte que sur une seule série, un clone superficiel et partiel suffit — la marche à suivre et les tailles mesurées sont dans la section « Clone léger » du [tutoriel GitHub des TP](docs/TUTORIEL-GITHUB-TP.md).
+
 Certains notebooks s'appuient sur un **sous-module** que `git clone` ne récupère pas : sans lui, ils échouent à la cellule qui le charge. Tous sont publics, mais `git clone --recurse-submodules` les téléchargerait tous, Argumentum compris (environ 840 Mo) : n'initialiser que celui de la série visée.
 
 | Notebooks | Sous-module à initialiser | Étape suivante |
