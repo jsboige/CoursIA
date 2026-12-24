@@ -533,8 +533,8 @@ Depuis le 21/12/2026, tous les noms d'alias vLLM de la flotte désignent le mêm
 moteur de raisonnement, **Muse Glimmer 1.5 30B** (mesuré sur `GET /v1/models`
 le 24/12/2026, 12:57Z : `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b` et
 `muse-glimmer-15-30b` rendent tous un contexte de 262 144 ; le champ `root` de
-`/v1/models` porte le nom du dépôt réellement servi). L'API continue de
-re-échaper le champ `model` demandé : un nom dans la prose n'identifie donc
+`/v1/models` porte le nom du dépôt réellement servi). La réponse de l'API
+reprend le nom demandé dans `model` : un nom dans la prose n'identifie donc
 plus le moteur. Conséquence pour les carnets : ne pas présenter un alias
 (`swift-1.5-27b`, `qwen3.6-35b-a3b`…) comme le modèle servi, et ne pas
 attribuer un résultat à un poids que le catalogue n'a pas prouvé (issue
