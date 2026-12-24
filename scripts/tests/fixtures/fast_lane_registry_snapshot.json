@@ -788,12 +788,15 @@
    "argv": [
     "python",
     "scripts/notebook_tools/check_output_flood.py",
-    "{base_ref}"
+    "{base_ref}",
+    "--pr-body-file",
+    "{pr_body_file}"
    ],
    "source": "notebook-output-flood-ratchet.yml",
    "paths": [
     "**.ipynb",
     "scripts/notebook_tools/check_output_flood.py",
+    "scripts/notebook_tools/output_flood_restauration.py",
     ".github/workflows/notebook-output-flood-ratchet.yml"
    ],
    "blocking": true,
@@ -1159,11 +1162,7 @@
    "name": "testpaths vs CI coverage",
    "argv": [
     "python",
-    "scripts/check_testpaths_coverage.py",
-    "--verbose",
-    "--inventory",
-    "--baseline",
-    "scripts/tests/baseline_testpaths_inventory.json"
+    "scripts/ci/run_testpaths_and_scripts_root_guards.py"
    ],
    "source": "testpaths-coverage-guard.yml",
    "paths": [
@@ -1178,7 +1177,13 @@
     ".github/workflows/secret-scan-controls.yml",
     ".github/workflows/ict-tests.yml",
     ".github/workflows/sudoku-tests.yml",
-    ".github/workflows/testpaths-coverage-guard.yml"
+    ".github/workflows/testpaths-coverage-guard.yml",
+    "scripts/*.py",
+    "scripts/ci/scripts_root_ceiling.py",
+    "scripts/ci/run_testpaths_and_scripts_root_guards.py",
+    "scripts/tests/test_scripts_root_ceiling.py",
+    "scripts/tests/test_fast_lane.py",
+    "scripts/ci/fast_lane_registry.d/tranche5.yaml"
    ],
    "blocking": true,
    "needs_base": false,
@@ -4695,7 +4700,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
@@ -5463,6 +5468,192 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": true
+  }
+ ],
+ "TRANCHE63": [
+  {
+   "name": "Pyodide census freshness (read-only, advisory)",
+   "argv": [
+    "python",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "--base",
+    "{base_ref}",
+    "--advisory"
+   ],
+   "source": "pyodide-census-freshness.yml",
+   "paths": [
+    "docs/reference/pyodide-eligibilite.md",
+    "docs/reference/pyodide-refus.tsv",
+    "docs/reference/pyodide-lock.json",
+    "docs/reference/pyodide-wheel-cache.json",
+    "scripts/notebook_tools/pyodide_eligibility.py",
+    "scripts/notebook_tools/pyodide_target_stdlib.py",
+    "scripts/ci/check_pyodide_census_fresh.py",
+    "scripts/ci/freshness_attribution.py",
+    "scripts/tests/test_check_pyodide_census_fresh.py",
+    "scripts/tests/test_freshness_attribution.py",
+    "scripts/tests/test_pyodide_census_freshness_workflow.py",
+    ".github/workflows/pyodide-census-freshness.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "parity gate",
+   "argv": [
+    "python",
+    "scripts/check_hooks_parity.py"
+   ],
+   "source": "hooks-parity.yml",
+   "paths": [
+    ".pre-commit-config.yaml",
+    ".github/workflows/hooks-parity.yml",
+    "scripts/check_hooks_parity.py",
+    "scripts/setup_hooks.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche63.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  }
+ ],
+ "TRANCHE64": [
+  {
+   "name": "Paragraph length > 2000 chars advisory (label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/detect_paragraph_length.py",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "paragraph-length-advisory.yml",
+   "paths": [
+    "**/*.md",
+    "scripts/notebook_tools/detect_paragraph_length.py",
+    ".github/workflows/paragraph-length-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche64.yaml"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**/*.md"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/detect_paragraph_length.py",
+    "--self-test"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Twin alignment advisory (label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_twin_alignment.py",
+    "--diff",
+    "{base_ref}...HEAD",
+    "--json"
+   ],
+   "source": "twin-alignment-advisory.yml",
+   "paths": [
+    "scripts/notebook_tools/check_twin_alignment.py",
+    "scripts/notebook_tools/rust_conformance.d/**",
+    ".github/workflows/twin-alignment-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche64.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "check_notebook_link_render.py (advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_notebook_link_render.py",
+    "--compare-base",
+    "{merge_base}",
+    "--compare-head",
+    "{head_sha}"
+   ],
+   "source": "notebook-link-render-check.yml",
+   "paths": [
+    "MyIA.AI.Notebooks/**/README.md",
+    "scripts/notebook_tools/check_notebook_link_render.py",
+    ".github/workflows/notebook-link-render-check.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche64.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ]
 }
