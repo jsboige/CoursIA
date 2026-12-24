@@ -110,19 +110,14 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     ce test tant que son epingle n'a pas ete ajoutee explicitement.
     """
     page = _lignes_de_la_page()
-    # 49 apres la fusion de main de cette PR (#31052) : les 47 d'origine
-    # (44 de main + le lac autonome `social_choice_core_lean` de la descente
-    # #24183/#25262, epingle 2026-11-08, plus le lac `covering_lean` ajoute par
-    # #27477, SURF-02, et le lac `gkdim_lean` ajoute par #27589, GROTH-07), plus
-    # le lac `differential_poincare_lean` ajoute sur `main` par #29472 et le lac
-    # `chaines` ajoute par cette PR, plus le lac `compression_deflate_lean`
-    # ajoute par #32465 (pli 03c de la serie Compression, toolchain v4.37.0).
-    # #24183 ajoute le lac `dynamics_lean` (RepeatedGames et ProgramGames sortis
-    # de `game_theory_lean`).
-    # Le nombre sort de la page regeneree par
-    # `lean_material_map.py --write` apres le commit de fusion, pas d'une
-    # addition a la main.
-    assert len(page) == 51, f"la page porte {len(page)} lacs, attendu 51"
+    # 52 : les 51 de `main` au commit de fusion -- les 49 de #31052 (dont
+    # `differential_poincare_lean` de #29472 et `chaines`), plus
+    # `compression_deflate_lean` (#32465) et `nf_bb_lean` (#27537, Greffe D,
+    # jalon 2) --, plus le lac `dynamics_lean` ajoute par #24183 (RepeatedGames
+    # et ProgramGames sortis de `game_theory_lean`). Le nombre sort de la page
+    # regeneree par `lean_material_map.py --write` apres le commit de fusion,
+    # pas d'une addition a la main : 52 lacs, 50 propres + 2 dossiers vendus.
+    assert len(page) == 52, f"la page porte {len(page)} lacs, attendu 52"
 
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))

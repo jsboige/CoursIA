@@ -670,6 +670,28 @@
       ]
     },
     {
+      "lake": "nf-bb-185",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean",
+      "display-name": "nf_bb_lean",
+      "pre-build-script": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py",
+      "lake-cache": "true",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "axiom-allow-axioms": "@scripts/lean/allow_axioms_nf185.txt",
+      "axiom-declarations": "NFMachine185.halts_iff_nf_refutation,NfBb185.witness_halts_iff_nf_refutation",
+      "axiom-fail-on-sorry": "true",
+      "axiom-include-i18n-siblings": "false",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py",
+        "scripts/lean/allow_axioms_nf185.txt"
+      ]
+    },
+    {
       "lake": "covering",
       "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean",
       "display-name": "covering_lean",

@@ -2,7 +2,7 @@
 
 [↑ Biologie](../README.md) · [Évolution](../Evolution/README.md) · [Neurones](../Neurones/README.md)
 
-Cette sous-série de trois carnets étudie les populations et épidémies, les épidémies sur réseau et la transmission génétique. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Les deux premiers carnets existent en Python et en C# ; le troisième est en Python.
+Cette sous-série étudie les populations et épidémies, les épidémies sur réseau, la transmission génétique, puis le passage de naissances aléatoires à leur limite déterministe. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Le tableau du parcours indique les langages de chaque feuille.
 
 ## Comment reconnaître une trajectoire fausse ?
 
@@ -21,6 +21,7 @@ Pour le modèle proie-prédateur, on connaît une quantité qui doit rester cons
 | 01 | Populations et épidémies en [Python](Dynamiques-01-Populations-et-Epidemies-Python.ipynb) ou [C#](Dynamiques-01-Populations-et-Epidemies-CSharp.ipynb) | Choisir entre une solution exacte, un invariant et un calcul indépendant de la valeur finale. | Licence, équations différentielles | [Diviser le pas par deux](#autour-de-01--diviser-le-pas-par-deux) |
 | 02 | Épidémies sur réseau en [Python](Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) ou [C#](Dynamiques-02-Epidemies-sur-Reseau-CSharp.ipynb) · [Rust](Dynamiques-02-Epidemies-sur-Reseau-Rust.ipynb) | Comprendre quand deux simulations d'un même phénomène aléatoire cessent de représenter les mêmes hypothèses. | Licence, probabilités et graphes | [Interpréter les écarts](#autour-de-02--ce-que-partagent-les-arêtes) |
 | 03 | [Règles de transmission et cartes génétiques en Python](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) · [Règles de transmission et cartes génétiques en Rust](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Rust.ipynb) | Retrouver un équilibre par calcul matriciel et tester l'additivité d'une distance sur une carte fictive. | Licence, matrices et probabilités discrètes | [Changer de limite](#quand-des-positions-restent-liées) |
+| 04 | [Naissances aléatoires et limite déterministe en Python](Dynamiques-04-Croissance-Stochastique-Python.ipynb) | Confronter la moyenne de trajectoires aléatoires à son espérance exacte, avec une incertitude affichée et un contre-témoin. | Licence, probabilités et exponentielle | [Moyenne et fluctuations](#moyenne-et-fluctuations) |
 
 ## Approfondissements — Licence avancée
 
@@ -79,6 +80,17 @@ Pour six positions, le carnet confronte les distributions successives à l'équi
 
 La question de la carte génétique de Sturtevant se lit avec le même souci des hypothèses. Pour trois positions ordonnées, les deux petites distances doivent s'additionner pour donner la grande. Sur la carte synthétique du carnet, le résidu d'additivité d'une fréquence de séparation vaut zéro dans le modèle à coupure unique et −0,199788 (environ −0,20) dans le modèle de Poisson. Retrouver l'ordre global devient plus facile que départager les trois positions très rapprochées. Les taux de réussite des méthodes comparées décrivent cette disposition particulière.
 
+### Moyenne et fluctuations
+
+Le quatrième carnet revient à une seule population, mais les naissances y arrivent une par une, à des instants aléatoires. Chaque individu donne naissance au taux $\lambda = 0{,}4$, sans décès ; une trajectoire avance d'événement en événement, sans pas de temps à choisir. La moyenne de ces trajectoires est comparée à $n_0 e^{\lambda t}$. Comme le taux est linéaire, cette exponentielle est exactement l'espérance du processus, même pour une petite population. Un écart mesuré n'est donc que du bruit d'échantillonnage, et il se juge en erreurs standard. À la date finale $t = 3$, avec 600 trajectoires par taille :
+
+| Population initiale | 10 | 50 | 200 |
+|---|---:|---:|---:|
+| Écart de la moyenne normalisée à l'exponentielle | +0,0506 | +0,0150 | +0,0044 |
+| Écart en erreurs standard | +1,38 | +0,90 | +0,55 |
+
+Le contre-témoin simule un taux de 0,6 pour 50 individus au départ et garde la référence à 0,4 : la moyenne normalisée atteint 6,04 au lieu de 3,32, à 84,6 erreurs standard. Le contrôle sait donc échouer. Avec une capacité limitée, le taux ne serait plus linéaire et l'exponentielle ou la logistique ne donneraient plus nécessairement la moyenne exacte.
+
 ### Résultats complémentaires des carnets
 
 - **01 — seuil SIR** : pour les paramètres illustratifs, $R_0=2{,}5$ ; sous le seuil, les exemples à $R_0=0{,}6$ et $0{,}9$ donnent malgré tout des tailles finales de 25 et 98,6 personnes. Le carnet compare ces valeurs à l'approximation $I_0/(1-R_0)$.
@@ -90,6 +102,7 @@ La question de la carte génétique de Sturtevant se lit avec le même souci des
 - **Dynamiques-01** : les modèles sont déterministes, à population homogène et mélange parfait ; les paramètres sont illustratifs, pas des estimations biologiques. Les exercices comparent le point milieu à Euler, examinent la conservation de l'invariant et situent le pic infectieux.
 - **Dynamiques-02** : le graphe simulé n'intègre ni communautés, ni distances géographiques, ni corrélations de degrés ; la comparaison ne tranche pas quelle horloge décrit une infection réelle. Les exercices portent sur la distribution des tailles, la recherche d'un seuil et l'ajout d'arêtes à l'anneau.
 - **Dynamiques-03** : les distributions sont synthétiques ; sélection, mutation et dérive ne sont pas simulées. Les deux modèles de coupure sont construits dans le carnet ; leur comparaison ne constitue pas un résultat attribué à la source de la règle de distance. Le test de l'équilibre sur trois jeux de croisements n'en est pas une preuve. Les taux de reconstruction décrivent la disposition de six gènes étudiée, non les performances générales des critères. Les exercices explorent une génération suivante, une recombinaison à un locus et la relation d'entre sur un chromosome.
+- **Dynamiques-04** : naissances seules, sans décès ni capacité limite ; les paramètres sont fictifs. La bande à 95 % vaut point par point, pas pour toute la courbe, et le seuil de trois erreurs standard reste indicatif. Les exercices comptent les naissances d'une trajectoire, séparent dispersion et erreur standard, puis mesurent l'effet d'un taux plus faible.
 
 ## Installation — Pratique
 
@@ -98,19 +111,20 @@ Depuis la racine du dépôt, ouvrez le dossier dans JupyterLab. Les données son
 ```bash
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques
-# Ou ouvrir directement l'un des trois carnets Python :
+# Ou ouvrir directement un carnet Python :
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-04-Croissance-Stochastique-Python.ipynb
 ```
 
-Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dynamiques-01 est déterministe sans graine ; les carnets Python 02 et 03 fixent leurs graines pour rejouer leurs nombres à l'identique dans le même environnement. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties, notamment entre langages.
+Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dynamiques-01 est déterministe sans graine ; les carnets Python 02 à 04 fixent leurs graines pour rejouer leurs nombres à l'identique dans le même environnement. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties, notamment entre langages.
 
 ## Pour aller plus loin — Recherche
 
 Trois questions donnent une suite au travail de contrôle. Quand la moyenne d'un ensemble de trajectoires aléatoires se rapproche-t-elle de la solution déterministe ? Quelles données faudrait-il pour distinguer deux hypothèses donnant la même taille finale ? Sur la carte synthétique, peut-on exprimer l'incertitude sur l'ordre des positions au lieu de choisir une unique permutation ?
 
-Le premier problème mène à la simulation stochastique de Gillespie, le deuxième à [l'inférence bayésienne avec PyMC](../../../Probas/PyMC/README.md). La [dynamique des réplicateurs](../../../GameTheory/Dynamics/README.md) introduit un mécanisme de sélection absent du modèle de transmission du dernier carnet.
+Le carnet 04 répond au premier problème dans le cas linéaire, où la solution déterministe est exactement l'espérance. Ajouter des décès et une capacité limitée rompt cette égalité : la simulation stochastique de Gillespie permet alors de mesurer l'écart. Le deuxième problème mène à [l'inférence bayésienne avec PyMC](../../../Probas/PyMC/README.md). La [dynamique des réplicateurs](../../../GameTheory/Dynamics/README.md) introduit un mécanisme de sélection absent du modèle de transmission du carnet 03.
 
 ## Ressources
 
