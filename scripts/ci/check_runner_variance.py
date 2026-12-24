@@ -15,7 +15,8 @@ son hote, et n'eteint rien -- le retrait reste au proprietaire de l'hote.
 
 POURQUOI UNE BRANCHE DE DONNEES ET PAS UNE ISSUE DE SUIVI
 --------------------------------------------------------
-Le log glissant (les instances lentes, heure par heure, sur 24 h) vit dans
+Le log glissant (les instances lentes, avec l'OCCURRENCE de chacune -- le
+run, sa fenetre de debut/fin -- sur 24 h) vit dans
 la BRANCHE DE DONNEES `data/runner-variance-guard`, fichier
 `runner-variance-log.json`. Il y vivait dans le corps d'une issue de suivi,
 relue, enrichie et raza-24 h a chaque passage : une issue de suivi ne peut
@@ -24,6 +25,13 @@ jamais etre fermee sans perdre l'etat du garde, et elle encombre l'urne
 humain (`git show data/runner-variance-guard:runner-variance-log.json`) et
 insensibles a la fermeture d'une issue ; un artefact de workflow expire et
 un cache ne dure pas.
+
+L'OCCURRENCE est ce qui rend la preuve relisible a la source (#34131) :
+avant, chaque instance lente etait estampillee a l'heure du PASSAGE DE
+MESURE, si bien que deux occurrences distinctes s'affichaient au meme
+horodatage, sans identifiant de run -- ni localisables dans l'UI Actions, ni
+distinguables l'une de l'autre. L'heure de la mesure est desormais reprise
+a part, explicitement etiquettee.
 
 Le jeton de workflow plafonne a 1000 requetes/h et par depot, et le depot
 tourne a ~780 runs/h mesures (cf runner-coresidence-advisory.yml) : une
@@ -146,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             min_pool=args.min_pool,
             median_floor_minutes=args.median_floor_minutes,
             min_hits=args.min_hits,
+            repo=args.repo,
         ),
     }
 

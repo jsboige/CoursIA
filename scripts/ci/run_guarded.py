@@ -73,7 +73,11 @@ sequence codee du regisseur : consultation du gate ``check_pending`` du
 ledger ``gpu-reservation``, puis ecriture de l'observation ``held`` AVANT le
 lancement de l'enfant (la reservation existe avant le premier appel CUDA),
 puis observation ``released`` au teardown (arret garde, interruption, echec
-de demarrage ou sortie normale). Sans ``--gpu-entity``, ce lanceur ne fait
+de demarrage ou sortie normale). Apres le teardown, si ``--gpu-register`` a
+ete fourni, le lanceur ecrit le **registre GPU** rendu par l'organe de mesure
+(``scripts/ci/gpu_register.py``) depuis la paire mesuree (charge de commit de
+l'hote, VRAM du device demande) -- le registre est produit, jamais saisi.
+Sans ``--gpu-entity``, ce lanceur ne fait
 AUCUN appel au ledger : un job sans device declare ne peut pas echouer a
 cause du ledger. Avec ``--gpu-entity``, toute panne de l'organe (module
 absent, appel qui leve, source illisible) refuse le lancement -- on ne lance
@@ -737,6 +741,50 @@ def _release_gpu_if_held(gpu_res, fh, ended_reason,
 
 
 
+def _write_gpu_register(gpu_res, args, fh):
+    """Ecrit le registre GPU, produit par l'organe de mesure.
+
+    Le registre n'est PAS saisi a la main : il est rendu par
+    `scripts/ci/gpu_register.py` a partir de la paire mesuree (charge de
+    commit de l'hote, VRAM du device demande). Le fichier produit est ensuite
+    controle par `gpu_register.py --check` et par l'organe de preuve des
+    trois etages (`scripts/ci/gpu_stage_proof.py`).
+
+    Un registre qui ne peut pas etre rendu **n'interrompt pas le run** : le
+    travail a deja eu lieu, et le code de sortie du run ne doit pas dependre
+    d'une sonde de mesure. L'absence est signalee dans le journal.
+
+    Rend True si le registre a ete ecrit.
+    """
+    chemin = getattr(args, "gpu_register", None)
+    if not chemin or gpu_res is None:
+        return False
+    entite = gpu_res.get("entity", "")
+    _, _, device = entite.partition("#")
+    try:
+        index = int(device.replace("gpu", "").strip())
+    except ValueError:
+        _say(fh, f"ATTENTION gpu-reservation : registre GPU NON ecrit -- "
+                 f"device illisible dans {entite!r}")
+        return False
+    contexte = (f"Run : {gpu_res.get('workload') or 'non nomme'} "
+                 f"-- entite {entite}.")
+    try:
+        ci_dir = Path(__file__).resolve().parent
+        if str(ci_dir) not in sys.path:
+            sys.path.insert(0, str(ci_dir))
+        import gpu_register  # noqa: PLC0415 - import tardif, chemin ajoute
+        mesure = gpu_register.mesurer(index)
+        texte = gpu_register.render(mesure, contexte=contexte)
+        Path(chemin).write_text(texte, encoding="utf-8")
+    except (RuntimeError, OSError, ValueError) as exc:
+        _say(fh, f"ATTENTION gpu-reservation : registre GPU NON ecrit -- {exc}")
+        return False
+    _say(fh, f"registre GPU ecrit par l'organe dans {chemin} "
+             f"(device {index}, mesure de l'instant)")
+    return True
+
+
 def _rss_bytes(pid):
     """RSS cumule du processus et de ses descendants (0 si process parti)."""
     import psutil
@@ -872,6 +920,14 @@ def main(argv=None):
                          "prive")
     ap.add_argument("--gpu-issue", default=None, metavar="REPO#N",
                     help="issue de rattachement du hold (ex jsboige/CoursIA#1454)")
+    ap.add_argument("--gpu-register", default=None, metavar="FICHIER",
+                    help="ecrire dans ce fichier le registre GPU produit par "
+                         "l'organe de mesure (scripts/ci/gpu_register.py) a la "
+                         "fin du run : le registre est RENDU depuis la paire "
+                         "mesuree (charge de commit, VRAM du device), jamais "
+                         "saisi. Il est ensuite controle par "
+                         "`gpu_register.py --check` et par l'organe de preuve "
+                         "des trois etages (scripts/ci/gpu_stage_proof.py)")
     ap.add_argument("cmd", nargs=argparse.REMAINDER,
                     help="commande a lancer, precedee de --")
     args = ap.parse_args(argv)
@@ -1249,6 +1305,7 @@ def main(argv=None):
         _kill_tree(proc.pid)
         _release_gpu_if_held(gpu_res, fh, "interruption clavier",
                          args.gpu_ledger_remote)
+        _write_gpu_register(gpu_res, args, fh)
         close_logs()
         return RC_INTERRUPT
 
@@ -1263,6 +1320,7 @@ def main(argv=None):
                  f"{min_free / GiB:.1f} GiB, duree {int(time.time() - t0)} s")
         _release_gpu_if_held(gpu_res, fh, f"arret garde ({reason})",
                          args.gpu_ledger_remote)
+        _write_gpu_register(gpu_res, args, fh)
         close_logs()
         return RC_LIMIT if reason.startswith("plafond") else RC_FLOOR
 
@@ -1271,6 +1329,7 @@ def main(argv=None):
              f"plafonds (pic RSS {peak_rss / GiB:.1f} GiB / {args.limit_gib:.1f} GiB, "
              f"RAM libre minimale {min_free / GiB:.1f} GiB)")
     released_ok = _release_gpu_if_held(gpu_res, fh, "sortie normale", args.gpu_ledger_remote)
+    _write_gpu_register(gpu_res, args, fh)
     close_logs()
     if gpu_res is not None and not released_ok and rc == RC_OK:
         # Le travail a reussi mais la reservation n'est pas liberee : code

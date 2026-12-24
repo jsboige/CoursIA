@@ -450,10 +450,10 @@ Systematic evaluation of trading signal generation approaches, 7 hard discipline
 |------|-------|----------|---------|------------|-----|
 | L1 | TSMOM | Time-series momentum | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold; costs weigh (252d: 0.55 gross, 0.38 net) | `docs/L1_tsmom.en.md` |
 | L2 | CS+DM | Cross-sectional + dual momentum | NO BEATS | best CS 252d delta -0.31 | `docs/L2_dual_momentum.en.md` |
-| L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, median AUC 0.509, 300 combos | `results/l3_trend_long_horizon/` |
-| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, median AUC 0.496, 104 combos, causal protocol (#21187, #21584); the former 24/26 (AUC 0.558) came from a test return-to-go drawn from realized future returns | `docs/L4_decision_transformer.md` |
+| L3 | Trend | Regime + trend long-horizon | INCONCLUSIVE | 1/75 signal, median AUC 0.509, 300 combos | `docs/L3_trend_long_horizon.md` |
+| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/25 signal, median AUC 0.496, 100 combos measured out of 104 launched (VIX has no volume), causal protocol (#21187, #21584); the former 24/26 (AUC 0.558) came from a test return-to-go drawn from realized future returns | `docs/L4_decision_transformer.md` |
 | L5 | Vol-targeted composite | Trend filter + 10% vol-targeting on S7 composite | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
-| (side) | PatchTST | Forecast-based (return prediction) — mislabeled "L5" before 2026-06-12 | NO BEATS | 0/26, median AUC 0.501 | `results/l5_patchtst/` |
+| (side) | PatchTST | Forecast-based (return prediction) — mislabeled "L5" before 2026-06-12 | NO BEATS | 0/26, median AUC 0.501 | results not committed |
 
 **Key findings**:
 
@@ -461,7 +461,7 @@ Systematic evaluation of trading signal generation approaches, 7 hard discipline
 2. **Trend overlays are systematically destructive** on this universe/period: L1, L2, L3 all NO BEATS, and the L5 ablation isolates the 12-1 TSMOM filter as the cause of its deficit (-0.260 alone vs -0.025 for vol-targeting alone).
 3. **Vol-targeting is a risk tool, not alpha**: L5's 10% vol-target hits its risk objective (realised vol 10.3% vs 16.6%, reduced MaxDD) at ~zero Sharpe cost. Keep it as a risk overlay on a candidate strategy, not as a signal (the S3 and S4 v2 candidates meant here were removed on 2026-10-20, #21633).
 
-Results: `scripts/results/{l1_tsmom,l2_dual_momentum,l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted,l5_patchtst}/results.json`. The extended DT multi-seed and its QC Cloud migration, planned after its BEATS, are moot since the causal re-measurement.
+Results committed to the repository: `scripts/results/{l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted}/results.json`. Those of L1, L2 and PatchTST are not. The extended DT multi-seed and its QC Cloud migration, planned after its BEATS, are moot since the causal re-measurement.
 
 ## Reproducibility
 
@@ -486,7 +486,7 @@ Ce pipeline matérialise **l'empirisme honnête appliqué au ML financier** : pl
 ### Prochaines étapes
 
 1. **Reproduire les verdicts** : cloner le repo, installer les dépendances (`Dependencies` ci-dessus), lancer `python scripts/dry_run_validation.py` pour valider le pipeline CPU, puis relancer M15 sur les données du pipeline (`python scripts/m15_lstm_rv.py`) et retrouver son NO BEATS §C. Les scripts S3/S4 restent disponibles (`python scripts/s3_hmm_regime.py`, `--witness` pour le témoin de fuite) comme études de cas de lecture du futur.
-2. **Bilan L4 Decision Transformer** : NO BEATS sous protocole causal (0/26 avec signal, AUC médiane 0.496, #21187). Le BEATS panel @10bps (24/26) venait d'un return-to-go de test tiré des rendements futurs réalisés ; le carnet `QCPipeline-07-L4-Decision-Transformer-Python.ipynb` refait la mesure en fermant cette porte (#21584).
+2. **Bilan L4 Decision Transformer** : NO BEATS sous protocole causal (0/25 avec signal, AUC médiane 0.496, #21187). Le BEATS panel @10bps (24/26) venait d'un return-to-go de test tiré des rendements futurs réalisés ; le carnet `QCPipeline-07-L4-Decision-Transformer-Python.ipynb` refait la mesure en fermant cette porte (#21584).
 3. **Migration QC Cloud** : les modèles du pipeline sont des modèles research standalone (type (c), données yfinance) ; aucun n'a aujourd'hui de BEATS confirmé. Un modèle qui en obtiendrait un passerait ensuite dans un `QCAlgorithm` (cf. `../projects/` et la série QC-Py).
 4. **Surveiller la thermal safety** : tout training GPU doit passer par `shared/gpu_training.py` (MAX_TEMP=80C, AMP) — le repo RTX 3090/4090 a déjà subi des throttling thermiques.
 5. **Consulter le REGISTRY** : [`REGISTRY.md`](REGISTRY.md) catalogue les 70+ checkpoints par stage (-1/0/1/2) avec verdict BEATS/FAIL/MIXED et l'audit Anti-Bias.
