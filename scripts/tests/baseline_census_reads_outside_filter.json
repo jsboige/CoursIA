@@ -487,6 +487,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-amorces.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-map.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/notebook_tools/tests/test_scan_md_table_syntax.py",
       "path": "MyIA.AI.Notebooks/GameTheory/README.md",
       "resolution": "racine"
