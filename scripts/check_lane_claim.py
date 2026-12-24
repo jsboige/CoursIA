@@ -6465,21 +6465,9 @@ def main(argv: list[str] | None = None) -> int:
                         "blocked (#11064). Coordinator arbitration only -- "
                         "the reading side still honours [OVERRIDE] markers.")
     args = p.parse_args(argv)
-    # #34161 -- clone peu profond : la provenance Git (chemins des PR) y
-    # affiche tout l'arbre comme modifie, donc le verdict serait invente.
-    # Refuser de conclure, dans tous les modes (lecture, --paths, batch,
-    # --claim) : exit 4, ni CLEAR (0) ni occupation (3). La reparation est
-    # un approfondissement du clone, jamais un contournement par --force.
-    if pr_provenance.is_shallow_repo():
-        print("SHALLOW_CLONE: clone peu profond -- provenance Git "
-              "inverifiable, aucun verdict rendu (#34161).", file=sys.stderr)
-        print("  Repare avec : git fetch --unshallow "
-              "(ou git fetch --deepen <n> si un approchissement partiel "
-              "suffit), puis relance.", file=sys.stderr)
-        return 4
+    if pr_provenance.is_shallow_repo(): return pr_provenance.shallow_clone_refusal()
     # #23720 -- the caller's own scope (`--paths`) is compared with the
     # claims' scopes: both sides must be spelled the same way, otherwise the
-    # intersection is computed between two spellings of one path and yields
     # nothing. The reader normalizes the claims' side; the caller's side is
     # normalized here, at the boundary.
     if args.paths is not None:
