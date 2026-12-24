@@ -34,11 +34,20 @@ guards:
   # kernel-drift guard exemption). T1 brought the `--history` mode
   # (H.6 audit-history organ) so a contributor can locate the cell's
   # restore point and the responsible PR before justifying.
+  # Output-flood ratchet: the ratchet also opens a DECLARED restoration
+  # (#34061, PR #34220): a notebook restored to a byte-identical version
+  # already published at that path is not a flood, but the ratchet cannot
+  # tell it from one. The PR body carries the declaration
+  # (`output-flood: restauration assumee -- <notebook> : <reason>`) and the
+  # gate VERIFIES it (the current content must be a blob already published
+  # at that path). The body reaches the guard through the file channel
+  # `{pr_body_file}` (the fast lane writes it from PR_BODY); absent body,
+  # the guard runs unchanged.
   -
     name: "Output-flood ratchet (base vs PR)"
-    argv: ["python", "scripts/notebook_tools/check_output_flood.py", "{base_ref}"]
+    argv: ["python", "scripts/notebook_tools/check_output_flood.py", "{base_ref}", "--pr-body-file", "{pr_body_file}"]
     source: "notebook-output-flood-ratchet.yml"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_output_flood.py", ".github/workflows/notebook-output-flood-ratchet.yml"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_output_flood.py", "scripts/notebook_tools/output_flood_restauration.py", ".github/workflows/notebook-output-flood-ratchet.yml"]
     blocking: true
     needs_base: true
     absorbed: true
