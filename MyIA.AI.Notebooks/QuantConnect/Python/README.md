@@ -174,17 +174,17 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 02 | [Classification ML](QC-Py-Cloud-02-ML-Classification-Python.ipynb) | Classification de texte et sentiment |
 | 03 | [Parité de risque](QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | Risk parity |
 | 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) | Risk parity composite |
-| 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) | Mean reversion |
+| 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-04-MeanReversion-Rust.ipynb) | Mean reversion |
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
 | 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | Statistical arbitrage par composantes principales |
 | 07 | [CNN temporel](QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | Prédiction de direction (livre, ch. 6) |
-| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) | Sélection multi-facteurs fondamentaux |
-| 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) | Le paradoxe du taux de réussite élevé |
+| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-08-ValueFactor-ZScore-Rust.ipynb) | Sélection multi-facteurs fondamentaux |
+| 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-09-OptionWheel-Rust.ipynb) | Le paradoxe du taux de réussite élevé |
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
 | 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
 | 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | Rotation sectorielle et momentum multi-actifs |
-| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) | Volatility targeting |
-| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) | Dual momentum |
+| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | Volatility targeting |
+| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | Dual momentum |
 
 ## État d'exécution — audit daté
 
@@ -299,9 +299,9 @@ Chaque figure est extraite des sorties réelles d'un carnet et replacée au plus
 
 <p align="center"><a href="QC-Py-19-ML-Supervised-Classification-Python.ipynb"><img src="assets/readme/quantpy19-walkforward.png" width="540" alt="Validation walk-forward d'un classifieur supervisé : deux sous-graphiques empilés sur 14 mois (2023-03 → 2024-05). Haut — accuracy par fold (bar chart bleu, axe Y = 0.0 → 1.0, axe X = 1 → 14) avec des lignes horizontales de référence : Mean Accuracy = 0.874 (rouge pointillés, performance moyenne élevée) et Random Baseline = 0.5 (gris pointillés, baseline 50/50). Distribution hétérogène : folds 5/6/10/11 ≈ 1.0 (excellents), folds 7 ≈ 0.50 (le plus mauvais, à peine au-dessus du random), folds 3/9 ≈ 0.65 (sous-performances ponctuelles). Bas — accuracy cumulée au fil du temps (courbe bleue pleine, aire bleu clair sous la courbe), démarrant à 1.0 puis convergeant vers ~0.87 sur 14 mois malgré les folds médiocres. Démontre la stabilité OOS du modèle (accuracy cumulée reste > 0.85)."></a></p>
 
-**[32 — L'agent qui apprend à trader.](QC-Py-32-RL-DQN-Trading-Python.ipynb)** Le deep reinforcement learning entraîne un agent par essais et erreurs : chaque épisode ajuste sa politique pour maximiser la récompense cumulée. La courbe des récompenses par épisode montre la transition de l'exploration vers l'exploitation — le moment où l'agent cesse de tâtonner et commence à exploiter ce qu'il a appris.
+**[32 — L'agent qui apprend à trader.](QC-Py-32-RL-DQN-Trading-Python.ipynb)** Le deep reinforcement learning entraîne un agent par essais et erreurs : chaque épisode ajuste sa politique pour maximiser la récompense cumulée. La courbe des récompenses par épisode montre la transition de l'exploration vers l'exploitation — le moment où l'agent cesse de tâtonner et commence à exploiter ce qu'il a appris. Elle ne suffit pas à juger l'agent : dans cette exécution, la récompense d'entraînement décolle après l'épisode 110, alors que le ratio de Sharpe sur les données de validation s'effondre. C'est la validation qui choisit le modèle, et elle garde celui de l'épisode 80.
 
-<p align="center"><a href="QC-Py-32-RL-DQN-Trading-Python.ipynb"><img src="assets/readme/quantpy32-dqn-training.png" width="560" alt="Entraînement DQN (Deep Q-Network) sur trading : quatre sous-graphiques en grille 2×2 sur 200 épisodes. Haut-gauche — reward par épisode (axe Y = -75 à +150), courbe bleue brute très volatile + moyenne mobile MA-10 rouge qui passe de -65 (épisodes 0-100) à ~+50 (épisodes 175-190) — convergence finale vers reward positif. Haut-droite — loss Huber (axe Y = 0.00 à 0.06), courbe brute + moyenne mobile MA-50 rouge en cloche centrée sur l'épisode 175 (explosion temporaire de la loss = transition de phase exploration → exploitation). Bas-gauche — Sharpe Ratio sur 10 évaluations (axe Y = -7 à +1), chute à -6.8 vers l'évaluation 3, remonte progressivement vers 0.05 à l'évaluation 9 ; ligne horizontale pointillée verte Target 0.7 en haut. Bas-droite — résumé textuel « Resume Meilleur Modele » : Meilleur Épisode = 40, Val Sharpe = 0.683, Val Return = +50.1 %, Epsilon final = 0.050, Buffer size = 100 000, Total steps = 1 113 615. Démontre l'apprentissage par renforcement profond appliqué au trading : convergence tardive (épisode 175+), drawdown intermédiaire sévère (Sharpe -6.8), compromis exploration/exploitation (epsilon final 0.05)."></a></p>
+<p align="center"><a href="QC-Py-32-RL-DQN-Trading-Python.ipynb"><img src="assets/readme/quantpy32-dqn-training.png" width="560" alt="Entraînement d'un agent DQN (Deep Q-Network) sur 200 épisodes, en quatre graphiques. Haut-gauche — récompense par épisode : la moyenne mobile sur 10 épisodes (rouge) reste vers -68 jusqu'à l'épisode 110, puis monte et oscille entre -28 et +107. Haut-droite — perte de Huber : la moyenne mobile sur 50 épisodes culmine vers 0,0195 autour de l'épisode 70, puis redescend sous 0,009. Bas-gauche — ratio de Sharpe sur les données de validation, dix évaluations : environ +0,4 pour les quatre premières, puis une chute entre -1,3 et -4,6, et +0,43 à la dernière ; la cible de 0,7 annoncée en légende n'est jamais atteinte. Bas-droite — résumé du meilleur modèle : épisode 80, Sharpe de validation 0,457, rendement de validation +19,7 %, epsilon final 0,050. La récompense d'entraînement monte au moment où le Sharpe de validation s'effondre : le meilleur modèle est celui d'avant la montée."></a></p>
 
 ## Installation — pratique, tous niveaux
 

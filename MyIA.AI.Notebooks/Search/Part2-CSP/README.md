@@ -158,7 +158,7 @@ Les carnets s'ouvrent depuis un clone du dépôt, sans les déplacer : plusieurs
 | Étapes 4, 6 et 8 (C#) | OR-Tools | Liaison .NET restaurée par NuGet. |
 | Étape 10 (C#) | Z3 | Paquet `Microsoft.Z3`, et chargeur de bibliothèque native partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs). |
 | Étape 6, appel réel au modèle de langage (facultatif) | Variables d'environnement `VLLM_BASE_URL` et `VLLM_API_KEY`, et au besoin `VLLM_MODEL` | Elles désignent un service de complétion de chat joignable en HTTP. Sans elles, la cellule l'indique et la suite s'appuie sur l'exemple de référence. |
-| Étape 4, version Rust | Le kernel evcxr, la crate `cp_sat` et OR-Tools C++ installé (`ORTOOLS_PREFIX=/opt/ortools`, `RUSTFLAGS='-Clink-arg=-lprotobuf'`) | La crate lie le moteur natif : l'exécution se fait sous Linux/WSL, OR-Tools ne publiant pas de binaire C++ Windows. Voir la première cellule du carnet Rust. |
+| Étape 4, version Rust | Le kernel evcxr, la crate `cp_sat` et OR-Tools C++ installé (`ORTOOLS_PREFIX=/opt/ortools`, `RUSTFLAGS='-Clink-arg=-lprotobuf'`) | La crate lie le moteur natif : l'exécution se fait sous Linux/WSL ; l'archive C++ d'OR-Tools pour Windows n'a pas été essayée. Voir la première cellule du carnet Rust, et la [recette d'installation d'OR-Tools C++](../../../docs/reference/kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs). |
 
 Aucun carnet ne demande de GPU ni de téléchargement de données : les instances sont construites dans les cellules. Les durées affichées dépendent de la machine.
 

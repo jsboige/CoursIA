@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 54dce26c4d56e75ef8dca542d9362f9050e8876c
+csharp_sha: 6629378f140514915fdaa96fe8c75a90b23b0a6a
+content_python_sha: 0621c6be0775419ccb720f0baa3f7f43bcbe426fc1c358769ebcb68202e9fea4
+content_csharp_sha: b64e4c7526b38a216b3974992482b3e1f2a00cd7d39e8b1635d8ffe94219fe13
+reason: Les deux cotes disent que ces problemes sont NP-difficiles et que l'optimum
+  n'est pas garanti a l'echelle industrielle. Le modele SAT de Blocks World corrige
+  en Python n'existe pas en C#, et la comparaison de temps entre solveur maison et
+  CP-SAT n'existe qu'en C#.
+audit_kind: manual

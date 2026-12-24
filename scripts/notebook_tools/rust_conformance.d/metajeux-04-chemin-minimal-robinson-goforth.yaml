@@ -366,17 +366,17 @@
           pattern: "\\(connexe : (True )\\)"
           transform: text
     - id: univers_diametre
-      description: "Diametre de l'univers complet (12, comme le permutaedre seul)"
+      description: "Distance maximale depuis l'identite dans l'univers complet (12, comme le permutaedre seul)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 25
-          pattern: "Diametre de l'univers complet : (\\d+)"
+          pattern: "Distance maximale depuis l'identite : (\\d+)"
           transform: int
         rust:
           cell: 25
-          pattern: "Diametre de l'univers complet : (\\d+)"
+          pattern: "Distance maximale depuis l'identite : (\\d+)"
           transform: int
     - id: univers_repartition
       description: "Distribution des distances dans l'univers complet"
@@ -565,17 +565,17 @@
           pattern: "valeur SPE : \\(4, 4\\)"
           transform: text
     - id: cerf_promesse_autoexecutoire
-      description: "Au Cerf, la promesse est AUTO-EXECUTOIRE (mur poreux)"
+      description: "Au Cerf, la promesse observable est AUTO-EXECUTOIRE"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 34
-          pattern: "la promesse y est (AUTO-EXECUTOIRE)"
+          pattern: "elle est (AUTO-EXECUTOIRE)"
           transform: text
         rust:
           cell: 34
-          pattern: "la promesse y est (AUTO-EXECUTOIRE)"
+          pattern: "elle est (AUTO-EXECUTOIRE)"
           transform: text
     # --- cellules d'exercice : les stubs restent des stubs -------------------
     - id: exercice_1_stub
@@ -630,3 +630,42 @@
           cell: 45
           pattern: "Exercice a completer : verdict de l'engagement D observable sur la Poule"
           transform: text
+    - id: verificateur_table_faussee
+      description: "Table d'adjacence faussee : le constructeur rend un chemin, le verificateur le refuse"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "le constructeur rend un chemin de (\\d+) pas\\s+INVALIDE : pas non elementaire"
+          transform: int
+        rust:
+          cell: 19
+          pattern: "le constructeur rend un chemin de (\\d+) pas\\s+INVALIDE : pas non elementaire"
+          transform: int
+    - id: univers_diametre_mesure
+      description: "Diametre de l'univers complet, mesure sur les 75 tables"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Diametre de l'univers complet : (\\d+)"
+          transform: int
+        rust:
+          cell: 25
+          pattern: "Diametre de l'univers complet : (\\d+)"
+          transform: int
+    - id: chambre_mur_chambre
+      description: "Detour par un mur vers une chambre voisine : valide mais non minimal"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "Chambre -> mur -> chambre\\s+: VALIDE mais NON MINIMAL : (\\d+) pas, distance reelle (\\d+)"
+          transform: digits
+        rust:
+          cell: 27
+          pattern: "Chambre -> mur -> chambre\\s+: VALIDE mais NON MINIMAL : (\\d+) pas, distance reelle (\\d+)"
+          transform: digits

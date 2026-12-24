@@ -3,16 +3,17 @@
 Script de validation de l'environnement Lean pour GameTheory
 Adapte de la serie Lean existante
 
-Usage:
+Usage (depuis MyIA.AI.Notebooks/GameTheory/):
     python scripts/validate_lean_setup.py        # Windows, ou Linux/macOS natif
     python scripts/validate_lean_setup.py --wsl  # Test dans WSL
 """
 
-import subprocess
-import sys
+import json
 import os
 import platform
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 import argparse
 
@@ -110,24 +111,42 @@ def check_python_package(pkg_name, import_name=None):
         return False
 
 
+def list_kernel_specs() -> dict:
+    """Noyaux Jupyter vus par CET interpreteur : {nom: spec}.
+
+    La commande `jupyter` n'est pas forcement dans le PATH (environnement non
+    active) : on interroge `jupyter_client`, sinon `python -m jupyter`.
+    """
+    try:
+        from jupyter_client.kernelspec import KernelSpecManager
+    except ImportError:
+        result = subprocess.run(
+            [sys.executable, "-m", "jupyter", "kernelspec", "list", "--json"],
+            capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+            timeout=30
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Jupyter absent de cet interpreteur "
+                               f"({sys.executable}) : pip install jupyter")
+        specs = json.loads(result.stdout)["kernelspecs"]
+    else:
+        specs = KernelSpecManager().get_all_specs()
+    return {name: info.get("spec", {}) for name, info in specs.items()}
+
+
 def check_jupyter_kernel(kernel_name):
     """Verifie si un kernel Jupyter est enregistre"""
     try:
-        result = subprocess.run(
-            ["jupyter", "kernelspec", "list"],
-            capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-            timeout=10
-        )
-        if kernel_name.lower() in result.stdout.lower():
-            print_ok(f"Kernel Jupyter: {kernel_name}")
-            return True
-        else:
-            print_error(f"Kernel Jupyter: {kernel_name} non trouve")
-            return False
+        names = list_kernel_specs()
     except Exception as e:
         print_error(f"Kernel Jupyter: Erreur verification ({e})")
         return False
+    if any(kernel_name.lower() in name.lower() for name in names):
+        print_ok(f"Kernel Jupyter: {kernel_name}")
+        return True
+    print_error(f"Kernel Jupyter: {kernel_name} non trouve")
+    return False
 
 
 def _load_inspect_kernel_wrapper():
