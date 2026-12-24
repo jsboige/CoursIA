@@ -8,11 +8,12 @@ predicat n'a pas de noyau local : il lui faut un noyau LEAN Research, donc QC Cl
 (route B) ou le Docker local (route A), chacun avec sa limite de donnees.
 
 Ce que fait l'organe :
-- il lit les carnets **sur les blobs d'une ref** (`git show <ref>:<chemin>`), pas sur
-  l'arbre de travail : le recensement doit porter sur ce qui est dans le depot, pas
-  dans la branch de travail ;
+- il lit les carnets **sur les blobs d'une ref** (`git archive --format=tar <ref>`),
+  pas sur l'arbre de travail : le recensement doit porter sur ce qui est dans le depot,
+  pas dans la branche de travail ;
 - il rend les trois predicats ecrits (A : kernel generique ; B : langage python ;
-  angle mort : B et non A), la part a version declaree, et la repartition QC ;
+  angle mort : B et non A), la part a version declaree, les repartitions de versions
+  du perimetre entier et du seul sous-ensemble QC ;
 - il ne decide rien et ne modifie rien : c'est un instrument de mesure, sortie 0.
 
 Usage :
@@ -95,7 +96,16 @@ def _read_blobs(ref: str, paths: list[str]) -> dict[str, str]:
             if handle is None:
                 continue
             blobs[member.name] = handle.read().decode("utf-8", errors="replace")
-    proc.wait(timeout=300)
+    return_code = proc.wait(timeout=300)
+    stderr = ""
+    if proc.stderr is not None:
+        stderr = proc.stderr.read().decode("utf-8", errors="replace").strip()
+    if return_code != 0:
+        detail = stderr or "aucun diagnostic sur stderr"
+        raise RuntimeError(
+            f"git archive a echoue pour la ref {ref!r} "
+            f"(code {return_code}) : {detail}"
+        )
     return blobs
 
 
@@ -166,7 +176,11 @@ def census(ref: str, root: str | None) -> dict:
     hors = [r for r in rows if r["hors_canon"]]
     qc_hors = [r for r in hors if r["qc"]]
     versions = Counter(r["version"] or "(absente)" for r in rows)
+    versions_qc = Counter(r["version"] or "(absente)" for r in qc_hors)
     kernels = Counter(r["kernel"] or "(absent)" for r in rows)
+    sans_execution = sum(
+        1 for r in hors if r["execution_count"] == 0 and r["code_cells"] > 0
+    )
     return {
         "ref": ref,
         "root": root,
@@ -179,8 +193,12 @@ def census(ref: str, root: str | None) -> dict:
         "b": sum(1 for r in hors if r["b"]),
         "angle_mort": sum(1 for r in hors if r["angle_mort"]),
         "versions": dict(versions.most_common()),
+        "versions_qc": dict(versions_qc.most_common()),
         "kernels": dict(kernels.most_common()),
-        "non_executedes": sum(1 for r in hors if r["execution_count"] == 0 and r["code_cells"] > 0),
+        "sans_execution": sans_execution,
+        "qc_sans_execution": sum(
+            1 for r in qc_hors if r["execution_count"] == 0 and r["code_cells"] > 0
+        ),
         "liste_qc": sorted(r["path"] for r in qc_hors),
         "liste_non_qc": sorted(r["path"] for r in hors if not r["qc"]),
         "inlisible": sorted(unreadable),
@@ -209,8 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  ... exigeant QC Cloud            : {result['hors_canon_qc']}")
     print(f"  ... n'exigeant pas QC Cloud     : {result['hors_canon_non_qc']}")
     print(f"  predicat A / B / angle mort     : {result['a']} / {result['b']} / {result['angle_mort']}")
-    print(f"  hors canon sans execution       : {result['non_executedes']}")
-    print("  versions :")
+    print(f"  hors canon sans execution       : {result['sans_execution']}")
+    print(f"  ... dont sous-ensemble QC        : {result['qc_sans_execution']}")
+    print("  versions QC :")
+    for version, count in result["versions_qc"].items():
+        print(f"    {version:16s} {count}")
+    print("  versions (perimetre entier) :")
     for version, count in list(result["versions"].items())[:10]:
         print(f"    {version:16s} {count}")
     print("  kernels :")
