@@ -41,11 +41,8 @@ merge_ready_YYYYMMDD.log ; journal de l'organe :
 %LOCALAPPDATA%\CoursIA\merge_ready\journal.jsonl ; lanceur masque :
 %LOCALAPPDATA%\CoursIA\merge_ready\run_hidden.vbs.
 
-Pendant un tour, le journal de la tache **avance** : l'enfant est lance
-sans buffer (`-u`) et le lanceur ecrit un battement de coeur toutes les
-60 s (issue #28005) -- le controle d'hygiene lit l'AGE de ce journal, et un
-journal muet pendant une passe de 4 h passait pour muet alors que la passe
-vivait.
+Pendant un tour, le journal avance : l'enfant est lance sans buffer (`-u`)
+et le lanceur ecrit un battement de coeur toutes les 60 s (#28005).
 """
 from __future__ import annotations
 
@@ -88,7 +85,8 @@ WSH_PATH = (
 # (git la refuse a un second worktree tant que le checkout principal la
 # tient) : il est en HEAD DETACHE, ramene sur origin/main avant chaque tour
 # (voir sync_repo). Les autres machines passent --repo explicitement.
-DEFAULT_REPO = Path(r"D:\CoursIA-wt-merge-ready")
+# Il vit sous le clone principal, jamais a la racine d'un disque (#34120).
+DEFAULT_REPO = Path(r"D:\CoursIA\.tmp\wt-merge-ready")
 INTERVAL_MINUTES = 20
 
 #: Cadence du BATTEMENT DE COEUR ecrit dans le journal texte de la tache
@@ -317,16 +315,12 @@ def cmd_uninstall() -> int:
     return 0
 
 
-def sync_repo(repo: Path) -> tuple[bool, str]:
-    """Ramene le depot de l'organe sur origin/main, ou refuse le tour.
+def sync_repo(repo: Path, _sleep=time.sleep) -> tuple[bool, str]:
+    """Ramene le depot sur origin/main, ou refuse le tour.
 
-    Deux sieges acceptes : la branche `main`, ou un HEAD DETACHE (le worktree
-    dedie d'ai-01, qui ne peut pas porter `main` tant que le checkout
-    principal la tient). Refuse (sans rien toucher) toute autre branche, un
-    depot qui porte des modifications suivies, et un HEAD detache qui n'est
-    pas un ancetre d'origin/main (des commits locaux seraient abandonnes) :
-    un tour ne doit jamais executer un gate ou un B.0 de branche, ni ecraser
-    un travail local. Sinon fetch + avance rapide.
+    Deux sieges : `main` ou HEAD DETACHE. Refuse toute autre branche, un depot
+    avec modifications suivies, un HEAD detache hors origin/main. Le fetch
+    reessaie 3 fois sur verrou de ref (course avec un autre processus git).
     """
     branch = _run(["git", "-C", str(repo), "rev-parse", "--abbrev-ref", "HEAD"])
     if branch.returncode != 0:
@@ -337,15 +331,23 @@ def sync_repo(repo: Path) -> tuple[bool, str]:
     dirty = _run(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=no"])
     if dirty.returncode != 0 or dirty.stdout.strip():
         return False, f"le depot {repo} porte des modifications suivies : tour refuse"
-    fetch = ["git", "-C", str(repo), "fetch", "-q", "origin", "main"]
     if seat == "main":
-        steps = (fetch, ["git", "-C", str(repo), "merge", "--ff-only", "-q", "origin/main"])
+        steps = (["git", "-C", str(repo), "merge", "--ff-only", "-q", "origin/main"],)
     else:
-        steps = (
-            fetch,
-            ["git", "-C", str(repo), "merge-base", "--is-ancestor", "HEAD", "origin/main"],
-            ["git", "-C", str(repo), "checkout", "-q", "--detach", "origin/main"],
-        )
+        steps = (["git", "-C", str(repo), "merge-base", "--is-ancestor", "HEAD", "origin/main"],
+                 ["git", "-C", str(repo), "checkout", "-q", "--detach", "origin/main"])
+    fetch = ["git", "-C", str(repo), "fetch", "-q", "origin", "main"]
+    res = _run(fetch)
+    for attempt in range(2):
+        if res.returncode == 0:
+            break
+        err = res.stderr.strip()[:200]
+        if "cannot lock ref" not in err and "unable to update local ref" not in err:
+            return False, f"{' '.join(fetch[3:])} rc={res.returncode} : {err}"
+        _sleep(2)
+        res = _run(fetch)
+    if res.returncode != 0:
+        return False, f"fetch rc={res.returncode} ({attempt + 2} tentatives) : {res.stderr.strip()[:200]}"
     for cmd in steps:
         res = _run(cmd)
         if res.returncode != 0:

@@ -44,8 +44,9 @@ name it. The radius `R` stays a **parameter**: the caller instantiates it
 to the box of the distribution it builds (k5.1 provides the approximation
 on the grid `N⁻¹ • ℤ ^ d` through `exists_grid_approx`, whose norm
 hypothesis is what the density construction turns into a box). Writing a
-constant here would freeze a composition that lemmas 4.1 and 1.5 of the
-paper carry, and that this lake has not distilled yet.
+constant here would freeze the composition that lemmas 4.1 and 1.5 of the
+paper carry: it is carried out in `Komlos/Main_en.lean`, which obtains the
+constant `36`.
 
 ## Vocabulary
 

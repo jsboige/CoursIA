@@ -31,10 +31,11 @@ dégénère en BFS.
 énoncés du lake (Komlós, Beck–Fiala, régimes Bansal–Jiang 2025) et
 témoins coloriés ±1 énumérés exhaustivement sur des instances jouet.
 
-Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) (Beck–Fiala 2k−1
-implémenté + CP-SAT en oracle exact) est livré en **Search-09d-BeckFiala-Lean-Python.ipynb**
-(kernel `python3`) : c'est un **pont Python vers le lake**, sans Lean au runtime — il ne compte
-donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation effective du lake.
+Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) est
+**Search-09d-BeckFiala-Lean-Python.ipynb** (kernel `python3`) : un **pont Python vers le lake**, sans
+Lean au runtime — il ne compte donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation
+effective du lake. Il exécute un squelette de Beck–Fiala et mesure ce qui lui manque pour tenir la
+borne 2k−1 ; la direction du noyau et l'oracle exact (Z3) y sont deux exercices.
 
 ---
 
@@ -93,9 +94,10 @@ Désambiguïsation : sans rapport avec la Limited Discrepancy Search de Search-1
 - **Modules** : `Discrepancy/Basic.lean`, `Discrepancy/Komlos.lean`,
   `Discrepancy/Kernel.lean` (b1), `Discrepancy/Partial.lean` (b2),
   `Discrepancy/Progress.lean` (b3), `Discrepancy/BeckFiala.lean` (b4),
-  `Discrepancy/ErdosSpencer.lean` (P2) + umbrella `Discrepancy.lean`
-- **sorry (production)** : **0** (conjectures = `def ... : Prop` nommées,
-  jamais de théorème tronqué).
+  `Discrepancy/ErdosSpencer.lean` (P2), `Discrepancy/Komlos/` (voie élémentaire du
+  théorème de Komlós, assemblée dans `Komlos/Main.lean`) + umbrella `Discrepancy.lean`
+- **sorry (production)** : **0** (un énoncé non prouvé reste une `def ... : Prop` nommée,
+  jamais un théorème tronqué).
 
 #### Prouvé (P0+P1+P2) vs ouvert
 
@@ -108,12 +110,15 @@ Désambiguïsation : sans rapport avec la Limited Discrepancy Search de Search-1
   inférieure Erdős–Spencer à constante explicite `√k/14` (moments de
   Rademacher, 4ᵉ moment `3n²−2n`, Paley–Zygmund, familles aléatoires,
   union bound, contrôle du degré par blocs appariés).
-- **Ouverts** (registre
+- **Prouvé** (Komlós, voie élémentaire de Karingula–Lovett, arXiv:2609.20979) :
+  `komlosConjecture_holds` (témoin `36`), `beckFialaConjecture_holds` (`O(√k)`,
+  témoin `72`, sans hypothèse de régularité) et `bansalJiangLargeDegree_holds`
+  (`Komlos/Main.lean`).
+- **Réfuté tel qu'énoncé** : `KomlosBansalJiangWeak` est fausse à `n = 1`
+  (`not_komlosBansalJiangWeak`) et vraie pour tout `n ≠ 1`.
+- **Ouvert** (registre
   [`FORMAL_STATUS.md`](discrepancy_lean/FORMAL_STATUS.md)) :
-  `ErdosSpencerLB` (`√k/2`, obstruction structurelle documentée), `BeckFialaConjecture`
-  (`O(√k)`, ouverte), `KomlosConjecture` (`O(1)`, ouverte),
-  `BansalJiangLargeDegree` + `KomlosBansalJiangWeak` (P3 non engagé : SDP et
-  concentration matricielle absents de Mathlib).
+  `ErdosSpencerLB` (`√k/2`, obstruction structurelle documentée).
 
 ## Notes transverses
 

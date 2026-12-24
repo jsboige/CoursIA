@@ -3510,9 +3510,9 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb"
         ],
         "api_key_count": 6,
         "network_services": [
@@ -3881,9 +3881,9 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Image/05-History/05-1-GANs-Portraits-Moment-NFT.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Image/05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Image/05-History/05-3-CLIPasso-Semantic-Sketching.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -7347,16 +7347,16 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03c_Constrained_Decoding_Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03d_JEPA_PredictionLatente_System1.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/03e-DecisionAutoregressive-Comparaison-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/10d_TensorSharp_DotNet_Inference.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/11_Quantization.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Texte/21_LoRA_FineTuning.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Part1-MoteursExternes-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03d-JEPA_PredictionLatente_System1-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-03e-DecisionAutoregressive-Comparaison-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb"
         ],
         "api_key_count": 8,
         "network_services": [

@@ -2,7 +2,7 @@
 """test_k07_budget_mensuel_renouvelable.py — refonte c.1377.
 
 Charge la source des cellules `1f127d45` (cell 10) et `b097a42e` (cell 11) du
-carnet `09e_Production_Exploitation.ipynb` via nbformat, les exécute dans un
+carnet `Texte-09e-Production_Exploitation-Python.ipynb` via nbformat, les exécute dans un
 namespace isolé, importe les vrais `trajectoire` et `verifier_alerte`, et
 exerce la logique de K07 (#18736) sans réécrire la fonction (le témoin doit être
 discriminant, pas un PASS-sur-défaut).
@@ -39,7 +39,7 @@ def _find_repo_root():
     raise FileNotFoundError("Racine du dépôt (.git) introuvable en amont de ce fichier")
 
 
-CARNET = _find_repo_root() / "MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb"
+CARNET = _find_repo_root() / "MyIA.AI.Notebooks/GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb"
 CELL_TRAJECHE_ID = "1f127d45"   # cell 10 : def trajectoire
 CELL_ALERTE_ID = "b097a42e"     # cell 11 : def verifier_alerte
 
