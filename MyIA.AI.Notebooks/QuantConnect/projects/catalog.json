@@ -930,14 +930,14 @@
   },
   {
     "name": "ETF-Pairs",
-    "description": "Pairs trading cointégré sur les 10 plus gros constituants de l'ETF IYM (actions de matières, 2015-2024). Règle annoncée enfin exécutée, PSR 0,084 %.",
+    "description": "Pairs trading cointégré sur les 10 plus gros constituants de l'ETF IYM (actions de matières, 2015-2024). Règle annoncée enfin exécutée — et négative : Sharpe -0,568, PSR 0,000 %.",
     "level": "",
     "language": "Python",
     "hasMain": true,
     "hasResearch": true,
     "hasReadme": true,
     "classification": "exploratoire",
-    "sharpe": 0.186
+    "sharpe": -0.568
   },
   {
     "name": "OptionsIncome",
