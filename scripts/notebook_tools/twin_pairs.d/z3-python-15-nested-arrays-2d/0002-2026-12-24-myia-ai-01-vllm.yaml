@@ -1,0 +1,18 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 92d02c26ea345772539ab51854d4ba17819b1bbf
+csharp_sha: bbd2bd8297fb352cc6470ea081103cdc494bba01
+content_python_sha: 5e546045f1b8a1d879cd9f01f50e6fd3c3c2a9ca5e607f3a56f7ec0c5b3494e0
+content_csharp_sha: 0ad90325c4bb3e25e91e0bef5ecbf2680e42df0238055d78ddb94bcd594fd43d
+rust_sha: 2d45f8ddb28bf2e7f6abe7f5fa1ce19719816478
+content_rust_sha: b0133bc361f5d35885e738f72e9730b94e5ced50a894796a1e4dbff17b724db0
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-15-Nested-Arrays-2D-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb
+  (libellé « Version Rust », cellules 0,21) ; comparée exactement au jumeau du commit
+  parent (blob e95be299427e, contenu identique au content_python_sha attesté 934395a464b2
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté c746b4fe8b1a
+  non relu) / contenu 934395a464b2 (attestation scripts/notebook_tools/twin_pairs.d/z3-python-15-nested-arrays-2d/0001-2026-12-05-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

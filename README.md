@@ -71,6 +71,7 @@ MyIA.AI.Notebooks/
   CaseStudies/     -> Études de cas interdisciplinaires
   Symmetry/        -> Art génératif sur les groupes de symétrie du plan (frieze, wallpaper, rosettes)
   GenAI/           -> IA générative (Image, Audio, Video, 3D, Texte, Semantic Kernel, Aspire, Vibe Coding) -- l'une des plus vastes séries
+    GenAI/AgentFramework/ -> Portage de Semantic Kernel vers Microsoft Agent Framework
   QuantConnect/    -> Trading algorithmique (notebooks pédagogiques + stratégies backtestées + pipeline ML)
   cross-series/    -> Applications transverses (matching-cv, socle métadonnées, i18n)
 ```
@@ -603,6 +604,8 @@ pip install -r MyIA.AI.Notebooks/<Serie>/requirements.txt
 # 7. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
 git submodule update --init --recursive <chemin du sous-module>
 ```
+
+**Clone léger (facultatif)** : si votre TP ne porte que sur une seule série, un clone superficiel et partiel suffit — la marche à suivre et les tailles mesurées sont dans la section « Clone léger » du [tutoriel GitHub des TP](docs/TUTORIEL-GITHUB-TP.md).
 
 Certains notebooks s'appuient sur un **sous-module** que `git clone` ne récupère pas : sans lui, ils échouent à la cellule qui le charge. Tous sont publics, mais `git clone --recurse-submodules` les téléchargerait tous, Argumentum compris (environ 840 Mo) : n'initialiser que celui de la série visée.
 
