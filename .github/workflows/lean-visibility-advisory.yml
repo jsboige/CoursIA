@@ -19,19 +19,22 @@ name: Lean Visibility Advisory
 # Hors scope (student-pr-reviews.md) : les forks (PRs étudiantes) sautent.
 
 on:
-  # Pas de `branches: [main]` : le filtre `paths:` ci-dessous scope deja
-  # le declenchement aux fichiers `*_lean/**/*.lean` (et self-cover).
-  # Conserver `branches: [main]` excluait les PR empilees (base != main,
-  # issue #15652) ; sans, le workflow tourne sur toute PR empilee.
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    paths:
-      - '**/*_lean/**/*.lean'
-      # Self-cover (#8822) : un label-poser filtré par paths doit se lister
-      # lui-même, sinon il ne peut plus re-tourner (donc plus retirer son
-      # propre label) une fois les paths hors diff. Exigé par
-      # scripts/check_workflow_label_paths.py.
-      - '.github/workflows/lean-visibility-advisory.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 65) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche65.yaml`.
+  #
+  # DELTA DECLARE : les LABELS `lean-visibility-drift` et
+  # `lean-visibility-unmeasured` ne sont plus poses ni retires par la voie
+  # rapide (elle ne pose pas de label) ; le signal est le CORPS DU CHECK-RUN,
+  # qui porte la sortie de l'organe (meme precedent que les tranches 27 et 64
+  # pour les advisories de label).
+  #
+  # Reste ici : le declencheur `workflow_dispatch`. La condition `if:` du job
+  # exige un contexte `pull_request`, donc cette jambe etait deja inerte avant
+  # l'absorption -- l'absorption ne retire aucune capacite.
   workflow_dispatch:
 
 permissions:

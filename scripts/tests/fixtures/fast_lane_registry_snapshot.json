@@ -5696,5 +5696,44 @@
    "commenters": [],
    "body_lane": false
   }
+ ],
+ "TRANCHE65": [
+  {
+   "name": "Lean visibility drift (advisory label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/lean/scan_lake_notebook_visibility.py",
+    "--pr-base",
+    "{base_ref}",
+    "--pr-head",
+    "{head_sha}"
+   ],
+   "source": "lean-visibility-advisory.yml",
+   "paths": [
+    "**/*_lean/**/*.lean",
+    "scripts/lean/scan_lake_notebook_visibility.py",
+    ".github/workflows/lean-visibility-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche65.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    1,
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  }
  ]
 }
