@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "coordination"))
 import install_merge_ready_task as tache  # noqa: E402
 import lot_reel  # noqa: E402
+import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
 
 WORKFLOW = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "scripts-tests.yml"
@@ -47,6 +48,10 @@ ANNULEE = [_jambe("PR gate", "failure"), *JOUEE[:2], _jambe(f"{LOURD} (3)", "can
     (ANNULEE, "interrompue"),
     ([*ANNULEE, _jambe(LOURD, "skipped")], "interrompue"),
     ([*JOUEE, _jambe("qc-mcp-lite suite (113)", "cancelled")], "interrompue"),
+    # Morte par delai : non conclue pour le lot comme pour la porte (#33864).
+    ([_jambe("PR gate", "failure"), _jambe(f"{LOURD} (1)", "timed_out")], "interrompue"),
+    ([_jambe("PR gate", "failure"), _jambe(f"{LOURD} (1)", "stale")], "interrompue"),
+    ([_jambe("PR gate", "failure"), _jambe(f"{LOURD} (1)", "startup_failure")], "interrompue"),
     # Une jambe rouge a mesure quelque chose, une jambe en file va conclure.
     ([*ANNULEE, _jambe(f"{LOURD} (1)", "failure"), _jambe(f"{LOURD} (4)", "failure")], "autre"),
     ([*ANNULEE, _jambe(f"{LOURD} (4)", None)], "autre"),
@@ -56,9 +61,10 @@ def test_etat_de_la_suite_lourde(jambes: list[dict], attendu: str) -> None:
 
 
 def _statut(etat: str, auteur: str | None = lot_reel.COORDINATEUR,
-            contexte: str = lot_reel.CONTEXTE) -> str:
+            contexte: str = lot_reel.CONTEXTE, description: str = "") -> str:
     """Une ligne de la liste des statuts, au format demande a `gh api`."""
-    return json.dumps({"context": contexte, "state": etat, "auteur": auteur}) + "\n"
+    return json.dumps({"context": contexte, "state": etat, "description": description,
+                       "auteur": auteur}) + "\n"
 
 
 def _lecteur(jambes: list[dict], statut: str = "", code: int = 0, code_statut: int = 0):
@@ -187,11 +193,15 @@ class Forge:
         self.refus: str | None = None
         self.service: bool | None = True
         self.main_en_file = False
+        self.panne_de_main: str | None = None
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
 
     def en_service(self): return self.service
-    def main_attend(self): return self.main_en_file
+    def main_attend(self):
+        if self.panne_de_main:
+            raise RuntimeError(self.panne_de_main)
+        return self.main_en_file
     def prs_ouvertes(self): return self._prs
     def jambes(self, tete): return self._jambes[tete] if isinstance(self._jambes, dict) else self._jambes
     def run_du_lot(self, branche): return self._run
@@ -307,7 +317,7 @@ def test_un_rouge_de_main_se_lit_sur_les_prs_vertes(poste) -> None:
     lot_reel.tour()
     assert forge.statuts == {"t1": True, "t2": True} and forge.commentaires == []
     assert forge.descriptions["t1"].endswith("run rouge : 2 echec(s) deja sur main")
-    assert lot_reel.description_verte(2, None) == "verte dans un lot de 2 PRs"
+    assert lot_statut.description_verte(2, None) == "verte dans un lot de 2 PRs"
 
 
 @pytest.fixture()
@@ -383,6 +393,19 @@ def test_une_relance_garde_le_lot_en_cours(poste) -> None:
     lot_reel.tour()
     assert forge.gestes == ["run rerun"] and forge.statuts == {} and branches == []
     assert lot_reel.lire_etat()["en_cours"]["branche"] == "lot/x"
+
+
+@pytest.mark.parametrize("conclusion", ["cancelled", "timed_out", "skipped", None])
+def test_un_lot_annule_ne_verdit_aucune_pr(poste, conclusion) -> None:
+    """#33864 : seul un run `success` verdit. Un lot annule se relance, puis se coupe."""
+    forge = Forge(run=_run(conclusion), rapport={"verdict": "non-attribue", "coupables": {}})
+    branches = poste(forge, _etat(en_cours=_lot(1, 2), dernier_depart=time.time()))
+    assert "rouge sans coupable nomme, relance" in lot_reel.tour()
+    assert forge.statuts == {} and forge.commentaires == [] and branches == []
+    forge._run = _run(conclusion, 2)
+    assert "2 moitie(s) a rejouer" in lot_reel.tour()
+    assert forge.statuts == {} and forge.commentaires == [] and branches == ["lot/x"]
+    assert lot_reel.lire_etat()["a_scinder"] == [[1], [2]]
 
 
 def test_une_relance_repart_avec_un_delai_entier(poste) -> None:
@@ -586,7 +609,8 @@ def test_aucun_lot_ne_part_tant_que_main_attend(poste, depart, boucle) -> None:
     poste(forge, _etat(a_scinder=[[2]]))
     dit = boucle()
     assert depart == [] and forge.gestes == [] and "`main` attend son verdict" in dit
-    assert lot_reel.lire_etat() == _etat(a_scinder=[[2]])
+    # Le tour retenu est compte dans l'etat : c'est ce compte qui borne la retenue.
+    assert lot_reel.lire_etat() == _etat(a_scinder=[[2]], tours_retenu_par_main=1)
     forge.main_en_file = False
     assert "parti avec 1 PR(s) [2]" in boucle() and len(depart) == 1
 

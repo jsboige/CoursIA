@@ -9,16 +9,19 @@ la joue a leur place, pour un lot :
 2. il pousse l'arbre sur une branche `lot/<horodatage>` et y lance le VRAI
    workflow `scripts-tests.yml` -- meme environnement que `main` ;
 3. au passage suivant il lit le resultat et pose un statut de commit
-   `Lot (tests mutualises)` sur chaque tete testee.
+   `Lot (tests mutualises)` sur chaque tete testee ; sa description nomme la base
+   du lot et l'empreinte de ses tetes (`lot_statut`), et `statut_du_lot` refuse un
+   statut que l'organe peut contredire.
 
 Lot vert : toutes les PRs sont vertes. Lot rouge : le job `Lot -- recherche du
 coupable` a deja rejoue les seuls tests rouges PR par PR ; la ou les coupables
 sont rouges, les autres vertes. Si le coupable n'est pas nomme : une relance,
 puis le lot est coupe en deux.
 
-Une PR dont la suite lourde a ete annulee avant de conclure entre aussi dans le
-lot : `PR gate` lit son statut a la place des jambes annulees, et l'organe
-rejoue cette porte des que le lot est vert. Aucune branche n'est modifiee.
+Une PR dont la suite lourde a ete annulee ou morte par delai avant de conclure
+(`pr_gate.CONCLUSION_UNCONCLUDED`) entre aussi dans le lot : `PR gate` lit son
+statut a la place des jambes non conclues, et l'organe rejoue cette porte des
+que le lot est vert. Aucune branche n'est modifiee.
 
 `merge_ready.py` ne fusionne une PR dont la suite lourde a ete SAUTEE que si ce
 statut est vert a sa tete (`porte_de_merge`). Une suite annulee reste l'affaire du
@@ -36,7 +39,10 @@ chaque PR sa suite lourde au prochain push ; celles deja sautees veulent un
 
 `main` passe avant. Un lot et un push sur `main` prennent les memes runners
 reserves ; tant que le dernier push de `main` attend son verdict, `tour --auto` ne
-lance ni ne relance de lot. Sans verdict de `main`, `merge_ready` ne fusionne rien.
+lance ni ne relance de lot -- au plus `TOURS_RETENUS_MAX` tours de suite, apres
+quoi le lot part quand meme. Sans verdict de `main`, `merge_ready` ne fusionne rien.
+Un lot deja parti est conclu avant toute lecture de `main` : une lecture en panne
+ne perd pas des verdicts deja gagnes.
 
 Usage :
     python scripts/ci/lot_reel.py tour --auto         # la boucle : obeit a l'interrupteur
@@ -51,6 +57,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,8 +69,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_arbre  # noqa: E402
+import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
+import pr_gate  # noqa: E402 -- un seul vocabulaire pour une jambe non conclue (#33864)
 
 DEPOT = "jsboige/CoursIA"
 RACINE = Path(__file__).resolve().parents[2]
@@ -97,6 +107,18 @@ DELAI_GH_S = 120
 #: Ce que dit un lot retenu. Le 23/12, la relance d'un lot rouge a tenu les deux
 #: runners reserves pendant que `main` attendait : aucune fusion pendant 1 h 30.
 MAIN_D_ABORD = "`main` attend son verdict, il passe avant"
+#: Tours `--auto` consecutifs ou `main` retient un depart ou une relance. Une salve
+#: de pushes peut laisser `main` sans verdict des heures : sans borne, aucun lot ne
+#: partait plus (revue de #34159). Six tours = 2 h a un tour toutes les 20 min ; le
+#: compte vit dans l'etat (`TOURS_RETENUS`), il repart a zero des qu'un tour n'est
+#: pas retenu ou qu'un lot part.
+TOURS_RETENUS_MAX = 6
+TOURS_RETENUS = "tours_retenu_par_main"
+#: Combien de temps l'organe se souvient d'un lot qu'il a juge : assez pour couvrir
+#: l'attente de fusion d'une PR. Au-dela, un statut est inconnu, donc accepte.
+MEMOIRE_LOTS_S = 7 * 24 * 3600
+#: Etat rendu par `statut_du_lot` pour un statut vert que l'organe contredit.
+COMPOSITION_REFUSEE = "composition-refusee"
 #: Un verrou plus vieux vient d'un tour tue : le lanceur coupe le sien a 10 min.
 VERROU_S = 15 * 60
 
@@ -104,6 +126,8 @@ ETAT = (
     Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "state")))
     / "CoursIA" / "lot_reel" / "etat.json"
 )
+#: Sans ces trois champs, un fichier d'etat n'en est pas un : il vaut l'etat par defaut.
+CLES_ETAT = frozenset({"en_cours", "a_scinder", "dernier_depart"})
 
 
 # --- gh --------------------------------------------------------------------------
@@ -203,14 +227,18 @@ class Forge:
     def statut(self, tete: str, vert: bool, description: str, url: str) -> None:
         self.api(f"statuses/{tete}", entree={
             "state": "success" if vert else "failure", "context": CONTEXTE,
-            "description": description[:140], "target_url": url,
+            "description": description[:lot_statut.LONGUEUR], "target_url": url,
         })
 
     def lancer(self, branche: str) -> None:
         self.api(f"actions/workflows/{WORKFLOW}/dispatches", entree={"ref": branche})
 
     def main_attend(self) -> bool:
-        """Le dernier push de `main` attend-il encore le verdict de sa suite lourde ?"""
+        """Le dernier push de `main` attend-il encore le verdict de sa suite lourde ?
+
+        Seuls les runs `push` comptent (`&event=push`) : un lancement manuel de la
+        suite sur `main` (`workflow_dispatch`) n'est pas vu par cette garde.
+        """
         runs = self.api(f"actions/workflows/{WORKFLOW}/runs?branch=main"
                         "&event=push&per_page=1")["workflow_runs"]
         return bool(runs) and runs[0]["status"] != "completed"
@@ -248,7 +276,9 @@ def suite_lourde(jambes: list[dict]) -> str:
     Un job de matrice saute porte le nom du job sans suffixe ; un job joue porte
     une jambe par valeur. Une modification du titre de la PR ajoute un saut a
     cote des jambes jouees : les jambes jouees l'emportent. `interrompue` : des
-    jambes annulees et aucune rouge ni en cours -- la PR n'a pas ete jugee.
+    jambes non conclues -- annulees, ou mortes par delai (`pr_gate.
+    CONCLUSION_UNCONCLUDED` : delai depasse, obsolete, demarrage rate) -- et
+    aucune rouge ni en cours -- la PR n'a pas ete jugee.
     """
     noms = [j for j in jambes if matrix_legs.est_du_lot(j["name"])]
     jouees = [j for j in noms if j.get("conclusion") != "skipped"]
@@ -260,7 +290,22 @@ def suite_lourde(jambes: list[dict]) -> str:
     restantes = {j.get("conclusion") for j in jouees if j["name"] not in vertes}
     if not restantes:
         return "verte"
-    return "interrompue" if restantes == {"cancelled"} else "autre"
+    return "interrompue" if restantes <= pr_gate.CONCLUSION_UNCONCLUDED else "autre"
+
+
+def statut_valable(description: str | None, tete: str) -> bool:
+    """Le statut vert lu a cette tete vient-il d'un lot que cet organe a joue ?
+
+    La description nomme la composition du lot ; l'organe la compare aux lots qu'il
+    sait avoir lances (fichier d'etat). Une description sans composition ne lit pas
+    l'etat : ses statuts restent acceptes (choix transitoire, cf
+    `lot_statut.composition_valide`).
+    """
+    composition = lot_statut.composition_du_statut(description)
+    if composition is None:
+        return True
+    return lot_statut.composition_valide(composition, tete,
+                                         lot_statut.lots_lances(lire_etat()))
 
 
 def statut_du_lot(lire: Lecteur, tete: str) -> str | None:
@@ -269,18 +314,25 @@ def statut_du_lot(lire: Lecteur, tete: str) -> str | None:
 
     Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte celui de
     `COORDINATEUR`. La liste `/statuses` (la plus recente d'abord) nomme l'auteur ; le
-    resume `/status` ne le rend pas.
+    resume `/status` ne le rend pas. Un statut vert dont la composition est contredite
+    par l'organe rend `COMPOSITION_REFUSEE`, pas `success` (#33864).
     """
     code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/statuses?per_page=100",
-                         "--jq", ".[] | {context, state, auteur: .creator.login} | tojson"])
+                         "--jq",
+                         ".[] | {context, state, description, auteur: .creator.login} | tojson"])
     if code != 0:
         return None
     try:
         statuts = [json.loads(ligne) for ligne in sortie.splitlines() if ligne.strip()]
     except ValueError:
         return None
-    return next((s["state"] for s in statuts
-                 if s["context"] == CONTEXTE and s["auteur"] == COORDINATEUR), "")
+    statut = next((s for s in statuts
+                   if s["context"] == CONTEXTE and s["auteur"] == COORDINATEUR), None)
+    if statut is None:
+        return ""
+    if statut["state"] == "success" and not statut_valable(statut.get("description"), tete):
+        return COMPOSITION_REFUSEE
+    return statut["state"]
 
 
 def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
@@ -289,7 +341,8 @@ def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
     A n'appeler que lot en service. Seule une suite SAUTEE depend du lot : jouee, ou
     jamais declenchee, elle est jugee par le `PR gate`, comme une suite annulee, qui
     le laisse rouge. Le statut n'est donc lu, et ne peut manquer, que pour une PR
-    dont les tests lourds n'ont pas tourne.
+    dont les tests lourds n'ont pas tourne. Un statut vert que l'organe contredit
+    (`lot:composition-refusee`) ne vaut pas un vert.
     """
     code, sortie = lire(["gh", "api", f"repos/{DEPOT}/commits/{tete}/check-runs?per_page=100",
                          "--paginate", "--jq", ".check_runs[] | {name, conclusion} | tojson"])
@@ -306,6 +359,8 @@ def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
         return "lot:illisible"
     if statut == "success":
         return None
+    if statut == COMPOSITION_REFUSEE:
+        return "lot:composition-refusee"
     return "lot:rouge" if statut in ("failure", "error") else "lot:en-attente"
 
 
@@ -358,16 +413,61 @@ def choisir(forge: Forge, etat: dict, seules: list[int]) -> list[dict]:
 # --- le tour ---------------------------------------------------------------------------
 
 
+def etat_par_defaut() -> dict:
+    return {"en_cours": None, "a_scinder": [], "dernier_depart": 0}
+
+
 def lire_etat() -> dict:
+    """L'etat du lot ; l'etat par defaut s'il manque, se coupe ou ne se lit pas.
+
+    Un JSON tronque (poste coupe pendant l'ecriture) arretait tous les lots sans le
+    dire (#33539, P3-2). L'illisible est recopie a cote et nomme sur stderr, et
+    l'organe repart de l'etat par defaut.
+    """
     try:
-        return json.loads(ETAT.read_text(encoding="utf-8"))
+        etat = json.loads(ETAT.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return {"en_cours": None, "a_scinder": [], "dernier_depart": 0}
+        return etat_par_defaut()
+    except (OSError, ValueError) as exc:
+        return _etat_illisible(exc)
+    if not isinstance(etat, dict):
+        return _etat_illisible(ValueError("pas un objet JSON"))
+    absents = sorted(CLES_ETAT - etat.keys())
+    if absents:
+        return _etat_illisible(ValueError(f"champs absents : {absents}"))
+    return etat
+
+
+def _etat_illisible(exc: Exception) -> dict:
+    """Met de cote l'etat illisible, le dit, et rend l'etat par defaut."""
+    copie = ETAT.with_name(f"{ETAT.stem}.illisible{ETAT.suffix}")
+    try:
+        shutil.copyfile(ETAT, copie)
+    except OSError:
+        copie = None
+    ou = f", copie conservee dans {copie.name}" if copie else ""
+    print(f"[lot] {ETAT.name} illisible ({exc}){ou} : etat par defaut", file=sys.stderr)
+    return etat_par_defaut()
 
 
 def ecrire_etat(etat: dict) -> None:
+    """Ecrit l'etat d'un bloc : un fichier temporaire voisin, puis `os.replace`.
+
+    Un poste coupe pendant l'ecriture laissait un JSON tronque. Le remplacement
+    est atomique : le fichier d'etat est l'ancien ou le nouveau, jamais un melange.
+    """
     ETAT.parent.mkdir(parents=True, exist_ok=True)
-    ETAT.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf-8")
+    fd, temporaire = tempfile.mkstemp(prefix=f"{ETAT.stem}-", suffix=".tmp",
+                                      dir=str(ETAT.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as flux:
+            flux.write(json.dumps(etat, ensure_ascii=False, indent=1))
+            flux.flush()
+            os.fsync(flux.fileno())
+        os.replace(temporaire, ETAT)
+    except BaseException:
+        Path(temporaire).unlink(missing_ok=True)
+        raise
 
 
 def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
@@ -420,34 +520,36 @@ def commentaire_sans_verdict(tete: str, motif: str, url: str) -> str:
     )
 
 
-def description_verte(taille: int, rapport: dict | None) -> str:
-    """Le run peut etre rouge sans qu'aucune PR y soit pour quelque chose : le dire."""
-    sur_main = len((rapport or {}).get("rouges_sur_main", []))
-    reserve = f" ; run rouge : {sur_main} echec(s) deja sur main" if sur_main else ""
-    return f"verte dans un lot de {taille} PRs{reserve}"
-
-
-def conclure(forge: Forge, etat: dict, run: dict, retenue: str = "") -> str:
+def conclure(forge: Forge, etat: dict, run: dict,
+             place: Callable[[], str] | None = None) -> str:
     """Pose les verdicts d'un lot termine et libere la place.
 
-    Avec une `retenue` (interrupteur eteint, `main` en attente), un lot a rejouer
-    garde sa place : un prochain `tour` le rejoue.
+    Une `place` (interrupteur eteint, `main` en attente) n'est demandee que pour une
+    relance : un lot a rejouer la garde alors, un prochain `tour` le rejoue. Les
+    verdicts d'un lot fini, eux, ne dependent pas de `main`.
     """
     lot = etat["en_cours"]
     rouge = run["conclusion"] != "success"
     rapport = forge.attribution(run["id"]) if rouge else None
     suite = decider(lot, run, rapport)
-    if suite["relancer"] and retenue:
-        return f"lot {lot['branche']} : rouge sans coupable nomme, {retenue}"
     if suite["relancer"]:
+        retenue = place() if place else ""
+        if retenue:
+            return f"lot {lot['branche']} : rouge sans coupable nomme, {retenue}"
         forge.gh("run", "rerun", str(run["id"]), "--repo", DEPOT, "--failed")
         # La relance reprend la file a zero : son delai d'abandon aussi.
         lot["depart"] = time.time()
         return f"lot {lot['branche']} : rouge sans coupable nomme, relance"
+    if suite["verts"]:
+        # Note avant de poser : un statut pose se relit des la passe suivante.
+        etat["juges"] = lot_statut.juges_a_jour(etat.get("juges"), lot, time.time(),
+                                                MEMOIRE_LOTS_S)
     tetes = {p["pr"]: p["tete"] for p in lot["prs"]}
     url = run["html_url"]
+    description = lot_statut.description_verte(len(tetes), rapport, lot.get("base", ""),
+                                               lot["prs"])
     for numero in suite["verts"]:
-        forge.statut(tetes[numero], True, description_verte(len(tetes), rapport), url)
+        forge.statut(tetes[numero], True, description, url)
     for numero, tests in suite["rouges"].items():
         forge.statut(tetes[numero], False, f"{len(tests)} echec(s) : {tests[0]}", url)
         forge.api(f"issues/{numero}/comments",
@@ -530,9 +632,12 @@ def partir(forge: Forge, etat: dict, prs: list[dict], a_blanc: bool) -> str:
     branche = f"lot/{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     pousser(f"{lot['bout']}:refs/heads/{branche}")
     # L'etat est ecrit AVANT le lancement : si le poste est coupe entre les deux, le
-    # tour suivant voit un lot sans execution et le libere (`SANS_RUN_S`).
-    etat["en_cours"] = {"branche": branche, "prs": lot["prs"], "depart": time.time()}
+    # tour suivant voit un lot sans execution et le libere (`SANS_RUN_S`). La base est
+    # notee : la description du statut la nomme (#33864).
+    etat["en_cours"] = {"branche": branche, "prs": lot["prs"], "depart": time.time(),
+                        "base": lot["base"]}
     etat["dernier_depart"] = time.time()
+    etat.pop(TOURS_RETENUS, None)  # un lot part : la retenue de `main` est finie
     ecrire_etat(etat)
     try:
         forge.lancer(branche)
@@ -562,13 +667,41 @@ def un_seul_tour() -> Iterator[None]:
         verrou.unlink(missing_ok=True)
 
 
+def retenue_de_main(forge: Forge, etat: dict, memoriser: bool = True) -> tuple[str, str]:
+    """`main` retient-il ce depart, ou cette relance ? Rend (motif de retenue, note).
+
+    Le compte des tours `--auto` retenus d'affilee vit dans l'etat (`TOURS_RETENUS`)
+    et se dit a chaque tour retenu. Il repart a zero des qu'un tour n'est pas retenu,
+    ou qu'un lot part. Un depart retenu `TOURS_RETENUS_MAX` fois de suite part : la
+    note dit pourquoi. `memoriser` faux (tour a blanc) : l'etat n'est pas ecrit.
+    """
+    def efface() -> None:
+        if memoriser and etat.pop(TOURS_RETENUS, None) is not None:
+            ecrire_etat(etat)
+
+    if not forge.main_attend():
+        efface()
+        return "", ""
+    retenus = etat.get(TOURS_RETENUS)
+    retenus = retenus if isinstance(retenus, int) and retenus > 0 else 0
+    if retenus >= TOURS_RETENUS_MAX:
+        efface()
+        return "", (f"`main` attend son verdict depuis {retenus} tours retenu(s) d'affilee : "
+                    f"borne de {TOURS_RETENUS_MAX}, le lot part quand meme")
+    if memoriser:
+        etat[TOURS_RETENUS] = retenus + 1
+        ecrire_etat(etat)
+    return f"{MAIN_D_ABORD} ({retenus + 1}/{TOURS_RETENUS_MAX})", ""
+
+
 def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | None = None,
          auto: bool = False) -> str:
     """Un pas : conclure le lot termine, puis lancer le suivant s'il est temps.
 
     `auto` obeit a l'interrupteur, puis cede la place a `main` : eteint, illisible, ou
-    `main` en attente de son verdict, rien ne part -- ni lot, ni relance. Un lot deja
-    parti est conclu, sinon ses PRs attendraient sans verdict.
+    `main` en attente de son verdict, rien ne part -- ni lot, ni relance -- au plus
+    `TOURS_RETENUS_MAX` tours de suite. Un lot deja parti est conclu d'abord, SANS
+    lire `main` : une lecture en panne ne doit pas perdre des verdicts deja gagnes.
     """
     etat = lire_etat()
     forge = Forge()
@@ -580,14 +713,24 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
         + ("illisible" if service is None else "ne vaut pas true"))
     if eteint and not lot:
         return eteint
-    cede = MAIN_D_ABORD if auto and not eteint and forge.main_attend() else ""
-    retenue = "a rejouer a la main (`tour`)" if eteint else cede
+
+    def la_place() -> str:
+        """Ce qui retient un depart ou une relance : lit `main` ici, et seulement ici."""
+        if eteint:
+            return "a rejouer a la main (`tour`)"
+        if not auto:
+            return ""
+        retenue, franchie = retenue_de_main(forge, etat, memoriser=not a_blanc)
+        if franchie:
+            dit.append(franchie)
+        return retenue
+
     if lot:
         run = forge.run_du_lot(lot["branche"])
         if run and run["status"] == "completed":
             if a_blanc:
                 return f"a blanc : lot {lot['branche']} termine, {run['conclusion']}"
-            dit.append(conclure(forge, etat, run, retenue))
+            dit.append(conclure(forge, etat, run, la_place))
             ecrire_etat(etat)
         elif run is None and time.time() - lot["depart"] > SANS_RUN_S and not a_blanc:
             liberer_sans_execution(etat)
@@ -600,8 +743,11 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
             dit.append(f"lot {lot['branche']} abandonne apres {ABANDON_S // 3600} h")
     if etat["en_cours"]:
         return " | ".join([*dit, f"lot {etat['en_cours']['branche']} en cours"])
-    if eteint or cede:
-        return " | ".join([*dit, eteint or f"aucun lot ne part : {cede}"])
+    if eteint:
+        return " | ".join([*dit, eteint])
+    cede = la_place()
+    if cede:
+        return " | ".join([*dit, f"aucun lot ne part : {cede}"])
     attente = INTERVALLE_S - (time.time() - etat["dernier_depart"])
     if attente > 0 and not maintenant and not etat["a_scinder"]:
         return " | ".join([*dit, f"prochain lot dans {int(attente // 60)} min"])
