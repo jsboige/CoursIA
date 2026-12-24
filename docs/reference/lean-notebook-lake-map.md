@@ -61,28 +61,28 @@ Mesure : 81 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb` | `lean4-wsl` | `Sudoku/sudoku_lean` (5) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (4) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb` | `lean4-wsl` | `Probas/Applications/Percolation/percolation_lean` (5) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` (2) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/formal_groups_lean` (4) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Grothendieck/gkdim_lean` (1) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (6) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (15) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (6) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (15) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (2) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-11-TorchLean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/torchlean_lean` (1) | `import` | `v4.35.0` |
-| `SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (3) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-12b-Lean-Sensitivity-Theorem.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (1) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/torchlean_lean` (1) | `import` | `v4.35.0` |
+| `SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb` | `lean4-wsl-linear` | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` (3) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-12b-Sensitivity-Theorem-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (1) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-12c-Tensor-Product-Representations-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/sensitivity_lean` (1) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Native.ipynb` | `lean4-wsl-conway` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (3) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (1) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Native.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (4) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-33-Distribution-Spaces.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/calibration_lean` (1) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Lean.ipynb` | `lean4-wsl-conway` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (3) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (1) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` (4) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/calibration_lean` (1) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-36-Structures-Finies-MUH-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/tegmark_muh_lean` (9) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-44-Trace-Frobenius-1728-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/mathlib_examples` (1) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/mimo_lean` (6) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Serre100/serre100_lean` (1) | `import` | `v4.33.0` |
-| `SymbolicAI/Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb` | `lean4-wsl` | `SymbolicAI/SmartContracts/erc20_lean` (3) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/Serre100/serre100_lean` (1) | `import` | `v4.33.0` |
+| `SymbolicAI/Lean/VERIF/VERIF-03-ERC20-Invariant-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/SmartContracts/erc20_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Lean/calibration_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/Planners/planning_lean` (3) | `import` | `v4.33.0` |
 | `SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb` | `lean4-wsl` | `SymbolicAI/SmartContracts/erc20_lean` (3) | `import` | `v4.33.0` |
@@ -100,17 +100,17 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
 | `SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb` | `lean4-wsl` | `Mathlib`, `PFR` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 0 |
 | `SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-04-Quantifiers-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb` | `lean4-wsl` | `Lake`, `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `SymbolicAI/Lean/Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb` | `lean4-wsl-groth16200` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean-Companion.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
-| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
-| `SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Companion.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `docker-configurations/notebook-runner/witness/witness-lean4.ipynb` | `lean4` | aucun import | aucune | 49 |
 
@@ -163,8 +163,8 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/gkdim_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
-| `SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
-| `SciencesCalcul/Mathematiques/Langlands/03-chaine-de-modularite-vers-fermat.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
+| `SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
+| `SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Riemann200/14-deux-annonces-grh-meme-jour.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
@@ -179,8 +179,8 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb` | `.net-csharp` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb` | `python3` | `GameTheory/assignment_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb` | `python3` | `GameTheory/assignment_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb` | `python3` | `SymbolicAI/Lean/calibration_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
@@ -190,8 +190,8 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` ; `SymbolicAI/Lean/Grothendieck/gkdim_lean` ; `SymbolicAI/Lean/Grothendieck/formal_groups_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/Lean-07b-Examples-Python.ipynb` | `python3-wsl` | `Search/discrepancy_lean` | `v4.33.0` |
@@ -202,7 +202,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb` | `python3` | `SymbolicAI/Lean/finiteness_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/finiteness_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` ; `GameTheory/conway_cgt_lean` | `v4.33.0`, `v4.33.0-rc1` |
 | `SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` ; `GameTheory/conway_cgt_lean` | `v4.33.0`, `v4.33.0-rc1` |
@@ -222,7 +222,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb` | `python3` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb` | `python3` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
-| `SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
+| `SymbolicAI/Lean/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | `python3` | `SymbolicAI/SmartContracts/erc20_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |

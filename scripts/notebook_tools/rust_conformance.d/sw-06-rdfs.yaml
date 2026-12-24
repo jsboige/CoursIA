@@ -1,0 +1,222 @@
+# Conformité différentielle de SW-06-RDFS (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
+#   - c4_text: lignes déclarées par la spec (#33070, Tolerances, cellule 4) : réconciliation de séquences -- absent côté Rust : « Imports rdflib + owlrl prets. », « rdflib version : 7.6.0 », « owlrl version : 7.1.4 », « Namespaces W3C preconfigures : » (4 ligne(s) retirée(s) côté Python) ; propres à Rust : « oxigraph : 0.5.14 », « Vocabulaire W3C (IRI construites par rdf/rdfs) : » (2 ligne(s) retirée(s) côté Rust) ; 5 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust : la cellule Rust imprime la crate réellement chargée et sa version résolue ; propres à Rust -- 1 mesure de séquence
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c4_text : lignes déclarées par la spec (#33070, Tolerances, cellule 4) : réconciliation de séquences -- absent côté Rust : « Imports rdflib + owlrl prets. », « rdflib version : 7.6.0 », « owlrl version : 7.1.4 », « Namespaces W3C preconfigures : » (4 ligne(s) retirée(s) côté Python) ; propres à Rust : « oxigraph : 0.5.14 », « Vocabulaire W3C (IRI construites par rdf/rdfs) : » (2 ligne(s) retirée(s) côté Rust) ; 5 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust : la cellule Rust imprime la crate réellement chargée et sa version résolue ; propres à Rust
+- name: "SW-06-RDFS"
+  family: "SymbolicAI/SemanticWeb"
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4 : séquence identique au jumeau Python après réconciliation des lignes déclarées (5 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33070, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\AImports\\ rdflib\\ \\+\\ owlrl\\ prets\\.[ \\t]*(?:\\r\\n|\\r|\\n)rdflib\\ version\\ :\\ 7\\.6\\.0[ \\t]*(?:\\r\\n|\\r|\\n)owlrl\\ version\\ \\ :\\ 7\\.1\\.4[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Namespaces\\ W3C\\ preconfigures\\ :[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ RDF\\.type\\ \\ \\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/1999/02/22\\-rdf\\-syntax\\-ns\\#type)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.subClassOf=\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#subClassOf[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.domain\\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#domain[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.range\\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#range[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.label\\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#label[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\Aoxigraph\\ :\\ 0\\.5\\.14[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Vocabulaire\\ W3C\\ \\(IRI\\ construites\\ par\\ rdf/rdfs\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ RDF\\.type\\ \\ \\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/1999/02/22\\-rdf\\-syntax\\-ns\\#type)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.subClassOf=\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#subClassOf[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.domain\\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#domain[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.range\\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#range[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ RDFS\\.label\\ \\ \\ \\ \\ =\\ http://www\\.w3\\.org/2000/01/rdf\\-schema\\#label[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 11 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 14 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 16 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 20 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 3 : «   - http://example.org/animals#Dog » contre «   - Dog » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_avant_inference
+      description: "« Avant inference : » de la cellule 23, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^Avant\\ inference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^Avant\\ inference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "(?m:^Avant\\ inference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 2 : « …-------------------- » contre « …----------------------------- » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 2 : « …-------------------- » contre « …------------------------- » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 33 diffère du texte Python (ligne 1 : « Exercice 2 : a completer » contre « Exercice 1 a completer : vocabulaire RDFS pour une bibliothe… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 diffère du texte Python (ligne 1 : « Exercice 3 : a completer » contre « Exercice 2 a completer : requete SPARQL sur donnees enrichie… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 37 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

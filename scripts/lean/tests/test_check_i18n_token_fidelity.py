@@ -446,10 +446,18 @@ def test_best_shift_aligns_a_constant_offset():
 
 
 # --- file level -----------------------------------------------------------
+#
+# `tmp_path` est OBLIGATOIRE (mesure du 24/12, #34120) : ces tests avaient
+# un repli `Path("/tmp/...")`, et sous Windows `/tmp` designe la RACINE du
+# lecteur courant -- le repli ecrivait donc `D:\tmp\` (mesure du 23/12 :
+# huit fixtures Lean i18n, `D.lean`, `G.lean`, `Bar.lean`, `Foo.lean` et
+# leurs `_en`). Un appel direct de la fonction doit echouer bruyamment, pas
+# ecrire a la racine d'un disque.
 
-def test_compare_files_excludes_the_header(tmp_path=None):
-    fr = tmp_path / "Foo.lean" if tmp_path else Path("/tmp/Foo.lean")
-    en = tmp_path / "Foo_en.lean" if tmp_path else Path("/tmp/Foo_en.lean")
+
+def test_compare_files_excludes_the_header(tmp_path):
+    fr = tmp_path / "Foo.lean"
+    en = tmp_path / "Foo_en.lean"
     fr.parent.mkdir(parents=True, exist_ok=True)
     fr.write_text(
         "/- Entete FR mentionnant EPIC #4980 -/\n"
@@ -472,9 +480,9 @@ def test_compare_files_excludes_the_header(tmp_path=None):
     assert report["pairs_compared"] == 1
 
 
-def test_compare_files_reports_an_unpaired_comment(tmp_path=None):
-    fr = tmp_path / "Bar.lean" if tmp_path else Path("/tmp/Bar.lean")
-    en = tmp_path / "Bar_en.lean" if tmp_path else Path("/tmp/Bar_en.lean")
+def test_compare_files_reports_an_unpaired_comment(tmp_path):
+    fr = tmp_path / "Bar.lean"
+    en = tmp_path / "Bar_en.lean"
     fr.parent.mkdir(parents=True, exist_ok=True)
     fr.write_text("def a : Nat := 0\n", encoding="utf-8")
     en.write_text("def a : Nat := 0\n-- commentaire propre au miroir\n",
@@ -483,14 +491,14 @@ def test_compare_files_reports_an_unpaired_comment(tmp_path=None):
     assert any(u["kind"] == "unpaired-comment" for u in report["unpaired"])
 
 
-def test_compare_files_module_docstring_decl_is_advisory(tmp_path=None):
+def test_compare_files_module_docstring_decl_is_advisory(tmp_path):
     # End-to-end for the module-docstring exemption (control
     # Generators_en.lean, review of #24148): the EN file's module docstring
     # (its first block-doc comment) names a module declaration the FR summary
     # does not. Detected as the module docstring by its anchor, the reference
     # is advisory, not a hard loss.
-    fr = tmp_path / "Generators.lean" if tmp_path else Path("/tmp/G.lean")
-    en = tmp_path / "Generators_en.lean" if tmp_path else Path("/tmp/G_en.lean")
+    fr = tmp_path / "Generators.lean"
+    en = tmp_path / "Generators_en.lean"
     fr.parent.mkdir(parents=True, exist_ok=True)
     fr.write_text(
         "/-!\n"
@@ -513,14 +521,14 @@ def test_compare_files_module_docstring_decl_is_advisory(tmp_path=None):
     assert hard == [], hard
 
 
-def test_compare_files_excludes_an_unpaired_i18n_block(tmp_path=None):
+def test_compare_files_excludes_an_unpaired_i18n_block(tmp_path):
     # End-to-end for the `### i18n` exemption (control Conway/Doomsday.lean,
     # review of #24148): a `### i18n` convention note present in the FR file,
     # absent from the EN mirror, is metadata -- it is NOT reported as a lost /
     # unpaired comment. The narrow guard: a genuine non-i18n orphan on the same
     # file is still reported, so the exemption is scoped to the convention note.
-    fr = tmp_path / "Doomsday.lean" if tmp_path else Path("/tmp/D.lean")
-    en = tmp_path / "Doomsday_en.lean" if tmp_path else Path("/tmp/D_en.lean")
+    fr = tmp_path / "Doomsday.lean"
+    en = tmp_path / "Doomsday_en.lean"
     fr.parent.mkdir(parents=True, exist_ok=True)
     fr.write_text(
         "/- Conway's Doomsday Algorithm (original EN) -/\n"

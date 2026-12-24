@@ -6135,7 +6135,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     # SCENARIO EXACT de l'incident fondateur (2026-08-22T14:41Z) :
     # 4 marqueurs epic-wide historiques (4 lanes distinctes) + 4 claims
     # actifs scopés disjoints. Le caller declare --paths sur
-    # 10_LocalLlama*.ipynb. Le verdict FINAL est CLEAR (tous les claims
+    # Texte-10-LocalLlama-Python*.ipynb. Le verdict FINAL est CLEAR (tous les claims
     # scopés disjoints) -- AUCUN marqueur epic-wide historique ne doit
     # etre rapporte comme `il bloque`, et le verdict reste CLEAR.
     # Le mock tracked aligne les globs sur des fichiers qui matchent dans
@@ -6181,7 +6181,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     ]
     events = _events_for(*bodies_and_dates)
     p = payload(*[comment(b, d) for b, d in bodies_and_dates], number=11112)
-    # Caller is po-2024:CoursIA, declares --paths on 10_LocalLlama (none of
+    # Caller is po-2024:CoursIA, declares --paths on Texte-10-LocalLlama-Python (none of
     # the 4 scoped claims intersect). Sortie attendue : CLEAR (exit 0) et
     # AUCUN marqueur epic-wide historique ne dit `il bloque` -- tous sont
     # soit SUPERSEDED (meme lane a re-poste un scoped) soit SANS effet
@@ -6193,11 +6193,11 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
         p,
         "myia-po-2024:CoursIA",
         my_paths=[
-            "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama*.ipynb",
+            "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python*.ipynb",
         ],
     )
     assert rc == 0, (
-        f"verdict CLEAR attendu (4 claims scopés disjoints du path 10_LocalLlama), "
+        f"verdict CLEAR attendu (4 claims scopés disjoints du path Texte-10-LocalLlama-Python), "
         f"got rc={rc}"
     )
     err = capsys.readouterr().err
@@ -7368,7 +7368,9 @@ def _fake_gh(monkeypatch, responses):
 
 def test_13336_fetch_queries_live_field_model(monkeypatch):
     """Critere 1 : la requete interroge `state,mergedAt` (pas le `merged`
-    disparu), et `mergedAt` non-null verrouille meme si `state` est race."""
+    disparu), et `mergedAt` non-null verrouille meme si `state` est race.
+    #24883 : `body` est demande dans la MEME requete (le verrou depend de la
+    reference de fermeture du body) -- `merged` reste absent, `mergedAt` cle."""
     calls = _fake_gh(monkeypatch, {
         13230: _FakeProc(0, '{"state":"OPEN","mergedAt":null}', ""),
         13144: _FakeProc(0, '{"state":"OPEN","mergedAt":"2026-08-28T05:00:00Z"}', ""),
@@ -7378,8 +7380,9 @@ def test_13336_fetch_queries_live_field_model(monkeypatch):
     assert clc._fetch_pr_state(13144) == ("MERGED", None)  # mergedAt seul verrouille
     assert clc._fetch_pr_state(9977) == ("CLOSED", None)
     fields = [c[c.index("--json") + 1] for c in calls]
-    assert all(f == "state,mergedAt" for f in fields)
-    assert "merged" not in fields  # le champ mort n'est plus interroge
+    assert all(f == "state,mergedAt,body" for f in fields)
+    assert all("mergedAt" in f for f in fields)
+    assert not any("merged," in f or f.endswith(",merged") for f in fields)
 
 
 def test_13336_schema_break_blocks_delivered_claim(monkeypatch, capsys):
@@ -9845,3 +9848,59 @@ def test_tracked_dirs_is_memoised_per_tracked_list_and_follows_its_mutations():
 
     assert clc._tracked_dirs(None) == set()
     assert clc._tracked_dirs([]) == set()
+
+
+# --- #34161: clone peu profond -> refus de conclure (exit 4) -------------------
+
+
+def test_main_refuses_shallow_clone(tmp_path, monkeypatch, capsys):
+    # Clone reel --depth 1 : la provenance Git y affiche tout l'arbre comme
+    # modifie. Le garde doit refuser AVANT tout mode (ni CLEAR 0, ni
+    # occupation 3) et nommer la reparation.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    shallow = tmp_path / "shallow"
+    _git("clone", "-q", "--depth", "1", f"file://{source}", str(shallow),
+         check=True)
+    assert (shallow / ".git" / "shallow").is_file()
+
+    monkeypatch.chdir(shallow)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "scripts/x.py"])
+    err = capsys.readouterr().err
+    assert rc == 4
+    assert "SHALLOW_CLONE" in err
+    assert "git fetch --unshallow" in err
+
+
+def test_main_full_clone_is_not_refused_by_shallow_guard(tmp_path, monkeypatch, capsys):
+    # Controle : un clone complet ne declenche pas le refus peu profond.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    full = tmp_path / "full"
+    _git("clone", "-q", f"file://{source}", str(full), check=True)
+    assert not (full / ".git" / "shallow").exists()
+
+    monkeypatch.chdir(full)
+    monkeypatch.setattr(clc, "_run_check_paths",
+                        lambda paths, my_lane, **kw: 0)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "x.py"])
+    assert rc == 0
+    assert "SHALLOW_CLONE" not in capsys.readouterr().err

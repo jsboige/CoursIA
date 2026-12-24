@@ -20,7 +20,7 @@ l'etape s'il est absent, non executable ou d'une autre architecture --
 pas `elf64-x86-64`. Un chemin present dans une variable d'environnement
 n'est pas un binaire disponible.
 
-The notebook Lean-28-Complex-Structure-S6.ipynb consumes the JSON emitted by
+The notebook Lean-28-Complex-Structure-S6-Python.ipynb consumes the JSON emitted by
 `check` so that every committed output traces back to a real artifact on disk
 (build.log, comparator.log written by the actual runs -- never hand-edited).
 `full` capture (tee) les builds Challenge/Solution dans build.log et le

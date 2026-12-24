@@ -107,5 +107,5 @@ restent à produire **à leur dépli** — le contenu Pli 2 déjà mesuré vit a
 - #21310 — EPIC origami : Project DarkSnail (autorité)
 - #18204 — EPIC origami système 1 (parent) · #18205 — format Origami (géométrie différentielle)
 - #19898 / #20404 — EPICs Origami sœurs (openai/math, Thurston)
-- #17883 — `03b_Typed_Decisions_System1.ipynb` + banc `jabr/classifier-benchmark`
+- #17883 — `Texte-03b-Typed_Decisions_System1-Python.ipynb` + banc `jabr/classifier-benchmark`
 - #15400 — OpenAI NavierStokesAndEuler · #10759 — Sendov (Tao) · #16569 — Euler-NS
