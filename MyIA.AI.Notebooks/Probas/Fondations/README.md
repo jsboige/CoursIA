@@ -18,6 +18,7 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 |---|---|---|---|---|
 | Sommes indépendantes | [Python](Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) · [C#](Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb) · [Rust](Probas-01-CLT-Theoreme-Central-Limite-Rust.ipynb) | Comparer une fonction de répartition empirique à la gaussienne par leur écart maximal, puis changer la loi des termes de la somme. | Licence | Que devient la normalisation si la variance est infinie ? |
 | Tirages dépendants | [Python](Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) · [C#](Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) · [Rust](Probas-02-MCMC-Echantillonnage-Metropolis-Rust.ipynb) | Construire un pas d'acceptation de Metropolis–Hastings et un échantillonneur de Gibbs ; mesurer corrélation et taille effective d'échantillon. | Licence avancée | Pourquoi plusieurs chaînes sont-elles nécessaires ? |
+| Cohérence des probabilités | [Python](Probas-03-Coherence-Pari-Hollandais-Python.ipynb) | Traduire une probabilité en prix de pari, tester la cohérence d'une petite table de croyances et construire un portefeuille à perte certaine lorsque l'additivité est violée (pari hollandais). | Licence | Que se passe-t-il si les cotes ne sont pas fixes mais dépendent du montant parié ? |
 
 ## Approfondissements — master
 

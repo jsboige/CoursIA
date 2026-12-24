@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 38f56539da993e35d6b982b3d295fe00742305c9
+csharp_sha: 4f7326f5b1fea03e5893f7362624e6439343e25d
+content_python_sha: 9e3279033f3c53480e5316d8572d58b80c789812aee138563c0512ddd0109089
+content_csharp_sha: 98a9ea4904611abd599b3fb62771bcad96910f3b93a012bb5351f51f6466b4ee
+reason: 'Attestation unique de la paire au HEAD final : lien mort du capstone Search-05
+  corrige (cellule 28 du jumeau Python), aucune sortie ni execution_count touche depuis
+  la re-execution du 22/12 (832,7 s Python / 229,4 s C#), verdicts inchanges (-2,16
+  / 0,3305 Python ; -2,72 / 0,3102 C#)'
+audit_kind: manual

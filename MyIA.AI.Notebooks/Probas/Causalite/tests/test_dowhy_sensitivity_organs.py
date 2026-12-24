@@ -24,7 +24,7 @@ de mock, H.1) et on verifie que :
     (re-seed du RNG global) et croise zero vers kappa ~1.5 (kappa_t=0.7)
     et ~1.1 (diagonale) ;
 (f) le RR binaire se lit sur le COEFFICIENT GLM (~1.79), pas sur le
-    contraste marginal .value (~1.04) -- le piege API encapsule ;
+    contraste marginal .value (0.041) -- le piege API encapsule ;
 (g) l'E-value dowhy natif vaut ~2.98, exactement RR + sqrt(RR(RR-1)),
     avec le benchmark McGowan-Greevy de C a ~1.16 : verdict ROBUSTE
     RELATIVEMENT AUX OBSERVES ;
@@ -219,7 +219,7 @@ def test_courbe_bascule_reproductible_et_croise_zero():
     t2 = dso.confondeur_simule(res.model, res.estimand, res.estimate,
                                k_fixe=0.7, k_max=1.8, pas=0.2)
     pd.testing.assert_frame_equal(t1, t2)
-    assert abs(float(t1.iloc[-1]["estime_ajuste"]) - (-0.043)) < 0.03
+    assert abs(float(t1.iloc[-1]["estime_perturbe"]) - (-0.043)) < 0.03
     kappa = dso.kappa_bascule(t1)
     assert kappa is not None and 1.3 < kappa < 1.8
 
@@ -231,7 +231,7 @@ def test_courbe_bascule_diagonale():
     t = dso.confondeur_simule(res.model, res.estimand, res.estimate,
                               k_max=1.4, pas=0.1, diagonale=True)
     assert (t["kappa_t"] == t["k"]).all(), "diagonale : meme force des deux cotes"
-    assert float(t.iloc[0]["estime_ajuste"]) == pytest.approx(res.value, abs=1e-6), (
+    assert float(t.iloc[0]["estime_perturbe"]) == pytest.approx(res.value, abs=1e-6), (
         "k=0 sans confondeur simule doit rendre l'estime initial"
     )
     kappa = dso.kappa_bascule(t)
@@ -239,7 +239,7 @@ def test_courbe_bascule_diagonale():
 
 
 def test_kappa_bascule_sans_croisement():
-    tab = pd.DataFrame({"k": [0.0, 0.5, 1.0], "estime_ajuste": [1.0, 0.5, 0.1]})
+    tab = pd.DataFrame({"k": [0.0, 0.5, 1.0], "estime_perturbe": [1.0, 0.5, 0.1]})
     assert dso.kappa_bascule(tab) is None
 
 
@@ -247,7 +247,7 @@ def test_kappa_bascule_sans_croisement():
 # (f) Monde B : RR sur le coefficient, pas le contraste marginal
 # ---------------------------------------------------------------------------
 def test_rr_binaire_sur_le_coefficient():
-    """RR ~1.79 (biais de U au-dessus du vrai 1.49) ; le piege .value ~1.04."""
+    """RR ~1.79 (biais de U au-dessus du vrai 1.49) ; le piege .value 0.041."""
     df = dso.generer_donnees_binaires(seed=42)
     rr = dso.estimer_rr_binaire(df)
     assert abs(rr.rr - 1.790) < 0.01
