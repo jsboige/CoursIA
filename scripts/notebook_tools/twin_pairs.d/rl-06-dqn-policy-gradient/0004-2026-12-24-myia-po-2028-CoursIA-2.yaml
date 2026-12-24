@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: ab693242a9124da558543ec3b835c9ee21fba6b5
+csharp_sha: cf353e060660715bcd10f62217a0f86f9449189b
+content_python_sha: 5e413318bc705623679a24efb4cbc224a3ec4aabcb0a544214f5f38cb97728da
+content_csharp_sha: ed9d9e9df9401c2ee35e6a2b3ccbd982448d30092f257d6352518ba76402eb16
+reason: lectures markdown ajoutées au C#
+audit_kind: manual

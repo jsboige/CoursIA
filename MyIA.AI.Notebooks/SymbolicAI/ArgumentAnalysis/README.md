@@ -264,7 +264,7 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 
 | Carnet | Prérequis de contenu | Prérequis d'exécution |
 |--------|----------------------|-----------------------|
-| `00` | Point d'entrée | Python 3.10+, JPype, JDK 17 portable |
+| `00` | Point d'entrée | Python 3.12+ (environnement dédié : 3.13), JPype, JDK 17 portable |
 | `02` | `00` pour la configuration | `pandas` ; `semantic_kernel`, `python-dotenv` et une clé API pour l'entonnoir agentique |
 | `05` | `00`, bases de logique formelle | JPype et JVM Tweety |
 | `07` | `02` pour l'orchestration par état | Bibliothèque standard Python |
