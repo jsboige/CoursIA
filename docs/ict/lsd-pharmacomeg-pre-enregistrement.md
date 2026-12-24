@@ -212,3 +212,4 @@ Cet amendement ne change **aucune bande, porte ni règle de verdict**. La faisab
 
 **Statut : SCELLÉ (v1) — 2026-12-01, AVANT toute statistique sur PharmacoMEG.**
 **Amendement §6bis (v2) — 2026-12-22, AVANT toute statistique sur PharmacoMEG.**
+**Amendement §6ter (v3) — 2026-12-24, AVANT toute statistique sur PharmacoMEG.**
