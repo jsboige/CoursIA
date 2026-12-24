@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-po-2025:roo-extensions
+python_sha: 7d337cb054ae470c36958f863ff2fa52faa09890
+csharp_sha: 88c3248383aab37745183957956c953096d6ea1f
+content_python_sha: 106097e1d40bf75a124d2dddb04d9b2b68cd2a6069215c6917b6632a4120c92f
+content_csharp_sha: 0a21ce925dc2b93528202229656ce57d9f69664599cff90210d1718e552e8c86
+rust_sha: c27037ed6a18e0a978bb08e4c5d77081142081ea
+content_rust_sha: 7d73d7bf1592ecd97177014c7e8d764b15e13f3482901441b94ca292ad5aacd1
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-03h-ExposantProduitMatriciel-NineQuarts-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 437d3bce1c7d
+  / contenu f31484f7f81e (attestation scripts/notebook_tools/twin_pairs.d/complexity-03h-exposant-produit-matriciel-nine-quarts/0007-2026-12-23-myia-po-2027-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
