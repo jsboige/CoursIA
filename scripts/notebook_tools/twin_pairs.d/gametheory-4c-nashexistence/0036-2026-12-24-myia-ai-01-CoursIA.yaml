@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 97f066312fa1b7ae12e89e8726ce881b82097724
+csharp_sha: 76efa3d988c8056317c16141340f4706e2f09cb1
+content_python_sha: c37319001953e07f972397ca32263d1c49e8ad3f97acabd74ddf8da8880fb410
+content_csharp_sha: 60e886debc01ee981fe2d9eec3fa5677bfb4cd062cf4ff84dc1d492cabebfdb1
+rust_sha: dbb21318ec8de4c6fdc043052fe589c5c897e9df
+content_rust_sha: 01044dbf45710c7904f985ed6838d86e128cba567f9a7e83dee17b27c13a7869
+reason: 'Fusion de main : la cellule d''introduction Python ne change que son lien
+  de navigation vers le jumeau Rust ; code et sorties inchanges. Le nouveau jumeau
+  Rust #34263 est pris en compte dans le triplet ; ses mesures et differences sont
+  declarees dans le registre.'
+audit_kind: manual
