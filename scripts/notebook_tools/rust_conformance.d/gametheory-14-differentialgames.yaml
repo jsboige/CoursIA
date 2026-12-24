@@ -36,7 +36,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: '(Imports\s+reussis)'
         rust:
           cell: 3
@@ -46,7 +46,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Duopole\s+avec\s+demande\s+P\(Q\)\s+=\s+100\s+\-\s+Q,\s+couts\s+marginaux\s+c\s+=\s+10)'
         rust:
           cell: 5
@@ -56,7 +56,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Equilibre\s+de\s+Cournot\s+\(simultane\):)'
         rust:
           cell: 5
@@ -66,7 +66,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(q_A\s+=\s+30\.00,\s+q_B\s+=\s+30\.00)'
         rust:
           cell: 5
@@ -76,7 +76,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Q\s+total\s+=\s+60\.00,\s+Prix\s+=\s+40\.00)'
         rust:
           cell: 5
@@ -86,7 +86,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Profits:\s+pi_A\s+=\s+900\.00,\s+pi_B\s+=\s+900\.00)'
         rust:
           cell: 5
@@ -96,7 +96,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Equilibre\s+de\s+Stackelberg\s+\(A\s+leader\):)'
         rust:
           cell: 5
@@ -106,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(q_A\s+\(leader\)\s+=\s+45\.00,\s+q_B\s+\(follower\)\s+=\s+22\.50)'
         rust:
           cell: 5
@@ -116,7 +116,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Q\s+total\s+=\s+67\.50,\s+Prix\s+=\s+32\.50)'
         rust:
           cell: 5
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Profits:\s+pi_A\s+=\s+1012\.50,\s+pi_B\s+=\s+506\.25)'
         rust:
           cell: 5
@@ -136,7 +136,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Avantage\s+du\s+leader:\s+112\.50\s+\(vs\s+Cournot\))'
         rust:
           cell: 5
@@ -146,7 +146,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 5
           pattern: '(Desavantage\s+du\s+follower:\s+\-393\.75\s+\(vs\s+Cournot\))'
         rust:
           cell: 5
@@ -157,7 +157,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 7
           pattern: '(Figure\s+sauvegardee:\s+stackelberg_vs_cournot\.png)'
         rust:
           cell: 7
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: '(Classe\s+DifferentialGame\s+definie)'
         rust:
           cell: 11
@@ -186,7 +186,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: '(Gains\s+feedback\s+initiaux:\s+K1\(0\)\s+=\s+0\.5450,\s+K2\(0\)\s+=\s+\-0\.5450)'
         rust:
           cell: 15
@@ -197,7 +197,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: '(Figure\s+sauvegardee:\s+lq_game_feedback_nash\.png)'
         rust:
           cell: 17
@@ -224,7 +224,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(Nash\s+feedback\s+\(iterations\s+de\s+meilleures\s+reponses,\s+independantes\s+du\s+gradient\s+play\)\s+:)'
         rust:
           cell: 20
@@ -234,7 +234,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(K1\*\s+=\s+\[\[0\.4675\s+0\.1502\]\]\s+K2\*\s+=\s+\[\[\-0\.3842\s+0\.0289\]\])'
         rust:
           cell: 20
@@ -244,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(Verifications\s+:)'
         rust:
           cell: 20
@@ -254,7 +254,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(rho\(Fbar\*\)\s+=\s+0\.5284\s+\(<\s+1\s+:\s+hypothese\s+de\s+stabilisation\))'
         rust:
           cell: 20
@@ -264,7 +264,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(\|\|omega\(K\*\)\|\|\s+=\s+1\.2e\-11\s+\(point\s+critique\))'
         rust:
           cell: 20
@@ -274,7 +274,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(BR1\(K2\*\)\s+\-\s+K1\*\s+=\s+1\.9e\-12\s+;\s+BR2\(K1\*\)\s+\-\s+K2\*\s+=\s+1\.8e\-12\s+\(point\s+fixe\s+des\s+meilleures\s+reponses\))'
         rust:
           cell: 20
@@ -284,7 +284,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(Analyse\s+lineaire\s+au\s+Nash\s+:)'
         rust:
           cell: 20
@@ -294,7 +294,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(spec\(D_omega\)\s+=\s+\[\-5\.4000e\-01\+0\.j\s+\-1\.6000e\-03\+0\.j\s+4\.1030e\-01\+0\.j\s+6\.0113e\+00\+0\.j\])'
         rust:
           cell: 20
@@ -304,7 +304,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(\|1\s+\-\s+alpha\*lambda\|\s+=\s+\[0\.6994\s+0\.9795\s+1\.0001\s+1\.027\s+\]\s+\(une\s+valeur\s+>\s+1\s+=>\s+direction\s+instable\))'
         rust:
           cell: 20
@@ -314,7 +314,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(Selle\s+stricte\s+\(parties\s+reelles\s+des\s+deux\s+signes\)\s+:\s+True)'
         rust:
           cell: 20
@@ -324,7 +324,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 21
           pattern: '(Gradient\s+play\s+simultane\s+\(pas\s+0\.05\)\s+depuis\s+12\s+points\s+dans\s+la\s+boule\s+0\.25\s+autour\s+du\s+Nash\s+:)'
         rust:
           cell: 21
@@ -335,7 +335,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 21
           pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+11/12)'
         rust:
           cell: 21
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 21
           pattern: '(distances\s+finales\s+:\s+\[0\.417\s+0\.805\s+0\.265\s+0\.408\s+0\.441\s+0\.433\s+0\.396\s+0\.438\s+0\.483\s+0\.378\s+0\.439\s+0\.448\])'
         rust:
           cell: 21
@@ -374,7 +374,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(Attracteur\s+post\-echappement\s+\(t\s+>=\s+5000\)\s+:)'
         rust:
           cell: 23
@@ -384,7 +384,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(amplitude\s+\(distance\s+max\s+au\s+Nash\)\s+:\s+1\.301)'
         rust:
           cell: 23
@@ -395,7 +395,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(distance\s+moyenne\s+au\s+Nash\s+:\s+0\.458)'
         rust:
           cell: 23
@@ -407,7 +407,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(distance\s+de\s+la\s+moyenne\s+temporelle\s+au\s+Nash\s+:\s+0\.234)'
         rust:
           cell: 23
@@ -419,7 +419,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(K_bar\s+=\s+\[\s+0\.58\s+0\.2986\s+\-0\.4428\s+\-0\.1001\]\s+vs\s+K\*\s+=\s+\[\s+0\.4675\s+0\.1502\s+\-0\.3842\s+0\.0289\])'
         rust:
           cell: 23
@@ -431,7 +431,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: '(periode\s+dominante\s+\~\s+12500\s+iterations\s+\(part\s+d''energie\s+31%\))'
         rust:
           cell: 23
@@ -474,7 +474,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(Controle\s+mono\-agent\s+\(LQR,\s+meme\s+instance\)\s+:\s+K_LQR\s+=\s+\[\[0\.1211\s+0\.1773\]\])'
         rust:
           cell: 26
@@ -484,7 +484,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+2\.0e\-11\s+\->\s+convergence)'
         rust:
           cell: 26
@@ -494,7 +494,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(Controle\s+zero\-sum\s+:\s+rho\(F\)\s+=\s+0\.5992,\s+\|\|omega_zs\|\|\s+=\s+4\.5e\-08)'
         rust:
           cell: 26
@@ -504,7 +504,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(spec\(D_omega_zs\)\s+=\s+\[1\.4774\+0\.j\s+2\.0907\+0\.j\s+5\.0209\+0\.j\s+7\.1054\+0\.j\])'
         rust:
           cell: 26
@@ -514,7 +514,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(toutes\s+parties\s+reelles\s+>\s+0\s+:\s+True\s+\->\s+\|1\s+\-\s+alpha\*lambda\|\s+<\s+1\s+dans\s+toutes\s+les\s+directions\s+\(stabilite\s+locale\))'
         rust:
           cell: 26
@@ -524,7 +524,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 26
           pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+4\.3e\-09\s+\->\s+convergence\s+locale)'
         rust:
           cell: 26
@@ -534,7 +534,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '(Recherche\s+aleatoire\s+dans\s+la\s+famille\s+exacte\s+du\s+papier\s+\(b=0,\s+q=0\.147,\s+r=0\.01\)\s+:)'
         rust:
           cell: 28
@@ -545,7 +545,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '(jeux\s+avec\s+Nash\s+calcule\s+et\s+verifie\s+:\s+65/120)'
         rust:
           cell: 28
@@ -557,7 +557,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '(Nash\s+selles\s+strictes\s+:\s+12\s+\(18%\s+des\s+Nash\s+valides\))'
         rust:
           cell: 28
@@ -568,7 +568,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '(\(papier\s+:\s+jusqu''a\s+25%\s+au\s+meilleur\s+reglage,\s+au\s+moins\s+5%\s+pour\s+b=0\))'
         rust:
           cell: 28
@@ -594,7 +594,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(Stackelberg\s+Dynamique\s+:\s+cout\s+d''ajustement\s+et\s+ramp\-up)'
         rust:
           cell: 32
@@ -604,7 +604,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(References\s+statiques\s+:\s+Cournot\s+q=30\.00,\s+Stackelberg\s+q_L=45\.00\s+\(pi_L=1012\.5\))'
         rust:
           cell: 32
@@ -614,7 +614,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(Parametres\s+:\s+T=10,\s+dt=0\.2,\s+delta=0\.15,\s+gamma=6\.0)'
         rust:
           cell: 32
@@ -624,7 +624,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(Profit\s+actualise\s+net\s+sur\s+\[0,\s+T\]\s+pour\s+3\s+strategies\s+:)'
         rust:
           cell: 32
@@ -634,7 +634,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(myope\s+\(rester\s+a\s+Cournot\)\s+:\s+4771\.7\s+\(cout\s+d''ajustement\s+nul\))'
         rust:
           cell: 32
@@ -644,7 +644,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(saut\s+aggressif\s+\(\->\s+q_stack\)\s+:\s+1993\.1\s+\(cout\s+d''ajustement\s+ecrasant\s+au\s+pas\s+0\))'
         rust:
           cell: 32
@@ -654,7 +654,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(dynamique\-optimal\s+\(ramp\s+lisse\)\s+:\s+5144\.4\s+<\-\-\s+bat\s+les\s+deux)'
         rust:
           cell: 32
@@ -665,7 +665,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(SLSQP\s+:\s+success=True,\s+nit=57)'
         rust:
           cell: 32
@@ -676,7 +676,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(Trajectoire\s+optimale\s+:\s+u_L\*\s+ramp\s+de\s+30\.99\s+\->\s+44\.26\s+\(std=3\.67,\s+non\-constant\))'
         rust:
           cell: 32
@@ -686,7 +686,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: '(Temps\s+pour\s+atteindre\s+90%\s+du\s+ramp\s+:\s+t90=7\.00\s+\(sur\s+T=10\))'
         rust:
           cell: 32
@@ -704,7 +704,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: '(Gauche\s+:\s+le\s+ramp\-up\s+est\s+NON\-constant\s+\(preuve\s+que\s+le\s+dynamique\s+n''est\s+plus\s+decoratif\)\.)'
         rust:
           cell: 34
@@ -715,7 +715,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
         rust:
           cell: 34
@@ -725,7 +725,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(References\s+statiques\s+:\s+Cournot\s+=\s+30\.00,\s+Stackelberg\s+\(leader\)\s+=\s+45\.00)'
         rust:
           cell: 37
@@ -735,7 +735,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(Sweep\s+du\s+taux\s+de\s+DEPRECIATION\s+du\s+capital\s+\(delta_x\)\s+:)'
         rust:
           cell: 37
@@ -745,7 +745,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(delta_x\s+\|\s+converge\s+\|\s+x_final\s+\|\s+x_peak\s+\|\s+profit\s+net\s+\|\s+inv_total)'
         rust:
           cell: 37
@@ -755,7 +755,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(0\.00\s+\|\s+True\s+\|\s+45\.00\s+\|\s+45\.00\s+\|\s+8008\.68\s+\|\s+13\.67)'
         rust:
           cell: 37
@@ -765,7 +765,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(0\.10\s+\|\s+True\s+\|\s+40\.80\s+\|\s+44\.24\s+\|\s+7890\.65\s+\|\s+51\.64)'
         rust:
           cell: 37
@@ -775,7 +775,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(0\.30\s+\|\s+True\s+\|\s+32\.77\s+\|\s+40\.64\s+\|\s+7315\.57\s+\|\s+117\.70)'
         rust:
           cell: 37
@@ -785,7 +785,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(0\.50\s+\|\s+True\s+\|\s+25\.85\s+\|\s+35\.25\s+\|\s+6462\.39\s+\|\s+164\.25)'
         rust:
           cell: 37
@@ -795,7 +795,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(\->\s+delta_x=0\.0\s+:\s+capacite\s+finale\s+45\.0\s+=\s+Stackelberg\s+45\s+\(le\s+capital\s+persiste\)\.)'
         rust:
           cell: 37
@@ -805,7 +805,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(\->\s+delta_x=0\.5\s+:\s+capacite\s+finale\s+25\.8\s+<\s+Cournot\s+30\s+\(le\s+capital\s+s''erode\s+trop\s+vite\)\.)'
         rust:
           cell: 37
@@ -815,7 +815,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Application\s+:\s+Jeu\s+d''entree\s+sur\s+le\s+marche)'
         rust:
           cell: 42
@@ -825,7 +825,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Capacite\s+de\s+deterrence:\s+K\*\s+=\s+61\.72)'
         rust:
           cell: 42
@@ -835,7 +835,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Profit\s+entrant\s+si\s+K\s+=\s+K\*:\s+0\.00)'
         rust:
           cell: 42
@@ -845,7 +845,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Scenario\s+Capacite\s+Profit\s+Inc\.\s+Monopole\?)'
         rust:
           cell: 42
@@ -855,7 +855,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Monopole\s+sans\s+investissement\s+0\.00\s+1525\.00\s+True)'
         rust:
           cell: 42
@@ -865,7 +865,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Duopole\s+30\.00\s+750\.00\s+False)'
         rust:
           cell: 42
@@ -875,7 +875,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(Deterrence\s+par\s+capacite\s+61\.72\s+1716\.42\s+True)'
         rust:
           cell: 42
@@ -885,7 +885,7 @@
       reference: python
       sides:
         python:
-          cell: 46
+          cell: 45
           pattern: '(Exercice\s+a\s+completer\s+:\s+Valeur\s+de\s+l\s+engagement\s+\(Stackelberg\s+vs\s+Cournot\))'
         rust:
           cell: 45
@@ -895,7 +895,7 @@
       reference: python
       sides:
         python:
-          cell: 48
+          cell: 47
           pattern: '(Exercice\s+a\s+completer)'
         rust:
           cell: 47
@@ -905,7 +905,7 @@
       reference: python
       sides:
         python:
-          cell: 50
+          cell: 49
           pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
         rust:
           cell: 49
@@ -916,7 +916,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 21
           pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
         rust:
           cell: 21
@@ -927,7 +927,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 21
           pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+8/12)'
         rust:
           cell: 21
@@ -947,7 +947,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'
         rust:
           cell: 34

@@ -58,7 +58,6 @@ La version 6 ajoute quatre symboles pour Sue de Coq : le noyau pris sur une
 intersection (`CORE`), un secteur de la ligne ou du bloc (`SECTOR`, deux fois),
 l'absence de candidat commun aux secteurs (`DISJOINT`) et le compte exact des
 candidats sur l'ensemble (`COUNT_LOCKED`).
-
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
