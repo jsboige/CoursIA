@@ -1,9 +1,0 @@
-date: '2026-12-24'
-by: myia-po-2023:CoursIA-2
-python_sha: edcd973b1d579ca4f53501c9893a570a839525f4
-csharp_sha: 864dc5dbbe6a3162e43ad8c6980f1ca2b89e7015
-content_python_sha: b6700b7f076816128d0e16c8b0fa02239a9fc93b002f9cd85f2813f9850e7609
-content_csharp_sha: 4c77b97170f1bf227e0709b1eee0dc5a67a70d10c66560f143ffe683b086b209
-reason: 'Compression-07 Python : constante morte MODELES_ATTENDUS retiree, carnet
-  re-execute en entier'
-audit_kind: manual
