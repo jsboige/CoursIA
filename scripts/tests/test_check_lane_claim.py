@@ -7368,7 +7368,9 @@ def _fake_gh(monkeypatch, responses):
 
 def test_13336_fetch_queries_live_field_model(monkeypatch):
     """Critere 1 : la requete interroge `state,mergedAt` (pas le `merged`
-    disparu), et `mergedAt` non-null verrouille meme si `state` est race."""
+    disparu), et `mergedAt` non-null verrouille meme si `state` est race.
+    #24883 : `body` est demande dans la MEME requete (le verrou depend de la
+    reference de fermeture du body) -- `merged` reste absent, `mergedAt` cle."""
     calls = _fake_gh(monkeypatch, {
         13230: _FakeProc(0, '{"state":"OPEN","mergedAt":null}', ""),
         13144: _FakeProc(0, '{"state":"OPEN","mergedAt":"2026-08-28T05:00:00Z"}', ""),
@@ -7378,8 +7380,9 @@ def test_13336_fetch_queries_live_field_model(monkeypatch):
     assert clc._fetch_pr_state(13144) == ("MERGED", None)  # mergedAt seul verrouille
     assert clc._fetch_pr_state(9977) == ("CLOSED", None)
     fields = [c[c.index("--json") + 1] for c in calls]
-    assert all(f == "state,mergedAt" for f in fields)
-    assert "merged" not in fields  # le champ mort n'est plus interroge
+    assert all(f == "state,mergedAt,body" for f in fields)
+    assert all("mergedAt" in f for f in fields)
+    assert not any("merged," in f or f.endswith(",merged") for f in fields)
 
 
 def test_13336_schema_break_blocks_delivered_claim(monkeypatch, capsys):

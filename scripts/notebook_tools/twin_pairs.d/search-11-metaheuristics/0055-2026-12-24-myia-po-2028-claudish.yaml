@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 74309d825fa37cd2f04d389e53608099e77efe2a
+csharp_sha: b3b91c92b5f17e6555518fdc3bc6e12403064d9a
+content_python_sha: b2842e68d52d56d7cfe08517759500316611fd541e69e73eb7c3583d98ea9aed
+content_csharp_sha: 565b3681e6f3770c72e9c2de8bb0cc25f71f2eb7c412eb7d197144acb8a19a5b
+rust_sha: 29b8cb8b750875970fb79c91560209103809c93f
+content_rust_sha: 1e78dd7a89821f5254937b32af203f55fdec36c9dad0328dd2200ea815cbac26
+reason: 'Ajout du cote Rust (#27133) : carnet execute en entier sous evcxr, sorties
+  lues, mesures de l''entree de conformite relevees. Cote Python : seul changement,
+  le lien de navigation vers le jumeau Rust. Cote C# : blob inchange, non relu.'
+audit_kind: manual
