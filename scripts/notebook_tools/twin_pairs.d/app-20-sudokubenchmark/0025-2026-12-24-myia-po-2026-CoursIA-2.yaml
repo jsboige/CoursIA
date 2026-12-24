@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 4a6d79629a9141fd922d391699c0415a79164524
+csharp_sha: ac6ac5cc96a846ab221c87763ac9bf344bfbeba2
+content_python_sha: 63062e9b92b398f632766638db0b2c2c72bb8aad60f6ee44946b2ec64a26ed48
+content_csharp_sha: 0062b38eddf325ae11dc5c524c7354f0755f90a029d66110c8d4f8da0337013d
+reason: 'Republication #34071 : cellule figure re-executee (contenu Python seul, jumeau
+  C# inchange, parite semantique preservee)'
+audit_kind: manual
