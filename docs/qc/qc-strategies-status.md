@@ -918,7 +918,7 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 
 | Stratégie | Chemin | Type | Statut (best-guess) | Signal source (fichier/ligne ou nom) |
 |-----------|--------|------|---------------------|--------------------------------------|
-| `ETF-Pairs` | `projects/ETF-Pairs/` | Pairs (dispatch corrigé) | Contre-exemple (mesuré) | README : « Statut : DEFAUTS CORRIGES, RESULTAT NEGATIF (24/12/2026) » + main.py: class ETFPairsTrading(QCAlgorithm) — mesuré QC Cloud 2015-01-01 → 2024-12-31 : Sharpe -0,568 / CAGR -0,900 % / MaxDD 14,3 % / gain net -8,65 % / PSR 0,000 % — reste un contre-exemple : la règle annoncée s'exécute enfin, et elle perd de l'argent |
+| `ETF-Pairs` | `projects/ETF-Pairs/` | Pairs (dispatch corrigé) | Contre-exemple (mesuré) | README : « Statut : DEFAUTS CORRIGES, RESULTAT NEGATIF (24/12/2026) » + main.py: class ETFPairsTrading(QCAlgorithm) — mesuré QC Cloud 2015-01-01 → 2024-12-31 : Sharpe -0,568 / CAGR -0,900 % / MaxDD 14,3 % / gain net -8,65 % / PSR 0,000 % — reste un contre-exemple : la règle annoncée s'exécute enfin, et elle perd de l'argent — **dépendance de fusion** : la correction du modèle alpha (#34461) doit être fusionnée avant ce census (#34379) ; voir #34379 / #34461 |
 | `PairsTrading` | `projects/PairsTrading/` | Pairs (cassé) | Contre-exemple | README : « Statut : BROKEN — contre-exemple à visée pédagogique » + main.py: class PairsTrading(QCAlgorithm) |
 
 #### Archivé / superseded (3)
