@@ -208,6 +208,7 @@ _FINNED_RULES = frozenset({"finned_x_wing", "finned_swordfish"})
 # la case cible).
 # ALS-XZ : les cases des deux ensembles presque verrouilles (les valeurs sont
 # ecrites entre crochets, elles ne sont pas lues comme des cases).
+# Sue de Coq : les cases du noyau et des deux secteurs.
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
@@ -216,7 +217,7 @@ _PREMISE_CELLS = frozenset({
     "simple_coloring", "w_wing",
     "skyscraper", "two_string_kite", "empty_rectangle",
     "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-    "als_xz",
+    "als_xz", "sue_de_coq",
 })
 
 

@@ -11,14 +11,19 @@
 # Import rationale: the literal `argumentation_analysis.*` imports resolve
 # through `_epita_vendor_shim.py` -- see NOTICE-EPITA in this directory.
 #
-# Verbatim integrity: file content below this header is identical to the
-# upstream source at the cited commit (LF line ends). No CoursIA modification.
+# NOT-VERBATIM, one declared adaptation (#26793): one docstring line names
+# the taxonomy integrity guard by the path it has in the upstream tree
+# (tests/unit/scripts/...), which this repository does not have; here the
+# guard lives in scripts/fallacy_detection/tests/. No code line changes.
+# The adaptation is declared in
+# scripts/tests/test_argumentation_funnel_revendor.py. Everything else is the
+# upstream source (LF line ends).
 """Code-level overrides applied to the vendored Argumentum taxonomy at load.
 
 The vendored CSV (``argumentum_fallacies_taxonomy.csv``) is a byte-faithful
 mirror of upstream ArgumentumGames/Argumentum at the commit
 ``argumentum_taxonomy_provenance.json`` pins — the integrity guard
-(tests/unit/scripts/test_argumentum_taxonomy_integrity.py) holds that
+(scripts/fallacy_detection/tests/test_argumentum_taxonomy_integrity.py) holds that
 mirror, and re-pulls must keep diffing cleanly against upstream. Local
 fixes therefore NEVER edit the CSV: they live here, addressed by PK,
 reviewable and revertible the day upstream fixes the same rows.

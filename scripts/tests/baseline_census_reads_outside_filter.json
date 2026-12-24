@@ -198,6 +198,11 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb",
       "resolution": "racine"
     },
@@ -623,6 +628,16 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-3-Production-Integration-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
       "path": "MyIA.AI.Notebooks/GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb",
       "resolution": "racine"
     },
@@ -749,6 +764,11 @@
     {
       "test": "scripts/tests/test_check_double_use_biochem.py",
       "path": "docs/genai/securite-double-usage-inventaire.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
       "resolution": "racine"
     },
     {
@@ -937,6 +957,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_chemins_series_perimes.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_creation_budget.py",
       "path": "MyIA.AI.Notebooks/ML/ML.Net/ML-07-Recommendation-Python.ipynb",
       "resolution": "racine"
@@ -1078,6 +1103,11 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
       "resolution": "racine"
     },
@@ -1183,6 +1213,11 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
       "path": "docs/reference/procedures-recurrentes.md",
       "resolution": "racine"
     },
@@ -1199,6 +1234,11 @@
     {
       "test": "scripts/tests/test_inventory_names_classify.py",
       "path": "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lake_matrix_dispatch.py",
+      "path": ".github/actions/lean-build/action.yml",
       "resolution": "racine"
     },
     {

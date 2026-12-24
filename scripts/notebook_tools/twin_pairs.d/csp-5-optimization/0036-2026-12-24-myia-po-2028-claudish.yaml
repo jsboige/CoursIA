@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: c750c6efa85f1cd93f4ee37cadbdc1e5f4057426
+csharp_sha: 97e60f78682b84b0bc26025e788e9c518ea7f0f2
+content_python_sha: 21fee8faa2e4a671d9710249a9b9a5da2219dac9c784c610ce53638c080a1fa8
+content_csharp_sha: 779574687ae0472c39d5d0edc3a4df782e1818e18b87e13cf925a67c158c731a
+reason: '#34292 : côté C#, la ligne Prérequis de la cellule d''introduction devient
+  la section ''## Prérequis'' avec les mêmes mots ; markdown seul, aucune cellule
+  de code ni sortie modifiée. Le jumeau Python porte déjà une section ''## Prérequis''.'
+audit_kind: manual

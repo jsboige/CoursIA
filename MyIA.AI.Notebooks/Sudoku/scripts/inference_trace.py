@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one", "xor_coloring", "aic", "als_xz")
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz", "sue_de_coq")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -2061,6 +2061,90 @@ class InferenceSolver:
                         [z])
         return None
 
+    def _sue_de_coq(self) -> Optional[Step]:
+        """Sue de Coq : deux sous-ensembles disjoints sur une ligne et un bloc.
+
+        Soit C deux ou trois cases vides de l'intersection d'une ligne (ou
+        colonne) et d'un bloc, portant au moins |C| + 2 candidats, D des cases
+        vides de la ligne hors du bloc et E des cases vides du bloc hors de la
+        ligne. D et E n'ont aucun candidat commun, chacun en partage avec C, et
+        C, D, E comptent ensemble autant de candidats que de cases.
+
+        Chaque valeur figure alors au plus une fois parmi ces cases : celles de
+        D ne sont que dans C et D (une ligne), celles de E que dans C et E (un
+        bloc), les autres que dans C (les deux). N cases pour N valeurs : chaque
+        valeur y figure exactement une fois. La ligne perd donc, hors de C et D,
+        les candidats de C et D absents de E ; le bloc perd, hors de C et E, les
+        candidats de C et E absents de D.
+
+        D et E sont bornes a trois cases : la regle est correcte, pas
+        exhaustive.
+        """
+        masks: Dict[Cell, int] = {
+            (r, c): sum(1 << v for v in self.cands[r][c])
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+
+        def groups(cells: List[Cell],
+                   sizes: range) -> List[Tuple[Tuple[Cell, ...], int]]:
+            out = []
+            for size in sizes:
+                for group in itertools.combinations(cells, size):
+                    union = 0
+                    for cell in group:
+                        union |= masks[cell]
+                    out.append((group, union))
+            return out
+
+        def values(mask: int) -> List[int]:
+            return [v for v in range(1, 10) if mask >> v & 1]
+
+        units = self._all_units()
+        for kind, line in units[:18]:
+            for _, block in units[18:]:
+                cross = [x for x in line if x in block and x in masks]
+                if len(cross) < 2:
+                    continue
+                sides_d = groups([x for x in line
+                                  if x not in block and x in masks], range(1, 4))
+                sides_e = groups([x for x in block
+                                  if x not in line and x in masks], range(1, 4))
+                for core, core_mask in groups(cross, range(2, 4)):
+                    if len(values(core_mask)) < len(core) + 2:
+                        continue
+                    for d, d_mask in sides_d:
+                        if not d_mask & core_mask:
+                            continue
+                        for e, e_mask in sides_e:
+                            if e_mask & d_mask or not e_mask & core_mask:
+                                continue
+                            union = core_mask | d_mask | e_mask
+                            if len(values(union)) != len(core) + len(d) + len(e):
+                                continue
+                            drop: Dict[Cell, int] = {}
+                            for unit, used, gone in (
+                                    (line, core + d,
+                                     (core_mask | d_mask) & ~e_mask),
+                                    (block, core + e,
+                                     (core_mask | e_mask) & ~d_mask)):
+                                for x in unit:
+                                    if x in masks and x not in used:
+                                        drop[x] = drop.get(x, 0) | (masks[x] & gone)
+                            elims = [(r, c, v)
+                                     for (r, c), mask in sorted(drop.items())
+                                     for v in values(mask)]
+                            if not elims:
+                                continue
+                            for r, c, v in elims:
+                                self.cands[r][c].discard(v)
+                            return Step(
+                                0, "sue_de_coq",
+                                f"intersection {_fmt(core)} = {values(core_mask)}, "
+                                f"{kind} {_fmt(d)} = {values(d_mask)}, "
+                                f"bloc {_fmt(e)} = {values(e_mask)}",
+                                eliminations=elims,
+                                grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -2106,6 +2190,7 @@ class InferenceSolver:
             "xor_coloring": self._xor_coloring,
             "aic": self._aic,
             "als_xz": self._als_xz,
+            "sue_de_coq": self._sue_de_coq,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]

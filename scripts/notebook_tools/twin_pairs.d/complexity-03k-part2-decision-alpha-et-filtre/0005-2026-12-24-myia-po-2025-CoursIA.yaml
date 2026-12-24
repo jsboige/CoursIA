@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-po-2025:CoursIA
+python_sha: de1309b954e2a236f1684bc197625a774ff89aed
+csharp_sha: 0768381cc09ed489ebb5a326046b4f97b266dc8c
+content_python_sha: 2b6379b52d9eb6ba581be513aca5a3276cf7ff99ecb3f577ae145bd8f72f746d
+content_csharp_sha: ac445b0f9e87a6191ad89d46217501c13a593b23d07123bfcf658b3dc4699fed
+rust_sha: 06c5c6a2b4f1e2183d697c84cf225b3c5b699265
+content_rust_sha: a20537a98f35602dd4903f4113db0885040dcbb6707da39e8c44e0904237c9a0
+reason: 'Lecture des sources et sorties textuelles Python, C# et Rust : les mesures
+  combinatoires sont identiques, les tirages C# different, les tableaux aleatoires
+  Python et Rust concordent. Les deux figures SVG Rust (cellules 9 et 24) ont ete
+  relues apres rendu local en PNG (resvg). Retouche du 2026-12-24 limitee au markdown
+  (cellules 13 et 32 des trois cotes, pied de page Rust) : aucune cellule de code
+  ni sortie touchee.'
+audit_kind: manual

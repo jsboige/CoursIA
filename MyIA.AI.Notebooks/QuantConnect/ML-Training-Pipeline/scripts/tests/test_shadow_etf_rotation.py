@@ -184,6 +184,13 @@ def test_bad_parameters_raise():
         ser.replay(closes, "2026-06-03", "2026-09-01", look=3, skip=3)
 
 
+def test_a_pass_downloads_the_declared_lines_and_no_closed_fund():
+    # `freeze` reads symbols(**params) at the frozen commit: any parameter must be accepted (#34206).
+    assert ser.symbols(top=2, look=9) == ser.POCKETS + [ser.WAITING]
+    assert len(set(ser.symbols())) == 7
+    assert not {"EQUA.PA", "EGRO.PA"} & set(ser.symbols())
+
+
 def test_entry_point_meets_the_shadow_contract(monkeypatch, capsys):
     closes = _closes(noise=0.01)
 
