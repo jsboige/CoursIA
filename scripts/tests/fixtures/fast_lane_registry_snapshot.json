@@ -788,7 +788,9 @@
    "argv": [
     "python",
     "scripts/notebook_tools/check_output_flood.py",
-    "{base_ref}"
+    "{base_ref}",
+    "--pr-body-file",
+    "{pr_body_file}"
    ],
    "source": "notebook-output-flood-ratchet.yml",
    "paths": [
