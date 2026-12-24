@@ -21,7 +21,9 @@ name: Lean CI Matrix
 # SELF-COVER (lecon #8712) : un changement du gate (ce fichier,
 # lean-build.yml, le composite, le script de dispatch, le manifeste) lance
 # TOUS les lakes du manifeste -- lake_matrix_dispatch.py porte la liste
-# GATE_SELF_COVER.
+# GATE_SELF_COVER. Declarer ou deplacer un lac (ses lignes dans l'union
+# ci-dessous, son entree au manifeste) n'est pas un changement du gate :
+# seuls les lacs re-declares sont lances (`--base-ref`).
 #
 # SUSPENSION D'UNE JAMBE (#28095, tracker #29465) : une entree de
 # manifeste peut porter la cle `ci-leg: suspended-until-cached` -- la
@@ -122,6 +124,11 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/**.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
+      # #24183 : jeux repetes et jeux de programmes, sortis du lake gametheory.
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lake-manifest.json'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
       # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
@@ -478,6 +485,11 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/**.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
+      # #24183 : jeux repetes et jeux de programmes, sortis du lake gametheory.
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lake-manifest.json'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
       # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
@@ -849,9 +861,16 @@ jobs:
         # `::warning::` + resume Markdown) et a l'output
         # `suspended-legs`. Un build qui n'a pas eu lieu ne se lit pas
         # comme un fait (lecon #21999).
+        env:
+          # Base de l'evenement : parent 1 du commit de fusion de test sur
+          # pull_request, `before` sur push. Vide sur workflow_dispatch
+          # (intention explicite de tout lancer). Une base absente du
+          # checkout rend le self-cover complet.
+          BASE_REF: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event_name == 'push' && github.event.before || '' }}
         run: |
           python3 scripts/lean/lake_matrix_dispatch.py \
             --changed-file "$RUNNER_TEMP/changed.txt" \
+            --base-ref "$BASE_REF" \
             --outputs-file "$GITHUB_OUTPUT" \
             --summary-file "$GITHUB_STEP_SUMMARY"
           echo "--- lake-set ---"

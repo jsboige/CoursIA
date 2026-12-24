@@ -53,11 +53,13 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_32_rules() -> None:
-    # ALS-XZ suit les trente et une regles precedentes.
-    assert len(_RULES) == 32
-    assert len(set(_RULES)) == 32
-    assert _RULES[-1] == "als_xz"
+def test_the_organ_declares_33_rules() -> None:
+    # Sue de Coq suit les trente-deux regles precedentes.
+    assert len(_RULES) == 33
+    assert len(set(_RULES)) == 33
+    assert _RULES[-1] == "sue_de_coq"
+    assert rl.RECIPES["sue_de_coq"].motif == (
+        "CORE", "SECTOR", "SECTOR", "DISJOINT", "COUNT_LOCKED", "SEES")
     assert rl.RECIPES["aic"].motif == ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS")
     assert rl.RECIPES["als_xz"].motif == (
         "ALS", "ALS", "RESTRICTED_COMMON", "SEES", "SEES")

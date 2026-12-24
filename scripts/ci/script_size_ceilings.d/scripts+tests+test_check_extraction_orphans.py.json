@@ -1,0 +1,5 @@
+{
+  "path": "scripts/tests/test_check_extraction_orphans.py",
+  "lines": 912,
+  "note": "Releve du 23/12 dans la PR de #33709 : la suite passe de 784 a 912 lignes pour les temoins de bout en bout du masquage des valeurs historiques voulues -- `exposes_ancien` du contrat de capacite et `reason` des audits append-only de parite. Les controles negatifs couvrent le meme ancien chemin dans `exposes` ET `exposes_ancien`, un autre champ, le meme chemin dans `reason` ET un autre champ d'audit, la TETE de paire `<paire>.yaml`, un autre fichier et le retrait du masquage : sans ce cablage, les cas de bascule oubliee seraient caches. Les fixtures restent locales a chaque depot temporaire."
+}

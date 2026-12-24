@@ -1,0 +1,249 @@
+# Les figures des cellules 9 et 24 exigent un contrôle visuel séparé.
+# Cellule 5 : seules les durées murales sont exclues ; toutes les colonnes
+# combinatoires et les états des deux calculs restent comparés strictement.
+- name: "Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: Bandeau des outils
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c3 {cell: 3, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c3
+        csharp: {absent: "Bandeau d'environnement différent en C#."}
+    - id: c5_c3
+      description: Tableau des résultats combinatoires pour C3, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5c3 {cell: 5, pattern: '(?m)^\s*(C3\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5c3
+        csharp: *c5c3
+    - id: c5_c4
+      description: Tableau des résultats combinatoires pour C4, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5c4 {cell: 5, pattern: '(?m)^\s*(C4\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5c4
+        csharp: *c5c4
+    - id: c5_c5
+      description: Tableau des résultats combinatoires pour C5, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5c5 {cell: 5, pattern: '(?m)^\s*(C5\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5c5
+        csharp: *c5c5
+    - id: c5_c6
+      description: Tableau des résultats combinatoires pour C6, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5c6 {cell: 5, pattern: '(?m)^\s*(C6\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5c6
+        csharp: *c5c6
+    - id: c5_k4
+      description: Tableau des résultats combinatoires pour K4, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5k4 {cell: 5, pattern: '(?m)^\s*(K4\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5k4
+        csharp: *c5k4
+    - id: c5_k23
+      description: Tableau des résultats combinatoires pour K23, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5k23 {cell: 5, pattern: '(?m)^\s*(K23\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5k23
+        csharp: *c5k23
+    - id: c5_papillon
+      description: Tableau des résultats combinatoires pour le papillon, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5pap {cell: 5, pattern: '(?m)^\s*(papillon\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5pap
+        csharp: *c5pap
+    - id: c5_triangles
+      description: Tableau des résultats combinatoires pour les deux triangles, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5tri {cell: 5, pattern: '(?m)^\s*(2 triangles\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5tri
+        csharp: *c5tri
+    - id: c5_etoile
+      description: Tableau des résultats combinatoires pour étoile4, sans durée
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5eto {cell: 5, pattern: '(?m)^\s*(etoile4\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+)\s+\d+\.\d+\s*$', transform: text}
+        rust: *c5eto
+        csharp: *c5eto
+    - id: c5_etats
+      description: Comptes des états mémorisés pour les neuf topologies
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c5etats {cell: 5, pattern: 'Etats memoises par la cloture \(ordre partiel clos\), par topologie\s*:\s*(.*?)\s*Recoupement par le minimax', transform: text_lf}
+        rust: *c5etats
+        csharp: {cell: 5, pattern: "Etats memoises \\(ordre partiel clos \\+ ensemble d'extensions\\) par topologie\\s*:\\s*(.*?)\\s*Recoupement par le minimax", transform: text_lf}
+    - id: c5_sans_inference_c3
+      description: Profondeurs et états avec et sans inférence pour C3
+      tolerance: 0
+      reference: python
+      sides:
+        python: &s3 {cell: 5, pattern: '(?m)^\s*(C3\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *s3
+        csharp: {cell: 5, pattern: '(?m)^\s*(C3\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_c4
+      description: Profondeurs et états avec et sans inférence pour C4
+      tolerance: 0
+      reference: python
+      sides:
+        python: &s4 {cell: 5, pattern: '(?m)^\s*(C4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *s4
+        csharp: {cell: 5, pattern: '(?m)^\s*(C4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_c5
+      description: Profondeurs et états avec et sans inférence pour C5
+      tolerance: 0
+      reference: python
+      sides:
+        python: &s5 {cell: 5, pattern: '(?m)^\s*(C5\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *s5
+        csharp: {cell: 5, pattern: '(?m)^\s*(C5\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_c6
+      description: Profondeurs et états avec et sans inférence pour C6
+      tolerance: 0
+      reference: python
+      sides:
+        python: &s6 {cell: 5, pattern: '(?m)^\s*(C6\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *s6
+        csharp: {cell: 5, pattern: '(?m)^\s*(C6\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_k4
+      description: Profondeurs et états avec et sans inférence pour K4
+      tolerance: 0
+      reference: python
+      sides:
+        python: &sk4 {cell: 5, pattern: '(?m)^\s*(K4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *sk4
+        csharp: {cell: 5, pattern: '(?m)^\s*(K4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_k23
+      description: Profondeurs et états avec et sans inférence pour K23
+      tolerance: 0
+      reference: python
+      sides:
+        python: &sk23 {cell: 5, pattern: '(?m)^\s*(K23\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *sk23
+        csharp: {cell: 5, pattern: '(?m)^\s*(K23\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_papillon
+      description: Profondeurs et états avec et sans inférence pour le papillon
+      tolerance: 0
+      reference: python
+      sides:
+        python: &spap {cell: 5, pattern: '(?m)^\s*(papillon\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *spap
+        csharp: {cell: 5, pattern: '(?m)^\s*(papillon\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_triangles
+      description: Profondeurs et états avec et sans inférence pour les deux triangles
+      tolerance: 0
+      reference: python
+      sides:
+        python: &stri {cell: 5, pattern: '(?m)^\s*(2 triangles\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *stri
+        csharp: {cell: 5, pattern: '(?m)^\s*(2 triangles\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c5_sans_inference_etoile
+      description: Profondeurs et états avec et sans inférence pour étoile4
+      tolerance: 0
+      reference: python
+      sides:
+        python: &seto {cell: 5, pattern: '(?m)^\s*(etoile4\s*:\s*avec inference[^\n]+?),\s*\d+\.\d+\s+s\)', transform: text}
+        rust: *seto
+        csharp: {cell: 5, pattern: '(?m)^\s*(etoile4\s*:\s*avec inference[^\r\n]+?ensembles)\)\s*$', transform: text}
+    - id: c8_text
+      description: Résultat de l'exercice 1
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c8 {cell: 8, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c8
+        csharp: *c8
+    - id: c12_text
+      description: Tableau de la fonction alpha
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c12 {cell: 12, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c12
+        csharp: {absent: "Représentation textuelle des listes différente en C#."}
+    - id: c14_text
+      description: Mesures de l'union-find
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c14 {cell: 14, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c14
+        csharp: {absent: "Générateur aléatoire différent en C#."}
+    - id: c17_text
+      description: Certificat du filtre
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c17 {cell: 17, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c17
+        csharp: {absent: "Représentation textuelle différente en C#."}
+    - id: c20_text
+      description: Résultat de l'exercice 2
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c20 {cell: 20, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c20
+        csharp: *c20
+    - id: c22_text
+      description: Résultats de l'échantillonnage
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c22 {cell: 22, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c22
+        csharp: {absent: "Générateur aléatoire et présentation différents en C#."}
+    - id: c22_lemme_echantillonnage
+      description: Énoncé commun du lemme d'échantillonnage
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c22titre {cell: 22, pattern: "(Lemme d'echantillonnage : E\\[aretes F-legeres\\] <= n/p, mesure sur n = 100\\.)", transform: text}
+        rust: *c22titre
+        csharp: *c22titre
+    - id: c27_text
+      description: Comparaison des trois échantillons
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c27 {cell: 27, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c27
+        csharp: {absent: "Présentation et générateur aléatoire différents en C#."}
+    - id: c27_trois_echantillons
+      description: Paramètres communs de la comparaison des échantillons
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c27titre {cell: 27, pattern: "(Trois facons de choisir l'echantillon \\(n = 100, m = 1000, \\|S\\| = 500\\) :)", transform: text}
+        rust: *c27titre
+        csharp: *c27titre
+    - id: c30_text
+      description: Résultat de l'exercice 3
+      tolerance: 0
+      reference: python
+      sides:
+        python: &c30 {cell: 30, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        rust: *c30
+        csharp: *c30

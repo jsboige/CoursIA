@@ -120,6 +120,177 @@ def test_every_self_cover_entry_selects_all_but_suspended(dispatch_mod, manifest
             "self-cover {f} ne declenche pas tous les lakes non suspendus")
 
 
+# --- Declarer un lac n'est pas changer le gate ---------------------------
+
+WORKFLOW = ".github/workflows/lean-ci-matrix.yml"
+MANIFEST = "scripts/lean/ci_lakes.json"
+OLD_HOME = "MyIA.AI.Notebooks/SymbolicAI/Ancien/sudoku_lean"
+NEW_HOME = "MyIA.AI.Notebooks/Sudoku/sudoku_lean"
+
+
+@pytest.fixture()
+def moved_lake(manifest):
+    """Le lac sudoku vient d'etre deplace : (changed, tete, base)."""
+    head = {p: (REPO_ROOT / p).read_text(encoding="utf-8")
+            for p in (WORKFLOW, MANIFEST)}
+    base = {p: t.replace(NEW_HOME, OLD_HOME) for p, t in head.items()}
+    assert all(base[p] != head[p] for p in head)
+    changed = [WORKFLOW, MANIFEST, f"{OLD_HOME}/lakefile.lean",
+               f"{NEW_HOME}/lakefile.lean"]
+    return changed, head, base
+
+
+def _designated(mod, changed, manifest, head, base):
+    declared = mod.declarative_gate_lakes(
+        changed, manifest, head.get, base.get)
+    return declared, [e["lake"] for e in
+                      mod.changed_lakes(changed, manifest, declared)]
+
+
+def test_moved_lake_selects_only_that_lake(dispatch_mod, manifest, moved_lake):
+    declared, lakes = _designated(dispatch_mod, moved_lake[0], manifest,
+                                  *moved_lake[1:])
+    assert declared == {"sudoku"}
+    assert lakes == ["sudoku"]
+
+
+def test_union_comment_only_edit_selects_nothing(dispatch_mod, manifest,
+                                                 moved_lake):
+    _, head, _ = moved_lake
+    base = {WORKFLOW: head[WORKFLOW] + "\n# ancien commentaire\n"}
+    declared, lakes = _designated(dispatch_mod, [WORKFLOW], manifest, head, base)
+    assert declared == set() and lakes == []
+
+
+def test_unquoted_union_line_is_still_a_declaration(dispatch_mod, manifest,
+                                                    moved_lake):
+    """Retirer les quotes d'une ligne de l'union reste une declaration."""
+    changed, head, base = moved_lake
+    quoted = f"'{OLD_HOME}/lakefile.lean'"
+    assert quoted in base[WORKFLOW]
+    base = {**base, WORKFLOW: base[WORKFLOW].replace(quoted, quoted[1:-1])}
+    declared, _ = _designated(dispatch_mod, changed, manifest, head, base)
+    assert declared == {"sudoku"}
+
+
+def test_removed_lake_keeps_full_self_cover(dispatch_mod, manifest,
+                                            moved_lake):
+    """Un lac retire du manifeste n'est porte par aucune entree restante :
+    sans ce cas, la matrice entiere serait sautee."""
+    _, head, _ = moved_lake
+    old = json.loads(head[MANIFEST])
+    old["lakes"].append({**old["lakes"][0], "lake": "lac_retire"})
+    declared, lakes = _designated(dispatch_mod, [MANIFEST], manifest, head,
+                                  {MANIFEST: json.dumps(old)})
+    assert declared is None
+    assert lakes == [e["lake"] for e in manifest["lakes"]
+                     if not dispatch_mod.leg_suspended(e)]
+
+
+@pytest.mark.parametrize("path, old, new", [
+    # une etape, une condition ou un declencheur du gate lui-meme
+    (WORKFLOW, "timeout-minutes: 10", "timeout-minutes: 11"),
+    (WORKFLOW, "      - 'scripts/lean/lake_matrix_dispatch.py'\n", ""),
+    # une cle de premier niveau du manifeste s'applique a tous les lacs
+    (MANIFEST, '"lakes": [', '"defaut": "x",\n  "lakes": ['),
+])
+def test_real_gate_change_keeps_full_self_cover(dispatch_mod, manifest,
+                                                moved_lake, path, old, new):
+    changed, head, base = moved_lake
+    assert old in base[path]
+    base = {**base, path: base[path].replace(old, new)}
+    declared, lakes = _designated(dispatch_mod, changed, manifest, head, base)
+    assert declared is None
+    assert lakes == [e["lake"] for e in manifest["lakes"]
+                     if not dispatch_mod.leg_suspended(e)]
+
+
+@pytest.mark.parametrize("line", [
+    "- 'MyIA.AI.Notebooks/Sudoku/{}/lakefile.lean'",   # donnee d'un script
+    "# seuil {}",                                      # ligne d'un heredoc
+])
+def test_script_body_edit_keeps_full_self_cover(dispatch_mod, manifest,
+                                                moved_lake, line):
+    """Une ligne de l'union lue hors de ``on.*.paths`` n'est pas une
+    declaration : dans un bloc ``run: |``, la changer change le gate."""
+    head = moved_lake[1][WORKFLOW]
+    marker = "        run: |\n"
+    assert marker in head
+    pair = [head.replace(marker, f"{marker}          {line.format(v)}\n", 1)
+            for v in ("apres", "avant")]
+    declared, lakes = _designated(dispatch_mod, [WORKFLOW], manifest,
+                                  {WORKFLOW: pair[0]}, {WORKFLOW: pair[1]})
+    assert declared is None
+    assert lakes == [e["lake"] for e in manifest["lakes"]
+                     if not dispatch_mod.leg_suspended(e)]
+
+
+def test_union_line_outside_paths_key_keeps_full_self_cover(
+        dispatch_mod, manifest, moved_lake):
+    """``paths-ignore`` exclut des lacs du declenchement : ce n'est pas une
+    declaration de lac."""
+    head = moved_lake[1][WORKFLOW]
+    ignored = ("  push:\n    paths-ignore:\n"
+               "      - 'MyIA.AI.Notebooks/Sudoku/sudoku_lean/**.lean'\n")
+    base = head.replace("  push:\n", ignored, 1)
+    moved = head.replace("  push:\n", ignored.replace("Sudoku", "Search"), 1)
+    declared, _ = _designated(dispatch_mod, [WORKFLOW], manifest,
+                              {WORKFLOW: moved}, {WORKFLOW: base})
+    assert declared is None
+
+
+@pytest.mark.parametrize("extra", [
+    ".github/workflows/lean-build.yml",
+    ".github/actions/lean-build/action.yml",
+    "scripts/lean/lake_matrix_dispatch.py",
+])
+def test_other_gate_file_keeps_full_self_cover(dispatch_mod, manifest,
+                                               moved_lake, extra):
+    changed, head, base = moved_lake
+    declared, _ = _designated(dispatch_mod, [*changed, extra], manifest,
+                              head, base)
+    assert declared is None
+
+
+@pytest.mark.parametrize("broken", [
+    lambda head, base: {},                                 # base illisible
+    lambda head, base: head,                               # mauvais commit
+    lambda head, base: {**base, MANIFEST: "{ pas du json"},
+])
+def test_unproven_comparison_keeps_full_self_cover(dispatch_mod, manifest,
+                                                   moved_lake, broken):
+    changed, head, base = moved_lake
+    declared, _ = _designated(dispatch_mod, changed, manifest, head,
+                              broken(head, base))
+    assert declared is None
+
+
+def test_cli_without_base_ref_keeps_full_self_cover(dispatch_mod, tmp_path,
+                                                    manifest, capsys,
+                                                    monkeypatch, moved_lake):
+    """``workflow_dispatch`` passe une base vide : tout est lance."""
+    changed, head, base = moved_lake
+    monkeypatch.setattr(dispatch_mod, "_git_text", lambda ref, path: (
+        head if ref == "HEAD" else base).get(path))
+    listing = tmp_path / "changed.txt"
+    listing.write_text("\n".join(changed), encoding="utf-8")
+    runs = {}
+    for ref in ("", "HEAD^1"):
+        assert dispatch_mod.main(
+            ["--changed-file", str(listing), "--base-ref", ref]) == 0
+        runs[ref] = [e["lake"] for e in
+                     json.loads(capsys.readouterr().out)["include"]]
+    assert runs["HEAD^1"] == ["sudoku"]
+    assert len(runs[""]) == sum(not dispatch_mod.leg_suspended(e)
+                                for e in manifest["lakes"])
+
+
+def test_workflow_passes_the_base_to_the_dispatcher():
+    text = (REPO_ROOT / WORKFLOW).read_text(encoding="utf-8")
+    assert '--base-ref "$BASE_REF"' in text
+    assert "github.event_name == 'pull_request' && 'HEAD^1'" in text
+
+
 def test_dedup_when_glob_and_literal_both_match(dispatch_mod, manifest):
     # Un commit qui touche lakefile.lean ET un .lean profond du meme lake :
     # le lake n'apparait qu'une fois.

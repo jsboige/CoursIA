@@ -154,7 +154,7 @@ def test_every_produced_trace_is_oracle_accepted(name):
 
 
 def _unsolved_by_inference() -> InferenceSolver:
-    # Grille a solution unique, encore bloquee apres les 32 regles.
+    # Grille a solution unique, encore bloquee apres les 33 regles.
     puzzle = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
     solver = InferenceSolver(puzzle)
     assert solver.solve().stalled, "choisir un nouveau temoin si la frontiere progresse"
@@ -213,7 +213,8 @@ def test_coverage_rows_keep_solved_and_unsolved():
     # Figer la frontiere historique des 29 regles : la nouvelle regle resout
     # maintenant toutes les grilles moyennes, sans invalider ce temoin.
     historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER
-                             if rule not in {"xor_coloring", "aic", "als_xz"})
+                             if rule not in {"xor_coloring", "aic", "als_xz",
+                                             "sue_de_coq"})
     rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=historical_rules)
     assert len(rows) == 10
     # temoins des deux classes conserves
@@ -1024,7 +1025,8 @@ def test_als_xz_candidat_commun_non_restreint_ne_modifie_rien() -> None:
 def test_als_xz_grille_reelle_resolue_et_controlee_par_dlx() -> None:
     """top95, rang 39 : les 31 regles anterieures s'arretent, ALS-XZ ferme."""
     puzzle = _load("Sudoku_top95.txt")[39].replace(".", "0")
-    before = InferenceSolver.RULE_ORDER[:-1]
+    before = tuple(r for r in InferenceSolver.RULE_ORDER
+                   if r not in {"als_xz", "sue_de_coq"})
     assert InferenceSolver(puzzle).solve(rules=before).stalled
     trace = InferenceSolver(puzzle).solve()
     assert trace.solved
@@ -1034,6 +1036,72 @@ def test_als_xz_grille_reelle_resolue_et_controlee_par_dlx() -> None:
     assert all(solution[9 * r + c] != value
                for step in used for r, c, value in step.eliminations)
     assert verify_trace(trace).accepted
+
+
+# -- Sue de Coq ---------------------------------------------------------------
+
+
+def _sdc_motif() -> InferenceSolver:
+    """Noyau (0,0) (0,1) = {1,2,3,4} sur la ligne 0 et le bloc 0 ; secteur de
+    ligne (0,5) = {1,2}, secteur de bloc (1,1) = {3,4}."""
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 3}
+    solver.cands[0][1] = {2, 3, 4}
+    solver.cands[0][5] = {1, 2}
+    solver.cands[1][1] = {3, 4}
+    return solver
+
+
+def test_sue_de_coq_elimine_de_la_ligne_et_du_bloc() -> None:
+    solver = _sdc_motif()
+    step = solver._sue_de_coq()
+    assert step is not None
+    assert step.rule == "sue_de_coq"
+    assert step.premises == (
+        "intersection (0,0) (0,1) = [1, 2, 3, 4], ligne (0,5) = [1, 2], "
+        "bloc (1,1) = [3, 4]")
+    line = {(0, c) for c in (3, 4, 6, 7, 8)}
+    block = {(r, c) for r in (1, 2) for c in range(3)} - {(1, 1)}
+    expected = ([(r, c, v) for r, c in line for v in (1, 2)]
+                + [(r, c, v) for r, c in block for v in (3, 4)]
+                # (0,2) est sur la ligne et dans le bloc : elle perd les quatre.
+                + [(0, 2, v) for v in (1, 2, 3, 4)])
+    assert step.eliminations == sorted(expected)
+    assert solver.cands[0][5] == {1, 2} and solver.cands[1][1] == {3, 4}
+    assert support("sue_de_coq", step.premises, _lot5_state(solver)) == 4
+
+
+@pytest.mark.parametrize("cell, values", [
+    ((1, 1), {1, 4}),       # les deux secteurs partagent le 1
+    ((1, 1), {3, 7}),       # cinq valeurs pour quatre cases
+    ((0, 5), {7, 8}),       # le secteur de ligne ne touche pas le noyau
+    ((0, 1), {1, 2, 3}),    # noyau a trois candidats pour deux cases
+])
+def test_sue_de_coq_motif_rompu_ne_modifie_rien(cell, values) -> None:
+    solver = _sdc_motif()
+    solver.cands[cell[0]][cell[1]] = set(values)
+    before = _lot5_state(solver)
+    assert solver._sue_de_coq() is None
+    assert _lot5_state(solver) == before
+
+
+def test_sue_de_coq_grille_reelle_controlee_par_dlx() -> None:
+    """top95, rang 30 : les 32 regles anterieures s'arretent, Sue de Coq retire
+    deux candidats sans fermer la grille."""
+    puzzle = _load("Sudoku_top95.txt")[30].replace(".", "0")
+    before = InferenceSolver.RULE_ORDER[:-1]
+    assert InferenceSolver(puzzle).solve(rules=before).stalled
+    trace = InferenceSolver(puzzle).solve()
+    used = [step for step in trace.steps if step.rule == "sue_de_coq"]
+    assert [step.premises for step in used] == [
+        "intersection (6,0) (7,0) (8,0) = [2, 4, 5, 6, 8, 9], colonne (4,0) = "
+        "[5, 9], bloc (7,1) (8,2) = [4, 6, 8]"]
+    assert used[0].eliminations == [(8, 1, 4), (8, 1, 6)]
+    solution = _solution(puzzle)
+    assert all(solution[9 * r + c] != value
+               for r, c, value in used[0].eliminations)
+    assert verify_trace(trace).accepted
+    assert trace.stalled
 
 
 def test_xy_chain_is_not_a_naked_pair() -> None:
@@ -2236,7 +2304,7 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
     wings: list[tuple[int, Step]] = []
     solved = accepted = 0
     historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER
-                             if rule not in {"aic", "als_xz"})
+                             if rule not in {"aic", "als_xz", "sue_de_coq"})
     for index, puzzle in enumerate(_load("Sudoku_top95.txt")):
         trace = InferenceSolver(puzzle).solve(rules=historical_rules)
         solved += trace.solved
@@ -2818,7 +2886,7 @@ def test_lot11_fires_on_a_pilot_grid_and_the_oracle_accepts() -> None:
     assert [step.eliminations for step in steps] == [[(5, 8, 1)], [(5, 8, 4)]]
     # ALS-XZ, arrivee apres, ferme aussi cette grille : frontiere figee sans elle.
     without = tuple(r for r in InferenceSolver.RULE_ORDER
-                    if r not in {"empty_rectangle", "als_xz"})
+                    if r not in {"empty_rectangle", "als_xz", "sue_de_coq"})
     assert not InferenceSolver(puzzle).solve(rules=without).solved
 
 
@@ -2899,7 +2967,8 @@ def test_xor_coloring_real_stalled_witness() -> None:
     puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
     solver = InferenceSolver(puzzle)
     historical_rules = tuple(rule for rule in solver.RULE_ORDER
-                             if rule not in {"xor_coloring", "aic", "als_xz"})
+                             if rule not in {"xor_coloring", "aic", "als_xz",
+                                             "sue_de_coq"})
     trace = solver.solve(rules=historical_rules)
     assert len(trace.steps) == 31 and trace.stalled
     expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
