@@ -1405,6 +1405,11 @@
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
       "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+      "resolution": "racine"
     }
   ]
 }

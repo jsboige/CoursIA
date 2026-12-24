@@ -2,7 +2,7 @@
 correlation_states.py - Organe reutilisable : etats de marche lus dans la
 structure de correlation.
 
-D'apres Munnik, M. C., Shimada, T., Schaefer, R., Leyvraz, F., Seligman, T. H.,
+D'apres Münnix, M. C., Shimada, T., Schäfer, R., Leyvraz, F., Seligman, T. H.,
 Guhr, T. G. & Stanley, H. E. (2012), "Identifying States of a Financial Market",
 *Scientific Reports* 2:644, doi:10.1038/srep00644.
 
@@ -384,6 +384,11 @@ def backtest_monthly(
     element `None` signifie « pas de nouvelle estimation ce mois-ci » : les
     poids precedents sont reconduits. Le cout vaut `cost_bps` par unite de
     tour de portefeuille et s impute au premier jour de la periode.
+
+    Le tour compte seulement le changement de poids cible d'une date a l'autre.
+    Entre deux dates, le portefeuille est suppose ramene chaque jour a ses poids
+    cibles, sans frais : le cout est donc sous-estime, y compris pour
+    l'equiponderation, dont le cout affiche est nul.
     """
     cout = cost_bps / 10000.0
     n_assets = returns.shape[1]
@@ -393,8 +398,11 @@ def backtest_monthly(
 
     for i, date_r in enumerate(dates_rebalance):
         idx_r = int(returns.index.get_loc(date_r))
-        idx_suiv = (
-            int(returns.index.get_loc(dates_rebalance[i + 1]))
+        # Les poids decides a la cloture de `date_r` courent jusqu'a la cloture de la
+        # date suivante INCLUSE : la seance de rebalancement appartient encore a la
+        # periode qui se termine (sinon son rendement ne va a aucun portefeuille).
+        fin = (
+            int(returns.index.get_loc(dates_rebalance[i + 1])) + 1
             if i + 1 < len(dates_rebalance) else len(returns)
         )
         for nom, serie_poids in weights_by_strategy.items():
@@ -406,9 +414,9 @@ def backtest_monthly(
             else:
                 poids = np.asarray(poids, dtype=float)
             poids_avant = poids_precedents[nom]
-            if idx_suiv > idx_r + 1:
-                bloc = returns.iloc[idx_r + 1: idx_suiv]
-                resultats[nom].iloc[idx_r + 1: idx_suiv] = bloc.values @ poids
+            if fin > idx_r + 1:
+                bloc = returns.iloc[idx_r + 1: fin]
+                resultats[nom].iloc[idx_r + 1: fin] = bloc.values @ poids
             if poids_avant is not None:
                 cout_t = cout * float(np.sum(np.abs(poids - poids_avant)))
                 couts[nom] += cout_t

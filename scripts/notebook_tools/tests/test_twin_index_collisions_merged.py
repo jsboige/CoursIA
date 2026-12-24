@@ -24,11 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_twin_index_collisions import (  # noqa: E402
-    GitError,
     merged_gate_reasons,
     merge_tree_sha,
 )
@@ -225,9 +222,14 @@ def test_le_mode_merged_refuse_la_reparation_qui_inverse_la_fraicheur(tmp_path):
     assert inversions[0]["index"] == "0009"
 
 
-def test_un_merge_en_conflit_reste_illisible_et_ne_pretend_pas_etre_propre(tmp_path):
-    """« je n'ai pas pu lire » n'est pas « c'est propre » : l'arbre de fusion
-    d'un merge en conflit n'est pas definissable, et l'organe le dit.
+def test_un_merge_en_conflit_reste_juge_sur_ses_fichiers_non_conflits(tmp_path):
+    """Un merge en conflit rend rc=1 mais `merge-tree --write-tree` ecrit
+    quand meme l'arbre fusionne en premiere ligne : les fichiers non conflits
+    (dont les attestations ajoutees des deux cotes) y figurent, et l'arbre
+    est jugeable. Le rejeter comme illisible rendait l'inversion
+    ordinal/date invisible exactement sur les PRs dont la base avait avance
+    (#34050 : #32015 portait 0031-2026-12-13 pendant que `main` portait deja
+    0030-2026-12-17).
 
     Le conflit est construit comme un vrai conflit : les DEUX cotes modifient
     le meme fichier depuis la meme base (une seule partie modifiee se fusionne
@@ -243,9 +245,53 @@ def test_un_merge_en_conflit_reste_illisible_et_ne_pretend_pas_etre_propre(tmp_p
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "pr modifie")
 
-    with pytest.raises(GitError):
-        merge_tree_sha("main", "pr", repo)
+    sha = merge_tree_sha("main", "pr", repo)
+    assert len(sha) == 40 and all(c in "0123456789abcdef" for c in sha)
 
     data = _run_organ(repo, "main", "pr")
-    assert data["merged_unreadable"], data
+    assert data["merged_checked"] is True
+    assert data["merged_unreadable"] is None, data
+    assert data["merged_ref"] == sha
+    # Aucune collision twin n'est introduite par ce merge : la porte reste
+    # verte, mais pour une raison MESUREE, pas parce que l'arbre etait
+    # declare illisible.
     assert data["merged_reasons"] == []
+    assert data["gate_fail"] is False, data
+
+
+def test_un_merge_en_conflit_juge_l_inversion_ordinal_date(tmp_path):
+    """Le cas #34050, rejoue : la base porte 0030 du 17/12, la tete ajoute
+    0031 du 13/12 (saine seule, saine seule cote base), et les deux cotes
+    modifient le meme fichier hors registre. L'arbre de fusion porte
+    l'inversion : la porte refuse, conflit ou non."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _write_registry(repo, {
+        "0030-2026-12-17-a.yaml": "date: '2026-12-17'\n",
+    })
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "branch", "pr")
+    _write_registry(repo, {"0030-2026-12-17-a.yaml": "date: 'main'\n"})
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "main modifie")
+    _git(repo, "checkout", "-q", "pr")
+    _write_registry(repo, {
+        "0030-2026-12-17-a.yaml": "date: 'pr'\n",
+        "0031-2026-12-13-b.yaml": "date: '2026-12-13'\n",
+    })
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "pr ajoute 0031")
+
+    data = _run_organ(repo, "main", "pr")
+    assert data["merged_checked"] is True
+    assert data["merged_unreadable"] is None, data
+    assert data["gate_fail"] is True, data
+    inversions = [r for r in data["merged_reasons"]
+                  if r["kind"] == "ordinal_date_inversion"]
+    assert len(inversions) == 1, data
+    assert inversions[0]["pair"] == PAIR
+    assert inversions[0]["index"] == "0031"
+    assert inversions[0]["top_date"] == "2026-12-13"
+    assert inversions[0]["recent_date"] == "2026-12-17"
