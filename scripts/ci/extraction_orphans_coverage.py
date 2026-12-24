@@ -127,7 +127,24 @@ NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
 # de Physique, #28764) : des fixtures de test figes et l'organe + son test,
 # qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
 # consommateurs vivants -- les exposer bloquerait tout deplacement.
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_PREFIXES = (
+    "scripts/tests/fixtures/",
+    # Le DOSSIER des registres de cette garde (#34505) : un registre
+    # d'exemptions cite par construction des chemins RETIRES (c'est son
+    # objet) ; le signaler comme un consommateur vivant bloquerait tout
+    # deplacement. Meme classe que `rename-ledger.d/` (cf. la regle de
+    # ci-dessus) : on ne reecrit pas l'historique pour apaiser un linter,
+    # on declare qu'un registre n'est pas un consommateur.
+    #
+    # Exemption par PREFIXE et non par chemin exact : chaque fichier du
+    # dossier porte ses propres exemptions, et les inscrire une a une
+    # recreerait le point de conflit que le dossier supprime (deux PR de
+    # renommage editant le meme registre). Mesure du 2026-12-24 : le
+    # renommage temoin de `scripts/notebook_tools/tests/test_rename_notebooks.py`
+    # drape 5 consommateurs sur `main` et 6 sur la branche (le fichier de
+    # registre en sus) ; apres l'exemption, la branche drape les MEMES 5.
+    "scripts/ci/extraction_orphans.d/",
+)
 
 
 # Les trois REGISTRES d'exemptions ne sont PLUS des litteraux de ce module

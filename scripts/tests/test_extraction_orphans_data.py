@@ -151,3 +151,25 @@ def test_le_module_de_decision_ne_lit_aucun_fichier():
     assert "import pathlib" not in (
         REPO_ROOT / "scripts" / "ci" / "extraction_orphans_coverage.py"
     ).read_text(encoding="utf-8")
+
+def test_le_dossier_des_registres_nest_pas_un_consommateur_vivant():
+    """TEMOIN : un fichier du dossier des registres cite par construction des
+    chemins RETIRES (c'est son objet) ; la garde ne doit pas le signaler comme
+    un consommateur orphelin.
+
+    Mesure du 2026-12-24 (renommage temoin de
+    `scripts/notebook_tools/tests/test_rename_notebooks.py`) : `main` drape 5
+    consommateurs, la branche sans exemption en drape 6 -- le fichier de
+    registre en sus. L'exemption est donc STRUCTURELLE (prefixe du dossier),
+    pas fichier par fichier : inscrire chaque fichier du dossier dans le
+    registre recreerait le point de conflit que le dossier supprime.
+    """
+    registres = data.load_registries()
+    jour = datetime.date(2026, 12, 24)
+    fichiers = sorted((REPO_ROOT / "scripts" / "ci" / "extraction_orphans.d").glob("*.json"))
+    assert fichiers, "le dossier des registres est vide"
+    for fichier in fichiers:
+        chemin = fichier.relative_to(REPO_ROOT).as_posix()
+        assert cov.is_historical_record(chemin, jour, registres), chemin
+    # CONTROLE NEGATIF : un registre portant AILLEURS n'est pas un registre.
+    assert not cov.is_historical_record("scripts/ci/extraction_orphans_data.py", jour, registres)
