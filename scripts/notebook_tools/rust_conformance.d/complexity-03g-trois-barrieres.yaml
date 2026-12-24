@@ -1,0 +1,474 @@
+# Conformité différentielle de Complexity-03g-Trois-Barrieres (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c23_text : lignes déclarées par la spec (#34300, Tolerances, cellule 23) : réconciliation de séquences -- absent côté Rust : « La note ne porte pas (encore) », « cette section n'est pas versionnee dans le depot » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « Entrees mentionnant le plan de Fano », « - Conjecture: seat-intake-1 proposed L-meta-1146 » (3 ligne(s) retirée(s) côté Rust) ; 18 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 4 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : absentes côté Rust ; propres à Rust -- 1 mesure de séquence
+- name: "Complexity-03g-Trois-Barrieres"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_registre_natif_des_trois_sources
+      description: "« Registre natif des trois sources : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Registre\\ natif\\ des\\ trois\\ sources\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Registre\\ natif\\ des\\ trois\\ sources\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Registre\\ natif\\ des\\ trois\\ sources\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 2 : «  » contre « degre maximal : 4 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_n
+      description: "« n = » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_degre_maximal
+      description: "« degre maximal : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^degre\\ maximal\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^degre\\ maximal\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^degre\\ maximal\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_fonctions_de_degre_n_la_parite_et_ses_pr
+      description: "« fonctions de degre n (la parite et ses proches) : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^fonctions\\ de\\ degre\\ n\\ \\(la\\ parite\\ et\\ ses\\ proches\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^fonctions\\ de\\ degre\\ n\\ \\(la\\ parite\\ et\\ ses\\ proches\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^fonctions\\ de\\ degre\\ n\\ \\(la\\ parite\\ et\\ ses\\ proches\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_seg1
+      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*(?m:^cout\\ decideur\\ de\\ degre\\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*(?m:^cout\\ decideur\\ de\\ degre\\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 3 : « …                   0,5000  oui            hors de portee » contre « …                   0.5000  oui            hors de portee » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_seg2
+      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^cout\\ decideur\\ de\\ degre\\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)(?:.*?)(?m:^cout\\ decideur\\ de\\ sensib\\.:\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^cout\\ decideur\\ de\\ degre\\ \\ :\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)(?:.*?)(?m:^cout\\ decideur\\ de\\ sensib\\.:\\ +\\d+(?:[.,]\\d+)?\\ ms\\ pour\\ 65536\\ tables\\ \\(4\\ variables\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 2 : « …      population = 0,5000 | pseudo = 0,5195 | ecart = +0,62 … » contre « …      population = 0.5000 | pseudo = 0.5195 | ecart = +0.62 … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_comparaison_population_complete_65536_fo
+      description: "« Comparaison population complete (65536 fonctions) / famille pseudo-aleatoire (K = » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^Comparaison\\ population\\ complete\\ \\(65536\\ fonctions\\)\\ /\\ famille\\ pseudo\\-aleatoire\\ \\(K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^Comparaison\\ population\\ complete\\ \\(65536\\ fonctions\\)\\ /\\ famille\\ pseudo\\-aleatoire\\ \\(K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^Comparaison\\ population\\ complete\\ \\(65536\\ fonctions\\)\\ /\\ famille\\ pseudo\\-aleatoire\\ \\(K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_reference
+      description: "« Reference : » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^Reference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^Reference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^Reference\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_n
+      description: "« n = » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 diffère du texte Python (ligne 2 : « …         : moyenne 2,687, max 7, part des tirages a 7 : 0,00… » contre « …         : moyenne 2.675, max 7, part des tirages a 7 : 0.00… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_monde_a_plan_de_fano_7_points
+      description: "« monde A -- plan de Fano (7 points) : » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^monde\\ A\\ \\-\\-\\ plan\\ de\\ Fano\\ \\(7\\ points\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^monde\\ A\\ \\-\\-\\ plan\\ de\\ Fano\\ \\(7\\ points\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^monde\\ A\\ \\-\\-\\ plan\\ de\\ Fano\\ \\(7\\ points\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_test_naturel_cardinalite
+      description: "« test naturel (cardinalite)  : » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^test\\ naturel\\ \\(cardinalite\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^test\\ naturel\\ \\(cardinalite\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^test\\ naturel\\ \\(cardinalite\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_degre_algebrique_de_l_indicateur
+      description: "« degre algebrique de l'indicateur : » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^degre\\ algebrique\\ de\\ l'indicateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^degre\\ algebrique\\ de\\ l'indicateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^degre\\ algebrique\\ de\\ l'indicateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_n
+      description: "« n = » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_borne_de_comptage_majorant_grossier
+      description: "« borne de comptage (majorant grossier) : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^borne\\ de\\ comptage\\ \\(majorant\\ grossier\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^borne\\ de\\ comptage\\ \\(majorant\\ grossier\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^borne\\ de\\ comptage\\ \\(majorant\\ grossier\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_cloture_exhaustive_mesuree
+      description: "« cloture exhaustive mesuree : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^cloture\\ exhaustive\\ mesuree\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^cloture\\ exhaustive\\ mesuree\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^cloture\\ exhaustive\\ mesuree\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23 : séquence identique au jumeau Python après réconciliation des lignes déclarées (18 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34300, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A(Note\\ de\\ doctrine\\ \\(versionnee\\ dans\\ le\\ depot\\)\\ :\\ registres\\-de\\-preuves\\-externes\\.md)[ \\t]*(?:\\r\\n|\\r|\\n)Fenetre\\ relevee\\ :\\ 30\\ entrees\\ \\->\\ 13\\ lemma_proposed,\\ 13\\ lemma_checked,\\ 4\\ lemma_refuted[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Regles\\ du\\ protocole\\ relevees\\ dans\\ la\\ note\\ \\(source\\ a\\ cote\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R1\\ \\ Le\\ noyau\\ revérifie,\\ sans\\ axiome\\ hors\\ des\\ trois\\ standards[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ The\\ checker\\ builds\\ the\\ file\\ in\\ a\\ pinned\\ environment,\\ has\\ the\\ kernel\\ verify\\ it\\ a\\ second\\ time,\\ and\\ accepts\\ it\\ only\\ if\\ it\\ proves\\ exactly\\ the\\ recorded\\ statement\\ and\\ rests\\ on\\ no\\ gap\\ and\\ no\\ axiom\\ outside\\ the\\ standard\\ three\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R2\\ \\ Le\\ juge\\ ne\\ juge\\ pas\\ la\\ \\*\\*fidélité\\*\\*\\ de\\ l'énoncé[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ What\\ it\\ cannot\\ decide\\ is\\ whether\\ a\\ statement\\ says\\ what\\ its\\ plain\\ sentence\\ says:\\ an\\ orchestrator\\ that\\ did\\ not\\ write\\ it\\ reads\\ that\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R3\\ \\ Écrire\\ et\\ valider\\ sont\\ deux\\ rôles[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Orchestrators\\ write;\\ the\\ checker\\ rules\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R4\\ \\ Réfuter,\\ c'est\\ vérifier\\ la\\ \\*\\*négation\\*\\*[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Refuted:\\ L\\-meta\\-10041\\ is\\ false:\\ its\\ negation,\\ L\\-meta\\-10042,\\ is\\ checked\\.\\ »\\ \\ \\ \\[feed\\.atom\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R5\\ \\ Un\\ contre\\-exemple\\ a\\ le\\ \\*\\*même\\ statut\\*\\*\\ qu'une\\ preuve[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ …\\ a\\ counterexample\\ to\\ one\\ of\\ our\\ own\\ claims\\ is\\ recorded\\ with\\ the\\ same\\ standing\\ as\\ a\\ proof\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R6\\ \\ Le\\ papier\\ ne\\ fait\\ pas\\ un\\ résultat[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Only\\ a\\ step\\ that\\ survives\\ that\\ is\\ handed\\ to\\ builder\\ agents,\\ who\\ write\\ it\\ in\\ Lean\\ for\\ the\\ checker\\.\\ Nothing\\ argued\\ on\\ paper\\ is\\ shown\\ as\\ a\\ result\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)La\\ note\\ ne\\ porte\\ pas\\ \\(encore\\)\\ le\\ releve\\ des\\ entrees\\ du\\ plan\\ de\\ Fano\\ :[ \\t]*(?:\\r\\n|\\r|\\n)cette\\ section\\ n'est\\ pas\\ versionnee\\ dans\\ le\\ depot\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)NOTRE\\ calcul\\ \\(section\\ 4\\)\\ \\ :\\ \\|E\\|\\ \\+\\ tau\\ \\-\\ 1\\ =\\ 27\\ sur\\ le\\ graphe\\ de\\ Heawood\\ reconstruit\\ ici[ \\t]*(?:\\r\\n|\\r|\\n)LEUR\\ enonce\\ \\(registre\\)\\ \\ \\ \\ :\\ une\\ borne\\ en\\ forme\\ etoile\\ sur\\ une\\ famille\\ de\\ circuits[ \\t]*(?:\\r\\n|\\r|\\n)=>\\ deux\\ enonces\\ distincts\\ ;\\ le\\ registre\\ n'est\\ ni\\ verifie\\ ni\\ repris\\ par\\ ce\\ carnet\\.[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A(Note\\ de\\ doctrine\\ \\(versionnee\\ dans\\ le\\ depot\\)\\ :\\ registres\\-de\\-preuves\\-externes\\.md)[ \\t]*(?:\\r\\n|\\r|\\n)Fenetre\\ relevee\\ :\\ 30\\ entrees\\ \\->\\ 13\\ lemma_proposed,\\ 13\\ lemma_checked,\\ 4\\ lemma_refuted[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Regles\\ du\\ protocole\\ relevees\\ dans\\ la\\ note\\ \\(source\\ a\\ cote\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R1\\ \\ Le\\ noyau\\ revérifie,\\ sans\\ axiome\\ hors\\ des\\ trois\\ standards[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ The\\ checker\\ builds\\ the\\ file\\ in\\ a\\ pinned\\ environment,\\ has\\ the\\ kernel\\ verify\\ it\\ a\\ second\\ time,\\ and\\ accepts\\ it\\ only\\ if\\ it\\ proves\\ exactly\\ the\\ recorded\\ statement\\ and\\ rests\\ on\\ no\\ gap\\ and\\ no\\ axiom\\ outside\\ the\\ standard\\ three\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R2\\ \\ Le\\ juge\\ ne\\ juge\\ pas\\ la\\ \\*\\*fidélité\\*\\*\\ de\\ l'énoncé[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ What\\ it\\ cannot\\ decide\\ is\\ whether\\ a\\ statement\\ says\\ what\\ its\\ plain\\ sentence\\ says:\\ an\\ orchestrator\\ that\\ did\\ not\\ write\\ it\\ reads\\ that\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R3\\ \\ Écrire\\ et\\ valider\\ sont\\ deux\\ rôles[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Orchestrators\\ write;\\ the\\ checker\\ rules\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R4\\ \\ Réfuter,\\ c'est\\ vérifier\\ la\\ \\*\\*négation\\*\\*[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Refuted:\\ L\\-meta\\-10041\\ is\\ false:\\ its\\ negation,\\ L\\-meta\\-10042,\\ is\\ checked\\.\\ »\\ \\ \\ \\[feed\\.atom\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R5\\ \\ Un\\ contre\\-exemple\\ a\\ le\\ \\*\\*même\\ statut\\*\\*\\ qu'une\\ preuve[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ …\\ a\\ counterexample\\ to\\ one\\ of\\ our\\ own\\ claims\\ is\\ recorded\\ with\\ the\\ same\\ standing\\ as\\ a\\ proof\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ R6\\ \\ Le\\ papier\\ ne\\ fait\\ pas\\ un\\ résultat[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \\ \\ «\\ Only\\ a\\ step\\ that\\ survives\\ that\\ is\\ handed\\ to\\ builder\\ agents,\\ who\\ write\\ it\\ in\\ Lean\\ for\\ the\\ checker\\.\\ Nothing\\ argued\\ on\\ paper\\ is\\ shown\\ as\\ a\\ result\\.\\ »\\ \\ \\ \\[how\\.html\\][ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrees\\ mentionnant\\ le\\ plan\\ de\\ Fano\\ \\(verbatim,\\ releve\\ de\\ la\\ note\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\-\\ Conjecture:\\ seat\\-intake\\-1\\ proposed\\ L\\-meta\\-11463:\\ A\\ step\\ toward:\\ Fano\\ plane:\\ a\\ circuit\\ of\\ at\\ most\\ 27\\ AND/OR\\ gates\\ of\\ fan\\-in\\ two\\ \\(distinct\\ earlier\\ wires\\)\\ computes\\ incidence\\ and\\ has\\ a\\ double…\\ \\(step\\ 2\\ of\\ 2\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\-\\ Conjecture:\\ seat\\-intake\\-1\\ proposed\\ L\\-meta\\-11461:\\ A\\ step\\ toward:\\ Fano\\ plane:\\ a\\ circuit\\ of\\ at\\ most\\ 27\\ AND/OR\\ gates\\ of\\ fan\\-in\\ two\\ \\(distinct\\ earlier\\ wires\\)\\ computes\\ incidence\\ and\\ has\\ a\\ double…\\ \\(step\\ 1\\ of\\ 2\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)NOTRE\\ calcul\\ \\(section\\ 4\\)\\ \\ :\\ \\|E\\|\\ \\+\\ tau\\ \\-\\ 1\\ =\\ 27\\ sur\\ le\\ graphe\\ de\\ Heawood\\ reconstruit\\ ici[ \\t]*(?:\\r\\n|\\r|\\n)LEUR\\ enonce\\ \\(registre\\)\\ \\ \\ \\ :\\ une\\ borne\\ en\\ forme\\ etoile\\ sur\\ une\\ famille\\ de\\ circuits[ \\t]*(?:\\r\\n|\\r|\\n)=>\\ deux\\ enonces\\ distincts\\ ;\\ le\\ registre\\ n'est\\ ni\\ verifie\\ ni\\ repris\\ par\\ ce\\ carnet\\.[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c23_fenetre_relevee
+      description: "« Fenetre relevee : » de la cellule 23, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^Fenetre\\ relevee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^Fenetre\\ relevee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "(?m:^Fenetre\\ relevee\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_notre_calcul_section_4
+      description: "« NOTRE calcul (section 4)  : » de la cellule 23, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^NOTRE\\ calcul\\ \\(section\\ 4\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^NOTRE\\ calcul\\ \\(section\\ 4\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "(?m:^NOTRE\\ calcul\\ \\(section\\ 4\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « …e_propriete renvoie null » contre « …e_propriete renvoie None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 1 : « …orne_etoile renvoie null » contre « …orne_etoile renvoie None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « …nes_utilite renvoie null » contre « …nes_utilite renvoie None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
