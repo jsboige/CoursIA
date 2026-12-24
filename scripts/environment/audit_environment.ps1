@@ -1,4 +1,4 @@
-#!/usr/bin/env powershell
+﻿#!/usr/bin/env powershell
 # =============================================================================
 # AUDIT TECHNIQUE ENVIRONNEMENT NOTEBOOKS - CoursIA
 # =============================================================================

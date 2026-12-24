@@ -49,6 +49,26 @@ def test_placeholder_base_en_position_est_un_bornage():
     assert cas.scope_tokens(["python", "check.py", "{base_ref}"]) == ["{base_ref}"]
 
 
+def test_placeholder_merge_base_est_un_bornage():
+    """L'ancre du delta (point de branchement) borne le verdict a la PR.
+
+    Un organe dont la CLI n'a pas de `--base` (`--compare-base` chez
+    `check_notebook_link_render.py`) ne peut porter le bornage que par
+    l'ancre : le moteur calcule `git merge-base <base_ref> <tete>` et le
+    garde compare cette ancre a la tete. Sans ce jeton, la declaration
+    `diff_bounded=True` serait traitee comme non corroboree alors que le
+    verdict EST un delta.
+    """
+    assert cas.scope_tokens(
+        ["python", "check.py", "--compare-base", "{merge_base}"]
+    ) == ["{merge_base}"]
+
+
+def test_placeholder_merge_base_ne_donne_pas_de_bornage_a_un_argv_vide():
+    """Le jeton ne pardonne pas : un argv sans ancre reste sans bornage."""
+    assert cas.scope_tokens(["python", "check.py", "--compare-base", "main"]) == []
+
+
 def test_placeholder_apres_un_jeton_nest_qu_un_bornage():
     """Apres `--base`, le placeholder n'en est que la VALEUR."""
     assert cas.scope_tokens(["python", "check.py", "--base", "{base_ref}"]) == [

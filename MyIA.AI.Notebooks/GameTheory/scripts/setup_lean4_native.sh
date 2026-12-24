@@ -14,6 +14,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ELAN_HOME="${ELAN_HOME:-$HOME/.elan}"
 LEAN4_VENV="${LEAN4_VENV:-$HOME/.lean4-venv}"
 LEAN_TOOLCHAIN="$(tr -d '[:space:]' < "$SCRIPT_DIR/../game_theory_lean/lean-toolchain")"
+SERIES_TOOLCHAIN="$(tr -d '[:space:]' < "$SCRIPT_DIR/../../SymbolicAI/Lean/lean-toolchain")"
 
 if [[ "${1:-}" == "--check" ]]; then
     errors=0
@@ -34,6 +35,16 @@ if [[ "${1:-}" == "--check" ]]; then
         echo "[OK] REPL: $ELAN_HOME/bin/repl"
     else
         echo "[ERROR] REPL absent: $ELAN_HOME/bin/repl"
+        errors=$((errors + 1))
+    fi
+    # Les notebooks de SymbolicAI/Lean sans lake suivent leur propre toolchain.
+    series_repl="$ELAN_HOME/bin/repl-${SERIES_TOOLCHAIN##*:v}"
+    if [[ "$SERIES_TOOLCHAIN" == "$LEAN_TOOLCHAIN" ]]; then
+        :
+    elif [[ -x "$series_repl" ]]; then
+        echo "[OK] REPL de la série SymbolicAI/Lean: $series_repl"
+    else
+        echo "[ERROR] REPL de la série SymbolicAI/Lean absent: $series_repl"
         errors=$((errors + 1))
     fi
     if [[ -x "$LEAN4_VENV/bin/python3" ]] && \

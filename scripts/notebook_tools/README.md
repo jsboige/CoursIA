@@ -22,6 +22,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Anti-banner / hygiene** | `environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
 | **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
 | **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
+| **Census Semantic Kernel** | `sk_surface_census.py` | Surface Semantic Kernel **reellement utilisee** par les cellules de code de chaque carnet, et correspondance Microsoft Agent Framework **verifiee par introspection** du paquet installe (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) — cartographie de la migration SK → MAF (#34061) |
 | **Extraction & parsing** | `notebook_tools.py`, `notebook_helpers.py`, `notebook_lint.py`, `extract_notebook_skeleton.py`, `count_exercises.py`, `count_notebooks_by_series.py`, `expand_catalog_markers.py`, `golden_set.yml`, `golden_set.lock.txt` | CLI multi-famille + helpers parsing + golden set |
 | **C# / .NET persistence** | — (archivés : `_exec_bdd_csharp.py`, `_fix_gt15b_compilation.py`, `_fix_lean34_unused_vars.py` → `scripts/notebook_tools/_archive/`) | Diagnostic + fix cibles C# specifiques (GT-15, Lean34) ; voir `_archive/README.md` (palier 1 #18153, 2026-10-01) |
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
@@ -697,6 +698,24 @@ les paires Search/CSP, SMT/Z3, SemanticWeb, Probas/InferNET). Voir
 `docs/reference/twin-parity.md` pour la procedure complete.
 
 ---
+
+## Cartographier la surface Semantic Kernel par carnet (#34061)
+
+`sk_surface_census.py` mesure, **carnet par carnet**, la surface Semantic Kernel reellement utilisee par les **cellules de code**, et verifie chaque correspondance Microsoft Agent Framework annoncee par **introspection** du paquet installe. Il alimente le §7 de [`docs/reference/agentic-engines-deep-eval.md`](../../docs/reference/agentic-engines-deep-eval.md) (cartographie de la migration SK → MAF).
+
+```bash
+# Tableaux markdown prets a coller (legende des correspondances + table par carnet)
+python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --markdown
+
+# Donnees brutes
+python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --json
+```
+
+**Regle d'extraction — litterale, sans jugement.** Un symbole entre dans la surface s'il est importe depuis `semantic_kernel` (module ou sous-module), s'il est reference comme attribut `semantic_kernel.<attr>`, ou s'il est reference apres son import. Le commentaire de fin de ligne n'est pas une importation ; un symbole importe d'un autre module n'est pas de la surface SK. Aucun carnet n'est deduit d'un autre.
+
+**Quatre etats de correspondance, distincts par nature.** `PRESENT` : la cible existe dans le paquet installe. `ABSENT` : la cible n'est pas resoluble **localement** (paquet non installe, API renommee) — donc **a verifier** ailleurs, pas a conclure. `SANS_EQUIVALENT` : la correspondance est **connue absente**. `NON_CARTOGRAPHIÉ` : le symbole n'est pas encore dans la table — la table est incomplete, ce qui n'est pas la meme chose qu'une absence d'equivalent.
+
+Le temoin est `tests/test_sk_surface_census.py` : il fixe la regle d'extraction et la forme des correspondances, sans exiger ni `agent_framework` ni le reseau.
 
 ## Scanners structurels (l'axe **PEDAGOGIE**)
 
