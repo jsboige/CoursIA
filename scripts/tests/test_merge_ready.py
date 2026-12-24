@@ -3843,7 +3843,8 @@ def test_changes_requested_posterieur_retire_l_approbation(tmp_path):
         ]
     )
     _, lines, _ = run_organ(tmp_path, ScriptedRunner(views={123: view}))
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    # Lue, et refusee : son motif n'est pas celui d'une PR jamais lue (#33864).
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_verdict_concerns_en_corps_posterieur_retire_l_approbation(tmp_path):
@@ -3857,7 +3858,7 @@ def test_verdict_concerns_en_corps_posterieur_retire_l_approbation(tmp_path):
         ]
     )
     _, lines, _ = run_organ(tmp_path, ScriptedRunner(views={123: view}))
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_commented_sans_verdict_posterieur_ne_retire_pas_l_approbation(tmp_path):
@@ -4080,7 +4081,7 @@ def test_17437_approve_surf_rest_typee_latest_wins(tmp_path):
         ],
     )
     _, lines, _ = run_organ(tmp_path, runner)
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_17437_approve_app_d_une_autre_lane_ne_compte_pas(tmp_path):

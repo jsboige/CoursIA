@@ -200,6 +200,26 @@ Trois lectures :
 - **Le momentum change beaucoup d'une fenêtre à l'autre** : Sharpe 0,336 en F1, 0,728 en F2. En F1, ses cinq premiers contributeurs portent 88 % de son gain.
 - **`quality` fait jeu égal avec le signal en F1, puis décroche en F2.** Le rendement du flux pris seul fait un peu mieux en Sharpe en F1 (0,684 contre 0,666), un peu moins bien en CAGR (14,1 % contre 14,8 %). En F2, il tombe à 0,369. C'est donc en F2 que l'exigence d'une hausse fait la différence.
 
+#### Contrôle : les jumeaux tiennent-ils vraiment autant de titres que le signal ?
+
+« À nombre de titres égal » se vérifie. À chaque rééquilibrage, `top_n` rend **au plus** `n` titres, `n` étant l'effectif du signal ce jour-là : un jumeau ne peut donc jamais en tenir plus que le signal. Il pourrait en tenir **moins**, si moins de `n` candidats avaient un score.
+
+Le contrôle n'utilise que des relevés déjà produits, sans nouveau backtest :
+
+- pour le signal, l'effectif **date par date** (courbe `Selection` des backtests `73a98fad48a3ba00fc8dc7c5ddc71794` en F1 et `fcada2e99c9144cb973b7893cd7fe3be` en F2) ;
+- pour chaque jumeau, la statistique `Effectif` de son backtest : la moyenne arrondie au dixième, avec le minimum et le maximum. Elle est la même pour `value`, `momentum` et `quality`.
+
+| Fenêtre | Rééquilibrages | Total des titres du signal | `Effectif` de chaque jumeau | Total possible pour un jumeau | Écart absolu maximal à une date |
+| --- | --- | --- | --- | --- | --- |
+| F1 2012-2018 | 28 | 380 | 13,6 (6-24) | 380 | **0** |
+| F2 2019-2026 | 31 | 429 | 13,8 (4-33) | 427 à 429 | **2 au plus** |
+
+**En F1, l'égalité est exacte à chaque date.** Une moyenne qui s'arrondit à 13,6 sur 28 dates demande au moins 379,4 titres, donc 380. Le signal en compte 380 en tout, et un jumeau n'en a jamais plus que lui, à aucune date : à total égal, les effectifs sont égaux partout.
+
+**En F2, il peut manquer deux titres au plus à un jumeau, sur l'ensemble des 31 dates.** Une moyenne qui s'arrondit à 13,8 demande au moins 426,25 titres, donc 427, contre 429 pour le signal. Les relevés conservés ne disent pas si ces deux titres manquent ni à quelle date. Ils excluent en revanche les dates extrêmes. Le jumeau atteint 33 titres, ce qui n'est possible que le 3 avril 2023, où le signal en a 33. Il ne descend jamais sous 4, l'effectif du signal en juillet 2021, en octobre 2021 et en janvier 2022. Aux autres dates, le signal tient 28 titres au plus : un manque supposerait moins de 28 candidats classés sur au moins 200, ce qui est peu vraisemblable. La courbe `Selection` des backtests des jumeaux donnerait la réponse date par date.
+
+**Le verdict FRAGILE ne change pas.** Contre `momentum`, il vient de F2, où le momentum devance le signal. S'il lui manquait un ou deux titres, il l'aurait devancé avec un peu moins de titres, pas avec plus. Une réserve : le contrôle suppose que les données de QuantConnect n'ont pas changé entre les backtests du signal (18/12) et ceux des jumeaux (19/12).
+
 ### Suite 4 : un portefeuille élargi, `wide`
 
 Le bras `wide` garde les règles du signal sauf une : l'exercice intermédiaire n'est plus exigé. Il suffit que le dernier exercice batte celui d'il y a deux ans en ventes et en rendement du flux, sans hausse du levier. Tout titre du signal entre donc aussi dans `wide`. Trois étapes étaient prévues : `wide` contre les pairs (4a), puis sans ses cinq plus gros contributeurs (4b), puis sous le stress de la suite 1, mais seulement si 4a et 4b tiennent (4c).
