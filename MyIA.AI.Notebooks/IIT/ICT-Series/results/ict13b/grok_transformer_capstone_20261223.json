@@ -1,7 +1,9 @@
 {
-  "note": "Capstone micro/macro du grokking — mesuré sur GPU 2 (myia-ai-01, bus 72:00.0), 5 graines. Verdict par graine + verdict de cluster. Les traces par graine (~303 Ko chacune) restent hors dépôt : MyIA.AI.Notebooks/IIT/ICT-Series/results/grok_transformer/ (gitignoré, régénérable par scripts/train_grok_transformer.py).",
+  "note": "Capstone micro/macro du grokking — mesuré sur GPU 2 (myia-ai-01, bus 72:00.0), 5 graines. Verdict par graine + verdict de cluster, **recalculés depuis les traces** le 24/12/2026 (aucun réentraînement) après alignement de la co-localisation sur le protocole (tolerance 300 pas = trois points de mesure de part et d'autre, LOG_EVERY 100). Les traces par graine (~303 Ko chacune) restent hors dépôt : MyIA.AI.Notebooks/IIT/ICT-Series/results/grok_transformer/ (gitignoré, régénérable par scripts/train_grok_transformer.py --recompute-traces).",
   "issue": "#7258 (piece 3) — capstone #7259",
   "source_commit": "af9335685dc6045461025f1c97e85203be1313c5",
+  "lecture": "Le macro-grok est présent et reproductible (5/5 graines grokke, pas 1900, 1900, 1900, 2000, 2100, médiane 1900, accuracy de test ~0,999). La co-localisation macro est **partielle et dépendante du proxy** : à la tolérance du protocole (300 pas), `1 − te_acc` colocalise sur 4/5 graines, `‖w‖²` sur 4/5, le code `Fisher-MDL` sur 3/5, la `Fisher trace` sur 2/5, la `pred-zlib` sur 0/5 — soit 3, 2, 4, 4 puis 0 plis sur 5 selon la graine. Les micro-ignitions (concentration Gini des hidden states au token STOP) sont 1 par graine et ne co-localisent PAS avec le grok point (micro-coloc=False sur les 5 graines) : 0/5 CAPSTONE_CONFIRMED, verdict de cluster SIGNATURE_ABSENT — le cadre s'affaiblit, sans qu'aucune graine ne reste en NO_GROK. Aucun proxy n'a été non mesuré sur ce run (`n_proxys_non_measures` = 0) : l'absence de signature n'est pas un artefact d'instrument.",
+  "rejouer": "CUDA_VISIBLE_DEVICES=2 python MyIA.AI.Notebooks/IIT/ICT-Series/scripts/train_grok_transformer.py   (recalcul seul, sans GPU) : python MyIA.AI.Notebooks/IIT/ICT-Series/scripts/train_grok_transformer.py --recompute-traces 20261223_181744 --out-dir MyIA.AI.Notebooks/IIT/ICT-Series/results/grok_transformer",
   "run_timestamp": "20261223_181744",
   "device": "cuda",
   "config": {
@@ -30,6 +32,7 @@
         "pz": 1300.0,
         "1-te": 2000.0
       },
+      "macro_fold_errors": {},
       "macro_colocated_count": 3,
       "micro_ignitions": [
         {
@@ -38,8 +41,9 @@
           "length": 5
         }
       ],
+      "micro_concentration_measuree": true,
       "micro_colocated_with_grok": false,
-      "tolerance_steps": 297,
+      "tolerance_steps": 300.0,
       "verdict": "SIGNATURE_ABSENT"
     },
     {
@@ -52,6 +56,7 @@
         "pz": 700.0,
         "1-te": 2000.0
       },
+      "macro_fold_errors": {},
       "macro_colocated_count": 2,
       "micro_ignitions": [
         {
@@ -60,30 +65,9 @@
           "length": 5
         }
       ],
+      "micro_concentration_measuree": true,
       "micro_colocated_with_grok": false,
-      "tolerance_steps": 297,
-      "verdict": "SIGNATURE_ABSENT"
-    },
-    {
-      "seed": 7,
-      "grok_step": 1900,
-      "macro_folds": {
-        "wn": 1700.0,
-        "ftr": 2200.0,
-        "fmdl": 2200.0,
-        "pz": 1200.0,
-        "1-te": 2000.0
-      },
-      "macro_colocated_count": 2,
-      "micro_ignitions": [
-        {
-          "center_step": 4000.0,
-          "peak": 0.622932804863161,
-          "length": 5
-        }
-      ],
-      "micro_colocated_with_grok": false,
-      "tolerance_steps": 297,
+      "tolerance_steps": 300.0,
       "verdict": "SIGNATURE_ABSENT"
     },
     {
@@ -96,7 +80,8 @@
         "pz": 1500.0,
         "1-te": 2100.0
       },
-      "macro_colocated_count": 1,
+      "macro_fold_errors": {},
+      "macro_colocated_count": 4,
       "micro_ignitions": [
         {
           "center_step": 4000.0,
@@ -104,8 +89,33 @@
           "length": 5
         }
       ],
+      "micro_concentration_measuree": true,
       "micro_colocated_with_grok": false,
-      "tolerance_steps": 297,
+      "tolerance_steps": 300.0,
+      "verdict": "SIGNATURE_ABSENT"
+    },
+    {
+      "seed": 7,
+      "grok_step": 1900,
+      "macro_folds": {
+        "wn": 1700.0,
+        "ftr": 2200.0,
+        "fmdl": 2200.0,
+        "pz": 1200.0,
+        "1-te": 2000.0
+      },
+      "macro_fold_errors": {},
+      "macro_colocated_count": 4,
+      "micro_ignitions": [
+        {
+          "center_step": 4000.0,
+          "peak": 0.622932804863161,
+          "length": 5
+        }
+      ],
+      "micro_concentration_measuree": true,
+      "micro_colocated_with_grok": false,
+      "tolerance_steps": 300.0,
       "verdict": "SIGNATURE_ABSENT"
     },
     {
@@ -118,6 +128,7 @@
         "pz": 1600.0,
         "1-te": 300.0
       },
+      "macro_fold_errors": {},
       "macro_colocated_count": 0,
       "micro_ignitions": [
         {
@@ -126,8 +137,9 @@
           "length": 5
         }
       ],
+      "micro_concentration_measuree": true,
       "micro_colocated_with_grok": false,
-      "tolerance_steps": 297,
+      "tolerance_steps": 300.0,
       "verdict": "SIGNATURE_ABSENT"
     }
   ],
@@ -136,17 +148,17 @@
     "n_capstone_confirmed": 0,
     "n_signature_absent": 5,
     "n_no_grok": 0,
+    "n_proxys_non_measures": 0,
+    "n_graines_concentration_non_measuree": 0,
     "grok_steps": [
       1900,
       1900,
-      1900,
       2000,
+      1900,
       2100
     ],
     "grok_step_median": 1900.0,
     "cluster_verdict": "SIGNATURE_ABSENT"
   },
-  "verdict": "SIGNATURE_ABSENT",
-  "lecture": "Le macro-grok est présent et reproductible (5/5 graines, grok au step médian 1900, accuracy de test ~0,999). Les micro-ignitions (concentration Gini des hidden states au token STOP) sont 1 par graine et ne co-localisent PAS avec le grok point (micro-coloc=False sur les 5 graines) : 0/5 CAPSTONE_CONFIRMED, verdict de cluster SIGNATURE_ABSENT — le cadre s'affaiblit, sans qu'aucune graine ne reste en NO_GROK.",
-  "rejouer": "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python MyIA.AI.Notebooks/IIT/ICT-Series/scripts/train_grok_transformer.py --seeds 0 1 7 42 99 --steps 4000"
+  "verdict": "SIGNATURE_ABSENT"
 }

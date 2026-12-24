@@ -254,14 +254,17 @@ def train_one_seed(
                 stop_rep = model.stop_representation(ev_a, ev_b).cpu().numpy()
             # concentration Gini par dimension sur le set d'eval : (eval_n, d_model).
             # concentration_series attend (T, K) ; ici T = eval_n, K = d_model.
+            # Pas de repli silencieux : une panne de l'instrument se lirait sinon
+            # comme une concentration nulle, donc comme une signature absente.
+            # L'echec remonte ; la concentration non mesuree est notee NaN.
             try:
                 conc_series = WS.concentration_series(stop_rep, metric="gini")
-                conc_mean = float(np.mean(conc_series)) if conc_series.size else 0.0
-                conc_per_ckpt.append(conc_series)
             except Exception:
-                conc_mean = 0.0
-                conc_per_ckpt.append(np.zeros(eval_n))
-
+                conc_series = np.full(eval_n, np.nan)
+            conc_mean = (float(np.mean(conc_series))
+                         if conc_series.size and np.all(np.isfinite(conc_series))
+                         else None)
+            conc_per_ckpt.append(conc_series)
             preds = prediction_string(model, ev_a, ev_b)
             row = dict(
                 step=step,
@@ -305,11 +308,16 @@ def grok_step_of(rows: List[dict], tr_thresh: float = 0.95,
     return None
 
 
-def macro_folds(rows: List[dict]) -> dict:
+def macro_folds(rows: List[dict]) -> Tuple[dict, dict]:
     """Pli de Thom (fold_in_compressibility_curve) sur chaque proxy K macro.
 
     Reprend les 5 proxys du notebook ICT-13b §3 : ||w||^2, Fisher trace,
     Fisher-MDL, pred-zlib, 1 - test_acc. Renvoie le fold_step de chaque.
+
+    Un proxy dont le pli n'a pas pu etre calcule est **non mesure** : sa valeur
+    est ``None`` et la raison est rendue dans le second dictionnaire. Le repli
+    silencieux (zeros) est interdit : une panne de l'instrument se lirait
+    sinon comme une absence de signature.
     """
     steps = np.array([r["step"] for r in rows], dtype=float)
     wn = np.array([r["wn"] for r in rows], dtype=float)
@@ -320,37 +328,46 @@ def macro_folds(rows: List[dict]) -> dict:
     fmdl = 0.5 * np.log2(1.0 + (ftr * wn) / max(n_params, 1))
 
     folds = {}
+    errors = {}
     for name, vals in [
         ("wn", wn), ("ftr", ftr), ("fmdl", fmdl), ("pz", pz), ("1-te", 1.0 - te),
     ]:
         try:
             rep = BTY.fold_in_compressibility_curve(steps, vals, smooth=3)
             folds[name] = rep.get("fold_step")
-        except Exception:
+        except Exception as exc:
             folds[name] = None
-    return folds
+            errors[name] = f"{type(exc).__name__}: {exc}"
+    return folds, errors
 
 
 def micro_ignitions(seed_result: dict, q_thresh: float = 0.9,
-                    persistence: int = 3) -> Tuple[List[dict], np.ndarray]:
+                    persistence: int = 3) -> Tuple[List[dict], np.ndarray, bool]:
     """Micro-ignitions sur la concentration des hidden states, cross-checkpoint.
 
     On moyenne la concentration Gini sur le set d'eval a chaque checkpoint ->
     serie temporelle (n_checkpoints,). ``ignition_events`` detecte les fenetres
     persistantes au-dessus du quantile ``q_thresh`` (seuil documente, calibre
     sur la distribution empirique de ``conc``, cf workspace.ignition_events).
+
+    Renvoie (ignitions, serie, mesure) : ``mesure`` est False quand la
+    concentration n'a pas pu etre mesuree sur un checkpoint — on ne conclut
+    alors **rien** sur les micro-ignitions (une absence d'ignition ne vaut pas
+    une absence de signature).
     """
     conc_stack = seed_result.get("conc_stack")
     if conc_stack is None:
-        return [], np.array([])
+        return [], np.array([]), False
     # moyenne sur le set d'eval (axis 0 = exemples) -> (n_checkpoints,)
     conc_t = conc_stack.mean(axis=0)
+    if not np.all(np.isfinite(conc_t)):
+        return [], conc_t, False
     threshold = float(np.quantile(conc_t, q_thresh))
     igns = WS.ignition_events(conc_t, threshold=threshold, persistence=persistence)
-    return igns, conc_t
+    return igns, conc_t, True
 
 
-def capstone_verdict_one_seed(seed_result: dict) -> dict:
+def capstone_verdict_one_seed(seed_result: dict, tol_steps: int = 300) -> dict:
     """Verdict capstone pour une seed : co-localisation micro/macro.
 
     Macro-grok : fold de ||w||^2 (proxy structurel qui co-localise avec le grok
@@ -358,16 +375,19 @@ def capstone_verdict_one_seed(seed_result: dict) -> dict:
     Micro-ignition : ignitions de concentration sur les hidden states.
 
     Capstone confirme si une ignition micro tombe pres du grok_step (|ecart|
-    <= tolerance_checkpoints). Sinon : signature absente (cadre affaibli, honnete).
+    <= ``tol_steps``). Sinon : signature absente (cadre affaibli, honnete).
+
+    ``tol_steps`` vaut par defaut 300 pas : trois points de mesure de part et
+    d'autre, les checkpoints etant espaces de 100 pas (LOG_EVERY = 100).
     """
     rows = seed_result["rows"]
     steps = [r["step"] for r in rows]
     grok_step = grok_step_of(rows)
-    folds = macro_folds(rows)
-    igns, conc_t = micro_ignitions(seed_result)
+    folds, fold_errors = macro_folds(rows)
+    igns, conc_t, conc_measured = micro_ignitions(seed_result)
     ckpt_step = np.array(steps, dtype=float)
-    # tolerance = 3 checkpoints de part et d'autre (LOG_EVERY * 3 steps).
-    tol = (steps[1] - steps[0]) * 3 if len(steps) > 1 else 300
+    # Tolerance = 3 points de mesure de part et d'autre (3 * LOG_EVERY = 300 pas).
+    tol = float(tol_steps)
 
     ign_steps = []
     coloc = False
@@ -389,8 +409,10 @@ def capstone_verdict_one_seed(seed_result: dict) -> dict:
         "seed": seed_result["seed"],
         "grok_step": grok_step,
         "macro_folds": folds,
+        "macro_fold_errors": fold_errors,
         "macro_colocated_count": n_macro,
         "micro_ignitions": ign_steps,
+        "micro_concentration_measuree": conc_measured,
         "micro_colocated_with_grok": coloc,
         "tolerance_steps": tol,
         "verdict": verdict,
@@ -403,13 +425,21 @@ def aggregate_seeds(capstones: List[dict]) -> dict:
     Capstone confirme au niveau cluster si >= 50% des seeds voient une
     co-localisation micro/macro. Sinon : signature absente (cadre affaibli),
     resultat honnete que l'issue #7258 accepte.
+
+    Les proxys **non mesures** et les concentrations non mesurees sont
+    comptes et rendus : ils ne sont jamais silentement convertis en zeros.
     """
     n = len(capstones)
     confirmed = sum(1 for c in capstones if c["verdict"] == "CAPSTONE_CONFIRMED")
     no_grok = sum(1 for c in capstones if c["verdict"] == "NO_GROK")
     absent = sum(1 for c in capstones if c["verdict"] == "SIGNATURE_ABSENT")
     grok_steps = [c["grok_step"] for c in capstones if c["grok_step"] is not None]
-    if confirmed >= max(1, n // 2):
+    non_measured = sum(len(c.get("macro_fold_errors", {})) for c in capstones)
+    conc_non_measuree = sum(1 for c in capstones
+                            if not c.get("micro_concentration_measuree", True))
+    # Seuil de confirmation : au moins la moitie des graines (>= 50 %), pas
+    # « la moitie arrondie inferieure » : 2 sur 5 ne vaut pas 50 %.
+    if confirmed * 2 >= n:
         cluster = "CAPSTONE_CONFIRMED"
     elif no_grok == n:
         cluster = "NO_GROK_ANY_SEED"
@@ -420,6 +450,8 @@ def aggregate_seeds(capstones: List[dict]) -> dict:
         "n_capstone_confirmed": confirmed,
         "n_signature_absent": absent,
         "n_no_grok": no_grok,
+        "n_proxys_non_measures": non_measured,
+        "n_graines_concentration_non_measuree": conc_non_measuree,
         "grok_steps": grok_steps,
         "grok_step_median": float(np.median(grok_steps)) if grok_steps else None,
         "cluster_verdict": cluster,
@@ -429,6 +461,74 @@ def aggregate_seeds(capstones: List[dict]) -> dict:
 # =========================================================================== #
 #  CLI                                                                         #
 # =========================================================================== #
+
+def recompute_from_traces(run_ts: str, out_dir: Path, tol_steps: int,
+                          curated_out: Optional[str] = None,
+                          curated_meta: Optional[str] = None) -> dict:
+    """Recalcule le verdict capstone depuis les traces deja mesurees.
+
+    Aucun reentrainement : on relit les ``<ts>_seed<seed>.json`` et on rejoue
+    ``capstone_verdict_one_seed`` / ``aggregate_seeds`` avec le code courant.
+    Les traces d'origine ne sont jamais modifiees : la sortie est un fichier
+    distinct ``<ts>_summary_recalcule.json``.
+
+    ``curated_out`` ecrit l'artefact publie (mesures seules, jamais relues a la
+    main) ; ``curated_meta`` est un JSON de prose (note, issue, lecture,
+    rejouer) repris tel quel.
+    """
+    summary_path = out_dir / f"{run_ts}_summary.json"
+    with open(summary_path, encoding="utf-8") as fh:
+        old_summary = json.load(fh)
+
+    capstones: List[dict] = []
+    seed_files: List[str] = []
+    for seed_path in sorted(out_dir.glob(f"{run_ts}_seed*.json")):
+        with open(seed_path, encoding="utf-8") as fh:
+            sr = json.load(fh)
+        if sr.get("conc_stack") is not None:
+            sr["conc_stack"] = np.asarray(sr["conc_stack"], dtype=float)
+        cap = capstone_verdict_one_seed(sr, tol_steps=tol_steps)
+        capstones.append(cap)
+        seed_files.append(str(seed_path))
+        print(f"  seed {cap['seed']:>3} : {cap['verdict']} "
+              f"(grok@{cap['grok_step']}, {cap['macro_colocated_count']} folds colocalises, "
+              f"tolerance={cap['tolerance_steps']:.0f} pas)")
+
+    agg = aggregate_seeds(capstones)
+    out = {
+        "timestamp": run_ts,
+        "recomputed_from": seed_files,
+        "source_summary": str(summary_path),
+        "config": old_summary.get("config", {}),
+        "tolerance_steps": float(tol_steps),
+        "capstones_per_seed": capstones,
+        "cluster": agg,
+    }
+    out_path = out_dir / f"{run_ts}_summary_recalcule.json"
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=2)
+    print(f"\nRecalcul -> {out_path}")
+    print(f"  cluster={agg['cluster_verdict']} "
+          f"({agg['n_capstone_confirmed']}/{agg['n_seeds']} confirmees, "
+          f"{agg['n_proxys_non_measures']} proxys non mesures)")
+
+    if curated_out:
+        meta = {}
+        if curated_meta:
+            with open(curated_meta, encoding="utf-8") as fh:
+                meta = json.load(fh)
+        curated = dict(meta)
+        curated["run_timestamp"] = run_ts
+        curated["device"] = old_summary.get("device", "cuda")
+        curated["config"] = old_summary.get("config", {})
+        curated["capstones_per_seed"] = capstones
+        curated["cluster"] = agg
+        curated["verdict"] = agg["cluster_verdict"]
+        with open(curated_out, "w", encoding="utf-8") as fh:
+            json.dump(curated, fh, indent=2, ensure_ascii=False)
+        print(f"Artefact publie -> {curated_out}")
+    return out
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -446,7 +546,21 @@ def main():
     parser.add_argument("--device", default=None,
                         help="Force 'cpu' ou 'cuda'. Defaut : cuda si dispo.")
     parser.add_argument("--out-dir", default=str(RESULTS_DIR))
+    parser.add_argument("--recompute-traces", default=None,
+                        help="Recalcule le verdict depuis les traces <ts>_seed*.json "
+                             "de --out-dir (aucun reentrainement).")
+    parser.add_argument("--curated-out", default=None,
+                        help="Ecrit l'artefact publie (mesures recalculees) a ce chemin.")
+    parser.add_argument("--curated-meta", default=None,
+                        help="JSON de prose repris tel quel dans l'artefact publie.")
     args = parser.parse_args()
+
+    if args.recompute_traces:
+        out_dir = Path(args.out_dir)
+        recompute_from_traces(args.recompute_traces, out_dir, 3 * args.log_every,
+                              curated_out=args.curated_out,
+                              curated_meta=args.curated_meta)
+        return
 
     if args.smoke:
         args.seeds = [0]
@@ -490,7 +604,7 @@ def main():
         seed_files.append(str(seed_path))
         print(f"  -> ecrit {seed_path} ({len(sr['rows'])} checkpoints)")
 
-        cap = capstone_verdict_one_seed(sr)
+        cap = capstone_verdict_one_seed(sr, tol_steps=3 * args.log_every)
         capstones.append(cap)
         print(f"  CAPSTONE seed {seed}: {cap['verdict']} "
               f"(grok@{cap['grok_step']}, {cap['macro_colocated_count']} macro-folds colocalises, "
