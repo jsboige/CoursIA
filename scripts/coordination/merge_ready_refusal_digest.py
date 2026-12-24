@@ -26,7 +26,8 @@ regardee, ni un incident du harnais :
 Classe           Ce que c'est
 ===============  ===========================================================
 ``refus``        la PR a ete evaluee et refusee (motifs : ``hold:...``,
-                 ``no-coordinator-approval``, ``draft``, ``scope:...``)
+                 ``no-coordinator-approval``, ``coordinator-changes-requested``,
+                 ``draft``, ``scope:...``)
 ``succes``       ``merged``, ``would-merge``, ``replay-ok``
 ``non_juge``     ``unevaluated`` (arret de passe, budget de duree),
                  ``timeout:...`` (delai depasse), ``base-modified-race``

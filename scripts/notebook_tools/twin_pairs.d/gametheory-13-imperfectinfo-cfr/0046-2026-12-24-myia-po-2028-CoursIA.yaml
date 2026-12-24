@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: b99e482b8e811d07e438bea7c84382d12ab84576
+csharp_sha: fcebc2f4ff09a01d1af49697c2bd67be245bfdb8
+content_python_sha: 66bb3172de61e83c7104688e4cb068781a34b54f1d2f437da6a070fee0f53cf2
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: '#30244 : cote C# seul edite, markdown seul (liens de fratrie vers le jumeau
+  C# et libelles) ; cellules code et sorties inchangees ; cotes Python et Rust non
+  modifies. Relu : texte integral des cellules modifiees cote C#, et radicaux des
+  cibles repointees retrouves cote Python (sauf le renvoi vers 09-BackwardInduction,
+  propre au cote C#).'
+audit_kind: manual

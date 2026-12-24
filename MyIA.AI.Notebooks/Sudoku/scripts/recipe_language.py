@@ -54,6 +54,10 @@ l'ensemble lui-meme (`ALS`) et le candidat commun restreint de deux ensembles
 (`RESTRICTED_COMMON`). La recette d'ALS-XZ est courte parce que l'ensemble est
 emballe dans un terminal, quelle que soit sa taille.
 
+La version 6 ajoute quatre symboles pour Sue de Coq : le noyau pris sur une
+intersection (`CORE`), un secteur de la ligne ou du bloc (`SECTOR`, deux fois),
+l'absence de candidat commun aux secteurs (`DISJOINT`) et le compte exact des
+candidats sur l'ensemble (`COUNT_LOCKED`).
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
@@ -135,6 +139,12 @@ LINKS: Final[Mapping[str, str]] = {
     "ALS": "ensemble presque verrouille : k cases d'une meme unite portant k+1 valeurs",
     "RESTRICTED_COMMON": "un candidat commun dont toutes les places d'un ensemble "
                          "voient toutes celles de l'autre",
+    "CORE": "deux ou trois cases de l'intersection d'une ligne et d'un bloc portant "
+            "au moins deux candidats de plus que de cases",
+    "SECTOR": "cases de la ligne ou du bloc, hors de l'intersection, qui partagent "
+              "un candidat avec le noyau",
+    "DISJOINT": "deux ensembles de cases sans candidat commun",
+    "COUNT_LOCKED": "un ensemble de cases portant autant de candidats que de cases",
 }
 
 #: Guards et hypotheses.
@@ -181,7 +191,7 @@ _NO_SUFFIX: Final[frozenset[str]] = frozenset(
     {"U", "L", "C", "B", "X", "P", "K", "V", "ONLY", "SEES", "NOSEES", "DIAG",
      "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE",
      "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "ENDPOINT_CONFLICTS",
-     "ALS", "RESTRICTED_COMMON",
+     "ALS", "RESTRICTED_COMMON", "CORE", "SECTOR", "DISJOINT", "COUNT_LOCKED",
      "PLACE", "ELIM", "ELIM_U"}
 )
 
@@ -291,7 +301,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 32 regles de l'organe, transcrites depuis
+#: Recettes des 33 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
@@ -380,6 +390,9 @@ RECIPES: Final[Mapping[str, Recipe]] = {
         Recipe("als_xz",
                ("ALS", "ALS", "RESTRICTED_COMMON", "SEES", "SEES"),
                "ELIM", "inference_trace.py:1992-2062"),
+        Recipe("sue_de_coq",
+               ("CORE", "SECTOR", "SECTOR", "DISJOINT", "COUNT_LOCKED", "SEES"),
+               "ELIM", "inference_trace.py:2064-2146"),
     )
 }
 
