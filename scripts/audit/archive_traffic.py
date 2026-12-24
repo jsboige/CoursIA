@@ -8,6 +8,8 @@ ce délai, les quatre séries qu'il expose sont effacées et ne peuvent plus
 être relues.
 
 - `GET /repos/{depot}/traffic/views` -- vues par jour, totales et uniques ;
+  lu une seconde fois avec `per=week`, car les visiteurs uniques d'une
+  semaine ne se déduisent pas de ceux de ses jours ;
 - `GET /repos/{depot}/traffic/clones` -- clones par jour, totaux et uniques ;
 - `GET /repos/{depot}/traffic/popular/referrers` -- sites référents ;
 - `GET /repos/{depot}/traffic/popular/paths` -- pages populaires.
@@ -66,7 +68,7 @@ import sys
 import urllib.error
 import urllib.request
 from collections.abc import Iterable, Sequence
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -89,6 +91,7 @@ API_GITHUB = "https://api.github.com"
 VERSION_API = "2022-11-28"
 
 SORTE_VUES = "views"
+SORTE_VUES_SEMAINE = "views_week"
 SORTE_CLONES = "clones"
 SORTE_REFERENTS = "referrers"
 SORTE_PAGES = "paths"
@@ -190,6 +193,13 @@ class TrafficApi:
             raise ErreurApi("réponse inattendue sur /traffic/views")
         return list(payload.get("views") or [])
 
+    def vues_par_semaine(self) -> list[dict]:
+        """Vues par semaine (totales et uniques), du lundi au dimanche."""
+        payload = self._point("/traffic/views?per=week")
+        if not isinstance(payload, dict):
+            raise ErreurApi("réponse inattendue sur /traffic/views?per=week")
+        return list(payload.get("views") or [])
+
     def clones_par_jour(self) -> list[dict]:
         """Clones par jour (totaux et uniques)."""
         payload = self._point("/traffic/clones")
@@ -284,6 +294,26 @@ def _serie_journaliere(sortie: str, entrees: Iterable[Any]) -> list[dict]:
     return enregistrements
 
 
+def _semaines_closes(semaines: list[dict], jours: list[dict]) -> list[dict]:
+    """Ne garde que les semaines entières de la série hebdomadaire.
+
+    GitHub rend aussi les semaines coupées par le bord de sa fenêtre : la
+    première porte alors la date du premier jour gardé, pas celle d'un
+    lundi, et la dernière n'est pas finie. Archiver l'une ou l'autre
+    figerait un compte partiel, puisque l'archive est en ajout seul. Une
+    semaine est close quand un jour qui la suit est déjà servi.
+    """
+    if not jours:
+        return []
+    dernier = max(_instant_utc(jour["timestamp"]) for jour in jours)
+    closes: list[dict] = []
+    for semaine in semaines:
+        debut = _instant_utc(semaine["timestamp"])
+        if debut.weekday() == 0 and debut + timedelta(days=7) <= dernier:
+            closes.append(semaine)
+    return closes
+
+
 def _liste_nettoyee(entrees: Iterable[Any], champs: Sequence[str]) -> list[dict]:
     """Ne garde que les champs attendus d'une liste (référents, pages)."""
     nettoyes: list[dict] = []
@@ -306,18 +336,23 @@ def enregistrements_depuis_api(
     api: TrafficApi,
     instant: datetime | None = None,
 ) -> list[dict]:
-    """Construit les enregistrements des cinq séries pour la journée lue.
+    """Construit les enregistrements des six séries pour la journée lue.
 
     Les deux séries journalières (vues, clones) portent la date de leur
     propre point : l'API redonne toute sa fenêtre, ce qui permet de
-    rattraper les journées manquées. Les trois séries d'instant (sites
+    rattraper les journées manquées. La série hebdomadaire porte le lundi
+    de chaque semaine close. Les trois séries d'instant (sites
     référents, pages populaires, étoiles et forks) portent la date de la
     lecture.
     """
     maintenant = instant if instant is not None else datetime.now(timezone.utc)
     jour = _jour(maintenant)
     enregistrements: list[dict] = []
-    enregistrements += _serie_journaliere(SORTE_VUES, api.vues_par_jour())
+    vues = _serie_journaliere(SORTE_VUES, api.vues_par_jour())
+    enregistrements += vues
+    enregistrements += _semaines_closes(
+        _serie_journaliere(SORTE_VUES_SEMAINE, api.vues_par_semaine()), vues
+    )
     enregistrements += _serie_journaliere(SORTE_CLONES, api.clones_par_jour())
     enregistrements.append(
         {
@@ -418,7 +453,7 @@ def archiver(
     instant: datetime | None = None,
     simuler: bool = False,
 ) -> dict:
-    """Archive les cinq séries et rend un résumé.
+    """Archive les six séries et rend un résumé.
 
     L'écriture est en ajout seul et dédoublonnée par horodatage : les
     enregistrements dont la clef (série, jour) figure déjà dans le fichier
