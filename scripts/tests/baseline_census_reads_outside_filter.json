@@ -42,6 +42,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/ci/tests/test_flat_dirs_census_workflow.py",
       "path": "docs/reference/canon-fichiers-plats.json",
       "resolution": "racine"
@@ -747,6 +752,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_check_harness_weight_delta.py",
       "path": ".claude/rules/git-workflow.md",
       "resolution": "racine"
@@ -1108,6 +1118,11 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/reference/lean-material-map.md",
       "resolution": "racine"
     },
@@ -1409,11 +1424,6 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/ci/tests/test_check_cited_paths.py",
-      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]
