@@ -1,0 +1,10 @@
+bibliotheque: dd
+cote: python
+cibles:
+  - type: crate
+    description: Diagrammes de décision binaires.
+    crate: biodivine-lib-bdd
+    version: 0.6.3
+    amorce: :dep biodivine-lib-bdd = "=0.6.3"
+    preuve: docs/reference/rust-ecosystem-amorces.md#bdd
+    source: docs/reference/rust-ecosystem-map.md
