@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 03950a9369e519e14384af68b66bb39266c93155
+csharp_sha: d83275dc9ffbce4431ab1abf4bc74e78b5b3bf6c
+content_python_sha: 952f485239bf5d5b125867f76405d946f4bf8bd9f2c9e18899d367790dd2b54b
+content_csharp_sha: 5c7f6e017e434d5d8fbc897afce42b45d4f62b8286472abfa7bfc5d547db5270
+reason: 'Re-attestation apres fusion de main : empreintes de la paire bougees par
+  la revue du 24/12 (point 6)'
+audit_kind: manual
