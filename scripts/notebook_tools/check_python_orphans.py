@@ -90,7 +90,7 @@ from pathlib import Path
 
 if __package__:
     from . import python_orphans_analyse as analyse
-    from .python_orphans_imports import _imports_de_sources, _sources_du_carnet
+    from .dependances.python_orphans_imports import _imports_de_sources, _sources_du_carnet
 else:
     import python_orphans_analyse as analyse
     from dependances.python_orphans_imports import _imports_de_sources, _sources_du_carnet
