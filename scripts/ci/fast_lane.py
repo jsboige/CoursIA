@@ -36,6 +36,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -103,6 +104,9 @@ from fast_lane_registry import TRANCHE58  # noqa: E402
 # ouverte avant cette PR) et les 54 a 57 sur origin/main (#27611, #27544,
 # #27676, #27132).
 from fast_lane_registry import TRANCHE59  # noqa: E402
+from fast_lane_registry import TRANCHE61  # noqa: E402  # #25510, meme motif
+from fast_lane_registry import TRANCHE63  # noqa: E402  # #22209, meme motif
+from fast_lane_registry import TRANCHE64  # noqa: E402  # #22209, meme motif
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -110,6 +114,22 @@ GUARD_TIMEOUT_S = 600
 # le quota d'ecriture de l'API Checks.
 CHECK_RUN_RETRY_S = 8
 OUTPUT_LIMIT = 60000  # marge sous la limite de 65535 de l'API Checks
+# #25510 : la phase 1 lance plusieurs gardes de front. Plafond a 3 : les
+# runners maison sont bornes en CPU et en memoire, et la chaine la plus longue
+# (nav-chain, rendu markdown) borne de toute facon le gain au-dela.
+MAX_PHASE1_JOBS = 3
+
+
+def phase1_jobs() -> int:
+    """Nombre de gardes de phase 1 executes de front.
+
+    `FAST_LANE_JOBS` fixe la valeur (1 = execution en serie) ; absente ou
+    illisible, c'est le nombre de coeurs, plafonne a `MAX_PHASE1_JOBS`.
+    """
+    raw = os.environ.get("FAST_LANE_JOBS", "").strip()
+    if raw.isdigit() and int(raw) >= 1:
+        return int(raw)
+    return max(1, min(MAX_PHASE1_JOBS, os.cpu_count() or 1))
 
 # Le nom d'un garde est un NOM DE CHECK-RUN (display string), jamais un nom de
 # fichier : il peut porter des caracteres que le systeme de fichiers refuse.
@@ -1019,7 +1039,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-effects", dest="effects", action="store_false",
                         help="exclure les gardes a effets de bord (defaut)")
     parser.set_defaults(effects=False)
+    # Gardes lies au CORPS de la PR (#25510) : lances par le job qui ecoute
+    # `edited`, et par lui seul -- un nom de check-run, un emetteur.
+    parser.add_argument("--body-lane", action="store_true",
+                        help="ne lancer que les gardes dont le verdict depend "
+                             "du corps de la PR")
     args = parser.parse_args(argv)
+    if args.body_lane:
+        # La cle du cache est (arbre, base) : elle ne voit pas le corps. Un
+        # vert memorise survivrait a une edition qui le contredit.
+        args.cache = False
 
     changed = changed_files(args.base_ref)
     print(f"[fast-lane] {len(changed)} fichier(s) modifie(s) "
@@ -1065,6 +1094,17 @@ def main(argv: list[str] | None = None) -> int:
               # (#27544, #27676, #27132, #29593, #29036) ; ligne isolee,
               # meme motif.
               + TRANCHE60
+              # #25510 : tranche 61 (absorption de la fournee des workflows
+              # unitaires restants) -- ligne isolee, meme motif.
+              + TRANCHE61
+              # #22209 : tranche 63 (deux charges autonomes absorbees : le
+              # detecteur du census Pyodide et la parite des hooks) -- ligne
+              # isolee, meme motif.
+              + TRANCHE63
+              # #22209 : tranche 64 (trois advisories de label absorbées :
+              # longueur des paragraphes, alignement des jumeaux, liens des
+              # README de série) -- ligne isolée, même motif.
+              + TRANCHE64
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
@@ -1078,6 +1118,16 @@ def main(argv: list[str] | None = None) -> int:
               + RISK_KERNEL_GUARDS + TOPLEVEL_SERIES_GUARDS
               + CURRICULUM_PREREQ_GUARDS
               if not args.only or g.name == args.only]
+    if args.body_lane:
+        guards = [g for g in guards if g.body_lane]
+        print(f"[fast-lane] job du corps : {len(guards)} garde(s) dont le "
+              "verdict depend du corps de la PR")
+    else:
+        for g in guards:
+            if g.body_lane:
+                print(f"[fast-lane] hors de ce job (corps de la PR, "
+                      f"`--body-lane` seulement) : {g.name}")
+        guards = [g for g in guards if not g.body_lane]
     if args.effects:
         guards = [g for g in guards if g.commenters]
         print(f"[fast-lane] job effets de bord : {len(guards)} garde(s) a "
@@ -1152,14 +1202,20 @@ def main(argv: list[str] | None = None) -> int:
         body_path = tmp / "pr_body.txt"
         body_path.write_text(body_raw, encoding="utf-8")
         ctx["pr_body_file"] = str(body_path)
+    # Le merge-base est rempli dans TOUS les modes (#25510, tranche 61) : un
+    # garde qui mesure l'apport de la PR contre sa souche le prend dans son argv
+    # (`{merge_base}`), il n'est pas reserve aux detecteurs a effets de bord. Il
+    # part de la tete de la PR : sur la ref de fusion, la souche de `HEAD` est la
+    # base elle-meme, et l'avance de la base serait imputee a la PR. Les
+    # detecteurs a effets gardent `HEAD`, la forme de leurs workflows sources.
+    merged = git("merge-base", args.base_ref,
+                 "HEAD" if args.effects else (args.head_sha or "HEAD"))
+    ctx["merge_base"] = merged.stdout.strip() if merged.returncode == 0 else ""
     if args.effects:
         # Contexte des detecteurs a effets de bord, construit UNE fois. La
         # base est le merge-base (ce que les workflows sources utilisent),
         # pas `base_sha` : une PR basee sur un main ancien doit etre jugee
         # sur son apport, et `base_sha` sert de reference de re-scan.
-        merged = git("merge-base", args.base_ref, "HEAD")
-        ctx["merge_base"] = (merged.stdout.strip()
-                             if merged.returncode == 0 else "")
         if not ctx["merge_base"]:
             print("[fast-lane][effets] merge-base introuvable : les "
                   "detecteurs s'abstiennent, aucun verdict n'est fabrique",
@@ -1173,24 +1229,22 @@ def main(argv: list[str] | None = None) -> int:
             ctx["name_status_file"] = str(ns_path)
 
     # -- phase 1 : HEAD, aucun garde ne mute l'arbre -------------------------
-    for guard in selected:
-        if guard.commenters:
-            rc, log, failures = run_effects(guard, ctx, args.dry_run)
-            effect_failures.extend(f"{guard.name} / {f}" for f in failures)
-            results[guard.name] = (rc, log)
-            print(f"[fast-lane] effets {guard.name} : exit {rc}"
-                  f"{' (detecteur en panne)' if failures else ''}")
-            continue
+    def scan_head(guard: Guard) -> tuple[int, str, str, str | None]:
+        """Un garde de phase 1 -> (rc, log, ligne de journal, cle a memoriser).
+
+        Appelee depuis plusieurs fils (#25510) : elle ne lit que des donnees
+        figees (`ctx`, `changed`, `cache`) et n'ecrit rien de partage. Resultats,
+        cache et journal sont ecrits par le fil principal, dans l'ordre du
+        registre.
+        """
         if guard.pre_argv:
             # Pre-controle (self-test du detecteur, #11685) : un rc non nul
             # EST le verdict du garde et le scan n'est pas execute -- un
             # detecteur qui ne prouve pas qu'il tire ne doit pas rendre vert.
             rc, log = run_argv(guard.pre_argv, ctx)
             if rc != 0:
-                results[guard.name] = (rc, log)
-                print(f"[fast-lane] pre-contrôle {guard.name} : exit {rc} "
-                      "-- garde non execute")
-                continue
+                return rc, log, (f"[fast-lane] pre-contrôle {guard.name} : "
+                                 f"exit {rc} -- garde non execute"), None
         if guard.iterates_paths:
             # Fidelite aux boucles d'origine : les workflows iteratifs
             # sautent les fichiers SUPPRIMES par la PR (`[ -f "$nb" ] ||
@@ -1213,39 +1267,58 @@ def main(argv: list[str] | None = None) -> int:
                                    tuple(arg_paths))
                 hit = cache.get(key)
                 if hit is not None and hit[0] == 0:
-                    results[guard.name] = (0, hit[1])
-                    print(f"[fast-lane] cache {guard.name} : exit 0 "
-                          f"({len(arg_paths)} fichier(s), verdict reutilise)")
-                    continue
+                    return 0, hit[1], (
+                        f"[fast-lane] cache {guard.name} : exit 0 "
+                        f"({len(arg_paths)} fichier(s), verdict reutilise)"
+                    ), None
             rc, log = run_iter(guard.argv, arg_paths, ctx,
                                warn_rc=guard.warn_rc,
                                fail_on_all_warn=guard.fail_on_all_warn)
-            results[guard.name] = (rc, log)
-            print(f"[fast-lane] phase 1 {guard.name} (iter sur {len(arg_paths)} "
-                  f"fichier(s)) : exit {rc}")
-            if key is not None and rc == 0:
-                cache[key] = [rc, log]
-            continue
+            return rc, log, (f"[fast-lane] phase 1 {guard.name} (iter sur "
+                             f"{len(arg_paths)} fichier(s)) : exit {rc}"), key
         key = None
         if cache_active and not guard.delta_argv:
             key = _verdict_key(head_tree, base_sha_resolved, guard)
             hit = cache.get(key)
             if hit is not None and hit[0] == 0:
-                results[guard.name] = (0, hit[1])
-                print(f"[fast-lane] cache {guard.name} : exit 0 "
-                      "(verdict reutilise)")
-                continue
+                return 0, hit[1], (f"[fast-lane] cache {guard.name} : exit 0 "
+                                   "(verdict reutilise)"), None
         rc, log = run_argv(guard.argv, ctx)
         if guard.delta_argv:
             dest = tmp / f"{tmp_id(guard.name)}.head.json"
             dest.write_text(payload_of(log), encoding="utf-8")
-            head_json[guard.name] = str(dest)
-            print(f"[fast-lane] phase 1 (HEAD) {guard.name} : scan capture")
-        else:
+            return rc, log, (f"[fast-lane] phase 1 (HEAD) {guard.name} : "
+                             "scan capture"), None
+        return rc, log, f"[fast-lane] phase 1 {guard.name} : exit {rc}", key
+
+    # Les detecteurs a effets de bord (`commenters`) ecrivent sur la PR : ils
+    # restent en serie, a leur rang, dans le fil principal.
+    jobs = phase1_jobs()
+    pool = ThreadPoolExecutor(max_workers=jobs) if jobs > 1 else None
+    try:
+        pending = {g.name: pool.submit(scan_head, g)
+                   for g in selected if pool and not g.commenters}
+        for guard in selected:
+            if guard.commenters:
+                rc, log, failures = run_effects(guard, ctx, args.dry_run)
+                effect_failures.extend(f"{guard.name} / {f}" for f in failures)
+                results[guard.name] = (rc, log)
+                print(f"[fast-lane] effets {guard.name} : exit {rc}"
+                      f"{' (detecteur en panne)' if failures else ''}")
+                continue
+            rc, log, line, key = (pending[guard.name].result() if pool
+                                  else scan_head(guard))
+            print(line)
+            head = tmp / f"{tmp_id(guard.name)}.head.json"
+            if guard.delta_argv and line.endswith("scan capture"):
+                head_json[guard.name] = str(head)
+                continue
             results[guard.name] = (rc, log)
-            print(f"[fast-lane] phase 1 {guard.name} : exit {rc}")
             if key is not None and rc == 0:
                 cache[key] = [rc, log]
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
 
     if args.cache:
         _cache_save(cache_path, cache)
@@ -1333,8 +1406,10 @@ def main(argv: list[str] | None = None) -> int:
     # Ce qui ramene la voie rapide sur la MEME tete (mesure sur les
     # appelants, 2026-11-13) :
     #   - `reopened` -- une PR fermee puis rouverte garde son head sha
-    #     (`always-on-guards.yml:63`, `always-on-commenters.yml:48` :
+    #     (`always-on-guards.yml`, `always-on-commenters.yml:48` :
     #     `[ opened, synchronize, reopened ]`) ;
+    #   - `ready_for_review` (`always-on-guards.yml`, #25510) -- une PR
+    #     brouillon marquee prete garde son head sha ;
     #   - le rejeu d'un job sur le meme run (`gh run rerun <run> --job
     #     <job>`) ;
     #   - le `workflow_dispatch` de la voie ombre (`fast-lane-shadow.yml`),

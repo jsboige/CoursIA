@@ -382,6 +382,9 @@ def find_cabling(root: Path, script: str, channel: str) -> list[str]:
 #: Delta #29222 (2026-11-29) : `check_lib_versions.py` devient un consommateur
 #: de body (canal `LIB_VERSIONS_PR_BODY`), declare ici ; les 24 autres entrees
 #: sont inchangees (comparees une a une avec `--emit-reference`).
+#: Delta #34061 (2026-12-24) : `check_output_flood.py` devient consommateur de
+#: body (canal `cli:--pr-body-file`, porte de restauration declaree), declare
+#: ici ; les autres entrees sont inchangees.
 #: Chaque entree : canal -> `cabled_in` (workflows qui cablent reellement ce
 #: canal **pour ce script**) et, quand `cabled_in` est vide, `uncabled_reason`.
 #: Regenerer : `python scripts/ci/body_consuming_guards.py --emit-reference`,
@@ -437,12 +440,22 @@ REFERENCE: dict[str, dict[str, dict]] = {
             },
         },
     },
+    "scripts/check_lane_claim.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "lit le body avec l'etat de la PR livree (`gh pr view --json state,mergedAt,body`) ; aucun workflow ne le lui passe."
+                ),
+            },
+        },
+    },
     "scripts/check_pr_perimeter.py": {
         "channels": {
             "api-gh": {
                 "cabled_in": [],
                 "uncabled_reason": (
-                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; `perimeter-review-guard.yml` le lance en `--scan-thread`, mais ne lui passe pas le body."
+                    "va chercher le body lui-meme (`gh pr view --json body,reviews,author`, l.2486) ; la voie rapide le lance en `--scan-thread` dans `always-on-guards-edited.yml` (`--body-lane`), sans lui passer le body."
                 ),
             },
         },
@@ -585,6 +598,20 @@ REFERENCE: dict[str, dict[str, dict]] = {
                     "always-on-guards.yml",
                     "notebook-output-collapse-ratchet.yml",
                 ],
+            },
+        },
+    },
+    "scripts/notebook_tools/check_output_flood.py": {
+        "channels": {
+            "cli:--pr-body-file": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "geste local d'avant-push : `scripts/ci/fast_lane.py` "
+                    "l'appelle via `scripts/ci/fast_lane_registry.py` "
+                    "(TRANCHE2) en lui passant le body, pour la porte de "
+                    "restauration declaree (#34061) ; aucun workflow ne le "
+                    "cable, l'option sert l'appel sur poste."
+                ),
             },
         },
     },

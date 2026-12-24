@@ -12,7 +12,7 @@
 # Ce fichier melange deux regimes : `==` (pin exact) et `>=` (plancher). Les
 # quatre pins forment une CHAINE DE COMPATIBILITE verifiee le 2026-09-03,
 # reverifiee le 2026-12-14 apres l'alignement du pin `openai` (#32061) :
-#   - litellm==1.100.4 : adaptateur OpenAI-compatible valide avec Qwen Cloud.
+#   - litellm==1.109.0 : adaptateur OpenAI-compatible valide avec Qwen Cloud.
 #     Contrairement a 1.93.0, ce patch publie une wheel Windows CPython 3.10 ;
 #     l'installation du track ne requiert donc pas de toolchain Rust locale.
 #     Exigence mesuree (metadonnees PyPI, 2026-12-14) : `openai<3.0.0,>=2.20.0`.
@@ -22,7 +22,7 @@
 #     `openai` de l'image d'apprentissage (#32061), alors que 23 groupes de
 #     dependances du consolide le demandent. Exigences mesurees (metadonnees
 #     PyPI, 2026-12-14) : `google-adk==2.8.0` declare `openai<3,>=2.20` (extras
-#     `all`/`extensions`/`test`) et `litellm==1.100.4` declare
+#     `all`/`extensions`/`test`) et `litellm==1.109.0` declare
 #     `openai<3.0.0,>=2.20.0` -- 2.54.0 satisfait les deux.
 #   - google-adk==2.8.0 : runtime central du Track 2.
 #   - pydantic==2.12.5 : pin valide avec ADK 2.8 et les modeles de config du
@@ -36,7 +36,7 @@
 # un choix ou un oubli -- le lire comme tel.
 
 # === Abstraction LLM ===
-litellm==1.100.4
+litellm==1.109.0
 
 # === LangChain (06-Agents-de-Donnees) ===
 langchain>=0.3.0
@@ -81,6 +81,7 @@ kaggle>=1.6.0
 xgboost>=3.0.0
 
 # === Web Search (Day 6) ===
+requests>=2.31
 tavily-python>=0.3.0
 duckduckgo-search>=4.0.0
 

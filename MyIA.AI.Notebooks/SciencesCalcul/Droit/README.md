@@ -4,7 +4,11 @@ pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 
 [↑ Sciences et calcul](../README.md) · [Parcours de notebooks](../../README.md) · [Modèles en physique](../Physique/README.md) · [Modèles en biologie](../Biologie/README.md)
 
-# Droit — que change une exception dans un calendrier de contrats ?
+# Droit — des règles écrites aux calculs contrôlés
+
+Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose des carnets jumeaux en Python, C# et Rust, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
+
+## Que change une exception dans un calendrier de contrats ?
 
 Sur un poste fictif, un premier contrat à durée déterminée (CDD) couvre six jours d'ouverture. Le même salarié doit assurer un nouveau remplacement dès le jour suivant. Dans le carnet, le programme accepte cet enchaînement. On change une seule hypothèse de lecture du code du travail, on lui soumet les mêmes dates, et il le refuse.
 
@@ -14,22 +18,40 @@ L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le mod
 
 ## Comment lire ce README — Découverte
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les deux langages, partez du même calendrier et des mêmes hypothèses.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les langages, partez du même calendrier et des mêmes hypothèses.
 
-## Parcours principal — Licence
+## Méthode et cadrage du pilote
+
+Le parcours distingue cinq étapes :
+
+1. **Modèle** : expliciter les hypothèses et les interprétations concurrentes.
+2. **Calcul** : construire les enchaînements et rechercher un témoin maximal.
+3. **Contrôle indépendant** : confronter les résultats à des verdicts manuels et à une énumération sans mémoïsation.
+4. **Contre-témoin** : soumettre une variante volontairement fautive au même contrôle.
+5. **Statut** : distinguer les résultats mesurés, les sources citées et les questions d'interprétation ouvertes.
+
+Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée à la maîtrise d'ouvrage pour examen. Une phase A vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
+
+### Statut et gouvernance
+
+- La spécification définitive dépend des réponses de la maîtrise d'ouvrage au canevas de cadrage de #29888 : le pilote est présenté pour examen, non comme une série achevée.
+- Un carnet livré est exécuté de bout en bout avec ses sorties réelles committées ; les totaux de la série relèvent du catalogue généré, pas de ce README.
+- Les verdicts restent relatifs aux hypothèses du modèle : la série enseigne leur formalisation et leur contrôle, sans fournir de conseil juridique.
+
+## Parcours principal — Découverte
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) ou en [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans l'un des deux langages | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) |
+| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb), [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) ou [Rust](Droit-01-Successions-CDD-Recherche-Bornee-Rust.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans le langage choisi | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
 
 ### Deux questions entre deux contrats
 
-On suit un seul poste et un seul salarié. Chaque contrat a un début, une durée totale renouvellements compris et un motif choisi dans une liste réduite inspirée de l'article L. 1242-2. Les jours d'ouverture sont numérotés à partir de zéro. Un contrat de six jours qui commence au jour 0 occupe donc les jours 0 à 5. **Sa fin désigne le premier jour libre**, le jour 6.
+On suit un seul poste et un seul salarié. Chaque contrat a un début, une durée totale renouvellements compris et un motif choisi dans une liste réduite inspirée de l'article L. 1242-2. Les jours d'ouverture de l'entreprise sont numérotés à partir de zéro. Un contrat de six jours qui commence au jour 0 occupe donc les jours 0 à 5. **Sa fin désigne le premier jour libre**, le jour 6.
 
 1. **Peut-on enchaîner sans interruption ?** Pour représenter la poursuite de la relation de travail, le carnet traduit les articles L. 1243-11 et L. 1244-1 par une première condition. Si l'écart est nul, seuls les motifs « remplacement » et « saisonnier » du contrat suivant passent ce contrôle.
 2. **Combien de jours faut-il laisser libres ?** Pour étudier la carence associée à L. 1244-3, le carnet choisit comme paramètre le tiers de la durée du contrat précédent, arrondi à l'entier supérieur. Cette formule d'exercice donne deux jours après un contrat de six jours. Elle reste à confronter aux dispositions applicables.
 
-La différence entre les lectures tient à la seconde question. Dans `exemption`, le modèle dispense aussi de carence les deux motifs retenus pour l'enchaînement immédiat. Dans `toujours`, la carence s'applique à tous les motifs.
+La frontière de carence désigne l'écart minimal requis entre deux contrats pour une paire de motifs et une lecture donnée. La différence entre les lectures tient à la seconde question. Dans `exemption`, le modèle dispense aussi de carence les deux motifs retenus pour l'enchaînement immédiat. Dans `toujours`, la carence s'applique à tous les motifs.
 
 | Après six jours de contrat, quel est le motif du suivant ? | Écart minimal dans `exemption` | Écart minimal dans `toujours` |
 |---|---:|---:|
@@ -48,13 +70,13 @@ La programmation dynamique cherche ensuite le plus grand nombre de contrats que 
 | `exemption` | 12 | 24 sur 24 | 0, 2, 4, 6… |
 | `toujours` | 8 | 16 sur 24 | 0, 3, 6, 9… |
 
-La recherche maximise le **nombre de contrats**. La couverture se lit ensuite sur le témoin obtenu. Le fait qu'un enchaînement accepté par les deux conditions puisse couvrir tous les jours invite à rouvrir l'article L. 1242-1. Quel sens donner à « pourvoir durablement » un emploi ? Le programme ne fixe aucun seuil pour cette qualification.
+La recherche maximise le **nombre de contrats**. La couverture se lit ensuite sur le témoin obtenu : 24 jours couverts sur 24 si l'exemption est retenue, contre 16 si la carence est toujours exigée, soit respectivement des taux de couverture de 100 % et deux tiers. Le fait qu'un enchaînement accepté par les deux conditions puisse couvrir tous les jours invite à rouvrir l'article L. 1242-1. Quel sens donner à « pourvoir durablement » un emploi ? Le programme ne fixe aucun seuil pour cette qualification.
 
 ## Approfondissements — Licence avancée
 
 ### Quatre calendriers à juger à la main
 
-Les deux versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
+Les versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
 
 Dans chaque ligne ci-dessous, le premier contrat occupe les jours 0 à 5. Masquez les deux dernières colonnes et déduisez le verdict de l'écart et du motif du contrat suivant.
 
@@ -79,11 +101,17 @@ La variante volontairement fautive mémorise seulement le jour de fin, retient l
 
 - **Modifier le délai.** Essayez une règle de branche fictive de deux jours fixes, en lien avec L. 1244-4. Après le cas de six jours, testez une durée pour laquelle le nouveau délai diffère de l'ancien.
 - **Prédire le calendrier E.** Un contrat saisonnier de trois jours est suivi sans interruption d'un remplacement de six jours. Écrivez les deux verdicts attendus avant de les comparer au calcul.
-- **Additionner les écarts.** Complétez le calcul de l'écart cumulé et celui de la somme des carences. Dans la lecture `toujours`, pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
+- **Additionner les écarts.** Complétez `ecart_cumule` et `borne_carence_cumulee`, les calculs de l'écart cumulé et de la somme des carences. Dans la lecture `toujours`, l'écart cumulé est au moins égal à cette somme ; pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
+
+### Niches et contournements fiscaux
+
+Le carnet Droit-02, en [Python](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) ou en [Rust](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Rust.ipynb), applique la même démarche en cinq temps à un régime d'épargne **fictif**, écrit pour le carnet et inspiré de la méthode du [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb). On lit la règle article par article, on traduit chaque opération autorisée en code, puis une recherche bornée énumère les séquences licites. Elle trouve un plan que la lettre autorise sans que personne l'ait décrit. Un invariant, argumenté opération par opération et testé depuis les positions visitées, montre qu'aucune séquence ne fait mieux : c'est le plafond. On rédige alors la correction, on mesure l'effet induit qu'elle crée sur les cas légitimes, et un contre-témoin montre ce qu'une correction à moitié rédigée laisse passer.
+
+Les deux versions n'emploient que la bibliothèque standard de leur langage et proposent trois exercices. Aucune règle du carnet n'existe dans un code réel. La qualification d'une opération réelle demande le texte en vigueur, la doctrine et un examen professionnel.
 
 ## Installation — Pratique
 
-Toutes les sorties sont lisibles sur place. Les calculs se font hors ligne avec la bibliothèque standard du langage choisi. Depuis la racine du dépôt, préparez JupyterLab pour la version Python.
+Toutes les sorties sont lisibles sur place. Les calculs se font hors ligne avec la seule bibliothèque standard du langage choisi ; en Python elle comprend notamment `dataclasses`. Depuis la racine du dépôt, préparez JupyterLab pour la version Python.
 
 ```bash
 python -m venv .venv-droit
@@ -102,16 +130,22 @@ jupyter kernelspec list
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb
 ```
 
+Pour la version Rust, installez et enregistrez le noyau evcxr selon la [préparation des noyaux](../../../docs/reference/kernels-runtime.md), puis sélectionnez `rust` dans Jupyter et exécutez les cellules dans l'ordre.
+
 ## Pour aller plus loin — Recherche
 
 Le troisième exercice propose une propriété générale. Vérifier l'inégalité sur les calendriers disponibles donne des exemples. La démontrer pour toute chaîne admise par les deux conditions demanderait de préciser les hypothèses, puis de raisonner sur les contrats successifs. Le [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) permet de suivre le passage d'une recherche bornée à une preuve formelle.
 
 D'autres limites exigent de revenir aux sources. La durée totale englobe les renouvellements sans contrôler leur nombre maximal au titre de L. 1243-13. Les changements de salarié, les accords de branche effectivement applicables et la jurisprudence sur la requalification restent en dehors du modèle.
 
+### Lire un dossier sous un indice nouveau — Révision pénale
+
+Le carnet Droit-04, en [Python](Droit-04-Reouverture-Revision-Probatoire-Python.ipynb) ou en [Rust](Droit-04-Reouverture-Revision-Probatoire-Rust.ipynb), applique le même contrat des cinq points à un autre terrain : la révision d'une condamnation définitive, ouverte par l'article 622 du code de procédure pénale lorsqu'un fait nouveau ou un élément inconnu de la juridiction au jour du procès fait naître un doute sur la culpabilité. On y suit une affaire fictive, chiffrée en cotes et en facteurs de vraisemblance : un indice peut exclure, fragiliser une pièce existante ou ne rien changer. Les contrôles sont un recalcul en arithmétique exacte, un dénombrement et deux énumérations exhaustives ; le contre-témoin est l'erreur du procureur, reproduite puis corrigée. Une recherche en fichier montre l'effet de sélection d'une concordance. Les chiffres d'activité cités viennent du Rapport annuel 2025 de la Cour de cassation.
+
 ## Sources et licences
 
-Les carnets citent les articles par numéro. Ils indiquent une consultation le 3 décembre 2026 du [miroir de la base LEGI](https://github.com/lexifina/france-law), qui annonce un droit consolidé au 17 novembre 2026. Pour la construction datée du 28 octobre, le fichier `REPRODUCE.md` de cette source signale que les vérifications internes n'ont pas été relancées. Les données LEGI relèvent de la Licence Ouverte 2.0 et les outils du miroir de la licence MIT.
+Les carnets citent les articles par numéro. Ils indiquent une consultation le 3 décembre 2026 du [miroir de la base LEGI](https://github.com/lexifina/france-law), qui annonce un droit consolidé au 17 novembre 2026. Pour la construction datée du 28 octobre, le fichier `REPRODUCE.md` de cette source signale que les vérifications internes n'ont pas été relancées. Les données LEGI relèvent de la Licence Ouverte 2.0 d'Etalab et les outils du miroir de la licence MIT.
 
-Pour vérifier une version à une date donnée, consultez le [Code du travail sur Légifrance](https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006072050/) ou les données diffusées par la DILA sur [data.gouv.fr](https://www.data.gouv.fr/) et l'API Légifrance via [PISTE](https://piste.gouv.fr/). Les calculs ne téléchargent ni textes de loi ni décisions de justice.
+Pour vérifier une version à une date donnée, consultez le [Code du travail sur Légifrance](https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006072050/) ou les données diffusées par la DILA sur [data.gouv.fr](https://www.data.gouv.fr/) et l'API Légifrance via [PISTE](https://piste.gouv.fr/). Les calculs ne téléchargent ni textes de loi ni décisions de justice. Pour ce pilote, aucun texte juridique, décision ou jeu de données juridique n'est recopié dans le dépôt : les articles sont cités par numéro et consultés à la source. La qualification des sources ouvertes de la recette, notamment LEGI, KALI, ACCO, Judilibre et les six dépôts de jurisprudence Lexifina, est documentée dans l'[issue #29888](https://github.com/jsboige/CoursIA/issues/29888).
 
 [Commandes communes](../../../docs/reference/common-commands.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)

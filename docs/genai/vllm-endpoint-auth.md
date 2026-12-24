@@ -54,14 +54,14 @@ dur dans les carnets.
 |---|---|---|
 | `http://127.0.0.1:5002/v1` | 1 (`Audio-03-05-MCP-Audio-Python`) | `COMPATIBLE` (HTTP 200, 2 modèles) — le vLLM **de ce siège** |
 | `http://127.0.0.1:8001` | 1 (`_research/e2e_quant_validation`) | `AUTRE` (HTTP 404 — vLLM Z-Image, sans route `/models` OpenAI) |
-| `http://192.168.0.47:5002/v1` | 9 (`Audio-03-3`, `Audio-04-6`, `Audio-04-1`, `09c`, `09d`, `10_LocalLlama`, `10b_Inference_Mechanics`, `10c`, `24_Generative_Agents_MiniMonde`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
+| `http://192.168.0.47:5002/v1` | 9 (`Audio-03-3`, `Audio-04-6`, `Audio-04-1`, `09c`, `09d`, `Texte-10-LocalLlama-Python`, `Texte-10b-Inference_Mechanics-Python`, `10c`, `Texte-24-Generative_Agents_MiniMonde-Python`) | `COMPATIBLE` (HTTP 200, 2 modèles) |
 
 > Sortie rejouée sur l'arbre de la branche, le 2026-12-01 :
 > `[COMPATIBLE] http://127.0.0.1:5002/v1 — HTTP 200, 2 modèle(s)` ·
 > `[AUTRE] http://127.0.0.1:8001 — HTTP 404` ·
 > `[COMPATIBLE] http://192.168.0.47:5002/v1 — HTTP 200, 2 modèle(s)`.
 
-**Une mesure antérieure à 4 cibles était périmée** : le carnet `09-KernelMemory-Multimodal`
+**Une mesure antérieure à 4 cibles était périmée** : le carnet `RAG-09-KernelMemory-Multimodal-Python`
 ne désigne plus l'endpoint medium sur l'arbre courant (son repli a été renommé
 `CLAUDISH_BASE_URL` sur `main`), donc l'organe ne le découvre plus — il ne le cherchait pas
 aussi, il l'a constaté. C'est le comportement voulu : une liste recopiée aurait gardé une

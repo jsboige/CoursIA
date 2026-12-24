@@ -1,6 +1,6 @@
 """dswa_amont.py -- lectures ancrees des sorties d'amont de la serie 04-Vision.
 
-Module partage par 4.5, 4.5b et 4.5d (issue #32352).
+Module partage par 4.5, 4.5b, 4.5d (issue #32352) et 4.6c (issue #32994).
 
 Pourquoi un module partage
 ---------------------------
@@ -61,6 +61,7 @@ C44_EPOQUES = "175357eb"   # "epoque N : loss ... (T s)", une ligne par epoque
 C44_SPLIT = "dfe2fb0c"     # "train: (2000, 1, 96, 96) | val: (400, 1, 96, 96) ..."
 C45_TABLEAU = "3984d42c"   # tableau comparatif du 4.5 (une ligne par modele)
 C45B_TABLEAU = "c21a4af1"  # tableau comparatif du 4.5b (une ligne par modele)
+C46B_ANCRE = "80ec4bd7"    # ancre 4.6c : recall/confiance apres collage du patch dans 4.6b
 
 # Budget canonique du 4.4 : `EPOCHS = 12` dans sa source (temoin de test
 # `test_le_budget_attendu_suit_la_source_du_44`), donc douze lignes de journal.

@@ -2,16 +2,6 @@
   "ref": "HEAD",
   "blind_spots": [
     {
-      "test": "MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/gateway/trueskill_core.py",
-      "resolution": "dossier"
-    },
-    {
-      "test": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py",
-      "resolution": "dossier"
-    },
-    {
       "test": "scripts/audit/tests/test_build_editorial_review_card.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb",
       "resolution": "racine"
@@ -33,12 +23,22 @@
     },
     {
       "test": "scripts/ci/tests/test_changed_scripts_tests.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_changed_scripts_tests.py",
       "path": "MyIA.AI.Notebooks/NLP/README.md",
       "resolution": "racine"
     },
     {
       "test": "scripts/ci/tests/test_changed_scripts_tests.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_changed_scripts_tests.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
       "resolution": "racine"
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_lib_versions.py",
-      "path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics.ipynb",
+      "path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -163,12 +163,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_output_collapse.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -198,17 +203,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -252,16 +252,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/notebook_tools/tests/test_check_python_orphans.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/ict/__init__.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_python_orphans.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/ict/spectral.py",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/notebook_tools/tests/test_check_variant_navigation.py",
       "path": "MyIA.AI.Notebooks/Probas/README.md",
       "resolution": "racine"
@@ -288,22 +278,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_dependency_manifest.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_dependency_manifest.py",
       "path": "MyIA.AI.Notebooks/Probas/requirements.txt",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_dependency_manifest.py",
       "path": "MyIA.AI.Notebooks/Search/requirements.txt",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_dependency_manifest_refresh.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml",
       "resolution": "racine"
     },
     {
@@ -328,7 +308,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_cjk_residue.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/09_Production_Patterns.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -358,7 +338,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_md_content_loss.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -409,11 +389,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_inventory_notebook_names.py",
       "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_inventory_notebook_names.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -512,6 +487,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-amorces.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-map.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/notebook_tools/tests/test_scan_md_table_syntax.py",
       "path": "MyIA.AI.Notebooks/GameTheory/README.md",
       "resolution": "racine"
@@ -523,17 +508,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -548,12 +533,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -728,11 +713,6 @@
     },
     {
       "test": "scripts/tests/test_check_docs_links.py",
-      "path": "MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_docs_links.py",
       "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/hmm_regime_vol.py",
       "resolution": "racine"
     },
@@ -777,11 +757,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/tests/test_check_issue_concerns.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/tests/test_check_kernel_suffix_canon.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb",
       "resolution": "racine"
@@ -798,17 +773,12 @@
     },
     {
       "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_check_lane_claim.py",
       "path": "MyIA.AI.Notebooks/GenAI/FineTuning/README.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
       "resolution": "racine"
     },
     {
@@ -819,11 +789,6 @@
     {
       "test": "scripts/tests/test_check_lane_claim.py",
       "path": "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_lane_claim.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md",
       "resolution": "racine"
     },
     {
@@ -957,11 +922,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/tests/test_check_umbrella_freshness.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/ict/active_inference.py",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/tests/test_chemins_series_perimes.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
       "resolution": "racine"
@@ -983,17 +943,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_curriculum_qualification.py",
       "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
       "resolution": "racine"
     },
     {
@@ -1058,6 +1008,11 @@
     },
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
+      "path": "docs/reference/lean-notebook-lake-map.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/lean-theorem-duplicates.md",
       "resolution": "racine"
     },
@@ -1069,11 +1024,6 @@
     {
       "test": "scripts/tests/test_derived_pages_cron_workflow.py",
       "path": "docs/reference/pyodide-refus.tsv",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_derived_pages_cron_workflow.py",
-      "path": "docs/reference/lean-notebook-lake-map.md",
       "resolution": "racine"
     },
     {
@@ -1222,23 +1172,13 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_gametheory_openspiel_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_generate_release_notes.py",
       "path": "MyIA.AI.Notebooks/GenAI/README.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1262,6 +1202,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_lane_claim_locked_requires_closing_ref.py",
+      "path": "docs/reference/kernels-runtime.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_lean_cache_key_manifest.py",
       "path": ".github/actions/lean-build/action.yml",
       "resolution": "racine"
@@ -1269,6 +1214,11 @@
     {
       "test": "scripts/tests/test_lean_derived_pages_gate_workflow.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lean_python_setup_shell.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
       "resolution": "racine"
     },
     {
@@ -1294,11 +1244,6 @@
     {
       "test": "scripts/tests/test_notebook_tools_check_notebook_nav_chain.py",
       "path": "MyIA.AI.Notebooks/GenAI/README.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_notebook_tools_check_notebook_nav_chain.py",
-      "path": "MyIA.AI.Notebooks/IIT/ICT-Series/README.md",
       "resolution": "racine"
     },
     {
@@ -1353,12 +1298,12 @@
     },
     {
       "test": "scripts/tests/test_regen_quarto_render.py",
-      "path": "MyIA.AI.Notebooks/README.md",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_regen_quarto_render.py",
-      "path": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/README.md",
       "resolution": "racine"
     },
     {
@@ -1462,13 +1407,13 @@
       "resolution": "racine"
     },
     {
-      "test": "tests/test_rag02_sona_protocol.py",
-      "path": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
+      "test": "tests/test_tts_gateway_zonos3_route.py",
+      "path": "docker-configurations/services/tts-multi/gateway/routing.py",
       "resolution": "racine"
     },
     {
-      "test": "tests/test_tts_gateway_zonos3_route.py",
-      "path": "docker-configurations/services/tts-multi/gateway/routing.py",
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]

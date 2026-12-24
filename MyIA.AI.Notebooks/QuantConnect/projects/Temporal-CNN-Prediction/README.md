@@ -1,4 +1,11 @@
-# Temporal-CNN-Prediction — Où commence le futur ?
+# Temporal-CNN-Prediction — Prévoir la direction de huit ETF avec un perceptron multicouche
+
+Malgré son nom, ce projet LEAN n'utilise pas de convolution : pour chacun de huit ETF, un `MLPClassifier` de scikit-learn, réentraîné chaque mois, classe en hausse, baisse ou stabilité la variation entre le cours `i` et le cours `i + 9`, soit neuf variations, à partir de dix-huit variables calculées sur cinq, dix et vingt séances. Toutes les dix séances, le portefeuille est réparti à parts égales entre les fonds dont la probabilité de hausse dépasse 0,40. Le [carnet](research.ipynb) étudie de son côté un filtre à coefficients fixes sur SPY.
+
+**Classe d'actifs :** Actions US (8 ETF diversifiés : SPY, QQQ, IWM, XLK, XLF, XLV, DIA, EFA)
+**Cloud project ID :** aucun (exécution locale)
+
+## Où commence le futur ?
 
 Prenez trois rendements successifs, ceux de lundi, mardi et mercredi. Multipliez-les par 0,5, 0,3 et 0,2, puis additionnez. Le signal est positif. Si l’on examine maintenant le signe du rendement de mardi, que vient-on de mesurer ? Mardi entre déjà dans le calcul et il faut attendre mercredi pour connaître le signal.
 
@@ -9,6 +16,10 @@ Cette petite chronologie permet de comprendre pourquoi deux expériences du [car
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 Lisez d’abord [les deux boucles du carnet](#objectif--placer-la-décision-entre-deux-rendements). Passez ensuite [du filtre fixe au réseau entraîné](#du-filtre-fixe-au-réseau-entraîné) pour retrouver le premier et le dernier prix de la cible.
+
+## Description
+
+Prévision de direction inspirée des CNN temporels, avec un `MLPClassifier` de scikit-learn (128, 64, 32) sur des variables temporelles multi-échelles. Note : malgré le nom, le programme utilise un `MLPClassifier` et aucune couche `Conv1D`. Les variables imitent les motifs temporels d'un CNN aux échelles de 5, 10 et 20 jours. Prévision à trois classes (hausse, baisse, neutre) avec un rééquilibrage toutes les deux semaines, soit dix séances.
 
 ## Objectif — Placer la décision entre deux rendements
 
@@ -46,11 +57,31 @@ Toutes les dix séances, le programme classe les fonds dont il a obtenu une pré
 
 </details>
 
+## Paramètres de l'algorithme LEAN
+
+| Paramètre | Valeur |
+|--------|-------|
+| Modèle | `MLPClassifier` (128, 64, 32), un par fonds, réentraîné chaque mois sur 252 séances, arrêt anticipé sur 10 % des exemples |
+| Univers | 8 ETF (SPY, QQQ, IWM, XLK, XLF, XLV, DIA, EFA) |
+| Rééquilibrage | toutes les deux semaines (dix séances, `_rebalance_freq`) |
+| Cible | dix prix (`_horizon = 10`) : hausse au-dessus de +0,5 %, baisse sous −0,5 %, neutre entre les deux |
+| Seuil d'entrée | probabilité de hausse strictement supérieure à 0,40, repli sur les deux meilleurs scores |
+| Période et capital | 2015-01-01 → 2026-01-01, 100 000 dollars |
+
 ## Fichiers
+
+- `main.py` - Stratégie (v2, `MLPClassifier` sur variables temporelles)
+- `research.ipynb` - Filtre à noyau fixe (`tanh` d'une somme pondérée de trois rendements) et ses deux boucles de mesure sur SPY
 
 Comparez le noyau fixe de [research.ipynb](research.ipynb) au `MLPClassifier` de [main.py](main.py). Pour une convolution dont les coefficients sont appris, ouvrez [ML-Temporal-CNN](../ML-Temporal-CNN/README.md). Le [carnet Cloud de l’exemple 14](../../Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb) attribue au réseau Conv1D du projet `29816576` un Sharpe de 0,734. Ce chiffre ne permet pas d’évaluer le perceptron à huit fonds.
 
+Ce même carnet nomme le projet `29816576` `HandsOn-Ex14-Temporal-CNN` et lui attribue un rendement annualisé de 20,51 %.
+
 ## Exécution
+
+**Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Temporal-CNN-Prediction"`
+
+**QC Cloud :** aucun identifiant de projet n'est enregistré pour ce dossier. Copier les fichiers dans un nouveau projet QC Cloud pour exécuter.
 
 Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
 

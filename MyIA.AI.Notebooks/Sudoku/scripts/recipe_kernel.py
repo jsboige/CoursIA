@@ -250,6 +250,8 @@ NON_EXECUTABLE: frozenset[str] = frozenset({
     "P", "K", "SHARE", "RECT", "DIAG", "EMPTY", "SOLVED",
     "S", "W", "ALT", "PATH", "COLOR", "CONFLICT", "OUT",
     "NEQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE", "UNKNOWN",
+    "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "AIC_PATH", "ENDPOINT_CONFLICTS",
+    "ALS", "RESTRICTED_COMMON",
 })
 
 

@@ -19,12 +19,13 @@
 #    ces formes (`fmt_str_list`, `py_bool`) pour que la comparaison soit
 #    stricte et non « property-based ».
 #
-# Le jumeau C# n'existe pas dans le depot (la serie ArgumentAnalysis n'a pas
-# de cote .NET) : le cote C# est declare ABSENT, pas mesure.
+# Le jumeau C# existe dans le dépôt ; les 25 mesures sont extraites de ses
+# sorties commitées, avec normalisation LF pour les blocs multi-lignes.
 - name: "Argumentation-03c Semantiques de classement (h-Categoriser & fardeau)"
   family: ArgumentAnalysis
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03c-Ranking-Semantics-Python.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03c-Ranking-Semantics-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03c-Ranking-Semantics-CSharp.ipynb
   measures:
     - id: af_repr
       description: "Repr du cadre d'argumentation (arguments et attaques du fil rouge)"
@@ -33,16 +34,16 @@
       sides:
         python:
           cell: 2
-          pattern: "AF\\(args=\\[(.*?)\\], attacks=\\[(.*?)\\]\\)"
-          transform: text
+          pattern: "AF\\(args=\\[(.*?)\\], attacks="
+          transform: labels
         rust:
           cell: 2
-          pattern: "AF\\(args=\\[(.*?)\\], attacks=\\[(.*?)\\]\\)"
-          transform: text
+          pattern: "AF\\(args=\\[(.*?)\\], attacks="
+          transform: labels
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot : la serie ArgumentAnalysis n'a
-            pas de cote .NET pour ce carnet.
+          cell: 2
+          pattern: "AF\\(args=\\[(.*?)\\], attacks="
+          transform: labels
     - id: attaquants_e
       description: "attaquants de e (aucun : argument isole, temoin de force maximale)"
       tolerance: 0
@@ -50,15 +51,16 @@
       sides:
         python:
           cell: 2
-          pattern: "attaquants de e : (.*)"
+          pattern: "attaquants de e : (aucun)"
           transform: text
         rust:
           cell: 2
-          pattern: "attaquants de e : (.*)"
+          pattern: "attaquants de e : (aucun)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 2
+          pattern: "attaquants de e : (aucun)"
+          transform: text
     - id: attaquants_a
       description: "attaquants de a (une attaque, venue de y)"
       tolerance: 0
@@ -66,15 +68,16 @@
       sides:
         python:
           cell: 2
-          pattern: "attaquants de a : (\\[.*\\])"
-          transform: text
+          pattern: "attaquants de a : \\[(.*?)\\]"
+          transform: labels
         rust:
           cell: 2
-          pattern: "attaquants de a : (\\[.*\\])"
-          transform: text
+          pattern: "attaquants de a : \\[(.*?)\\]"
+          transform: labels
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 2
+          pattern: "attaquants de a : '([^']+)'"
+          transform: labels
     - id: attaquants_b
       description: "attaquants de b (trois attaques, venues de z1, z2, z3)"
       tolerance: 0
@@ -82,15 +85,16 @@
       sides:
         python:
           cell: 2
-          pattern: "attaquants de b : (\\[.*\\])"
-          transform: text
+          pattern: "attaquants de b : \\[(.*?)\\]"
+          transform: labels
         rust:
           cell: 2
-          pattern: "attaquants de b : (\\[.*\\])"
-          transform: text
+          pattern: "attaquants de b : \\[(.*?)\\]"
+          transform: labels
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 2
+          pattern: "attaquants de b : (.*?)(?:Assertions|$)"
+          transform: labels
     - id: convergence_iterations
       description: "Nombre d'iterations du point fixe h-Categoriser sur le fil rouge"
       tolerance: 0
@@ -105,8 +109,9 @@
           pattern: "Convergence en (\\d+) iterations"
           transform: int
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 5
+          pattern: "Convergence en (\\d+) iterations"
+          transform: int
     - id: classement_hcat
       description: "Classement h-Categoriser complet (les 7 lignes, ordre des ex-aequo compris)"
       tolerance: 0
@@ -114,15 +119,16 @@
       sides:
         python:
           cell: 5
-          pattern: "iterations\\.\\n\\n(.*)"
-          transform: text
+          pattern: "Convergence en \\d+ iterations\\.\\r?\\n\\r?\\n((?:  Cat\\([a-z0-9]+\\) = [\\d.]+\\r?\\n?){7})"
+          transform: text_lf
         rust:
           cell: 5
-          pattern: "iterations\\.\\n\\n(.*)"
-          transform: text
+          pattern: "Convergence en \\d+ iterations\\.\\r?\\n\\r?\\n((?:  Cat\\([a-z0-9]+\\) = [\\d.]+\\r?\\n?){7})"
+          transform: text_lf
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 5
+          pattern: "Convergence en \\d+ iterations\\.\\r?\\n\\r?\\n((?:  Cat\\([a-z0-9]+\\) = [\\d.]+\\r?\\n?){7})"
+          transform: text_lf
     - id: extension_fondee
       description: "Extension fondee de Dung sur le fil rouge (arguments acceptes)"
       tolerance: 0
@@ -137,8 +143,9 @@
           pattern: "Extension fondee : (\\[.*\\])"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 8
+          pattern: "Extension fondee : (\\[.*\\])"
+          transform: text
     - id: statut_dung_a
       description: "Statut Dung de a sur le fil rouge (OUT : rejete par l'extension)"
       tolerance: 0
@@ -153,8 +160,9 @@
           pattern: "a : statut Dung = (\\w+)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 8
+          pattern: "a : statut Dung = (\\w+)"
+          transform: text
     - id: force_hcat_a
       description: "Force h-Categoriser de a (1/(1+1) = 0.5)"
       tolerance: 0
@@ -169,8 +177,9 @@
           pattern: "a : statut Dung = \\w+  \\|  force h-Cat = ([\\d.]+)"
           transform: float
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 8
+          pattern: "a : statut Dung = \\w+  \\|  force h-Cat = ([\\d.]+)"
+          transform: float
     - id: statut_dung_b
       description: "Statut Dung de b sur le fil rouge (OUT : rejete par l'extension)"
       tolerance: 0
@@ -185,8 +194,9 @@
           pattern: "b : statut Dung = (\\w+)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 8
+          pattern: "b : statut Dung = (\\w+)"
+          transform: text
     - id: force_hcat_b
       description: "Force h-Categoriser de b (1/(1+3) = 0.25)"
       tolerance: 0
@@ -201,8 +211,9 @@
           pattern: "b : statut Dung = \\w+  \\|  force h-Cat = ([\\d.]+)"
           transform: float
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 8
+          pattern: "b : statut Dung = \\w+  \\|  force h-Cat = ([\\d.]+)"
+          transform: float
     - id: meme_statut_dung
       description: "a et b ont le meme statut Dung (tous deux OUT)"
       tolerance: 0
@@ -217,8 +228,9 @@
           pattern: "Meme statut Dung \\(a, b tous deux OUT\\) \\? (True|False)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 10
+          pattern: "Meme statut Dung \\(a, b tous deux OUT\\) \\? (True|False)"
+          transform: text
     - id: hcat_departe
       description: "h-Categoriser departage a et b (Cat(a) > Cat(b))"
       tolerance: 0
@@ -233,8 +245,9 @@
           pattern: "h-Categoriser les departe \\(Cat\\(a\\) > Cat\\(b\\)\\) \\? (True|False)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 10
+          pattern: "h-Categoriser les departe \\(Cat\\(a\\) > Cat\\(b\\)\\) \\? (True|False)"
+          transform: text
     - id: classement_fardeau
       description: "Classement par fardeau complet (en-tete et 7 lignes, ordre des ex-aequo compris)"
       tolerance: 0
@@ -242,15 +255,16 @@
       sides:
         python:
           cell: 13
-          pattern: "Classement par fardeau \\(du plus fort au plus faible\\) :\\n(.*)"
-          transform: text
+          pattern: "Classement par fardeau \\(du plus fort au plus faible\\) :\\r?\\n((?:[ \\t]*\\d+\\. [^\\r\\n]*\\r?\\n){7})"
+          transform: text_lf
         rust:
           cell: 13
-          pattern: "Classement par fardeau \\(du plus fort au plus faible\\) :\\n(.*)"
-          transform: text
+          pattern: "Classement par fardeau \\(du plus fort au plus faible\\) :\\r?\\n((?:[ \\t]*\\d+\\. [^\\r\\n]*\\r?\\n){7})"
+          transform: text_lf
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 13
+          pattern: "Classement par fardeau \\(du plus fort au plus faible\\) :\\r?\\n((?:[ \\t]*\\d+\\. [^\\r\\n]*\\r?\\n){7})"
+          transform: text_lf
     - id: accord_hcat
       description: "Accord des deux methodes, cote h-Categoriser (a avant b)"
       tolerance: 0
@@ -265,8 +279,9 @@
           pattern: "h-Cat : a avant b \\? (True|False)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 15
+          pattern: "h-Cat : a avant b \\? (True|False)"
+          transform: text
     - id: accord_fardeau
       description: "Accord des deux methodes, cote fardeau (a avant b)"
       tolerance: 0
@@ -281,8 +296,9 @@
           pattern: "Fardeau : a avant b \\? (True|False)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 15
+          pattern: "Fardeau : a avant b \\? (True|False)"
+          transform: text
     - id: cycle_iterations
       description: "Nombre d'iterations du point fixe sur le cycle a <-> b"
       tolerance: 0
@@ -297,8 +313,9 @@
           pattern: "convergence en (\\d+) iterations"
           transform: int
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "convergence en (\\d+) iterations"
+          transform: int
     - id: cycle_cat_a
       description: "Force h-Categoriser de a sur le cycle (point fixe = inverse du nombre d'or)"
       tolerance: 0
@@ -313,8 +330,9 @@
           pattern: "Cat\\(a\\) = ([\\d.]+)"
           transform: float
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "Cat\\(a\\) = ([\\d.]+)"
+          transform: float
     - id: cycle_cat_b
       description: "Force h-Categoriser de b sur le cycle (egale a celle de a)"
       tolerance: 0
@@ -329,8 +347,9 @@
           pattern: "Cat\\(b\\) = ([\\d.]+)"
           transform: float
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "Cat\\(b\\) = ([\\d.]+)"
+          transform: float
     - id: cycle_phi
       description: "Valeur theorique (sqrt(5)-1)/2 affichee a cote de la valeur mesuree"
       tolerance: 0
@@ -345,8 +364,9 @@
           pattern: "Valeur theorique \\(sqrt\\(5\\)-1\\)/2 = ([\\d.]+)"
           transform: float
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "Valeur theorique \\(sqrt\\(5\\)-1\\)/2 = ([\\d.]+)"
+          transform: float
     - id: cycle_statut_dung
       description: "Statut Dung des deux arguments du cycle (UNDEC : la semantique binaire refuse de choisir)"
       tolerance: 0
@@ -361,8 +381,9 @@
           pattern: "Statut Dung \\(fonde\\) des deux : (\\w+)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "Statut Dung \\(fonde\\) des deux : (\\w+)"
+          transform: text
     - id: cycle_extension_vide
       description: "Extension fondee du cycle : vide (l'espace avant la parenthese est reproduire tel quel)"
       tolerance: 0
@@ -377,8 +398,9 @@
           pattern: "extension fondee = (.*?)\\)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 18
+          pattern: "extension fondee = (.*?)\\)"
+          transform: text
     - id: exercice_1_stub
       description: "L'Exercice 1 est bien laisse en stub (valeur None, aucun panic)"
       tolerance: 0
@@ -387,14 +409,15 @@
         python:
           cell: 22
           pattern: "a strictement > b \\? (.*)"
-          transform: text
+          transform: text_lf
         rust:
           cell: 22
           pattern: "a strictement > b \\? (.*)"
-          transform: text
+          transform: text_lf
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 22
+          pattern: "a strictement > b \\? (.*)"
+          transform: text_lf
     - id: exercice_2_stub
       description: "L'Exercice 2 est bien laisse en stub (bandeau « Exercice 2 a completer »)"
       tolerance: 0
@@ -409,8 +432,9 @@
           pattern: "(Exercice 2 a completer)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 24
+          pattern: "(Exercice 2 a completer)"
+          transform: text
     - id: exercice_3_stub
       description: "L'Exercice 3 est bien laisse en stub (valeur None, aucun panic)"
       tolerance: 0
@@ -425,5 +449,6 @@
           pattern: "Fardeau convergent sur l'AF fil rouge \\? (.*)"
           transform: text
         csharp:
-          absent: >-
-            Pas de jumeau C# dans le depot (cf. la premiere grandeur).
+          cell: 26
+          pattern: "Fardeau convergent sur l'AF fil rouge \\? (.*)"
+          transform: text

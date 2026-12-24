@@ -9,7 +9,9 @@ depasse. Ces tests pinnent :
 - la detection des jumeaux (le parcours de l'apprenant est le cote Python) ;
 - la plus longue suite **consecutive** de cellules de code (la serie est
   mesuree sur l'ordre des cellules, pas sur un recomptage par type) ;
-- la lecture des durees declarees ;
+- la lecture de tout l'en-tete (les cellules markdown avant la premiere cellule
+  de code), et pas de la seule premiere cellule ;
+- la lecture des durees declarees (heures et minutes, borne haute) ;
 - la lecture des plafonds d'un document de profil et la detection d'un
   depassement (y compris le code de sortie non nul du point d'entree).
 
@@ -40,6 +42,10 @@ def _markdown(texte: str) -> dict:
 def _code(texte: str = "x = 1\n") -> dict:
     """Cellule de code."""
     return {"cell_type": "code", "source": texte, "metadata": {}, "outputs": [], "execution_count": None}
+
+
+#: Les trois plafonds mesurables, declares larges.
+PLAFONDS_LARGES = "plus_longue_serie_code = 5\nduree_seance_max = 120\n"
 
 
 def _ecrire(serie: Path, nom: str, cellules: list[dict]) -> Path:
@@ -91,11 +97,25 @@ def test_plus_longue_serie_code_suit_lordre() -> None:
         ("Duree estimee : 45 min\n", 45),
         ("Duree : 1 h\n", 60),
         ("duree de seance: 90 minutes\n", 90),
+        ("**Durée estimée** : 1 h 30 de lecture active\n", 90),
+        ("Durée : 1h30\n", 90),
+        ("Durée : 1,5 h\n", 90),
+        ("**Durée estimée** : 60\u201390 minutes.\n", 90),
+        ("Durée : 45-60 minutes\n", 60),
+        ("Durée : 45 min à 1 h\n", 60),
+        ("Durée : 1-2 h\n", 120),
+        ("Durée : 45 min - 3 exercices\n", 45),
+        ("Durée : 45 min - 120 cellules\n", 45),
+        ("| Angle | Durée | Public |\n|---|---|---|\n| Arrow | 45 min | L3 |\n", None),
         ("Aucun horaire ici.\n", None),
     ],
 )
 def test_duree_declaree(texte: str, attendu: int | None) -> None:
-    """La duree declaree est lue en minutes ; une heure vaut 60 minutes."""
+    """La duree est lue en minutes : heures et minutes, borne haute d'un intervalle.
+
+    Regression : « 1 h 30 » rendait 60 et « 60-90 minutes » rendait 60, donc un
+    carnet de 90 minutes passait sous un plafond de 60.
+    """
     assert mapa._duree_declaree(texte) == attendu
 
 
@@ -246,16 +266,16 @@ def test_point_d_entree_sort_non_nul_si_depassement(tmp_path: Path, capsys) -> N
 
 # --- declarations epinglees (revue Hermes du 21/12, PR #33406) -----------------
 #
-# Ces quatre tests pinnent les chiffres que le profil publie (179/122/125/38 sur
-# la serie GameTheory). Sans eux, quatre mutations de l'organe passaient la
-# suite : chacune changeait un nombre publie sans qu'aucun test ne bronche.
+# Ces tests pinnent les regles de lecture dont dependent les chiffres publies par
+# le profil (prerequis, duree, objectifs, navigation : 210/133/144/278 sur la
+# serie GameTheory). Sans eux, des mutations de l'organe changeaient un nombre
+# publie sans qu'aucun test ne bronche.
 
 
 def test_socle_seul_compte_comme_un_prerequis(tmp_path: Path) -> None:
     """« socle » seul, sans le mot « prerequis », compte comme un socle declare.
 
-    Mutation tuee : un motif de prerequis ampute de « socle » faisait perdre
-    quatre carnets de la serie reelle (179 -> 175).
+    Mutation tuee : un motif de prerequis ampute de « socle ».
     """
     serie = tmp_path / "Serie"
     serie.mkdir()
@@ -267,25 +287,47 @@ def test_socle_seul_compte_comme_un_prerequis(tmp_path: Path) -> None:
 def test_precedent_seul_compte_comme_une_navigation(tmp_path: Path) -> None:
     """Une cellule qui ne dit que « precedent » porte une navigation.
 
-    Mutation tuee : un motif de navigation ampute de « precedent » faisait
-    perdre seize carnets de la serie reelle (38 -> 22).
+    Mutation tuee : un motif de navigation ampute de « precedent ».
     """
     serie = tmp_path / "Serie"
     serie.mkdir()
     _ecrire(
         serie,
         "Serie-01-Setup-Python.ipynb",
-        [_markdown("# Setup\n\nNavigation : [<< carnet precedent](a.ipynb)\n")],
+        [_markdown("# Setup\n\n[<< carnet precedent](a.ipynb)\n")],
     )
 
     assert mapa.mesurer(serie)["declarations"]["navigation"] == 1
 
 
+@pytest.mark.parametrize(
+    ("ligne", "attendu"),
+    [
+        ("**Navigation** : [<< 4-Nash](a.ipynb) | [5b >>](b.ipynb)", 1),
+        ("Le tableau suivant donne les gains.", 0),
+        ("Navigation dans l'arbre de jeu.", 0),
+        ("Navigation dans l'arbre.\nVoir [Nash](a.ipynb).", 0),
+    ],
+)
+def test_navigation_exige_un_lien_sur_la_meme_ligne(
+    tmp_path: Path, ligne: str, attendu: int
+) -> None:
+    """La navigation est une ligne munie d'un lien, pas un mot.
+
+    Regression : l'organe cherchait « suivant » ou « precedent » ; la ligne
+    « **Navigation** : [<< ...](...) » de la serie n'etait pas vue.
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown(f"# Setup\n\n{ligne}\n")])
+
+    assert mapa.mesurer(serie)["declarations"]["navigation"] == attendu
+
+
 def test_objectifs_compte_independant_de_la_casse(tmp_path: Path) -> None:
     """« Objectifs » capitalise compte comme des objectifs declares.
 
-    Mutation tuee : une recherche sans IGNORECASE faisait tomber la serie
-    reelle de 125 a 10 objectifs.
+    Mutation tuee : une recherche sans IGNORECASE.
     """
     serie = tmp_path / "Serie"
     serie.mkdir()
@@ -298,11 +340,65 @@ def test_objectifs_compte_independant_de_la_casse(tmp_path: Path) -> None:
     assert mapa.mesurer(serie)["declarations"]["objectifs"] == 1
 
 
+@pytest.mark.parametrize(
+    ("texte", "attendu"),
+    [
+        ("**Objectifs** : calculer un point fixe.", 1),
+        ("## 1. Objectif", 1),
+        ("L'objectif pédagogique est de relier les deux lectures.", 1),
+        ("On spécifie les issues, les utilités et l'objectif du designer.", 0),
+    ],
+)
+def test_une_fonction_objectif_nest_pas_un_objectif(
+    tmp_path: Path, texte: str, attendu: int
+) -> None:
+    """Un objectif d'apprentissage est un intitule, pas le mot dans une phrase."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown(f"# Setup\n\n{texte}\n")])
+
+    assert mapa.mesurer(serie)["declarations"]["objectifs"] == attendu
+
+
+def test_entete_lu_jusqu_a_la_premiere_cellule_de_code(tmp_path: Path) -> None:
+    """Un prerequis en troisieme cellule markdown est declare.
+
+    Regression : seule la premiere cellule etait lue, et des carnets qui
+    declarent leur socle plus bas etaient publies comme des trous.
+    """
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(
+        serie,
+        "Serie-01-A-Python.ipynb",
+        [
+            _markdown("# A\n"),
+            _markdown("## Contexte\n"),
+            _markdown("### Prérequis\n- NumPy\n\n### Durée estimée : 20 minutes\n"),
+            _code(),
+        ],
+    )
+    mesures = mapa.mesurer(serie)
+    assert mesures["declarations"]["prerequis"] == 1
+    assert mesures["declarations"]["duree"] == 1
+    assert mesures["etapes_sans_prerequis"] == []
+
+
+def test_entete_sarrete_a_la_premiere_cellule_de_code() -> None:
+    """Une mention placee apres du code n'est pas une declaration d'entree."""
+    assert mapa._entete([_markdown("# A\n"), _code(), _markdown("Prérequis\n")]) == "# A\n"
+    # Un carnet qui s'ouvre sur du code garde le premier bloc markdown.
+    assert mapa._entete([_code(), _markdown("Prérequis\n"), _code(), _markdown("fin\n")]) == (
+        "Prérequis\n"
+    )
+    assert mapa._entete([_code()]) == ""
+
+
 def test_duree_maximale_est_la_plus_grande(tmp_path: Path) -> None:
     """La duree maximale declaree est la plus grande, pas la derniere de la liste.
 
     Mutation tuee : prendre le dernier element de la liste triee au lieu du
-    premier faisait tomber la duree max de la serie reelle de 120 a 15 minutes.
+    premier.
     """
     serie = tmp_path / "Serie"
     serie.mkdir()
@@ -318,8 +414,145 @@ def test_point_d_entree_sort_zero_si_conforme(tmp_path: Path) -> None:
     """Le point d'entree sort en zero quand la serie respecte les plafonds."""
     serie = tmp_path / "Serie"
     serie.mkdir()
-    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code(), _code()])
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown("Durée : 45 min\n"), _code()])
     document = tmp_path / "PROFIL.md"
-    document.write_text("cellules_code_par_carnet = 40\n", encoding="utf-8")
+    document.write_text("cellules_code_par_carnet = 40\n" + PLAFONDS_LARGES, encoding="utf-8")
 
     assert mapa.main(["--series", str(serie), "--profile", str(document)]) == 0
+
+
+# --- mesure non concluante (faux vert releve sur la PR #33406) -----------------
+#
+# Un carnet illisible comptait zero cellule et un plafond non numerique etait
+# ignore : dans les deux cas l'organe rendait 0 et « Aucun depassement ».
+
+
+def _profil(tmp_path: Path, texte: str) -> str:
+    """Ecrit un document de profil et rend son chemin."""
+    document = tmp_path / "PROFIL.md"
+    document.write_text(texte, encoding="utf-8")
+    return str(document)
+
+
+@pytest.mark.parametrize(
+    "contenu",
+    [b"{ceci n'est pas du JSON", b"\xff\xfe\x00", b"[]", b"{}", b'{"cells": null}', b'{"cells": [1]}'],
+)
+def test_cli_carnet_illisible_non_concluant(tmp_path: Path, capsys, contenu: bytes) -> None:
+    """Un carnet illisible rend 2, pas « Aucun depassement »."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code()])
+    (serie / "Serie-02-Casse-Python.ipynb").write_bytes(contenu)
+    profil = _profil(tmp_path, "cellules_code_par_carnet = 40\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.NON_CONCLUANT
+    sortie = capsys.readouterr().out
+    assert "Aucun depassement" not in sortie
+    assert "Serie-02-Casse-Python.ipynb" in sortie
+
+
+@pytest.mark.parametrize("valeur", ["abc", "nan", "inf", ""])
+def test_cli_plafond_illisible_non_concluant(tmp_path: Path, capsys, valeur: str) -> None:
+    """Un plafond declare sans nombre fini rend 2, pas « Aucun depassement »."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code(), _code()])
+    profil = _profil(tmp_path, f"cellules_code_par_carnet = {valeur}\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.NON_CONCLUANT
+    sortie = capsys.readouterr().out
+    assert "Aucun depassement" not in sortie
+    assert "plafond illisible : cellules_code_par_carnet" in sortie
+
+
+def test_cli_depassement_prime_sur_la_lacune(tmp_path: Path, capsys) -> None:
+    """Un depassement constate reste un depassement, et la lacune est dite aussi."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code(), _code()])
+    (serie / "Serie-02-Casse-Python.ipynb").write_text("{", encoding="utf-8")
+    profil = _profil(tmp_path, "cellules_code_par_carnet = 1\nplus_longue_serie_code = 5\n")
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.DEPASSEMENT
+    sortie = capsys.readouterr().out
+    assert "1 depassement(s)" in sortie
+    assert "Mesure non concluante, 2 lacune(s)" in sortie
+    assert "plafond absent du profil : duree_seance_max" in sortie
+
+
+@pytest.mark.parametrize(
+    ("carnet", "texte"),
+    [(True, "# profil sans bloc D\n"), (False, "cellules_code_par_carnet = 40\n")],
+)
+def test_cli_rien_a_comparer_non_concluant(tmp_path: Path, carnet: bool, texte: str) -> None:
+    """Un profil sans plafond, ou une serie vide, ne prouve aucune conformite."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    if carnet:
+        _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_code()])
+
+    code = mapa.main(["--series", str(serie), "--profile", _profil(tmp_path, texte)])
+    assert code == mapa.NON_CONCLUANT
+
+
+@pytest.mark.parametrize(
+    ("texte", "absents"),
+    [
+        (
+            "notions_neuves_par_etape = 3\n",
+            ["cellules_code_par_carnet", "plus_longue_serie_code", "duree_seance_max"],
+        ),
+        ("cellules_code_par_carnet = 40\nduree_seance = 120\nplus_longue_serie_code = 5\n", ["duree_seance_max"]),
+    ],
+)
+def test_cli_plafond_absent_non_concluant(
+    tmp_path: Path, capsys, texte: str, absents: list[str]
+) -> None:
+    """Chaque plafond mesurable absent (ou mal orthographie) est une lacune."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown("Durée : 45 min\n"), _code()])
+
+    code = mapa.main(["--series", str(serie), "--profile", _profil(tmp_path, texte)])
+    assert code == mapa.NON_CONCLUANT
+    sortie = capsys.readouterr().out
+    assert "Aucun depassement" not in sortie
+    signales = [cle for cle in mapa.MESURABLES if f"plafond absent du profil : {cle}" in sortie]
+    assert signales == absents
+
+
+def test_cli_plafond_de_duree_sans_duree_declaree(tmp_path: Path, capsys) -> None:
+    """Un plafond de duree qui n'a rien a comparer n'est pas un plafond respecte."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    _ecrire(serie, "Serie-01-Setup-Python.ipynb", [_markdown("# Setup\n"), _code()])
+    profil = _profil(tmp_path, "cellules_code_par_carnet = 40\n" + PLAFONDS_LARGES)
+
+    assert mapa.main(["--series", str(serie), "--profile", profil]) == mapa.NON_CONCLUANT
+    assert "duree_seance_max sans mesure" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("manquant", ["serie", "profil"])
+def test_cli_chemin_introuvable_rend_2(tmp_path: Path, capsys, manquant: str) -> None:
+    """Un chemin introuvable rend 2 et nomme le chemin, jamais 1 (depassement)."""
+    serie = tmp_path / "Serie"
+    if manquant == "profil":
+        serie.mkdir()
+    with pytest.raises(SystemExit) as sortie:
+        mapa.main(["--series", str(serie), "--profile", str(tmp_path / "absent.md")])
+    assert sortie.value.code == 2
+    assert f"{manquant} introuvable" in capsys.readouterr().err
+
+
+def test_cli_json_porte_les_lacunes(tmp_path: Path, capsys) -> None:
+    """La sortie JSON rend le meme code et nomme le carnet illisible."""
+    serie = tmp_path / "Serie"
+    serie.mkdir()
+    (serie / "Serie-01-Casse-Python.ipynb").write_text("{", encoding="utf-8")
+
+    assert mapa.main(["--series", str(serie), "--json"]) == mapa.NON_CONCLUANT
+    rendu = json.loads(capsys.readouterr().out)
+    assert rendu["mesures"]["carnets"] == 1
+    assert len(rendu["mesures"]["carnets_illisibles"]) == 1
+    assert "Serie-01-Casse-Python.ipynb" in rendu["lacunes"][0]

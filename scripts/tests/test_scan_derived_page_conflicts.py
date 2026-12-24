@@ -81,17 +81,40 @@ def row(number: int, sha: str, base: str = "main", **extra) -> dict:
     return entry
 
 
-@pytest.fixture()
-def depot(tmp_path: Path) -> dict:
-    """origin (nu), work (clone qui mesure), peer (clone qui dépose les têtes de PR)."""
-    origin = tmp_path / "origin.git"
-    git(tmp_path, "init", "--quiet", "--bare", "-b", "main", str(origin))
-    seed = tmp_path / "seed"
-    git(tmp_path, "init", "--quiet", "-b", "main", str(seed))
+@pytest.fixture(scope="module")
+def _gabarit(tmp_path_factory) -> tuple[Path, str]:
+    """Le dépôt de base, construit UNE fois pour le module.
+
+    Le dépôt d'origine n'a pas besoin d'être reconstruit pour chaque test :
+    seul son **clone** l'est, parce que les tests le deposent (les têtes de
+    PR qu'ils publient vivent dans `origin`). Construit a chaque test, le
+    gabarit payait 8 appels git par test — mesuré a 1,28 s de setup, soit
+    44,9 s pour les 35 tests du fichier (#25510 : ce qui se paie
+    plusieurs fois).
+
+    Le commit de base garde son contenu, donc son arbre : la constante
+    `TREE` du fichier reste la meme.
+    """
+    base = tmp_path_factory.mktemp("gabarit")
+    seed = base / "seed"
+    git(base, "init", "--quiet", "-b", "main", str(seed))
     write(seed, WATCHED, BASE_SURVEILLE)
     write(seed, OTHER, "autre de base\n")
-    base = commit(seed, "c0")
-    git(seed, "push", "--quiet", str(origin), "main")
+    sha = commit(seed, "c0")
+    return seed, sha
+
+
+@pytest.fixture()
+def depot(tmp_path: Path, _gabarit: tuple[Path, str]) -> dict:
+    """origin (nu), work (clone qui mesure), peer (clone qui dépose les têtes de PR).
+
+    `origin` est un **clone nu du gabarit** : il n'est donc jamais partage
+    entre deux tests — les têtes de PR qu'ils y deposent restent les
+    leurs. Seul le gabarit (le commit de base) est construit une fois.
+    """
+    seed, base = _gabarit
+    origin = tmp_path / "origin.git"
+    git(tmp_path, "clone", "--quiet", "--bare", str(seed), str(origin))
     work = tmp_path / "work"
     git(tmp_path, "clone", "--quiet", str(origin), str(work))
     peer = tmp_path / "peer"

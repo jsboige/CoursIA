@@ -28,7 +28,7 @@ from check_notebook_navlinks import LINK_PATTERN  # noqa: E402
 
 # Suffixes de noyau : un carnet porte au plus UN suffixe de noyau en fin de
 # nom. La cle de notion est le nom SANS ce suffixe -- et un nom qui n'en porte
-# pas est sa propre cle (mesure du 2026-11-29 : `Search-01-StateSpace.ipynb`
+# pas est sa propre cle (mesure du 2026-11-29 : `Search-01-StateSpace-Python.ipynb`
 # et `Search-01-StateSpace-CSharp.ipynb` sont la meme notion).
 LANG_SUFFIXES = ("Python", "CSharp", "Rust", "Lean", "Julia", "VBnet", "FSharp")
 
@@ -59,14 +59,14 @@ FORWARD_LINK_RE = re.compile(r"(>>|suivant|next)", re.IGNORECASE)
 # cran de chaine. Mesure du 2026-11-29 : `SL-12c-...-output-Python`,
 # `SL-13-...-output-Python`, `Notebook-Generated`, `Notebook-Template`,
 # `Workbook-Template`, `Workbook-Template-Python`. Le motif est volontairement
-# etroit : `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+# etroit : `Texte-03-Structured_Outputs-Python` (carnet de cours) n'est PAS un artefact.
 ARTIFACT_RE = re.compile(
     r"(?i)(?:^|[-_])output(?:$|[-_])"
     r"|(?:^|[-_])(?:notebook|workbook)[-_](?:template|generated)(?:$|[-_])"
 )
 
 # Noyaux -> libelle de variante. Le libelle annonce le RUNTIME de la cible,
-# pas son suffixe de nom : mesure du 2026-11-29, `Search-01-StateSpace.ipynb`
+# pas son suffixe de nom : mesure du 2026-11-29, `Search-01-StateSpace-Python.ipynb`
 # (kernel `python3`) et `Search-01-StateSpace-CSharp.ipynb` (kernel
 # `.net-csharp`) designent la meme notion, deux runtimes.
 _LANG_BY_KERNEL = (

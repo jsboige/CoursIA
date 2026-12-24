@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 77eb41da936018038193b23ef0f69efdad43c9de
+csharp_sha: 13747b66ff8695879a20866e32fc97e51802f6d5
+content_python_sha: 1234ae564f79b2e641b0e2f2308f06c78562562f2c16c5e27e8180f12986f442
+content_csharp_sha: d6e24dffdc116439b4c83ad4c667dabbe3142235a09ea41bd1bfca0da35cf428
+reason: Référence saisonnière ajoutée à l'évaluation du SSA, comme le jumeau Python
+  qui en a déjà une ; message clair quand libiomp5 manque sous Linux ; mêmes données
+  et mêmes exercices ; empreintes relevées sur les deux carnets après la fusion de
+  main.
+audit_kind: manual

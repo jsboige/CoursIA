@@ -548,6 +548,27 @@ def test_notebook_lean_is_canonical_content_genre():
     assert canon not in vlc.LIGHT_GENRES, "a Lean notebook is CONTENT, never LIGHT"
 
 
+def test_notebook_rust_is_canonical_content_genre():
+    # Q46 (reponse mainteneur, Doc du 21/12) : un carnet a noyau Rust est un
+    # genre de CONTENU a part entiere, sur le modele de notebook-lean. Avant
+    # l'entree, le compose se reduisait a sa queue `rust`, hors enumeration :
+    # l'organe de variation comptait ces grains LIGHT (GENRE-UNKNOWN,
+    # fail-CLOSED) et le tag guard les etiquetait variation-tag-genre-offlist.
+    assert "notebook-rust" in gt.GENRES
+
+    import variation_light_cap as vlc  # sys.path already set at module level
+
+    canon = vlc.canonicalize_genre("notebook-rust")
+    assert canon == "notebook-rust", (
+        f"membership in GENRES must win over compound reduction, got {canon!r}"
+    )
+    assert canon not in vlc.LIGHT_GENRES, "a Rust notebook is CONTENT, never LIGHT"
+    # Un prefixe de famille se reduit toujours au genre canonique.
+    assert vlc.canonicalize_genre("gt13d-notebook-rust") == "notebook-rust"
+    # Un mot nu ne dit pas carnet ou outil : pas d'alias `rust` (comme `notebook`).
+    assert vlc.canonicalize_genre("rust") != "notebook-rust"
+
+
 def test_prev_close_keyword_backtick_wrapped():
     # Backticks around the prev: value are stripped (same noise discipline as
     # parse_grain_tag) -- a `prev: `MED/fix #9457`` still triggers.
