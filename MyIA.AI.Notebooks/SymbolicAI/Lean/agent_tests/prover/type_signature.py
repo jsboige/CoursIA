@@ -41,6 +41,7 @@ _LINE = "COURSIA_TYPE_SIG_V1"
 _BEGIN_RE = re.compile(rf"^{_BEGIN}\r?$", re.M)
 # The end mark is part of the shape: a line cut by a stopped run is no line.
 _LINE_RE = re.compile(rf"^{_LINE} (\d+) (\d+\|.*\|END)\r?$", re.M)
+_REFUSED_RE = re.compile(r"^COURSIA_TYPE_SIG_REFUSED_V1 (\d+) ([^\r\n]+)\r?$", re.M)
 _ATTACHED_RE = re.compile(rf"\n{_LINE} (\d+\|.*\|END)\Z")
 
 _LEAN_SOURCE = '''\
@@ -134,6 +135,17 @@ def split(out: str) -> tuple:
     return out[: begin.start()], {
         tag: next(iter(values)) for tag, values in found.items()
         if len(values) == 1}
+
+
+def refusals(out: str) -> dict[int, str]:
+    """Read explicit Lean refusals only from the signature section."""
+    begin = _BEGIN_RE.search(out)
+    if begin is None:
+        return {}
+    result: dict[int, str] = {}
+    for mark in _REFUSED_RE.finditer(out, begin.end()):
+        result.setdefault(int(mark.group(1)), mark.group(2))
+    return result
 
 
 def attach(printed: str, signature: Optional[str]) -> str:

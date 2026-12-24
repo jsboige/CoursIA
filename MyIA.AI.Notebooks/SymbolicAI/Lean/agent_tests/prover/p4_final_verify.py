@@ -1224,6 +1224,7 @@ def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
     stderr_failure = _stderr_failure(err)
     if stderr_failure is not None:
         return [f"error: the run reported on stderr ({stderr_failure})"] * count
+    refusals = type_signature.refusals(out)
     out, signatures = type_signature.split(out)
     marks = list(_PROBE_MARKER_LINE_RE.finditer(out))
     head = out[: marks[0].start()] if marks else out
@@ -1237,8 +1238,11 @@ def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
         end = marks[index + 1].start() if index + 1 < len(marks) else len(out)
         tag = int(mark.group(1))
         if 0 <= tag < count:
-            slices[tag] = type_signature.attach(
-                out[mark.end() : end], signatures.get(tag))
+            if tag in refusals:
+                slices[tag] = f"error: Lean refused the type signature ({refusals[tag]})"
+            else:
+                slices[tag] = type_signature.attach(
+                    out[mark.end() : end], signatures.get(tag))
     return slices
 
 

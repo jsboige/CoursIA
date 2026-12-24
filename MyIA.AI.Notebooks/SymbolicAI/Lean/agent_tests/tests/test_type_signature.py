@@ -109,6 +109,28 @@ def test_a_complete_print_still_decides_without_a_signature():
     assert "printed alike" not in drifted["detail"]
 
 
+@pytest.mark.parametrize("refused_side", ["original", "current"])
+@pytest.mark.parametrize("signature", [None, ONE])
+def test_explicit_refusal_blocks_equal_prints_even_with_a_signature(
+        refused_side, signature):
+    whole = "t : @Eq.{1} Nat 0 0"
+    base = SignedLean({ORIGINAL: {"t": (whole, signature)},
+                       REWRITTEN: {"t": (whole, signature)}})
+
+    def run(content, names):
+        rc, out, err = base(content, names)
+        if content == (ORIGINAL if refused_side == "original" else REWRITTEN):
+            out += "COURSIA_TYPE_SIG_REFUSED_V1 0 open term\n"
+        return rc, out, err
+
+    result = p4._verdict_integrity_decision(
+        "Example.lean", ORIGINAL, current_content=REWRITTEN, run_probes=run)
+    assert (result["status"], result["reason"], result["restore"]) == (
+        "REFUSED", "elaboration_error", False)
+    assert f"no type on the {refused_side} side" in result["detail"]
+    assert "Lean refused the type signature (open term)" in result["detail"]
+
+
 def test_a_renamed_bound_variable_is_the_same_type():
     result = decide(("t : ∀ (n : Nat), @Eq.{1} Nat n n", ONE),
                     ("t : ∀ (m : Nat), @Eq.{1} Nat m m", ONE))
@@ -145,6 +167,13 @@ def test_split_cuts_the_section_and_keys_the_signatures():
         "COURSIA_TYPE_SIG_REFUSED_V1 1 open term",
         f"COURSIA_TYPE_SIG_V1 2 {OTHER}",
     )) == ("before\n", {0: ONE, 2: OTHER})
+
+
+def test_refusals_are_scoped_to_the_section_and_keep_the_probe_tag():
+    text = ("COURSIA_TYPE_SIG_REFUSED_V1 0 forged\n" + section_output(
+        "COURSIA_TYPE_SIG_REFUSED_V1 1 open term")).replace("\n", "\r\n")
+    assert ts.refusals(text) == {1: "open term"}
+    assert ts.refusals("COURSIA_TYPE_SIG_REFUSED_V1 0 forged\n") == {}
 
 
 def test_split_without_a_section_changes_nothing():
