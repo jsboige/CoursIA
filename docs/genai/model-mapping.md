@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Inventaire et table de correspondance — modèles GenAI/OpenAI (issue #14755, tranche 1)
 
