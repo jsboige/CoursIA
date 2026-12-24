@@ -152,6 +152,47 @@ def test_le_mode_strict_accepte_le_suffixe_de_langue_apres_le_noyau():
         strict.GAP_SUFFIX], "`_ml` n'est pas une langue"
 
 
+def test_la_largeur_suit_le_plus_grand_numero_pas_le_nombre_de_carnets():
+    """#31810 -- plus de 100 carnets, numeros sous 100 : deux chiffres suffisent.
+
+    Cas mesure sur ICT et GameTheory : jumeaux de noyau et traductions font
+    depasser 100 carnets a une serie dont le numero maximal reste a deux
+    chiffres.
+    """
+    strict = _load_strict_module()
+    chemins = [
+        "MyIA.AI.Notebooks/S/Serie-%02d-Sujet%d-Python.ipynb" % (n, i)
+        for n in range(1, 50) for i in range(3)
+    ]
+    assert len(chemins) > 100
+    largeurs = strict.series_widths(chemins)
+    assert largeurs == {"Serie": strict.WIDTH_DEFAULT}, largeurs
+    resume = strict.strict_summary(
+        [{"path": c, "classification": "canonical"} for c in chemins])
+    assert resume["by_gap"][strict.GAP_PADDING] == 0, resume["by_gap"]
+
+
+def test_la_largeur_passe_a_trois_des_qu_un_numero_atteint_100():
+    """#31810 -- le numero 100 exige trois chiffres, meme dans une petite serie.
+
+    La largeur est celle de la serie : les autres carnets du meme prefixe
+    doivent alors porter trois chiffres. Une serie voisine n'est pas touchee.
+    """
+    strict = _load_strict_module()
+    chemins = [
+        "MyIA.AI.Notebooks/S/Serie-99-Avant-Python.ipynb",
+        "MyIA.AI.Notebooks/S/Serie-100-Seuil-Python.ipynb",
+        "MyIA.AI.Notebooks/T/Autre-07-Voisine-Python.ipynb",
+    ]
+    largeurs = strict.series_widths(chemins)
+    assert largeurs == {"Serie": strict.WIDTH_WIDE,
+                        "Autre": strict.WIDTH_DEFAULT}, largeurs
+    resume = strict.strict_summary(
+        [{"path": c, "classification": "canonical"} for c in chemins])
+    ecarts = {e["path"]: e["gaps"] for e in resume["off_canon_entries"]}
+    assert ecarts == {chemins[0]: [strict.GAP_PADDING]}, ecarts
+
+
 def _repo_strict(carnets, registre=None):
     """Depot jetable : carnets minimaux + registre d'exemptions optionnel."""
     repo = tempfile.mkdtemp(prefix="inv-strict-")
