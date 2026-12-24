@@ -48,6 +48,7 @@ def run_summary_by_verdict(args, organ, reg_path):
         names_by.setdefault(bv, []).append(pp.get("name", "?"))
     actionable = sum(c for k, c in counts.items()
                      if k not in ("INTRINSIC", "SOTA-OK"))
+    independance = _independance(organ, pairs)
     if args.json:
         print(json.dumps({
             "mode": "summary_by_verdict",
@@ -55,6 +56,7 @@ def run_summary_by_verdict(args, organ, reg_path):
             "total": len(pairs),
             "counts": counts,
             "actionable": actionable,
+            "independence": independance,
         }, ensure_ascii=False, indent=2))
     else:
         order = ["(non-rompu)", "SOTA-OK", "RECOVERABLE-LOCAL",
@@ -66,7 +68,37 @@ def run_summary_by_verdict(args, organ, reg_path):
             print(f"  {k:<22} {counts[k]:>3}{tag}")
         print(f"  {'actionnables (a bridger)':<22} {actionable:>3}"
               f"  = total - INTRINSIC - SOTA-OK")
+        print(f"\nSummary by implementation_independence ({len(pairs)} paires) :")
+        for k, v in independance["counts"].items():
+            print(f"  {k:<22} {v:>3}")
+        print(f"  {'(non renseigne)':<22} {independance['unfilled']:>3}")
+        print(f"  {'paires attestees':<30} {independance['attested']:>3}"
+              f"  = au moins un audit")
+        print(f"  {'implementations independantes':<30} "
+              f"{independance['independent']:>3}"
+              f"  = attestees, distinct-engines ou independent-rewrite")
     return 0
+
+
+def _independance(organ, pairs) -> dict:
+    """Compte `implementation_independence` (#34219) sur un registre valide.
+
+    Une paire attestee dont le champ n'est pas renseigne ne compte pas comme
+    implementation independante : rien ne l'etablit.
+    """
+    counts = {k: 0 for k in organ.twin_parity_base.INDEPENDANCES}
+    unfilled = attested = independent = 0
+    for pp in pairs:
+        valeur = pp.get("implementation_independence")
+        atteste = bool(organ._latest_audit(pp))
+        attested += atteste
+        if valeur is None:
+            unfilled += 1
+            continue
+        counts[valeur] += 1
+        independent += atteste and valeur != "same-engine"
+    return {"counts": counts, "unfilled": unfilled,
+            "attested": attested, "independent": independent}
 
 
 def run_fingerprint(args, organ, reg_path, repo_root):
@@ -256,6 +288,18 @@ def run_per_pair(args, organ, reg_path, repo_root):
     )
     # Index par nom (au cas ou l'ordre ou les ajouts/suppressions different)
     base_by_name = {pp.get("name", "?"): pp for pp in pairs_base}
+
+    # #34219 : une entree AJOUTEE (absente du base-ref, renommage compris) doit
+    # nommer ses moteurs ; les anciennes sont seulement comptees par
+    # --summary-by-verdict.
+    errs_neuves = [
+        e for pp in pairs_head if pp.get("name", "?") not in base_by_name
+        for e in organ.twin_parity_base.erreurs_entree_nouvelle(pp)
+    ]
+    if errs_neuves:
+        for e in errs_neuves:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
 
     # #22920 : verdict STALE_BRANCH, decide EN AMONT de _classify_per_pair
     # (le cas est invisible dans ses entrees : deux statuts seulement). Le
