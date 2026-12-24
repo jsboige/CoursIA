@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 1c5f08cf3a7463a5b8209ea91ccd73805fdc1125
+csharp_sha: 944b8f417f3a2f604c28b7ec3e910acc593813b1
+content_python_sha: 814d7f7148e70efa2020a19a312cceeb328f6dcf76a26b7c7010c3f5a0faedf7
+content_csharp_sha: 45b30fb6ec05844f50530b0be0fe031297ecd2170aa3f5afa4a7e97a8353caa5
+rust_sha: 4a9b98097a0c49c74a39563f96e47b3c90a574e2
+content_rust_sha: 7ce49bb162e8d2886f36857547860d1ffead1391d9bfd4a7efab5297384025d5
+reason: Les trois langages disent que les noeuds distincts sont les termes sujets
+  ou objets, sans les predicats seuls. Python et Rust disent qu une variable non liee
+  n a pas de cle JSON, tandis que le C# garde null pour la ligne SparqlResultSet de
+  dotNetRDF, propre a cette API.
+audit_kind: manual

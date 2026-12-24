@@ -95,6 +95,7 @@ OPENAI_API_KEY=sk-...
 
 ### Dépendances
 ```bash
+# depuis MyIA.AI.Notebooks/GenAI/
 pip install -r requirements.txt
 pip install -r requirements-video.txt
 ```
