@@ -13,7 +13,7 @@ Ce laboratoire réunit des recherches quantitatives en Python : simulations synt
 
 ## Que reste-t-il du signal après le test ?
 
-Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le [premier carnet](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
+Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le premier carnet, en [Python](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) ou en [Rust](QCResearch-01-Intraday-Volume-Periodicity-Rust.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
 
 Sur les cours historiques, vous perdez ce privilège. Même quand une régularité apparaît, il reste à établir qu'on aurait pu la reconnaître à temps, puis qu'elle aurait justifié les transactions nécessaires. C'est le trajet du laboratoire, des effets de calendrier aux décisions d'un agent qui apprend à répartir un portefeuille.
 
@@ -29,11 +29,11 @@ Suivez [votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-
 
 ## Parcours principal — Licence
 
-Les carnets sont en Python. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
+Les carnets sont en Python ; le premier existe aussi en Rust. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
+| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) · [jumeau Rust](QCResearch-01-Intraday-Volume-Periodicity-Rust.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
 | 02 | [Le jour de la semaine](QCResearch-02-Day-Of-Week-Python.ipynb) | Choisir le jour sur le passé et comparer la règle à la détention continue après frais. | Initiation | [Le coût des allers-retours](#le-prix-dune-régularité) |
 | 03 | [Le mois de l'année](QCResearch-03-Month-Of-Year-Python.ipynb) | Déplacer la fenêtre d'apprentissage et voir le meilleur mois changer. | Initiation | Données téléchargées |
 | 04 | [Le changement de mois](QCResearch-04-Turn-Of-Month-Python.ipynb) | Délimiter les séances de fin et de début de mois, puis chiffrer le coût des entrées et sorties. | Licence | Données téléchargées |

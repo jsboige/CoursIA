@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 <!--
   FICHIER MANUEL — cartographie compétences du parcours pilote (issue #17982, étapes 1-2).
@@ -150,4 +150,4 @@ futurs mappings restent comparables.
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2023 - AI4K12 AAAI-CSTA - Five Big Ideas in AI poster v2 EN.pdf`
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2020 - AI4K12 AAAI-CSTA - Cinq grandes idees en IA poster FR.pdf`
 - Parcours cartographié : [aima-walk.md](aima-walk.md) (#15807, PR #15820) ; nomenclature des blocs RCA/RCE extraite des tableaux 1 de chaque référentiel UNESCO, vérifiée sur les PDF archivés.
-- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/01_OpenAI_Intro.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).
+- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).
