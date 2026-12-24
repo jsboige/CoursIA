@@ -118,10 +118,11 @@ MAIN_RED_DECLARED_CHECKS = tuple(
     if yml in MAIN_RED_CHECK_NAMES
 )
 
-#: Borne de la remontee dans l'historique de la branche par defaut (#32470) :
-#: la meme borne que la sentinelle `main-red`
-#: (`merge_ready.MAIN_RED_HISTORY_LIMIT`). Au-dela, la couleur est
-#: illisible -- fail-closed, aucune derogation.
+#: Borne de la remontee dans l'historique de la branche par defaut (#32470).
+#: Plus courte que celle de la sentinelle (`merge_ready.MAIN_RED_HISTORY_LIMIT`,
+#: 60) : l'organe du plancher lit les check-runs de TOUS les commits de la
+#: fenetre, a chaque passage du PR gate, la sentinelle s'arrete au premier juge.
+#: Au-dela, couleur illisible : pas de derogation, le plancher de 120 min reste.
 MAIN_RED_HISTORY_LIMIT = 20
 
 #: Les mesures que l'organe prend sur une racine shallow, dans l'ordre. Une

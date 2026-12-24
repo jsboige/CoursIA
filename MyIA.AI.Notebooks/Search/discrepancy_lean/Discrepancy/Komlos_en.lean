@@ -22,14 +22,15 @@ Spectral-Independence: Beck-Fiala and Komlós Bounds Beyond Banaszczyk"):
 - large-degree regime: the Beck–Fiala conjecture holds from `k ≥ (log n)²`;
 - Komlós in `Õ(log^(1/4) n)`, beyond Banaszczyk's `O(√(log n))`.
 
-Documented honesty: these theorems require a layer absent from Mathlib (SDP
-+ duality, affine spectral independence, guided discrete Brownian motion,
-matrix concentration). The statements therefore live as named `Prop`s
-**from now on**; the proofs will wait for the upstream layer (P3 =
-documented aspiration, never a promise). For the paper's Komlós form, we
-state a **concrete weakened version** (`C * (log n)²`), true as soon as the
-paper's theorem is — the exact polylog exponents of the `Õ` are not
-pretended.
+State of the proofs: the statements live as named `Prop`s in this module,
+their proofs in `Discrepancy.Komlos.Main_en`. `KomlosConjecture` and
+`BansalJiangLargeDegree` are proved there (witnesses `36` and `72`) by the
+elementary route of Karingula–Lovett (arXiv:2609.20979), without the analytic
+stage of the Bansal–Jiang paper (SDP, affine spectral independence, guided
+random walk), which is still absent from Mathlib. The `Õ(log^(1/4) n)` bound
+is not formalized. For that paper's Komlós form, we state a **concrete
+weakened version** (`C * (log n)²`): it is false in the single case `n = 1`
+(`log₂ 1 = 0`) and proved for every `n ≠ 1`.
 
 The sums are written by hand (`∑ i, A i j * c j`) rather than with
 `Matrix.mulVec`: the column-line stays readable as a sum of products, as
@@ -48,10 +49,10 @@ Banaszczyk's theorem (1998) gives `O(√(log n))`; the conjecture requires
 announces a resolution: the signed sum has `ℓ∞` norm **less than**
 `3√(2π) ≈ 7.52`, independently of dimension and of the number of columns.
 
-That preprint is **not yet peer-reviewed**. The statement above remains a named
-`Prop` — no formal proof is engaged. Note it is stated over `ℚ` with `C : ℚ`,
-whereas the paper's bound is **real**: any future alignment must explicitly
-choose a rational witness (`8` works). -/
+**Proved** in this lake: `Discrepancy.Komlos_en.komlosConjecture_holds`
+(witness `C = 36`), in `Discrepancy/Komlos/Main_en.lean`, by the
+Karingula–Lovett route (arXiv:2609.20979). The constant `3√(2π)` of the
+preprint arXiv:2609.11189, still not peer-reviewed, is not formalized. -/
 def KomlosConjecture : Prop :=
   ∃ C : ℚ, ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℚ),
     (∀ j : Fin n, ∑ i, A i j * A i j = 1) →
@@ -61,7 +62,11 @@ def KomlosConjecture : Prop :=
 /-- **Bansal–Jiang 2025, large-degree regime** (arXiv:2508.03961, theorem
 1): the Beck–Fiala conjecture holds as soon as the degree dominates the
 squared logarithm, `k ≥ (log₂ n)²` — with the same `O(√k)` conclusion at
-universal constant. Resolves the Beck–Fiala conjecture for `k ≥ log² n`. -/
+universal constant. Resolves the Beck–Fiala conjecture for `k ≥ log² n`.
+
+**Proved**: `Discrepancy.Komlos_en.bansalJiangLargeDegree_holds` (witness
+`72`), as a consequence of Beck–Fiala with no degree restriction, not by that
+paper's method. -/
 def BansalJiangLargeDegree : Prop :=
   ∃ C : ℕ,
     ∀ (n k : ℕ) (F : Finset (Finset (Fin n))) (_hk : maxDegree F ≤ k)
@@ -71,11 +76,13 @@ def BansalJiangLargeDegree : Prop :=
 /-- **Komlós, concrete weakened form after Bansal–Jiang 2025**: for matrices
 with unit columns, a `±1` coloring bounds every line sum by `C * (log₂ n)²`.
 
-The paper proves `Õ(log^(1/4) n)` — stronger. A conservative polylog
-exponent (here `2`) gives a statement **implied** by the paper's theorem,
-hence true as soon as the paper is, while remaining beyond the Banaszczyk
-target in small powers. This is the SOTA frontier as the repository can
-honestly state it without the SDP layer. -/
+The paper announces `Õ(log^(1/4) n)`, which is stronger; the exponent `2`
+kept here is conservative. As written, with the bound `C * (log₂ n)²`, the
+statement is **false**: at `n = 1` the bound is `0` while a unit column gives
+a nonzero sum (`Discrepancy.Komlos_en.not_komlosBansalJiangWeak`). The paper's
+bound is asymptotic. For every `n ≠ 1`, the conclusion holds with `C = 36`
+(`Discrepancy.Komlos_en.komlosBansalJiangWeak_of_ne_one`). The definition is
+kept as it was posed. -/
 def KomlosBansalJiangWeak : Prop :=
   ∃ C : ℚ,
     ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℚ),
@@ -103,11 +110,13 @@ gives `|∑_{j ∈ S} c j| ≤ C * √k` set by set; the conversion to the integ
 form (`Nat.sqrt`, natural constant) costs the factor `2` through
 `√k ≤ Nat.sqrt k + 1`.
 
-Two limits, measured and documented in `FORMAL_STATUS.md`: the general case
-(heterogeneous degrees) does not factor — the known reduction requires
-iterated partial coloring; and the `ℚ` statement of `KomlosConjecture`
-above does not suffice as an oracle, the scaling `1 / √k` being irrational —
-the real form is the right bridge. -/
+Two limits of this reduction: its oracle requires **exactly** unit
+columns, which forces regularity (with columns of norm at most `1`, the
+general case follows directly:
+`Discrepancy.Komlos_en.beckFialaConjecture_holds`); and the `ℚ` statement of
+`KomlosConjecture` above does not suffice as an oracle, the scaling `1 / √k`
+being irrational — the real form is the right bridge. The instance of the
+reduction is `Discrepancy.Komlos_en.beck_fiala_regular_seventyTwo`. -/
 theorem komlos_oracle_imp_beck_fiala_regular
     (C : ℝ) (hC : 0 ≤ C)
     (oracle : ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ),

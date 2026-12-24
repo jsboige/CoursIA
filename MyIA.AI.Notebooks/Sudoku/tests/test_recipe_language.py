@@ -53,11 +53,14 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_30_rules() -> None:
-    # Les 29 regles precedentes et le coloriage XOR multi-chiffres.
-    assert len(_RULES) == 30
-    assert len(set(_RULES)) == 30
-    assert _RULES[-1] == "xor_coloring"
+def test_the_organ_declares_32_rules() -> None:
+    # ALS-XZ suit les trente et une regles precedentes.
+    assert len(_RULES) == 32
+    assert len(set(_RULES)) == 32
+    assert _RULES[-1] == "als_xz"
+    assert rl.RECIPES["aic"].motif == ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS")
+    assert rl.RECIPES["als_xz"].motif == (
+        "ALS", "ALS", "RESTRICTED_COMMON", "SEES", "SEES")
     assert "bug_plus_one" in _RULES
     assert "HYP_UNIQUE" in rl.RECIPES["bug_plus_one"].motif
 
@@ -92,7 +95,8 @@ def test_grammar_partitions_the_vocabulary() -> None:
 @pytest.mark.parametrize(
     "symbol",
     ["U", "XS(2)", "P", "CARD=1", "CARD[2,3]", "SPOTS<=2", "ALT(3)", "SEES",
-     "HYP_UNIQUE", "RECT(2B)", "IN(spots,L)", "EMPTY(4X)", "ELIM_U"],
+     "HYP_UNIQUE", "RECT(2B)", "IN(spots,L)", "EMPTY(4X)", "ELIM_U",
+     "AIC_PATH(<=9)", "ENDPOINT_CONFLICTS", "ALS", "RESTRICTED_COMMON"],
 )
 def test_well_formed_symbols(symbol: str) -> None:
     assert rl.is_well_formed(symbol)

@@ -29,7 +29,7 @@ Le script exécute les tâches suivantes :
 
 ## 4. Données d'Entrée
 
-Les fichiers de données se trouvent dans le répertoire `ateliers/data_metier_csv/` :
+Les fichiers de données se trouvent dans le répertoire `ateliers-avances/data_metier_csv/` :
 -   [`Marché (scraping).csv`](../data_metier_csv/Marché%20(scraping).csv): Données sur les offres d'emploi du marché IT.
 -   [`Indicateurs internes.csv`](../data_metier_csv/Indicateurs%20internes.csv): Données sur les missions ouvertes et les consultants disponibles.
 
@@ -46,7 +46,7 @@ Les fichiers de données se trouvent dans le répertoire `ateliers/data_metier_c
     ```
 
 2.  **Exécutez le script d'analyse :**
-    Ouvrez un terminal dans le répertoire `ateliers/02-analyse-marche/` et exécutez la commande suivante :
+    Ouvrez un terminal dans le répertoire `Roo-Code/ateliers-avances/02-analyse-marche/` et exécutez la commande suivante :
     ```bash
     python analyse_marche.py
     ```

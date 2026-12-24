@@ -16,8 +16,9 @@ sur grille est explicite. Le texte de licence est dans `LICENSE-Apache-2.0.txt`
 
 Une borne uniforme hypothétique sur toutes les grilles à dénominateur commun
 se transporte aux matrices réelles sans perte sur la constante. Ce résultat
-ne fournit pas lui-même la borne de grille : la preuve de Komlós reste ouverte
-à ce stade du lac.
+ne fournit pas lui-même la borne de grille : elle est établie, avec la
+constante `36`, par `exists_signs_abs_sum_le_thirtySix_mul` dans
+`Discrepancy/Komlos/Main.lean`.
 -/
 
 namespace Discrepancy.Komlos

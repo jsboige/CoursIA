@@ -10,6 +10,24 @@ Document de référence détaillant l'inventaire kernels obligatoire sur toute m
 
 Ce document est centré cluster Windows. Pour le setup d'un poste contributeur **macOS / Linux** (équivalents `brew`/`apt` des commandes `winget`/`choco`, `elan` Lean sans WSL, backend MPS sur Apple Silicon), cf [setup-linux-macos.md](setup-linux-macos.md). Les kernels .NET Interactive, Python et Lean 4 sont cross-OS ; les notebooks s'exécutent à l'identique modulo le backend GPU.
 
+## Le carnet demande un noyau que vous n'avez pas (`NoSuchKernel`)
+
+Chaque carnet garde le nom du noyau qui l'a exécuté en dernier. La plupart des carnets Python portent `python3`, présent sur tout poste. Certains portent un nom propre à une machine du projet, comme `coursia-ml-training`, `coursia-argumentanalysis`, `python3-lean` ou `ict-py313`. Ce nom ne décrit pas un logiciel à installer : c'est un Python ordinaire, avec les paquets de la série.
+
+- **Dans JupyterLab ou VS Code** : choisir votre propre noyau Python (`python3`) quand l'interface signale que le noyau manque.
+- **En ligne de commande** : sans option, `papermill` et `jupyter nbconvert` s'arrêtent sur `NoSuchKernel: No such kernel named …`. Il faut nommer le noyau à utiliser :
+
+```bash
+papermill -k python3 carnet.ipynb sortie.ipynb
+jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 carnet.ipynb --output sortie.ipynb
+```
+
+Le `requirements.txt` de la série doit être installé dans ce Python ; sinon, l'erreur suivante est un `ModuleNotFoundError`.
+
+Trois familles font exception, parce que leur nom désigne un environnement particulier : `pyphi` et `pyphi-iit` (Python 3.9, voir le [README d'IIT](../../MyIA.AI.Notebooks/IIT/README.md)), les noyaux Lean (`lean4-wsl` et ses variantes) et les noyaux qui demandent un GPU (`gsplat310`, `py310-gpu`, `ml313-cuda`, et ceux de GenAI/Audio).
+
+Ces deux commandes ne changent pas le nom inscrit dans le carnet : le fichier de sortie garde celui d'origine. JupyterLab et VS Code, eux, le remplacent à l'enregistrement. Avant de proposer un carnet, vérifier que ce nom n'a pas bougé ; le garde `check_kernel_drift.py` refuse le changement.
+
 ## Pins d'acquisition des toolchains (plis 1.1 et 1.2 de #27543)
 
 Les quatre familles de noyaux du dépôt s'acquièrent par **trois points de
@@ -205,7 +223,7 @@ Verifications post-reparation sur po-2024 : version `1.0.617701+fb2fd802...` con
 
 ## Rust (notebooks Rust via evcxr)
 
-Notebooks de la série `Sudoku/` (pilote `Sudoku-02-DancingLinks-Rust`, jumeau des jumeaux `Python` et `CSharp`). Le moteur est **evcxr** — un kernel Jupyter qui compile et exécute du Rust en place, sans passer par un pont Python.
+Tous les carnets dont le nom finit par `-Rust` : jumeaux d'un carnet Python ou C#, présents dans la plupart des séries (premier du genre : `Sudoku-02-DancingLinks-Rust`). Le moteur est **evcxr** — un kernel Jupyter qui compile et exécute du Rust en place, sans passer par un pont Python.
 
 | Prerequis | Version | Verification |
 |-----------|---------|-------------|
@@ -216,6 +234,16 @@ Notebooks de la série `Sudoku/` (pilote `Sudoku-02-DancingLinks-Rust`, jumeau d
 | **Windows uniquement** : `dlltool` (binutils MinGW) | **LLVM-MinGW** portable (`mstorsjo/llvm-mingw`) | `dlltool --version` (en PATH) |
 
 ### Installation
+
+Sous Linux et macOS, il faut d'abord un compilateur C et `rustup` :
+
+```bash
+sudo apt install build-essential          # Debian/Ubuntu ; macOS : xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"                 # ou relancer le shell
+```
+
+Sous Windows, l'installeur se télécharge sur <https://rustup.rs> ; lire avant de continuer le paragraphe sur `dlltool` ci-dessous. Ensuite, sur tous les systèmes :
 
 ```bash
 rustup component add rust-src
@@ -255,6 +283,42 @@ evcxr_jupyter --install
 ```
 
 Version mesurée sur ce siège : `20261104` (archive `llvm-mingw-20261104-ucrt-x86_64.zip`). Le cache registry de cargo **persiste** entre les passes : si un fetch de crate échoue en cours de route, relancer la même commande ne re-télécharge que ce qui manque. Le chemin alternatif (VS Build Tools / MSVC toolchain) exige une fenêtre UAC — **évité** : on n'y recourt que si LLVM-MinGW échoue, et on annonce alors la fenêtre sur le dashboard avant.
+
+### Bibliothèques natives : Z3, OR-Tools, HiGHS
+
+La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléchargent et se compilent à la première cellule. Quelques crates s'appuient sur une bibliothèque du système, ou sur Java, et leur carnet échoue si elle manque. Recettes mesurées le 2026-12-22 sous Ubuntu 24.04 ; une fois `build-essential` installé, celles de Z3 et d'OR-Tools ne demandent pas de droits d'administrateur :
+
+| Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
+|---|---|---|---|
+| `z3` sans option | `Z3-08`, `09`, `12` (crate 0.25.0, non essayée avec cette recette), `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
+| `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
+| `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
+| `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
+
+**Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
+
+```bash
+pip install z3-solver
+export Z3_LIBRARY_PATH_OVERRIDE="$(python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent / "lib")')"
+export LD_LIBRARY_PATH="$Z3_LIBRARY_PATH_OVERRIDE:$LD_LIBRARY_PATH"   # macOS : DYLD_LIBRARY_PATH (non mesuré)
+jupyter lab
+```
+
+**OR-Tools (`cp_sat`).** L'archive officielle se décompacte où l'on veut ; choisir celle de sa distribution sur la [page de la version 9.15](https://github.com/google/or-tools/releases/tag/v9.15) :
+
+```bash
+mkdir -p ~/ortools
+curl -L https://github.com/google/or-tools/releases/download/v9.15/or-tools_amd64_ubuntu-24.04_cpp_v9.15.6755.tar.gz | tar xz -C ~/ortools --strip-components=1
+export ORTOOLS_PREFIX="$HOME/ortools"
+export LD_LIBRARY_PATH="$ORTOOLS_PREFIX/lib:$LD_LIBRARY_PATH"
+jupyter lab
+```
+
+Avec cette archive, `Sudoku-10` et `CSP-04` s'exécutent sans autre réglage. La variable `RUSTFLAGS='-Clink-arg=-lprotobuf'`, relevée avec l'archive `ubuntu-22.04`, ne sert que si l'édition de liens réclame `protobuf`.
+
+Cette recette n'a pas été essayée avec l'archive C++ d'OR-Tools pour Windows (Visual Studio 2022) : sous Windows, passer par WSL. Le choix de l'option de la crate `z3` selon la chaîne de compilation, côté auteur d'un carnet, est décrit dans [rust-porting-spec.md, § 3 ter](rust-porting-spec.md#3-ter-la-crate-z3--la-feature-se-choisit-selon-le-toolchain).
 
 ### Exécution
 
@@ -800,7 +864,7 @@ La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env c
 | Env conda | **`coursia-argumentanalysis`**, Python **3.13.16** (le canon de re-exécution `python3` du siège : 3.13.16 / numpy 2.5.3) |
 | Commande de création | `bash MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/scripts/setup_argumentanalysis_env.sh` (ou `.\scripts\setup_argumentanalysis_env.ps1` sous PowerShell) — le script fait `conda create -y -n coursia-argumentanalysis -c conda-forge --override-channels python=3.13.16 pip ipykernel`, puis `pip install -r .../requirements.txt`, puis `python -m ipykernel install --user --name coursia-argumentanalysis --display-name "Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis)"` |
 | Kernelspec | **`coursia-argumentanalysis`** — « Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) ». Les carnets Python de la série le déclarent dans `metadata.kernelspec` |
-| Dépendances épinglées | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt` — pins exacts du lock de l'image d'apprentissage : `semantic-kernel==1.47.0`, `openai==2.54.0`, `jpype1==1.8.0`, `python-sat==1.9.dev25`, `python-dotenv==1.2.4`, `nest-asyncio==1.6.0`, `requests==2.34.2`, `ipykernel==7.4.0`, `pytest==9.2.0` |
+| Dépendances épinglées | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt` — pins exacts du lock de l'image d'apprentissage : `semantic-kernel==1.47.0`, `openai==2.54.0`, `jpype1==1.8.1`, `python-sat==1.9.dev25`, `python-dotenv==1.2.4`, `nest-asyncio==1.6.0`, `requests==2.34.2`, `ipykernel==7.4.0`, `pytest==9.2.0` |
 | Stack mesurée (ai-01, 2026-12-08) | Python 3.13.16 · semantic-kernel 1.47.0 · numpy 2.5.5 · openai 2.54.0 · python-sat 1.9.dev25 · jpype1 1.8.0 |
 
 **La raison de l'env dédié : `agent-framework-foundry` et `semantic-kernel` sont incompatibles dans un même env.** Le Python 3.14.3 du siège porte `agent-framework-foundry` 1.10.1, qui exige `azure-ai-projects>=2.2.0,<3.0` (mesure firsthand : 2.3.0 installé) ; or `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0`. La résolution mesurée sur le siège (`pip install --dry-run semantic-kernel==1.47.0`) annonce « Would install azure-ai-projects-1.0.0 » : le passage à 1.47.0 dans l'env partagé **rétrograderait** `azure-ai-projects` et casserait la contrainte d'`agent-framework-foundry`. D'où la règle : **l'env partagé du siège n'est pas monté en version** ; la série prend son env.
