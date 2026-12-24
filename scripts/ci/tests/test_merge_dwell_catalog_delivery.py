@@ -49,7 +49,7 @@ def _livraison():
         _fichier("COURSE_CATALOG.generated.json"),
         _fichier("CURRICULUM.generated.ttl"),
         _fichier("_quarto.yml"),
-        _fichier("docs/curriculum/genai.md"),
+        _fichier("docs/curriculum/fictif.md"),
         _fichier("docs/curriculum/nouveau.md", "added"),
         _fichier("MyIA.AI.Notebooks/ML/README.md", patch=BLOC),
     ]
@@ -84,7 +84,7 @@ def test_une_livraison_toute_generee_a_un_motif():
     # Un README neuf n'est pas un bloc de statut mis a jour.
     _fichier("MyIA.AI.Notebooks/ML/README.md", "added", BLOC),
     # Un renommage peut faire entrer un fichier d'auteur dans le perimetre.
-    _fichier("docs/curriculum/genai.md", "renamed"),
+    _fichier("docs/curriculum/fictif.md", "renamed"),
     "pas un dictionnaire",
 ])
 def test_un_seul_fichier_non_genere_rend_le_plancher(intrus):
