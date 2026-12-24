@@ -12,7 +12,7 @@ française vers les langues cibles, en passant par des fichiers CSV de
 synchronisation. Il est livré par [`scripts/translation/translate_csv.py`](../scripts/translation/translate_csv.py),
 une copie adaptée de l'outil de traduction du jeu Argumentum
 (`tools/dnn_i18n/translate_game_rules.py` du sous-module Argumentum). Le
-détail du fork — mapping des schémas, choix retenus, lessons apprises — est
+détail du fork — mapping des schémas, choix retenus, leçons tirées — est
 documenté dans
 [`docs/translation/argumentum-fork-mapping.md`](translation/argumentum-fork-mapping.md).
 
@@ -29,7 +29,7 @@ proviennent que de l'environnement.
 |---|---|---|
 | T1 — Extraction | `scripts/translation/extract_cells_to_csv.py` | Découpe chaque notebook en cellules et produit le CSV pivot `text_fr`, avec `cell_id` stable et empreinte par cellule. |
 | T2 — Synchronisation | `scripts/translation/check_translation_sync.py` | Vérifie que les CSV suivent les notebooks sources et que les colonnes cibles portent des empreintes cohérentes. |
-| T3 — Traduction | `scripts/translation/translate_csv.py` | Traduit les cellules des colonnes cibles vides et réécrit le CSV. C'est la couche gated. |
+| T3 — Traduction | `scripts/translation/translate_csv.py` | Traduit les cellules des colonnes cibles vides et réécrit le CSV. C'est la couche verrouillée. |
 
 La liste des familles et de séries couvertes se lit dans
 [`translations/README.md`](../translations/README.md).

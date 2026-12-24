@@ -803,7 +803,7 @@ promis.
   CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
   français cellule par cellule. Les colonnes cibles ne sont pas toutes vides :
   `text_en` est remplie en partie dans plusieurs CSV et `text_ru` dans deux,
-  des tranches livrées avant la suspension des 2026-11-01 ; le moteur de
+  des tranches livrées avant la suspension du 2026-11-01 ; le moteur de
   traduction existe mais reste verrouillé. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
   schéma. Le moteur est présenté dans
