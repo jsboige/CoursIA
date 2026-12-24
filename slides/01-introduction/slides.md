@@ -353,18 +353,18 @@ image: /images/img_020.png
 
 # Turing 1950 : la question qu'il remplace
 
-**« Can machines think? »** est jugee « trop denuee de sens pour meriter<br>discussion » : Turing lui substitue un **protocole**, le *jeu d'imitation*.
+**« Can machines think? »** est jugée « trop dénuée de sens pour mériter<br>discussion » : Turing lui substitue un **protocole**, le *jeu d'imitation*.
 
-- **Le jeu** : A (homme), B (femme), C (interrogateur) decide entre A et B<br>par questions transcrites.
-- **La question effective** : « que se passe-t-il quand une machine prend le role de A ? »
-- **Une seule machine suffit** (universalite) : fixer C, puis lui donner stockage,<br>vitesse et programme.
-- **Sa prevision** : sous 50 ans, ~10^9 chiffres binaires (~125 Mo) ; apres 5 minutes,<br>l'interrogateur moyen n'identifie plus correctement que dans 70 % des cas.
-- **Neuf objections** refutees : theologique, « tetes dans le sable », mathematique,<br>conscience, incapacites, Lady Lovelace, continuite nerveuse, informalite, perception extrasensorielle.
-- **La machine-enfant** : un programme d'enfant + education, plutot qu'un adulte.
+- **Le jeu** : A (homme), B (femme), C (interrogateur) décide entre A et B<br>par questions transcrites.
+- **La question effective** : « que se passe-t-il quand une machine prend le rôle de A ? »
+- **Une seule machine suffit** (universalité) : fixer C, puis lui donner stockage,<br>vitesse et programme.
+- **Sa prévision** : sous 50 ans, ~10⁹ chiffres binaires (~125 Mo) ; après 5 minutes,<br>l'interrogateur moyen n'identifie plus correctement que dans 70 % des cas.
+- **Neuf objections** réfutées : théologique, « têtes dans le sable », mathématique,<br>conscience, incapacités, Lady Lovelace, continuité nerveuse, informalité, perception extrasensorielle.
+- **La machine-enfant** : un programme d'enfant + éducation, plutôt qu'un adulte.
 
 <div style="font-size:0.78em; opacity:0.8; margin-top:6px;">
 
-*Repere d'entretien : 00:08:18-00:08:40 -- Gromov oppose les deux esprits mathematiques et nomme Turing pour la machine de Turing comme pour l'equation de Turing sur les motifs animaux (debut du repere : https://youtu.be/010zB6EpJYQ?t=498). Source primaire : A. M. Turing, "Computing Machinery and Intelligence", Mind 59(236), 1950 (https://doi.org/10.1093/mind/LIX.236.433).*
+*Repère d'entretien : 00:08:18-00:08:40 -- Gromov oppose les deux esprits mathématiques et nomme Turing pour la machine de Turing comme pour l'équation de Turing sur les motifs animaux (début du repère : https://youtu.be/010zB6EpJYQ?t=498). Source primaire : A. M. Turing, "Computing Machinery and Intelligence", Mind 59(236), 1950 (https://doi.org/10.1093/mind/LIX.236.433).*
 
 </div>
 
