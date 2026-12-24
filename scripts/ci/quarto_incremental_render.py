@@ -14,6 +14,15 @@ of forcing a full render (#31958). The sync test
 scripts/tests/test_quarto_incremental_pipeline_sync.py keeps the pipeline set
 exhaustive against the workflow's invocations and imports, so a new wiring
 change fails closed until the set is updated.
+
+Source helpers and repo-tooling dotfiles are likewise non-rendering:
+notebooks are rendered statically (``execute.enabled: false``, freeze auto)
+and no rendered document inlines source files, so a ``.cs``/``.py``/``.rs``/
+``.lean``/``.toml`` helper or a ``.gitignore``/``.gitattributes``/``.gitleaks.toml``
+edit cannot change any page (#31958, measured on the 25 completed push runs
+since #33079: 11 forced full renders on such paths alone). Deletions still
+force a full render, and asset extensions (``.png``, ``.csv``, ...) stay
+fail-closed: a scoped render does not sync resources into the cached site.
 """
 from __future__ import annotations
 
@@ -35,6 +44,11 @@ SAFE_NON_RENDER_CHANGES = {
     "scripts/ci/tests/test_quarto_site_link_targets.py",
 }
 SAFE_NON_RENDER_PREFIXES = ("slides/",)
+# Source helpers and repo-tooling dotfiles: no rendering effect while
+# execution is disabled and no document inlines them (see module docstring).
+# `.quarto-ignore` is deliberately absent: Quarto honours it.
+SAFE_NON_RENDER_SUFFIXES = (".cs", ".py", ".rs", ".lean", ".toml", ".cfg", ".ini", ".sh", ".ps1")
+SAFE_NON_RENDER_DOTFILES = {".gitignore", ".gitattributes", ".gitleaks.toml"}
 GLOBAL_SCOPE_PATHS = {
     "_quarto.yml",
     ".github/workflows/quarto-pages-deploy.yml",
@@ -129,6 +143,10 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             # Even a path currently outside the render list may be linked from
             # a rendered page; do not retain a stale cached output on deletion.
             return f"{path} deleted (cached-site integrity)"
+        if path in SAFE_NON_RENDER_DOTFILES or path.endswith(SAFE_NON_RENDER_SUFFIXES):
+            # Source helper or repo-tooling dotfile, modified or added: no
+            # rendering effect (execution disabled, nothing inlines them).
+            continue
         if not is_render_document(path):
             return f"{path} is not a classified render document"
     return None

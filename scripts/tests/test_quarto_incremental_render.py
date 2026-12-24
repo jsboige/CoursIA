@@ -70,6 +70,40 @@ def test_unknown_non_document_path_forces_full() -> None:
     assert qir.force_full_for_rows([("M", "data/new.csv")])
 
 
+@pytest.mark.parametrize("path", [
+    "MyIA.AI.Notebooks/Config/Settings.cs",
+    "MyIA.AI.Notebooks/Probas/Infer/FactorGraphHelper.cs",
+    "MyIA.AI.Notebooks/GenAI/Audio/helper.py",
+    "MyIA.AI.Notebooks/Physics/Model.rs",
+    "MyIA.AI.Notebooks/SymbolicAI/Proof.lean",
+    "MyIA.AI.Notebooks/Config/pyproject.toml",
+    ".gitignore",
+    ".gitattributes",
+    ".gitleaks.toml",
+])
+def test_source_helper_and_tooling_dotfile_does_not_force_full(path: str) -> None:
+    # Execution is disabled and no rendered document inlines source files, so
+    # these edits cannot change any page (#31958, 25-run measurement).
+    assert qir.force_full_for_rows([("M", path)]) is None
+    assert qir.force_full_for_rows([("A", path)]) is None
+
+
+def test_quarto_ignore_stays_fail_closed() -> None:
+    # Quarto honours .quarto-ignore: it must not join the safe dotfiles.
+    assert qir.force_full_for_rows([("M", ".quarto-ignore")]) is not None
+
+
+def test_deleted_source_helper_still_forces_full() -> None:
+    # Deletions stay fail-closed, whatever the extension.
+    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/Config/Settings.cs")]) is not None
+
+
+def test_asset_extensions_stay_fail_closed() -> None:
+    # A scoped render does not sync resources into the cached site.
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/figure.png")]) is not None
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/data.csv")]) is not None
+
+
 def test_choose_scope_falls_back_when_qrs_identifies_global_trigger(monkeypatch) -> None:
     monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "styles.css")])
     monkeypatch.setattr(qir.qrs, "config_named_assets", lambda: frozenset())
