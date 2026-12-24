@@ -13,12 +13,14 @@ where a change actually lands, and what the next generation would overwrite.
 
 ## The one rule that explains the rest
 
-**Code is shared by every language; only prose is translated.**
+**Prose and code are translated; the structure is shared.**
 
-A notebook in this repository copies its code cells, and their outputs, byte for byte
-from the French notebook upstream. Only the markdown cells, and the comments inside
-code that T1 treats as prose, differ between editions. Each notebook carries a
-provenance block in its metadata:
+The markdown cells of a notebook in this repository, and the code cells too — their
+comments, their printed literals, and the identifiers the pivot translates — carry
+your language. What stays the pivot's is the structure: the number and the order of
+the cells, the data, the dependencies. The edition is executed in its own repository,
+so the outputs you read are this edition's own run, not a copy of the French one.
+Each notebook carries a provenance block in its metadata:
 
 ```json
 "t4": {
@@ -30,14 +32,16 @@ provenance block in its metadata:
 ```
 
 The `source` field is how your correction finds its way back. Do not edit or remove
-this block.
+this block. The edition is executed in its own repository, and the block records that
+execution next to the pivot's.
 
 ## Three kinds of contribution
 
 | You want to | Open it here | What happens next |
 |---|---|---|
 | Fix prose: a mistranslation, a typo, an unclear explanation in a markdown cell or in a rendered README | A pull request in this repository | Accepted. The synchronization reads your correction, writes it into the translation data upstream by a pull request, and the next generation keeps it |
-| Fix code: change a formula, a parameter, repair a broken cell | A pull request on the **upstream** repository, against the French notebook | Required. A code change made here is reported as `CODE_DIFF`, never copied upstream, and the next generation overwrites it |
+| Translate code: a code cell's comments, printed literals, or identifiers the pivot translates | A pull request in this repository | Accepted, like prose. The synchronization writes the translated cell into the same translation data upstream (`text_<lang>`, `hash_<lang>`), and the next generation keeps it and executes the edition in its own repository |
+| Correct code: change a formula, a parameter, repair a broken cell | A pull request on the **upstream** repository, against the French notebook | Required. A correction of substance made here is reported as `CODE_DIFF`, never copied upstream, and the next generation overwrites it |
 | Propose a new notebook in your language | An issue here, marked as a proposal | The notebook must first be adopted upstream, in French, before it can have a localized edition. Until then it has no translation data, and the next generation does not carry it |
 
 If you are unsure which row your change belongs to, open an issue first and describe
@@ -58,16 +62,35 @@ Keep the change inside the markdown cell. Do not reformat the rest of the notebo
 do not reorder cells, do not touch code cells in the same pull request: a mixed pull
 request cannot be classified, and it will be sent back.
 
-### Fixing code: why it goes upstream
+### Translating code: what to include
 
-Every edition, in every language, executes the same code cells. If a correction lived
-only in one edition, the other editions would keep the defect, and the next generation
-would erase the correction. So a code correction is proposed once, upstream, against
-the French notebook, and reaches every language through the normal generation.
+A code-translation pull request is small and easy to review when it carries:
 
-A code change opened here is not silently dropped: the synchronization reports it as
-`CODE_DIFF` and lists it for manual porting upstream. But it is a detour, and the
-generated file is replaced at the next generation. Prefer the direct route.
+- the notebook path, and the cell it touches (the first lines of the cell are enough
+  to find it);
+- the original code and the translated code, side by side in the description;
+- one sentence saying why the translation is faithful: the behaviour is unchanged —
+  the same cells, the same order, the same data, the same dependencies — and only the
+  text carried by the code has changed.
+
+Translate the comments, the printed literals, and the identifiers the pivot translates.
+Keep the identifiers the pivot keeps in the original language — library, API and
+algorithm names as they are published. A translation that renames `softmax` or
+`gradient descent` makes the notebook harder to use, not easier.
+
+### Correcting code: why it goes upstream
+
+A translation of a code cell and a correction of the code itself are two different
+things. A translation changes only the text the code carries, and it belongs here,
+like prose. A correction of substance — a formula, a parameter, a broken cell —
+changes what the code does, and it belongs upstream: the French notebook is the pivot
+every edition is rendered from, so a fix proposed there reaches every language through
+the normal generation.
+
+A correction of substance opened here is not silently dropped: the synchronization
+reports it as `CODE_DIFF` and lists it for manual porting upstream. But it is a
+detour, and the generated file is replaced at the next generation. Prefer the direct
+route.
 
 ### Proposing a new notebook
 
@@ -89,22 +112,27 @@ written it, mention the draft in the issue so it can be adopted instead of rewri
 
 A generation rebuilds the notebook tree from upstream. In practice:
 
-- any change to a code cell is lost;
-- any change to a cell output is lost (outputs are copied from the French run);
+- a change to the structure of a notebook is lost: cells added, deleted, moved or
+  renamed, and data files, do not survive a generation;
+- a change to a cell output is lost: the outputs are produced by the edition's own
+  execution, not copied from the French run;
+- a correction of substance made here is lost: it is reported as `CODE_DIFF`, never
+  copied upstream;
 - any notebook that has no translation data upstream is not carried;
-- a change confined to a markdown cell, or to a rendered README, survives because the
-  synchronization has already recorded it upstream.
+- a change confined to a markdown cell, to a translated code cell, or to a rendered
+  README, survives because the synchronization has already recorded it upstream.
 
 Do not re-execute the notebooks of this repository and commit the new outputs. The
-outputs are the record of the French run, documented in `metadata.t4.source_papermill`.
+outputs are the record of the edition's own execution, documented in `metadata.t4`.
 Committing outputs produced on your machine would replace a real record with a local
 one and is rejected at review.
 
 ## Language conventions
 
-- Prose is in your language. Code, code comments and printed literals stay in French:
-  they are shared by all editions, and translating them would make the editions
-  diverge in code, which the generation forbids.
+- Prose and code are in your language: markdown cells, code comments, printed
+  literals, and the identifiers the pivot translates. What stays in the pivot's
+  language is what the pivot keeps in the original language — library, API and
+  algorithm names as they are published, and the behaviour of the code itself.
 - Keep the terms of the field that are standard in your language, and the names of
   libraries, APIs and algorithms as they are published. A translation that renames
   `softmax` or `gradient descent` makes the notebook harder to use, not easier.
@@ -114,7 +142,7 @@ one and is rejected at review.
 ## Working with an AI assistant
 
 An assistant can help you draft a correction, check that your change stays inside
-markdown cells, or explain a cell you do not understand. If you use one, give it the
+markdown or code cells, or explain a cell you do not understand. If you use one, give it the
 repository's [`AGENTS.md`](AGENTS.md) first: it lists what an agent may and may not do
 here, and the boundaries are the same for a human contributor.
 
@@ -140,8 +168,8 @@ want, and we link the pull request.
 
 ## Before you open a pull request
 
-- [ ] The diff touches only markdown cells (or the rendered README).
-- [ ] No code cell, no cell output, no `metadata.t4` block was modified.
+- [ ] The diff touches only markdown or code cells (or the rendered README).
+- [ ] No cell was added, deleted, moved or renamed; no cell output, no `metadata.t4` block was modified.
 - [ ] The notebook file is still valid JSON and still opens as a notebook.
 - [ ] The description names the notebook, the cell, the old text and the new text.
 - [ ] No notebook was added to the tree, no file was moved or renamed.
