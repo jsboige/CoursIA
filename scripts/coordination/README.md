@@ -291,7 +291,7 @@ termine, 1 arret sur erreur inattendue, 2 impossible de demarrer.
 Cablage local : `install_merge_ready_task.py --dry-run` imprime la commande
 schtasks exacte (discipline UAC : la sortie precede toute inscription), puis
 `--install` -- tache toutes les 20 minutes qui lance l'organe en `--apply`
-depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA-wt-merge-ready`),
+depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA/.tmp/wt-merge-ready`),
 ramene sur `origin/main` avant chaque tour ; un tour est refuse si ce depot
 n'est pas sur `main` ou porte des modifications suivies
 (journaux sous `%LOCALAPPDATA%\CoursIA\merge_ready\logs\`). Tests hermetiques :

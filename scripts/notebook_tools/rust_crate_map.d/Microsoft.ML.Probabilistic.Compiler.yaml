@@ -1,0 +1,10 @@
+bibliotheque: Microsoft.ML.Probabilistic.Compiler
+cote: csharp
+cibles:
+  - type: réécriture
+    description: Propagation de croyances écrite dans la cellule ; aucun équivalent mûr en Rust. L'amorce
+      traite une chaîne de trois variables binaires.
+    amorce: let ab = [0, 1].map(|b| (0..2).map(|x| a[x] * f[x][b]).sum::<f64>());
+    preuve: docs/reference/rust-ecosystem-amorces.md#inference
+    source: docs/reference/rust-ecosystem-map.md
+note: 'Paquet compagnon de `Microsoft.ML.Probabilistic` : même cible.'
