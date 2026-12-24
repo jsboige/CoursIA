@@ -576,7 +576,10 @@ class ScriptedRunner:
             return mr.RunResult(0, "", "")
         if c[:2] == ["gh", "api"] and "/commits?sha=" in c[2]:
             # Historique de main lu par la sentinelle (le plus recent d'abord).
-            return mr.RunResult(0, "\n".join(self.main_history) + "\n", "")
+            # La page demandee borne la reponse, comme sur l'API : sans cela,
+            # un test de la borne passerait quelle que soit sa valeur.
+            page = int(re.search(r"per_page=(\d+)", c[2]).group(1))
+            return mr.RunResult(0, "\n".join(self.main_history[:page]) + "\n", "")
         if c[:2] == ["gh", "api"] and "/statuses?" in c[2]:
             return mr.RunResult(0, json.dumps(self.statuts), "")
         if c[:2] == ["gh", "api"] and "/check-runs" in c[2]:
@@ -2406,6 +2409,45 @@ def test_sentinelle_sans_verdict_termine_fail_closed_borne(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "fail-closed" in err
     assert str(mr.MAIN_RED_HISTORY_LIMIT) in err
+
+
+@pytest.mark.parametrize("conclusion, retenue", [("success", False), ("failure", True)])
+def test_sentinelle_salve_de_fusions_le_verdict_reste_dans_la_fenetre(
+    tmp_path, conclusion, retenue
+):
+    """#25510, 2026-12-23 : 21 fusions sans verdict, puis un commit juge.
+
+    Chaque poussee remplace le run en attente de la precedente ; le dernier
+    verdict termine etait au rang 22 et la borne de 20 arretait toutes les
+    fusions. Le verdict doit etre lu, vert COMME rouge.
+    """
+    history = [f"{i:040x}" for i in range(1, 23)]
+    juge = history[-1]
+    checks = {
+        sha: _scripts_check("cancelled", summary="") for sha in history[:-1]
+    }
+    checks[juge] = _scripts_check(
+        conclusion,
+        summary=(
+            "" if conclusion == "success"
+            else "FAILED scripts/tests/test_x.py::test_y - assertion"
+        ),
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=ScriptedRunner(
+            main_sha=history[0], main_history=history, main_checks_by_sha=checks
+        ),
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert (f"sha={juge}" in contenu) is retenue
+
+
+def test_borne_de_la_remontee_tient_dans_une_page_de_l_api():
+    """L'historique est lu en UN appel : la borne ne depasse pas une page."""
+    assert mr.MAIN_RED_HISTORY_LIMIT <= 100
 
 
 # --- #25510 T-J : `failure` d'infrastructure vs verdict de code ----------

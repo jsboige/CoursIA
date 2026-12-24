@@ -83,6 +83,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
+| 0 | [Lean-00-Entrer-Par-Le-Jeu-Python](Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) | Entrer dans Lean par le jeu : installer et lancer le Natural Number Game 4 (nng4), lire un niveau par l'API du jeu, table monde → carnet de la série, ce que le jeu cache | 45 min–1 h (1er lancement) |
 | 1 | [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) | Installation elan, kernel Jupyter, vérification | 15 min |
 | 2 | [Lean-02-Dependent-Types-Lean](Lean-02-Dependent-Types-Lean.ipynb) | Calcul des Constructions, types, polymorphisme, déclarer ses propres types (`inductive`, `structure`, `deriving`) | 40 min |
 | 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | Prop, connecteurs, Curry-Howard, preuves par termes | 45 min |
@@ -282,6 +283,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 
 | # | Notebook | Cellules (code) | Exercices | Statut |
 |---|----------|-----------------|-----------|--------|
+| 0 | [Lean-00-Entrer-Par-Le-Jeu-Python](Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel python3) |
 | 1 | [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) | 8 | 0 | **COMPLET** |
 | 2 | [Lean-02-Dependent-Types-Lean](Lean-02-Dependent-Types-Lean.ipynb) | 29 | 2 | **COMPLET** |
 | 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | 25 | 2 | **COMPLET** |
@@ -541,6 +543,7 @@ elan show
 
 ```
 Lean/
+├── Lean-00-Entrer-Par-Le-Jeu-Python.ipynb       # Python kernel - entree dans Lean par le Natural Number Game 4 (nng4)
 ├── Lean-01-Setup-Lean-Python.ipynb              # Python kernel - diagnostics
 ├── Lean-02-Dependent-Types-Lean.ipynb    # Lean4 kernel
 ├── Lean-03-Propositions-Proofs-Lean.ipynb

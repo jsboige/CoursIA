@@ -31,10 +31,11 @@ dégénère en BFS.
 énoncés du lake (Komlós, Beck–Fiala, régimes Bansal–Jiang 2025) et
 témoins coloriés ±1 énumérés exhaustivement sur des instances jouet.
 
-Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) (Beck–Fiala 2k−1
-implémenté + CP-SAT en oracle exact) est livré en **Search-09d-BeckFiala-Lean-Python.ipynb**
-(kernel `python3`) : c'est un **pont Python vers le lake**, sans Lean au runtime — il ne compte
-donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation effective du lake.
+Le livrable A de [#12823](https://github.com/jsboige/CoursIA/issues/12823) est
+**Search-09d-BeckFiala-Lean-Python.ipynb** (kernel `python3`) : un **pont Python vers le lake**, sans
+Lean au runtime — il ne compte donc pas dans la colonne *Notebook câblé*, qui mesure l'invocation
+effective du lake. Il exécute un squelette de Beck–Fiala et mesure ce qui lui manque pour tenir la
+borne 2k−1 ; la direction du noyau et l'oracle exact (Z3) y sont deux exercices.
 
 ---
 
