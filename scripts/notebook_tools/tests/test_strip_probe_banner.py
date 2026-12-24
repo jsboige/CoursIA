@@ -23,8 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from strip_probe_banner import (
     BANNER_SIGNATURES,
     DISCOVERY_VARIANT_SIGNATURES,
+    PROBE_SIGNATURES,
     count_banner_lines,
     count_banner_units,
+    count_defects,
     count_discovery_outputs,
     count_empty_envelopes,
     find_banner_outputs,
@@ -181,8 +183,10 @@ class TestFindBannerOutputs:
         # The synthetic banner HTML embeds 3 distinct banner signatures across
         # the script lines (probingAddresses x2 — function decl + invocation,
         # loadDotnetInteractiveApi x1 — helper call). count_banner_lines
-        # counts each list element with ANY signature.
-        assert count_banner_lines(str(nb)) == 3
+        # counts each list element with ANY signature. The PROBE set is
+        # measured here: the fixture also embeds the discovery div line,
+        # which the full guard set counts as a 4th (see #23530).
+        assert count_banner_lines(str(nb), PROBE_SIGNATURES) == 3
 
     def test_no_banner_in_clean_notebook(self, tmp_path):
         cells = [_code(["x = 1\r\n"], outputs=[
@@ -219,19 +223,20 @@ class TestStripBannerSafety:
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
         # Pre-strip banner count (banner-bearing list elements across all
-        # outputs of the notebook). The synthetic banner has 3 banner lines.
-        pre = count_banner_lines(str(nb))
+        # outputs of the notebook). The synthetic banner has 3 probe lines
+        # (the fixture's discovery div line is left to the discovery step).
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 3
 
         # The strip returns (n_outputs_with_banner_pre_strip, n_lines_fixed).
         # We use count_banner_lines AFTER to assert the strip was complete
-        # (no banner-bearing list element survives in the file).
+        # (no probe banner-bearing list element survives in the file).
         outputs_with_banner, fixed = strip_banner_in_place(str(nb))
         assert outputs_with_banner == 1, "exactly one output carried the banner"
         assert fixed == pre, (
             f"Strip fixed {fixed} of {pre} banner lines — partial strip."
         )
-        residual = count_banner_lines(str(nb))
+        residual = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert residual == 0, (
             f"Strip left {residual} banner line(s) behind — see regex bug."
         )
@@ -250,7 +255,7 @@ class TestStripBannerSafety:
         banner_out = cell["outputs"][0]
         assert banner_out["output_type"] == "display_data"
         for line in banner_out["data"]["text/html"]:
-            assert not any(sig in line for sig in BANNER_SIGNATURES), (
+            assert not any(sig in line for sig in PROBE_SIGNATURES), (
                 f"Banner signature leaked: {line!r}"
             )
 
@@ -260,11 +265,11 @@ class TestStripBannerSafety:
         cells = [_code(["x = 1\r\n"], outputs=[_banner_html()])]
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
-        pre = count_banner_lines(str(nb))
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 3
         outputs1, fixed1 = strip_banner_in_place(str(nb))
         assert outputs1 == 1 and fixed1 == pre
-        assert count_banner_lines(str(nb)) == 0
+        assert count_banner_lines(str(nb), PROBE_SIGNATURES) == 0
 
         # Read bytes after first strip, run strip again, compare bytes.
         with open(nb, "rb") as f:
@@ -305,7 +310,7 @@ class TestStripBannerSafety:
         assert "image/png" in out["data"]   # preserved
         assert out["data"]["image/png"] == "iVBORw0KGgoAAAANSUhEUgAA..."
         for line in out["data"]["text/html"]:
-            assert not any(sig in line for sig in BANNER_SIGNATURES)
+            assert not any(sig in line for sig in PROBE_SIGNATURES)
 
     def test_strip_string_form_banner(self, tmp_path):
         # The newer .NET Interactive kernel emits the banner as a single inline
@@ -384,7 +389,7 @@ class TestStripBannerSafety:
         ]
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
-        pre = count_banner_lines(str(nb))
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 4  # 3 from list + 1 from string
 
         outputs_with_banner, fixed = strip_banner_in_place(str(nb))
@@ -392,7 +397,7 @@ class TestStripBannerSafety:
         # fixed: 3 list elements + 1 string replacement = 4
         assert fixed == 4
 
-        residual = count_banner_lines(str(nb))
+        residual = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert residual == 0
 
     def test_list_banner_with_inner_brackets_in_string(self, tmp_path):
@@ -583,7 +588,7 @@ def _discovery_output() -> dict:
     ``display_data`` output whose ``data`` carries exactly ``text/html``,
     holding the discovery div plus a require.js bootstrap that fetches
     ``${rootUrl}discovery``. It embeds NONE of the three
-    ``BANNER_SIGNATURES`` -- that is precisely why it needs its own set.
+    ``PROBE_SIGNATURES`` -- that is precisely why it needs its own set.
     """
     lines = [
         "\r\n",
@@ -622,22 +627,28 @@ def _probe_only_output() -> dict:
 
 
 class TestDiscoveryVariant:
-    """The discovery bootstrap is detected and stripped by its OWN set.
+    """The discovery bootstrap is detected by the guard set and stripped by
+    its OWN step.
 
-    The guard-facing ``BANNER_SIGNATURES`` must never absorb it: the
-    repo-wide guard is calibrated against the committed corpus, so widening
-    it reports the inherited residue (177 notebooks measured 2026-10-30) as
-    new defects — the widening measured and reverted on #22728.
+    The guard-facing ``BANNER_SIGNATURES`` absorbed the discovery token only
+    after the #23530 sweep drove the residue to 0 (24 carriers stripped
+    2026-12-24); before that, widening it reported the inherited residue
+    (177 notebooks measured 2026-10-30) as new defects — the widening
+    measured and reverted on #22728. The probe *stripper* still restricts
+    itself to ``PROBE_SIGNATURES``: dropping only the signature-bearing line
+    of a discovery output would leave a broken bootstrap behind.
     """
 
-    def test_discovery_signature_is_not_in_the_guard_set(self):
-        assert "dotnet-interactive-this-cell" not in BANNER_SIGNATURES
+    def test_discovery_signature_is_in_the_guard_set_but_not_the_probe_set(self):
+        assert "dotnet-interactive-this-cell" in BANNER_SIGNATURES
+        assert "dotnet-interactive-this-cell" not in PROBE_SIGNATURES
         assert DISCOVERY_VARIANT_SIGNATURES == ("dotnet-interactive-this-cell",)
-        assert set(DISCOVERY_VARIANT_SIGNATURES) & set(BANNER_SIGNATURES) == set()
+        assert set(DISCOVERY_VARIANT_SIGNATURES) & set(PROBE_SIGNATURES) == set()
 
-    def test_guard_detection_does_not_flag_a_discovery_blob(self):
+    def test_guard_detection_flags_a_discovery_blob(self):
         blob = _discovery_output()["data"]["text/html"]
-        assert has_banner(blob) is False, "the guard's set must stay blind to it"
+        assert has_banner(blob) is True, "the guard flags it since the #23530 sweep"
+        assert has_banner(blob, PROBE_SIGNATURES) is False
         assert has_discovery_variant(blob) is True
 
     def test_count_discovery_outputs_counts_outputs_not_lines(self, tmp_path):
@@ -646,10 +657,12 @@ class TestDiscoveryVariant:
 
         assert count_discovery_outputs(str(nb)) == 1
         assert count_banner_units(str(nb), "discovery") == 1
-        # The guard's units stay at zero on a discovery-only notebook: this is
-        # the invariant that keeps `--scan-all --check` green.
+        # The probe APPLY units stay at zero on a discovery-only notebook:
+        # the probe stripper leaves it to the discovery step.
         assert count_banner_units(str(nb), "probe") == 0
-        assert count_banner_lines(str(nb)) == 0
+        # Detection (count_defects / --check) flags it via the full set.
+        assert count_banner_lines(str(nb)) == 1
+        assert count_defects(str(nb), "probe") == 1
 
     def test_strip_removes_the_whole_output(self, tmp_path):
         other = {"output_type": "stream", "name": "stdout", "text": ["hi\r\n"]}
