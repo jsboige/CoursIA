@@ -64,7 +64,7 @@ JOURNAL_REFUSE = """\
 REGISTRE_COHERENT = """\
 Registre GPU — lane `myia-ai-01:CoursIA-2` — 2026-12-23T12:10:00Z
 
-**GPU 2 (le mien) : en usage.** 10 012 Mio sur 24 564 Mio utilises (40,8 %), utilisation du device : **20 %**, processus de calcul attribues a ce bus : 1 (`00000000:72:00.0`).
+**GPU 2 (le mien) : en usage.** 10 012 Mio sur 24 564 Mio utilises (40,8 %), utilisation du device : **20 %**, processus de calcul (type `C`) sur ce device : 1 (bus `00000000:72:00.0`).
 
 **Admission d'un lancement — les deux gardes :**
 

@@ -39,6 +39,16 @@ job sur un device occupe. L'**utilisation** est lue sur le device demande
 (`--id=`) : elle est attribuable par construction, et c'est elle qui fonde
 l'etat publie.
 
+Le second defaut, releve sur cette machine le 2026-12-24 (#34178) : la
+liste des processus ne distingue pas un **job de calcul** d'un **client
+d'affichage**. Sous Windows, le pilote WDDM rend `[N/A]` pour la memoire de
+TOUT le monde -- le job torch et les clients DirectX pareillement -- et le
+compte de processus declarait alors le device « en usage » pendant qu'il
+etait libre (ou « inactif » pendant qu'un job tournait). La lecture porte
+donc sur le **type** que le pilote attribue au processus
+(`nvidia-smi pmon` : `C` pour un job, `C+G` pour un client d'affichage),
+mesure dans un meme echantillon sur cette machine.
+
 Usage :
     python scripts/ci/gpu_register.py                 # rend le registre
     python scripts/ci/gpu_register.py --json          # rend la mesure
@@ -149,6 +159,10 @@ class Measure:
     gpu_util_pct: int
     disk_free_gib: float
     timestamp_utc: str
+    # #34178 : ce champ porte une valeur par defaut, pour qu'un appelant qui
+    # construit une `Measure` sans lui (test_gpu_stage_proof.py) ne casse
+    # pas : le champ est nouveau, il ne doit pas casser les appelants.
+    gpu_dda_clients: int = 0
     lane: str = "myia-ai-01:CoursIA-2"
 
     @property
@@ -167,6 +181,17 @@ class Measure:
         complement : sur un hote dont la liste de processus n'est pas
         attribuable par device (processus du systeme listes avec
         `used_memory=[N/A]`), il vaut zero pour un device charge.
+
+        #34178 : ce compte ne vaut que s'il compte des JOBS. Sur Windows, un
+        client DDA (Edge, Docker Desktop, ShellHost...) ouvre un contexte sur
+        le bus sans contexte de calcul : le pilote WDDM le rend `C+G` dans
+        `nvidia-smi pmon`, et `[N/A]` dans `--query-compute-apps`. Un device
+        tenu par ces clients seuls, a 0 % d'utilisation, etait declare
+        « en usage » -- le defaut inverse de celui que la regie du GPU
+        cherche a eviter. La lecture separe donc les deux par le **type**
+        que le pilote attribue au processus : `C` est un job de calcul, un
+        type qui porte `G` est un client d'affichage. Les clients sont
+        comptes a part, dans `gpu_dda_clients`.
         """
         return self.gpu_util_pct > 0 or self.gpu_compute_processes > 0
 
@@ -206,6 +231,11 @@ def render(measure: Measure, contexte: str = "") -> str:
     gpu_pct = measure.gpu_used_pct
     processus = ("aucun" if measure.gpu_compute_processes == 0
                  else str(measure.gpu_compute_processes))
+    # #34178 -- les clients d'affichage sont publies a part : ils sont la,
+    # ils ne calculent pas, et le dire evite de croire a un device occupe.
+    clients = ("" if measure.gpu_dda_clients == 0 else
+               f" ; {measure.gpu_dda_clients} client(s) d'affichage (type `C+G`, "
+               "sans contexte de calcul)")
     # L'etat du device est derive de l'UTILISATION (attribuable par device),
     # pas du seul compte de processus : sur un hote dont la liste de processus
     # n'est pas attribuable, ce compte vaut zero pour un device charge.
@@ -230,8 +260,8 @@ def render(measure: Measure, contexte: str = "") -> str:
         f"**GPU {measure.gpu_index} (le mien) : {etat}.** "
         f"{_entier(measure.gpu_used_mib)} Mio sur {_entier(measure.gpu_total_mib)} Mio utilises "
         f"({_fr(gpu_pct)} %), utilisation du device : **{measure.gpu_util_pct} %**, "
-        f"processus de calcul attribues a ce bus : {processus} "
-        f"(`{measure.gpu_bus_id}`).",
+        f"processus de calcul (type `C`) sur ce device : {processus} "
+        f"(bus `{measure.gpu_bus_id}`){clients}.",
         "",
         "**Admission d'un lancement — les deux gardes :**",
         "",
@@ -413,9 +443,10 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
     d'etre publie "inactif".
 
     La liste des processus reste lue, en **complement** : elle compte les
-    processus que nvidia-smi rattache au bus du device. Elle ne peut pas
-    conclure seule a l'inactivite (voir le module : sur certains hotes, elle
-    vaut zero pour un device charge).
+    processus que nvidia-smi rattache au device demande -- par `pmon`, qui
+    attribue chaque processus a un device **et** donne son type. Elle ne
+    peut pas conclure seule a l'inactivite (voir le module : sur certains
+    hotes, elle vaut zero pour un device charge).
     """
     def _nvidia(args: list[str], lecture: str) -> str:
         proc = subprocess.run(["nvidia-smi", *args], capture_output=True,
@@ -448,19 +479,56 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
         raise RuntimeError(
             f"GPU {index} illisible : utilisation non numerique ({util!r})"
         ) from exc
-    processus = 0
-    # Code de sortie nul et sortie vide = liste vide : zero processus de calcul.
-    # Une lecture echouee a leve dans `_nvidia` et n'arrive jamais ici.
-    lignes = _nvidia([
-        "--query-compute-apps=pid,gpu_bus_id", "--format=csv,noheader"],
-        f"processus de calcul du GPU {index} illisibles").strip()
+    # #34178 : le discriminant est le TYPE que le pilote attribue au
+    # processus, pas la memoire qu'il lui rend. Sur WDDM, `--query-compute-
+    # apps` rend `[N/A]` pour TOUT le monde -- clients d'affichage ET job de
+    # calcul : la memoire ne separe rien (mesure du 24/12 08:35Z : le job
+    # torch et les quatre clients du GPU 2 rendent tous `[N/A]`).
+    # `nvidia-smi pmon` rend, lui, le type : `C` pour un job de calcul,
+    # `C+G` pour un client d'affichage. La lecture se fait donc sur `pmon`,
+    # qui attribue en outre chaque processus a un **device** (par index),
+    # alors que `--query-compute-apps` n'est pas attribuable par device.
+    lignes = _nvidia(["pmon", "-c", "1"],
+                     f"liste des processus du GPU {index} illisible").strip()
+    processus, clients_dda = _types_pmon(lignes, index)
+    return int(used), int(total), bus, processus, util_pct, clients_dda
+
+
+def _types_pmon(lignes: str, index: int) -> tuple[int, int]:
+    """(jobs de calcul, clients d'affichage) sur le device `index`.
+
+    `nvidia-smi pmon -c 1` rend une ligne par processus : index du device,
+    pid, **type**, puis les compteurs d'activite. Le type est le
+    discriminant mesure : `C` est un job de calcul ; un type qui porte `G`
+    est un client d'affichage (DirectX), qui ouvre un contexte sur le bus
+    sans contexte de calcul.
+
+    Mesure du 24/12 08:35Z sur cette machine, dans le MEME echantillon :
+    quatre clients du GPU 2 en `C+G` (ShellHost, msedge x2, Docker
+    Desktop) et le job de calcul torch en `C` -- discriminant net.
+
+    Un type inconnu est compte comme un **job** : l'incertitude est
+    resolue du cote prudent (le device est declare occupe), jamais du cote
+    favorable. De meme, un processus que `pmon` ne nomme pas du tout n'est
+    pas compte comme un client d'affichage.
+    """
+    calcul = 0
+    clients = 0
     for ligne in lignes.splitlines():
-        if not ligne.strip():
+        ligne = ligne.strip()
+        if not ligne or ligne.startswith("#"):
             continue
-        parts = [part.strip() for part in ligne.split(",")]
-        if len(parts) >= 2 and parts[1].lower() == bus.lower():
-            processus += 1
-    return int(used), int(total), bus, processus, util_pct
+        champs = ligne.split()
+        if len(champs) < 3:
+            continue
+        idx, pid, type_processus = champs[0], champs[1], champs[2]
+        if pid == "-" or idx != str(index):
+            continue
+        if "G" in type_processus:
+            clients += 1
+        else:
+            calcul += 1
+    return calcul, clients
 
 
 def lire_disque(chemin: str = "D:/") -> float:
@@ -471,7 +539,7 @@ def lire_disque(chemin: str = "D:/") -> float:
 def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
     """Mesure l'instant : paire, GPU, disque."""
     pair = lire_paire()
-    used, total, bus, processus, util = lire_gpu(gpu_index)
+    used, total, bus, processus, util, clients_dda = lire_gpu(gpu_index)
     return Measure(
         pair=pair,
         gpu_index=gpu_index,
@@ -479,6 +547,7 @@ def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
         gpu_total_mib=total,
         gpu_bus_id=bus,
         gpu_compute_processes=processus,
+        gpu_dda_clients=clients_dda,
         gpu_util_pct=util,
         disk_free_gib=lire_disque(disque),
         timestamp_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
@@ -534,6 +603,7 @@ def main(argv: list[str] | None = None) -> int:
             "gpu_total_mib": mesure.gpu_total_mib,
             "gpu_bus_id": mesure.gpu_bus_id,
             "gpu_compute_processes": mesure.gpu_compute_processes,
+            "gpu_dda_clients": mesure.gpu_dda_clients,
             "gpu_util_pct": mesure.gpu_util_pct,
             "disk_free_gib": round(mesure.disk_free_gib, 1),
         }, ensure_ascii=False, indent=2))
