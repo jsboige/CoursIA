@@ -198,11 +198,6 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb",
       "resolution": "racine"
     },
@@ -768,11 +763,6 @@
     },
     {
       "test": "scripts/tests/test_check_extraction_orphans.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_extraction_orphans.py",
       "path": "docs/notebook-metadata/capability-contracts.json",
       "resolution": "racine"
     },
@@ -1103,11 +1093,6 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
       "resolution": "racine"
     },
@@ -1209,11 +1194,6 @@
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
       "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
       "resolution": "racine"
     },
     {
