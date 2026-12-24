@@ -36,7 +36,7 @@ COPIES = (
           (), "cpython", "GenrandUint32"),
     Copie("GT16e", "MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb",
           ("ChoixCPython",), "cpython", "MotSuivant", (42, 99)),
-    Copie("GenAI13c", "MyIA.AI.Notebooks/GenAI/Texte/13c_Agent_Gouvernance-CSharp.ipynb",
+    Copie("GenAI13c", "MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb",
           ("Mt19937",), "cpython", "NextUInt32", (20261129,)),
     Copie("ICT03", f"{_ICT}/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb",
           ("Mt19937", "PyRandom"), "cpython", "NextUInt32"),

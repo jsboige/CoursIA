@@ -342,6 +342,14 @@
       "i18n-declarations": 0
     },
     {
+      "lake": "nf-bb-185",
+      "decision": "false",
+      "reason": "aucun frere `_en` dans la surface derivee : lac monolingue, l'opt-in ne change rien",
+      "mode": "WILDCARD",
+      "i18n-modules": 0,
+      "i18n-declarations": 0
+    },
+    {
       "lake": "covering",
       "decision": "false",
       "reason": "aucun frere `_en` dans la surface derivee : lac monolingue, l'opt-in ne change rien",

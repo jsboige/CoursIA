@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 201f54b796914fcb4f032cc7f591b2dc61215683
+csharp_sha: 9938b11176b7992876d5de7f3b6f08e5d5a7436d
+content_python_sha: db0c06534f84773e84c8f2a7d33a99c917aa24240df8624b55c61aee4938ce77
+content_csharp_sha: 327c773d050797ea2737b4348fcfffd1f06d857edd78c7d8817bacecd195ddd5
+rust_sha: fd6c75dd3e82500eddf7c620498948126b894369
+content_rust_sha: 53769021a599d94e1902adb70e087ff90d07ecf05014199d846c730cac815ea6
+reason: 'Fusion de main (#33996) : texte corrige des cellules 22, 23 et 27 porte au
+  jumeau Rust, carnet reexecute sous evcxr (10 cellules de code sur 10, 0 erreur).
+  Delta relu de premiere main : ligne de debit identique sur les trois cotes (routage
+  au plus 1,5 bit/symbole avec partage du temps, XOR 2 bit/symbole), cellules 23 et
+  27 identiques a l''octet pres hors fin de ligne finale cote C#, sorties imprimees
+  du jumeau Rust identiques a celles du jumeau Python sur les 10 cellules de code.'
+audit_kind: manual

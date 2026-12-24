@@ -78,7 +78,7 @@ from pathlib import Path
 # un deuxieme (#24666).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lake_selectors import LakefileError, lake_selectors  # noqa: E402
+from lake_selectors import LakefileError, lake_libs, lake_selectors  # noqa: E402
 
 #: Un `import Foo.Bar` (en tete de fichier ou dans le corps).
 IMPORT_RE = re.compile(
@@ -99,9 +99,6 @@ AGGREGATOR_LINE_RE = re.compile(
     r"|end\b.*"
     r"|open[ \t]+[A-Za-z_][A-Za-z0-9_'.]*[ \t]*)$"
 )
-
-#: `srcDir := "..."` (Lean) ou `srcDir = "..."` (TOML).
-SRCDIR_RE = re.compile(r"srcDir[ \t]*(?::=|=)[ \t]*\"([^\"]+)\"")
 
 #: Les NOMS de document d'un lake : un `README`, un `LICENSE`, un
 #: `CHANGELOG`... Un fichier de ce nom ne change pas la compilation : c'est
@@ -177,11 +174,10 @@ def fichiers_lus_par_include_str(lake_root: Path,
     Les commentaires sont masques avant la recherche : un `include_str` cite
     dans une docstring ne lit rien.
     """
-    src = source_root(lake_root)
     racine = lake_root.resolve()
     lus: dict[str, set[str]] = {}
     lecteurs: list[tuple[str, Path]] = [
-        (module, src / rel) for module, rel in modules.items()
+        (module, racine / rel) for module, rel in modules.items()
     ]
     lakefile = lake_root / "lakefile.lean"
     if lakefile.is_file():
@@ -223,19 +219,26 @@ def lake_root_of(repo_root: Path, project_path: str) -> Path:
 
 
 def source_root(lake_root: Path) -> Path:
-    """Racine des sources d'un lake : `srcDir` declare, sinon la racine.
+    """Racine des sources du lake quand une seule est declaree.
 
-    Le `srcDir` est lu dans le lakefile (Lean ou TOML) ; en cas d'absence ou
-    de lecture impossible, la racine du lake est retenue (le defaut de Lake).
+    Chaque `lean_lib` a **sa** racine de sources : son `srcDir` declare,
+    sinon la racine du lac (defaut de Lake). Cette fonction rend le `srcDir`
+    quand le lakefile n'en declare qu'un seul ; un lac a deux racines (le
+    lac `nf_bb_lean` : l'amont sous `.lake/upstream/nf185/src`, le temoin
+    `NfBb185.lean` a la racine) se lit par `enumerate_modules`, qui porte le
+    `srcDir` de chaque bibliotheque. En cas d'absence ou de lecture
+    impossible, la racine du lake est retenue.
     """
-    for name in ("lakefile.lean", "lakefile.toml"):
-        text = _read(lake_root / name)
-        if not text:
-            continue
-        match = SRCDIR_RE.search(text)
-        if match:
-            return (lake_root / match.group(1).replace("\\", "/")).resolve()
-    return lake_root.resolve()
+    try:
+        libs = lake_libs(lake_root)
+    except LakefileError:
+        return lake_root.resolve()
+    roots = {
+        (lake_root / lib.src_dir.replace("\\", "/")).resolve()
+        for lib in libs
+        if lib.src_dir
+    }
+    return roots.pop() if len(roots) == 1 else lake_root.resolve()
 
 
 def selectors(lake_root: Path) -> list[tuple[str, str]]:
@@ -269,42 +272,61 @@ def module_name_of(rel_to_src: str) -> str | None:
 
 
 def enumerate_modules(lake_root: Path) -> dict[str, str]:
-    """Les modules du lake : nom de module -> chemin relatif a sa racine.
+    """Les modules du lake : nom de module -> chemin relatif a la racine du lac.
 
-    L'ensemble suit les **selecteurs** du lakefile : un fichier `.lean` qui
-    n'appartient a aucune bibliotheque declaree n'est pas un module
-    constructible (le nommer a `lake build` echouerait). Un lake dont le
-    lakefile est illisible donne un ensemble vide : l'appelant bascule sur le
-    build integral.
+    Chaque `lean_lib` du lakefile a **sa** racine de sources : son `srcDir`
+    declare, sinon la racine du lac (defaut de Lake). Les selecteurs d'une
+    bibliotheque se lisent sous SA racine : le lac `nf_bb_lean` porte
+    l'amont sous `.lake/upstream/nf185/src` et le temoin `NfBb185.lean` a la
+    racine ; une seule racine lue pour tout le lac laissait le temoin hors
+    enumeration (#27537).
+
+    L'ensemble suit les **selecteurs** : un fichier `.lean` qui n'appartient
+    a aucune bibliotheque declaree n'est pas un module constructible (le
+    nommer a `lake build` echouerait). Un lake dont le lakefile est illisible
+    donne un ensemble vide : l'appelant bascule sur le build integral.
 
     L'enumeration suit `Lake.Glob.forEachModuleIn` : `one` prend le seul
     fichier du prefixe, `sub` les fichiers **sous** le prefixe, `all` le
     prefixe et ces fichiers.
     """
-    sels = selectors(lake_root)
-    if not sels:
+    try:
+        libs = lake_libs(lake_root)
+    except LakefileError:
         return {}
-    src = source_root(lake_root)
+    if not libs:
+        return {}
+    racine = lake_root.resolve()
     modules: dict[str, str] = {}
-    for kind, name in sels:
-        rel_prefix = name.replace(".", "/")
-        if kind == "one":
-            candidate = src / (rel_prefix + ".lean")
-            if candidate.is_file():
-                modules[name] = candidate.relative_to(src).as_posix()
+    for lib in libs:
+        src = (racine / lib.src_dir).resolve() if lib.src_dir else racine
+        if not src.is_relative_to(racine):
+            # Un srcDir qui sort du lac ne peut apparaitre dans le diff du
+            # depot : sa racine n'est pas enumerable ici.
             continue
-        if kind == "all":
-            leaf = src / (rel_prefix + ".lean")
-            if leaf.is_file():
-                modules[name] = leaf.relative_to(src).as_posix()
-        base = src / rel_prefix
-        if base.is_dir():
-            for candidate in sorted(base.rglob("*.lean")):
-                rel = candidate.relative_to(src).as_posix()
-                module = module_name_of(rel)
-                if module:
-                    modules[module] = rel
+        for kind, name in lib.selectors:
+            rel_prefix = name.replace(".", "/")
+            if kind == "one":
+                candidate = src / (rel_prefix + ".lean")
+                if candidate.is_file():
+                    modules[name] = _rel_au_lac(candidate, racine)
+                continue
+            if kind == "all":
+                leaf = src / (rel_prefix + ".lean")
+                if leaf.is_file():
+                    modules[name] = _rel_au_lac(leaf, racine)
+            base = src / rel_prefix
+            if base.is_dir():
+                for candidate in sorted(base.rglob("*.lean")):
+                    module = module_name_of(candidate.relative_to(src).as_posix())
+                    if module:
+                        modules[module] = _rel_au_lac(candidate, racine)
     return modules
+
+
+def _rel_au_lac(path: Path, racine: Path) -> str:
+    """Chemin d'un fichier du lac, relatif a la racine du lac (separateur `/`)."""
+    return path.relative_to(racine).as_posix()
 
 
 def import_graph(lake_root: Path, modules: dict[str, str]) -> dict[str, set[str]]:
@@ -313,10 +335,10 @@ def import_graph(lake_root: Path, modules: dict[str, str]) -> dict[str, set[str]
     Seuls les imports qui designent un module du lac sont retenus : les
     dependances externes (Mathlib) ne sont pas des modules de ce lac.
     """
-    src = source_root(lake_root)
+    racine = lake_root.resolve()
     graph: dict[str, set[str]] = {module: set() for module in modules}
     for module, rel in modules.items():
-        text = _read(src / rel)
+        text = _read(racine / rel)
         for imported in IMPORT_RE.findall(text):
             if imported in modules and imported != module:
                 graph[module].add(imported)
@@ -510,6 +532,12 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
     # a la demande : la lecture de tous les modules du lake n'est faite que
     # lorsqu'un document est touche (#28983).
     lus: dict[str, set[str]] | None = None
+    # Le chemin de chaque module, relatif a la racine du lac, porte sa
+    # racine de sources (le `srcDir` de sa `lean_lib`) : un fichier touche se
+    # reconnait par ce chemin, sans re-deviner le `srcDir`.
+    module_par_chemin = {
+        _chemin_cle(rel): module for module, rel in modules.items()
+    }
     for path in changed_paths:
         normalized = path.replace("\\", "/")
         if not normalized.startswith(lake_prefix):
@@ -546,8 +574,8 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
             else:
                 non_lean.append(normalized)
             continue
-        module = module_name_of(rel_to_lake)
-        if module is None or module not in modules:
+        module = module_par_chemin.get(_chemin_cle(rel_to_lake))
+        if module is None:
             unresolved.append(normalized)
             continue
         roots.add(module)
@@ -600,14 +628,14 @@ def resolve_targets(lake_root: Path, changed_paths: list[str],
     graph = import_graph(lake_root, modules)
     dependents = dependents_of(graph, roots)
 
-    src = source_root(lake_root)
+    racine = lake_root.resolve()
     skipped: list[str] = []
     kept: set[str] = set()
     for module in sorted(dependents):
         if module in roots:
             continue
         rel = modules.get(module)
-        if rel and is_aggregator(_read(src / rel)):
+        if rel and is_aggregator(_read(racine / rel)):
             skipped.append(module)
             continue
         kept.add(module)

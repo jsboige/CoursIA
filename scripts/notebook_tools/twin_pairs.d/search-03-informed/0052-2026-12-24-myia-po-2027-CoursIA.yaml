@@ -1,0 +1,18 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA
+python_sha: 279973a8be100d78686520ed83481f33e75d6e26
+csharp_sha: d110a369477c3b8cdc0605ecff249c67e816b189
+content_python_sha: 0546846796d3fd26af6a97c2875d3ee66ada226f1dc8d61689a5fdfd20645252
+content_csharp_sha: b040b569a03a11831acac441bee48b21f86676ab3bb21982b824380bf93b57a1
+rust_sha: 3bf372eae503563ba6dcae32317bbb25c97536a0
+content_rust_sha: 60809fb6a65155b5d3bc1f9f2bf897a503b536d777de16c9e68d29c8fe0e4053
+reason: 'Troisieme cote ajoutee a la paire (#32245) : Search-03-Informed-Rust.ipynb,
+  kernel evcxr, 100 cellules, 37 de code, execute de bout en bout (0 erreur). PORTAGE
+  RUST (page 3 de la station 2, #32245 ; spec #34266) : ajout du troisieme cote Search-03-Informed-Rust,
+  kernel evcxr, execute de bout en bout (37/37 cellules, 0 erreur). Memes instances
+  et memes compteurs que le jumeau Python ; ecart mesure d''empreinte memoire (23,1
+  contre 158,2 octets/etat) declare, qui change l''extrapolation du taquin 15 sans
+  changer le verdict. Cote Python : seul le lien `jumeau Rust` de la navigation est
+  ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C#
+  inchange.'
+audit_kind: measured
