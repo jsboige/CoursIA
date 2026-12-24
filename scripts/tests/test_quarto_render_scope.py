@@ -389,13 +389,13 @@ TAXONOMY_ENTRIES = ENTRIES + ["docs/curriculum/prerequis.qmd"]
 
 def test_taxonomy_only_delta_renders_the_prerequisite_map():
     mode, files, _ = qrs.decide(
-        [("M", "docs/curriculum/taxonomy/gametheory.json")], TAXONOMY_ENTRIES)
+        [("M", "docs/curriculum/taxonomy/fiche-tete-de-serie.json")], TAXONOMY_ENTRIES)
     assert mode == "scoped"
     assert files == ["docs/curriculum/prerequis.qmd"]
 
 
 def test_taxonomy_delta_joins_real_changed_documents():
-    rows = [("M", "docs/curriculum/taxonomy/gametheory.json"),
+    rows = [("M", "docs/curriculum/taxonomy/fiche-tete-de-serie.json"),
             ("M", "MyIA.AI.Notebooks/Search/Search-3.ipynb")]
     mode, files, _ = qrs.decide(rows, TAXONOMY_ENTRIES)
     assert mode == "scoped"
@@ -406,13 +406,13 @@ def test_taxonomy_delta_joins_real_changed_documents():
 def test_taxonomy_delta_without_prerequis_in_render_list_is_full():
     # Under-matching is the failure this suite exists to make impossible.
     mode, _, _ = qrs.decide(
-        [("M", "docs/curriculum/taxonomy/gametheory.json")], ENTRIES)
+        [("M", "docs/curriculum/taxonomy/fiche-tete-de-serie.json")], ENTRIES)
     assert mode == "full"
 
 
 def test_non_json_taxonomy_path_is_not_a_prerequisite_trigger():
     mode, _, _ = qrs.decide(
-        [("M", "docs/curriculum/taxonomy/README.md")], TAXONOMY_ENTRIES)
+        [("M", "docs/curriculum/taxonomy/fiche-inventee.md")], TAXONOMY_ENTRIES)
     assert mode == "empty"
 
 
