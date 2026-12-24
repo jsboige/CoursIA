@@ -64,6 +64,16 @@ def test_jugement_peut_echouer_sur_chaque_critere(graines: list, verdict: str) -
     assert MODULE.juger(graines)["verdict"] == verdict
 
 
+@pytest.mark.parametrize("graines, informatif", [
+    ([mesure(0.005, 0.0, 0.0)] * 5, False),
+    ([mesure(0.005, 0.8, 0.0)] * 4 + [mesure(0.005, 0.0, 0.0)], False),
+    ([mesure(0.005, 0.0, 0.1)] * 5, True),
+    ([mesure(0.005, 0.8, 0.0)] * 5, True),
+])
+def test_contrefactuel_informatif_par_graine(graines: list, informatif: bool) -> None:
+    assert MODULE.juger(graines)["contrefactuel_informatif"] is informatif
+
+
 def test_artefact_couvre_bancs_et_graines() -> None:
     bilan = json.loads(ARTEFACT.read_text(encoding="utf-8"))
     assert set(bilan["bancs"]) == set(MODULE.BANCS)
@@ -72,7 +82,10 @@ def test_artefact_couvre_bancs_et_graines() -> None:
         assert banc["jugement"] == MODULE.juger(banc["graines"])
     # Les deux témoins encadrent l'instrument.
     assert bilan["bancs"]["synthetique"]["jugement"]["verdict"] == "SUPPORTED"
+    assert bilan["bancs"]["synthetique"]["jugement"]["contrefactuel_informatif"] is True
     assert bilan["bancs"]["synthetique_cible_bruit"]["jugement"]["verdict"] != "SUPPORTED"
+    for nom in ("cancer_sein", "chiffres_3_8"):
+        assert bilan["bancs"][nom]["jugement"]["contrefactuel_informatif"] is False
 
 
 def test_mesure_reproductible_sur_une_graine() -> None:

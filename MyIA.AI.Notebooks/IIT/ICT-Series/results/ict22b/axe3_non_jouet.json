@@ -1,5 +1,5 @@
 {
-  "date_utc": "2026-12-24T09:47:23.589639+00:00",
+  "date_utc": "2026-12-24T11:57:08.376613+00:00",
   "numpy": "2.5.2",
   "sklearn": "1.9.0",
   "torch": "2.13.0",
@@ -188,6 +188,7 @@
         "banc_appris": true,
         "specificite": true,
         "contrefactuel": true,
+        "contrefactuel_informatif": true,
         "verdict": "SUPPORTED"
       }
     },
@@ -365,6 +366,7 @@
         "banc_appris": true,
         "specificite": false,
         "contrefactuel": false,
+        "contrefactuel_informatif": true,
         "verdict": "NOT_SUPPORTED"
       }
     },
@@ -542,6 +544,7 @@
         "banc_appris": true,
         "specificite": false,
         "contrefactuel": false,
+        "contrefactuel_informatif": false,
         "verdict": "NOT_SUPPORTED"
       },
       "sha256_donnees": "25e2eb7b7a8745b1bde5ba18bc4969983d2e2f403291ecd5bde4a29ef30c3859"
@@ -720,6 +723,7 @@
         "banc_appris": true,
         "specificite": true,
         "contrefactuel": false,
+        "contrefactuel_informatif": false,
         "verdict": "NOT_SUPPORTED"
       },
       "sha256_donnees": "41ea7cf6db2effc93950bc713ba9451755ed1787e71a9bd29032198c86a451e9"

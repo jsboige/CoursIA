@@ -284,6 +284,10 @@ def juger(graines: list[dict]) -> dict:
         "banc_appris": appris,
         "specificite": specifique,
         "contrefactuel": contrefactuel,
+        # Diagnostic descriptif : une bascule ne garantit pas la puissance du test.
+        "contrefactuel_informatif": bool(graines) and all(
+            g["bascules_echange_cible"] > 0 or g["bascules_echange_controles"] > 0
+            for g in graines),
         "verdict": verdict,
     }
 
