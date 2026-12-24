@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "issue": "#22469",
+  "levier": "cache pip sur les jobs de l'offre hebergee",
+  "mesure": {
+    "date": "2026-12-24",
+    "source": "GitHub Actions API (etapes des runs heberges, 2026-12-10 a 2026-12-23) + volumes de telechargement mesures en local (pip download)",
+    "constats": {
+      "installation_hebergee_s": {
+        "gametheory-tests": [
+          16,
+          20,
+          22,
+          23,
+          24
+        ],
+        "genai-helpers-tests": [
+          19,
+          20,
+          22
+        ],
+        "ml-tests": [
+          43,
+          45,
+          45,
+          50,
+          51,
+          57
+        ]
+      },
+      "restauration_cache_s": {
+        "genai-helpers-tests": [
+          1
+        ],
+        "ml-tests": [
+          1,
+          4,
+          4,
+          7,
+          8,
+          9
+        ]
+      },
+      "debit_telechargement_mo_s": 90,
+      "volume_telecharge_mo": {
+        "gametheory-tests": 105.9,
+        "genai-helpers-tests": 112.8,
+        "geometry-tests": 25.2,
+        "quarto-build-jupyterlite": 64.1
+      },
+      "setup_python_heberge_s": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "conclusion": "le cache pip ne gagne que le telechargement (au plus 1,3 s) et coute la restauration (1 a 9 s mesurees) : gain net nul ou negatif sur les jobs heberges du depot. La forme `cache: pip` demandee par l'issue est de surcroit celle que #27727 a supprimee (entree de ~610 Mo par ref de PR)."
+  },
+  "legs": [
+    {
+      "leg": "always-on-commenters.yml::always-on-commenters",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install --quiet pyyaml Pillow"
+      ]
+    },
+    {
+      "leg": "always-on-guards-edited.yml::always-on-guards-edited",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -c \"import yaml\" 2>/dev/null || pip install --quiet pyyaml"
+      ]
+    },
+    {
+      "leg": "always-on-guards.yml::always-on-guards",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install --quiet pyyaml Pillow pytest nbformat",
+        "pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "always-on-metadata-guards.yml::always-on-metadata-guards",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -c \"import yaml\" 2>/dev/null || pip install --quiet pyyaml"
+      ]
+    },
+    {
+      "leg": "arxiv-attributions-guard.yml::arxiv-attributions",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pyyaml"
+      ]
+    },
+    {
+      "leg": "assert-memory-budget.yml::assert",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet --disable-pip-version-check pytest"
+      ]
+    },
+    {
+      "leg": "catalog-drift.yml::catalog-drift",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "creation-provenance-advisory.yml::provenance",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "curriculum-ttl-freshness.yml::check",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install \"rdflib>=7.0.0,<8.0.0\" \"pyshacl>=0.27.0\""
+      ]
+    },
+    {
+      "leg": "gametheory-tests.yml::gametheory-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install numpy scipy matplotlib pytest nashpy ortools"
+      ]
+    },
+    {
+      "leg": "genai-helpers-tests.yml::genai-helpers-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install numpy requests python-dotenv pillow librosa pytest nbformat"
+      ]
+    },
+    {
+      "leg": "genai-texte-tests.yml::genai-texte-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install pytest -r MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt"
+      ]
+    },
+    {
+      "leg": "geometry-tests.yml::geometry-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install pytest sympy z3-solver"
+      ]
+    },
+    {
+      "leg": "ict-tests.yml::ict-tests",
+      "decision": "MOTIF_PRESENT",
+      "motif": "motif actions/cache deja en place (restauration + sauvegarde bornee a main) ; forme #27727, portee depuis #19658",
+      "ref": "#27727",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install -e \".[iit]\"",
+        "pip install pytest pytest-xdist"
+      ]
+    },
+    {
+      "leg": "label-paths-guard.yml::label-paths-guard",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "lane-pr-identity-advisory.yml::identity",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "leaky-fixture-sweep.yml::sweep",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest pyyaml"
+      ]
+    },
+    {
+      "leg": "lean-build.yml::ci-matrix",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python3 -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "ml-tests.yml::ml-tests",
+      "decision": "EXCLU_MESURE_29919",
+      "motif": "mesure du 22/12 (#29919) : installation de 93 s avec ou sans cache, restauration de 8-9 s pour 736 Mo servis (valant ~4 s de telechargement) -- cout certain, gain nul",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install numpy pandas scipy scikit-learn arch pytest \"pyarrow>=26\" xgboost joblib hmmlearn",
+        "pip install torch --index-url https://download.pytorch.org/whl/cpu"
+      ]
+    },
+    {
+      "leg": "naming-canon-advisory.yml::naming-canon-advisory",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "notebook-exec-sequence-ratchet.yml::ratchet",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "notebook-execution-required.yml::golden-set-execute",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "python -m pip install -r scripts/notebook_tools/golden_set.lock.txt"
+      ]
+    },
+    {
+      "leg": "notebook-execution-required.yml::validate-static",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install nbformat"
+      ]
+    },
+    {
+      "leg": "notebook-factor-graph-labels-ratchet.yml::ratchet",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "notebook-kernel-drift-guard.yml::kernel-drift",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "notebook-papermill-ratchet.yml::ratchet",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "notebook-validation.yml::validate-notebooks",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install nbformat"
+      ]
+    },
+    {
+      "leg": "organ-duplication-advisory.yml::organ-duplication-advisory",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pyyaml"
+      ]
+    },
+    {
+      "leg": "pr-gate.yml::gate",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "python-orphans-advisory.yml::python-orphans-advisory",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "quantconnect-notebook-freshness.yml::freshness-guard",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest pytest-cov"
+      ]
+    },
+    {
+      "leg": "quarto-pages-deploy.yml::build-jupyterlite",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "python -m pip install \"jupyterlite-core==0.8.7\" \"jupyterlite-pyodide-kernel==0.8.7\" \"jupyter-server\" \"jupyterlab-server\""
+      ]
+    },
+    {
+      "leg": "readme-ipynb-links-guard.yml::check",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python3 -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "repertoires-plats-census.yml::census",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pytest"
+      ]
+    },
+    {
+      "leg": "scripts-tests.yml::adk-contracts",
+      "decision": "EXCLU_MESURE_29389",
+      "motif": "mesure du 03/12 (#29389) : restauration de 10,3 a 11,1 min d'un mur de 15 min pour une entree de 1 038 188 870 octets servie a 0,8 Mo/s, 51,7 % d'echecs, aucun paquet gagne (toolcache deja pourvu)",
+      "ref": "#29389",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install pytest \"litellm==1.93.2\" \"openai==2.24.0\" \"google-adk==2.8.0\" \"pydantic==2.12.5\" pydantic-settings python-dotenv"
+      ]
+    },
+    {
+      "leg": "scripts-tests.yml::qc-mcp-lite-tests",
+      "decision": "EXCLU_MESURE_29389",
+      "motif": "mesure du 03/12 (#29389) : restauration de 10,3 a 11,1 min d'un mur de 15 min pour une entree de 1 038 188 870 octets servie a 0,8 Mo/s, 51,7 % d'echecs, aucun paquet gagne (toolcache deja pourvu)",
+      "ref": "#29389",
+      "empreinte": [
+        "pip install \"mcp==1.30.0\" \"pytest>=8\" \"requests>=2.31\""
+      ]
+    },
+    {
+      "leg": "search-automata-tests.yml::search-automata-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install -r MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
+      ]
+    },
+    {
+      "leg": "search-mgs-tsp-tests.yml::search-mgs-tsp-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install -r MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt"
+      ]
+    },
+    {
+      "leg": "secret-egress-guard.yml::assert-egress",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pytest"
+      ]
+    },
+    {
+      "leg": "secret-scan-controls.yml::positive-controls",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pytest"
+      ]
+    },
+    {
+      "leg": "slides-composition-advisory.yml::slides-composition-advisory",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install playwright"
+      ]
+    },
+    {
+      "leg": "slow-lane.yml::lot",
+      "decision": "EXCLU_MESURE_29919",
+      "motif": "mesure du 22/12 (#29919) : installation de 93 s avec ou sans cache, restauration de 8-9 s pour 736 Mo servis (valant ~4 s de telechargement) -- cout certain, gain nul",
+      "ref": "#29919",
+      "empreinte": [
+        "bash scripts/ci/install_scripts_tests_deps.sh"
+      ]
+    },
+    {
+      "leg": "sudoku-tests.yml::sudoku-dlx-tests",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --upgrade pip",
+        "pip install pytest"
+      ]
+    },
+    {
+      "leg": "twin-alignment-advisory.yml::twin-alignment-advisory",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python -m pip install --quiet pyyaml"
+      ]
+    },
+    {
+      "leg": "twin-attestation-orphan-gate.yml::attestation-orphan",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "twin-parity-drift-audit.yml::twin-parity-sha-mismatch",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "twin-parity.yml::twin-parity",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "pip install pyyaml"
+      ]
+    },
+    {
+      "leg": "unique-check-run-names-guard.yml::check-unique-names-required",
+      "decision": "EXCLU_GAIN_NUL",
+      "motif": "debit heberge mesure a ~90 Mo/s : le telechargement du volume installe vaut au plus 1,3 s, pour une restauration mesuree de 1 a 9 s -- gain net nul ou negatif",
+      "ref": "#29919",
+      "empreinte": [
+        "python3 -c \"import yaml\" 2>/dev/null || pip install --quiet pyyaml"
+      ]
+    }
+  ]
+}
