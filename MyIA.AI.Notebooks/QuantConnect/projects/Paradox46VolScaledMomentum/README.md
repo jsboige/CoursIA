@@ -22,6 +22,8 @@ Trente minutes après l’ouverture de SPY, le programme classe six fonds à par
 | Tempérer un mouvement rapide | `rsi_days=14` et `rsi_cap=70` | Au-dessus de 70, diviser le score par `1 + (RSI − 70)/20`. |
 | Choisir | Meilleur score strictement positif | Détenir un fonds unique ou demander la liquidation quand il n’y a plus de candidat. |
 
+Ces réglages ont été fixés avant tout calcul ([protocole #18906, point 5](https://github.com/jsboige/CoursIA/issues/18906)).
+
 ### Deux univers qui diffèrent aussi par leur composition
 
 | Avec levier | Indice / secteur | Univers 1x |
@@ -31,23 +33,27 @@ Trente minutes après l’ouverture de SPY, le programme classe six fonds à par
 | UDOW | Dow 30 | DIA |
 | TECL | Technologie | XLK |
 | SOXL | Semi-conducteurs | SMH |
-| USD | Semi-conducteurs ×2 face aux financières | XLF |
+| USD | Semi-conducteurs avec levier double, face aux valeurs financières | XLF |
 
-L’univers `leveraged` comporte principalement des fonds à levier quotidien triple. **USD suit les semi-conducteurs avec un levier double**, tandis que XLF représente les valeurs financières. SOXL expose déjà le premier univers aux semi-conducteurs. La dernière paire modifie donc aussi le secteur représenté. Pour isoler le seul effet du levier, il faudrait contrôler cet écart de composition.
+Les fonds des deux univers sont des ETF américains, sur des indices et sur des secteurs. Les deux univers suivent la même logique, les mêmes paramètres et les mêmes fenêtres : seuls les tickers changent.
+
+L’univers `leveraged` comporte principalement des fonds à levier quotidien triple. **USD suit les semi-conducteurs avec un levier double**, tandis que XLF représente les valeurs financières. SOXL expose déjà le premier univers aux semi-conducteurs. La dernière paire modifie donc aussi le secteur représenté. Pour isoler le seul effet du levier, il faudrait contrôler cet écart de composition. Toutes les mesures ont été prises avec cet univers, et l’effet de l’écart sur la comparaison entre levier et 1x n’est pas mesuré.
 
 ## Fichiers et origine de la règle
 
 [`main.py`](main.py) définit les deux univers, le calcul de `_stats`, la sélection dans `_rebalance` et le passage des ordres dans `_rotate_to`. [`config.json`](config.json) désigne le projet 37331100, créé le 4 octobre 2026.
 
-Le projet réimplémente la description publique de la stratégie 46, *TheOmniscientParadox — Volatility-Scaled Daily Momentum ETF Rotation*, version 2.0.1 du 31 janvier 2026. La fiche ne détaillait pas les six paires et le code du projet source 27869458 n’était pas accessible pour contrôle. Les univers et les réglages ci-dessus sont ceux de cette expérience. Les chiffres de la fiche, dont un Sharpe à un an de 2,13, restent à vérifier.
+Le projet réimplémente la description publique de la stratégie 46, *TheOmniscientParadox — Volatility-Scaled Daily Momentum ETF Rotation*, version 2.0.1 du 31 janvier 2026 (auteur affiché : Naitik Gupta, Desenyon Trade Club). La fiche ne détaillait pas les six paires et le code du projet source 27869458 n’était pas accessible pour contrôle. Les univers et les réglages ci-dessus sont ceux de cette expérience ; une vérification contre le code source reste possible s’il devient lisible. Les chiffres de la fiche, dont un Sharpe à un an de 2,13, restent à vérifier.
+
+La question posée sur [#18906](https://github.com/jsboige/CoursIA/issues/18906) n’est pas de reproduire le chiffre affiché (croissance annuelle de 82,5 % sur cinq ans, pire baisse de 41 %, Sharpe à un an de 2,13), mais de savoir ce qu’il reste de la stratégie sans le levier. Un fonds à levier triple décroît mécaniquement dans les marchés agités, et une bonne part du rendement affiché peut venir du levier plutôt que de la sélection.
 
 ## Exécution — sortir avant de rentrer
 
-Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "Paradox46VolScaledMomentum"` depuis le dossier des projets. Le compte démarre avec 100 000 dollars et `fee_mult=1` conserve les frais IBKR. Par défaut, `universe_mode=leveraged`, `start_date=2018-01-01` et `end_date=2026-09-25`. Pour retrouver la période des essais corrigés, fixez **`end_date=2026-06-30`** et comparez séparément `universe_mode=unlevered` et `universe_mode=leveraged`.
+Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "Paradox46VolScaledMomentum"` depuis le dossier des projets. Le compte démarre avec 100 000 dollars et `fee_mult=1` conserve les frais du modèle Interactive Brokers (`InteractiveBrokersFeeModel`). Par défaut, `universe_mode=leveraged`, `start_date=2018-01-01` et `end_date=2026-09-25`. Pour retrouver la période des essais corrigés, fixez **`end_date=2026-06-30`** et comparez séparément `universe_mode=unlevered` et `universe_mode=leveraged`.
 
-Le programme déduit les quantités en attente, calcule le besoin avant les ventes et limite l’achat selon la marge libre, le levier permis et le cours. Il envoie ensuite les ventes des autres lignes avant l’achat, par des appels à `market_order`. Le journal d’exécution permet de vérifier le moment du remplissage. Le seul horaire de la décision ne le donne pas.
+Le programme déduit les quantités en attente, calcule le besoin avant les ventes et limite l’achat selon la marge libre, le levier permis et le cours. Il envoie ensuite les ventes des autres lignes avant l’achat, par des appels à `market_order`. Les résultats sont mesurés sur une rotation corrigée ([#20388](https://github.com/jsboige/CoursIA/issues/20388)). Le journal d’exécution permet de vérifier le moment du remplissage. Le seul horaire de la décision ne le donne pas.
 
-La cible est de 98 % du portefeuille. Si le fonds déjà détenu reste en tête et qu’il n’y a aucune autre ligne à vendre, le programme ne demande un complément qu’au-dessous de 97 %. Sur un compte de 100 000 dollars, une position de 97 500 dollars reste donc intacte. Une position de 96 000 dollars appelle un complément vers 98 000, dans la limite de la marge disponible. Vérifiez en fin de simulation les compteurs d’ordres invalides (`refused`) et d’ordres liés à un appel de marge (`margin_calls`).
+La cible est de 98 % du portefeuille ; les 2 % laissés en liquide couvrent le contrôle de marge à l’envoi. Si le fonds déjà détenu reste en tête et qu’il n’y a aucune autre ligne à vendre, le programme ne demande un complément qu’au-dessous de 97 %. Sur un compte de 100 000 dollars, une position de 97 500 dollars reste donc intacte. Une position de 96 000 dollars appelle un complément vers 98 000, dans la limite de la marge disponible. Vérifiez en fin de simulation les compteurs d’ordres invalides (`refused`) et d’ordres liés à un appel de marge (`margin_calls`).
 
 ## Résultats — le rendement et la profondeur des pertes
 
@@ -62,10 +68,12 @@ Les simulations v3 du 15 octobre 2026 portent sur les données disponibles jusqu
 
 La rotation sans levier dépasse les deux témoins en Sharpe et en croissance, avec un recul maximal plus faible. En passant à l’autre univers, le Sharpe augmente de 0,049 et le rendement annuel approche le double. La perte depuis un sommet triple presque. Un rendement annuel pris isolément cache l’essentiel du changement.
 
+Face à SPY détenu, la rotation avec levier fait mieux en Sharpe (0,681 contre 0,496) et en croissance annuelle (31,376 % contre 13,856 %), mais sa pire baisse est presque le double (59,600 % contre 33,600 %).
+
 <details>
 <summary>Retrouver les onze simulations v3, les six témoins et les deux sous-périodes</summary>
 
-Le projet 37847828 porte les simulations de la rotation et les projets 37848253 et 37848284 les témoins. Leurs dates de fin reflètent la limite de disponibilité des données, environ 90 jours en arrière sur les machines utilisées.
+Le projet 37847828 porte les simulations de la rotation et les projets 37848253 et 37848284 les témoins, construits avec le même code que [`Paradox46Benchmarks/`](../Paradox46Benchmarks/README.md). Leurs dates de fin reflètent la limite de disponibilité des données, environ 90 jours en arrière sur les machines utilisées.
 
 | Réglage | Fenêtre | Sharpe | CAGR | Pire baisse | Profit net | Ordres | Simulation |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -107,20 +115,24 @@ Le [protocole](https://github.com/jsboige/CoursIA/issues/18906) demande de dépa
 | SMA 200 | pire baisse face au 60/40 (24,5 % > 21,2 %) |
 | sous-période B | pire baisse face au 60/40 de la période (14,1 % > 13,4 %) |
 
-Avec les frais doublés, les 461 changements de cible sont conservés et le Sharpe passe de 0,632 à 0,602. Avec la fenêtre lente (42, 126 et 189 séances), le Sharpe descend à 0,490. La seconde sous-période atteint 0,727, contre 0,545 pour la première, mais la baisse du 60/40 y est plus faible encore. Une période favorable à la stratégie peut donc renforcer aussi son témoin.
+La configuration de départ, ses frais doublés et les fenêtres rapides restent presque confondus : Sharpe entre 0,60 et 0,63, croissance annuelle entre 16,2 % et 16,9 %. Avec les frais doublés, les 461 changements de cible sont conservés et le Sharpe passe de 0,632 à 0,602. Avec la fenêtre lente (42, 126 et 189 séances), le Sharpe descend à 0,490. La seconde sous-période atteint 0,727, contre 0,545 pour la première, mais la baisse du 60/40 y est plus faible encore. Une période favorable à la stratégie peut donc renforcer aussi son témoin. Toutes les variantes sans levier devancent le 60/40 en Sharpe et en croissance annuelle. L’axe fragile reste la pire baisse face au 60/40.
 
 ### Ce que les mêmes séances permettent de conclure
 
 Le 16 octobre, le [projet compagnon](../Paradox46Benchmarks/README.md) a comparé les traces quotidiennes de la v3 sans levier sur 2 134 séances communes. Avec un taux sans risque nul, l’avance en Sharpe est de 0,152 face à SPY et de 0,104 face au 60/40. Face à SPY, l’intervalle à 95 % va de −0,464 à +0,748. La plus petite p-valeur des six tests après correction de Holm est de 0,601.
 
-Le verdict reste **`INCONCLUSIVE`**. Le résultat favorable de la configuration de départ ne s’étend pas à tous les réglages. Les tests appariés laissent subsister une forte incertitude sur l’avance mesurée. L’expérience ne comporte ni validation par fenêtres successives d’apprentissage et d’évaluation ni test de Diebold-Mariano.
+Ces trois tests sont décrits dans le projet compagnon : écart de Sharpe avec l’erreur type de Ledoit et Wolf, intervalle obtenu par bootstrap stationnaire, écart de rendement moyen journalier avec variance de Newey-West.
+
+La stratégie est déterministe : chaque configuration ne donne qu’une trajectoire. Le verdict reste **`INCONCLUSIVE`** au bar pré-engagé. Il remplace le **`NO BEATS`** de la v2, qui mesurait une rotation ne vendant pas la ligne précédente. Le résultat favorable de la configuration de départ ne s’étend pas à tous les réglages. Les tests appariés laissent subsister une forte incertitude sur l’avance mesurée. Le troisième test utilise la variance de Newey-West de `dm_test.py` : ce n’est pas un test de Diebold-Mariano au sens des erreurs de prévision, et aucun découpage successif d’apprentissage et d’évaluation n’a été mené.
 
 ### Pourquoi les versions antérieures sont conservées
+
+Deux corrections ont été apportées successivement, chacune suivie d’un recalcul complet de la grille. Les mesures des versions 1 et 2 restent publiées, avec leur identifiant de simulation, comme mesures historiques ; les conclusions ne portent que sur la version corrigée. Aucun chiffre de la fiche n’est recopié comme mesure.
 
 <details>
 <summary>Vérifier le sens des rendements avec une suite de prix croissants, version 1</summary>
 
-Sur des clôtures allant de 1 à 140, le rendement à 21 séances vaut `140 / 119 − 1`, soit environ 0,1765. L’ancienne indexation donnait 5,3636. Sur cette même hausse continue, le RSI passait à zéro au lieu de 100. La révision `1d3584d8` a corrigé l’orientation des fenêtres et des rendements, ainsi que le calcul des paniers du projet de corrélation. Les relevés du 4 octobre 2026 ci-dessous précèdent ces corrections et comportent aussi le défaut de rotation décrit ensuite.
+Sur des clôtures allant de 1 à 140, le rendement à 21 séances vaut `140 / 119 − 1`, soit environ 0,1765. L’ancienne indexation, `closes[-1-n]`, prenait une clôture comptée depuis le début de l’historique au lieu de la clôture d’il y a 21 séances, et donnait 5,3636. Sur cette même hausse continue, le RSI passait à zéro au lieu de 100. La révision `1d3584d8`, relevée par la revue adjointe [#19082](https://github.com/jsboige/CoursIA/issues/19082), a corrigé l’orientation des fenêtres et des rendements, ainsi que le calcul des paniers du projet de corrélation. Les relevés du 4 octobre 2026 ci-dessous précèdent ces corrections et comportent aussi le défaut de rotation décrit ensuite.
 
 | Réglage | Fenêtre | Sharpe | CAGR | Pire baisse | Profit net | Ordres | Simulation |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -136,12 +148,18 @@ Sur des clôtures allant de 1 à 140, le rendement à 21 séances vaut `140 / 11
 | 1x, sous-période A | 2018-01-01 → 2022-06-30 | 0,498 | 14,516 % | 28,300 % | 83,978 % | 180 | `00a567fff74ea02dfb37df074d44f197` |
 | 1x, sous-période B | 2022-07-01 → 2026-09-25 | 0,554 | 20,851 % | 27,000 % | 123,231 % | 213 | `7a93a8774d2caa8e68d05bdb2ae8f55d` |
 
+Dans la v1, la référence sans levier battait SPY détenu sur les trois critères (0,530 contre 0,499 de Sharpe, 17,861 % contre 13,907 % de croissance annuelle, 28,300 % contre 33,600 % de pire baisse) mais s’arrêtait au seuil du 60/40 sur l’axe du risque : le verdict v1 était `NO BEATS`. Dans la v2, la même référence perdait contre SPY sur les trois critères (0,291 contre 0,499 ; 9,920 % contre 13,907 % ; 45,300 % contre 33,600 %). La comparaison des versions montre que la perte de la v2 venait surtout de la rotation fautive, décrite dans le bloc suivant.
+
+Sur la longue fenêtre, le portefeuille avec levier affichait un Sharpe voisin de celui de la référence (0,541 contre 0,530), une croissance annuelle plus faible et 85,700 % de pire baisse. Sur la fenêtre de cinq ans, la croissance annuelle passait de 18,251 % à 49,810 % pour 70,400 % de pire baisse : l’affichage de la fiche n’est pas reproduit. Les deux sous-périodes restaient proches (0,498 et 0,554).
+
+La variante rapide faisait mieux que la référence sur les trois critères (0,684 de Sharpe ; 23,463 % de croissance annuelle ; 26,800 % de pire baisse) : le protocole ne postule pas la supériorité des réglages de la fiche. Doubler les frais faisait passer le Sharpe de 0,530 à 0,484, sans ruiner la rotation quotidienne.
+
 </details>
 
 <details>
 <summary>Retrouver les mesures de la version 2 et les positions restées ouvertes</summary>
 
-La v2 corrige le signal mais demande la nouvelle ligne sans vendre l’ancienne. La marge peut financer temporairement plusieurs fonds. Sur l’univers avec levier, du 1er janvier 2018 au 30 juin 2026, le diagnostic constate jusqu’à trois lignes, au moins deux pendant 1 432 des 3 005 jours calendaires observés, 174 achats refusés et 192 ordres d’appel de marge. Même dans l’univers sans levier, le compte enregistre 178 achats refusés et 36 ordres d’appel de marge sur 2018–2024.
+La v2 corrige le signal mais demande la nouvelle ligne par `set_holdings(cible, 1.0)` sans vendre l’ancienne. Aucun modèle de courtier n’étant fixé, le compte était en marge avec un levier actions de 2 : l’achat était financé à crédit, puis refusé faute de marge, et seuls les appels de marge vendaient. Sur l’univers avec levier, du 1er janvier 2018 au 30 juin 2026, le diagnostic constate jusqu’à trois lignes, au moins deux pendant 1 432 des 3 005 jours calendaires observés, 174 achats refusés et 192 ordres d’appel de marge. Même dans l’univers sans levier, le compte enregistre 178 achats refusés et 36 ordres d’appel de marge sur 2018–2024. Ce défaut, corrigé par [#20388](https://github.com/jsboige/CoursIA/issues/20388), faussait chaque ligne du tableau ci-dessous.
 
 | Réglage | Fenêtre | Sharpe | CAGR | Pire baisse | Profit net | Ordres | Simulation |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -157,10 +175,12 @@ La v2 corrige le signal mais demande la nouvelle ligne sans vendre l’ancienne.
 | 1x, sous-période A | 2018-01-01 → 2022-06-30 | 0,222 | 5,423 % | 32,500 % | 26,810 % | 273 | `0b25c6dd52803c50f4d177ce91a6442b` |
 | 1x, sous-période B | 2022-07-01 → 2026-09-25 | 0,306 | 12,774 % | 32,100 % | 66,485 % | 240 | `a76b157ab7079746c0f3f182b7f81881` |
 
+Sur l’univers avec levier, la croissance annuelle tombait de 9,920 % à 6,175 % pour 84,200 % de pire baisse ; sur la fenêtre partant d’octobre 2021, elle montait de 9,223 % à 22,510 % pour 77,500 % de pire baisse. Le levier effectif restait proche de 2 pendant près de la moitié de la fenêtre, y compris dans l’univers sans levier : la stratégie mesurée n’était pas celle de la fiche. La référence sans levier était aussi le point faible de sa propre grille : 0,291 de Sharpe contre 0,426 pour les fenêtres rapides et 0,500 pour SMA 200. Ce SMA 200 égalisait le Sharpe de SPY détenu (0,500 contre 0,499) avec 48,100 % de pire baisse, sans franchir le bar : aucune variante ne le franchissait, et l’anti-cherry-pick tient dans les deux sens. Doubler les frais remontait le Sharpe de 0,291 à 0,391 : la trajectoire divergeait dès les premiers ordres changés, et ce résultat reflète la sensibilité chaotique de la rotation plutôt qu’un avantage réel du doublement des frais. Les deux sous-périodes restaient faibles, à 0,222 et 0,306 : aucun régime ne portait le résultat.
+
 La série historique du 4 octobre 2026 va jusqu’en septembre. Sa référence sans levier donnait 0,291 de Sharpe et 45,3 % de baisse. La v3 modifie la rotation et s’arrête trois mois plus tôt. La différence brute entre les tableaux ne mesure donc pas le seul effet du changement de code.
 
 </details>
 
 ## Sources et prolongements
 
-[Programme des portefeuilles témoins](../Paradox46Benchmarks/main.py) · [Calcul des écarts et des intervalles](../Paradox46Benchmarks/significance.py) · [Mesure des corrélations hebdomadaires](../Paradox46Correlation/README.md)
+[Programme des portefeuilles témoins](../Paradox46Benchmarks/main.py) · [Calcul des écarts et des intervalles](../Paradox46Benchmarks/significance.py) · [Mesure des corrélations hebdomadaires](../Paradox46Correlation/README.md) · [Protocole et verdict #18906](https://github.com/jsboige/CoursIA/issues/18906)

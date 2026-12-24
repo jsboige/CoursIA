@@ -12,7 +12,7 @@ Les deux rattrapages du cours *Introduction au trading algorithmique* (5BD ALT1)
 
 ## Travailler sur un énoncé
 
-| Source LaTeX | Format | Ce qu'on y apprend |
+| Source LaTeX | Format | Ce qu’on y apprend |
 |---|---|---|
 | [Rattrapage 2024](rattrapage-2024.tex) | 10 questions de théorie et 10 de pratique | Passer du rôle d’un test historique à l’analyse d’un écart avec la simulation en temps réel. Justifier un choix d’univers ou de gestion du risque. |
 | [Rattrapage 2025](rattrapage-2025.tex) | 20 questions de théorie et 20 de pratique | Suivre un ordre, identifier un biais de sélection et distinguer les rôles de la prévision, de la construction du portefeuille et de l’exécution. |
@@ -34,6 +34,8 @@ Le sujet de 2025 a conservé la mention « La bonne réponse est surlignée en v
 | Le ratio de Sharpe, l’alpha ou la perte maximale | [12 · Analyse des résultats](../Python/QC-Py-12-Backtesting-Analysis-Python.ipynb) | Préciser la référence de comparaison et retrouver le sommet à partir duquel une perte est mesurée. |
 | Le biais de survie, l’utilisation d’informations futures ou les essais répétés | [12b · Validité du test](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) | Reconstruire l’information disponible à la date d’une décision, puis demander combien de variantes ont été essayées. |
 
+L’analyse technique au sens large, sur les prix et les volumes, n’a pas de carnet dédié dans la série. Le carnet 11 la couvre par ses indicateurs.
+
 Faites le lien entre les deux dernières lectures. Dans le carnet 12b, une simulation sur sept ans obtient par hasard un ratio de Sharpe d’au moins 0,2 dans environ trois cas sur dix. Pour interpréter une valeur observée, la durée de l’échantillon et le nombre d’essais comptent autant que la connaissance de la formule. Revenez alors à votre justification et précisez dans quelles conditions elle tiendrait.
 
 ### Vérifier son raisonnement
@@ -50,4 +52,6 @@ pdflatex -no-shell-escape -halt-on-error rattrapage-2025.tex
 
 Certaines lignes techniques longues peuvent déborder de la zone imprimable. Dans le corrigé 2024, vérifiez notamment la ligne 126 de la source si la fin d’une proposition est coupée à la page 5 du PDF. La source conserve la phrase entière.
 
-La publication de ces anciennes épreuves a été autorisée le 28 septembre 2026 parce qu’elles ne seront plus réutilisées en examen. Seules les sources LaTeX ont été importées. Les documents de traitement de texte, PDF et fichiers de compilation sont restés dans le fonds d’origine. À l’import, le titre de l’énoncé 2025 qui le désignait comme corrigé a été rectifié et la marque d’ordre des octets UTF-8 retirée. Le corps a été conservé. Pour les questionnaires des autres disciplines, consultez la [banque transversale de QCM](../../cross-series/qcm/README.md).
+La publication de ces anciennes épreuves a été autorisée le 28 septembre 2026 parce qu’elles ne seront plus réutilisées en examen. Seules les sources LaTeX ont été importées. Les documents de traitement de texte (`.docx`), PDF et fichiers de compilation (`aux/log/fls/fdb_latexmk`) sont restés dans le fonds d’origine (`G:\Mon Drive\MyIA\IA\Rattrapages\Trading\`). À l’import, le titre de l’énoncé 2025 qui le désignait comme corrigé a été rectifié et la marque d’ordre des octets UTF-8 retirée. Le corps a été conservé.
+
+Ces deux sujets sont propres au cours de trading algorithmique : un QCM de théorie et un QCM de pratique sur LEAN. Ils restent dans cette série. La [banque transversale de QCM](../../cross-series/qcm/README.md), organisée par chapitres d’IA (issue #18223), est distincte : c’est elle que vous cherchez pour les questionnaires des autres disciplines.
