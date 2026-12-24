@@ -1,7 +1,7 @@
 {
   "_comment": "Decision par lake de l'opt-in i18n de la porte d'axiomes (#24107). Genere par `scripts/lean/axiom_i18n_siblings.py --update` ; le registre du manifeste fait foi sur la valeur, ce fichier porte la RAISON et la MESURE. Une cle du manifeste qui diverge de ce fichier fait rougir `--check`.",
-  "generated-at": "2026-12-21T17:38:39Z",
-  "generated-by": "myia-po-2026:CoursIA",
+  "generated-at": "2026-12-24T03:10:40Z",
+  "generated-by": "myia-po-2028:CoursIA",
   "organ": "scripts/lean/axiom_i18n_siblings.py",
   "issue": 24107,
   "lakes": [
@@ -10,8 +10,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 16,
-      "i18n-declarations": 410
+      "i18n-modules": 17,
+      "i18n-declarations": 476
     },
     {
       "lake": "chaines",
@@ -58,8 +58,8 @@
       "decision": "true",
       "reason": "opt-in sur : la surface `_en` est integralement auditable et sans ancre interdite ; la porte couvre desormais la surface bilingue entiere",
       "mode": "WILDCARD",
-      "i18n-modules": 28,
-      "i18n-declarations": 254
+      "i18n-modules": 29,
+      "i18n-declarations": 255
     },
     {
       "lake": "argumentation",
@@ -146,8 +146,16 @@
       "decision": "false",
       "reason": "liste de modules explicite : les modules `_en` qu'elle nomme sont deja inspectes par la porte (le filtre i18n ne vaut que pour la derivation '*') ; l'opt-in ne change rien",
       "mode": "EXPLICIT",
-      "i18n-modules": 17,
-      "i18n-declarations": 426
+      "i18n-modules": 9,
+      "i18n-declarations": 240
+    },
+    {
+      "lake": "dynamics",
+      "decision": "false",
+      "reason": "liste de modules explicite : les modules `_en` qu'elle nomme sont deja inspectes par la porte (le filtre i18n ne vaut que pour la derivation '*') ; l'opt-in ne change rien",
+      "mode": "EXPLICIT",
+      "i18n-modules": 8,
+      "i18n-declarations": 186
     },
     {
       "lake": "mathlibexamples",

@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 256
-breakdown: root=150, SocialChoice=39, Dynamics=29, Metajeux=17, Coalitions=11, GameTheory-17-MultiAgent-RL=9, gateway=1
-maturity: BETA=246, ALPHA=7, DRAFT=3
+pedagogical_count: 313
+breakdown: root=188, SocialChoice=46, Dynamics=32, Metajeux=19, Coalitions=14, GameTheory-17-MultiAgent-RL=13, gateway=1
+maturity: BETA=299, ALPHA=10, DRAFT=4
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -250,7 +250,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 06c | Folk Theorem — [Python](Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) · [C#](Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb) | Horizon fini et effondrement par induction arrière, horizon infini et grim trigger, condition δ ≥ (T−R)/(T−P), Folk Theorem | Python · C# | Licence |
-| 06b | [Jeux répétés en Lean](Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb) | Compagnon formel du 06c : les modules du lake `game_theory_lean/RepeatedGames` lus et exécutés, dont `grim_trigger_sustains_iff` prouvé sans `sorry` | Python, lit Lean | Licence |
+| 06b | [Jeux répétés en Lean](Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb) | Compagnon formel du 06c : les modules du lake `Dynamics/dynamics_lean/RepeatedGames` lus et exécutés, dont `grim_trigger_sustains_iff` prouvé sans `sorry` | Python, lit Lean | Licence |
 | 06d | [Sympathie contre engagement](Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb) | Séparer empiriquement sympathie et engagement par statique comparative sur les gains d'autrui (prérequis en plus : 06c) | Python | Recherche |
 | 06e | [Open-source game theory](Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb) | Des programmes lisibles l'un par l'autre : l'engagement vérifiable change l'équilibre du dilemme | Python | Recherche |
 | 06f | [Agents bornés](Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb) | Agents-programmes à budget de calcul explicite : ce que le plafond fait aux équilibres atteignables | Python | Recherche |
@@ -259,7 +259,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 06g bis | [Équilibres par simulation](Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb) | Équilibres de programmes qui se simulent mutuellement | Python | Recherche |
 | 06h | [Institutions transparentes](Dynamics/Dynamics-08-Institutions-Transparentes-Python.ipynb) | La transparence du code comme mécanisme d'engagement institutionnel | Python | Recherche |
 | 06k | [FairBot par Löb](Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb) | Le module `ProgramGames.FairBot` du lake exécuté : coopération mutuelle FairBot × FairBot par le théorème de Löb, inexploitabilité sous fiabilité, le contraste L1/L2 avec `probeBot` | Lean | Recherche |
-| 06l | [Capstone Dynamics](GameTheory-06l-Capstone-Dynamics-Python.ipynb) · [C#](GameTheory-06l-Capstone-Dynamics-CSharp.ipynb) | La synthèse de l'escalier Dynamics en une heure : l'effondrement par induction à rebours et son remède (seuil δ* mesuré, celui que `Discounting.lean` énonce), la coopération one-shot par preuve mutuelle prouvée (Löb) contre la preuve de surface sondable, le budget de raisonnement comme paramètre du jeu — inventaire mesuré du lake `game_theory_lean` | Python · C# | Licence |
+| 06l | [Capstone Dynamics](GameTheory-06l-Capstone-Dynamics-Python.ipynb) · [C#](GameTheory-06l-Capstone-Dynamics-CSharp.ipynb) | La synthèse de l'escalier Dynamics en une heure : l'effondrement par induction à rebours et son remède (seuil δ* mesuré, celui que `Discounting.lean` énonce), la coopération one-shot par preuve mutuelle prouvée (Löb) contre la preuve de surface sondable, le budget de raisonnement comme paramètre du jeu — inventaire mesuré du lake [`dynamics_lean`](Dynamics/dynamics_lean/README.md) | Python · C# | Licence |
 
 ### Autour de 08 — jeux combinatoires
 
@@ -665,8 +665,8 @@ La série aligne simulation numérique et preuve formelle : les notebooks motive
 | `SocialChoice/social_choice_core_lean` (module SocialChoice) | Impossibilité d'Arrow, caractérisation de Sen | SocialChoice 01b | **R1** — le site suit les carnets : son consommateur est la sous-série `SocialChoice/`, où il a descendu (T3 de #24183, 2026-11-08) |
 | `game_theory_lean` (module CooperativeGames) | Bondareva-Shapley sans `sorry` (#3954), Core non vide sous équilibrage | 15, 15b | Mathlib (`Finset`, cône dual) ; tous ses carnets vivent à la racine de la série, aucune sous-série ne le réclame |
 | `game_theory_lean` (module StableMarriage) | Gale-Shapley : existence et optimalité côté proposant | 15b, SocialChoice 02 | Mathlib ; consommé depuis la racine **et** depuis `SocialChoice/02`, aucun site unique ne s'impose |
-| `game_theory_lean` (module RepeatedGames) | Grim trigger certifié sans `sorry` (#4880) ; le Folk Theorem complet reste ouvert (`Folk.lean`) | 06b, 06c | couplage d'import : `ProgramGames` importe `RepeatedGames.Stage`, les deux modules ne descendent pas l'un sans l'autre |
-| `game_theory_lean` (module ProgramGames) | Équilibre en programmes bornés (L1), puis FairBot par le théorème de Löb (L2) | 06f, 06g, 06k | même couplage d'import vers `RepeatedGames.Stage` |
+| `Dynamics/dynamics_lean` (module RepeatedGames) | Grim trigger certifié sans `sorry` (#4880) ; le Folk Theorem complet reste ouvert (`Folk.lean`) | 06b, 06c | couplage d'import : `ProgramGames` importe `RepeatedGames.Stage`, les deux modules restent dans le même lake |
+| `Dynamics/dynamics_lean` (module ProgramGames) | Équilibre en programmes bornés (L1), puis FairBot par le théorème de Löb (L2) | 06f, 06g, 06k | même couplage d'import vers `RepeatedGames.Stage` |
 | `game_theory_lean` (module Swaps) | Certificat du plus court chemin de swaps | 03b | sans Mathlib (calcul fini) : `lake build Swaps` ne compile aucune dépendance |
 | `game_theory_lean` (module Abstraction) | Contre-exemple certifié au « raffiner ne peut qu'améliorer » : la dette retransportée augmente | 03e, 06l | sans Mathlib ; 06l l'importe et fait élaborer `raffinement_aggrave_la_dette` par le compilateur, 03e en lit la source et la mire en Python — le module n'est plus orphelin (#20380, clos) |
 | `game_theory_lean` (module StackelbergBilevel) | Forme close du duopole de Stackelberg et best-response du suiveur, adossés aux valeurs pytest | — | dernière cohorte `lean_lib` du package, Mathlib ; aucun carnet ne le consomme encore — c'est le seul lake de la carte qu'aucun carnet n'enseigne ; le package l'importe (`GameTheory.lean:25`) et le declare en `lean_lib`, mais rien ne l'execute |
@@ -678,7 +678,7 @@ La série aligne simulation numérique et preuve formelle : les notebooks motive
 | `asymmetric_information_lean` | Akerlof (seuil de pooling exact), Spence, Rothschild-Stiglitz, Wilson-Miyazaki | 17b, 17c, 17d | sans Mathlib ; consomme `lean_game_defs_ext` |
 | `SocialChoice/social_choice_lean_peters` | Lake de référence externe (D. Peters, MIT) : Gibbard-Satterthwaite, Split Cycle et d'autres règles | SocialChoice 01b, 07 | toolchain divergente (`v4.32.1`) et amont externe — INTRINSIC (#7081) |
 
-Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage stable et des jeux répétés ont été absorbés dans `game_theory_lean` (#4365). `repeated_games_lean/` a été retirée du disque (coquille sans module, #4362) ; `social_choice_lean/` a été retirée du disque le 2026-12-14 (#24183, résidu T3) après consolidation de ses trois documents dans leurs cibles (README canonique, README peters, curriculum, instantané historique dans [LEAN_INVENTORY §3](LEAN_INVENTORY.md)). Au niveau du dépôt, voir le [hub SymbolicAI/Lean](../SymbolicAI/Lean/README.md) et la feuille de route Lean ([#4038](https://github.com/jsboige/CoursIA/issues/4038)).
+Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage stable et des jeux répétés ont été absorbés dans `game_theory_lean` (#4365) ; les jeux répétés et les jeux de programmes en sont ensuite sortis vers [`Dynamics/dynamics_lean`](Dynamics/dynamics_lean/README.md), à côté des carnets qui les consomment (#24183). `repeated_games_lean/` a été retirée du disque (coquille sans module, #4362) ; `social_choice_lean/` a été retirée du disque le 2026-12-14 (#24183, résidu T3) après consolidation de ses trois documents dans leurs cibles (README canonique, README peters, curriculum, instantané historique dans [LEAN_INVENTORY §3](LEAN_INVENTORY.md)). Au niveau du dépôt, voir le [hub SymbolicAI/Lean](../SymbolicAI/Lean/README.md) et la feuille de route Lean ([#4038](https://github.com/jsboige/CoursIA/issues/4038)).
 
 ### Liens avec les autres séries
 
@@ -705,6 +705,7 @@ GameTheory/
 ├── tests/                         # tests unitaires des modules Python
 ├── scripts/                       # installation des kernels WSL (OpenSpiel, Lean)
 ├── game_theory_lean/              # lake multi-module (voir Formalisations Lean)
+├── Dynamics/dynamics_lean/        # jeux répétés et jeux de programmes (voir Formalisations Lean)
 ├── minimax_lean/  assignment_lean/  asymmetric_information_lean/  conway_cgt_lean/
 ├── lean_game_defs/  lean_game_defs_ext/
 ├── LEAN_INVENTORY.md              # inventaire des lakes
