@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 65
-breakdown: root=51, PostTraining=12, gateway=2
-maturity: BETA=63, ALPHA=1, DRAFT=1
+pedagogical_count: 0
+breakdown: 
+maturity: 
 -->
 
 # Apprentissage par renforcement — apprendre à agir au fil des conséquences

@@ -4,9 +4,9 @@ pagetitle: "QuantConnect ML Training Pipeline — Carnets de recherche"
 
 <!-- CATALOG-STATUS
 series: QuantConnect-ML-Training-Pipeline
-pedagogical_count: 4
-breakdown: ML-Training-Pipeline=4
-maturity: DRAFT=2, BETA=1, TEMPLATE=1
+pedagogical_count: 18
+breakdown: ML-Training-Pipeline=18
+maturity: BETA=14, DRAFT=3, TEMPLATE=1
 -->
 
 [← QuantConnect](../README.md) | [→ research/](../research/README.md)
