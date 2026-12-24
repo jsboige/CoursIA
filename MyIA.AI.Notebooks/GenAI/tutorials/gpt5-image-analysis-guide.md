@@ -1145,14 +1145,14 @@ print(f"Coût total session: ${report['total_cost']:.4f}")
 - [WCAG 2.1 Guidelines](https://www.w3.org/WAI/WCAG21/quickref/)
 
 ### Notebooks CoursIA
-- `01-2-Generation-Image-API.ipynb` : Introduction GPT-5
-- `04-1-Educational-Content-Generation.ipynb` : Applications pédagogiques
-- `04-2-Creative-Workflows.ipynb` : Workflows avancés
+- `Image-01-2-Generation-Image-API-Python.ipynb` : Introduction GPT-5
+- `Image-04-1-Educational-Content-Generation-Python.ipynb` : Applications pédagogiques
+- `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows avancés
 
 ### Templates Réutilisables
-- `examples/science-diagrams.ipynb` : Analyses scientifiques
-- `examples/history-geography.ipynb` : Documents historiques
-- `examples/literature-visual.ipynb` : Illustrations littéraires
+- `examples/Image-science-diagrams-Python.ipynb` : Analyses scientifiques
+- `examples/Image-history-geography-Python.ipynb` : Documents historiques
+- `examples/Image-literature-visual-Python.ipynb` : Illustrations littéraires
 
 ---
 

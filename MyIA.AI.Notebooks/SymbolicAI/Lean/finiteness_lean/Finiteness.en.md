@@ -34,7 +34,7 @@ Maarand, Veanes, Ebner (ITP 2025) — repo `ezhuchko/finiteness-derivatives`.
 Since their upstream license is not confirmed, this project **does not vendor**
 their code: it illustrates the intuition through original definitions and
 examples. See the notebook
-[`Lean-14-Finiteness-Derivatives.ipynb`](../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 for the full pedagogical presentation, and issue #2978 (deliverable C).
 
 (`Finiteness.lean` is a single import line — nothing to mirror.)
@@ -75,7 +75,7 @@ of Symbolic Derivatives in Lean*, ITP 2025), repo
 Since its upstream license is not confirmed, **this file does not vendor their
 code**: it illustrates the intuition through **original** definitions and
 examples, with no dependency (no Mathlib). The notebook
-[`Lean-14-Finiteness-Derivatives.ipynb`](../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 develops the pedagogical presentation and the bridge to the Conway Epic #2162.
 
 ### `Regex`

@@ -74,7 +74,7 @@ separate from the discovery path, and both are readable here.
 - `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb`: the Conway-Kochen free will
   theorem, which exploits the same frontier between classical and quantum
   correlations.
-- `Lean-13b-CHSH-Tsirelson-Native.ipynb`: the native notebook for this slice
+- `Lean-13b-CHSH-Tsirelson-Lean.ipynb`: the native notebook for this slice
   (Epic #13106), which executes the statements of this module under the
   `lean4-wsl-conway` kernel.
 -/
