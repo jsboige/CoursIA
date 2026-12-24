@@ -14,7 +14,7 @@ def test_memory_distinguishes_same_histogram_paths():
     law = trajectory_law(2, initial=0.8, after_zero=0.2, after_one=0.7)
     assert law[(0, 1)] == pytest.approx(0.04)
     assert law[(1, 0)] == pytest.approx(0.24)
-    assert sum((0, 1)) == sum((1, 0))
+    assert histogram_law(law)[1] == pytest.approx(law[(0, 1)] + law[(1, 0)])
     assert histogram_law(law)[1] == pytest.approx(0.28)
     assert sum(law.values()) == pytest.approx(1)
 
@@ -26,7 +26,7 @@ def test_iid_control_is_invariant_under_reordering(probability):
         ones = sum(path)
         expected = probability**ones * (1 - probability)**(3 - ones)
         assert law[path] == pytest.approx(expected)
-    assert kl_bits(law, law) == pytest.approx(0)
+    assert law[(0, 0, 1)] == pytest.approx(law[(1, 0, 0)])
 
 
 def test_projection_loses_information_for_nontrivial_pair():
@@ -37,9 +37,9 @@ def test_projection_loses_information_for_nontrivial_pair():
     assert ordered > projected > 0
 
 
-def test_existing_ict_bench_erases_order():
+def test_existing_ict_bench_erases_order(monkeypatch):
     ict_root = Path(__file__).resolve().parents[2] / "IIT" / "ICT-Series"
-    sys.path.insert(0, str(ict_root))
+    monkeypatch.syspath_prepend(str(ict_root))
     from ict.free_coordinates import EvolutiveGame, simulate_trajectory
 
     class FixedChoices:
