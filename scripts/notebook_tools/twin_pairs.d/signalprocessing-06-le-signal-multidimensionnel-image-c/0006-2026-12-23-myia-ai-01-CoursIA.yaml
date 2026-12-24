@@ -1,17 +1,10 @@
-date: '2026-12-23'
+date: '2026-12-24'
 by: myia-ai-01:CoursIA
 python_sha: d373c8ee955c1675b87ff6a52ad6fd44a8e1f3fd
 csharp_sha: 44ff2726eb5eaa5e6dc4ad7c258622501ba5d4f6
 content_python_sha: 9c918ba3648fc3d90218ea90d880dff6db986d424f45762838639a160a5b35bc
 content_csharp_sha: 7482d9ab4577764e6ecabe25fdab9f677945ef9c344914abcc191a7e89d3dda2
-reason: 'Lecture croisee des deux carnets apres correction des libelles : le produit
-  par noyau direct des cellules 4 et 14 somme x[r+i,c+j]*h[i,j], donc une correlation.
-  Le docstring Python (cellule 4) et le commentaire C# (cellule 14) le disent desormais,
-  comme le faisait deja le markdown de la cellule 3 (convolution stricte x[r-i,c-j]
-  citee a part, coincidence pour un noyau symetrique par demi-tour). Les noyaux separables
-  et la FFT retournent bien le noyau : leurs libelles « convolution » restent exacts.
-  Aucun calcul, exercice, lien ni prose modifie. Les deux carnets sont reexecutes
-  (papermill 33/33, 11 cellules de code, 0 erreur) : flux de texte et SVG C# identiques
-  a la tete precedente, seuls les PNG matplotlib changent de rendu (3.11.2 contre
-  3.10.8). '
+reason: Apres la derniere modification des deux carnets, leurs implementations des
+  convolutions et FFT restent alignees sur les memes entrees et controles; la nouvelle
+  attestation epingle les blobs courants.
 audit_kind: manual
