@@ -53,13 +53,13 @@ fn assert_diverges(trace: &Trace, expected: &str) {
 
 #[test]
 fn thirty_grids_are_verified_and_replayed() {
-    // Références : sortie de l'organe Python `inference_trace.py` à 31 règles.
+    // Références : sortie de l'organe Python `inference_trace.py` à 32 règles.
     // Les comptes faciles et moyens sont ceux de l'issue #32274 (30 règles) ;
-    // la règle `aic` ajoute trois pas à la grille difficile bloquée.
+    // `aic` puis `als_xz` ajoutent chacune trois pas à la grille difficile bloquée.
     for (name, file, solved, steps) in [
         ("facile", FACILE, 10, 560),
         ("moyen", MOYEN, 10, 573),
-        ("difficile", DIFFICILE, 9, 578),
+        ("difficile", DIFFICILE, 9, 581),
     ] {
         let mut solved_count = 0;
         let mut step_count = 0;

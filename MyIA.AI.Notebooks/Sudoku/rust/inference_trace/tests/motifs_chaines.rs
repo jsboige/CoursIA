@@ -934,3 +934,88 @@ fn aic_grille_reelle_controlee_par_la_solution_unique() {
         assert_ne!(solution[r][c], value);
     }
 }
+
+// ALS-XZ
+
+/// A = (0,0) (0,1) = {1,2,5}, B = (4,0) (4,4) = {1,5,7}. Le 1 est restreint
+/// (colonne 0) ; (0,4) voit les trois places du 5.
+fn als_motif() -> State {
+    motif(
+        &[],
+        &[
+            ((0, 0), &[1, 2, 5]),
+            ((0, 1), &[2, 5]),
+            ((4, 0), &[1, 7]),
+            ((4, 4), &[5, 7]),
+        ],
+    )
+}
+
+#[test]
+fn als_xz_elimine_z_des_seules_cases_qui_voient_tout() {
+    // La case a trois candidats sort le motif des chaînes et des ailes.
+    for rule in [
+        State::naked_pair as Rule,
+        State::naked_triple,
+        State::x_chain,
+        State::xy_wing,
+        State::xyz_wing,
+        State::xy_chain,
+        State::xor_coloring,
+        State::aic,
+    ] {
+        silent(als_motif(), rule);
+    }
+    let mut state = als_motif();
+    let mut expected = state.clone();
+    expected.candidates[0][4] &= !(1 << 5);
+    let step = state.als_xz().expect("motif attendu");
+    assert_eq!(step.rule, "als_xz");
+    assert_eq!(
+        step.premises,
+        "ALS (0,0) (0,1) = [1, 2, 5] et ALS (4,0) (4,4) = [1, 5, 7], \
+         candidat restreint 1 : 5 elimine"
+    );
+    assert!(step.placements.is_empty());
+    // (4,1) voit (0,1) mais pas (0,0) : elle garde son 5.
+    assert_eq!(step.eliminations, vec![(0, 4, 5)]);
+    assert_eq!(state, expected);
+}
+
+#[test]
+fn als_xz_candidat_commun_non_restreint_ne_modifie_rien() {
+    let mut state = als_motif();
+    // Un 1 de B que le 1 de A ne voit pas.
+    state.candidates[4][4] = mask(&[1, 5, 7]);
+    silent(state, State::als_xz);
+}
+
+#[test]
+fn als_xz_grille_reelle_resolue_et_controlee_par_la_solution_unique() {
+    // top95, rang 39 : les 31 règles antérieures s'arrêtent, ALS-XZ ferme.
+    let puzzle = include_str!("../../../Puzzles/Sudoku_top95.txt")
+        .lines()
+        .nth(39)
+        .expect("une grille");
+    let Oracle::Unique(solution) = solve_oracle(puzzle).expect("grille valide") else {
+        panic!("solution unique attendue");
+    };
+    let mut before = State::parse(puzzle).expect("grille valide");
+    while RULE_ORDER
+        .iter()
+        .take_while(|(name, _)| *name != "als_xz")
+        .find_map(|(_, rule)| rule(&mut before))
+        .is_some()
+    {}
+    assert!(before.grid.iter().flatten().any(|&value| value == 0));
+    let mut state = State::parse(puzzle).expect("grille valide");
+    let steps = state.solve();
+    assert_eq!(state.grid, solution);
+    let used: Vec<_> = steps.iter().filter(|step| step.rule == "als_xz").collect();
+    assert!(!used.is_empty());
+    for step in used {
+        for &(r, c, value) in &step.eliminations {
+            assert_ne!(solution[r][c], value);
+        }
+    }
+}

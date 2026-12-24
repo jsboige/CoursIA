@@ -3,10 +3,11 @@
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
 //! le pointing pair, le locked claiming et les poissons (X-Wing, Swordfish,
 //! Jellyfish, avec ou sans ailerons). Les motifs à liens forts et les ailes sont
-//! dans `motifs`, les chaînes et coloriages dans `chaines`, les règles d'unicité
-//! dans `unicite`. La vérification contre la solution unique et le rejeu strict
+//! dans `motifs`, les chaînes et coloriages dans `chaines`, les ensembles presque
+//! verrouillés (ALS-XZ) dans `als`, les règles d'unicité dans `unicite`. La vérification contre la solution unique et le rejeu strict
 //! d'une trace sont dans `verification`.
 
+mod als;
 mod chaines;
 mod motifs;
 mod unicite;
@@ -968,7 +969,7 @@ impl State {
 pub type Rule = fn(&mut State) -> Option<Step>;
 
 /// Les règles dans l'ordre de balayage de la référence Python.
-pub const RULE_ORDER: [(&str, Rule); 31] = [
+pub const RULE_ORDER: [(&str, Rule); 32] = [
     ("naked_single", State::naked_single),
     ("hidden_single", State::hidden_single),
     ("naked_pair", State::naked_pair),
@@ -1000,4 +1001,5 @@ pub const RULE_ORDER: [(&str, Rule); 31] = [
     ("bug_plus_one", State::bug_plus_one),
     ("xor_coloring", State::xor_coloring),
     ("aic", State::aic),
+    ("als_xz", State::als_xz),
 ];
