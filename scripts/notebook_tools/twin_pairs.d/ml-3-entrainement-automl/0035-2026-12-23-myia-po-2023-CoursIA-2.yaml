@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 75e914b318243423ff4c8cab17989436675eedf1
+csharp_sha: c4b7b66dfaa7cc251521b23453d0e515206d6163
+content_python_sha: d11cf6f70cfbd341cc2acf3e7919ba36e5c3e32538934eb08436ea33d1d6bd53
+content_csharp_sha: 126ca049b84c372705f17878c651d330691874573514591ca1f74e551e0eead8
+reason: 'Fusion de main (7a45d51a29) : cellule 14 de ML-03 conservee dans notre formulation
+  (RF/GBM + SVR), cellules 9/10/11 cote main ; cellule 10 re-executee. Jumeau C# inchange
+  ; seule la chaine python de la paire a bouge.'
+audit_kind: manual

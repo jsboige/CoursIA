@@ -132,9 +132,10 @@ def audit_runner(
             [BASH, str(SCRIPT)],
             cwd=tmp_path,
             env=env,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
-            timeout=15,
+            timeout=60,  # 15 s sont dépassées sous Windows sur une machine chargée
         )
 
     return run, calls_file

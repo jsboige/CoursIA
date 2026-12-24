@@ -444,6 +444,16 @@ def _audit_filename(date: str, by: str | None, index: int = 0) -> str:
     return f"{index:04d}-{name}"
 
 
+def _lire_yaml(texte: str):
+    """`yaml.safe_load`, par libyaml quand PyYAML la porte.
+
+    Le registre compte des milliers de petits fichiers (un par paire, un par
+    audit) : l'analyseur ecrit en Python en fait l'essentiel du cout de lecture.
+    `CSafeLoader` construit les memes objets ; sans libyaml, `SafeLoader`.
+    """
+    return yaml.load(texte, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     """Reconstitue la liste `audits:` depuis les fichiers d'audit separes.
 
@@ -459,7 +469,7 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
         return []
     audits: list[dict] = []
     for f in sorted(d.glob("*.yaml")):
-        data = yaml.safe_load(f.read_text(encoding="utf-8"))
+        data = _lire_yaml(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)
         elif isinstance(data, list):
@@ -804,14 +814,14 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
             txt = _git_show_file(repo_root, git_ref, line)
             if txt is None:
                 continue
-            data = yaml.safe_load(txt)
+            data = _lire_yaml(txt)
             if isinstance(data, dict):
                 audits = []
                 for aline in sorted(audit_lines.get(slug, [])):
                     atxt = _git_show_file(repo_root, git_ref, aline)
                     if atxt is None:
                         continue
-                    ad = yaml.safe_load(atxt)
+                    ad = _lire_yaml(atxt)
                     if isinstance(ad, dict):
                         audits.append(ad)
                     elif isinstance(ad, list):
@@ -833,7 +843,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
                         atxt = _git_show_file(repo_root, git_ref, aline)
                         if atxt is None:
                             continue
-                        ad = yaml.safe_load(atxt)
+                        ad = _lire_yaml(atxt)
                         if isinstance(ad, dict):
                             audits.append(ad)
                         elif isinstance(ad, list):
@@ -861,7 +871,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
             f"Impossible de lire le registre au base-ref '{git_ref}' "
             f"(ni repertoire {reg_rel}/ ni fichier legacy twin_pairs.yaml)."
         )
-    data_base = yaml.safe_load(reg_text_base)
+    data_base = _lire_yaml(reg_text_base)
     if not isinstance(data_base, list):
         raise SystemExit("Le registre au base-ref n'est pas une liste.")
     return data_base
@@ -905,7 +915,7 @@ def load_registry(path: Path) -> list:
         for f in sorted(path.glob("*.yaml")):
             if f.name.startswith("_"):
                 continue
-            data = yaml.safe_load(f.read_text(encoding="utf-8"))
+            data = _lire_yaml(f.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 # Nouvelle forme file-per-audit (#14911) : si un sous-repertoire
                 # `<slug>/` porte des fichiers d'audit, reconstitue `audits:` et
@@ -937,7 +947,7 @@ def load_registry(path: Path) -> list:
                     entries.append(item)
             # None (fichier de commentaires) ou autre type -> ignore
         return entries
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = _lire_yaml(path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise SystemExit("Erreur : le registre (fichier) doit etre une liste de paires.")
     return data
@@ -1594,7 +1604,7 @@ def _inline_audits_of(raw: str) -> list[dict]:
     sinon `_strip_audits_from_yaml` retirerait la liste entiere et les audits
     existants seraient perdus (anti-regression).
     """
-    data = yaml.safe_load(raw)
+    data = _lire_yaml(raw)
     if isinstance(data, list):
         data = data[0] if data and isinstance(data[0], dict) else {}
     if not isinstance(data, dict):
@@ -1865,7 +1875,7 @@ def migrate_registry_files_per_audit(registry_dir: Path,
         if f.name.startswith("_"):
             continue
         raw = f.read_text(encoding="utf-8")
-        data = yaml.safe_load(raw)
+        data = _lire_yaml(raw)
         # Les fichiers de paire sont soit un dict, soit une liste d'un dict
         # (tranches verbatim de l'ancien mono-fichier). On normalise a l'entree.
         if isinstance(data, list):

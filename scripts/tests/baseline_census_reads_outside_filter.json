@@ -2,11 +2,6 @@
   "ref": "HEAD",
   "blind_spots": [
     {
-      "test": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py",
-      "resolution": "dossier"
-    },
-    {
       "test": "scripts/audit/tests/test_build_editorial_review_card.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb",
       "resolution": "racine"
@@ -108,7 +103,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -208,7 +203,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -708,11 +703,6 @@
     },
     {
       "test": "scripts/tests/test_check_docs_links.py",
-      "path": "MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_docs_links.py",
       "path": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/hmm_regime_vol.py",
       "resolution": "racine"
     },
@@ -1142,16 +1132,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/tests/test_fast_downward_local_driver.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/FastDownwardBackend.cs",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_fast_downward_local_driver.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Planners/fast_downward_backend.py",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/tests/test_fast_lane.py",
       "path": "docs/reference/claude-code-config.md",
       "resolution": "racine"
@@ -1424,6 +1404,11 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]

@@ -31,6 +31,10 @@ Ce que chaque temoin protege :
   robustesse au vide ;
 - **flowchart_direction** : l'orientation choisie selon la largeur du rang le
   plus large (LR au-dela de 3, TB sinon -- frontiere incluse) ;
+- **chapter_of** : la plage d'un carnet se lit dans son rang, sous la forme
+  ancienne (`01_Titre_Ancien.ipynb`) comme sous la forme du canon #16231
+  (`Linq2Z3-01-Intro-CSharp.ipynb`) -- temoins dans
+  `test_generate_prereq_map_chapter_of.py` ;
 - **real_inventory** : un carnet range hors du dossier de sa sous-serie compte
   pour LUI-MEME -- son dossier hote n'entre pas dans l'inventaire ; une serie
   a plusieurs sous-dossiers declares garde tout son arbre ; une egalite ne
