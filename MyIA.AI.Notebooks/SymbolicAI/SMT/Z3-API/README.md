@@ -71,7 +71,7 @@ Des compagnons regroupés par palier : chaque palier prolonge un notebook du par
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|---------------------|
-| 01b | [Du style déclaratif LINQ au solveur Z3](Z3-01b-Style-Declaratif-Linq-Python.ipynb) | Pont C# Z3.Linq ↔ pyz3 : `assert_and_track`, `unsat_core`, coloration de graphe (Australie) — où le déclaratif surpasse l'impératif |
+| 01b | [Du style déclaratif LINQ au solveur Z3](Z3-01b-Style-Declaratif-Linq-Python.ipynb) · [jumeau Rust](Z3-01b-Style-Declaratif-Linq-Rust.ipynb) | Pont C# Z3.Linq ↔ pyz3 : `assert_and_track`, `unsat_core`, coloration de graphe (Australie) — où le déclaratif surpasse l'impératif |
 
 ### Autour de 13
 
