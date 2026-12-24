@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 99199ddfd8377ead2a5b90a89b260d8ca891d484
+csharp_sha: 46beb6dc3dd069ecec24b752923080edd5273b6a
+content_python_sha: 7892553c9f6adde2f0a7e5c8a1c52ea79260eb86e9a9145b3ac4e5e63ee2b0b5
+content_csharp_sha: 2ee66f7d9175559304091a1f00ceb3f7d37ae186da859fcaefdc071a4d976d9d
+reason: 'Note d''initialisation (cellule 2) seule : le cas ''sinon un JDK installe
+  sur le systeme, que JPype trouve sans JAVA_HOME'' est ajoute apres JAVA_HOME, conformement
+  a la resolution reelle de tweety_init. Markdown seul, aucune cellule de code touchee,
+  aucune re-execution due (C.2/C.3). Jumeau C# intact ; l''axe de parite semantique
+  (IKVM vs JPype sur le meme moteur Java) est inchange.'
+audit_kind: manual

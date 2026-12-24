@@ -1,10 +1,19 @@
 - name: "RAG 05 Stockage vectoriel"
   family: GenAI/RAG-et-Memoire-Semantique
-  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Calculs de distances et graphe pedagogiques en NumPy et BCL ; store persistant et filtres confies au vrai client Qdrant local Python et au SDK Qdrant.Client 1.20.0 vers le serveur Rust Qdrant 1.20.0, respectivement."
   known_differences:
+    - "La section C# Corpus synthétique présente le corpus séparément ; Python le construit dans la section de persistance et l'explique dans Lecture du résultat : un corpus éclaté pour tester le filtre."
+    - "La section C# HNSW déplié — mini-graphe et la section Python HNSW déplié — le graphe petit-monde à la main montrent une recherche sur graphe pédagogique ; leurs constructions et mesures diffèrent."
+    - "La section C# Compromis mesuré — graphe petit-monde correspond à la section Python Le compromis mesuré — exact vs ANN (ef variant) : les deux comparent rappel et coût selon ef."
+    - "La section C# Métadonnées et filtrage Qdrant et la section Python Métadonnées et filtrage — le pattern RAG réel illustrent le filtrage sur métadonnées, avec des clients et conditions distincts."
+    - "La section C# Exemple guidé 3 — thème ET date et la section Python Exemple guidé 3 — Le filtre qui change la requête illustrent une conjonction sur le thème et la date ; seul C# montre aussi un décompte dans cet exemple."
+    - "L'exercice C# rappel selon k calcule des intersections sur des préfixes et vérifie des fixtures ; l'exercice Python Le rappel quand le top-k s'élargit demande une recherche distincte pour chaque k."
+    - "L'exercice C# MatchAny et décompte et l'exercice Python Le filtre par OU : MatchAny demandent une recherche filtrée et un décompte ; C# ajoute des contrôles de fixtures."
+    - "C# distingue Lecture du graphique : la pente du mur et Lecture du graphique ; Python interprète ces deux graphiques sous les titres Lecture du résultat : pourquoi le mur est droit et Lecture du résultat : à quelle échelle l'ANN gagne."
+    - "C# comporte quatorze lectures du résultat ou du graphique contre onze dans Python, notamment pour la restauration du paquet, les exemples guidés et le nettoyage du serveur ; Python termine en outre par une section Conclusion distincte."
     - "Le client local Python est exact et distinct du serveur Rust. Le SDK C# exige Docker et force Exact=true ; il verifie aussi la persistance apres redemarrage du serveur."
     - "Tirages aleatoires, donnees et temps propres aux runtimes ; meme budget experimental, comparaison semantique sans egalite numerique."

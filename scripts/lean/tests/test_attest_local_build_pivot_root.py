@@ -9,7 +9,8 @@ variable `COURSIA_LEAN_PIVOT_ROOT`) et la mesure predictive du chemin
 d'artefact le plus long que Lean devra ecrire (`--measure-paths`).
 
 Couvre :
-- `pivot_root()` : defaut inchange, surcharge par la variable ;
+- `pivot_root()` : defaut sous le scratch du clone principal (#34120),
+  surcharge par la variable ;
 - `measure_pivot_depth` : chemin le plus long, fichier concerne, compte,
   exclusion de `.git` ;
 - `measure_artifact_depth` : chemin d'artefact predit, marge, racine
@@ -22,13 +23,45 @@ Fixtures synthetiques sous ``tmp_path``. Aucun lake, aucun reseau.
 
 import json
 import os
+import shutil
 import sys
+import tempfile
+import warnings
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import attest_local_build as organ  # noqa: E402
+
+
+@pytest.fixture
+def racine_courte():
+    """Racine **physiquement courte** pour les sondes de plafond.
+
+    Les tests qui creent des composantes de 249 caracteres doivent partir
+    d'une racine assez courte pour que la creation aboutisse : le
+    `basetemp` impose par le `conftest.py` de la racine
+    (`%LOCALAPPDATA%/CoursIA/pytest/<projet>/run-<pid>/`, ~75 caracteres)
+    rendait ces creations impossibles (WinError 206) avant meme que
+    l'organe soit exerce. Sur Windows la racine est posee a la racine du
+    lecteur courant (`C:\\pXXXXXX`, ~10 caracteres) ; ailleurs, le
+    repertoire temporaire systeme suffit (aucun plafond de 260).
+    Sur Windows, poser la racine a la racine du lecteur exige le droit
+    d'ecriture sur cette racine : sans lui, la fixture est sautee
+    (`pytest.skip`), jamais levee comme un echec des tests.
+    """
+    try:
+        if os.name == "nt":
+            base = tempfile.mkdtemp(prefix="p", dir=os.path.abspath(os.sep))
+        else:
+            base = tempfile.mkdtemp(prefix="piv")
+    except OSError as exc:
+        pytest.skip("racine courte indisponible : {}".format(exc))
+    try:
+        yield Path(base)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
 
 
 def _arborescence(root: Path) -> Path:
@@ -44,9 +77,25 @@ def _arborescence(root: Path) -> Path:
     return deep
 
 
-def test_le_defaut_de_la_racine_des_pivots_est_unchange(monkeypatch):
+def test_le_defaut_de_la_racine_des_pivots_est_le_scratch_du_clone(monkeypatch, capsys):
+    """Le defaut vit sous `<clone principal>/.tmp/pivots`, jamais a la racine
+    d'un disque (#34120) : l'ancien defaut etait `REPO_ROOT.parent / ...`,
+    c'est-a-dire la racine du disque quand le clone y est pose.
+
+    Les emplacements ANCIENS sont neutralises : sur une machine qui en
+    porte encore un (peuple), c'est lui qui sert par construction -- c'est
+    l'objet du fichier de tests des racines.
+    """
     monkeypatch.delenv(organ.PIVOT_ROOT_ENV, raising=False)
-    assert organ.pivot_root() == organ.REPO_ROOT.parent / "coursia-lean-pivots"
+    monkeypatch.setattr(organ, "_anciennes_racines", lambda nom: [])
+    racine = organ.pivot_root()
+    assert racine == organ.scratch_root() / organ.PIVOT_DIRNAME
+    assert organ.scratch_root() == organ.main_clone_root() / organ.SCRATCH_DIRNAME
+    # Un defaut silencieux : sans ancien dossier, aucune ligne n'est emise.
+    organ._RACINES_ANNONCEES.clear()
+    capsys.readouterr()
+    organ.pivot_root()
+    assert capsys.readouterr().err == ""
 
 
 def test_la_variable_d_environnement_surcharge_la_racine(monkeypatch, tmp_path):
@@ -89,16 +138,19 @@ def test_la_mesure_predit_le_chemin_d_artefact_de_lean(tmp_path):
     assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
 
 
-def test_la_marge_signale_le_depassement_du_plafond(tmp_path):
+def test_la_marge_signale_le_depassement_du_plafond(racine_courte):
     """Une racine trop profonde rend une marge negative : le build echouera."""
-    _arborescence(tmp_path)
-    mesure = organ.measure_artifact_depth(tmp_path)
+    _arborescence(racine_courte)
+    mesure = organ.measure_artifact_depth(racine_courte)
     assert mesure["headroom"] == organ.LEAN_WRITE_MAX_PATH - mesure["longest"]
-    trop_profond = tmp_path / ("x" * organ.LEAN_WRITE_MAX_PATH)
+    # 220 + la racine courte (~12 car.) + `.lake/build/lib/lean/M.olean`
+    # depasse le plafond de 249 ; une composante de 249 caracteres ne
+    # serait pas creable meme sous `C:\` (total > 260).
+    trop_profond = racine_courte / ("x" * 220)
     trop_profond.mkdir()
     (trop_profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
     (trop_profond / "M.lean").write_text("x", encoding="utf-8")
-    mesure_profonde = organ.measure_artifact_depth(tmp_path)
+    mesure_profonde = organ.measure_artifact_depth(racine_courte)
     assert mesure_profonde["headroom"] < 0
 
 
@@ -117,7 +169,7 @@ def test_la_mesure_porte_la_racine_physique(tmp_path):
     assert mesure["physical_root"] == os.path.realpath(str(tmp_path))
 
 
-def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
+def test_un_lecteur_court_ne_donne_pas_de_faux_vert(racine_courte):
     """Un lecteur court raccourcit le chemin TYPE, pas le chemin ECRIT.
 
     Lean et Lake resorbent la racine reelle avant d'ecrire l'artefact : le
@@ -126,14 +178,81 @@ def test_un_lecteur_court_ne_donne_pas_de_faux_vert(tmp_path):
     `failed to write` -- c'est le faux vert mesure le 15/12 sur `L:` (212
     caracteres annonces, 280 ecrits).
     """
-    racine = tmp_path / ("cible-" + "c" * 100)
+    racine = racine_courte / ("cible-" + "c" * 100)
     lac = _arborescence(racine)
-    lien = tmp_path / "L"
+    lien = racine_courte / "L"
     try:
         organ._make_junction(lien, racine)
     except Exception as exc:  # pragma: no cover - Windows sans junction
         pytest.skip("junction indisponible : {}".format(exc))
+    erreurs_retrait = []
+    try:
+        _mesure_lecteur_court(lien, racine, lac)
+    finally:
+        # Retirer la jonction avant le rmtree de la fixture : sinon
+        # `shutil.rmtree(..., ignore_errors=True)` masquerait un echec
+        # et laisserait un orphelin `racine_courte/L` sur le lecteur.
+        # Un retrait rate est SIGNALE (avertissement + liste), jamais
+        # avale : l'assertion finale fait echouer le test si la jonction
+        # subsiste, au lieu de laisser croire au nettoyage.
+        _retire_lien(lien, erreurs_retrait)
+    assert erreurs_retrait == [], "retrait de la jonction rate : {}".format(
+        erreurs_retrait
+    )
 
+
+def _retire_lien(lien, erreurs):
+    """Retire la jonction, en rendant un echec **visible**.
+
+    `organ._remove_junction` leve `organ.OrganError` (sous-classe de
+    `RuntimeError`, pas d'`OSError`) quand `rmdir` rend un code non nul.
+    Le defaut masque serait de l'avaler en silence puis de laisser
+    `shutil.rmtree(..., ignore_errors=True)` croire au nettoyage : ici
+    l'echec est journalise dans `erreurs` et leve un `UserWarning`, et
+    l'appelant doit l'asserter vide. La fonction ne leve jamais : un
+    `finally` ne doit pas masquer l'erreur du corps du test.
+    """
+    try:
+        organ._remove_junction(lien)
+    except Exception as exc:  # OrganError : rmdir non nul
+        erreurs.append(exc)
+        warnings.warn(
+            "retrait de la jonction {} rate : {}".format(lien, exc),
+            UserWarning,
+            stacklevel=2,
+        )
+
+
+def test_un_retrait_de_jonction_rate_est_signale(monkeypatch, tmp_path):
+    """Chemin d'erreur : un `OrganError` injecte n'est ni avale ni leve.
+
+    Pas de changement de permissions : l'echec est injecte en remplaçant
+    `_remove_junction` par un faux qui leve, ce qui exerce exactement le
+    branchement qui avalait silencieusement l'erreur.
+    """
+
+    def _remove_en_echec(lien):
+        raise organ.OrganError("rmdir non nul (injection)")
+
+    monkeypatch.setattr(organ, "_remove_junction", _remove_en_echec)
+    erreurs = []
+    with pytest.warns(UserWarning, match="retrait de la jonction"):
+        _retire_lien(tmp_path / "L", erreurs)
+    assert len(erreurs) == 1
+    assert isinstance(erreurs[0], organ.OrganError)
+
+
+def test_un_retrait_de_jonction_reussi_ne_signale_rien(monkeypatch, tmp_path):
+    monkeypatch.setattr(organ, "_remove_junction", lambda lien: None)
+    erreurs = []
+    with warnings.catch_warnings(record=True) as attrapes:
+        warnings.simplefilter("always")
+        _retire_lien(tmp_path / "L", erreurs)
+    assert erreurs == []
+    assert attrapes == []
+
+
+def _mesure_lecteur_court(lien, racine, lac):
     mesure = organ.measure_artifact_depth(lien)
     artefact_physique = (
         lac / ".lake" / "build" / "lib" / "lean" / "UnModuleAuNomTresLong.olean"
@@ -187,10 +306,16 @@ def test_la_cli_surcharge_la_racine_et_rend_la_mesure(monkeypatch, tmp_path, cap
     assert charge["artifact_depth"]["limit"] == organ.LEAN_WRITE_MAX_PATH
 
 
-def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, tmp_path, capsys):
+def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, racine_courte, capsys):
     """Le message nomme le chemin et le nombre de caracteres manquants."""
-    _arborescence(tmp_path)
-    profond = tmp_path / ("y" * organ.LEAN_WRITE_MAX_PATH)
+    # La CLI ecrit la variable de surcharge dans `os.environ` DIRECTEMENT :
+    # sans ce `delenv`, monkeypatch ne la restaure pas et la surcharge
+    # fuit sur tous les tests suivants du processus (mesure du 24/12).
+    monkeypatch.delenv(organ.PIVOT_ROOT_ENV, raising=False)
+    _arborescence(racine_courte)
+    # Meme arithmetique que test_la_marge_signale_le_depassement_du_plafond :
+    # 220 + racine courte + suffixe `.lake/build/lib/lean/M.olean` > 249.
+    profond = racine_courte / ("y" * 220)
     profond.mkdir()
     (profond / "lakefile.lean").write_text("import Lake\n", encoding="utf-8")
     (profond / "M.lean").write_text("x", encoding="utf-8")
@@ -200,7 +325,7 @@ def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, tmp_path, cap
 
     monkeypatch.setattr(organ, "attest", _attest_faux)
     code = organ.main(
-        ["32167", "--dry-run", "--json", "--pivots-root", str(tmp_path), "--measure-paths"]
+        ["32167", "--dry-run", "--json", "--pivots-root", str(racine_courte), "--measure-paths"]
     )
     assert code == 0
     sortie = capsys.readouterr()

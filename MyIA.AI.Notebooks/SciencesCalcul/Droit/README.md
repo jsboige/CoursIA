@@ -2,94 +2,116 @@
 pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 ---
 
-[↑ Parcours de notebooks](../../README.md)
+[↑ Sciences et calcul](../README.md) · [Parcours de notebooks](../../README.md) · [Modèles en physique](../Physique/README.md) · [Modèles en biologie](../Biologie/README.md)
 
-Que fait la mécanisation à une règle écrite ? Le droit énonce des conditions et des exceptions dans une langue naturelle ; le calcul, lui, exige des objets discrets, des gardes booléennes et des paramètres explicites. Cette série prend des textes réglementaires, les traduit en **hypothèses de modélisation déclarées** — jamais en énoncés juridiques —, puis mesure ce que la machine trouve : frontières de conformité, chaînes maximales, témoins. Là où [Physique](../Physique/README.md) et [Bio & Médecine](../Biologie/README.md) contrôlent un modèle du monde, le droit contrôle un modèle d'une **norme** : la question n'est pas « le phénomène est-il bien cela ? » mais « la lecture retenue du texte est-elle celle-là ? ».
+# Droit — des règles écrites aux calculs contrôlés
 
-La série naît d'une recette avec maîtrise d'ouvrage (issue [#29888](https://github.com/jsboige/CoursIA/issues/29888)) : ce pilote en est la **phase 0**, livrée pour être examinée. Aucune donnée juridique n'est importée dans le dépôt : les articles sont cités par numéro, leur texte consulté à la source (voir « Sources et licences »).
+Cette série étudie la traduction de règles écrites en hypothèses explicites, puis leur contrôle par le calcul. Là où la physique et la biologie contrôlent un modèle du monde, le droit contrôle ici un modèle d'une norme : la question porte sur la lecture retenue du texte. Son premier pilote propose des carnets jumeaux en Python, C# et Rust, consacrés aux successions de CDD sur un calendrier fictif. Les résultats décrivent les conséquences du modèle choisi et ne constituent pas des avis juridiques.
 
-## Comment lire ce README
+## Que change une exception dans un calendrier de contrats ?
 
-Ce README suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) du dépôt : l'entrée dans le sujet, les approfondissements et la préparation d'un environnement se lisent à des rythmes différents.
+Sur un poste fictif, un premier contrat à durée déterminée (CDD) couvre six jours d'ouverture. Le même salarié doit assurer un nouveau remplacement dès le jour suivant. Dans le carnet, le programme accepte cet enchaînement. On change une seule hypothèse de lecture du code du travail, on lui soumet les mêmes dates, et il le refuse.
 
-- **Vous découvrez** : parcourez la table du [parcours principal](#parcours-principal), puis suivez le carnet Droit-01 dans l'ordre de ses sections — modèle, calcul, contrôle indépendant, contre-témoin, lecture du résultat. Le choix du langage se fait à l'entrée : les jumeaux Python et C# portent le même numéro et le même contenu, seul le noyau d'exécution change.
-- **Vous approfondissez** : la section [Approfondissements](#approfondissements) décrit les exercices à compléter dans les carnets et les questions que la formalisation laisse ouvertes. La section « Choisir un parcours » dit ce qui change d'un langage à l'autre.
-- **Vous préparez un environnement** : la section « Installation — pratique, tous niveaux » donne les commandes pour le noyau Python et pour le noyau C#.
+Les deux réponses sont reproductibles. Pour les départager, il faut revenir au texte et retrouver l'endroit où une interprétation a pris la forme d'une condition dans le programme. C'est l'objet de cette étude. Vous y apprendrez à **rendre visible un choix d'interprétation**, à en mesurer les conséquences et à vérifier que le calcul applique bien les règles que vous lui avez données.
 
-Les sorties enregistrées dans les carnets sont lisibles sans ré-exécution ; les sections « Sources et licences » et « Statut et gouvernance » séparent ce qui est mesuré, ce qui est cité et ce qui reste ouvert.
+L'expérience porte sur des calendriers fictifs. Chaque verdict vaut dans le modèle choisi. La qualification juridique d'une situation réelle demande d'autres sources et un examen professionnel.
 
-## Méthode — le contrat des cinq points
+## Comment lire ce README — Découverte
 
-Chaque carnet suit le même contrat que les autres séries du hub :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Si vous partez du droit, lisez les deux conditions ci-dessous puis prédisez le sort du calendrier C. Si vous partez de la programmation, cherchez [ce qu'il faut mémoriser](#ce-que-la-date-de-fin-ne-dit-pas). Pour comparer les langages, partez du même calendrier et des mêmes hypothèses.
 
-1. **Modèle** — il énonce les hypothèses de traduction du texte, y compris les points où plusieurs lectures sont possibles et ce que chacune change.
-2. **Calcul** — il implémente l'algorithme à partir de zéro, pour qu'on voie ce qu'il fait.
-3. **Contrôle indépendant** — il compare le résultat à une voie qui ne partage pas son code : verdicts établis à la main, seconde énumération sans mémoïsation.
-4. **Contre-témoin** — il construit une variante volontairement défaillante et montre qu'elle est réfutée.
-5. **Statut** — il sépare par écrit ce qui est **mesuré** dans le carnet, ce qui est **cité** d'une source, et ce qui reste **ouvert** — au premier chef, les choix d'interprétation et les seuils que le texte ne fixe pas.
+## Méthode et cadrage du pilote
 
-Une règle propre à cette série : **le carnet ne rend aucun verdict juridique**. Il rend des verdicts de conformité *relatifs à ses hypothèses*, rend visibles les choix d'interprétation, et s'arrête là où le jugement professionnel commence.
+Le parcours distingue cinq étapes :
 
-## Le pilote — successions de CDD
+1. **Modèle** : expliciter les hypothèses et les interprétations concurrentes.
+2. **Calcul** : construire les enchaînements et rechercher un témoin maximal.
+3. **Contrôle indépendant** : confronter les résultats à des verdicts manuels et à une énumération sans mémoïsation.
+4. **Contre-témoin** : soumettre une variante volontairement fautive au même contrôle.
+5. **Statut** : distinguer les résultats mesurés, les sources citées et les questions d'interprétation ouvertes.
 
-[Droit-01 — Successions de CDD, recherche bornée](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) · [jumeau C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) prend le terrain le plus net de la recette : l'enchaînement de contrats à durée déterminée sur un poste, régi par les articles L. 1242-2, L. 1243-11, L. 1244-1 et L. 1244-3 du code du travail. Le délai de carence s'y compte « en jours d'ouverture de l'entreprise » — un objet discret et borné, donc calculable en entier.
+Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée à la maîtrise d'ouvrage pour examen. Une phase A vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
 
-Le carnet mesure : la **frontière de carence** (l'écart minimal requis entre deux contrats, pour chaque couple de motifs et chaque lecture de l'exemption L. 1244-1), et la **plus longue chaîne de CDD conformes** dans un horizon de 24 jours d'ouverture, avec témoin et taux de couverture. Deux lectures du texte sont formalisées — l'une exempte les cas L. 1244-1 de la carence, l'autre l'exige toujours — et l'écart entre elles est mesuré, pas tranché. Le contrôle indépendant confronte la programmation dynamique à une force brute sans mémoïsation et à des verdicts établis à la main ; le contre-témoin, une variante amnésique de la DP, est réfuté par la force brute. Trois exercices accompagnent le carnet (carence de branche L. 1244-4, verdict d'un calendrier, propriété des écarts cumulés — le pont vers les preuves de la phase A).
+### Statut et gouvernance
 
-La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, la phase A suivra le geste de [GameTheory-23 — Loopholes fiscaux](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) — articles écrits en règles exécutables, recherche bornée, puis propriétés prouvées dans un assistant de preuve.
+- La spécification définitive dépend des réponses de la maîtrise d'ouvrage au canevas de cadrage de #29888 : le pilote est présenté pour examen, non comme une série achevée.
+- Un carnet livré est exécuté de bout en bout avec ses sorties réelles committées ; les totaux de la série relèvent du catalogue généré, pas de ce README.
+- Les verdicts restent relatifs aux hypothèses du modèle : la série enseigne leur formalisation et leur contrôle, sans fournir de conseil juridique.
 
-## Parcours principal
+## Parcours principal — Découverte
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Successions de CDD, recherche bornée — [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) · [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) | Un poste décrit sur 24 jours d'ouverture fictifs et des CDD paramétrés par motif, début et durée ; deux gardes — poursuite (L. 1243-11 et L. 1244-1) et carence (L. 1244-3), cette dernière dans deux lectures de L. 1244-1, `exemption` et `toujours` ; l'énumération exhaustive des paires de contrats et la table de la frontière de carence ; la plus longue chaîne de CDD par programmation dynamique, avec témoin et taux de couverture ; le contrôle indépendant par verdicts calculés à la main et par force brute ; le contre-témoin amnésique réfuté par la force brute. | Découverte : Python (bibliothèque standard) ou C# (`.net-csharp`) ; exercices à compléter dans le carnet | Exercices du carnet : carence d'une convention de branche (L. 1244-4), verdict d'un calendrier à juger, propriété des écarts cumulés |
+| 01 | Successions de CDD et recherche bornée en [Python](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb), [C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) ou [Rust](Droit-01-Successions-CDD-Recherche-Bornee-Rust.ipynb) | Passer d'une exception à deux calculs possibles, construire une chaîne maximale de contrats et éprouver le résultat par énumération. | Licence, conditions et boucles dans le langage choisi | [Contrôles](#quatre-calendriers-à-juger-à-la-main) · [Exercices](#trois-expériences-à-compléter) · [Contournements fiscaux](#niches-et-contournements-fiscaux) |
 
-## Approfondissements
+### Deux questions entre deux contrats
 
-### Les exercices des carnets
+On suit un seul poste et un seul salarié. Chaque contrat a un début, une durée totale renouvellements compris et un motif choisi dans une liste réduite inspirée de l'article L. 1242-2. Les jours d'ouverture de l'entreprise sont numérotés à partir de zéro. Un contrat de six jours qui commence au jour 0 occupe donc les jours 0 à 5. **Sa fin désigne le premier jour libre**, le jour 6.
 
-Les deux jumeaux portent les mêmes exercices, laissés à compléter dans le carnet.
+1. **Peut-on enchaîner sans interruption ?** Pour représenter la poursuite de la relation de travail, le carnet traduit les articles L. 1243-11 et L. 1244-1 par une première condition. Si l'écart est nul, seuls les motifs « remplacement » et « saisonnier » du contrat suivant passent ce contrôle.
+2. **Combien de jours faut-il laisser libres ?** Pour étudier la carence associée à L. 1244-3, le carnet choisit comme paramètre le tiers de la durée du contrat précédent, arrondi à l'entier supérieur. Cette formule d'exercice donne deux jours après un contrat de six jours. Elle reste à confronter aux dispositions applicables.
 
-- **Exercice 1 — la convention de branche aménage la carence (L. 1244-4)** : écrire une formule de carence de branche, par exemple un délai forfaitaire de 2 jours d'ouverture quel que soit le contrat, puis reconstruire pour les deux lectures la table de la frontière de carence donnée pour une durée précédente de 6 jours. La structure de la table ne dépend pas de la formule : seule la valeur du délai requis change.
-- **Exercice 2 — un calendrier à juger** : déterminer à la main, avant d'exécuter le code, le verdict d'un enchaînement de deux contrats de motifs différents dans chaque lecture, puis comparer la prédiction au verdict rendu par le carnet. Une seule paire est à examiner : l'écart en jours d'ouverture entre la fin du premier contrat et le début du second, la carence de la durée du premier, et l'appartenance du motif du second aux cas de L. 1244-1.
-- **Exercice 3 — la propriété des écarts cumulés** : écrire `ecart_cumule` et `borne_carence_cumulee`, puis vérifier sur les témoins et les calendriers du carnet que, dans tout calendrier conforme en lecture `toujours`, l'écart cumulé est au moins la somme des carences des contrats précédents — l'énoncé que la phase A de la recette portera dans un assistant de preuve.
+La frontière de carence désigne l'écart minimal requis entre deux contrats pour une paire de motifs et une lecture donnée. La différence entre les lectures tient à la seconde question. Dans `exemption`, le modèle dispense aussi de carence les deux motifs retenus pour l'enchaînement immédiat. Dans `toujours`, la carence s'applique à tous les motifs.
 
-### Le contrôle et son contre-témoin
+| Après six jours de contrat, quel est le motif du suivant ? | Écart minimal dans `exemption` | Écart minimal dans `toujours` |
+|---|---:|---:|
+| Remplacement | 0 jour | 2 jours |
+| Emploi saisonnier | 0 jour | 2 jours |
+| Accroissement d'activité | 2 jours | 2 jours |
 
-- **Verdicts calculés à la main** sur les calendriers A à D : l'un est conforme dans les deux lectures, un autre non conforme dans les deux, un troisième change de verdict selon la lecture, le dernier tombe exactement à la frontière.
-- **Force brute sur horizon réduit** : la programmation dynamique et l'arbre de recherche sans mémoïsation rendent le même maximum dans les deux lectures.
-- **Contre-témoin amnésique** : la variante qui ne mémoïse que le jour de fin, oubliant la durée (donc la carence) et le motif (donc les exemptions), excède le maximum réel en lecture `toujours` et se trouve réfutée par la force brute. En lecture `exemption`, sur l'horizon réduit, les deux comptes coïncident.
+### Ce que devient le calendrier entier
 
-### Ce que la formalisation laisse ouvert
+Sur 24 jours d'ouverture, les durées possibles sont 2, 3, 6 et 9 jours. En tenant compte des dates de début et des motifs, le programme construit 240 contrats possibles. Une fois les chevauchements écartés, **18 360 paires restent à examiner** dans chaque lecture. Les deux conditions précédentes déterminent lesquelles peuvent se suivre.
 
-- **La lecture de L. 1244-1** vis-à-vis de la carence, `exemption` ou `toujours` : l'écart entre les deux est mesuré, le choix appartient à la maîtrise d'ouvrage.
-- **Le seuil de L. 1242-1** (« pourvoir durablement ») : la chaîne maximale en lecture `exemption` couvre l'horizon entier tout en respectant les gardes de carence et de poursuite ; le taux de couverture est mesuré et remis au lecteur, le seuil n'est pas dans le texte.
-- **La formule décrétale exacte de la carence** : paramètre du modèle, à remplacer par la formule en vigueur une fois lue dans une source adéquate.
+La programmation dynamique cherche ensuite le plus grand nombre de contrats que l'on peut enchaîner. Elle conserve une chaîne qui atteint ce maximum, appelée *témoin*. Les sorties Python et C# permettent de la rejouer paire par paire.
 
-### Hors du modèle du pilote
+| Lecture | Maximum de CDD | Jours couverts par le témoin | Débuts des premiers contrats de deux jours |
+|---|---:|---:|---|
+| `exemption` | 12 | 24 sur 24 | 0, 2, 4, 6… |
+| `toujours` | 8 | 16 sur 24 | 0, 3, 6, 9… |
 
-Le carnet nomme ce qu'il ne garde pas : les renouvellements (la durée portée est la durée totale, renouvellements compris ; le nombre maximal de renouvellements, L. 1243-13, n'est pas gardé), la distinction entre même salarié et salarié différent (hypothèse dite : même salarié), les conventions collectives (L. 1244-4 laisse à une branche le soin d'aménager la carence), la jurisprudence de la requalification, et le motif L. 1242-1, mesuré plutôt que gardé.
+La recherche maximise le **nombre de contrats**. La couverture se lit ensuite sur le témoin obtenu : 24 jours couverts sur 24 si l'exemption est retenue, contre 16 si la carence est toujours exigée, soit respectivement des taux de couverture de 100 % et deux tiers. Le fait qu'un enchaînement accepté par les deux conditions puisse couvrir tous les jours invite à rouvrir l'article L. 1242-1. Quel sens donner à « pourvoir durablement » un emploi ? Le programme ne fixe aucun seuil pour cette qualification.
 
-## Sources et licences
+## Approfondissements — Licence avancée
 
-| Source | Contenu consulté | Licence | Fraîcheur retenue |
-|---|---|---|---|
-| [lexifina/france-law](https://github.com/lexifina/france-law) | droit consolidé de LEGI — articles du code du travail cités dans le pilote | données DILA (LEGI) sous Licence Ouverte 2.0 (Etalab) ; outils du dépôt sous MIT | construction du 2026-10-28, contenu consolidé annoncé au 2026-11-17, vérifications internes non relancées pour cette construction (dit par `REPRODUCE.md` du dépôt) |
+### Quatre calendriers à juger à la main
 
-La qualification complète des sources ouvertes de la recette (LEGI, KALI, ACCO, Judilibre, les six dépôts de jurisprudence Lexifina, croisement avec data.gouv.fr) vit sur l'issue [#29888](https://github.com/jsboige/CoursIA/issues/29888). **Aucun texte juridique, décision ou donnée n'est recopié dans le dépôt** ; la voie officielle d'accès est la DILA (data.gouv.fr, API PISTE).
+Les versions suivent la même démarche en cinq temps. On pose le modèle, on calcule, on contrôle par une autre méthode, on met le contrôle à l'épreuve avec une variante fautive, puis on distingue ce qui est mesuré, cité ou encore ouvert.
 
-## Choisir un parcours
+Dans chaque ligne ci-dessous, le premier contrat occupe les jours 0 à 5. Masquez les deux dernières colonnes et déduisez le verdict de l'écart et du motif du contrat suivant.
 
-- **Python** : suivre le modèle, l'énumération des paires et la programmation dynamique avec la seule bibliothèque standard.
-- **C#** : relire le même problème dans un second langage. Pour comparer les deux carnets, partir du même calendrier fictif et vérifier d'abord les frontières de carence, puis la couverture du poste dans la chaîne témoin. Les deux sorties enregistrées donnent 24 jours couverts si l'exemption est retenue, contre 16 si la carence est toujours exigée. Cet écart compare deux hypothèses du modèle, pas deux décisions juridiques.
+| Calendrier | Du premier motif au second | Début du second | `exemption` | `toujours` |
+|---|---|---:|---|---|
+| A | Remplacement puis remplacement | 8 | Accepté | Accepté |
+| B | Remplacement puis accroissement | 7 | Refusé | Refusé |
+| C | Remplacement puis remplacement | 6 | Accepté | Refusé |
+| D | Accroissement puis accroissement | 8 | Accepté | Accepté |
 
-La comparaison des langages ne remplace pas le contrôle indépendant : dans chaque carnet, revenir à la section « Contrôle indépendant » pour confronter la programmation dynamique à l'énumération sans mémoïsation, puis lire le contre-témoin pour voir ce que le contrôle détecte.
+Le calendrier C isole l'effet de l'exception. Le D vérifie un détail de traduction décisif pour le programmeur. Un écart **égal** au délai suffit.
 
-## Installation — pratique, tous niveaux
+### Ce que la date de fin ne dit pas
 
-### Python (`python3`)
+Deux contrats finissent le même jour. L'un a duré deux jours, l'autre six. La formule du carnet leur associe respectivement un et deux jours de carence. Réutiliser aveuglément le calcul effectué pour le premier risquerait donc d'accorder au second un enchaînement interdit.
 
-Le calcul utilise uniquement la bibliothèque standard (`dataclasses` incluse), sans GPU ni réseau après installation de l'environnement. Les sorties sont visibles sans ré-exécution.
+Pour contrôler la recherche, le carnet ramène l'horizon à douze jours et énumère les chaînes sans réutiliser les résultats intermédiaires. Cette méthode confirme les maxima de la programmation dynamique, six contrats sous `exemption` et quatre sous `toujours`.
+
+La variante volontairement fautive mémorise seulement le jour de fin, retient la carence minimale et autorise les enchaînements immédiats sans vérifier le motif. Elle annonce six contrats dans les deux cas. Un essai limité à `exemption` aurait laissé passer l'erreur. L'accord entre deux traductions du même programme, en Python et en C#, aurait pu la laisser passer lui aussi.
+
+### Trois expériences à compléter
+
+- **Modifier le délai.** Essayez une règle de branche fictive de deux jours fixes, en lien avec L. 1244-4. Après le cas de six jours, testez une durée pour laquelle le nouveau délai diffère de l'ancien.
+- **Prédire le calendrier E.** Un contrat saisonnier de trois jours est suivi sans interruption d'un remplacement de six jours. Écrivez les deux verdicts attendus avant de les comparer au calcul.
+- **Additionner les écarts.** Complétez `ecart_cumule` et `borne_carence_cumulee`, les calculs de l'écart cumulé et de la somme des carences. Dans la lecture `toujours`, l'écart cumulé est au moins égal à cette somme ; pourquoi faut-il exclure le dernier contrat de cette seconde somme ?
+
+### Niches et contournements fiscaux
+
+Le carnet Droit-02, en [Python](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb) ou en [Rust](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Rust.ipynb), applique la même démarche en cinq temps à un régime d'épargne **fictif**, écrit pour le carnet et inspiré de la méthode du [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb). On lit la règle article par article, on traduit chaque opération autorisée en code, puis une recherche bornée énumère les séquences licites. Elle trouve un plan que la lettre autorise sans que personne l'ait décrit. Un invariant, argumenté opération par opération et testé depuis les positions visitées, montre qu'aucune séquence ne fait mieux : c'est le plafond. On rédige alors la correction, on mesure l'effet induit qu'elle crée sur les cas légitimes, et un contre-témoin montre ce qu'une correction à moitié rédigée laisse passer.
+
+Les deux versions n'emploient que la bibliothèque standard de leur langage et proposent trois exercices. Aucune règle du carnet n'existe dans un code réel. La qualification d'une opération réelle demande le texte en vigueur, la doctrine et un examen professionnel.
+
+## Installation — Pratique
+
+Toutes les sorties sont lisibles sur place. Les calculs se font hors ligne avec la seule bibliothèque standard du langage choisi ; en Python elle comprend notamment `dataclasses`. Depuis la racine du dépôt, préparez JupyterLab pour la version Python.
 
 ```bash
 python -m venv .venv-droit
@@ -98,11 +120,9 @@ python -m pip install jupyterlab ipykernel
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb
 ```
 
-Sous Windows PowerShell, activer l'environnement avec `.\.venv-droit\Scripts\Activate.ps1` à la place de `source`. Dans JupyterLab, sélectionner le noyau `python3` fourni par l'environnement.
+Sous PowerShell, utilisez `.\.venv-droit\Scripts\Activate.ps1` pour l'activation. Dans JupyterLab, sélectionnez `python3`.
 
-### C# (`.net-csharp`)
-
-Avec Jupyter installé comme ci-dessus, préparer le SDK .NET et .NET Interactive en suivant la [procédure du dépôt](../../../docs/reference/kernels-runtime.md). Après l'installation de l'outil, enregistrer ses noyaux et vérifier que `.net-csharp` figure dans la liste :
+Pour la version C#, suivez la [préparation du SDK .NET et de .NET Interactive](../../../docs/reference/kernels-runtime.md), puis enregistrez les noyaux dans l'environnement Jupyter. Sélectionnez `.net-csharp` et exécutez les cellules dans l'ordre.
 
 ```bash
 dotnet interactive jupyter install
@@ -110,13 +130,22 @@ jupyter kernelspec list
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb
 ```
 
-Sélectionner le noyau `.net-csharp` dans JupyterLab, puis exécuter les cellules dans l'ordre. Voir aussi les [commandes communes](../../../docs/reference/common-commands.md).
+Pour la version Rust, installez et enregistrez le noyau evcxr selon la [préparation des noyaux](../../../docs/reference/kernels-runtime.md), puis sélectionnez `rust` dans Jupyter et exécutez les cellules dans l'ordre.
 
-## Statut et gouvernance
+## Pour aller plus loin — Recherche
 
-- Un carnet ne se déclare livré qu'exécuté de bout en bout, avec ses sorties réelles committées.
-- Les totaux de la série et du dépôt appartiennent à la régénération automatique du catalogue ; ce README ne les recopie pas.
-- La spécification définitive de la série attend les réponses de la maîtrise d'ouvrage au canevas de cadrage de [#29888](https://github.com/jsboige/CoursIA/issues/29888) ; ce pilote est livré pour examen, pas comme une série achevée.
-- Les conseils juridiques ne relèvent pas de cette série : elle enseigne la formalisation et le contrôle des règles, et le carnet le dit dès sa première cellule.
+Le troisième exercice propose une propriété générale. Vérifier l'inégalité sur les calendriers disponibles donne des exemples. La démontrer pour toute chaîne admise par les deux conditions demanderait de préciser les hypothèses, puis de raisonner sur les contrats successifs. Le [travail sur les règles fiscales](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) permet de suivre le passage d'une recherche bornée à une preuve formelle.
 
-[Retour aux notebooks](../../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)
+D'autres limites exigent de revenir aux sources. La durée totale englobe les renouvellements sans contrôler leur nombre maximal au titre de L. 1243-13. Les changements de salarié, les accords de branche effectivement applicables et la jurisprudence sur la requalification restent en dehors du modèle.
+
+### Lire un dossier sous un indice nouveau — Révision pénale
+
+Le carnet Droit-04, en [Python](Droit-04-Reouverture-Revision-Probatoire-Python.ipynb) ou en [Rust](Droit-04-Reouverture-Revision-Probatoire-Rust.ipynb), applique le même contrat des cinq points à un autre terrain : la révision d'une condamnation définitive, ouverte par l'article 622 du code de procédure pénale lorsqu'un fait nouveau ou un élément inconnu de la juridiction au jour du procès fait naître un doute sur la culpabilité. On y suit une affaire fictive, chiffrée en cotes et en facteurs de vraisemblance : un indice peut exclure, fragiliser une pièce existante ou ne rien changer. Les contrôles sont un recalcul en arithmétique exacte, un dénombrement et deux énumérations exhaustives ; le contre-témoin est l'erreur du procureur, reproduite puis corrigée. Une recherche en fichier montre l'effet de sélection d'une concordance. Les chiffres d'activité cités viennent du Rapport annuel 2025 de la Cour de cassation.
+
+## Sources et licences
+
+Les carnets citent les articles par numéro. Ils indiquent une consultation le 3 décembre 2026 du [miroir de la base LEGI](https://github.com/lexifina/france-law), qui annonce un droit consolidé au 17 novembre 2026. Pour la construction datée du 28 octobre, le fichier `REPRODUCE.md` de cette source signale que les vérifications internes n'ont pas été relancées. Les données LEGI relèvent de la Licence Ouverte 2.0 d'Etalab et les outils du miroir de la licence MIT.
+
+Pour vérifier une version à une date donnée, consultez le [Code du travail sur Légifrance](https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006072050/) ou les données diffusées par la DILA sur [data.gouv.fr](https://www.data.gouv.fr/) et l'API Légifrance via [PISTE](https://piste.gouv.fr/). Les calculs ne téléchargent ni textes de loi ni décisions de justice. Pour ce pilote, aucun texte juridique, décision ou jeu de données juridique n'est recopié dans le dépôt : les articles sont cités par numéro et consultés à la source. La qualification des sources ouvertes de la recette, notamment LEGI, KALI, ACCO, Judilibre et les six dépôts de jurisprudence Lexifina, est documentée dans l'[issue #29888](https://github.com/jsboige/CoursIA/issues/29888).
+
+[Commandes communes](../../../docs/reference/common-commands.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) · [Licence](../../../LICENSE)

@@ -23,9 +23,9 @@ import pathlib
 import platform
 import re
 import shutil
-import stat
 import sys
 import tarfile
+import time
 import urllib.request
 import zipfile
 from typing import Dict, List, Optional
@@ -212,23 +212,48 @@ def display_path(p) -> str:
     return str(p)
 
 
+# Maven Central répond « 429 Too Many Requests » lorsqu'un poste enchaîne les
+# requêtes : on attend puis on réessaie au lieu d'abandonner le fichier.
+RETRY_DELAYS_S = (5, 15, 45)
+
+
+def _http_status(error: Exception) -> Optional[int]:
+    """Code HTTP porté par une erreur ``requests`` ou ``urllib``, sinon None."""
+    response = getattr(error, "response", None)
+    if response is not None:
+        return getattr(response, "status_code", None)
+    return getattr(error, "code", None)
+
+
 def download_with_progress(url: str, dest: pathlib.Path, desc: str = "Downloading") -> bool:
-    """Télécharge un fichier avec barre de progression."""
-    try:
-        if HAS_REQUESTS:
-            return download_with_requests(url, dest, desc)
-        else:
-            return download_with_urllib(url, dest, desc)
-    except Exception as e:
-        print(f"  ERROR: {e}")
-        return False
+    """Télécharge un fichier avec barre de progression.
+
+    Le contenu est écrit dans ``<nom>.part`` puis renommé : un téléchargement
+    interrompu ne laisse pas de fichier tronqué que la relance croirait complet.
+    """
+    part = dest.with_name(dest.name + ".part")
+    fetch = download_with_requests if HAS_REQUESTS else download_with_urllib
+    for delay in (*RETRY_DELAYS_S, None):
+        try:
+            fetch(url, part, desc)
+            part.replace(dest)
+            print(f"  Saved to: {display_path(dest)}")
+            return True
+        except Exception as e:
+            part.unlink(missing_ok=True)
+            if _http_status(e) == 429 and delay is not None:
+                print(f"  429 Too Many Requests, nouvel essai dans {delay} s")
+                time.sleep(delay)
+                continue
+            print(f"  ERROR: {e}")
+            return False
+    return False
 
 
 def download_with_urllib(url: str, dest: pathlib.Path, desc: str) -> bool:
     """Télécharge avec urllib.request (fallback)."""
     print(f"  Downloading: {url}")
     urllib.request.urlretrieve(url, dest)
-    print(f"  Saved to: {display_path(dest)}")
     return True
 
 
@@ -240,8 +265,7 @@ def download_with_requests(url: str, dest: pathlib.Path, desc: str) -> bool:
 
     dest.parent.mkdir(parents=True, exist_ok=True)
 
-    mode = 'wb'
-    with open(dest, mode) as f:
+    with open(dest, 'wb') as f:
         if HAS_TQDM and total_size > 0:
             with tqdm(total=total_size, unit='B', unit_scale=True, desc=desc) as pbar:
                 for chunk in response.iter_content(chunk_size=8192):
@@ -253,7 +277,6 @@ def download_with_requests(url: str, dest: pathlib.Path, desc: str) -> bool:
             for chunk in response.iter_content(chunk_size=8192):
                 if chunk:
                     f.write(chunk)
-            print(f"  Saved to: {display_path(dest)}")
 
     return True
 
@@ -280,15 +303,16 @@ def download_jar(module_name: str, dest_dir: pathlib.Path, version: str) -> bool
     jar_name = local_jar_name(module_name, version)
 
     # v1.28 and earlier: -with-dependencies.jar
-    # v1.29+: plain .jar (no fat jar published)
-    candidates = [
-        (f"org.tweetyproject.{module_name}-{version}-with-dependencies.jar",
-         f"{TWEETY_MAVEN_BASE}{maven_path}/{version}/org.tweetyproject.{module_name}-{version}-with-dependencies.jar"),
-        (f"{artifact_name}-{version}-with-dependencies.jar",
-         f"{TWEETY_MAVEN_BASE}{maven_path}/{version}/{artifact_name}-{version}-with-dependencies.jar"),
-        (f"{artifact_name}-{version}.jar",
-         f"{TWEETY_MAVEN_BASE}{maven_path}/{version}/{artifact_name}-{version}.jar"),
-    ]
+    # v1.29+: plain .jar (no fat jar published). La forme publiée est essayée en
+    # premier : deux requêtes vouées au 404 par module suffisent à déclencher la
+    # limitation de débit de Maven Central.
+    base = f"{TWEETY_MAVEN_BASE}{maven_path}/{version}/"
+    plain = f"{artifact_name}-{version}.jar"
+    fat = [f"org.tweetyproject.{module_name}-{version}-with-dependencies.jar",
+           f"{artifact_name}-{version}-with-dependencies.jar"]
+    parsed = tuple(int(x) for x in version.split(".")[:2])
+    names = [plain, *fat] if parsed >= (1, 29) else [*fat, plain]
+    candidates = [(name, base + name) for name in names]
 
     local_path = dest_dir / jar_name
     if local_path.exists():
@@ -403,7 +427,7 @@ def download_tweety_jars(lib_dir: Optional[pathlib.Path] = None,
 
     if failed_modules:
         print(f"Failed modules: {', '.join(failed_modules)}")
-        return False
+        print("  -> relancer la même commande : les JAR déjà présents sont conservés")
 
     # External dependencies (non-Tweety)
     if EXTERNAL_DEPENDENCIES:
@@ -422,7 +446,7 @@ def download_tweety_jars(lib_dir: Optional[pathlib.Path] = None,
         if ext_ok < len(EXTERNAL_DEPENDENCIES):
             return False
 
-    return True
+    return not failed_modules
 
 
 # ============================================================================
@@ -484,14 +508,14 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
         ext_tools_dir = get_script_dir().parent / "ext_tools"
 
     clingo_dir = ext_tools_dir / "clingo"
-    clingo_dir.mkdir(exist_ok=True)
+    clingo_dir.mkdir(parents=True, exist_ok=True)
 
     exe_name = "clingo.exe" if system == "Windows" else "clingo"
     clingo_exe = clingo_dir / exe_name
 
     # Vérifier si déjà installé
     if clingo_exe.exists():
-        print(f"  ✓ Already exists: {clingo_exe}")
+        print(f"  ✓ Already exists: {display_path(clingo_exe)}")
         return True
 
     # Vérifier dans le PATH
@@ -507,6 +531,7 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
         archive = clingo_dir / "clingo.zip"
 
         if not download_with_progress(url, archive, desc="Clingo"):
+            print_clingo_manual_route(url, clingo_exe)
             return False
 
         # Extraire
@@ -525,7 +550,7 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
             if d.is_dir():
                 shutil.rmtree(d, ignore_errors=True)
 
-        print(f"  ✓ Installed: {clingo_exe}")
+        print(f"  ✓ Installed: {display_path(clingo_exe)}")
         return True
 
     elif system == "Linux":
@@ -533,6 +558,7 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
         archive = clingo_dir / "clingo.tar.gz"
 
         if not download_with_progress(url, archive, desc="Clingo"):
+            print_clingo_manual_route(url, clingo_exe)
             return False
 
         # Extraire
@@ -543,7 +569,7 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
         # Trouver et déplacer l'exécutable
         for exe in clingo_dir.rglob("clingo"):
             shutil.move(str(exe), str(clingo_exe))
-            os.chmod(clingo_exe, stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+            os.chmod(clingo_exe, 0o755)
             break
 
         # Nettoyer
@@ -552,13 +578,22 @@ def download_clingo(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
             if d.is_dir():
                 shutil.rmtree(d, ignore_errors=True)
 
-        print(f"  ✓ Installed: {clingo_exe}")
+        print(f"  ✓ Installed: {display_path(clingo_exe)}")
         return True
 
     else:
         print(f"  ! Automatic download not available for {system}")
         print(f"    Install manually from: https://potassco.org/")
         return False
+
+
+def print_clingo_manual_route(url: str, clingo_exe: pathlib.Path) -> None:
+    """Dit quoi faire quand la release GitHub de Clingo est inaccessible."""
+    print("  ! Clingo n'a pas été installé ; le reste du téléchargement continue.")
+    print(f"    Télécharger {url}")
+    print(f"    et placer le binaire dans {display_path(clingo_exe)},")
+    print("    ou installer clingo avec le gestionnaire de paquets du système")
+    print("    (il est détecté sur le PATH).")
 
 
 # ============================================================================
@@ -577,7 +612,7 @@ def download_spass(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
         ext_tools_dir = get_script_dir().parent / "ext_tools"
 
     spass_dir = ext_tools_dir / "spass"
-    spass_dir.mkdir(exist_ok=True)
+    spass_dir.mkdir(parents=True, exist_ok=True)
 
     if system == "Windows":
         print("  ! SPASS for Windows requires manual installation")
@@ -624,7 +659,17 @@ def download_spass(ext_tools_dir: Optional[pathlib.Path] = None) -> bool:
 
         archive.unlink(missing_ok=True)
 
-        print(f"  ✓ Installed: {display_path(spass_dir)}")
+        # L'archive range le binaire dans SPASS-3.5/ : le remonter dans spass/,
+        # l'emplacement que ``tweety_init`` et les carnets sondent.
+        for exe in spass_dir.glob("SPASS-*/SPASS"):
+            shutil.copy2(exe, spass_dir / "SPASS")
+            break
+        if not (spass_dir / "SPASS").is_file():
+            print(f"  ! Binaire SPASS introuvable dans {display_path(spass_dir)}")
+            return False
+        os.chmod(spass_dir / "SPASS", 0o755)
+
+        print(f"  ✓ Installed: {display_path(spass_dir / 'SPASS')}")
         return True
 
     else:
@@ -701,12 +746,18 @@ def download_native_sat_libs(native_dir: Optional[pathlib.Path] = None) -> bool:
     print("=" * 70)
 
     if native_dir is None:
+        # Les natives sont versionnées dans SymbolicAI/libs/native, que
+        # ``tweety_init`` utilise tant que Tweety/libs/native n'existe pas. Créer
+        # ce dernier vide masquerait les bibliothèques versionnées.
+        shared = get_script_dir().parent.parent / "libs" / "native"
+        if any(shared.glob("*.so")) or any(shared.glob("*.dll")):
+            print(f"  ✓ Already provided by the repository: {display_path(shared)}")
+            return True
         native_dir = get_script_dir().parent / "libs" / "native"
 
     native_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Target directory: {display_path(native_dir)}")
-    print("Note: Native libs are usually included in the repository.")
     print("      This function downloads from GitHub if missing.")
 
     # Les bibliothèques natives sont dans le dépôt TweetyProject
@@ -799,29 +850,28 @@ Examples:
         global HAS_TQDM
         HAS_TQDM = False
 
+    sections = [
+        ("JARs", args.jars,
+         lambda: download_tweety_jars(lib_dir, args.keep_old_generations)),
+        ("Resources", args.resources, download_resource_files),
+        ("Clingo", args.clingo, download_clingo),
+        ("SPASS", args.spass, download_spass),
+        ("JDK", args.jdk, download_jdk),
+        ("Native SAT", args.native_sat, download_native_sat_libs),
+    ]
+
     results = []
 
-    # Exécuter les téléchargements demandés
-    if args.all:
-        results.append(("JARs", download_tweety_jars(lib_dir, args.keep_old_generations)))
-        results.append(("Resources", download_resource_files()))
-        results.append(("Clingo", download_clingo()))
-        results.append(("SPASS", download_spass()))
-        results.append(("JDK", download_jdk()))
-        results.append(("Native SAT", download_native_sat_libs()))
-    else:
-        if args.jars:
-            results.append(("JARs", download_tweety_jars(lib_dir, args.keep_old_generations)))
-        if args.resources:
-            results.append(("Resources", download_resource_files()))
-        if args.clingo:
-            results.append(("Clingo", download_clingo()))
-        if args.spass:
-            results.append(("SPASS", download_spass()))
-        if args.jdk:
-            results.append(("JDK", download_jdk()))
-        if args.native_sat:
-            results.append(("Native SAT", download_native_sat_libs()))
+    # Exécuter les téléchargements demandés ; l'échec de l'un n'interrompt pas
+    # les suivants.
+    for name, requested, run in sections:
+        if not (args.all or requested):
+            continue
+        try:
+            results.append((name, run()))
+        except Exception as e:
+            print(f"  ERROR ({name}): {type(e).__name__}: {e}")
+            results.append((name, False))
 
     # Résumé
     print("\n" + "=" * 70)

@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one")
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1851,6 +1851,216 @@ class InferenceSolver:
                             grid_after=grid_to_string(self.grid))
         return None
 
+    def _xor_coloring(self) -> Optional[Step]:
+        """Colorie les liens exclusifs entre candidats, sans hypothese d'unicite.
+
+        Les deux candidats d'une case bivalente et les deux places d'un chiffre
+        dans une unite sont des paires XOR. Dans une composante connexe
+        bipartie, une couleur entiere est vraie et l'autre fausse. Un candidat
+        incompatible avec au moins un membre de chaque couleur est donc faux.
+        Les composantes impaires sont ignorees : elles ne certifient pas un etat
+        valide. Le graphe est construit avant toute elimination.
+        """
+        Node = Tuple[int, int, int]
+        links: Dict[Node, Set[Node]] = {}
+
+        def connect(a: Node, b: Node) -> None:
+            links.setdefault(a, set()).add(b)
+            links.setdefault(b, set()).add(a)
+
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if self.grid[r][c] == 0 else []
+                if len(values) == 2:
+                    connect((r, c, values[0]), (r, c, values[1]))
+        units = (
+            [[(r, c) for c in range(9)] for r in range(9)]
+            + [[(r, c) for r in range(9)] for c in range(9)]
+            + [[(3 * br + i, 3 * bc + j) for i in range(3) for j in range(3)]
+               for br in range(3) for bc in range(3)]
+        )
+        for unit in units:
+            for value in range(1, 10):
+                spots = [(r, c, value) for r, c in unit
+                         if self.grid[r][c] == 0 and value in self.cands[r][c]]
+                if len(spots) == 2:
+                    connect(*spots)
+
+        def conflicts(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        colors: Dict[Node, int] = {}
+        for start in sorted(links):
+            if start in colors:
+                continue
+            colors[start] = 0
+            component = [start]
+            bipartite = True
+            for node in component:
+                for neighbor in sorted(links[node]):
+                    if neighbor not in colors:
+                        colors[neighbor] = 1 - colors[node]
+                        component.append(neighbor)
+                    elif colors[neighbor] == colors[node]:
+                        bipartite = False
+            if not bipartite:
+                continue
+            groups = [[n for n in component if colors[n] == color]
+                      for color in (0, 1)]
+            for r in range(9):
+                for c in range(9):
+                    if self.grid[r][c] != 0:
+                        continue
+                    for value in sorted(self.cands[r][c]):
+                        target = (r, c, value)
+                        if all(any(conflicts(target, n) for n in group)
+                               for group in groups):
+                            self.cands[r][c].remove(value)
+                            return Step(0, "xor_coloring",
+                                        f"candidat ({r},{c})={value} incompatible "
+                                        f"avec les couleurs XOR {sorted(groups[0])} "
+                                        f"et {sorted(groups[1])}",
+                                        eliminations=[target],
+                                        grid_after=grid_to_string(self.grid))
+        return None
+
+    def _aic(self) -> Optional[Step]:
+        """Chaine alternant liens forts et faibles entre candidats individuels.
+
+        Les extremites d'une chaine commencant et finissant par un lien fort
+        ne peuvent etre toutes deux fausses. Un candidat incompatible avec les
+        deux est donc eliminable. Le parcours borne a neuf liens conserve au
+        plus un chemin par etat : il est correct mais ne promet pas d'exhaustivite.
+        """
+        Node = Tuple[int, int, int]
+        nodes: Set[Node] = {(r, c, v) for r in range(9) for c in range(9)
+                            if not self.grid[r][c] for v in self.cands[r][c]}
+        strong: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+        weak: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+
+        def connect(graph: Dict[Node, Set[Node]], a: Node, b: Node) -> None:
+            graph[a].add(b)
+            graph[b].add(a)
+
+        def incompatible(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        for node in nodes:
+            r, c, value = node
+            weak[node].update((r, c, v) for v in self.cands[r][c] if v != value)
+            weak[node].update((pr, pc, value) for pr, pc in _peers(r, c)
+                              if (pr, pc, value) in nodes)
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if not self.grid[r][c] else []
+                if len(values) == 2:
+                    connect(strong, (r, c, values[0]), (r, c, values[1]))
+        for _, unit in self._all_units():
+            for value in range(1, 10):
+                positions = [(r, c, value) for r, c in unit
+                             if (r, c, value) in nodes]
+                if len(positions) == 2:
+                    connect(strong, positions[0], positions[1])
+
+        for start in sorted(nodes):
+            queue = [(start, True, [start])]
+            visited = {(start, True)}
+            for current, want_strong, path in queue:
+                if len(path) > 9:
+                    continue
+                for neighbor in sorted(strong[current] if want_strong else weak[current]):
+                    state = (neighbor, not want_strong)
+                    if neighbor in path or state in visited:
+                        continue
+                    new_path = path + [neighbor]
+                    visited.add(state)
+                    if want_strong and len(new_path) >= 4:
+                        for target in sorted(nodes - set(new_path)):
+                            if incompatible(target, start) and incompatible(target, neighbor):
+                                r, c, value = target
+                                self.cands[r][c].remove(value)
+                                return Step(0, "aic", f"chaine {new_path}",
+                                            eliminations=[target],
+                                            grid_after=grid_to_string(self.grid))
+                    queue.append((neighbor, not want_strong, new_path))
+        return None
+
+    def _als_xz(self) -> Optional[Step]:
+        """Deux ensembles presque verrouilles lies par un candidat restreint.
+
+        Un ensemble presque verrouille (ALS) est un groupe de k cases d'une
+        meme unite dont l'union des candidats compte k+1 valeurs ; une case
+        bivalente en est un. Soient A et B deux ALS sans case commune et X un
+        candidat commun dont toutes les places dans A voient toutes ses places
+        dans B : X ne peut pas figurer a la fois dans A et dans B. Soit Z un
+        autre candidat commun et t une case hors de A et B qui voit toutes les
+        places de Z dans A et dans B. Si t valait Z, A et B perdraient Z : k
+        cases pour k valeurs, donc chacun contiendrait X, ce que la restriction
+        interdit. Z est donc elimine de t.
+
+        Les ALS qui se chevauchent et la forme a deux candidats restreints ne
+        sont pas traites : la regle est correcte, pas exhaustive.
+        """
+        def bit(cell: Cell) -> int:
+            return 1 << (9 * cell[0] + cell[1])
+
+        peers: Dict[Cell, int] = {
+            (r, c): sum(bit(p) for p in _peers(r, c))
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+        places = {v: sum(bit((r, c)) for r, c in peers if v in self.cands[r][c])
+                  for v in range(1, 10)}
+
+        # Les combinaisons d'une unite sont triees : un groupe aligne dans un
+        # bloc, vu par deux unites, n'est retenu qu'une fois.
+        found: Dict[Tuple[Cell, ...], Set[int]] = {}
+        for _, unit in self._all_units():
+            empty = [cell for cell in unit if cell in peers]
+            for size in range(1, len(empty)):
+                for cells in itertools.combinations(empty, size):
+                    values = set().union(*(self.cands[r][c] for r, c in cells))
+                    if len(values) == size + 1:
+                        found[cells] = values
+
+        # Par ALS : ses cases, et par valeur les places et les cases qui les
+        # voient toutes (masques de 81 bits).
+        sets = []
+        for cells in sorted(found, key=lambda group: (len(group), group)):
+            where: Dict[int, int] = {}
+            seen_by: Dict[int, int] = {}
+            for v in found[cells]:
+                holders = [(r, c) for r, c in cells if v in self.cands[r][c]]
+                where[v] = sum(bit(cell) for cell in holders)
+                seen_by[v] = -1
+                for cell in holders:
+                    seen_by[v] &= peers[cell]
+            sets.append((cells, sum(bit(cell) for cell in cells), where, seen_by))
+
+        for (a, a_cells, a_where, a_seen), (b, b_cells, b_where, b_seen) in (
+                itertools.combinations(sets, 2)):
+            common = sorted(a_where.keys() & b_where.keys())
+            if a_cells & b_cells or len(common) < 2:
+                continue
+            for x in common:
+                if b_where[x] & ~a_seen[x]:
+                    continue
+                for z in common:
+                    targets = (a_seen[z] & b_seen[z] & places[z]
+                               & ~(a_cells | b_cells))
+                    if z == x or not targets:
+                        continue
+                    return self._elim_step(
+                        "als_xz",
+                        f"ALS {_fmt(a)} = {sorted(found[a])} et ALS {_fmt(b)} "
+                        f"= {sorted(found[b])}, candidat restreint {x} : "
+                        f"{z} elimine",
+                        [divmod(k, 9) for k in range(81) if targets >> k & 1],
+                        [z])
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1893,6 +2103,9 @@ class InferenceSolver:
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,
             "bug_plus_one": self._bug_plus_one,
+            "xor_coloring": self._xor_coloring,
+            "aic": self._aic,
+            "als_xz": self._als_xz,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]

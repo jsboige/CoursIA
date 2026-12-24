@@ -939,7 +939,7 @@ def test_scan_diff_skips_output_payloads_but_flags_source_prose(tmp_path, monkey
 
 
 def test_scan_diff_skips_code_cell_comments_but_flags_markdown_counts(tmp_path, monkeypatch):
-    """#22564 D3 : les deux temoins mesures sur 11b_Materiel_Debit_Cout -- une
+    """#22564 D3 : les deux temoins mesures sur Texte-11b-Materiel_Debit_Cout-Python -- une
     docstring et un commentaire de ligne, chacun portant « 1 ligne ». En
     cellule *code* ce n'est pas de la prose ; le MEME compteur en markdown
     reste la prose que l'organe refuse. Sans le second volet, on ne saurait
@@ -1064,3 +1064,19 @@ def test_main_diff_failure_returns_two_and_never_ok(tmp_path, monkeypatch, capsy
     assert rc == 2, "un diff non mesurable doit rendre rc=2, pas 0"
     assert "[OK]" not in out, "jamais [OK] sur un diff non mesure"
     assert "[NON-MESURABLE]" in out
+
+
+def test_trace_exemption_does_not_hide_unrelated_counts():
+    """La trace ciblee passe, un autre compteur reste visible meme sur sa ligne."""
+    path = (
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/"
+        "09-Patterns-Anti-Patterns.md"
+    )
+    historical = "**Pratique :** viser **≤ 3 lignes** par message Telegram."
+    assert cqc._findings_in_text(historical, path, {"artifact"}) == []
+    findings = cqc._findings_in_text(
+        historical + " Le depot contient 42 notebooks.", path, {"artifact"}
+    )
+    assert [snippet for _location, _klass, snippet in findings] == ["42 notebooks"]
+    elsewhere = cqc._findings_in_text(historical, "autre/README.md", {"artifact"})
+    assert [snippet for _location, _klass, snippet in elsewhere] == ["3 lignes"]

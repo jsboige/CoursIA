@@ -74,6 +74,19 @@ def _state(cells: dict[tuple[int, int], set[int]]) -> tuple[frozenset[int], ...]
     return tuple(frozenset(cells.get((idx // 9, idx % 9), ())) for idx in range(81))
 
 
+def test_aic_support_counts_distinct_cells() -> None:
+    premises = "chaine [(0, 0, 1), (0, 4, 1), (0, 4, 2), (4, 4, 2)]"
+    assert support("aic", premises, _state({})) == 3
+    assert support("aic", "format absent", _state({})) is None
+
+
+def test_xor_coloring_support_counts_distinct_cells() -> None:
+    premises = ("candidat (3,7)=8 incompatible avec les couleurs XOR "
+                "[(0, 0, 1), (0, 0, 2)] et [(1, 0, 1)]")
+    assert support("xor_coloring", premises, _state({})) == 2
+    assert support("xor_coloring", "format absent", _state({})) is None
+
+
 def _solved_with_gesture(candidates: list[str]) -> str:
     """Premiere grille resolue par ``R`` dont la trace contient un geste."""
     for puzzle in candidates:

@@ -20,10 +20,10 @@
         "environnement-stack"
       ],
       "notebooks": [
-        "GenAI/Texte/01_OpenAI_Intro.ipynb",
-        "GenAI/Texte/02_PromptEngineering.ipynb",
-        "GenAI/Texte/03_Structured_Outputs.ipynb",
-        "GenAI/Texte/04_Function_Calling.ipynb"
+        "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
+        "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
+        "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
+        "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb"
       ]
     },
     {
@@ -37,9 +37,9 @@
         "GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
         "GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
         "GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb",
-        "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
-        "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
-        "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+        "GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
+        "GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
+        "GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
         "GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb",
         "GenAI/Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb",
         "GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb"
@@ -67,13 +67,13 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/13_Agentic_Orchestration.ipynb",
-        "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
-        "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+        "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
+        "GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb",
+        "GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
-        "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
-        "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
-        "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb"
+        "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb",
+        "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb",
+        "GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb"
       ]
     },
     {
@@ -97,11 +97,11 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Texte/09_Production_Patterns.ipynb",
-        "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
-        "GenAI/Texte/09d_Production_Caches.ipynb",
-        "GenAI/Texte/09e_Production_Exploitation.ipynb",
-        "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb"
+        "GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
+        "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
+        "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
+        "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb",
+        "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb"
       ]
     },
     {
@@ -112,7 +112,7 @@
       ],
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
-        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
+        "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb"
       ]
@@ -168,7 +168,7 @@
       "notebooks": [
         "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
         "GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
-        "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+        "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
         "GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb",
         "GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb",
         "GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb"

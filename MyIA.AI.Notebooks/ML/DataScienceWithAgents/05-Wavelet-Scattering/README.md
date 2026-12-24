@@ -50,7 +50,7 @@ Le carnet isole aussi le seul écart qui ne relève pas de l'estimation. Le mote
 
 - **Les conventions se mesurent.** Les deux implémentations n'ordonnent pas leurs canaux de la même façon et n'utilisent pas les mêmes filtres. Une table de corrélation retrouve, pour chaque canal du moteur maison, son partenaire kymatio : même échelle, orientation inversée, corrélations comprises entre 0,64 et 0,81.
 - **L'ingénierie achète la vitesse, pas la précision.** kymatio précalcule son banc de filtres et traite le corpus entier en un seul tenseur : le rapport de latence imprimé par le carnet dépasse un ordre de grandeur. Sur ce protocole, le moteur maison garde pourtant l'avantage en précision (0,825 et 0,765 contre 0,775 et 0,645, test propre puis translaté), parce que ses morlets anisotropes sont plus sélectifs que les filtres isotropes par défaut de la bibliothèque.
-- **Plus de données n'achètent pas l'invariance.** Avec cinq fois plus d'images par classe, les pixels rejoignent le scattering sur le test propre (0,826 contre 0,829) mais restent loin derrière sur le test translaté (0,445 contre 0,645).
+- **Plus de données n'achètent pas l'invariance.** Avec cinq fois plus d'images par classe, les pixels rejoignent le scattering sur le test propre (0,826 contre 0,828) mais restent loin derrière sur le test translaté (0,447 contre 0,645).
 
 Le carnet se termine par un tableau qui met côte à côte les carnets construits à la main et leurs pendants appuyés sur les bibliothèques ; ses longueurs de code sont recalculées à l'exécution à partir des fichiers voisins. Exercices : ajouter une troisième échelle, doubler le nombre d'orientations, encoder la permutation de canaux mesurée.
 
@@ -104,8 +104,8 @@ Les précisions de classification citées par la sous-série dépendent de régl
 
 ### Liens avec les autres parcours
 
-- [4.1 — Le neurone convolutif from scratch](../04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
-- [4.3 — Transfer learning](../04-Vision/4.3-TransferLearning-ResNet.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
+- [4.1 — Le neurone convolutif from scratch](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
+- [4.3 — Transfer learning](../04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
 - [2.3 — Régression linéaire et régression logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
 - Les séries [03-Deep-Learning](../03-Deep-Learning/README.md) et [04-Vision](../04-Vision/README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison.
 

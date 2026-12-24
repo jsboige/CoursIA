@@ -76,3 +76,58 @@ def test_resolve_declared_limit_is_fail_closed():
     # Aucun plafond devine : un nom inconnu ne recoit rien.
     assert resolve_declared_limit("ADK runtime contracts (18)", {"Scripts Tests (CPU)": 44}) is None
     assert resolve_declared_limit(None, {"Scripts Tests (CPU)": 44}) is None
+
+
+# --- jambes jugees par un lot (#25510) --------------------------------------------------
+
+_JAMAIS_CONCLU = {"cancelled", "timed_out"}
+_LOT_VERT = {"name": mod.CONTEXTE_DU_LOT, "conclusion": "success", "auteur": mod.COORDINATEUR}
+_ANNULEE = {"name": "Scripts Tests (CPU) (2)", "conclusion": "cancelled"}
+
+
+def _filtrer(*checks: dict) -> list[dict]:
+    return mod.sans_jambes_jugees_par_le_lot(list(checks), _JAMAIS_CONCLU, lambda _: None)
+
+
+def test_un_lot_vert_remplace_la_jambe_annulee():
+    autre = {"name": "PR gate", "conclusion": "failure"}
+    assert _filtrer(_LOT_VERT, _ANNULEE, autre) == [_LOT_VERT, autre]
+
+
+def test_sans_lot_vert_la_jambe_annulee_reste():
+    for lot in ([], [{**_LOT_VERT, "conclusion": "failure"}], [{**_LOT_VERT, "conclusion": None}]):
+        assert _filtrer(*lot, _ANNULEE) == [*lot, _ANNULEE]
+
+
+def test_le_lot_ne_blanchit_ni_un_rouge_ni_une_attente_ni_un_autre_job():
+    gardes = [{"name": "Scripts Tests (CPU) (1)", "conclusion": "failure"},
+              {"name": "qc-mcp-lite suite (113)", "conclusion": None},
+              {"name": "Always-on guards", "conclusion": "cancelled"}]
+    assert _filtrer(_LOT_VERT, *gardes) == [_LOT_VERT, *gardes]
+
+
+# --- #33864 (point 2) : le statut du lot n'est cru que s'il est du coordinateur ----
+
+def test_un_lot_pose_par_un_autre_auteur_ne_blanchit_pas_la_jambe():
+    """Un statut du contexte du lot pose par un tiers ne vaut rien.
+
+    Le controle est celui de `lot_reel.statut_du_lot` : seul le COORDINATEUR
+    fait foi. Sans ce controle, une jambe annulee -- une suite lourde qui
+    n'a rien mesure -- passait la porte sur un statut forge.
+    """
+    forge = {"name": mod.CONTEXTE_DU_LOT, "conclusion": "success", "auteur": "autre-lane"}
+    assert _filtrer(forge, _ANNULEE) == [forge, _ANNULEE]
+
+
+def test_un_lot_sans_auteur_attribue_ne_blanchit_pas_la_jambe():
+    """Fail-CLOSED : un check dont l'auteur n'a pas pu etre lu n'est pas cru."""
+    sans_auteur = {"name": mod.CONTEXTE_DU_LOT, "conclusion": "success"}
+    assert _filtrer(sans_auteur, _ANNULEE) == [sans_auteur, _ANNULEE]
+
+
+def test_le_coordinateur_est_une_source_unique():
+    """`lot_reel` importe la constante, il ne la recopie pas."""
+    assert mod.COORDINATEUR == "myia-ai-01"
+    source = (REPO_ROOT / "scripts" / "ci" / "lot_reel.py").read_text(encoding="utf-8")
+    assert "COORDINATEUR = matrix_legs.COORDINATEUR" in source
+    assert 'COORDINATEUR = "myia-ai-01"' not in source

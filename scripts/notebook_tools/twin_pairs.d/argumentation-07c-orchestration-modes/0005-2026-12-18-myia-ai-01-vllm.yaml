@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:vllm
+python_sha: c95ee1e0b7b5f9a1821902daad9cf1d55ac4c715
+csharp_sha: 2823e2b59e08d33e900c9f40e495910dae3da52d
+content_python_sha: 52bb3853b8310b13435e96a29d857b21c7b6373bdac77c436e2587a91d1c812e
+content_csharp_sha: c3ce78df1290f6c3b485a4f105e5a5b1e0aafe1d92b014244adc33579633d74d
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Argumentation-07c-Orchestration-Modes-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb
+  (libellé « ouvrir le carnet Rust », cellules 0) ; comparée exactement au blob attesté
+  df7fdddda5c2 / contenu cbcb526fedb7 (attestation scripts/notebook_tools/twin_pairs.d/argumentation-07c-orchestration-modes/0004-2026-12-14-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

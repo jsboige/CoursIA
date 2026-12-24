@@ -69,11 +69,11 @@ flowchart BT
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
-| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
-| SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
+| SW-11 | [SW-11-KnowledgeGraphs-Python](SW-11-KnowledgeGraphs-Python.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
+| SW-11 (C#) | [SW-11-KnowledgeGraphs-CSharp](SW-11-KnowledgeGraphs-CSharp.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11 (Rust) | [SW-11-KnowledgeGraphs-Rust](SW-11-KnowledgeGraphs-Rust.ipynb) | Le même KG en Rust : construction en mémoire `oxrdf`, moteur SPARQL `oxigraph::Store`, parcours BFS, agrégation SPARQL `GROUP_CONCAT(STR(?g))` (l'`GROUP_CONCAT` d'oxigraph 0.5 n'agrège que les littéraux chaîne — un argument IRI renvoie une chaîne vide, conforme spec, mesuré et documenté), qualité et centralité | 45 min | MIROIR |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
-| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
+| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) · [jumeau Rust](SW-11c-GraphQuality-Rust.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
 | SW-11d | [SW-11d-CurriculumGraph-Python](SW-11d-CurriculumGraph-Python.ipynb) | Le cursus du dépôt vu comme graphe de connaissances : le catalogue généré projeté en RDF, hiérarchie des sous-séries et prérequis entre concepts interrogés en SPARQL, qualification sur deux axes, contrat SHACL prouvé par un carnet cassé, graphe exposé comme service HTTP | 30 min | STANDARD |
 | SW-11e | [SW-11e-KGWorkshop-Python](SW-11e-KGWorkshop-Python.ipynb) | L'atelier du Knowledge Graph : construire et interroger un graphe complet sur les jeux vidéo, poser kglab au-dessus d'un graphe rdflib, enrichir un graphe existant, construire son propre graphe sur un domaine libre | 35 min | STANDARD |
 | SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
@@ -200,7 +200,7 @@ La **provenance des assertions** reste une limite écrite des certificats du SW-
 
 ### Pour le jumeau Rust du SW-14
 
-- Le noyau Jupyter `rust` (evcxr) : `cargo install evcxr_jupyter`, puis `evcxr_jupyter --install`
+- Le noyau Jupyter `rust` (evcxr), dont l'installation est décrite dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr)
 - Une chaîne Cargo (les crates se compilent à la première exécution de la cellule de dépendances)
 - `reasonable` se déclare avec `features = ["rdf-12"]`, sans quoi son noyau avorte au premier appel
 

@@ -133,6 +133,10 @@ class WorktreeStatus:
     # predicat 3 reste REFUSE comme avant : comportement par defaut inchange.
     pr_open_archived: bool = False
     pr_open_age_days: Optional[int] = None
+    # Champ #28755 (additif) : branche sans homonyme `origin/<branche>` ni
+    # `@{u}` utile -- `ahead_count` est alors 0 par defaut, non mesure.
+    # Porte le fait brut ; le predicat 1ter decide du verdict.
+    no_remote_counterpart: bool = False
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -221,6 +225,7 @@ def _diagnose_status(wt_path: str, info: dict, decision: str,
         decision=decision,
         refusal_reason=refusal_reason,
         lane_owner=info.get("lane_owner"),
+        no_remote_counterpart=info.get("no_remote_counterpart", False),
     )
     if carry_artifacts:
         fields.update(
@@ -393,6 +398,7 @@ def diagnose_worktree(wt_path: str, current_path: str,
             ignored_extra=info.get("ignored_extra", []),
             ignored_cache=info.get("ignored_cache", []),
             lane_owner=info.get("lane_owner"),
+            no_remote_counterpart=info.get("no_remote_counterpart", False),
         )
 
     # Branche main : JAMAIS retirer (le worktree de travail principal).
@@ -556,9 +562,25 @@ def diagnose_worktree(wt_path: str, current_path: str,
         return _pr_open_verdict(probes, wt_path, info, pr, activity_window_h,
                                 max_pr_open_days)
 
-    # Predicat 4 : PR MERGED ou CLOSED -> REMOVE
+    # Predicat 4 : PR MERGED ou CLOSED -> REMOVE. #28755 defaut B : seulement
+    # si la tete LOCALE est celle que la PR a livree. `headRefOid` est la
+    # tete de la PR au moment de sa resolution ; quand elle est connue et
+    # que le HEAD du worktree differe (commits locaux apres le merge, ou
+    # rework sur la meme branche), le nom de branche seul ne prouve plus
+    # que le contenu est livre : on tombe sur les predicats de contenu
+    # (5 ascendance, 6 patch-id, 7 branche distante), fail-closed -- jamais
+    # de retrait sur le nom seul. Sans `headRefOid` (forme historique) ou
+    # sans lecture locale, le comportement historique est conserve.
     if pr_state in ("MERGED", "CLOSED"):
-        return status("REMOVE", None, pr)
+        pr_head = pr.get("headRefOid")
+        if not pr_head:
+            # Forme historique sans headRefOid : le comportement historique
+            # est conserve, et la lecture de la tete locale serait inutile
+            # (le verdict ne depend pas d'elle) -- on ne la fait pas.
+            return status("REMOVE", None, pr)
+        local_head = head_sha if head_sha else probes.local_head_sha(wt_path)
+        if not local_head or local_head == pr_head:
+            return status("REMOVE", None, pr)
 
     # Predicat 5 (#17771) : contenu deja integre a main. Aucune PR
     # rattachable (ni par nom local, ni par tete distante), mais HEAD est
@@ -609,6 +631,27 @@ def diagnose_worktree(wt_path: str, current_path: str,
             return _preserved_verdict(
                 probes, wt_path, info, activity_window_h,
                 content_on_main=True, content_on_main_by=leg)
+
+    # Predicat 1ter (#28755 defaut A) : branche sans pendant distant. Sans
+    # homonyme `origin/<branche>` ni `@{u}` utile, `ahead_count` est 0 par
+    # defaut -- une mesure absente, pas une preuve d'absence de travail
+    # non pousse, et le predicat 1 ne peut donc rien juger. Il ne se
+    # prononce qu'ICI, apres les preuves qui le precedent : PR MERGED/
+    # CLOSED (predicat 4, avec comparaison de tete #28755 B), ascendance
+    # (5) et patch-id (6) -- chacune prouve le contenu par un canal
+    # independant de la ref distante. Sans aucune d'elles et HEAD non
+    # ancetre de origin/main, le worktree porte peut-etre des commits que
+    # ni main ni la PR ne contient : REFUSE avec motif nomme, jamais un
+    # retrait sur le seul nom de branche. Le placer avant la resolution PR
+    # casserait le cas nominal « branche supprimee apres squash-merge »
+    # (homonyme absent, PR MERGED presente) -- mesure : 9 tests d'integration
+    # hermetiques rouges.
+    if (
+        info["branch"]
+        and info.get("no_remote_counterpart")
+        and not probes.head_is_ancestor_of_main(wt_path)
+    ):
+        return status("REFUSE", "no_remote_counterpart:not_on_main")
 
     # Predicat 7 (#26805) : contenu deja preserve par la BRANCHE DISTANTE.
     #

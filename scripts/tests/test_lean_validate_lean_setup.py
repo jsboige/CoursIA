@@ -270,6 +270,8 @@ def test_setup_full_flow_runs_the_wsl_python_venv_step(setup_module, monkeypatch
     monkeypatch.setattr(setup_module, "step_validate", _fake_step("validate"))
     monkeypatch.setattr(setup_module, "check_wrapper_registration", _fake_step("wrapper"))
     monkeypatch.setattr(setup_module.sys, "argv", ["setup_lean4_all.py"])
+    # Le flux en cinq etapes est celui de Windows.
+    monkeypatch.setattr(setup_module.sys, "platform", "win32")
 
     with pytest.raises(SystemExit):
         setup_module.main()
@@ -291,3 +293,114 @@ def test_wsl_venv_step_targets_setup_wsl_python(setup_module, monkeypatch):
     monkeypatch.setattr(setup_module.subprocess, "run", _fake_run)
     assert setup_module.step_wsl_python_venv() is True
     assert any("setup_wsl_python.sh" in str(part) for part in recorded["cmd"])
+
+
+# --- Verdict selon le systeme : pas de composant Windows sous Linux/macOS ---
+
+
+def test_kernels_are_read_without_the_jupyter_command(validator, monkeypatch, tmp_path):
+    """Environnement non active : `jupyter` n'est pas dans le PATH."""
+    pytest.importorskip("jupyter_client")
+    kernel = tmp_path / "kernels" / "lean4-wsl"
+    kernel.mkdir(parents=True)
+    (kernel / "kernel.json").write_text(
+        '{"argv": ["python"], "display_name": "Lean 4", "language": "lean4"}',
+        encoding="utf-8")
+    monkeypatch.setenv("JUPYTER_PATH", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+    assert validator.check_jupyter_kernel("lean4-wsl") is True
+
+
+def test_native_validation_has_no_windows_only_component(validator, monkeypatch):
+    seen = []
+
+    def _record(name, *_args, **_kwargs):
+        seen.append(name)
+        return True
+
+    for function in ("check_python_package", "check_jupyter_kernel"):
+        monkeypatch.setattr(validator, function, _record)
+    for function in ("check_python", "check_command", "check_repl",
+                     "check_kernel_wrapper", "check_env_file", "check_lean_runner",
+                     "lean4_jupyter_in_kernel"):
+        monkeypatch.setattr(validator, function, lambda *a, **k: True)
+    monkeypatch.setattr(validator, "lean_kernel_python", lambda: "python")
+
+    assert validator.validate_native() is True
+    assert "lean4-wsl" in seen
+    assert "python3-wsl" not in seen
+    assert "lean4-jupyter" not in seen  # verifie dans l'interpreteur du noyau
+
+
+# --- Noms des noyaux : nom exact, variantes nommees ------------------------
+
+
+@pytest.mark.parametrize("installed", ["python3-wsl", "python3-lean"])
+def test_python3_does_not_accept_a_differently_named_python_kernel(validator, monkeypatch, installed):
+    """Controle NEGATIF : un noyau WSL ou Lean n'est pas le noyau python3."""
+    monkeypatch.setattr(validator, "list_kernel_specs", lambda: {installed: {}})
+    assert validator.check_jupyter_kernel("python3") is False
+
+
+@pytest.mark.parametrize("installed", sorted({
+    "python3",
+    "PYTHON3",
+    "lean4-wsl",
+    "LEAN4-WSL",
+    "lean4-wsl-conway",
+    "lean4-wsl-gkdim",
+    "lean4-wsl-groth",
+    "lean4-wsl-groth16200",
+    "lean4-wsl-linear",
+    "lean4-wsl-perc",
+    "lean4-wsl-torchlean",
+}))
+def test_only_exact_or_named_kernel_variants_match(validator, monkeypatch, installed):
+    """Controle POSITIF : noms exacts (sans la casse) et variantes nommees."""
+    monkeypatch.setattr(validator, "list_kernel_specs", lambda: {installed: {}})
+    requested = "python3" if installed.lower() == "python3" else "lean4-wsl"
+    assert validator.check_jupyter_kernel(requested) is True
+
+
+@pytest.mark.parametrize("installed", [
+    "python3-inconnu",
+    "lean4-wsl-inconnu",
+    "lean4",
+    "lean4-wsl-groth16200-extra",
+])
+def test_unknown_kernel_variants_do_not_match(validator, monkeypatch, installed):
+    """Controle NEGATIF : aucun autre nom n'est accepte par sous-chaine."""
+    monkeypatch.setattr(validator, "list_kernel_specs", lambda: {installed: {}})
+    requested = "python3" if installed == "python3-inconnu" else "lean4-wsl"
+    assert validator.check_jupyter_kernel(requested) is False
+
+
+@pytest.mark.parametrize("installed", [
+    "lean4",
+    "lean4-wsl",
+    "lean4-wsl-conway",
+    "lean4-wsl-groth16200",
+])
+def test_windows_lean4_check_keeps_accepting_the_wsl_kernel(validator, monkeypatch, installed):
+    """Sous Windows, le noyau Lean est lean4-wsl et ses variantes nommees."""
+    monkeypatch.setattr(validator, "list_kernel_specs", lambda: {installed: {}})
+    assert validator.check_jupyter_kernel("lean4") is True
+
+
+def test_windows_lean4_check_rejects_an_unknown_variant(validator, monkeypatch):
+    monkeypatch.setattr(validator, "list_kernel_specs", lambda: {"lean4-wsl-inconnu": {}})
+    assert validator.check_jupyter_kernel("lean4") is False
+
+
+@pytest.mark.parametrize("argv", [["v.py"], ["v.py", "--wsl"]])
+def test_main_on_native_linux_uses_the_native_validation(validator, monkeypatch, argv):
+    called = []
+    monkeypatch.setattr(validator.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(validator.platform, "release", lambda: "6.8.0-generic")
+    for name in ("validate_windows", "validate_wsl", "validate_native"):
+        monkeypatch.setattr(validator, name, lambda name=name: called.append(name) or True)
+    monkeypatch.setattr(validator.sys, "argv", argv)
+    with pytest.raises(SystemExit):
+        validator.main()
+    assert called == ["validate_native"]
+

@@ -2,8 +2,9 @@
 # Base sur comfyui-qwen avec nodes video supplementaires
 #
 # GPU: RTX 3090 (carte nvidia-smi GPU 1 ; seule carte visible de CUDA)
-# comfyui-qwen vise l'autre carte (GPU 0, RTX 3080 Ti) : l'exclusivite entre les
-# deux services est levee (decision #28423 §5), ils peuvent tourner ensemble.
+# comfyui-qwen vise la meme carte depuis l'arbitrage du 2026-12-21 (#28423,
+# choix (a)) : l'exclusivite entre les deux services est retablie, ils ne
+# peuvent pas tourner ensemble (pic mesure 20 755 Mio + 18-20 Go sur 24 576 Mio).
 # Port: 8189 (pour ne pas confliter avec comfyui-qwen:8188)
 #
 # Nodes video supplementaires (voir install_video_nodes.sh):
@@ -22,7 +23,7 @@ services:
         reservations:
           devices:
             - driver: nvidia
-              device_ids: ['${GPU_DEVICE_ID:-0}']
+              device_ids: ['${GPU_DEVICE_ID:-1}']
               capabilities: [gpu]
 
     ports:
@@ -65,21 +66,21 @@ services:
 
     environment:
       # Liste des cartes visibles de CUDA, lue dans le .env du service ; par
-      # defaut, la seule carte visee (GPU_DEVICE_ID). C'est le reglage qui
-      # isole : sous WSL2, device_ids et NVIDIA_VISIBLE_DEVICES ne suffisent
-      # pas (mesure du 2026-11-24 sur ce banc : un conteneur declare avec
-      # device_ids=["1"] voit encore les deux cartes).
+      # defaut, la seule carte visee (GPU_DEVICE_ID=1, la RTX 3090). C'est le
+      # reglage qui isole : sous WSL2, device_ids et NVIDIA_VISIBLE_DEVICES ne
+      # suffisent pas (mesure du 2026-11-24 sur ce banc : un conteneur declare
+      # avec device_ids=["1"] voit encore les deux cartes).
       # Ce pre-filtrage est sur parce que l'ordre ci-dessous est PCI_BUS_ID :
       # sans lui, il a remappe les index et pose le serveur sur la 3080 Ti
       # de 16 Go (correctif #3204). L'entrypoint traduit GPU_DEVICE_ID en index
       # PyTorch.
-      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-${GPU_DEVICE_ID:-0}}
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-${GPU_DEVICE_ID:-1}}
       # Ordre d'enumeration = ordre nvidia-smi : l'index CUDA N est la carte
       # nvidia-smi N (0 = 3080Ti 16GB, 1 = 3090 24GB). Sans cette variable,
       # l'ordre par defaut de CUDA est l'inverse.
       - CUDA_DEVICE_ORDER=PCI_BUS_ID
-      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0}
-      - GPU_DEVICE_ID=${GPU_DEVICE_ID:-0}
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-1}
+      - GPU_DEVICE_ID=${GPU_DEVICE_ID:-1}
       - PYTHONUNBUFFERED=1
       - PYTHONDONTWRITEBYTECODE=1
       - TZ=${TZ:-Europe/Paris}

@@ -38,7 +38,7 @@ Trois gestes, dans cet ordre, et **le premier est une conservation** :
 
 **Un "Exemple guide" est TERMINAL.** Il ne redeclenche ni le cas 1 (son titre n'est plus "Exercice") ni le cas 2 (son code n'est pas un stub). Ne pas inventer un cas 3 pour le re-traiter : c'est l'etat cible, pas une etape.
 
-**Precedent dans le depot** : `GenAI/Texte/04_Function_Calling.ipynb` (cellules `jrf33gd4drb`/`618da34f`), "EXEMPLE CORRIGE — Assistant de Planification Multi-Outils" — resolution conservee et titree, exercices maintenus a cote.
+**Precedent dans le depot** : `GenAI/Texte/Texte-04-Function_Calling-Python.ipynb` (cellules `jrf33gd4drb`/`618da34f`), "EXEMPLE CORRIGE — Assistant de Planification Multi-Outils" — resolution conservee et titree, exercices maintenus a cote.
 
 **Pourquoi ce remede et pas le stub** : le protocole de TP (correction user 2026-09-07, EPIC #15035) veut que **chaque groupe rende au moins un exercice corrige, different d'une session a l'autre**. La digestion est le mecanisme qui rend ce cycle soutenable — le catalogue s'enrichit d'un exemple attribue et d'un exercice neuf a chaque rendu. Stubber la resolution effacerait le travail etudiant que ce cycle produit, et [anti-regression.md](anti-regression.md) le classe deja en regression de contenu.
 
@@ -73,7 +73,7 @@ Un scaffold d'exercice **commente** (bloc `-- TODO etudiant`, indice) ne contien
 - **#1336** : rootcause de #1214 documente.
 - **#1343** : revert redondant ferme (ne pas re-reverter des relabels deja valides).
 - **EPIC #1344** : Planners de-leak (convention appliquee : stub = objectif + squelette, PAS verbatim/solution).
-- **#15042** : la regle prescrivait deux gestes opposes sur le meme objet — "NE JAMAIS stubber" (classification par contenu) contre "stubber le code" (cas 1). Signale par l'audit Astra #3 sur `RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb` c30/c32/c34. Tranche par le user le 2026-09-07 en faveur de la digestion.
+- **#15042** : la regle prescrivait deux gestes opposes sur le meme objet — "NE JAMAIS stubber" (classification par contenu) contre "stubber le code" (cas 1). Signale par l'audit Astra #3 sur `RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb` (nomme `05-Stockage-Vectoriel` a l'epoque) c30/c32/c34. Tranche par le user le 2026-09-07 en faveur de la digestion.
 
 ## Voir aussi
 

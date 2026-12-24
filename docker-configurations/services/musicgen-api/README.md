@@ -14,6 +14,13 @@ Service HTTP pour la generation de musique a partir de descriptions textuelles, 
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p models outputs && sudo chown 1000:1000 models outputs
+```
+
 ```bash
 # Build et demarrage (local)
 docker compose up -d --build

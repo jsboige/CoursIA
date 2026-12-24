@@ -61,11 +61,11 @@
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
       "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
-      "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb"
+      "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
     ],
     "ML/DataScienceWithAgents/04-Vision": [
       "ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
-      "ML/DataScienceWithAgents/04-Vision/4.3-TransferLearning-ResNet.ipynb"
+      "ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
     ],
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
@@ -141,7 +141,7 @@
       "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
-      "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
+      "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
     ],
     "SymbolicAI/SemanticWeb": [
       "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",

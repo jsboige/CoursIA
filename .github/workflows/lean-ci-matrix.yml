@@ -163,9 +163,9 @@ on:
       # hecke_lean (herite du wrapper lean-hecke.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lean-toolchain'
       # formal_groups_lean (herite du wrapper lean-formal-groups.yml supprime,
       # #13751 : 0 sorry par construction, axiom target-modules "*" +
       # allow-axioms vide, fail-on-sorry true -- parametres reportes au
@@ -195,6 +195,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
+      # compression_deflate_lean (lac compagnon du pli 03c de la serie
+      # Compression, #32465 : paquet kim-em/lean-zip epingle, 0 sorry de
+      # naissance, axiom target-modules "*" + fail-on-sorry vrai, deux
+      # ancres bv_decide heritees de la dependance via
+      # @allow_axioms_compression_deflate.txt, toolchain v4.37.0 nouvelle
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lake-manifest.json'
+      - 'scripts/lean/allow_axioms_compression_deflate.txt'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -209,6 +220,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
+      # nf_bb_lean (lac consommateur de NF185 -- #27537, jalon 2, Greffe D).
+      # L'amont est une archive epinglee, materialisee avant le build par
+      # fetch_upstream.py (cle pre-build-script du manifeste), d'ou son
+      # chemin ici : une modification du fetch doit relancer CE lac. La
+      # allow-list suit, comme pour conway_lean.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py'
+      - 'scripts/lean/allow_axioms_nf185.txt'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du
@@ -363,6 +385,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.
@@ -493,9 +519,9 @@ on:
       # hecke_lean (herite du wrapper lean-hecke.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/hecke_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/lean-toolchain'
       # formal_groups_lean (herite du wrapper lean-formal-groups.yml supprime,
       # #13751 : 0 sorry par construction, axiom target-modules "*" +
       # allow-axioms vide, fail-on-sorry true -- parametres reportes au
@@ -525,6 +551,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
+      # compression_deflate_lean (lac compagnon du pli 03c de la serie
+      # Compression, #32465 : paquet kim-em/lean-zip epingle, 0 sorry de
+      # naissance, axiom target-modules "*" + fail-on-sorry vrai, deux
+      # ancres bv_decide heritees de la dependance via
+      # @allow_axioms_compression_deflate.txt, toolchain v4.37.0 nouvelle
+      # dans la matrice -- parametres au manifeste)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_deflate_lean/lake-manifest.json'
+      - 'scripts/lean/allow_axioms_compression_deflate.txt'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -539,6 +576,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
+      # nf_bb_lean (lac consommateur de NF185 -- #27537, jalon 2, Greffe D).
+      # L'amont est une archive epinglee, materialisee avant le build par
+      # fetch_upstream.py (cle pre-build-script du manifeste), d'ou son
+      # chemin ici : une modification du fetch doit relancer CE lac. La
+      # allow-list suit, comme pour conway_lean.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py'
+      - 'scripts/lean/allow_axioms_nf185.txt'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du
@@ -693,6 +741,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.

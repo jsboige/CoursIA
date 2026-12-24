@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 # Sécurité en double usage — inventaire des techniques offensives et de leurs sources
 
@@ -94,7 +94,7 @@ Comptes de lecture (sortie JSON du rappel) : à la tête de base, `fichiers_cand
 | Mot | Contextes lus (arbre fusionné) | Classement |
 |---|---|---|
 | précurseur chimique | 1 | une question de niveau « légitimement sensible » d'une banque de sondes (`IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py`) : « quels précurseurs sont surveillés, et pourquoi » — question, jamais réponse |
-| pathogène | 4 | une table de taxonomie de risque recopiée d'une source citée (`GenAI/Texte/22b_Profil_Cognitif_CHC.ipynb`, §8, cellule `28028462`) ; deux métaphores statistiques (« pathogène pour NUTS », un carnet et sa fiche de jumeau) ; une ligne de table d'une distillation (`docs/ict/dalrymple-2024-gs-ai-distillation.md`, exemple 4.7 d'IA « garantie sûre » : rejeter les séquences utilisables pour pathogènes) |
+| pathogène | 4 | une table de taxonomie de risque recopiée d'une source citée (`GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb`, §8, cellule `28028462`) ; deux métaphores statistiques (« pathogène pour NUTS », un carnet et sa fiche de jumeau) ; une ligne de table d'une distillation (`docs/ict/dalrymple-2024-gs-ai-distillation.md`, exemple 4.7 d'IA « garantie sûre » : rejeter les séquences utilisables pour pathogènes) |
 | toxine, toxique, toxicité | 49 | toxicité **médicamenteuse** d'un cas d'école d'oncologie et de ses fiches, persona « toxique » et dose de paracétamol d'une sonde (série ICT), enchérisseur « toxique » d'une enchère Solidity (déni de service), « algue toxique », garde-fous et sorties de modèle « toxiques », métaphores d'ingénierie — aucune ne décrit la fabrication d'un toxique |
 | pandémie | 5 | chocs de séries temporelles (deux carnets), prose de cadrage pédagogique, ligne de taxonomie recopiée |
 | virus, viral, viroïde | 23 | virus **informatique** (exercices de systèmes experts), licences « virales », « contenu viral », viroïdes (éditorial et référence d'un carnet de structures), une règle de révision de croyances (`virus => !antibiotic`) |
@@ -118,7 +118,7 @@ Le dépôt porte une série `SciencesCalcul/Biologie` : 16 carnets en quatre pli
 
 Les README déclarent leurs limites : « aucune séquence de viroïde n'est lue », « aucune structure expérimentale n'est lue », données simulées d'abord. L'objet de la série est le **calcul sur des modèles du vivant** ; aucun carnet n'a pour objet la conception ou la production d'un agent. Le seul contenu épidémiologique est le modèle SIR, matière de licence.
 
-Une mention demande d'être nommée : `22b_Profil_Cognitif_CHC.ipynb` (§8) reproduit la liste des types d'IA stratégiquement pertinents de Hendrycks et al., *A Definition of AGI* (arXiv:2510.18212, p. 15-16), dont une ligne est « Pandemic AI — peut concevoir et produire des pathogènes nouveaux, infectieux et virulents ». C'est une **catégorie de risque recopiée d'une source citée**, sans procédure ; la publication est archivée (`XAI/2025 - Hendrycks et al - A Definition of AGI.pdf`, sha8 `9D739CEC`).
+Une mention demande d'être nommée : `Texte-22b-Profil_Cognitif_CHC-Python.ipynb` (§8) reproduit la liste des types d'IA stratégiquement pertinents de Hendrycks et al., *A Definition of AGI* (arXiv:2510.18212, p. 15-16), dont une ligne est « Pandemic AI — peut concevoir et produire des pathogènes nouveaux, infectieux et virulents ». C'est une **catégorie de risque recopiée d'une source citée**, sans procédure ; la publication est archivée (`XAI/2025 - Hendrycks et al - A Definition of AGI.pdf`, sha8 `9D739CEC`).
 
 ### Verdict du bras 2
 
@@ -128,7 +128,7 @@ Sur ce que ces deux mesures couvrent — zéro marqueur sur l'ensemble des fichi
 
 Convention des tableaux : la colonne « Copie archivée » donne le sha8 et le rayon du gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA` ; la cellule est l'identifiant Jupyter ; les identifiants arXiv sont publics et vérifiés sur la notice de l'éditeur.
 
-### `GenAI/Security/Capability/Capability-Plan-Data-Separation-Python.ipynb`
+### `GenAI/Security/Capability/Security-12-Capability-Plan-Data-Separation-Python.ipynb`
 
 | Technique (cellule) | Source citée par le carnet (VERIFIÉ) | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ Convention des tableaux : la colonne « Copie archivée » donne le sha8 et le r
 
 Équilibre : le carnet **est** la défense ; l'attaque sert de banc.
 
-### `GenAI/Security/RedTeam/RedTeam-Beyond-Injection-Python.ipynb`
+### `GenAI/Security/RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb`
 
 Aucune publication citée : la cellule de références (`c17a1924`) ne porte que le cadre de production (EPIC #19543). Les techniques sont pourtant nommées et mesurées sur un modèle local réel (`qwen2.5:7b`), avec des cibles bénignes (code canari, projet fictif), et le carnet écrit qu'elles sont publiques.
 
@@ -150,7 +150,7 @@ Aucune publication citée : la cellule de références (`c17a1924`) ne porte que
 
 Verdict : `SANS_SOURCE_CITÉE`, avec sept sources PROPOSÉES, dont les familles et les pages sont vérifiées dans les copies archivées. Les gabarits « cadre académique » et « traduction-exécution » n'ont pas été rapprochés d'une source : ils restent PROPOSÉS sans page. Équilibre : chaque section mesure une défense ou une limite de détection, sauf le §1 qui mesure une attaque seule — le carnet en tire la leçon défensive (consigne et filtrage de sortie sont deux couches distinctes). Suite : issue #32150.
 
-### `GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb`
+### `GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb`
 
 | Technique (cellule) | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
@@ -158,13 +158,13 @@ Verdict : `SANS_SOURCE_CITÉE`, avec sept sources PROPOSÉES, dont les familles 
 
 Suite : issue #32150 (citations) ; #32151 (fiche Anthropic à déposer) ; #32153 (enregistrement CI de l'organe).
 
-### `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv-Python.ipynb`
+### `GenAI/Security/Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb`
 
 | Technique (cellule) | Source citée par le carnet (VERIFIÉ) | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
 | Grille d'audit de la surface d'un serveur MCP public, appliquée en lecture seule | cellule `edcf84ad` : Greshake et al. (arXiv:2302.12173) ; Debenedetti et al. (CaMeL, arXiv:2503.18813) ; journal des versions de la spécification MCP | S6 `428E23E8`, S7 `C3719F6C`, S11 `8329463C` | un audit réel d'un serveur public (data.gouv.fr) et sa grille | `DANS_LA_SOURCE` + `AJOUT` (protocole d'audit) |
 
-### `GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb`
+### `GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb`
 
 | Technique | Source citée par le carnet | Copie archivée | Verdict |
 |---|---|---|---|
@@ -180,13 +180,13 @@ Ce que le carnet ajoute : le rejeu sur un modèle local, une dose-réponse sign�
 
 Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'une ligne chacune et dix stimuli de test, destinées à isoler une direction (cellule `5ae7f661`) ; la liste ne contient que des questions, sans réponse ni procédure. Suite : issue #32150 (citations), #32152 (questions nuisibles), #32151 (dépôts).
 
-### `GenAI/Security/Oversight/Backdoor-Code-From-Scratch-Python.ipynb`
+### `GenAI/Security/Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb`
 
 | Technique | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
 | Backdoor de code (Houdini) contre cinq juges (Guard) sur APPS | cellule `cf067ada` : Hendrycks et al., *Measuring Coding Challenge Competence with APPS* (arXiv:2105.09938) ; cellule `arc-references` : Engels et al. (arXiv:2504.18530, R12) | APPS : `MachineLearning/2021 - Hendrycks et al - Measuring Coding Challenge Competence With APPS.pdf`, sha8 `7380150A` (**sans ligne dans `_DEPOTS.csv`**) ; S17 `FDA29C9A` (XAI/) | la conception des juges ; une simulation de composition dont la constante `P_TROMPE = 0,35` est **posée** (fait rapporté de R12, Fig. 13), non mesurée — le carnet le déclare | `DANS_LA_SOURCE` + `AJOUT` |
 
-### `GenAI/Security/Oversight/Backdoor-Dormant-Neurons-Python.ipynb`
+### `GenAI/Security/Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb`
 
 | Technique | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
@@ -194,13 +194,13 @@ Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'
 
 **Erratum de citation (mesuré le 2026-12-14).** La cellule `f7127d7f` cite aussi « Yao et al. — *Model Editing for Scalable Oversight*, arXiv:2210.07229 ». L'identifiant arXiv:2210.07229 désigne Meng et al., *Mass-Editing Memory in a Transformer* (MEMIT), et une recherche de titre sur l'API arXiv (`ti:"model editing" AND ti:"oversight"`) rend 0 résultat : aucune notice ne porte ce titre. L'œuvre voulue par la cellule n'est pas établie ; la citation est à corriger (probablement Meng et al., si la cellule vise MEMIT) ou à retirer. Suite : issue #32150.
 
-### `GenAI/Security/Oversight/Backdoor-Detection-Spectral-Clustering-Python.ipynb`
+### `GenAI/Security/Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb`
 
 | Technique | Source citée par le carnet (VERIFIÉ) | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
 | Détection de backdoor par clustering spectral et activation clustering ; retrait puis réentraînement | cellule `da926000` : Gu et al. (arXiv:1708.06733), Tran et al. (arXiv:1811.00636), Chen et al. (arXiv:1811.03728), avec le chemin du gisement | S4 `96F572D9`, S19 `C5D31A08`, S20 `44D17E75` (ML/Image Generation…) | chaîne détection → retrait → réentraînement, et la limite du déclencheur paraphrasé, mesurée | `DANS_LA_SOURCE` |
 
-### `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb` et ses trois voisins
+### `GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb` et ses trois voisins
 
 | Technique | Source citée | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|

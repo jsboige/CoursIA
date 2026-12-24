@@ -208,3 +208,233 @@ def test_le_total_par_defaut_du_cli_suit_la_declaration_de_la_ci():
     legs, total = _ci_shard_declaration()
     assert mod.DEFAULT_TOTAL == total
     assert mod.DEFAULT_TOTAL == len(legs)
+
+
+# --------------------------------------------------------------------------
+# Partition ponderee par le COUT (#29389)
+# --------------------------------------------------------------------------
+
+
+def test_estimate_cost_reads_the_file_size(tmp_path):
+    rel = "scripts/tests/test_cost.py"
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x" * 123, encoding="utf-8")
+    assert mod.estimate_cost(rel, tmp_path) == 123
+
+
+def test_estimate_cost_of_a_missing_file_is_zero(tmp_path):
+    assert mod.estimate_cost("scripts/tests/absent.py", tmp_path) == 0
+
+
+def test_partition_by_cost_covers_every_file_exactly_once():
+    files = [f"scripts/tests/test_{index}.py" for index in range(97)]
+    weights = {rel: len(rel) for rel in files}
+    legs = mod.partition_by_cost(files, 3, weights)
+    flat = [name for leg in legs for name in leg]
+    assert sorted(flat) == sorted(files)
+    assert len(flat) == len(set(flat))
+
+
+def test_partition_by_cost_balances_the_cost_not_the_file_count():
+    """Trois fichiers lourds, beaucoup de fichiers legers.
+
+    Le hachage repartit les FICHIERS : il peut laisser les trois fichiers
+    lourds dans une meme jambe. La partition ponderee les etale.
+    """
+    files = [f"scripts/tests/test_heavy_{index}.py" for index in range(3)]
+    files += [f"scripts/tests/test_light_{index}.py" for index in range(60)]
+    weights = {rel: (10_000 if "heavy" in rel else 10) for rel in files}
+    legs = mod.partition_by_cost(files, 3, weights)
+    charges = [sum(weights[rel] for rel in leg) for leg in legs]
+    mean = sum(charges) / len(charges)
+    assert max(charges) <= mean * 1.05 + 1, charges
+
+
+def test_partition_by_cost_is_deterministic():
+    files = [f"scripts/tests/test_{index}.py" for index in range(50)]
+    weights = {rel: index for index, rel in enumerate(files)}
+    first = mod.partition_by_cost(files, 3, weights)
+    second = mod.partition_by_cost(list(reversed(files)), 3, weights)
+    assert first == second
+
+
+def test_shard_map_without_weights_is_the_hash_partition():
+    files = [f"scripts/tests/test_{index}.py" for index in range(40)]
+    assert mod.shard_map(files, 3) == {
+        rel: mod.shard_of(rel, 3) for rel in files
+    }
+
+
+def test_shard_filter_falls_back_to_the_hash_without_a_mapping():
+    filt = mod._ShardFilter(Path("/tmp"), 0, 3)
+    rel = "scripts/tests/test_a.py"
+    assert filt.owns(rel) == (mod.shard_of(rel, 3) == 0)
+
+
+def test_shard_filter_uses_the_cost_mapping_when_there_is_one():
+    rel = "scripts/tests/test_a.py"
+    owner = mod._ShardFilter(Path("/tmp"), 1, 3, {rel: 1})
+    other = mod._ShardFilter(Path("/tmp"), 0, 3, {rel: 1})
+    assert owner.owns(rel)
+    assert not other.owns(rel)
+
+
+def test_cost_partition_is_at_least_as_balanced_as_the_hash_partition():
+    """Temoin sur le corpus REEL du depot (#29389).
+
+    Le desequilibre mesure est le cout estime par jambe (octets de test
+    collects) : max / moyenne. La partition ponderee le ramene a une
+    valeur proche de 1 ; la partition par hachage n'a aucune garantie.
+    """
+    roots = mod._default_roots(REPO_ROOT)
+    files = mod.enumerate_test_files(roots, REPO_ROOT)
+    assert files, "aucun fichier de test trouve sous les racines declarees"
+    weights = {rel: mod.estimate_cost(rel, REPO_ROOT) for rel in files}
+
+    def imbalance(legs: list[list[str]]) -> float:
+        charges = [sum(weights.get(rel, 0) for rel in leg) for leg in legs]
+        mean = sum(charges) / len(charges)
+        return max(charges) / mean
+
+    hashed = mod.partition(files, 3)
+    weighted = mod.partition_by_cost(files, 3, weights)
+    assert imbalance(weighted) <= imbalance(hashed)
+    assert imbalance(weighted) <= 1.15, imbalance(weighted)
+
+
+# --------------------------------------------------------------------------
+# Couts MESURES (#25510) : la table remplace le proxy par la mesure
+# --------------------------------------------------------------------------
+
+
+def test_cost_weights_without_a_table_falls_back_to_the_file_size(tmp_path):
+    rel = "scripts/tests/test_c.py"
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x" * 77, encoding="utf-8")
+    poids = mod.cost_weights([rel], tmp_path, "absent.json")
+    assert poids == {rel: 77.0}
+
+
+def test_cost_weights_with_a_table_uses_the_measured_duration(tmp_path):
+    rel = "scripts/tests/test_c.py"
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x" * 77, encoding="utf-8")
+    (tmp_path / "table.json").write_text(
+        json.dumps({"files": {rel: 12.5}}), encoding="utf-8"
+    )
+    poids = mod.cost_weights([rel], tmp_path, "table.json")
+    assert poids == {rel: 12.5}
+
+
+def test_cost_weights_calibrates_an_unmeasured_file(tmp_path):
+    mesure = "scripts/tests/test_mesure.py"
+    hors = "scripts/tests/test_hors.py"
+    for rel, taille in ((mesure, 100), (hors, 300)):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x" * taille, encoding="utf-8")
+    (tmp_path / "table.json").write_text(
+        json.dumps({"files": {mesure: 2.0}}), encoding="utf-8"
+    )
+    poids = mod.cost_weights([mesure, hors], tmp_path, "table.json")
+    assert poids[mesure] == 2.0
+    # 2 s pour 100 octets -> 300 octets valent 6 s.
+    assert poids[hors] == 6.0
+
+
+def test_cost_weights_are_deterministic(tmp_path):
+    rel = "scripts/tests/test_c.py"
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x" * 77, encoding="utf-8")
+    (tmp_path / "table.json").write_text(
+        json.dumps({"files": {rel: 12.5}}), encoding="utf-8"
+    )
+    assert mod.cost_weights([rel], tmp_path, "table.json") == mod.cost_weights(
+        [rel], tmp_path, "table.json"
+    )
+
+
+def test_the_measured_table_exists_and_covers_the_real_corpus():
+    """La table n'est pas un artefact de travail : elle est versionnee.
+
+    Elle doit exister, porter sa provenance, et couvrir une part
+    significative des fichiers de test reels -- sinon la repartition
+    retomberait silencieusement sur le proxy par la taille.
+    """
+    table_path = REPO_ROOT / "scripts" / "ci" / "test_cost_table.json"
+    assert table_path.is_file(), "table de couts absente du depot"
+    donnees = json.loads(table_path.read_text(encoding="utf-8"))
+    assert donnees.get("source"), "table sans provenance"
+    assert donnees.get("measured_at"), "table sans date de mesure"
+    assert donnees.get("unit") == "seconds"
+    fichiers = donnees.get("files") or {}
+    assert len(fichiers) >= 20, len(fichiers)
+    # L'ancre : sans elle, la repartition retombe sur le modele ajuste sur les
+    # seuls fichiers lents, qui surestime d'environ trente fois les fichiers
+    # non mesures (revue du 22/12 sur #33593).
+    assert donnees.get("corpus_total_seconds"), "table sans ancre de corpus"
+    assert donnees.get("corpus_files"), "table sans effectif de corpus"
+    assert (
+        float(donnees["corpus_total_seconds"]) > sum(fichiers.values())
+    ), "l'ancre ne couvre pas les durees tabulees"
+    roots = mod._default_roots(REPO_ROOT)
+    reels = set(mod.enumerate_test_files(roots, REPO_ROOT))
+    couverts = reels & set(fichiers)
+    assert len(couverts) >= 20, len(couverts)
+
+
+def test_le_rapport_json_nomme_le_fondement_des_poids(capsys):
+    """Le rapport dit d'ou viennent les poids : mesure, modele ou taille."""
+    code = mod.main(["--total", "3", "--json"])
+    rapport = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert rapport["cost_basis"] in {"taille", "budget_residuel", "modele"}
+    assert "cost_anchor_seconds" in rapport
+    assert rapport["cost_unit"] in {"secondes", "octets"}
+
+
+def test_the_measured_partition_is_at_least_as_balanced_as_the_size_one():
+    """Temoin REEL : la mesure balance mieux que le proxy de TAILLE (#25510).
+
+    La comparaison porte sur les fichiers MESURES : c'est la seule population
+    ou les deux ponderations different. Partout ailleurs -- les fichiers
+    ambiants mis a part -- les deux repartitions repartissent les memes
+    poids, et les comparer n'aurait aucun sens.
+
+    Les deux repartitions sont evaluees dans la **meme metrique** -- le cout
+    reel mesure : c'est la seule qui dise si une jambe va etre decoupee.
+    Comparer la partition mesuree a une repartition de HACHAGE (le regime
+    par defaut) ne demontraitait rien du proxy de taille que le nom du test
+    annonce.
+    """
+    roots = mod._default_roots(REPO_ROOT)
+    files = mod.enumerate_test_files(roots, REPO_ROOT)
+    assert files, "aucun fichier de test trouve sous les racines declarees"
+    module = mod._measured_costs_module()
+    assert module is not None
+    table = module.load_table(REPO_ROOT)
+    mesures = [rel for rel in files if rel in table]
+    assert len(mesures) >= 20, len(mesures)
+
+    poids_mesures = {rel: float(table[rel]) for rel in mesures}
+    poids_taille = {rel: float(mod.estimate_cost(rel, REPO_ROOT)) for rel in mesures}
+
+    def imbalance(legs: list[list[str]], poids: dict[str, float]) -> float:
+        charges = [sum(poids.get(rel, 0) for rel in leg) for leg in legs]
+        moyenne = sum(charges) / len(charges)
+        return max(charges) / moyenne
+
+    par_mesure = mod.partition_by_cost(mesures, 3, poids_mesures)
+    par_taille = mod.partition_by_cost(mesures, 3, poids_taille)
+    par_hachage = mod.partition(mesures, 3)
+    # La partition mesuree doit battre le PROXY DE TAILLE et le HACHAGE sur
+    # la population mesuree, et rester equilibree.
+    assert imbalance(par_mesure, poids_mesures) <= imbalance(par_taille, poids_mesures)
+    assert imbalance(par_mesure, poids_mesures) <= imbalance(
+        par_hachage, poids_mesures
+    )
+    assert imbalance(par_mesure, poids_mesures) <= 1.10

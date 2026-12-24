@@ -178,17 +178,17 @@ jamais faire regresser l'etat.
 
 ```bash
 # 1. creer l'arbre local (dry-run par defaut ; --apply pour ecrire)
-python scripts/coordination/debt_ledger.py init --state-dir <etat> --apply
+python scripts/coordination/ledger/debt_ledger.py init --state-dir <etat> --apply
 
 # 2. fabriquer une observation, imprimer l'appel MCP a poster (n'ecrit rien de partage)
-python scripts/coordination/debt_ledger.py append --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt \
     --entity jsboige/CoursIA#15545 --actor myia-po-2025:CoursIA-2 \
     --evidence "gh issue view 15545" --confidence high \
     --fields-json '{"state_class":"open-blocked","eat_hours":4.0}'
 #    -> ajouter --out-dir <etat>/issue-debt/spool pour garder une boite d'envoi locale
 
 # 3. plier (le snapshot precedent est repris automatiquement comme checkpoint)
-python scripts/coordination/debt_ledger.py reduce --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
     --events <export.json> --state-dir <etat>
 ```
 
@@ -209,7 +209,7 @@ Une ligne par couple `(machine, gpu_index)` — cle de ligne `<machine>#gpu<n>`,
 dashboard dedie est `CoursIA-gpu-reservation-ledger`.
 
 ```bash
-python scripts/coordination/debt_ledger.py append --ledger gpu-reservation \
+python scripts/coordination/ledger/debt_ledger.py append --ledger gpu-reservation \
     --entity myia-ai-01#gpu2 --actor myia-ai-01:CoursIA \
     --evidence "nvidia-smi" --confidence high \
     --fields-json '{"state":"held","holder":"myia-ai-01:CoursIA","workload":"PPO walk-forward",
@@ -291,7 +291,7 @@ termine, 1 arret sur erreur inattendue, 2 impossible de demarrer.
 Cablage local : `install_merge_ready_task.py --dry-run` imprime la commande
 schtasks exacte (discipline UAC : la sortie precede toute inscription), puis
 `--install` -- tache toutes les 20 minutes qui lance l'organe en `--apply`
-depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA-wt-merge-ready`),
+depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA/.tmp/wt-merge-ready`),
 ramene sur `origin/main` avant chaque tour ; un tour est refuse si ce depot
 n'est pas sur `main` ou porte des modifications suivies
 (journaux sous `%LOCALAPPDATA%\CoursIA\merge_ready\logs\`). Tests hermetiques :

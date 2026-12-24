@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 399e2fcfc85479b14a5d399e5a2f932a0cbc1d16
+content_python_sha: 087413513acb3694e959a4a10756e3d0057b1025ca405f00fd896d0fb1bd0c0b
+csharp_sha: 6815b0df4f81d533e11623b4cd462fc7f4e8ade1
+content_csharp_sha: e223ebdf79bac7b4333bd202d4abea96ffcf9dcde39380469954fffc26a70a00
+reason: Les deux éditions distinguent le type réel de la déclaration, puis le modèle nul
+  du contrôle négatif. Le protocole de population et ses résultats sont intacts. Le renvoi
+  au pilote 16d précise la langue de cette ressource.
+audit_kind: manual

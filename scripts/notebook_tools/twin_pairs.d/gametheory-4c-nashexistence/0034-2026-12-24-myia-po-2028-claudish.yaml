@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 97f066312fa1b7ae12e89e8726ce881b82097724
+csharp_sha: f8e5e633f20653c443e31bc29dba8579b6c0e50b
+content_python_sha: c37319001953e07f972397ca32263d1c49e8ad3f97acabd74ddf8da8880fb410
+content_csharp_sha: 4a0c0411a4292d75e6d81ddc39466d179fc4f13754b33346b3923710d6f097ce
+rust_sha: dbb21318ec8de4c6fdc043052fe589c5c897e9df
+content_rust_sha: 01044dbf45710c7904f985ed6838d86e128cba567f9a7e83dee17b27c13a7869
+reason: '#33487, revue d''ai-01 : commentaires ajoutés à quatre cellules de code du
+  côté Rust, carnet réexécuté, sorties textuelles et figures identiques ; Python et
+  C# inchangés.'
+audit_kind: manual

@@ -296,7 +296,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Pluralite\\s*:\\s*(A > B > C)"
           transform: "text_lf"
         rust:
@@ -309,7 +309,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Borda\\s*:\\s*(A > B > C)"
           transform: "text_lf"
         rust:
@@ -322,7 +322,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "Copeland\\s*:\\s*(A > B > C)"
           transform: "text_lf"
         rust:
@@ -335,7 +335,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "Pluralite\\s*:\\s*(A > C > B)"
           transform: "text_lf"
         rust:
@@ -348,7 +348,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "Borda\\s*:\\s*(B > C > A)"
           transform: "text_lf"
         rust:
@@ -361,7 +361,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "Copeland\\s*:\\s*(B > C > A)"
           transform: "text_lf"
         rust:
@@ -374,7 +374,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "5: (C > B > A)"
           transform: "text_lf"
         rust:
@@ -387,7 +387,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Preferences Prude : (np > pr > lr)"
           transform: "text_lf"
         rust:
@@ -400,7 +400,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Lewd\\s+prefere pr > lr \\? (True)"
           transform: "text_lf"
         rust:
@@ -413,7 +413,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "(lr > np et np > pr)"
           transform: "text_lf"
         rust:
@@ -426,7 +426,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "=>\\s*(lr > pr)"
           transform: "text_lf"
         rust:
@@ -439,7 +439,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Pareto\\(pr, lr\\) = (True)"
           transform: "text_lf"
         rust:
@@ -452,7 +452,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Alternatives : (\\[0, 2, 4, 6, 8, 10\\])"
           transform: "text_lf"
         rust:
@@ -465,7 +465,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Pics des electeurs : (\\[1, 3, 4, 5, 7, 8, 9\\])"
           transform: "text_lf"
         rust:
@@ -478,7 +478,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Electeur 4 \\(pic=5\\): (\\[4, 6, 2, 8, 0, 10\\])"
           transform: "text_lf"
         rust:
@@ -491,7 +491,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Electeur median : pic a (5)"
           transform: "text_lf"
         rust:
@@ -504,7 +504,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "Gagnant de Condorcet[^:\\n]*: (4)"
           transform: "text_lf"
         rust:

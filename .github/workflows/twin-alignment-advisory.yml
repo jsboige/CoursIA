@@ -27,17 +27,19 @@ on:
   schedule:
     # Nocturne : le census complet du registre.
     - cron: '41 04 * * *'
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    paths:
-      # L'organe lui-meme et son workflow (auto-couverture).
-      - 'scripts/notebook_tools/check_twin_alignment.py'
-      - '.github/workflows/twin-alignment-advisory.yml'
-      # Les deux registres de familles.
-      - 'scripts/notebook_tools/twin_pairs.d/**'
-      - 'scripts/notebook_tools/rust_conformance.d/**'
-      # Un carnet jumeau change : son alignement peut changer.
-      - 'MyIA.AI.Notebooks/**'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 64) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche64.yaml`.
+  # Le `schedule:` du matin RESTE : le census mesure TOUT le registre, la voie
+  # rapide ne couvrant que les PR.
+  # DELTA DECLARE : les LABELS `twin-alignment-divergence-non-declaree` et
+  # `twin-alignment-non-mesure` ne sont plus poses ni retires par la voie
+  # rapide (elle ne pose pas de label) ; le signal est le CORPS DU CHECK-RUN,
+  # qui porte le payload JSON de l'organe, y compris le rc 2 « rien mesure »
+  # (meme precedent que la tranche 27 pour les advisories de label).
   workflow_dispatch: {}
 
 permissions:

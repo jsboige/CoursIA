@@ -1,0 +1,441 @@
+# Conformité différentielle de GameTheory-13-ImperfectInfo-CFR (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Les index de cellules de ce fichier sont ceux du cote Python APRES deux
+# insertions cote Python : la vignette (cellule raw en tete, PR #33150) et la
+# cellule de la figure « regret contrefactuel » decoupee de la cellule 9
+# (PR #33856, decouplage du socle charge par le carnet 13d) : les 26 mesures
+# pointent donc les cellules de code de rang +1 (vignette) puis +1 au-dela de
+# la cellule 9 (figure) par rapport a la generation initiale ; le cote Rust
+# (71 cellules) est inchange.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c8_text: la cellule 9 (index Python 9) ne porte plus que la classe et sa démo ; l'extension Python-only « regret contrefactuel » (PR #33856) est découplée en cellule 10, mesurée par `c10_text` (lignes `beta=...` et repr `<Figure size 1350x400 with 3 Axes>`, déclarées absentes des jumeaux Rust et C#) ; la valeur comparée de c8_text reste le bloc commun de cinq lignes
+#   - c10_text: cellule 10 Python (index 10), extension Python-only « regret contrefactuel » (PR #33856) : lignes `beta=...` et repr de la figure ; déclarée absente des jumeaux Rust et C#
+#   - c2_text: lignes déclarées par la spec (#32644, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « OpenSpiel disponible: True » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « OpenSpiel non requis : implementations locales » (1 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absente côté Rust** (témoin négatif `c02_l02_ref`) ; propre à Rust (mesure `c02_r01`), exacte au motif Rust, tolérance 0 -- 1 mesure de séquence
+#   - c13_text: séquence de 5 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 25 barre(s) de progression, 3 ligne(s) vide(s)
+#   - c17: sortie riche côté Python (figure/HTML), non mesurée
+#   - c25_text: séquence de 3 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 33 barre(s) de progression, 4 ligne(s) vide(s)
+#   - c30_text: lignes déclarées par la spec (#32644, Tolerances, cellule 30) : réconciliation de séquences -- absent côté Rust : « Entrainement CFR OpenSpiel... », « 0.270833 », « 0.060469 », « 0.007681 », « 0.001203 », « 0.000970 », « 0.000529 », « 0.000181 », « 0.000112 », « np.float64( », « it/s] » (78 ligne(s) retirée(s) côté Python) ; propres à Rust : « Entrainement CFR (implementation locale)... », « 0.333333 », « 0.091144 », « 0.023301 », « 0.012212 », « 0.006505 », « 0.004502 », « 0.002332 », « 0.001486 », « J: {0: 0.7841, 1: 0.2159} », « Q: {0: 0.9999, 1: 0.0001} », « K: {0: 0.3316, 1: 0.6684} » (12 ligne(s) retirée(s) côté Rust) ; 7 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 5 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : **absentes côté Rust** (témoins négatifs `c30_l*_ref`) — autre implémentation (locale, sans `pyspiel`) : autres valeurs, autre en-tête ; exactes au motif Rust, tolérance 0 -- 1 mesure de séquence
+#   - c32: sortie riche côté Python (figure/HTML), non mesurée
+#   - c34_text: lignes déclarées par la spec (#32644, Tolerances, cellule 34) : réconciliation de séquences -- absent côté Rust : « 0.0939 », « 0.0118 », « it/s] » (550 ligne(s) retirée(s) côté Python) ; propres à Rust : « Infosets: 936 », « 0.1178 », « 0.0261 » (3 ligne(s) retirée(s) côté Rust) ; 7 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 6 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : **absentes côté Rust** (`c34_l*_ref`) ; exactes au motif Rust, tolérance 0 -- 1 mesure de séquence
+#   - c43_text: lignes déclarées par la spec (#32644, Tolerances, cellule 43) : réconciliation de séquences -- absent côté Rust : « 17.206 », « 31.064 », « 5.91e-12 » (3 ligne(s) retirée(s) côté Python) ; propres à Rust : « 12.579 », « 25.816 », « 5.23e-12 » (3 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** (`c43_l*_ref`) — autre générateur (`default_rng(7)` contre `StdRng::seed_from_u64(7)`) : autres tirages ; exactes au motif Rust, tolérance 0 -- 1 mesure de séquence
+#   - c45_text: lignes déclarées par la spec (#32644, Tolerances, cellule 45) : réconciliation de séquences -- absent côté Rust : « 12.126 » (3 ligne(s) retirée(s) côté Python) ; propres à Rust : « 17.891 » (3 ligne(s) retirée(s) côté Rust) ; 2 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** (`c45_l*_ref`) — autre générateur (`default_rng(11)` contre `StdRng::seed_from_u64(11)`) ; exactes au motif Rust, tolérance 0 -- 1 mesure de séquence
+#   - c47_text: séquence de 3 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 6 barre(s) de progression, 2 ligne(s) vide(s)
+#   - c57_text: séquence de 2 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 13 barre(s) de progression, 2 ligne(s) vide(s)
+#
+#   - c8_text : les lignes `beta=...` et la repr de la figure, ajoutées par l'extension
+#     « regret contrefactuel » côté Python (PR #33856), ont été découplées dans la
+#     cellule 10 (mesure `c10_text`, déclarée absente des jumeaux Rust et C#) ; le
+#     motif Python de c8_text ne porte plus que le bloc commun (cinq lignes)
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c2_text : lignes déclarées par la spec (#32644, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « OpenSpiel disponible: True » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « OpenSpiel non requis : implementations locales » (1 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absente côté Rust** (témoin négatif `c02_l02_ref`) ; propre à Rust (mesure `c02_r01`), exacte au motif Rust, tolérance 0
+#   - c30_text : lignes déclarées par la spec (#32644, Tolerances, cellule 30) : réconciliation de séquences -- absent côté Rust : « Entrainement CFR OpenSpiel... », « 0.270833 », « 0.060469 », « 0.007681 », « 0.001203 », « 0.000970 », « 0.000529 », « 0.000181 », « 0.000112 », « np.float64( », « it/s] » (78 ligne(s) retirée(s) côté Python) ; propres à Rust : « Entrainement CFR (implementation locale)... », « 0.333333 », « 0.091144 », « 0.023301 », « 0.012212 », « 0.006505 », « 0.004502 », « 0.002332 », « 0.001486 », « J: {0: 0.7841, 1: 0.2159} », « Q: {0: 0.9999, 1: 0.0001} », « K: {0: 0.3316, 1: 0.6684} » (12 ligne(s) retirée(s) côté Rust) ; 7 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 5 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : **absentes côté Rust** (témoins négatifs `c30_l*_ref`) — autre implémentation (locale, sans `pyspiel`) : autres valeurs, autre en-tête ; exactes au motif Rust, tolérance 0
+#   - c34_text : lignes déclarées par la spec (#32644, Tolerances, cellule 34) : réconciliation de séquences -- absent côté Rust : « 0.0939 », « 0.0118 », « it/s] » (550 ligne(s) retirée(s) côté Python) ; propres à Rust : « Infosets: 936 », « 0.1178 », « 0.0261 » (3 ligne(s) retirée(s) côté Rust) ; 7 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 6 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : **absentes côté Rust** (`c34_l*_ref`) ; exactes au motif Rust, tolérance 0
+#   - c43_text : lignes déclarées par la spec (#32644, Tolerances, cellule 43) : réconciliation de séquences -- absent côté Rust : « 17.206 », « 31.064 », « 5.91e-12 » (3 ligne(s) retirée(s) côté Python) ; propres à Rust : « 12.579 », « 25.816 », « 5.23e-12 » (3 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** (`c43_l*_ref`) — autre générateur (`default_rng(7)` contre `StdRng::seed_from_u64(7)`) : autres tirages ; exactes au motif Rust, tolérance 0
+#   - c45_text : lignes déclarées par la spec (#32644, Tolerances, cellule 45) : réconciliation de séquences -- absent côté Rust : « 12.126 » (3 ligne(s) retirée(s) côté Python) ; propres à Rust : « 17.891 » (3 ligne(s) retirée(s) côté Rust) ; 2 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** (`c45_l*_ref`) — autre générateur (`default_rng(11)` contre `StdRng::seed_from_u64(11)`) ; exactes au motif Rust, tolérance 0
+- name: "GameTheory-13-ImperfectInfo-CFR"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32644, Tolerances, cellule 2))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A(Imports\\ reussis)[ \\t]*(?:\\r\\n|\\r|\\n)OpenSpiel\\ disponible:\\ True[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A(Imports\\ reussis)[ \\t]*(?:\\r\\n|\\r|\\n)OpenSpiel\\ non\\ requis\\ :\\ implementations\\ locales[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 1 : « Regret Matching vs adversaire 'toujours Pierre' (1000 iter) … » contre « Test Kuhn Poker: » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(Demo\\ Regret\\ Matching\\ sur\\ Pierre\\-Feuille\\-Ciseaux\\n==================================================\\nStrategie\\ moyenne\\ apres\\ 1000\\ iterations:\\n\\ \\ Rock:\\ 0\\.000,\\ Paper:\\ 0\\.999,\\ Scissors:\\ 0\\.000\\n\\ \\ \\->\\ Converge\\ vers\\ Paper\\ \\(meilleure\\ reponse\\ a\\ Rock\\))\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 1 : « Solveur CFR vanilla (Kuhn Poker) pret. » contre « Demo Regret Matching sur Pierre-Feuille-Ciseaux » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, extension Python-only \u00ab regret contrefactuel \u00bb (PR #33856) : lignes beta et repr de la figure, absentes des jumeaux Rust et C#"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A[ \\t\\r\\n]*beta=1\\.00\\ :\\ R\\(se\\ coucher\\)=\\-34\\.500\\ \\ R\\(suivre\\)=\\+1\\.500\\ \\ sigma\\(suivre\\)=1\\.000[ \\t]*(?:\\r\\n|\\r|\\n)beta=0\\.50\\ :\\ R\\(se\\ coucher\\)=\\-17\\.250\\ \\ R\\(suivre\\)=\\+0\\.750\\ \\ sigma\\(suivre\\)=1\\.000[ \\t]*(?:\\r\\n|\\r|\\n)beta=0\\.00\\ :\\ R\\(se\\ coucher\\)=\\+0\\.000\\ \\ R\\(suivre\\)=\\+0\\.000\\ \\ sigma\\(suivre\\)=0\\.500[ \\t]*(?:\\r\\n|\\r|\\n)<Figure\\ size\\ 1350x400\\ with\\ 3\\ Axes>\\s*\\Z"
+          transform: text
+        rust:
+          absent: "L'extension Python-only \u00ab regret contrefactuel \u00bb (PR #33856) n'existe pas dans le jumeau Rust : le motif Python (lignes beta + repr de la figure) n'y a pas d'equivalent."
+        csharp:
+          absent: "L'extension Python-only \u00ab regret contrefactuel \u00bb (PR #33856) n'existe pas dans le jumeau C# : structure de cellules differente du jumeau Python."
+    - id: c11_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 11 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 13 : 5 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 15 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 20 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_text
+      description: "Sortie de la cellule 25 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0556[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0556[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 28 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30 : séquence identique au jumeau Python après réconciliation des lignes déclarées (7 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32644, Tolerances, cellule 30))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+
+          pattern: "\\A(Jeu\\:\\ kuhn_poker)[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\ max\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ OpenSpiel\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Convergence\\ de\\ l\\'exploitabilite\\:[ \\t]*(?:\\r\\n|\\r|\\n)Iterations[ \\t]+Exploitabilite[ \\t]*(?:\\r\\n|\\r|\\n)\\-+[ \\t]*(?:\\r\\n|\\r|\\n)1[ \\t]+0\\.270833[ \\t]*(?:\\r\\n|\\r|\\n)10[ \\t]+0\\.060469[ \\t]*(?:\\r\\n|\\r|\\n)100[ \\t]+0\\.007681[ \\t]*(?:\\r\\n|\\r|\\n)500[ \\t]+0\\.001203[ \\t]*(?:\\r\\n|\\r|\\n)1000[ \\t]+0\\.000970[ \\t]*(?:\\r\\n|\\r|\\n)2000[ \\t]+0\\.000529[ \\t]*(?:\\r\\n|\\r|\\n)5000[ \\t]+0\\.000181[ \\t]*(?:\\r\\n|\\r|\\n)10000[ \\t]+0\\.000112[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Politique\\ moyenne\\ finale\\ \\(premiers\\ info\\ sets\\)\\:[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1p\\:\\ \\{0\\:\\ np\\.float64\\(0.9996500349965004\\)\\,\\ 1\\:\\ np\\.float64\\(0.00034996500349965005\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0pb\\:\\ \\{0\\:\\ np\\.float64\\(0.9999686672202593\\)\\,\\ 1\\:\\ np\\.float64\\(3.1332779740671625e-05\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1b\\:\\ \\{0\\:\\ np\\.float64\\(0.6662872715819159\\)\\,\\ 1\\:\\ np\\.float64\\(0.333712728418084\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  2p\\:\\ \\{0\\:\\ np\\.float64\\(9.999000099990002e-05\\)\\,\\ 1\\:\\ np\\.float64\\(0.9999000099990001\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A(Jeu:\\ kuhn_poker)[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\ max:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ \\(implementation\\ locale\\)\\.\\.\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Convergence\\ de\\ l'exploitabilite:[ \\t]*(?:\\r\\n|\\r|\\n)Iterations\\ \\ \\ Exploitabilite[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.333333[ \\t]*(?:\\r\\n|\\r|\\n)10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.091144[ \\t]*(?:\\r\\n|\\r|\\n)100\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.023301[ \\t]*(?:\\r\\n|\\r|\\n)500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.012212[ \\t]*(?:\\r\\n|\\r|\\n)1000\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.006505[ \\t]*(?:\\r\\n|\\r|\\n)2000\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.004502[ \\t]*(?:\\r\\n|\\r|\\n)5000\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.002332[ \\t]*(?:\\r\\n|\\r|\\n)10000\\ \\ \\ \\ \\ \\ \\ \\ 0\\.001486[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Politique\\ moyenne\\ finale\\ \\(premiers\\ info\\ sets\\):[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ J:\\ \\{0:\\ 0\\.7841,\\ 1:\\ 0\\.2159\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Q:\\ \\{0:\\ 0\\.9999,\\ 1:\\ 0\\.0001\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ K:\\ \\{0:\\ 0\\.3316,\\ 1:\\ 0\\.6684\\}[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34 : séquence identique au jumeau Python après réconciliation des lignes déclarées (7 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32644, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+
+          pattern: "\\A(Leduc\\ Poker)[ \\t]*(?:\\r\\n|\\r|\\n)=+[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\:\\ 3[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ sur\\ Leduc\\ \\(100\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite\\ apres\\ 100\\ iterations\\:\\ 0\\.0939[ \\t]*(?:\\r\\n|\\r|\\n)\\(Equilibre\\ parfait\\ =\\ 0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ supplementaire\\ \\(900\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite\\ apres\\ 1000\\ iterations\\:\\ 0\\.0118\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A(Leduc\\ Poker)[ \\t]*(?:\\r\\n|\\r|\\n)==================================================[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions:\\ 3[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ sur\\ Leduc\\ \\(100\\ iterations\\)\\.\\.\\.[ \\t]*(?:\\r\\n|\\r|\\n)Infosets:\\ 936[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Exploitabilite\\ apres\\ 100\\ iterations:\\ 0\\.1178[ \\t]*(?:\\r\\n|\\r|\\n)\\(Equilibre\\ parfait\\ =\\ 0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ supplementaire\\ \\(900\\ iterations\\)\\.\\.\\.[ \\t]*(?:\\r\\n|\\r|\\n)Exploitabilite\\ apres\\ 1000\\ iterations:\\ 0\\.0261[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 37 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 41 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c43_text
+      description: "Sortie de la cellule 43 : séquence identique au jumeau Python après réconciliation des lignes déclarées (0 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32644, Tolerances, cellule 43))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+
+          pattern: "\\A\\ \\ \\ R\\^X\\ =\\ 17\\.206\\ \\ \\ R\\^Y\\ =\\ 13\\.858\\ \\ \\ R\\^X\\ \\+\\ R\\^Y\\ =\\ 31\\.064[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ R\\^XxY\\ \\(calcul\\ direct\\)\\ =\\ 31\\.064[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ ecart\\ =\\ 5\\.91e\\-12\\ \\ \\ \\(theoreme\\ verifie,\\ \\~1e\\-12\\)[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 43
+          pattern: "\\A\\ \\ \\ R\\^X\\ =\\ 12\\.579\\ \\ \\ R\\^Y\\ =\\ 13\\.238\\ \\ \\ R\\^X\\ \\+\\ R\\^Y\\ =\\ 25\\.816[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ R\\^XxY\\ \\(calcul\\ direct\\)\\ =\\ 25\\.816[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ ecart\\ =\\ 5\\.23e\\-12\\ \\ \\ \\(theoreme\\ verifie,\\ \\~1e\\-12\\)[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c45_text
+      description: "Sortie de la cellule 45 : séquence identique au jumeau Python après réconciliation des lignes déclarées (2 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32644, Tolerances, cellule 45))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+
+          pattern: "\\A\\ \\ \\ R\\^X\\ =\\ 12\\.126\\ \\ \\ R\\^Y\\ =\\ 12\\.126\\ \\ \\ max\\ =\\ 12\\.126[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ \\ R\\^Delta2\\ \\(regret\\ du\\ mixeur\\)\\ =\\ 0\\.000)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ R\\^co\\(X,Y\\)\\ =\\ 12\\.126[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ borne\\ \\(eq\\.4\\)\\ =\\ R\\^Delta2\\ \\+\\ max\\ =\\ 12\\.126[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ borne\\ tenue\\ =\\ True\\ \\ \\ \\(ecart\\ 0\\.000\\)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "\\A\\ \\ \\ R\\^X\\ =\\ 17\\.891\\ \\ \\ R\\^Y\\ =\\ 17\\.891\\ \\ \\ max\\ =\\ 17\\.891[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ \\ R\\^Delta2\\ \\(regret\\ du\\ mixeur\\)\\ =\\ 0\\.000)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ R\\^co\\(X,Y\\)\\ =\\ 17\\.891[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ borne\\ \\(eq\\.4\\)\\ =\\ R\\^Delta2\\ \\+\\ max\\ =\\ 17\\.891[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ borne\\ tenue\\ =\\ True\\ \\ \\ \\(ecart\\ 0\\.000\\)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c47_text
+      description: "Sortie de la cellule 47 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c50_text
+      description: "Sortie de la cellule 51, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 50
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 50 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c53_text
+      description: "Sortie de la cellule 54, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 53
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 53 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c55_text
+      description: "Sortie de la cellule 56, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 57
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 55 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c57_text
+      description: "Sortie de la cellule 57 : 2 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 59
+
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 57
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c59_text
+      description: "Sortie de la cellule 60, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 59 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c61_text
+      description: "Sortie de la cellule 62, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 61
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 61 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c63_text
+      description: "Sortie de la cellule 64, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 63
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 63 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

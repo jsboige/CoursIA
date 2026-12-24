@@ -112,10 +112,15 @@ from grain_tag_parse import (  # noqa: E402
 # admissible. Kept here only so `--check-body` can emit a convenience flag for
 # the bash, which would otherwise re-implement the case statement.
 TIERS = ("DEEP", "MED", "LIGHT")
+# `notebook-rust` (Q46, reponse mainteneur du 21/12) : un carnet a noyau Rust
+# (evcxr) est un type de travail a part entiere, sur le modele de
+# `notebook-dotnet` et `notebook-lean`. Avant cette entree, le composé se
+# reduisait a sa queue `rust`, hors enumeration : l'organe de variation
+# comptait ces grains LIGHT (GENRE-UNKNOWN, fail-CLOSED) au lieu de CONTENU.
 GENRES = (
     "lean", "qc", "training", "genai", "notebook-python", "notebook-dotnet",
-    "notebook-lean", "slides", "docs", "guard", "refactor", "ledger", "readme",
-    "test", "tooling", "research-code",
+    "notebook-lean", "notebook-rust", "slides", "docs", "guard", "refactor",
+    "ledger", "readme", "test", "tooling", "research-code",
 )
 
 

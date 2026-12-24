@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 9f018eed1436a03749847d0cbdc1fe9794a2ece8
+csharp_sha: 109d45901fa24c7ffd847679988874aaac74c0b6
+content_python_sha: 1fb920733c53a0ecdff58511a01d9d596a40afc9c16f10c3a8d220446eb20709
+content_csharp_sha: 090e9708d9a35209ac9c7e32d9aa6808d35bbf4df29f5fba020ae56deeaa8b69
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 5e115c5eecb6
+  / contenu f90b7542cad8 (attestation scripts/notebook_tools/twin_pairs.d/informationtheory-03-code-de-hamming-et-decodage-par-syndrome-python-c/0003-2026-12-14-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

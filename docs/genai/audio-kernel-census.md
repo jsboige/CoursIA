@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 # Census du kernel d'exécution de la série GenAI/Audio
 
@@ -32,7 +32,7 @@ Les carnets liés à un **noyau dédié** (`dia-tts`, `rvc-wsl`, `basicpitch-t4`
 | `02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` | 3.10.20 | `acestep` | **barrière amont** (§4) — sort de la poche par la correction de déclaration |
 | `02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` | 3.10.22 | `python3` | migré au canon par la PR AudioGen du même cycle (#31898, issue #25355) — encore 3.10.22 sur `main` au moment de la mesure |
 | `02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` | 3.10.21 | `rvc-wsl` | hors canon, **noyau dédié** — hors poche |
-| `04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb` | 3.11 | `basicpitch-t4` | hors canon, **noyau dédié** — hors poche |
+| `04-Applications/04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb` | 3.11 | `basicpitch-t4` | hors canon, **noyau dédié** — hors poche |
 
 Les 47 autres carnets de la famille sont en 3.13.x (3.13.16 pour 27 d'entre eux, 3.13.3 pour 11, puis 3.13.15, 3.13.14, 3.13.12, 3.13.7).
 
@@ -44,13 +44,13 @@ Les chemins de l'issue dataient d'avant le renommage de la série (PR #30531, 17
 
 | Tranche | Carnet d'origine | Carnet aujourd'hui | Version aujourd'hui |
 | --- | --- | --- | --- |
-| 1 | `01-Foundation/01-2-OpenAI-Whisper-STT.ipynb` | `01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` | 3.13.16 |
-| 2 | `02-Advanced/02-4-Demucs-Source-Separation.ipynb` | `02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb` | 3.13.15 |
-| 3 | `02-Advanced/02-3-MusicGen-Generation.ipynb` | `02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb` | 3.13.15 |
+| 1 | `01-Foundation/01-2-OpenAI-Whisper-STT.ipynb` | `01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb` | 3.13.16 |
+| 2 | `02-Advanced/02-4-Demucs-Source-Separation.ipynb` | `02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` | 3.13.15 |
+| 3 | `02-Advanced/02-3-MusicGen-Generation.ipynb` | `02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` | 3.13.15 |
 | 4 | `02-Advanced/02-7-YuE2-Song-Generation.ipynb` | `02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb` | 3.13.16 |
-| 5 | `06-Diffusion-SOTA/06-3-AudioDiffusion-Comparison-A-vs-B.ipynb` | `06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb` | 3.13.16 |
+| 5 | `06-Diffusion-SOTA/06-3-AudioDiffusion-Comparison-A-vs-B.ipynb` | `06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb` | 3.13.16 |
 | 6 | `04-Applications/04-3-Music-Composition-Workflow.ipynb` | `04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 3.13.15 |
-| 7 | `02-Advanced/02-2-XTTS-Voice-Cloning.ipynb` | `02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` | 3.13.16 |
+| 7 | `02-Advanced/02-2-XTTS-Voice-Cloning.ipynb` | `02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` | 3.13.16 |
 | 8 | `02-Advanced/02-9-AceStep-Music-Generation.ipynb` | `02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` | 3.10.20 — **barrière** (§4) |
 
 Sept tranches sur huit sont au canon. La huitième ne bouge pas pour une raison **mesurée**, et cette raison n'est pas la VRAM (barrière invoquée à l'ouverture sur un siège 8 Go) : le siège de production dispose de 24 Go, et les sorties committées du carnet ont été produites sur une RTX 3090 avec 7,43 Go de VRAM utilisés.

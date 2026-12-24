@@ -1,10 +1,12 @@
-# Scrutor — comment une route trouve sa place dans une API
+# Scrutor — Découvrir les routes d’une API minimale ASP.NET Core par convention
 
 [↑ Intégrations .NET](../README.md) · [Du routage à un agent Copilot →](../CopilotSDK/README.md)
 
+Scrutor permet d’enregistrer dans le conteneur de services .NET les classes qui répondent à une convention. Le [carnet sur la découverte des routes](01-Scrutor-Endpoints-Par-Convention.ipynb) exécute le projet ASP.NET Core `ScrutorLab/`, conservé à ses côtés dans ce dossier. Vous apprendrez comment `Scan()` sélectionne les classes qui implémentent `IEndpoint` et comment chacune déclare ses routes au démarrage.
+
 Ouvrez [le programme de démarrage](ScrutorLab/Program.cs) et cherchez la route `/echo`. Son nom n'y figure nulle part. Pourtant, une fois le serveur lancé, vous pouvez lui envoyer le mot `scrutor` et le recevoir en retour, accompagné de sa longueur. Comment le serveur a-t-il appris à répondre à cette adresse ?
 
-Cette expérience s'adresse aux lecteurs qui savent écrire une classe C# et connaissent le principe d'une requête HTTP. Elle permet de suivre le chemin d'une route depuis la déclaration de sa classe jusqu'à la première requête, puis de prévoir l'effet d'un changement dans la règle de découverte.
+Si vous savez écrire une classe C# et connaissez le principe d’une requête HTTP, vous pouvez suivre le chemin d’une route puis prévoir l’effet d’un changement dans la règle de découverte.
 
 ## Comment lire ce README — Découverte
 
@@ -37,7 +39,7 @@ Les exercices proposent d'ajouter une horloge, d'étudier la portée des instanc
 
 Ouvrez le carnet dans ce dossier avec le noyau C# de .NET Interactive. Le [projet compagnon](ScrutorLab/ScrutorLab.csproj) cible .NET 9 et restaure Scrutor 4.0.0 depuis NuGet. Conservez `ScrutorLab/` à côté du carnet, qui en lit les sources, le compile et choisit le port à partir de la sortie du serveur.
 
-La compilation, le lancement et l'arrêt supposent Windows. Sur un autre système, adaptez la recherche de `dotnet.exe` par `where.exe`, le nom de l'exécutable `ScrutorLab.exe` et la commande d'arrêt `taskkill`. Arrêtez l'hôte avant de reconstruire le projet pour un exercice.
+La compilation, le lancement et l'arrêt fonctionnent sous Windows comme sous Linux : le notebook choisit selon le système la recherche de `dotnet` (`where.exe` ou `which`), le nom de l'exécutable du lab et la commande d'arrêt (`taskkill` ou `Process.Kill`). Arrêtez l'hôte avant de reconstruire le projet pour un exercice.
 
 ## Pour aller plus loin — Conception
 
@@ -48,3 +50,8 @@ Dans [CopilotSDK](../CopilotSDK/README.md), la même convention installe une rou
 - [La convention de découverte et de routage](ScrutorLab/EndpointConvention.cs)
 - [Les opérations HTTP du laboratoire](ScrutorLab/Endpoints.cs)
 - [Scrutor et les filtres de sélection des classes](https://github.com/khellang/Scrutor)
+
+### Place dans la série .NET
+
+Axe **Scrutor** de la série *The Unexpected AI Stack: C#/.NET*
+([EPIC #10473](https://github.com/jsboige/CoursIA/issues/10473)).

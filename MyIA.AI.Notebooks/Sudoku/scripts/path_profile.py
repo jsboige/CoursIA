@@ -206,6 +206,8 @@ _FINNED_RULES = frozenset({"finned_x_wing", "finned_swordfish"})
 # des deux liens forts).
 # Le lot 11 : rectangle vide (le coin du bloc, les deux cases du lien fort et
 # la case cible).
+# ALS-XZ : les cases des deux ensembles presque verrouilles (les valeurs sont
+# ecrites entre crochets, elles ne sont pas lues comme des cases).
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
@@ -214,6 +216,7 @@ _PREMISE_CELLS = frozenset({
     "simple_coloring", "w_wing",
     "skyscraper", "two_string_kite", "empty_rectangle",
     "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+    "als_xz",
 })
 
 
@@ -231,6 +234,18 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
     """
     if rule == "bug_plus_one":
         return _measured(sum(bool(candidates) for candidates in before))
+    if rule == "aic":
+        if not premises.startswith("chaine ["):
+            return None
+        nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)", premises)
+        return _measured(len(set(nodes)))
+    if rule == "xor_coloring":
+        marker = "couleurs XOR "
+        if marker not in premises:
+            return None
+        nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)",
+                           premises.split(marker, 1)[1])
+        return _measured(len(set(nodes)))
     if rule in _PREMISE_CELLS:
         return _measured(len(set(_CELL_RE.findall(premises))))
 
