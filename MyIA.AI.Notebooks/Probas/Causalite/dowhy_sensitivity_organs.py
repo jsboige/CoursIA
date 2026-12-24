@@ -27,9 +27,10 @@ SOTA-OK -- ``dowhy`` natif, jamais de reimplementation jouet) :
    une binomiale, le calcul exact est la methode, pas un contournement).
 
 Et le pont concret : ``confondeur_simule`` execute le refuter
-``direct-simulation`` de dowhy -- un confondeur U* de force croissante est
-injecte, l'estime ajuste est recalcule, la COURBE DE BASCULE montre ou
-l'effet croise zero.
+``direct-simulation`` de dowhy -- un bruit commun de force croissante est
+ajoute a X et retranche a Y, l'estime est recalcule en ajustant {C} seul
+(le bruit n'entre pas dans l'ajustement), la COURBE DE BASCULE montre ou
+l'association croise zero.
 
 Pieges API dowhy 0.14 que ce module encapsule, mesures :
 
@@ -40,8 +41,8 @@ Pieges API dowhy 0.14 que ce module encapsule, mesures :
    assigne -> AttributeError.
 2. ``linear-partial-R2`` exige ``benchmark_common_causes`` explicite : sans
    lui, ``r2tu_w`` reste None et ``compute_bias_adjusted`` crashe sur NoneType.
-3. GLM : ``estimate_effect(...).value`` rend un CONTRASTE MARGINAL (ratio de
-   risques predits, ~1.04 mesure), pas le RR. Le log-RR du lien log se lit
+3. GLM : ``estimate_effect(...).value`` rend un CONTRASTE MARGINAL (difference de
+   risques predits, 0.041 mesure), pas le RR. Le log-RR du lien log se lit
    sur le COEFFICIENT (position 1 -- dowhy renomme les regressieurs x1, x2).
 4. L'E-value de la borne d'IC peut valoir ``None`` quand l'IC contient deja 1
    (l'association est deja « tippee » au seuil).
@@ -78,7 +79,7 @@ Fonctions exposees
   quand la variable est observee.
 - ``confondeur_simule(model, estimand, estimate, k_fixe, k_max, pas,
   diagonale)`` -- refute_estimate direct-simulation en boucle : la courbe de
-  bascule de l'estime ajuste contre la force du confondeur simule.
+  bascule de l'estime contre la force de la perturbation simulee.
 - ``kappa_bascule(tableau)`` -- le point de bascule (interpolation au
   franchissement de zero).
 - ``estimer_rr_binaire(donnees)`` -- dowhy GLM Poisson lien log, RR lu sur
@@ -182,9 +183,10 @@ def generer_donnees_continues(
     ``cacher_u=False`` rend la vue ORACLE (avec U), pour la verite terrain
     (R2 partiels reels, estime ajuste C+U). ``coef_u_*``, ``tau`` et
     ``bruit_y`` permettent d'explorer : renforcer U renforce l'association
-    OBSERVEE autant que l'attaque (le RV monte avec) ; affaiblir l'effet
-    vrai sous bruit eleve fait baisser le RV sous la force de U --
-    l'association devient annulable (mesure : exercice 1 du notebook).
+    OBSERVEE autant que l'attaque (le RV monte avec) ; augmenter
+    ``bruit_y`` dilue le R2 partiel de X avec Y et fait passer le RV sous
+    la force de U -- l'association devient annulable. Baisser ``tau`` a 0.2
+    seul ne suffit pas (mesure : exercice 1 du notebook).
     """
     rng = np.random.RandomState(seed)
     u = rng.normal(0, 1, n)
@@ -390,12 +392,13 @@ def confondeur_simule(
 ) -> pd.DataFrame:
     """Refuter par confondeur SIMULE (direct-simulation) en balayant la force.
 
-    Pour chaque valeur k, un confondeur U* gaussien est injecte dans les
-    donnees avec un coefficient k sur l'issue (et k_fixe sur le traitement ;
-    en mode ``diagonale``, k des deux cotes -- la convention « meme force des
-    deux cotes » de l'E-value), puis l'estime backdoor est recalcule avec
-    U* dans l'ensemble d'ajustement. Rend un DataFrame [k, kappa_t,
-    estime_ajuste] : la courbe de bascule.
+    Pour chaque valeur k, dowhy tire un bruit gaussien w, AJOUTE k_fixe * w
+    au traitement et RETRANCHE k * w a l'issue (en mode ``diagonale``, k des
+    deux cotes), puis recalcule l'estime backdoor avec le meme ensemble
+    d'ajustement : w n'y entre pas. Le signe oppose imite le retrait d'un
+    confondeur qui pousserait X et Y dans le meme sens. Des k = 0, le bruit
+    ajoute a X seul dilue la pente. Rend un DataFrame [k, kappa_t,
+    estime_perturbe] : la courbe de bascule.
 
     Appels monovalueurs (le mode grille de dowhy ne rend que (min, max) --
     la matrice complete serait dans new_effect_array ; la boucle garde le
@@ -426,7 +429,7 @@ def confondeur_simule(
             {
                 "k": float(k),
                 "kappa_t": k_t,
-                "estime_ajuste": float(np.atleast_1d(refut.new_effect)[0]),
+                "estime_perturbe": float(np.atleast_1d(refut.new_effect)[0]),
             }
         )
     return pd.DataFrame(lignes)
@@ -439,7 +442,7 @@ def kappa_bascule(tableau: pd.DataFrame) -> Optional[float]:
     non-positif. Rend None si la courbe ne bascule pas dans la plage
     balayee.
     """
-    estimes = tableau["estime_ajuste"].to_numpy()
+    estimes = tableau["estime_perturbe"].to_numpy()
     ks = tableau["k"].to_numpy()
     for i in range(1, len(estimes)):
         if estimes[i - 1] > 0 >= estimes[i]:
@@ -472,7 +475,7 @@ def estimer_rr_binaire(donnees: pd.DataFrame) -> ResultatRR:
     """Estime le RR via dowhy ``backdoor.generalized_linear_model`` (Poisson).
 
     PIEGE ENCAPSULE : ``estimate_effect(...).value`` rend un contraste
-    marginal sur l'echelle des probabilites predites (~1.04 mesure sur le
+    marginal sur l'echelle des probabilites predites (0.041 mesure sur le
     monde par defaut), PAS le risque relatif. Le log-RR du lien log se lit
     sur le coefficient du traitement, en position 1 -- dowhy renomme les
     regressieurs (x1 = traitement, x2.. = confondeurs). L'IC est

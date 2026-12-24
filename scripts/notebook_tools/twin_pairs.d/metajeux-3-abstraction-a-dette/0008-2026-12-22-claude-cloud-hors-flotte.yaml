@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 35cc66afcb6e8138adb5153ab5d9b88a4244ec3a
+csharp_sha: 89aa6f2592b4087a752b5007e4123824aaf27973
+content_python_sha: bbafd0d18d64e3bdb95ef49c4ea55dca4b6ce37d8c8a422db004256061c48b03
+content_csharp_sha: d8b786b33f2552f8d73ff545e5d2e0ec7e20d84b3af4c40b2a0c92b4b334719f
+rust_sha: 4b4d2e6fa6141ca6103f0ab76ed0a25e337f5a00
+content_rust_sha: b5a69cc803a334f865940c84ea652e8844454d57ece387765420245d2b46b7ed
+reason: Les trois langages affichent le gain de chaque joueur a devier (0,9545) et
+  la valeur du jeu abstrait ponderee par la taille des blocs.
+audit_kind: manual

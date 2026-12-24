@@ -22981,7 +22981,7 @@ superieure avec les 15000+ tags expressifs (`[whisper]`, `[shout]`, `[cold]`, et
 - Jingles/musique d'ambiance entre chapitres
 - Variation de vitesse par type de segment (narration vs dialogue)
 - Stereo spatial pour separer narrateur et personnages",,,,,,,,08d64f26aa33a4d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,c96aaa95,markdown,fr,7bbcaea052504c7f,"# Audiobook Agentique avec FishAudio S2-Pro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,c96aaa95,markdown,fr,f62aca832288ddba,"# Audiobook agentique
 
 **Module :** 04-Audio-Applications  
 **Niveau :** Applications avancees  
@@ -23006,7 +23006,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook
 - Service Whisper STT actif (Docker, port 8190)
 
 **Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-12-Compilation-Audio-Python.ipynb) | [Suivant >>](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb)
-**Chaîne audiobook dont ce carnet est le capstone** : [P0 04-7](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [P1 04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) | [P2 04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [P3 04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [P4 04-11](Audio-04-11-Generation-TTS-Python.ipynb) | [P5 04-12](Audio-04-12-Compilation-Audio-Python.ipynb)",,,,,,,,7bbcaea052504c7f,,,,,,,,,,,,,,,
+**Chaîne audiobook dont ce carnet est le capstone** : [P0 04-7](../04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [P1 04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) | [P2 04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) | [P3 04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) | [P4 04-11](Audio-04-11-Generation-TTS-Python.ipynb) | [P5 04-12](Audio-04-12-Compilation-Audio-Python.ipynb)",,,,,,,,f62aca832288ddba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb,893e7da1,code,fr,671eed226147ba9b,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -42171,7 +42171,7 @@ MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pi
 
 > Carnet issu de l'EPIC #20568.
 ",,,,,,,,d552368bec36e208,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md00,markdown,fr,35345d228abfe0ea,"# Comprehension Musicale avec MERT2 : Embeddings et Sondes Linéaires
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,md00,markdown,fr,8b6d0f8d57b06a5f,"# Compréhension musicale : embeddings et sondes linéaires
 
 **Navigation :** [Index](../README.md) | [<< Précédent](../Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) | [Suivant >>](Audio-04-16-Audio-Vers-Partition-Python.ipynb)
 
@@ -42194,7 +42194,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehensi
 - [ ] Comparer MERT-v2-30s et MERT-v2-FullSong sur un morceau long (120 s)
 - [ ] Entraîner des sondes linéaires (logistic regression) sur embeddings geles pour separer contenu vs rendu
 - [ ] Relier la profondeur de couche a la tâche (guide officiel des couches MERT2)
-",,,,,,,,35345d228abfe0ea,,,,,,,,,,,,,,,
+",,,,,,,,8b6d0f8d57b06a5f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb,cd01,code,fr,37c26832c0a36151,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -42739,7 +42739,7 @@ SheetSage2 (MERT2-FS + LoRA + AR) transcrit l'audio en partition ABC - l'espace 
 mesure ici est le socle des deux.
 
 Retour : [README de la série Audio](../README.md)",,,,,,,,e33cc0339888828b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,1d2b97f6,markdown,fr,21c1aec60fffdcf7,"# De l'Audio a la Partition : SheetSage2
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,1d2b97f6,markdown,fr,e16259f27f76eed3,"# De l'audio à la partition
 
 | | |
 |---|---|
@@ -42762,7 +42762,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-
 4. **Comparer** la partition transcrite a une verite-terrain connue par construction, et expliquer chaque écart plutot que de le masquer.
 5. Boucler le cycle **symbolique -> audio -> symbolique** : editer la partition a la main, resynthetiser, et mesurer l'écart audio produit par l'edition.
 
-**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | [Suivant >>](Audio-04-17-MIR-Classique-Python.ipynb)",,,,,,,,21c1aec60fffdcf7,,,,,,,,,,,,,,,
+**Navigation :** [Index](../README.md) | [<< Précédent](Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | [Suivant >>](Audio-04-17-MIR-Classique-Python.ipynb)",,,,,,,,e16259f27f76eed3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb,ef7b1480,code,fr,a171b8ab5fb21432,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook

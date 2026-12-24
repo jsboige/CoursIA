@@ -9,12 +9,12 @@ Commands:
     get-source  - Get source of a specific cell
     get-output  - Get output of a specific cell
 
-Usage:
-    python notebook_utils.py list <notebook.ipynb>
-    python notebook_utils.py format <notebook.ipynb> [--dry-run]
-    python notebook_utils.py info <notebook.ipynb>
-    python notebook_utils.py get-source <notebook.ipynb> <cell_index>
-    python notebook_utils.py get-output <notebook.ipynb> <cell_index>
+Usage (from MyIA.AI.Notebooks/SymbolicAI/Lean/):
+    python scripts/notebook_utils.py list <notebook.ipynb>
+    python scripts/notebook_utils.py format <notebook.ipynb> [--dry-run]
+    python scripts/notebook_utils.py info <notebook.ipynb>
+    python scripts/notebook_utils.py get-source <notebook.ipynb> <cell_index>
+    python scripts/notebook_utils.py get-output <notebook.ipynb> <cell_index>
 """
 
 import json
@@ -78,6 +78,7 @@ class NotebookHelper:
         """Save notebook back to file."""
         with open(self.path, 'w', encoding='utf-8') as f:
             json.dump(self.notebook, f, ensure_ascii=False, indent=1)
+            f.write('\n')
 
 
 # =============================================================================
@@ -101,15 +102,26 @@ class MarkdownFormatter:
         """Apply all formatting rules."""
         lines = self._explode_compressed_lines(lines)
         result = []
+        in_code = self._code_lines(lines)
 
         for i, line in enumerate(lines):
+            # Rien ne s'insere a l'interieur d'un bloc de code
+            if in_code[i]:
+                result.append(line)
+                closes = line.lstrip().startswith('```')
+                if closes and i < len(lines) - 1 and not self._is_blank(lines[i + 1]):
+                    result.append('')
+                continue
+
             if i > 0 and result and not self._is_blank(result[-1]):
                 if self._needs_blank_before(line, i, lines):
                     result.append('')
 
             result.append(line)
 
-            if i < len(lines) - 1:
+            # La ligne qui ouvre un bloc ne prend pas de vide apres elle
+            opens_block = line.lstrip().startswith('```')
+            if i < len(lines) - 1 and not opens_block:
                 next_line = lines[i + 1]
                 if not self._is_blank(next_line):
                     if self._needs_blank_after(line, next_line):
@@ -117,10 +129,27 @@ class MarkdownFormatter:
 
         return self._collapse_blanks(result)
 
+    def _code_lines(self, lines: List[str]) -> List[bool]:
+        """True for the lines inside a fenced block, closing fence included."""
+        flags = []
+        inside = False
+        for line in lines:
+            fence = line.lstrip().startswith('```')
+            flags.append(inside)
+            if fence:
+                inside = not inside
+        return flags
+
     def _explode_compressed_lines(self, lines: List[str]) -> List[str]:
         """Explode lines that have multiple logical lines compressed together."""
         result = []
+        inside = False
         for line in lines:
+            if line.lstrip().startswith('```'):
+                inside = not inside
+            if inside:
+                result.append(line)
+                continue
             # Pattern: "--- ##" or "--- #" (horizontal rule followed by heading)
             if re.search(r'---\s+(#{1,4})\s+', line):
                 parts = re.split(r'(\s+---\s+|\s---\s+|---\s+)', line)
@@ -162,9 +191,6 @@ class MarkdownFormatter:
         if re.match(r'^#{2,4}\s+', line):
             return True
 
-        if re.match(r'^```\s*$', line) and line.strip() == '```':
-            return True
-
         if re.match(r'^---\s*$', line):
             return True
 
@@ -174,11 +200,11 @@ class MarkdownFormatter:
         return not line.strip()
 
     def _collapse_blanks(self, lines: List[str]) -> List[str]:
-        """Collapse multiple consecutive blank lines."""
+        """Collapse multiple consecutive blank lines, outside fenced blocks."""
         result = []
         prev_blank = False
-        for line in lines:
-            is_blank = self._is_blank(line)
+        for line, in_code in zip(lines, self._code_lines(lines)):
+            is_blank = self._is_blank(line) and not in_code
             if is_blank and prev_blank:
                 continue
             result.append(line)
@@ -186,16 +212,9 @@ class MarkdownFormatter:
         return result
 
     def _to_jupyter_source(self, lines: List[str]) -> List[str]:
-        """Convert lines back to Jupyter source format."""
-        if not lines:
-            return []
-        result = []
-        for i, line in enumerate(lines):
-            if i < len(lines) - 1:
-                result.append(line + '\n')
-            else:
-                result.append(line + '\n' if line else line)
-        return result
+        """Convert lines back to Jupyter source format (ending unchanged)."""
+        text = '\n'.join(lines)
+        return text.splitlines(keepends=True)
 
 
 # =============================================================================
@@ -249,9 +268,11 @@ def cmd_format(notebook_path: str, dry_run: bool = False):
             continue
 
         original = cell['source']
+        if isinstance(original, str):
+            original = original.splitlines(keepends=True)
         formatted = formatter.format_source(original)
 
-        if formatted != original:
+        if ''.join(formatted) != ''.join(original):
             if not dry_run:
                 cell['source'] = formatted
             cells_modified += 1
@@ -261,7 +282,7 @@ def cmd_format(notebook_path: str, dry_run: bool = False):
             added = new_blanks - orig_blanks
             blank_lines_added += added
 
-            print(f"  Cell {i:2d}: +{added} blank lines")
+            print(f"  Cell {i:2d}: {added:+d} blank lines")
 
     if not dry_run and cells_modified > 0:
         helper.save()

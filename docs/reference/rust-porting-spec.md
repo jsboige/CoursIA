@@ -118,9 +118,10 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
   - **variables** : `ORTOOLS_PREFIX=/opt/ortools` — **au pluriel**, c'est le nom que lit le
     `build.rs` du crate (le commentaire de `lib.rs` écrit `ORTOOL_PREFIX` et est **erroné**) —
     puis `RUSTFLAGS='-Clink-arg=-lprotobuf'` ;
-  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il se
-    construit depuis GitHub (`cargo install --git https://github.com/evcxr/evcxr
-    evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
+  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il
+    s'installe depuis crates.io, à la version épinglée dans
+    [kernels-runtime.md](kernels-runtime.md#rust-notebooks-rust-via-evcxr)
+    (`cargo install --locked evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
     binaire `evcxr` à invoquer. `evcxr_jupyter` **écrase le kernelspec `rust`** à chaque
     démarrage : l'environnement est à réappliquer après chaque démarrage ;
   - **sortie parasite** : evcxr évalue la valeur de la dernière expression — une cellule code
