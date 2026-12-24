@@ -31,7 +31,7 @@ Deux signaux sont **non lisibles par API** et ne sont pas mesurés : le calendri
 - **Définition** : un groupe *rend* un exercice lorsqu'une PR relative à ce exercice (TP : vers `jsboige/CoursIA`, filtre fork ; fil rouge : vers le dépôt du cours) est ouverte ou mergée dans la fenêtre de rendu de la séance.
 - **Agrégats publiés** : nombre de groupes ayant rendu (numérateur), nombre de groupes déclarés (dénominateur), taux = numérateur / dénominateur, par carnet et par fenêtre.
 - **Dénominateur** : nombre de forks déclarés du cours (proxy mesuré dans l'inventaire — 14 à 23 forks par dépôt). La limite du proxy est déclarée : un fork créé mais jamais rendu compte au dénominateur ; un groupe non forké ne compte nulle part. Tant qu'une liste de groupes déclarée n'est pas versionnée, ce proxy est la seule base honnête.
-- **Fenêtres** : bucket sur la **date de dépôt** (`createdAt`) — une PR ouverte en S et mergée en S+3 compte dans la fenêtre de **S** ; la **fusion est mesurée séparément** (taux de fusion par fenêtre), jamais comme date de dépôt. Par séance déclarée quand le calendrier est lisible, par semaine sinon.
+- **Fenêtres** : bucket sur la **date de dépôt** (`createdAt`) — une PR ouverte en S et mergée en S+3 compte dans la fenêtre de **S** ; la **fusion est mesurée séparément** (taux de fusion par fenêtre), jamais comme date de dépôt. Par séance déclarée quand le calendrier est lisible, par semaine sinon. **v1.1 (2026-12-24)** : quand le calendrier des séances n'est pas lisible, la « semaine » devient une **semaine active** — une semaine civile où au moins 3 groupes du cours ont rendu — et non une semaine civile quelconque : voir §7.
 
 ### M2 — Décrochage
 
@@ -94,6 +94,14 @@ Reprise des non-objectifs de l'Epic, valables pour cette fille :
 - **v1.0 — 2026-12-17** : première version, écrite avant la première cohorte mesurée (au plus tard avant la rentrée du trimestre ECE, décision du 06/12). Les corrections de la revue du 17/12 (dates de dépôt, pagination des métadonnées, dénominateurs de M2/M3, censure des fenêtres, séance sans exercice, seuil des sous-cellules, exemple synthétique) sont intégrées **avant figeage** : la pré-enregistrement lie la version figée, pas le brouillon.
 - Toute modification ultérieure produit une **nouvelle version datée** ; l'ancienne reste publiée et citée dans les rapports qui l'utilisent.
 - Une métrique qui se révèle mauvaise est **remplacée**, pas corrigée à la marge : la correction rétroactive trahirait la pré-enregistrement.
+
+## 7. Version v1.1 — 2026-12-24 (fenêtres actives)
+
+**Motif mesuré** (lecture du 24/12, fille 3, #34547) : sur la cohorte EPITA printemps 2026, les rendus arrivent par à-coups (S17 : 28 comptes, S21 : 15, S23 : 22 ; 88 PR sur 94). Avec des semaines civiles, les 28 comptes de S17 ne rendent rien en S18 ni en S19 : la règle k = 2 les déclare tous en décrochage. La mesure porterait sur le calendrier, pas sur les apprenants. Avec les trois semaines actives pour fenêtres, 16 des 28 reviennent et 12 ne reviennent pas.
+
+**Changement unique** : quand le calendrier des séances n'est pas lisible, une **fenêtre** est une semaine civile où **au moins 3 groupes du cours ont rendu** (seuil §1), numérotées dans l'ordre chronologique. Les semaines sans activité ne créent pas de fenêtre. Tout le reste de v1.0 est inchangé : seuil de 3 groupes par sous-cellule, suppression complémentaire, censure des deux dernières fenêtres, k = 2, population ancrée de M2, dénominateur M1 des groupes déclarés, date de dépôt pour le bucket.
+
+**v1.0 reste publiée** ci-dessus et citée par les rapports qui l'utilisent. Les rapports produits à partir de cette version portent `version: v1.1`. L'organe `scripts/curriculum_metrics.py` implémente les deux modes (`--windows active` par défaut, `--windows civil` pour le contrôle négatif : sur la cohorte ci-dessus, les semaines civiles donnent bien 28 décrochages sur 28 en S17).
 
 ## Voir aussi
 
