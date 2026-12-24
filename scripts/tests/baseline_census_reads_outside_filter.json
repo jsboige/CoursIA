@@ -1317,6 +1317,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Config/Settings.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/FactorGraphHelper.cs",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_quarto_render_scope.py",
       "path": "MyIA.AI.Notebooks/Search/README.md",
       "resolution": "racine"
