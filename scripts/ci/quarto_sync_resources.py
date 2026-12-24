@@ -55,7 +55,7 @@ RENDER_DOCUMENT_SUFFIXES = (".ipynb", ".qmd", ".md")
 def delta_rows(base: str, head: str, repo_root: Path) -> list[tuple[str, str]]:
     """Return (status, path) pairs changed between base and head."""
     result = subprocess.run(
-        ["git", "diff", "--name-status", "--diff-filter=AM", base, head],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-status", "--diff-filter=AM", base, head],
         cwd=repo_root,
         check=True,
         capture_output=True,
