@@ -822,6 +822,26 @@ layout: default
 </div>
 </div>
 ---
+layout: default
+---
+
+# Backjumping et symétrie de valeur
+
+Mesuré par `gen_france_csp.py`, instance à 2 couleurs (insatisfiable : cycle impair Paris → Reims → Lille), recherche sans forward checking.
+
+| Méthode | Nœuds | Retours arrière | Sauts |
+|---|---|---|---|
+| Backtracking chronologique | 14 | 13 | 0 |
+| + bris de symétrie de valeur | 7 | 7 | 0 |
+| + backjumping | 7 | 2 | 5 |
+| Backjumping + symétrie | 7 | 2 | 5 |
+
+- **Symétrie de valeur** : la première ville est fixée à une couleur — les permutations de couleurs décrivent la même coloration, l'arbre est divisé par deux.
+- **Backjumping** : quand une ville échoue, on revient à la ville responsable du conflit, pas à la précédente — 5 sauts, 2 retours arrière seulement.
+- Combinées, les deux techniques donnent ici le même résultat : le gain ne se cumule pas sur ce graphe.
+- À 3 couleurs, le MRV résout le graphe en une passe (20 nœuds, 0 retour arrière) : ces techniques ne gagnent rien quand la recherche ne revient jamais en arrière.
+
+---
 layout: section
 ---
 
@@ -2495,7 +2515,7 @@ graph TD
 
 
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb">01-5-Edition-Image-Prompt.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb">Image-01-5-Edition-Image-Prompt-Python.ipynb</a>.</p>
 ---
 
 

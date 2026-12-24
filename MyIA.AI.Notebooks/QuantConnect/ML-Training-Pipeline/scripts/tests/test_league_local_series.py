@@ -1,4 +1,4 @@
-"""Tests for league_local_series.py (#28992, #29376) on synthetic series, without network."""
+"""Tests for league_local_series.py (#28992, #29376, #34206) on synthetic series, without network."""
 
 from __future__ import annotations
 
@@ -79,10 +79,14 @@ def test_main_writes_a_series_league_correlation_reads(candidate, monkeypatch, t
     assert "MMS.PA_x.csv" in prov["closes"] and len(prov["series_sha256"]) == 64
 
 
-def test_league_members_hold_both_candidates_as_local_series():
+def test_league_members_hold_both_rotations_as_local_series():
+    # The published measures read the series of `etf-rotation` on its first universe (#28992).
+    # `etf-rotation-v2` (#34206) joins the matrix when its own series is deposited.
     members = {m["id"]: m for m in lc.load_members()}
-    for candidate, spec in lls.CANDIDATES.items():
+    for candidate, issue in (("etf-rotation", 28992), ("canary-rotation", 29376)):
         m = members[candidate]
         assert m["kind"] == "local" and m["role"] == "candidate"
-        assert m["issue"] == spec["issue"]
-        assert m["trace"].startswith(f"{spec['issue']}-")
+        assert m["issue"] == issue and m["trace"].startswith(f"{issue}-")
+    for candidate in set(lls.CANDIDATES) & set(members):
+        assert members[candidate]["issue"] == lls.CANDIDATES[candidate]["issue"]
+    assert "etf-rotation" not in lls.CANDIDATES    # its old universe is no longer computable

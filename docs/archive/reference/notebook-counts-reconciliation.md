@@ -80,7 +80,7 @@ RESEARCH_DIR_KEYWORDS = {"research", "archive", "examples", "partner-course"}
 |-------|-------:|---------:|----------:|-----------:|-------|
 | CaseStudies | 6 | 6 | 6 | 0 | — |
 | GameTheory | 55 | 55 | 50 | **−5** | `GameTheory-8` + `8b` + `8c` non-curés (nouveaux 2026-07-23) |
-| GenAI | 144 | 144 | 141 | **−3** | `Image/examples/{history-geography,literature-visual,science-diagrams}.ipynb` (EXCLUDE_PEDAGOGICAL) |
+| GenAI | 144 | 144 | 141 | **−3** | `Image/examples/Image-{history-geography,literature-visual,science-diagrams}-Python.ipynb` (EXCLUDE_PEDAGOGICAL) |
 | GradeBook.ipynb (TOP) | 1 | 1 | 0 | −1 | TOP non-curé par design |
 | IIT | 37 | 37 | 37 | 0 | — |
 | ML | 47 | 47 | 47 | 0 | — |
@@ -100,9 +100,9 @@ Les 3 notebooks GenAI/Image/examples présents sur disque mais absents du catalo
 
 | Path | Status forensic | Status catalogue | Règle |
 |------|----------------|------------------|-------|
-| `GenAI/Image/examples/history-geography.ipynb` | A_ALL_EXEC_OK (12 code, 12 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
-| `GenAI/Image/examples/literature-visual.ipynb` | A_ALL_EXEC_OK (12 code, 12 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
-| `GenAI/Image/examples/science-diagrams.ipynb` | A_ALL_EXEC_OK (16 code, 16 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
+| `GenAI/Image/examples/Image-history-geography-Python.ipynb` | A_ALL_EXEC_OK (12 code, 12 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
+| `GenAI/Image/examples/Image-literature-visual-Python.ipynb` | A_ALL_EXEC_OK (12 code, 12 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
+| `GenAI/Image/examples/Image-science-diagrams-Python.ipynb` | A_ALL_EXEC_OK (16 code, 16 exec) | absent (path contains `examples`) | EXCLUDE_PEDAGOGICAL |
 
 **Pas un bug** : la règle est intentionnelle. Les `examples/` sont des **démonstrations techniques** (showcases ComfyUI/Qwen) sans valeur pédagogique au sens catalogue (`issue_pr_associee`, `owner_logique`, etc.). Ils restent visibles dans le forensic scan = signal qu'ils existent et sont sains.
 
