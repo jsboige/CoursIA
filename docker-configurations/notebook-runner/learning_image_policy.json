@@ -40,6 +40,14 @@
     }
   ],
   "_bounds_rule": "Une borne declaree ici remplace, POUR L'IMAGE SEULEMENT, la borne que le manifeste consolide porte pour ce paquet. Elle ne modifie ni le manifeste ni les fichiers d'exigences des series : la serie IIT garde `numpy<2` pour `pyemd`/`pyphi`, dont l'env dedie a besoin. L'emetteur (`scripts/notebook_tools/emit_learning_requirements.py`) applique ces bornes en marquant l'origine `politique:borne` ; une borne sans spec, qui nomme un paquet absent du manifeste ou vise un paquet ecarte est une ERREUR, pas une declaration ignoree.",
+  "taille": {
+    "plafond_octets": 12000000000,
+    "unite_mesure": "somme des donnees de couches DECOMPRESSEES, mesuree par scripts/ci/check_learning_image_size.py sur l'export `docker save` (en-tetes du tar de chaque couche, decompressee en flux). NE PAS utiliser `docker image inspect .Size` : sous le stockeur containerd, c'est la somme des blobs COMPRESSES (mesure du 2026-12-24 : 3,90 Gio contre 11,38 Gio extraits).",
+    "calcul": "Le disque racine d'un Codespace `basicLinux32gb`/`standardLinux32gb` fait 29 Gio, avec 14 Gio libres au moment de l'echec mesure (df /dev/root : 15 Gio utilises, 14 Gio disponibles, conteneur de recovery). Docker telecharge les couches compressees puis les extrait : l'image publiee pese 3,86 Gio compresses (25 couches, mesure du registre le 2026-12-24) et 11,38 Gio de donnees tar decompressees, dont 4,19 Gio pour la seule couche du verrou uv, ou l'extraction a echoue a 1,513 Go. Le plafond de 12,0 Go (11,18 Gio) laisse une marge au-dessus de la taille actuelle (11,38 Gio de tar, qui compte les liens durs une fois par couche comme le fait .Size) sans laisser l'image croitre jusqu'au point de rupture mesure. Le chiffre n'est pas une garantie d'espace Codespaces : l'occupation du disque par l'hote varie, et seule la creation d'un Codespace reel apres publication tranchera.",
+    "motif": "Quand l'image depasse la place disponible, Codespaces ouvre un conteneur de recovery VIDE : l'apprenant voit un Codespace 'Available' sans Jupyter ni noyau. Le defaut doit etre vu en CI, pas a l'ouverture du Codespace.",
+    "source": "issue #27547 ; mesure du 2026-12-24 : df dans le Codespace en echec (`/dev/root` 29 Gio, 14 Gio libres), journal `failed to register layer: ... no space left on device` sur la couche `9f13e31abc08` ; mesure du registre ghcr.io : 25 couches, 4 146 765 237 octets compresses, 12 219 720 704 octets de donnees tar ; `docker image inspect` sur l'image reconstruite avant reduction : 4 185 098 800 octets (somme des blobs stockes par le constructeur local)",
+    "_a_mesurer_apres_publication": "La creation reelle d'un Codespace : df du disque racine apres extraction reussie. Le plafond sera revu avec cette mesure, pas avant."
+  },
   "extras": {
     "eth-tester": [
       "py-evm"
