@@ -448,6 +448,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
@@ -523,7 +524,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb` | Lean | python3 | - | - |
