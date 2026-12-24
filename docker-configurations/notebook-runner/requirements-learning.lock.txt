@@ -4,8 +4,8 @@
 # manifeste consolide du pli 1.1 (#27544). L'image installe CE fichier :
 # versions exactes et empreintes, aucune resolution a l'execution.
 #
-# manifeste-dependances.json sha256 : c7f943ac5ab5504dba78a95649be2b6f8df5cd7f0fa29d2b41f12cbed6698b81
-# requirements-learning.txt   sha256 : eca0e1300f7fdfb847a84056dd1dfe46a4d20b79ee160d49e70dbe685f986c4f
+# manifeste-dependances.json sha256 : 7377d5ee75e9858247c741ef7396862ff7ea0c4b5a1615e283d02def95e84ca8
+# requirements-learning.txt   sha256 : 9571bb5e120e5552e11d8bb822c65dece476361982bfd6f2c1233bc8ab269c63
 #
 # Ces empreintes sont mesurees sur la forme **versionnee** (LF) des sources.
 # Sur un poste Windows, un checkout `core.autocrlf=true` rend le fichier
@@ -14,7 +14,7 @@
 # `.gitattributes` (`text eol=lf` sur le manifeste et les deux fichiers de
 # l'image) ecarte l'ecart : le working tree porte les memes octets que le
 # blob, sur Linux comme sur Windows. Le digest du manifeste ci-dessus est
-# donc celui du blob versionne (mesure du 2026-12-23).
+# donc celui du blob versionne (mesure du 2026-12-24).
 #
 # Commande de regeneration (dans docker-configurations/notebook-runner/) :
 #   python ../../scripts/notebook_tools/curriculum/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt

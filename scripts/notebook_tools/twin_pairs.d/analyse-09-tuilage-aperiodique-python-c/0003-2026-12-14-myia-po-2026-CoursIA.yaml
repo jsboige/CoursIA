@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: 337a24fc680a6fc12ba5ab71f8cadbe29349903c
+csharp_sha: e1f5502126a7bfe57fb37ba310f4a870f1b56fb8
+content_python_sha: d3bf6a37309920324b8f6ce86c045330acddee40ee9d9be2708a07f901dae906
+content_csharp_sha: 7b038a32753ef9a1fd974c3517473555c82146ac15923fd4ac50cab6619024c7
+reason: 'Campagne #16231 : referents reecrits par surface (lien de navigation), aucun
+  changement de code executable ni de sortie. Audit firsthand : seules des cellules
+  markdown changent cote C# ; le cote Python a ete renomme (ANALYSE-08/09 sans suffixe
+  de noyau -> -Python), le fichier de paire reprend donc le slug canonique du nouveau
+  nom.'
+audit_kind: measured

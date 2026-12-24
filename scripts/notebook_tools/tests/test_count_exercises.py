@@ -1368,7 +1368,7 @@ class TestCorpusScope:
         in_legacy_dir = tmp_path / "RDF.Net-Legacy" / "RDF.Net.ipynb"
         assert _classify(in_legacy_dir, standard_threshold=3, root=tmp_path) == ("legacy", None)
 
-        legacy_named = tmp_path / "GenAI-Image" / "04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb"
+        legacy_named = tmp_path / "GenAI-Image" / "Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb"
         kind, threshold = _classify(legacy_named, standard_threshold=3, root=tmp_path)
         assert kind == "standard"
         assert threshold == 3
@@ -1713,7 +1713,7 @@ class TestD01CompletedSolutionWithTodo:
             # the body). Now generalized to ``^\s*<name>\s*=\s*None\b`` for
             # any identifier, so a 6-cell stub with these shapes is
             # recognized as a stub without further reduction.
-            # AEV 13b_Agent_Evaluation cell 18 -- ``resultat = None`` form:
+            # AEV Texte-13b-Agent_Evaluation-Python cell 18 -- ``resultat = None`` form:
             "# Exercice 1 : verificateur deterministe.\n"
             "# TODO etudiant : complete verificateur\n"
             "def verificateur(code, probleme):\n"

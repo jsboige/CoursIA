@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: bcee750df494bcd45d14d14b518c18dc82ad3fbc
+csharp_sha: 0b432e34510a7da8492a66d5b62f95f97e02169c
+content_python_sha: 8cf07c4df977adbe83afd83a979836dbcbe34e97a317ca5130b5d553edcc67d2
+content_csharp_sha: 6bd41dc76b856c20b723058f598071069071dcc7523afbc15b22d578d3f80b99
+reason: 'Reponse a la review ai-01 sur #34048 : suppression des comptes de fichiers/lignes
+  dans la cellule 30 des deux cotes (garde de perimetre) et ids de cellules ajoutes
+  ; contenu de la chronologie inchange (15 evenements, effectifs 3/7/5, inventaire
+  20/11).'
+audit_kind: manual

@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Tweety
-pedagogical_count: 39
-breakdown: Tweety=39
-maturity: BETA=37, ALPHA=2
+pedagogical_count: 40
+breakdown: Tweety=40
+maturity: BETA=38, ALPHA=2
 -->
 
 **Ce que vous y apprenez.** Cette série découvre l'intelligence artificielle symbolique avec [TweetyProject](https://tweetyproject.org/). TweetyProject est une collection de bibliothèques Java couvrant plusieurs domaines. Le décompte exact des notebooks et leur maturité figurent dans le catalogue généré ci-dessus ; la série cible la version **Tweety 1.30**.
@@ -468,11 +468,17 @@ Les notebooks listés ci-dessous importent le module d'initialisation `tweety_in
 | `Tweety-02d-FOL-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
 | `Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
 | `Tweety-03b-Modal-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
-| `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
+| `Tweety-04-Belief-Revision-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-05-Abstract-Argumentation-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-06-Structured-Argumentation-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
+| `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-07b-Ranking-Probabilistic-Python.ipynb` | 3 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-08-Agent-Dialogues-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-09-Preferences-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-10-MLN-Python.ipynb` | 1 | `from tweety_init import init_tweety` |
 | `Tweety-11-Causal-Python.ipynb` | 4 | `from tweety_init import init_tweety` |
 
-Les autres notebooks Python de la série configurent la JVM eux-mêmes, dans une cellule de code dédiée — c'est le cas de `Tweety-09-Preferences-Python.ipynb` (cellule 1, « Initialisation JVM Tweety + Outils Externes »). `Tweety-05d-Stable-Synthesis-Lean-Python.ipynb` n'utilise pas la JVM.
+Les autres notebooks Python de la série configurent la JVM eux-mêmes, dans une cellule de code dédiée : `Tweety-01-Setup-Python.ipynb` (section 1.6), `Tweety-02-Basic-Logics-Python.ipynb`, `Tweety-03-Advanced-Logics-Python.ipynb`, `Tweety-05e-Propositional-Lab-Lean-Python.ipynb` et `Tweety-12-Grounded-Via-TweetyProject-Python.ipynb` (cellule 2). `Tweety-02f-Modal-Zoo-Lean-Python.ipynb`, `Tweety-05b-Argumentation-Lean.ipynb` et `Tweety-05d-Stable-Synthesis-Lean-Python.ipynb` n'utilisent pas la JVM.
 
 ### Outils externes : script de téléchargement
 

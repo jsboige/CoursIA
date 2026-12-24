@@ -6026,9 +6026,9 @@ disjonction-liée naïve explose dès la construction).
 ***
 
 *Série SMT / Z3.Linq — voir le [README](README.md) pour le parcours complet.*",,,,,,,,81a764bb96a5644e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,a6f26a1c,markdown,fr,c426cabe92163bd2,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,a6f26a1c,markdown,fr,ccb34ed78bf8b3eb,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
 
-[10 — Génération de témoins →](10_Witness_Generation_Automata.ipynb)
+[10 — Génération de témoins →](Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)
 
 **Le maillon final du bloc meal-planner.** La modélisation déclarative ([06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)) a posé les modèles du planificateur sur un corpus jouet ; la couche de données ([07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) a construit le corpus réel — recettes RecipeML appariées à Ciqual ANSES 2025 **sans faux positifs** et agrégées **pondérées par la masse**. Ce notebook branche enfin le solveur sur ces données réelles, et y rencontre le problème que les corpus jouets masquaient : à l'échelle, l'encodage naïf explose dès la **construction**, l'encodage le plus **compact** (théorie des tableaux) devient **insoluble**, et seul l'encodage **one-hot pseudo-booléen** se construit instantanément et se résout.
 
@@ -6046,7 +6046,7 @@ Le livre traite ce choix d'encodage en deux endroits, sans jamais mesurer le cas
 
 Aucune instance n'est reprise à l'identique : l'ouvrage découpe un jouet de carton en plaques, le carnet compose des menus, et aucune donnée n'est commune. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq — laquelle n'offre pas les contraintes pseudo-booléennes, ce qui oblige le carnet à passer par l'API brute pour cette comparaison, et c'est là qu'il trouve l'écart de neuf fois entre la contrainte native et son expansion.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,c426cabe92163bd2,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,ccb34ed78bf8b3eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,228ddea8,markdown,fr,18542273ea96ab18,"## Objectifs d'apprentissage
 
 - Consommer la **couche de données** construite par le notebook 07 (cache JSON : vecteurs nutritionnels **pondérés par la masse**, appariement curé sans faux positifs).
@@ -6458,7 +6458,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-
 
 Ce notebook clôt l'arc du planificateur de repas : [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) pose les modèles Z3 sur un corpus jouet, [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) construit la couche de données réelle Ciqual × RecipeML, [08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) pousse le théorème patient en capstone déclaratif, et ce notebook fait converger le problème fidèle à l'échelle réelle. La leçon structurante : la puissance du solveur Z3 ne compense **pas** un mauvais encodage — c'est la reformulation **one-hot pseudo-booléenne** qui fait converger le planificateur (les fenêtres nutritionnelles patient deviennent des contraintes cardinales pondérées natives `MkPBGe`/`MkPBLe`, et l'espace de recherche rétrécit aux sélecteurs booléens plutôt qu'à l'énumération disjonctive des compositions). La même leçon d'encodage vaut pour tout problème combinatoire où le corpus grossit.
 ",,,,,,,,b73e7f7f023839a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,13e003ad,markdown,fr,19160bdc167a7be0,"# 10 — Générer un témoin depuis `A & ~B` (fork Automata vivant)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,13e003ad,markdown,fr,19160bdc167a7be0,"# 10 — Générer un témoin depuis `A & ~B` (fork Automata vivant)
 
 [← 09 — Convergence à l’échelle](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) | [11 — Ordonnancement Job Shop →](Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb)
 
@@ -6500,7 +6500,7 @@ La même question est posée, et résolue autrement, au chapitre 6 « Regular ex
 Aucune instance n'est reprise à l'identique : le motif de l'ouvrage impose un chiffre, une suite de lettres et une terminaison, le carnet travaille sur des motifs de lettres et de chiffres, et la politique de mot de passe n'apparaît nulle part dans le livre. L'ouvrage produit son témoin par exécution symbolique, le carnet par l'algèbre des automates puis par la théorie des chaînes de SMT-LIB, en C# avec la liaison Z3.Linq.
 
 Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,19160bdc167a7be0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,76086898,code,fr,a3172888c69408b3,"// Le fork est déployé en submodule sibling (Windows/PowerShell : scripts/environment/automata-build-deploy.ps1 ;
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,76086898,code,fr,a3172888c69408b3,"// Le fork est déployé en submodule sibling (Windows/PowerShell : scripts/environment/automata-build-deploy.ps1 ;
 // Linux/macOS : scripts/environment/automata-build-deploy.sh — jumeau cross-platform, mêmes commandes dotnet).
 // .deploy/ contient Microsoft.Automata.dll (pure-managed, fork net8.0) + sa dépendance System.CodeDom.
 #r ""../Automata/.deploy/System.CodeDom.dll""
@@ -6514,7 +6514,7 @@ using Microsoft.Automata;
 using Microsoft.Automata.Rex;
 
 Console.WriteLine(""Imports OK — fork Automata (surface &/~ + témoin non-capé) chargé."");",,,,,,,,a3172888c69408b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,bbc5abdb,markdown,fr,01cab8da7742c8eb,"## 1. Reconnaître vs produire — trois outils, trois rôles
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,bbc5abdb,markdown,fr,01cab8da7742c8eb,"## 1. Reconnaître vs produire — trois outils, trois rôles
 
 | Outil | Question répondue | Direction |
 |-------|-------------------|-----------|
@@ -6524,12 +6524,12 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb
 
 Les trois sont complémentaires. RexEngine occupe la case que RE# laisse vide : il **fabrique** un mot du langage, et — grâce au fork — depuis un langage décrit avec `&` et `~`.
 Le carnet [Search-10 — Automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) construit cette même notion depuis zéro (classe `SymbolicAutomaton` sur prédicats Z3) : à lire avant celui-ci si l'on veut voir l'automate symbolique **se construire** avant de le voir produire un témoin.",,,,,,,,01cab8da7742c8eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0839c0fe,markdown,fr,7641e018414f5eab,"## 2. L'algèbre `CharSetSolver` — des BDD sur l'alphabet
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,0839c0fe,markdown,fr,7641e018414f5eab,"## 2. L'algèbre `CharSetSolver` — des BDD sur l'alphabet
 
 Sous le capot, un langage régulier est un **automate dont les transitions sont étiquetées par des ensembles de caractères**. Ces ensembles ne sont pas stockés en clair mais comme **BDD** (*Binary Decision Diagrams*) — une représentation compacte et canonique des prédicats booléens sur les bits d'un caractère.
 
 `CharSetSolver(BitWidth.BV7)` travaille sur **7 bits = 128 caractères ASCII**. C'est l'*algèbre* partagée par tout le pipeline : convertir une regex en automate, intersecter, complémenter, tester l'appartenance. **Retenez ce mot — « algèbre partagée » — il reviendra au §6.**",,,,,,,,7641e018414f5eab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,e45df611,code,fr,d2e2afcd1b65e75c,"// Construire un automate depuis une regex, puis tester l'appartenance.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,e45df611,code,fr,d2e2afcd1b65e75c,"// Construire un automate depuis une regex, puis tester l'appartenance.
 // API correcte : solver.Accepts(automate, chaine)  (et NON automate.Accepts).
 var solver = new CharSetSolver(BitWidth.BV7);
 
@@ -6539,14 +6539,14 @@ var uneMinuscule = solver.Convert(""^[a-z]$"", RegexOptions.None)
 
 foreach (var s in new[] { ""a"", ""Z"", ""5"", ""ab"" })
     Console.WriteLine($""  Accepts(\""{s}\"") = {solver.Accepts(uneMinuscule, s)}"");",,,,,,,,d2e2afcd1b65e75c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,3d989aa5,markdown,fr,9e40dd53627274a1,"## 3. L'opérateur de surface `&` — intersection dans la syntaxe
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,3d989aa5,markdown,fr,9e40dd53627274a1,"## 3. L'opérateur de surface `&` — intersection dans la syntaxe
 
 Le fork branche `&` **en tête du parser regex** : `A&B` est analysé comme l'**intersection** des deux langages, et câblé sur `Automaton.Intersect`. Pas de manipulation manuelle d'automates : on l'écrit, c'est tout.
 
 Exemple canonique : `^[ab]$ & ^[bc]$`. Un caractère unique qui est *(a ou b)* **et** *(b ou c)* ne peut être que **`b`** — l'intersection est le singleton `{b}`.
 
 > **Pourquoi les ancres `^…$` ?** Une regex .NET non ancrée signifie *« la chaîne **contient** un tel caractère »* : `[ab]` ≡ `.*[ab].*`. Sans ancres, `[ab]&[bc]` accepterait `""ac""` (contient `a` *et* `c`). Les ancres bornent la longueur et donnent un témoin propre et lisible.",,,,,,,,9e40dd53627274a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0c3818be,markdown,fr,3fc9ddffe6812529,"### Pourquoi `&` et `~` marchent — la fermeture des langages réguliers
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,0c3818be,markdown,fr,3fc9ddffe6812529,"### Pourquoi `&` et `~` marchent — la fermeture des langages réguliers
 
 Écrire `A & ~B` revient à **combiner** des langages par intersection (`&`) et complément (`~`). Cela n'a de sens que parce que les langages réguliers possèdent une propriété fondamentale : ils sont **fermés** sous ces opérations (théorème de Kleene). Concrètement, l'union (∪), l'intersection (∩) et le complément (¬) de langages réguliers sont **encore des langages réguliers** — on dit que les langages réguliers forment une **algèbre de Boole**.
 
@@ -6558,7 +6558,7 @@ C'est ce fondement qui garantit que `A & ~B` reste un langage régulier, donc **
 > - **`RemoveEpsilons`** — supprimer les transitions « epsilon » (vides).
 >
 > Ces opérations rendent l'intersection et le complément **effectivement calculables** : on ne se contente pas de savoir que *le résultat existe* (fermeture), on le *construit* en pratique. Les détails algorithmiques relèvent d'un cours d'automates ; ici on consomme le résultat.",,,,,,,,3fc9ddffe6812529,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,e5f6a7b8,markdown,fr,db335dd5662bac06,"### Pipeline du motif `A & ~B` — vue d'ensemble
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,e5f6a7b8,markdown,fr,db335dd5662bac06,"### Pipeline du motif `A & ~B` — vue d'ensemble
 
 Le diagramme ci-dessous illustre comment deux expressions régulières se combinent pour produire un témoin via l'intersection et le complément :
 
@@ -6581,7 +6581,7 @@ flowchart TB
 ```
 
 **Pourquoi ça fonctionne** : les langages réguliers sont fermés sous l'intersection (`&`) et le complément (`~`). Le résultat `A & ~B` est donc **lui-même régulier** — un automate fini existe pour le représenter, et `GenerateMember` peut en extraire un mot accepté (le témoin).",,,,,,,,db335dd5662bac06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,82374f96,code,fr,f8251f3207a85b6b,"// ""[ab] & [bc]"" ancré = le singleton {b}. On construit via le solveur et on vérifie.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,82374f96,code,fr,f8251f3207a85b6b,"// ""[ab] & [bc]"" ancré = le singleton {b}. On construit via le solveur et on vérifie.
 var inter = solver.Convert(""^[ab]$&^[bc]$"", RegexOptions.None)
                   .RemoveEpsilons().Determinize().Minimize();
 
@@ -6593,14 +6593,14 @@ var engine = new RexEngine(BitWidth.BV7);
 var interAut = engine.CreateFromRegexes(""^[ab]$&^[bc]$"");
 string temoinInter = engine.GenerateMember(interAut);
 Console.WriteLine($""  Témoin de (^[ab]$ & ^[bc]$) = \""{temoinInter}\"""");",,,,,,,,f8251f3207a85b6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,4dabb355,markdown,fr,69ff0a00126e8e69,"## 4. L'opérateur de surface `~` — complément, et le motif `A & ~B`
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,4dabb355,markdown,fr,69ff0a00126e8e69,"## 4. L'opérateur de surface `~` — complément, et le motif `A & ~B`
 
 `~A` est le **complément** de *A* : tout ce qui n'est **pas** dans *A*. Combiné à `&`, on obtient le motif vedette **`A & ~B`** : *« dans A, mais pas dans B »*.
 
 Exemple : `^[a-z]$ & ~[aeiou]` = une lettre minuscule **qui n'est pas une voyelle** = une **consonne**.
 
 > **Précédence de `~` — un piège à connaître.** `~` se lie à l'**atome qui suit immédiatement** (une classe `[…]`, une ancre, ou un groupe `(…)`). Pour complémenter une **séquence**, il faut **parenthéser** : `~(.*motif.*)` et non `~.*motif.*` (ce dernier ne complémente que le `.` et laisse passer le motif). On exploitera cette règle au §8.",,,,,,,,69ff0a00126e8e69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,a541f2e0,code,fr,909351a1add9ee3b,"// A & ~B : une minuscule (A) qui n'est pas une voyelle (~B) = une consonne.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,a541f2e0,code,fr,909351a1add9ee3b,"// A & ~B : une minuscule (A) qui n'est pas une voyelle (~B) = une consonne.
 var consonne = engine.CreateFromRegexes(""^[a-z]$&~[aeiou]"");
 
 foreach (var s in new[] { ""a"", ""e"", ""t"", ""z"" })
@@ -6608,7 +6608,7 @@ foreach (var s in new[] { ""a"", ""e"", ""t"", ""z"" })
 
 string temoinConsonne = engine.GenerateMember(consonne);
 Console.WriteLine($""  Témoin de (^[a-z]$ & ~[aeiou]) = \""{temoinConsonne}\"" (une consonne)"");",,,,,,,,909351a1add9ee3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,d4128fa0,markdown,fr,1a67bfecd6fac277,"## 5. Le moteur de témoin — le chemin sûr
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,d4128fa0,markdown,fr,1a67bfecd6fac277,"## 5. Le moteur de témoin — le chemin sûr
 
 `RexEngine.GenerateMember(automate)` effectue une **marche aléatoire** sur l'automate déterministe et renvoie un mot accepté. Deux règles d'usage :
 
@@ -6622,7 +6622,7 @@ var aut    = engine.CreateFromRegexes(""...&~..."");  // surface &/~
 string w   = engine.GenerateMember(aut);            // témoin
 bool ok    = engine.Solver.Accepts(aut, w);         // vérification
 ```",,,,,,,,1a67bfecd6fac277,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,11e49691,code,fr,89ef1821301db943,"// Vérification systématique : tout témoin généré doit être accepté par son propre automate.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,11e49691,code,fr,89ef1821301db943,"// Vérification systématique : tout témoin généré doit être accepté par son propre automate.
 string CheckTemoin(RexEngine eng, string regex)
 {
     var aut = eng.CreateFromRegexes(regex);
@@ -6634,14 +6634,14 @@ string CheckTemoin(RexEngine eng, string regex)
 Console.WriteLine(CheckTemoin(engine, ""^[ab]$&^[bc]$""));
 Console.WriteLine(CheckTemoin(engine, ""^[a-z]$&~[aeiou]""));
 Console.WriteLine(CheckTemoin(engine, ""^[0-9]{4}$&~(.*0.*)""));  // 4 chiffres sans aucun zéro",,,,,,,,89ef1821301db943,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,f4ed7a37,markdown,fr,f8bda7f0f4090ca1,"## 6. Le piège du solveur croisé — une leçon sur l'identité d'algèbre
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,f4ed7a37,markdown,fr,f8bda7f0f4090ca1,"## 6. Le piège du solveur croisé — une leçon sur l'identité d'algèbre
 
 Que se passe-t-il si on construit l'automate avec **un** `CharSetSolver` puis qu'on demande le témoin à un `RexEngine` qui en possède **un autre** ? Les BDD des deux solveurs ne partagent **aucune identité de terminal** : la descente dans l'algèbre échouerait.
 
 Le fork (#2979, étape 4) transforme cette situation en **`ArgumentException` claire et actionnable** — au lieu de l'historique `NullReferenceException` cryptique au fond de `BDDAlgebra.Choose`. **Ce n'est pas un bug, c'est une garde** : le message vous dit exactement quoi faire.
 
 > On enveloppe la démonstration dans un `try/catch` : le notebook s'exécute de bout en bout (la garde est *attendue*, pas une panne).",,,,,,,,f8bda7f0f4090ca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,4590ac3f,code,fr,0fb116653c1ae22e,"// MAUVAIS chemin : automate bâti avec un solveur externe, témoin demandé à un autre moteur.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,4590ac3f,code,fr,0fb116653c1ae22e,"// MAUVAIS chemin : automate bâti avec un solveur externe, témoin demandé à un autre moteur.
 var solveurExterne = new CharSetSolver(BitWidth.BV7);
 var moteur = new RexEngine(BitWidth.BV7);   // possède un solveur DIFFÉRENT
 var autExterne = solveurExterne.Convert(""[ab]+"", RegexOptions.None)
@@ -6661,12 +6661,12 @@ catch (ArgumentException ex)
 // BON chemin : construire via le moteur lui-même.
 var autSafe = moteur.CreateFromRegexes(""[ab]+"");
 Console.WriteLine($""  Correction → CreateFromRegexes : témoin = \""{moteur.GenerateMember(autSafe)}\"""");",,,,,,,,0fb116653c1ae22e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,35c6807d,markdown,fr,428a15252cde397d,"## 7. Émettre la formule SMT-LIB — `re.inter` / `re.comp`
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,35c6807d,markdown,fr,428a15252cde397d,"## 7. Émettre la formule SMT-LIB — `re.inter` / `re.comp`
 
 Le même motif `A & ~B` se **traduit en théorie des chaînes SMT-LIB**, le langage des solveurs comme Z3. Le fork expose `RegexToSMTConverter` (rendu **public** pour ce notebook, #2979 étape 6) : il convertit une regex de surface en expression SMT, où `&` devient `re.inter` et `~` devient `re.comp`.
 
 C'est le pont entre les deux mondes du cours : la **syntaxe regex** d'ici et la **contrainte SMT** des notebooks Z3 01–09.",,,,,,,,428a15252cde397d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,527386f5,code,fr,5838019ca837105c,"var conv = new RegexToSMTConverter(BitWidth.BV7);
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,527386f5,code,fr,5838019ca837105c,"var conv = new RegexToSMTConverter(BitWidth.BV7);
 
 foreach (var regex in new[] { ""[ab]&~[bc]"", ""[a-z]&~[aeiou]"" })
 {
@@ -6674,14 +6674,14 @@ foreach (var regex in new[] { ""[ab]&~[bc]"", ""[a-z]&~[aeiou]"" })
     Console.WriteLine($""SMT-LIB : {conv.ConvertRegex(regex)}"");
     Console.WriteLine();
 }",,,,,,,,5838019ca837105c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9666d8f0,markdown,fr,9a966779a4e34946,"## 7b. Fermer la boucle — **résoudre** le SMT-LIB avec Z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,9666d8f0,markdown,fr,9a966779a4e34946,"## 7b. Fermer la boucle — **résoudre** le SMT-LIB avec Z3
 
 Le §7 *émet* la formule ; mais une formule SMT-LIB n'a de valeur que si un solveur la **résout**. C'est exactement ce que font les notebooks 01–09 : on referme ici la boucle **émettre → résoudre** en injectant la sortie du convertisseur dans **Z3** (`ParseSMTLIB2String`), puis en extrayant un **témoin**.
 
 Le convertisseur émet la **théorie des chaînes SMT-LIB 2.6** (`str.to_re`, `re.range`, `re.inter`, `re.comp`, `(_ re.loop m n)`) — le dialecte que Z3 consomme réellement. La requête de témoin est `(str.in_re w R)` : *« trouve un mot complet `w` du langage `R` »*. Chaque témoin est ensuite **re-vérifié indépendamment** par RE# (`Regex.IsMatch`), comme au §8.
 
 > **Deux moteurs, un même langage.** Le §5 produit le témoin par marche aléatoire sur l'automate (chemin DFA) ; ici Z3 le produit par résolution de contraintes (chemin SMT). Les deux acceptent la **même** description `A & ~B` — et Z3, comme le fork, n'a **pas** le plafond historique de ~21 caractères (cf §9).",,,,,,,,9a966779a4e34946,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,c5a84be8,code,fr,da4e7c5d7be63150,"// Émettre ne suffit pas : on **résout** réellement le SMT-LIB produit au §7.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,c5a84be8,code,fr,da4e7c5d7be63150,"// Émettre ne suffit pas : on **résout** réellement le SMT-LIB produit au §7.
 // Le convertisseur (modernisé, #2979) émet la théorie des chaînes SMT-LIB 2.6 que Z3
 // consomme directement. On injecte sa sortie dans Z3 via ParseSMTLIB2String et on
 // extrait un témoin — le pendant Z3 (sans plafond) du moteur DFA des §5–§9.
@@ -6727,7 +6727,7 @@ using (var ctx = new Context())
     string t30 = ResoudreSMT(ctx, smt30);
     Console.WriteLine($""  [a-z]{{30}}        → témoin Z3 (len={t30?.Length}) re-vérifié(RE#)={Regex.IsMatch(t30, ""^[a-z]{30}$"")}"");
 }",,,,,,,,da4e7c5d7be63150,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,veanes-z3-monadic,markdown,fr,7a48f37686f63917,"## 7c. Quand `re.inter` tient l'echelle - la decomposition monadique
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,veanes-z3-monadic,markdown,fr,7a48f37686f63917,"## 7c. Quand `re.inter` tient l'echelle - la decomposition monadique
 
 Le 7b resout `A & ~B` sur de **petits** langages (un caractère, une trentaine). Mais `re.inter` **materialise l'espace croise** des langages intersectes, et cet espace **explose** quand les contraintes se chevauchent. Le notebook [Sudoku-13](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) le mesure : l'intersection 10-way d'une ligne, emise en `re.inter` *fondu*, fait `unknown` ; la **même** contrainte eclatee en `str.contains` par chiffre **atterrit** la grille 9x9.
 
@@ -6739,7 +6739,7 @@ La théorie qui tranche est la **decomposition monadique** de Veanes (*Monadic D
 | conjonction de predicats **monadiques** (`str.contains`) | tests independants, pas de produit | atterrit |
 
 > **La lecon, des deux cotes.** Ce notebook montre `A & ~B` la ou `re.inter` est **rapide** (peu de chevauchement) ; Sudoku-13 montre l'echelle ou il faut **decomposer**. Le bon critere n'est pas "" Z3 sait-il faire ? "" mais "" la conjonction est-elle monadiquement decomposable ? "". Veanes donne le verdict exact : un tous-distincts l'est (eclatable par chiffre), un ordre `x < y` ne l'est **pas** (aucune decomposition finie).",,,,,,,,7a48f37686f63917,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,ba38e2c5,markdown,fr,c94930422a92d9d2,"## 8. Le payoff — générer un mot de passe `politique & ~faibles`
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,ba38e2c5,markdown,fr,c94930422a92d9d2,"## 8. Le payoff — générer un mot de passe `politique & ~faibles`
 
 Voici le motif `A & ~B` à pleine puissance, sur un cas réel : **fabriquer un mot de passe conforme à une politique tout en évitant les motifs faibles connus**.
 
@@ -6748,7 +6748,7 @@ Voici le motif `A & ~B` à pleine puissance, sur un cas réel : **fabriquer un m
 - **~B₂** = `~(^[0-9].*$)` — ne **commence pas** par un chiffre.
 
 On note l'usage des **parenthèses** sur `~(…)` (cf §4) : on complémente bien des *séquences*, pas un seul atome. Le moteur produit des témoins variés (marche aléatoire) — chacun est un mot de passe valide selon la politique, vérifié contre les trois conditions.",,,,,,,,c94930422a92d9d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,70e34ed8,code,fr,59703194ccf3f087,"// A & ~B1 & ~B2 : 8 alphanumériques, sans ""password"", ne commençant pas par un chiffre.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,70e34ed8,code,fr,59703194ccf3f087,"// A & ~B1 & ~B2 : 8 alphanumériques, sans ""password"", ne commençant pas par un chiffre.
 string politique = ""^[A-Za-z0-9]{8}$&~(.*password.*)&~(^[0-9].*$)"";
 var motDePasse = engine.CreateFromRegexes(politique);
 
@@ -6763,12 +6763,12 @@ for (int i = 0; i < 5; i++)
     bool len8 = w.Length == 8;
     Console.WriteLine($""  \""{w}\""  len8={len8}  sansPassword={SansPassword(w)}  sansChiffreInitial={SansChiffreInitial(w)}"");
 }",,,,,,,,59703194ccf3f087,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,a7e76feb,markdown,fr,a8bd5a0d8ce74252,"## 9. Le plafond de 21 caractères est levé (issue #6)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,a7e76feb,markdown,fr,a8bd5a0d8ce74252,"## 9. Le plafond de 21 caractères est levé (issue #6)
 
 La machinerie de témoin historique d'AutomataDotNet plafonnait en pratique vers **~21 caractères** pour les automates non triviaux (au-delà, elle explosait ou bouclait). Le fork sous net8.0 lève ce plafond : on génère ici un témoin de **30 caractères** sans difficulté.
 
 > **Honnêteté — la portée exacte.** Le fork lève le **mur du témoin** (longueur). Il ne lève **pas** le **mur de l'explosion d'automate** : intersecter des dizaines de contraintes (p. ex. les 81 cases d'un Sudoku) fait exploser le produit cartésien des états. Pour le Sudoku à l'échelle, **Z3 `Distinct` reste le résolveur de production** (~27 ms). Le verdict mesuré est au §6b du [Sudoku-13](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb). Le vrai payoff de ce notebook est la **génération de témoin générale** `A & ~B`, pas le Sudoku.",,,,,,,,a8bd5a0d8ce74252,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,2a81aba6,code,fr,65ef77d187a8b120,"// [a-z]{30} : plus long que l'ancien plafond ~21. Mesure du temps.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,2a81aba6,code,fr,65ef77d187a8b120,"// [a-z]{30} : plus long que l'ancien plafond ~21. Mesure du temps.
 var long30 = engine.CreateFromRegexes(""^[a-z]{30}$"");
 var sw = Stopwatch.StartNew();
 string temoinLong = engine.GenerateMember(long30);
@@ -6778,15 +6778,15 @@ Console.WriteLine($""  témoin     = \""{temoinLong}\"""");
 Console.WriteLine($""  longueur   = {temoinLong.Length}  (ancien plafond ~21)"");
 Console.WriteLine($""  accepté    = {engine.Solver.Accepts(long30, temoinLong)}"");
 Console.WriteLine($""  temps      = {sw.Elapsed.TotalMilliseconds:F1} ms"");",,,,,,,,65ef77d187a8b120,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,cbad4641,markdown,fr,9b0cae0fb6699c54,"## Exemples guidés et exercices
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,cbad4641,markdown,fr,9b0cae0fb6699c54,"## Exemples guidés et exercices
 
 Les trois situations ci-dessous ont d'abord été des exercices à compléter. Les solutions rendues par un étudiant en TP (**HarleyHare**, PR #30905) sont conservées ici comme **exemples guidés** : le code résolu est repris tel quel, avec la démarche en commentaire. Chaque exemple est suivi d'un **exercice de remplacement** sur la même notion, en squelette à compléter (`// TODO etudiant`) — la série garde ainsi trois exercices à faire.",,,,,,,,9b0cae0fb6699c54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,078db832,markdown,fr,2c94df2a7cf1422a,"### Exemple guidé 1 — Une adresse e-mail valide mais pas `@spam.com` (contribution de `HarleyHare`, PR #30905)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,078db832,markdown,fr,2c94df2a7cf1422a,"### Exemple guidé 1 — Une adresse e-mail valide mais pas `@spam.com` (contribution de `HarleyHare`, PR #30905)
 
 Le motif `A & ~B` où **A** = une adresse e-mail simple (`^[a-z]+@[a-z]+\.[a-z]+$`) et **~B** = qui **ne se termine pas** par `@spam.com` → `~(.*@spam\.com$)`.
 
 La solution de l'étudiant compose directement les deux motifs en surface, en parenthésant le `~(…)` (cf §4) : l'intersection garde les adresses valides et retire la famille spam. Le témoin est ensuite demandé à l'automate lui-même, par le chemin sûr du §5.",,,,,,,,2c94df2a7cf1422a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,8d8ed423,code,fr,94b4b4b835605aa6,"// Exemple guide 1 (contribution de `HarleyHare`, PR #30905) : e-mail valide, mais pas @spam.com.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,8d8ed423,code,fr,94b4b4b835605aa6,"// Exemple guide 1 (contribution de `HarleyHare`, PR #30905) : e-mail valide, mais pas @spam.com.
 // Demarche : A = e-mail simple ; ~B = ne se termine pas par @spam.com. Le motif compose est
 // `A & ~B` ; l'intersection se calcule en surface, le temoin est demande a l'automate (cf section 5).
 string motifEmail = ""^[a-z]+@[a-z]+\\.[a-z]+$&~(.*@spam\\.com$)"";  // A = e-mail simple, ~B = ne finit pas par @spam.com
@@ -6803,10 +6803,10 @@ else
     bool pasSpam = !temoin.EndsWith(""@spam.com"");
     Console.WriteLine($""temoin=\""{temoin}\""  pasSpam={pasSpam}"");
 }",,,,,,,,94b4b4b835605aa6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,90f7ee76,markdown,fr,b79e9459f6b54d39,"### Exemple guidé 2 — Diagnostiquer et corriger le piège du solveur croisé (contribution de `HarleyHare`, PR #30905)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,90f7ee76,markdown,fr,b79e9459f6b54d39,"### Exemple guidé 2 — Diagnostiquer et corriger le piège du solveur croisé (contribution de `HarleyHare`, PR #30905)
 
 Le code d'origine **échouait** : il construisait l'automate avec un `CharSetSolver` local puis demandait le témoin à un `RexEngine` distinct (le piège du §6). L'étudiant a retrouvé le message exact — *the automaton was built with a different CharSetSolver than this engine* — et l'a expliqué : les BDD de l'automate et du moteur ne viennent pas de la même algèbre, donc la descente BDD est impossible. La correction tient en une ligne : construire l'automate **par le moteur**, qui partage son algèbre.",,,,,,,,b79e9459f6b54d39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9b80eed1,code,fr,ffbf0781b64974cc,"// Exemple guide 2 (contribution de `HarleyHare`, PR #30905) : le piege du solveur croise.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,9b80eed1,code,fr,ffbf0781b64974cc,"// Exemple guide 2 (contribution de `HarleyHare`, PR #30905) : le piege du solveur croise.
 var solveurLocal = new CharSetSolver(BitWidth.BV7);
 var moteurEx2 = new RexEngine(BitWidth.BV7);
 
@@ -6826,10 +6826,10 @@ else
     string temoin = moteurEx2.GenerateMember(autEx2);
     Console.WriteLine($""temoin=\""{temoin}\""  accepte={moteurEx2.Solver.Accepts(autEx2, temoin)}"");
 }",,,,,,,,ffbf0781b64974cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0feeceac,markdown,fr,92d52a16e090a4d7,"### Exemple guidé 3 — Un numéro de test à 10 chiffres, non déjà utilisé (contribution de `HarleyHare`, PR #30905)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,0feeceac,markdown,fr,92d52a16e090a4d7,"### Exemple guidé 3 — Un numéro de test à 10 chiffres, non déjà utilisé (contribution de `HarleyHare`, PR #30905)
 
 Classique de la génération de test : produire un identifiant **valide** mais **pas dans une plage réservée**. Motif `A & ~B` : **A** = `^[0-9]{10}$` (dix chiffres), **~B** = pas de préfixe réservé connu, ici `^(0000.*)$`. L'étudiant a composé les deux motifs et vérifié trois témoins indépendants — longueur 10 et absence du préfixe, à chaque tirage.",,,,,,,,92d52a16e090a4d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,e0fc9b03,code,fr,e82cd14c9336f619,"// Exemple guide 3 (contribution de `HarleyHare`, PR #30905) : numero de test a 10 chiffres, sans prefixe reserve.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,e0fc9b03,code,fr,e82cd14c9336f619,"// Exemple guide 3 (contribution de `HarleyHare`, PR #30905) : numero de test a 10 chiffres, sans prefixe reserve.
 // Demarche : A = dix chiffres, ~B = pas de prefixe 0000 ; trois temoins sont tires et verifies.
 string motifNumero = ""^[0-9]{10}$&~(^0000.*$)"";  // A = dix chiffres, ~B = pas de prefixe 0000
 
@@ -6846,7 +6846,7 @@ else
         Console.WriteLine($""numero=\""{w}\""  len10={w.Length == 10}  pasPrefixe0000={!w.StartsWith(""0000"")}"");
     }
 }",,,,,,,,e82cd14c9336f619,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,ccaf4bc8,markdown,fr,3297dedc8d942f99,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,ccaf4bc8,markdown,fr,3297dedc8d942f99,"## Conclusion
 
 | Ce qu'on a vu | Outil du fork |
 |---------------|---------------|
@@ -6873,7 +6873,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb
 ***
 
 `<<` [06 — Meal Planner hiérarchique](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) | [Sudoku-13 — Automates symboliques `>>`](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb)",,,,,,,,3297dedc8d942f99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,f4109dfc,markdown,fr,c2ee22a0f8038d4c,"[← 10 — Génération de témoins](10_Witness_Generation_Automata.ipynb) | [12 — Coloration de Petersen →](Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | [README Z3](README.md)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,f4109dfc,markdown,fr,b2a2c04b23ec6c45,"[← 10 — Génération de témoins](Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | [12 — Coloration de Petersen →](Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | [README Z3](README.md)
 
 ***
 
@@ -6911,7 +6911,7 @@ L'ordonnancement d'atelier est le sujet même de la section 22.8 « Job Shop Sch
 
 Aucune instance n'est reprise à l'identique : l'ouvrage donne un atelier de dix machines et un de trois machines, dont la durée optimale est onze alors que la charge de la machine la plus chargée plafonne à dix — l'optimum n'y colle donc pas à la borne, contrairement à l'instance du carnet. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq, et l'ordonnancement que le carnet minimise y est celui d'un atelier, pas d'un tour de golf.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,c2ee22a0f8038d4c,,,,,,,,,,,,,,,
+Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,b2a2c04b23ec6c45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,2acdaa53,code,fr,01bd8e76488ace2a,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -12133,7 +12133,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation
 
 Console.WriteLine(""Exercice a completer : cout minimal du plan hebdomadaire combine."");
 ",,,,,,,,d1d653f9986736f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,9f815e48,markdown,fr,2e39d5b7aaf49e68,"### Exercice 1 — Un identifiant de commande hors plage réservée
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,9f815e48,markdown,fr,2e39d5b7aaf49e68,"### Exercice 1 — Un identifiant de commande hors plage réservée
 
 Variante de l'exemple 1, avec un alphabet mixte :
 
@@ -12141,7 +12141,7 @@ Variante de l'exemple 1, avec un alphabet mixte :
 - **~B** = ne pas tomber dans la plage réservée `CMD-9…` → `~(^CMD-9[0-9]{3}$)`.
 
 `# Indice` : le préfixe littéral se compose comme le reste du motif ; parenthésez bien le `~(…)` (cf §4). `# Étape 1` : composez `A & ~B`. `# Étape 2` : tirez trois témoins et vérifiez le préfixe `CMD-` et l'absence de `CMD-9`.",,,,,,,,2e39d5b7aaf49e68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,c00aa498,code,fr,0d359c0a8e03f901,"// Exercice 1 : identifiant de commande CMD-xxxx, hors plage reservee CMD-9xxx.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,c00aa498,code,fr,0d359c0a8e03f901,"// Exercice 1 : identifiant de commande CMD-xxxx, hors plage reservee CMD-9xxx.
 // Etape 1 : composez le motif A & ~B (A = prefixe fixe + quatre chiffres, ~B = pas de plage CMD-9).
 string motifCommande = null;  // TODO etudiant
 
@@ -12158,7 +12158,7 @@ else
         Console.WriteLine($""commande=\""{w}\""  prefixe={w.StartsWith(""CMD-"")}  horsPlage={!w.StartsWith(""CMD-9"")}"");
     }
 }",,,,,,,,0d359c0a8e03f901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,15f42552,markdown,fr,40833f311c3af113,"### Exercice 2 — Provoquer le piège avant de le corriger
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,15f42552,markdown,fr,40833f311c3af113,"### Exercice 2 — Provoquer le piège avant de le corriger
 
 L'exemple 2 a **cité** le piège du solveur croisé. Ici, il faut le **provoquer** et l'attraper, puis seulement corriger :
 
@@ -12166,7 +12166,7 @@ L'exemple 2 a **cité** le piège du solveur croisé. Ici, il faut le **provoque
 2. `# Étape 2` : reconstruisez le même langage par `moteurEx2b.CreateFromRegexes` et produisez un témoin accepté.
 
 `# Indice` : `catch (ArgumentException ex)` — le message nomme l'algèbre, et c'est la comparaison des deux solveurs qui explique le refus (cf §6).",,,,,,,,40833f311c3af113,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,b6e4d08d,code,fr,09f74617031817b0,"// Exercice 2 : provoquer le piege du solveur croise, puis le corriger.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,b6e4d08d,code,fr,09f74617031817b0,"// Exercice 2 : provoquer le piege du solveur croise, puis le corriger.
 var solveurEx2 = new CharSetSolver(BitWidth.BV7);
 var moteurEx2b = new RexEngine(BitWidth.BV7);
 
@@ -12187,7 +12187,7 @@ else
     Console.WriteLine($""diagnostic={diagnostic}"");
     Console.WriteLine($""temoin=\""{w}\""  accepte={moteurEx2b.Solver.Accepts(autEx2b, w)}"");
 }",,,,,,,,09f74617031817b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,07a6b004,markdown,fr,3b1675b8b12173b1,"### Exercice 3 — Un mot de passe à douze caractères, avec deux exclusions
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,07a6b004,markdown,fr,3b1675b8b12173b1,"### Exercice 3 — Un mot de passe à douze caractères, avec deux exclusions
 
 Même famille que le §8, mais avec **deux** compléments à composer :
 
@@ -12196,7 +12196,7 @@ Même famille que le §8, mais avec **deux** compléments à composer :
 - **~B2** = ne contient pas la suite `admin` → `~(.*admin.*$)`.
 
 `# Indice` : chaînez deux `&~` comme au §8. `# Étape 1` : composez `A & ~B1 & ~B2`. `# Étape 2` : tirez trois témoins et vérifiez les trois propriétés (longueur, première lettre, absence de `admin`).",,,,,,,,3b1675b8b12173b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,7fc1395d,code,fr,92f47359fac9caa4,"// Exercice 3 : mot de passe de 12 caracteres alphanumeriques, sans premier chiffre, sans ""admin"".
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,7fc1395d,code,fr,92f47359fac9caa4,"// Exercice 3 : mot de passe de 12 caracteres alphanumeriques, sans premier chiffre, sans ""admin"".
 // Etape 1 : composez A & ~B1 & ~B2.
 string motifMotDePasse = null;  // TODO etudiant
 

@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: d93b63eb9dc380d22759a37cce585b9e413ab27d
+csharp_sha: e3bed3d501d6e3f5613b303690e982495566d429
+content_python_sha: ff6426c3a8649731192b812885753564b969af20e9fc88530e637a3cddd2d283
+content_csharp_sha: 289623e50881264f3f18b66841fbc2025036f65529adfb6e4670c0da6e49a841
+rust_sha: 5ad681abb4e70b4e28660cbfd3757b2b9d701ce6
+content_rust_sha: 20b8d88e5c6e3622cece57bca5640167fa1c2d94f47c649683725b9e26664e28
+reason: '#27130 : re-attestation apres fusion de main (#34196). Cote Rust : les trois
+  cellules de main (provenance des coordonnees, mesure d''ecart et admissibilite,
+  lecture) et la section emprunts et etat partage de la PR coexistent, chacune a sa
+  place ; execution_count re-numerote dans l''ordre des cellules, sorties execute_result
+  incluses, aucun contenu de sortie modifie. Cote Python : celui de main, inchange
+  par la PR ; cote C# inchange. Attestation de la fusion, pas une reparation.'
+audit_kind: manual

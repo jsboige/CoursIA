@@ -128,7 +128,7 @@ def find_violations(collected_paths: list[str]) -> list[Path]:
     Scope limite a `scripts/` : c'est le scope du deploiement #18888. Le
     notebook MyIA.AI.Notebooks/QuantConnect/scripts/test_algorithms.py est un
     faux positif pour cette garde-ci (c'est un runner, pas un test pytest).
-    L'exemption jumelle de scripts/lean/test_check_grothendieck_readme.py a
+    L'exemption jumelle de scripts/lean/tests/test_check_grothendieck_readme_controls.py a
     disparu avec #28721 : le fichier est passe dans scripts/lean/tests/ sous le
     nom test_check_grothendieck_readme_controls.py (un autre test de
     scripts/tests/ porte deja le nom de base), donc collecte, et la garde n'a

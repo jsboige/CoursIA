@@ -1,0 +1,7 @@
+{
+  "_comment": "Valeurs re-mesurees des carnets Audio-04-10 (prosodie enrichie) et Audio-04-10b (nouveau, mesure syllabique) — PR #33992, issue #32830. Le fichier gele n'est pas ecrit (#30822) : la densite d'un carnet nouveau ou re-mesuree passe par un fragment, l'union des fragments l'emporte sur le gele.",
+  "notebooks": {
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb": 2409.381,
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb": 2104.4
+  }
+}

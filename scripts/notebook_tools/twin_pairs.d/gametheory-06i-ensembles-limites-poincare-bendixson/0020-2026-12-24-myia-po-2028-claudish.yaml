@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 603104ceb839655d2107d79bb7e53e684ea37556
+csharp_sha: 4ac900555fed8167040d70f0fde60bc785e61bb4
+content_python_sha: 70f013572abfaa5eacedc419b1f3cb3485380e79ee910cc52a102c50e3a2e97c
+content_csharp_sha: 512a1003495fc660b607080979f24cd76a64be8936c0bca37746bb68fb8f41af
+rust_sha: 576c38b0dca564cb37e2c4a32111845505b53352
+content_rust_sha: e6d94d811ac01d8bea86030688a5997f348d0ae530e2749371fc66272f31ca01
+reason: '#33489 : commentaire ajouté à une cellule de code du côté Rust, carnet réexécuté,
+  sorties identiques ; Python inchangé.'
+audit_kind: manual

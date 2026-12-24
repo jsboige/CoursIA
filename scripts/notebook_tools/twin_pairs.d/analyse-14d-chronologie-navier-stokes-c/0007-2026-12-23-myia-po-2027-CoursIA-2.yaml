@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: d77dc07439b369bc6a6de22bbb0d16c1964139a6
+csharp_sha: 7dbb87f203b03d7b05283dffe592b7feaa902af3
+content_python_sha: b7f0cddbfd2826a35392be7f60a5c7c9b9acd568b6ee8f68875f99ab398fbace
+content_csharp_sha: 4ceb7f2b2ae65a7d6fbc3f75c483ad234fa0b52161fbf185b41bc878aa2630fb
+reason: 'Reattestation depuis le worktree (HEAD e6c8e177f) : la 0006 precedente attestait
+  origin/main, mesure depuis le mauvais cwd'
+audit_kind: manual
