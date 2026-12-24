@@ -40,7 +40,7 @@ Ce README suit la [signalétique de lecture du dépôt](https://github.com/jsboi
 |---|----------|---------------------|--------|------------------|
 | 01 | [Introduction](Z3-01-Introduction-Python.ipynb) — jumeau [C#](Z3-01-Introduction-CSharp.ipynb) | `Solver`, `Int`/`Bool`/`Real`, sat/unsat, `Optimize` | Découverte | [Autour de 01](#autour-de-01) |
 | 02 | [Sudoku](Z3-02-Sudoku-Python.ipynb) — jumeau [C#](Z3-02-Sudoku-CSharp.ipynb) | Sudoku comme CSP, `Distinct`, visualisation matplotlib | Découverte | — |
-| 03 | [Tactiques et théories](Z3-03-Tactics-Python.ipynb) — jumeau [C#](Z3-03-Tactics-CSharp.ipynb) | `Tactic`, `BitVec`, `Array` | Découverte | — |
+| 03 | [Tactiques et théories](Z3-03-Tactics-Python.ipynb) — jumeau [C#](Z3-03-Tactics-CSharp.ipynb) · [Rust](Z3-03-Tactics-Rust.ipynb) | `Tactic`, `BitVec`, `Array` | Découverte | — |
 | 04 | [Chaînes et expressions régulières](Z3-04-Strings-Regex-Python.ipynb) — jumeau [C#](Z3-04-Strings-Regex-CSharp.ipynb) | `String`, `Re` (théorie des chaînes Z3) | Découverte | — |
 | 05 | [Quantificateurs et preuves](Z3-05-Quantifiers-Proofs-Python.ipynb) — jumeau [C#](Z3-05-Quantifiers-Proofs-CSharp.ipynb) | `ForAll`, `Exists`, preuves par réfutation, `unknown` | Découverte | — |
 | 06 | [Optimisation avancée](Z3-06-Advanced-Optimization-Python.ipynb) — jumeau [C#](Z3-06-Advanced-Optimization-CSharp.ipynb) | Pareto, objectifs multiples, `Optimize` hiérarchique, MaxSAT | Découverte | — |
