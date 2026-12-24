@@ -54,7 +54,7 @@ Prérequis : le noyau Jupyter `rust` (evcxr) ; aucune dépendance hors de la bib
 [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) est un carnet Python (noyau `python3`, `sympy`), sans jumeau Rust. Il suit une seule question — comment mesurer la qualité d'une approximation rationnelle d'un irrationnel — et la déroule en six sections :
 
 - **exposant de qualité** : records d'approximation pour `√2`, le nombre d'or et π, sur des erreurs calculées en fractions exactes ;
-- **fractions continues** : quotients complets et réduites, algorithme entier pour un irrationnel quadratique, arithmétique décimale à précision fixée pour π, encadrement de l'erreur d'une réduite ;
+- **fractions continues** : quotients partiels et réduites, algorithme entier pour un irrationnel quadratique, arithmétique décimale à précision fixée pour π, encadrement de l'erreur d'une réduite ;
 - **inégalité de Liouville, démontrée** : deux arguments, et une constante explicite pour `X^2 - 2` (`|√2 - p/q| > 1/(5 q^2)`), traduite en borne sur l'exposant de qualité ;
 - **constante de Liouville** : sommes partielles exactes, dénominateurs `10^(n!)`, queue majorée, exposants mesurés des troncatures, et ce que la constante n'est pas — ni rationnelle, ni algébrique d'aucun degré ;
 - **normes p-adiques** : définition de Mathlib, proposition sur le produit `|x|_ℓ · |y|_ℓ` pour des entiers premiers entre eux, démontrée et mise à l'épreuve par balayage ;
