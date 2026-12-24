@@ -351,6 +351,25 @@ image: /images/img_020.png
 
 ---
 
+# Turing 1950 : la question qu'il remplace
+
+**« Can machines think? »** est jugee « trop denuee de sens pour meriter<br>discussion » : Turing lui substitue un **protocole**, le *jeu d'imitation*.
+
+- **Le jeu** : A (homme), B (femme), C (interrogateur) decide entre A et B<br>par questions transcrites.
+- **La question effective** : « que se passe-t-il quand une machine prend le role de A ? »
+- **Une seule machine suffit** (universalite) : fixer C, puis lui donner stockage,<br>vitesse et programme.
+- **Sa prevision** : sous 50 ans, ~10^9 de memoire, et l'interrogateur moyen n'identifie<br>plus correctement que dans 70 % des cas apres 5 minutes.
+- **Neuf objections** refutees : theologique, mathematique (indecidabilite), conscience,<br>incapacites, Lady Lovelace, continuite nerveuse...
+- **La machine-enfant** : un programme d'enfant + education, plutot qu'un adulte.
+
+<div style="font-size:0.78em; opacity:0.8; margin-top:6px;">
+
+*Repere d'entretien : 00:08:18-00:08:40 -- Gromov oppose les deux esprits mathematiques et nomme Turing pour la machine de Turing comme pour l'equation de Turing sur les motifs animaux (https://youtu.be/010zB6EpJYQ?t=498). Source primaire : A. M. Turing, "Computing Machinery and Intelligence", Mind 59(236), 1950 (https://doi.org/10.1093/mind/LIX.236.433).*
+
+</div>
+
+---
+
 # Penser comme l'homme : sciences cognitives
 
 - **La "revolution cognitive" (annees 1960)**
