@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: e8e05cb7aa6241bbca0c5fc669eb8ebf434f42f1
+csharp_sha: e6f151023acd6c10aff243243bf679a5a00dc82f
+content_python_sha: cce6ff8939cbd3f80cdb51c9e300635b6d15608ecfb1a9b8da5bb1cf8d92e0fe
+content_csharp_sha: 6cd5c6c36422b5f2444ad18b071bf207d9c49a6a9310a63b74727f0268b802a2
+rust_sha: 9bd16b6c7721f511ae2167bdbc0bf165450ebdf6
+content_rust_sha: 0778874df9eaba1af87d94f9b49d12b01da264e9c50c47cd109df085dc6bb308
+reason: 'Ajout du jumeau Rust (#32246) : valeurs communes comparées cellule à cellule
+  avec le Python (registre rust_conformance), seule la ligne de navigation du Python
+  change, C# inchangé.'
+audit_kind: manual
