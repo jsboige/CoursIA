@@ -1,7 +1,7 @@
 //! Témoins des motifs, chaînes et règles d'unicité, traduits de
 //! `Sudoku/tests/test_inference_trace.py`.
 
-use inference_trace::{Effect, Rule, State, RULE_ORDER};
+use inference_trace::{solve_oracle, Effect, Oracle, Rule, State, RULE_ORDER};
 
 type Cell = (usize, usize);
 type Keep<'a> = &'a [(u8, &'a [Cell])];
@@ -834,10 +834,11 @@ fn xor_coloring_debloque_le_temoin_reel() {
         "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64...",
     )
     .expect("grille valide");
+    // Seules les règles balayées avant le coloriage XOR sont appliquées.
     let mut steps = 0;
     while RULE_ORDER
         .iter()
-        .filter(|(name, _)| *name != "xor_coloring")
+        .take_while(|(name, _)| *name != "xor_coloring")
         .find_map(|(_, rule)| rule(&mut state))
         .is_some()
     {
@@ -860,4 +861,161 @@ fn xor_coloring_muet_sans_lien_ou_avec_un_lien_sans_cible() {
     state.candidates = [[0; 9]; 9];
     state.candidates[0][0] = mask(&[1, 2]);
     silent(state, State::xor_coloring);
+}
+
+// Chaîne alternée (AIC)
+
+/// Candidats 3 à 9 partout, puis les 1 et 2 qui forment la chaîne.
+fn aic_motif() -> State {
+    let mut state = blank();
+    for row in &mut state.candidates {
+        row.fill(mask(&[3, 4, 5, 6, 7, 8, 9]));
+    }
+    for (r, c, value) in [
+        (0, 0, 1),
+        (0, 4, 1),
+        (0, 4, 2),
+        (4, 4, 2),
+        (4, 1, 2),
+        (1, 1, 1),
+        (4, 7, 2),
+        (2, 2, 1),
+        (8, 1, 1),
+    ] {
+        state.candidates[r][c] |= 1 << value;
+    }
+    state.candidates[4][1] = mask(&[1, 2]);
+    state
+}
+
+#[test]
+fn aic_chaine_mixte_elimine_un_candidat() {
+    // Les liens faibles intermédiaires ne sont pas tous des liens XOR.
+    for rule in [State::x_chain as Rule, State::xy_chain, State::xor_coloring] {
+        silent(aic_motif(), rule);
+    }
+    let mut state = aic_motif();
+    let mut expected = state.clone();
+    expected.candidates[1][1] &= !(1 << 1);
+    let step = state.aic().expect("chaîne attendue");
+    assert_eq!(step.rule, "aic");
+    assert_eq!(
+        step.premises,
+        "chaîne (0,0)=1 (0,4)=1 (0,4)=2 (4,4)=2 (4,1)=2 (4,1)=1"
+    );
+    assert!(step.placements.is_empty());
+    assert_eq!(step.eliminations, vec![(1, 1, 1)]);
+    assert_eq!(state, expected);
+}
+
+#[test]
+fn aic_troisieme_place_rompt_le_lien_fort() {
+    let mut state = aic_motif();
+    state.candidates[0][8] |= 1 << 1;
+    state.aic();
+    assert_ne!(state.candidates[1][1] & (1 << 1), 0);
+}
+
+#[test]
+fn aic_grille_reelle_controlee_par_la_solution_unique() {
+    let puzzle = include_str!("../../../Puzzles/Sudoku_top95.txt")
+        .lines()
+        .next()
+        .expect("une grille");
+    let solution = match solve_oracle(puzzle).expect("grille valide") {
+        Oracle::Unique(solution) => Some(solution),
+        _ => None,
+    }
+    .expect("solution unique attendue");
+    let mut state = State::parse(puzzle).expect("grille valide");
+    let step = state.aic().expect("chaîne attendue");
+    assert!(!step.eliminations.is_empty());
+    for (r, c, value) in step.eliminations {
+        assert_ne!(solution[r][c], value);
+    }
+}
+
+// ALS-XZ
+
+/// A = (0,0) (0,1) = {1,2,5}, B = (4,0) (4,4) = {1,5,7}. Le 1 est restreint
+/// (colonne 0) ; (0,4) voit les trois places du 5.
+fn als_motif() -> State {
+    motif(
+        &[],
+        &[
+            ((0, 0), &[1, 2, 5]),
+            ((0, 1), &[2, 5]),
+            ((4, 0), &[1, 7]),
+            ((4, 4), &[5, 7]),
+        ],
+    )
+}
+
+#[test]
+fn als_xz_elimine_z_des_seules_cases_qui_voient_tout() {
+    // La case a trois candidats sort le motif des chaînes et des ailes.
+    for rule in [
+        State::naked_pair as Rule,
+        State::naked_triple,
+        State::x_chain,
+        State::xy_wing,
+        State::xyz_wing,
+        State::xy_chain,
+        State::xor_coloring,
+        State::aic,
+    ] {
+        silent(als_motif(), rule);
+    }
+    let mut state = als_motif();
+    let mut expected = state.clone();
+    expected.candidates[0][4] &= !(1 << 5);
+    let step = state.als_xz().expect("motif attendu");
+    assert_eq!(step.rule, "als_xz");
+    assert_eq!(
+        step.premises,
+        "ALS (0,0) (0,1) = [1, 2, 5] et ALS (4,0) (4,4) = [1, 5, 7], \
+         candidat restreint 1 : 5 elimine"
+    );
+    assert!(step.placements.is_empty());
+    // (4,1) voit (0,1) mais pas (0,0) : elle garde son 5.
+    assert_eq!(step.eliminations, vec![(0, 4, 5)]);
+    assert_eq!(state, expected);
+}
+
+#[test]
+fn als_xz_candidat_commun_non_restreint_ne_modifie_rien() {
+    let mut state = als_motif();
+    // Un 1 de B que le 1 de A ne voit pas.
+    state.candidates[4][4] = mask(&[1, 5, 7]);
+    silent(state, State::als_xz);
+}
+
+#[test]
+fn als_xz_grille_reelle_resolue_et_controlee_par_la_solution_unique() {
+    // top95, rang 39 : les 31 règles antérieures s'arrêtent, ALS-XZ ferme.
+    let puzzle = include_str!("../../../Puzzles/Sudoku_top95.txt")
+        .lines()
+        .nth(39)
+        .expect("une grille");
+    let Oracle::Unique(solution) = solve_oracle(puzzle).expect("grille valide") else {
+        panic!("solution unique attendue");
+    };
+    let mut before = State::parse(puzzle).expect("grille valide");
+    while RULE_ORDER
+        .iter()
+        .take_while(|(name, _)| *name != "als_xz")
+        .find_map(|(_, rule)| rule(&mut before))
+        .is_some()
+    {}
+    assert!(before.grid.iter().flatten().any(|&value| value == 0));
+    let mut state = State::parse(puzzle).expect("grille valide");
+    let steps = state.solve();
+    assert_eq!(state.grid, solution);
+    let used: Vec<_> = steps.iter().filter(|step| step.rule == "als_xz").collect();
+    assert!(!used.is_empty());
+    for step in used {
+        for &(r, c, value) in &step.eliminations {
+            assert_ne!(solution[r][c], value);
+        }
+    }
 }

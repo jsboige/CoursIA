@@ -248,6 +248,122 @@ impl State {
         None
     }
 
+    /// Chaîne alternée : liens forts et faibles entre candidats individuels.
+    ///
+    /// Les extrémités d'une chaîne commençant et finissant par un lien fort ne
+    /// peuvent être toutes deux fausses : un candidat incompatible avec les deux
+    /// tombe. Le parcours, borné à neuf liens, garde au plus un chemin par état ;
+    /// il est correct mais pas exhaustif.
+    pub fn aic(&mut self) -> Option<Step> {
+        // Nœud = 9 * case + chiffre - 1 : l'ordre des entiers est (ligne, colonne, chiffre).
+        const NODES: usize = 729;
+        let nodes: Vec<usize> = (0..81)
+            .filter(|&cell| self.value(cell) == 0)
+            .flat_map(|cell| digits(self.mask(cell)).map(move |v| 9 * cell + usize::from(v) - 1))
+            .collect();
+        let mut spots = [0u128; 9];
+        for &node in &nodes {
+            spots[node % 9] |= 1 << (node / 9);
+        }
+        let mut strong = vec![Vec::new(); NODES];
+        let mut weak = vec![Vec::new(); NODES];
+        for &node in &nodes {
+            let (cell, value) = (node / 9, node % 9);
+            weak[node].extend(
+                digits(self.mask(cell))
+                    .map(|v| 9 * cell + usize::from(v) - 1)
+                    .filter(|&other| other != node),
+            );
+            weak[node].extend(cells(PEERS[cell] & spots[value]).map(|peer| 9 * peer + value));
+            weak[node].sort_unstable();
+        }
+        let mut connect = |a: usize, b: usize| {
+            strong[a].push(b);
+            strong[b].push(a);
+        };
+        for cell in 0..81 {
+            let values: Vec<u8> = digits(self.mask(cell)).collect();
+            if self.value(cell) == 0 && values.len() == 2 {
+                connect(
+                    9 * cell + usize::from(values[0]) - 1,
+                    9 * cell + usize::from(values[1]) - 1,
+                );
+            }
+        }
+        for unit in UNITS {
+            for (value, &holders) in spots.iter().enumerate() {
+                let pair = unit & holders;
+                if pair.count_ones() == 2 {
+                    let mut ends = cells(pair).map(|cell| 9 * cell + value);
+                    if let (Some(a), Some(b)) = (ends.next(), ends.next()) {
+                        connect(a, b);
+                    }
+                }
+            }
+        }
+        for links in &mut strong {
+            links.sort_unstable();
+            links.dedup();
+        }
+
+        let incompatible = |a: usize, b: usize| {
+            let (cell_a, cell_b) = (a / 9, b / 9);
+            (cell_a == cell_b && a != b) || (a % 9 == b % 9 && PEERS[cell_a] >> cell_b & 1 != 0)
+        };
+        for &start in &nodes {
+            let mut seen = [[false; NODES]; 2];
+            seen[1][start] = true;
+            let mut queue = vec![(start, true, vec![start])];
+            let mut head = 0;
+            while head < queue.len() {
+                let (current, want_strong, path) = queue[head].clone();
+                head += 1;
+                if path.len() > 9 {
+                    continue;
+                }
+                let links = if want_strong {
+                    &strong[current]
+                } else {
+                    &weak[current]
+                };
+                for &next in links {
+                    let flag = usize::from(!want_strong);
+                    if path.contains(&next) || seen[flag][next] {
+                        continue;
+                    }
+                    let mut new_path = path.clone();
+                    new_path.push(next);
+                    seen[flag][next] = true;
+                    if want_strong && new_path.len() >= 4 {
+                        let target = nodes.iter().copied().find(|&t| {
+                            !new_path.contains(&t)
+                                && incompatible(t, start)
+                                && incompatible(t, next)
+                        });
+                        if let Some(target) = target {
+                            return self.elim_step(
+                                "aic",
+                                1 << (target / 9),
+                                1 << (target % 9 + 1),
+                                || {
+                                    let chain: Vec<String> = new_path
+                                        .iter()
+                                        .map(|&n| {
+                                            format!("({},{})={}", n / 81, n / 9 % 9, n % 9 + 1)
+                                        })
+                                        .collect();
+                                    format!("chaîne {}", chain.join(" "))
+                                },
+                            );
+                        }
+                    }
+                    queue.push((next, !want_strong, new_path));
+                }
+            }
+        }
+        None
+    }
+
     /// Coloriage simple : les deux couleurs d'une composante de liens forts.
     pub fn simple_coloring(&mut self) -> Option<Step> {
         const BLANK: u8 = 2;
