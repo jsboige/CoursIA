@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: QuantConnect-Python
-pedagogical_count: 72
-breakdown: Python=72
-maturity: BETA=40, DRAFT=29, ALPHA=3
+pedagogical_count: 79
+breakdown: Python=79
+maturity: BETA=45, DRAFT=30, ALPHA=4
 -->
 
 # QuantConnect Python — le trading algorithmique sous LEAN
