@@ -269,9 +269,9 @@ def mesurer_graine(nom: str, graine: int) -> dict:
 def juger(graines: list[dict]) -> dict:
     """Appliquer les trois critères fixés dans la documentation du module."""
     ajustees = holm_adjust([g["p_permutation"] for g in graines])
-    appris = all(g["exactitude_test"] >= SEUIL_EXACTITUDE for g in graines)
-    specifique = all(p <= ALPHA for p in ajustees)
-    contrefactuel = all(
+    appris = bool(graines) and all(g["exactitude_test"] >= SEUIL_EXACTITUDE for g in graines)
+    specifique = bool(graines) and all(p <= ALPHA for p in ajustees)
+    contrefactuel = bool(graines) and all(
         g["bascules_echange_cible"] > g["bascules_echange_controles"] for g in graines)
     if not appris:
         verdict = "INCONCLUSIVE"

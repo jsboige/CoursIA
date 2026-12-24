@@ -55,6 +55,8 @@ def mesure(p: float, cible: float, controle: float, exactitude: float = 0.95) ->
 
 
 @pytest.mark.parametrize("graines, verdict", [
+    ([], "INCONCLUSIVE"),
+    ([mesure(0.02, 0.8, 0.1)] * 5, "NOT_SUPPORTED"),
     ([mesure(0.005, 0.8, 0.1)] * 5, "SUPPORTED"),
     ([mesure(0.005, 0.8, 0.1)] * 4 + [mesure(0.30, 0.8, 0.1)], "NOT_SUPPORTED"),
     ([mesure(0.005, 0.8, 0.1)] * 4 + [mesure(0.005, 0.1, 0.1)], "NOT_SUPPORTED"),
