@@ -1,68 +1,67 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-17**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-24**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**2494** notebooks référencés au catalogue.
+**2782** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2250 | 90.2% |
-| DEMO | 242 | 9.7% |
+| READY | 2485 | 89.3% |
+| DEMO | 295 | 10.6% |
 | BROKEN | 2 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 1671 |
-| WSL requis | 275 |
-| GPU requis | 246 |
-| Cloud requis (QC / GenAI Docker) | 142 |
-| API key requise | 270 |
+| **local** (exécutable sans GPU/cloud/WSL) | 1923 |
+| WSL requis | 260 |
+| GPU requis | 258 |
+| Cloud requis (QC / GenAI Docker) | 172 |
+| API key requise | 284 |
 
 ## Distribution par série
 
 | Série | READY | DEMO | BROKEN | Total | % READY |
 |-------|-------|------|--------|-------|---------|
 | CaseStudies | 9 | 1 | 0 | 10 | 90% |
-| GameTheory | 234 | 22 | 0 | 256 | 91% |
-| GenAI | 306 | 58 | 2 | 366 | 84% |
-| IIT | 157 | 13 | 0 | 170 | 92% |
-| ML | 192 | 13 | 0 | 205 | 94% |
-| NLP | 22 | 0 | 0 | 22 | 100% |
-| Probas | 116 | 3 | 0 | 119 | 97% |
-| QuantConnect | 124 | 14 | 0 | 138 | 90% |
-| RL | 60 | 5 | 0 | 65 | 92% |
-| SciencesCalcul | 263 | 38 | 0 | 301 | 87% |
-| Search | 215 | 23 | 0 | 238 | 90% |
-| Sudoku | 47 | 13 | 0 | 60 | 78% |
-| SymbolicAI | 500 | 33 | 0 | 533 | 94% |
-| cross-series | 5 | 6 | 0 | 11 | 45% |
+| GameTheory | 284 | 29 | 0 | 313 | 91% |
+| GenAI | 316 | 58 | 2 | 376 | 84% |
+| IIT | 160 | 13 | 0 | 173 | 92% |
+| ML | 272 | 19 | 0 | 291 | 93% |
+| NLP | 23 | 0 | 0 | 23 | 100% |
+| Probas | 124 | 6 | 0 | 130 | 95% |
+| QuantConnect | 143 | 25 | 0 | 168 | 85% |
+| SciencesCalcul | 359 | 56 | 0 | 415 | 87% |
+| Search | 225 | 30 | 0 | 255 | 88% |
+| Sudoku | 52 | 13 | 0 | 65 | 80% |
+| SymbolicAI | 509 | 39 | 0 | 548 | 93% |
+| cross-series | 9 | 6 | 0 | 15 | 60% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1177 |
-| .NET (C#) | 671 |
-| Rust | 152 |
-| Python3 | 95 |
-| Python 3 (ipykernel) | 82 |
-| Lean 4 (WSL) | 69 |
-| .Net-Csharp | 44 |
-| Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 38 |
+| Python 3 | 1230 |
+| .NET (C#) | 679 |
+| Rust | 335 |
+| Python3 | 127 |
+| Python 3 (ipykernel) | 86 |
+| Lean 4 (WSL) | 70 |
+| .Net-Csharp | 47 |
+| Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 39 |
 | Python (coursia-ml-training) | 21 |
 | Python 3 (coursia-ml-training) | 15 |
-| coursia-ml-training | 12 |
+| coursia-ml-training | 13 |
 | Python 3 (WSL) | 6 |
+| Python 3.13.x (CPython canonique serie Lean) | 6 |
 | unknown | 5 |
 | Python 3 (PyPhi/IIT) | 5 |
 | Python 3 (venv projet) | 5 |
-| Python 3.13.x (CPython canonique serie Lean) | 5 |
 | Python 3.9 (PyPhi/IIT) | 4 |
 | Python3-Lean | 4 |
 | Python 3.13.x (CPython canonique série Lean) | 4 |
@@ -79,6 +78,7 @@
 | Lean 4 (WSL, percolation) | 2 |
 | Python 3 (coursia-canonical) | 2 |
 | Python 3 (pyphi) | 2 |
+| Coursia-Argumentanalysis | 2 |
 | Python 3 (clipspy FuzzyCLIPS #31476) | 2 |
 | Lean 4 | 2 |
 | .venv | 2 |
@@ -103,20 +103,19 @@
 | Python 3 (py310-gpu) | 1 |
 | pyphi | 1 |
 | Python (difflogic-sl12) | 1 |
-|  .Net-Csharp | 1 |
-| Python 3.11 (coursia-drift) | 1 |
 | Coursia-Ml-Training | 1 |
+| Python 3.11 (coursia-drift) | 1 |
 | Py310-Gpu | 1 |
 | Python 3 (CoursIA venv) | 1 |
 | Python 3 (PyMC 3.11) | 1 |
 | Python 3 (CoursIA-2) | 1 |
 | Foundation-Py-Default | 1 |
-| Dotnet-Csharp | 1 |
 | Python 3.13 (coursia-py313) | 1 |
 | .NET | 1 |
 | C# | 1 |
 | .venv (3.14.3) | 1 |
 | .NET(C#) | 1 |
+| Python3-Wsl | 1 |
 | Lean 4 (WSL, grothendieck-16200) | 1 |
 | Python 3 (leandojo-v2) | 1 |
 | Lean 4 (WSL, conway-build) | 1 |
@@ -129,8 +128,8 @@
 
 | Série | Notebook | Maturité | Dernière validation |
 |-------|----------|----------|---------------------|
-| GenAI | Notebook de travail | TEMPLATE | 2026-12-15 |
-| GenAI | Notebook de travail | TEMPLATE | 2026-12-15 |
+| GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
+| GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
 
 ## Voir aussi
 

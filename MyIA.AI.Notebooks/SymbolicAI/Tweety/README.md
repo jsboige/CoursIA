@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Tweety
-pedagogical_count: 39
-breakdown: Tweety=39
-maturity: BETA=37, ALPHA=2
+pedagogical_count: 40
+breakdown: Tweety=40
+maturity: BETA=38, ALPHA=2
 -->
 
 **Ce que vous y apprenez.** Cette série découvre l'intelligence artificielle symbolique avec [TweetyProject](https://tweetyproject.org/). TweetyProject est une collection de bibliothèques Java couvrant plusieurs domaines. Le décompte exact des notebooks et leur maturité figurent dans le catalogue généré ci-dessus ; la série cible la version **Tweety 1.30**.
