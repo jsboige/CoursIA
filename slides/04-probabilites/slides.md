@@ -105,7 +105,7 @@ class: nb-map nb-k92
   - A25 suffira s'il n'y a pas d'accident sur le pont et il ne pleut pas et mes pneus ne crèvent pas etc. = problème de la qualification logique
   - A1500 conduira raisonnablement au but, mais il me faudra dormir à l'aéroport
 
-<p class="nb-ref">Notebooks : pas de notebook dédié pour la démarche incertitude/probabilités — voir <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (modélisation probabiliste : croyances, prédictions).</p>
+<p class="nb-ref">Notebooks : pas de notebook dédié pour la démarche incertitude/probabilités — voir <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles-CSharp</a> (modélisation probabiliste : croyances, prédictions).</p>
 
 
 ---
@@ -209,7 +209,7 @@ Pour toutes propositions $A$ et $B$ (axiomes de Kolmogorov) :
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (variables aléatoires, distributions) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (gaussiennes, lois conjuguées).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles-CSharp</a> (variables aléatoires, distributions) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (gaussiennes, lois conjuguées).</p>
 
 ---
 
@@ -232,7 +232,7 @@ Pour toutes propositions $A$ et $B$ (axiomes de Kolmogorov) :
 
 - Chaque question sur un domaine peut être répondue par la distribution conjointe
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (priors, distributions conjointes) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (variables continues, gaussiennes).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles-CSharp</a> (priors, distributions conjointes) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (variables continues, gaussiennes).</p>
 
 
 ---
@@ -276,7 +276,7 @@ layout: dense
   - Permettent la simplification
   - P(Carie | MalDeDent, ensoleillé) = P(Carie | MalDeDent) = 0.8
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (distributions conditionnelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (produit de facteurs, chaînage).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles-CSharp</a> (distributions conditionnelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs-CSharp</a> (produit de facteurs, chaînage).</p>
 
 
 ---
@@ -325,7 +325,7 @@ $$
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (énumération, élimination de variables) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (même approche en PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs-CSharp</a> (énumération, élimination de variables) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (même approche en PyMC).</p>
 
 ---
 layout: dense
@@ -379,7 +379,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> (indépendances encodées par la topologie).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks-CSharp</a> (indépendances encodées par la topologie).</p>
 
 ---
 
@@ -416,7 +416,7 @@ class: fig
   - P(m | s) = P(s | m) P(m) / P(s) = 0.8 × 0.0001 / 0.1 = 0.0008
   - La probabilité a posteriori est encore très faible
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> (règle de Bayes, modèle naïf) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb" target="_blank" rel="noopener">Infer-08-Classification</a> (classification bayésienne naïve).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks-CSharp</a> (règle de Bayes, modèle naïf) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb" target="_blank" rel="noopener">Infer-08-Classification-CSharp</a> (classification bayésienne naïve).</p>
 
 
 ---
@@ -497,7 +497,7 @@ layout: section
   - Une distribution conditionnelle est représentée par une table de probabilités conditionnelles (CPT)
   - Donnant la distribution en Xᵢ pour chaque combinaison de valeur parente
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> (RB classiques : CPT, topologie, compacité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04-Bayesian-Networks</a> (jumeau PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks-CSharp</a> (RB classiques : CPT, topologie, compacité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04-Bayesian-Networks</a> (jumeau PyMC).</p>
 
 <!-- Reseau bayesien : DAG + tables de probabilités conditionnelles (CPT) -->
 
@@ -777,7 +777,7 @@ $$
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (gaussiennes, lois conjuguées) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> (processus gaussiens, classification probit).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (gaussiennes, lois conjuguées) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> (processus gaussiens, classification probit).</p>
 
 ---
 layout: default
@@ -841,7 +841,7 @@ layout: default
 
 - **Mise à jour Beta–binomiale** : a priori $\text{Beta}(\alpha, \beta)$, $k$ succès sur $n$ essais, a posteriori $\text{Beta}(\alpha + k,\ \beta + n - k)$. Les paramètres se lisent comme des succès et des échecs « virtuels » observés avant les données.
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (lois conjuguées, sur le temps de trajet d’un cycliste : trajets ordinaires autour de 15 minutes, exceptionnels autour de 27) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (a priori Beta-Bernoulli, biais d’une pièce).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (lois conjuguées, sur le temps de trajet d’un cycliste : trajets ordinaires autour de 15 minutes, exceptionnels autour de 27) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (a priori Beta-Bernoulli, biais d’une pièce).</p>
 
 ---
 layout: default
@@ -934,7 +934,7 @@ layout: default
   - Combinaison avec FOL = Modèles probabilistes relationnels (MPR)
   - + Incertitude d'existence et d'identité = MP en Univers Ouvert
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (inférence exacte) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (inférence approchée) · pas de notebook dédié pour les MPR/univers ouverts.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs-CSharp</a> (inférence exacte) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (inférence approchée) · pas de notebook dédié pour les MPR/univers ouverts.</p>
 
 
 ---
@@ -947,17 +947,17 @@ class: nb-map nb-k84
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Premiers modèles</p><p class="nb-what">Variables aléatoires, a priori, observation, a posteriori : la règle de Bayes exécutée par un moteur d’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a></p></div>
+<div class="nb-card"><p class="nb-step">Premiers modèles</p><p class="nb-what">Variables aléatoires, a priori, observation, a posteriori : la règle de Bayes exécutée par un moteur d’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Graphes de facteurs</p><p class="nb-what">Monty Hall, énigme du meurtre, témoins : la conjointe factorisée et l’inférence exacte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03</a></p></div>
+<div class="nb-card"><p class="nb-step">Graphes de facteurs</p><p class="nb-what">Monty Hall, énigme du meurtre, témoins : la conjointe factorisée et l’inférence exacte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Réseaux bayésiens</p><p class="nb-what">Le réseau de l’herbe mouillée (pluie ou arroseur), la d-séparation (un critère graphique d’indépendance conditionnelle), voir contre intervenir, diagnostic médical.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05</a></p></div>
+<div class="nb-card"><p class="nb-step">Réseaux bayésiens</p><p class="nb-what">Le réseau de l’herbe mouillée (pluie ou arroseur), la d-séparation (un critère graphique d’indépendance conditionnelle), voir contre intervenir, diagnostic médical.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb" target="_blank" rel="noopener">Infer-05</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Variables continues</p><p class="nb-what">Gaussiennes, lois conjuguées, mélanges : le scénario du cycliste.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">PyMC-02</a></p></div>
+<div class="nb-card"><p class="nb-step">Variables continues</p><p class="nb-what">Gaussiennes, lois conjuguées, mélanges : le scénario du cycliste.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">PyMC-02</a></p></div>
 
 <div class="nb-card"><p class="nb-step">MCMC à la main</p><p class="nb-what">Metropolis-Hastings et Gibbs codés pas à pas, avec leurs diagnostics de convergence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">MCMC Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">MCMC C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">De l’observation à l’intervention</p><p class="nb-what">P(Y | X) n’est pas P(Y | do(X)) : l’échelle de Pearl et l’inférence causale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05-Causal-Inference</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb" target="_blank" rel="noopener">Causalite-00</a></p></div>
+<div class="nb-card"><p class="nb-step">De l’observation à l’intervention</p><p class="nb-what">P(Y | X) n’est pas P(Y | do(X)) : l’échelle de Pearl et l’inférence causale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb" target="_blank" rel="noopener">Infer-05-Causal-Inference-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb" target="_blank" rel="noopener">Causalite-00</a></p></div>
 
 </div>
 
@@ -985,7 +985,7 @@ class: nb-concept nb-center nb-k80
 
 <p class="nb-foot"><strong>À observer.</strong> Retirez l’observation de l’herbe mouillée : la pluie change-t-elle encore la probabilité de l’arroseur ? Oui, par un autre chemin ; la d-séparation dit quels chemins restent ouverts.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks-CSharp.ipynb</a>.</p>
 
 ---
 layout: section
@@ -1026,7 +1026,7 @@ layout: section
 - **Besoin d'introduire le temps (ou l'espace) dans nos modèles**
 - Exemples modernes : vehicules autonomes (fusion capteurs), LLMs contextuels (attention temporelle)
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> (HMM, séries temporelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter</a> (filtres de Kalman) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (jumeau PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> (HMM, séries temporelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp</a> (filtres de Kalman) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (jumeau PyMC).</p>
 
 
 ---
@@ -1742,11 +1742,11 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">HMM et Viterbi</p><p class="nb-what">Séquences d’états cachés : Viterbi contre une classification point par point, coût O(T·K²).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Filtre de Kalman</p><p class="nb-what">Prédiction, correction, réglage des bruits Q et R, borne de Riccati, lissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">PyMC-16</a></p></div>
+<div class="nb-card"><p class="nb-step">Filtre de Kalman</p><p class="nb-what">Prédiction, correction, réglage des bruits Q et R, borne de Riccati, lissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">PyMC-16</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Points de rupture</p><p class="nb-what">Quand le régime d’une série change-t-il ? Catastrophes minières (Poisson), deux ruptures, changement de variance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb" target="_blank" rel="noopener">Infer-17-Change-Point</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb" target="_blank" rel="noopener">PyMC-17</a></p></div>
+<div class="nb-card"><p class="nb-step">Points de rupture</p><p class="nb-what">Quand le régime d’une série change-t-il ? Catastrophes minières (Poisson), deux ruptures, changement de variance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb" target="_blank" rel="noopener">Infer-17-Change-Point-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb" target="_blank" rel="noopener">PyMC-17</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Analyse de survie</p><p class="nb-what">Durées jusqu’à l’événement, données censurées, fonctions de risque.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">Infer-18-Survival-Analysis</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">PyMC-18</a></p></div>
+<div class="nb-card"><p class="nb-step">Analyse de survie</p><p class="nb-what">Durées jusqu’à l’événement, données censurées, fonctions de risque.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb" target="_blank" rel="noopener">Infer-18-Survival-Analysis-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">PyMC-18</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Processus gaussiens</p><p class="nb-what">Une loi a priori sur les fonctions ; classification probit, base parcimonieuse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">PyMC-15</a></p></div>
 
@@ -1781,7 +1781,7 @@ Mobile sur 50 pas, capteur très bruité (R = 4 contre Q = 0,5) : l’erreur qua
 
 <p class="nb-foot"><strong>À observer.</strong> Dans l’exercice sur la sensibilité à Q, multipliez Q par 10 : l’estimation suit-elle davantage le bruit des mesures ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp.ipynb</a>.</p>
 
 ---
 layout: section
@@ -1804,11 +1804,11 @@ layout: section
   - [PyMC](https://www.pymc.io/) (Python / Aesara, Jax)
   - [Stan](https://mc-stan.org/) (C++ / Wrappers)
 - **Tutoriels Infer.Net**
-  - [Prise en main](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) (en français)
+  - [Prise en main](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb) (en français)
   - [Tutoriels et exemples](https://dotnet.github.io/infer/userguide/Infer.NET%20tutorials%20and%20examples.html) (en anglais)
   - [Guide utilisateur](https://dotnet.github.io/infer/userguide/)
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (Infer.NET prise en main) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (PyMC) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb" target="_blank" rel="noopener">Pyro_RSA_Hyperbole</a> (Pyro, bases bayésiennes).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles-CSharp</a> (Infer.NET prise en main) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (PyMC) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb" target="_blank" rel="noopener">Pyro_RSA_Hyperbole</a> (Pyro, bases bayésiennes).</p>
 
 <!-- Voir notebooks Probas/Infer/ pour exemples de code Infer.NET -->
 
@@ -2582,7 +2582,7 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Infer.NET avancé</p><p class="nb-what">Compétences (IRT), TrueSkill, modèles de sujets (LDA), modèles hiérarchiques, recommandation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb" target="_blank" rel="noopener">14</a></p></div>
+<div class="nb-card"><p class="nb-step">Infer.NET avancé</p><p class="nb-what">Compétences (IRT), TrueSkill, modèles de sujets (LDA), modèles hiérarchiques, recommandation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb" target="_blank" rel="noopener">14</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Fondations</p><p class="nb-what">Le théorème central limite par la simulation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb" target="_blank" rel="noopener">CLT Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb" target="_blank" rel="noopener">CLT C#</a></p></div>
 

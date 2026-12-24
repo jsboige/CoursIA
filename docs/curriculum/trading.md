@@ -331,29 +331,29 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Infer-01-Setup : Introduction et Installation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb) | BETA | Oui |
-| 2 | [Infer-1b : Introduction a Infer.NET](../../MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) | BETA | Oui |
-| 3 | [Infer-02-Gaussian-Mixtures : Distributions Gaussiennes…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb) | BETA | Oui |
-| 4 | [Infer-02b-Debugging-Bonnes-Pratiques : Troubleshooting…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb) | BETA | Oui |
-| 5 | [Infer-03-Factor-Graphs : Graphes de Facteurs et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb) | BETA | Oui |
-| 6 | [Infer-04-Bayesian-Networks : Réseaux Bayesiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb) | BETA | Oui |
-| 7 | [Infer-05-Causal-Inference : Inférence Causale et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb) | BETA | Oui |
-| 8 | [Infer-06-Skills-IRT : Évaluation de Competences et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb) | BETA | Oui |
-| 9 | [Infer-07-TrueSkill : Système de Classement et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb) | BETA | Oui |
+| 1 | [Infer-01-Setup-CSharp : Introduction et Installation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb) | BETA | Oui |
+| 2 | [Infer-1b : Introduction a Infer.NET](../../MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb) | BETA | Oui |
+| 3 | [Infer-02-Gaussian-Mixtures-CSharp : Distributions Gaussiennes…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb) | BETA | Oui |
+| 4 | [Infer-02b-Debugging-Bonnes-Pratiques-CSharp : Troubleshooting…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) | BETA | Oui |
+| 5 | [Infer-03-Factor-Graphs-CSharp : Graphes de Facteurs et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb) | BETA | Oui |
+| 6 | [Infer-04-Bayesian-Networks-CSharp : Réseaux Bayesiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb) | BETA | Oui |
+| 7 | [Infer-05-Causal-Inference-CSharp : Inférence Causale et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb) | BETA | Oui |
+| 8 | [Infer-06-Skills-IRT-CSharp : Évaluation de Competences et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb) | BETA | Oui |
+| 9 | [Infer-07-TrueSkill-CSharp : Système de Classement et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb) | BETA | Oui |
 | 10 | [Infer-07b-TrueSkill-Formules-Fermees : la mise a jour…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | BETA | Oui |
 | 11 | [Infer.NET 07b (Python) — TrueSkill : formules fermées,…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb) | BETA | Non |
-| 12 | [Infer-08-Classification : Classification Bayesienne](../../MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb) | BETA | Oui |
-| 13 | [Infer-09-Model-Sélection : Sélection et Comparaison de…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection.ipynb) | BETA | Oui |
-| 14 | [Infer-10-Topic-Models : Latent Dirichlet Allocation…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb) | BETA | Oui |
-| 15 | [11. Modèles Hiérarchiques Bayésiens — Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb) | BETA | Oui |
-| 16 | [Infer-12-Crowdsourcing : Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing.ipynb) | BETA | Oui |
+| 12 | [Infer-08-Classification-CSharp : Classification Bayesienne](../../MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb) | BETA | Oui |
+| 13 | [Infer-09-Model-Sélection : Sélection et Comparaison de…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb) | BETA | Oui |
+| 14 | [Infer-10-Topic-Models-CSharp : Latent Dirichlet Allocation…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb) | BETA | Oui |
+| 15 | [11. Modèles Hiérarchiques Bayésiens — Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) | BETA | Oui |
+| 16 | [Infer-12-Crowdsourcing-CSharp : Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb) | BETA | Oui |
 | 17 | [Infer-13-Sequences : Hidden Markov Models et Series…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb) | BETA | Oui |
 | 18 | [Infer-14-Recommenders : systèmes de Recommandation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb) | BETA | Oui |
 | 19 | [Infer-15-Sparse-Gaussian-Process : Processus Gaussiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb) | BETA | Oui |
-| 20 | [Infer-16 — Filtre de Kalman : systèmes dynamiques…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb) | BETA | Oui |
-| 21 | [Infer-16b — Modèles bayésiens dynamiques : le capstone…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | BETA | Oui |
-| 22 | [Infer-17 — Détection de Rupture (Change-Point) :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb) | BETA | Oui |
-| 23 | [Infer-18 — Analyse de survie / fiabilite bayesienne :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb) | BETA | Oui |
+| 20 | [Infer-16 — Filtre de Kalman : systèmes dynamiques…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb) | BETA | Oui |
+| 21 | [Infer-16b — Modèles bayésiens dynamiques : le capstone…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb) | BETA | Oui |
+| 22 | [Infer-17 — Détection de Rupture (Change-Point) :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb) | BETA | Oui |
+| 23 | [Infer-18 — Analyse de survie / fiabilite bayesienne :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb) | BETA | Oui |
 
 ## Probas/PyMC (21 notebooks)
 

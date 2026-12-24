@@ -18,7 +18,7 @@
     ont evolue separement : aucun des deux audits d index 0006 du jour ne decrivait l etat
     fusionne, d ou une entree unique a l index libre 0007.'
   - '2026-10-08 (myia-po-2027:CoursIA) #19785 : csharp_sha rebaseline -- accent parasite corrige
-    en cellule 0 (markdown) : « Infer-09-Model-Selection » prend le nom de fichier reel.
+    en cellule 0 (markdown) : « Infer-09-Model-Selection-CSharp » prend le nom de fichier reel.
     Edition markdown-only, cellules code et outputs byte-identiques cote C#.
     Jumeau Python inchange, python_sha inchange.'
   - 'Socle pedagogique commun : modeles de sequences (chaines de Markov cachees / HMM) modelise dans les deux stacks.'

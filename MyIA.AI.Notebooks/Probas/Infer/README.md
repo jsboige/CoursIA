@@ -58,25 +58,25 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 
 | # | Notebook | Durée | Ce qu'on y apprend |
 |---|----------|-------|----------|
-| 1 | [Infer-01-Setup](Infer-01-Setup.ipynb) | 15 min | Installation, premier modèle ; [suite d’introduction : Infer-01b](#autour-de-01) |
-| 2 | [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) · [Approfondissement](#autour-de-02) | 50 min | Postérieurs, mélanges, Dirichlet |
-| 3 | [Infer-03-Factor-Graphs](Infer-03-Factor-Graphs.ipynb) | 45 min | Inférence discrète, Monty Hall |
-| 4 | [Infer-04-Bayesian-Networks](Infer-04-Bayesian-Networks.ipynb) | 55 min | CPT, D-séparation, causalité |
-| 5 | [Infer-05-Causal-Inference](Infer-05-Causal-Inference.ipynb) | 65 min | do-calculus, backdoor/front-door, paradoxe de Simpson |
-| 6 | [Infer-06-Skills-IRT](Infer-06-Skills-IRT.ipynb) | 60 min | IRT, DINA, many-to-many — *MBML Ch.2* « Assessing People's Skills » |
-| 7 | [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) · [Approfondissement](#autour-de-07) | 55 min | Ranking, online learning, équipes — *MBML Ch.3* « Meeting Your Match » |
-| 8 | [Infer-08-Classification](Infer-08-Classification.ipynb) | 50 min | BPM, régression logistique, A/B, calibration hors échantillon (Brier/AUC/fiabilité) |
-| 9 | [Infer-09-Model-Selection](Infer-09-Model-Selection.ipynb) | 45 min | Evidence, Bayes factors, ARD |
-| 10 | [Infer-10-Topic-Models](Infer-10-Topic-Models.ipynb) | 60 min | LDA, documents-topics-mots |
-| 11 | [Infer-11-Modeles-Hierarchiques](Infer-11-Modeles-Hierarchiques.ipynb) | 50 min | Modèles hiérarchiques, pooling partiel, shrinkage, VariableArray indexé |
-| 12 | [Infer-12-Crowdsourcing](Infer-12-Crowdsourcing.ipynb) | 55 min | Workers, communautés, agrégation |
+| 1 | [Infer-01-Setup-CSharp](Infer-01-Setup-CSharp.ipynb) | 15 min | Installation, premier modèle ; [suite d’introduction : Infer-01b](#autour-de-01) |
+| 2 | [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) · [Approfondissement](#autour-de-02) | 50 min | Postérieurs, mélanges, Dirichlet |
+| 3 | [Infer-03-Factor-Graphs-CSharp](Infer-03-Factor-Graphs-CSharp.ipynb) | 45 min | Inférence discrète, Monty Hall |
+| 4 | [Infer-04-Bayesian-Networks-CSharp](Infer-04-Bayesian-Networks-CSharp.ipynb) | 55 min | CPT, D-séparation, causalité |
+| 5 | [Infer-05-Causal-Inference-CSharp](Infer-05-Causal-Inference-CSharp.ipynb) | 65 min | do-calculus, backdoor/front-door, paradoxe de Simpson |
+| 6 | [Infer-06-Skills-IRT-CSharp](Infer-06-Skills-IRT-CSharp.ipynb) | 60 min | IRT, DINA, many-to-many — *MBML Ch.2* « Assessing People's Skills » |
+| 7 | [Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb) · [Approfondissement](#autour-de-07) | 55 min | Ranking, online learning, équipes — *MBML Ch.3* « Meeting Your Match » |
+| 8 | [Infer-08-Classification-CSharp](Infer-08-Classification-CSharp.ipynb) | 50 min | BPM, régression logistique, A/B, calibration hors échantillon (Brier/AUC/fiabilité) |
+| 9 | [Infer-09-Model-Selection-CSharp](Infer-09-Model-Selection-CSharp.ipynb) | 45 min | Evidence, Bayes factors, ARD |
+| 10 | [Infer-10-Topic-Models-CSharp](Infer-10-Topic-Models-CSharp.ipynb) | 60 min | LDA, documents-topics-mots |
+| 11 | [Infer-11-Modeles-Hierarchiques-CSharp](Infer-11-Modeles-Hierarchiques-CSharp.ipynb) | 50 min | Modèles hiérarchiques, pooling partiel, shrinkage, VariableArray indexé |
+| 12 | [Infer-12-Crowdsourcing-CSharp](Infer-12-Crowdsourcing-CSharp.ipynb) | 55 min | Workers, communautés, agrégation |
 | 13 | [Infer-13-Sequences](Infer-13-Sequences.ipynb) | 65 min | HMM, séries temporelles, motifs |
 | 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
 | 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
-| 16 | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
-| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
-| 17 | [Infer-17-Change-Point](Infer-17-Change-Point.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
-| 18 | [Infer-18-Survival-Analysis](Infer-18-Survival-Analysis.ipynb) | 50 min | Analyse de survie, Exponentielle conjuguée (Gamma), Weibull par transformée, S(t) forme fermée, censure à droite exécutée (statistiques suffisantes `Gamma(nObs, lambda)` vs Kaplan–Meier) |
+| 16 | [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
+| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
+| 17 | [Infer-17-Change-Point-CSharp](Infer-17-Change-Point-CSharp.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
+| 18 | [Infer-18-Survival-Analysis-CSharp](Infer-18-Survival-Analysis-CSharp.ipynb) | 50 min | Analyse de survie, Exponentielle conjuguée (Gamma), Weibull par transformée, S(t) forme fermée, censure à droite exécutée (statistiques suffisantes `Gamma(nObs, lambda)` vs Kaplan–Meier) |
 
 ## Approfondissements
 
@@ -84,20 +84,20 @@ Les notebooks lettrés complètent un palier précis du parcours principal. Leur
 
 ### Autour de 01
 
-#### [Infer-01b : Premiers modèles — introduction à Infer.NET](Infer-01b-Premiers-Modeles.ipynb)
+#### [Infer-01b : Premiers modèles — introduction à Infer.NET](Infer-01b-Premiers-Modeles-CSharp.ipynb)
 
 Cette accrétion fait le lien entre la configuration de l’environnement et les mélanges gaussiens :
 elle passe d’un premier modèle à variable `Variable<T>`, puis à l’apprentissage, la prédiction et
 la comparaison de modèles. Le carnet utilise des observations de temps de trajet définies dans le
 code pour illustrer ces mécanismes ; il ne constitue pas une validation sur des données réelles.
 
-**Enchaînement** : [Infer-01-Setup](Infer-01-Setup.ipynb) →
-[Infer-01b : Premiers modèles](Infer-01b-Premiers-Modeles.ipynb) →
-[Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb).
+**Enchaînement** : [Infer-01-Setup-CSharp](Infer-01-Setup-CSharp.ipynb) →
+[Infer-01b : Premiers modèles](Infer-01b-Premiers-Modeles-CSharp.ipynb) →
+[Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb).
 
 **Durée estimée indiquée par le carnet** : 2 h 30. Cette accrétion s’ajoute au parcours numéroté.
 
-**Prérequis** : Infer-01-Setup ; C# et .NET Interactive ; notions de probabilités, loi normale
+**Prérequis** : Infer-01-Setup-CSharp ; C# et .NET Interactive ; notions de probabilités, loi normale
 et inférence bayésienne.
 
 **Acquis ciblés** :
@@ -121,7 +121,7 @@ Ce carnet reste la seule occurrence de ce palier ; rien n'est à porter de l'aut
 
 ### Autour de 02
 
-#### [Infer-02b : Debugging et Bonnes Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb)
+#### [Infer-02b : Debugging et Bonnes Pratiques](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb)
 
 **Repère de parcours** : Troubleshooting, diagnostics et algorithmes.
 
@@ -184,7 +184,7 @@ des suffixes (#5081), pas de cet inventaire.
 
 #### [Infer-7b : TrueSkill — Formules Fermées](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb)
 
-**Durée** : 30 min | **Prérequis** : [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb)
+**Durée** : 30 min | **Prérequis** : [Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb)
 
 **Objectifs** :
 
@@ -212,7 +212,7 @@ des suffixes (#5081), pas de cet inventaire.
 
 #### [Infer-07b Python : du calcul au service web](Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb)
 
-**Durée** : 35 min | **Prérequis** : [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb)
+**Durée** : 35 min | **Prérequis** : [Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb)
 
 Jumeau Python du carnet C# précédent : les mêmes formes fermées de Herbrich,
 Minka et Graepel sont déroulées en Python pur, puis appliquées en ligne aux
@@ -230,7 +230,7 @@ tests, tandis que le moteur reste la forme fermée enseignée dans le carnet.
 
 **Parité** : les deux carnets ci-dessus forment la paire enregistrée
 `Probas-7b TrueSkill Formules Fermees` du registre de parité — le **compagnon déclaré de la
-paire `Probas-7 TrueSkill`** ([Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) ↔
+paire `Probas-7 TrueSkill`** ([Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb) ↔
 [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb)), d'où son accrétion `07b` (décision du
 2026-11-28, tranche C de [l'inventaire de parité](../PARITY-INVENTORY.md)). Noyau commun : la
 dérivation de la mise à jour closed-form V(t)/W(t) et le cas de référence « A bat B » à priors
@@ -785,7 +785,7 @@ Cette extraction clarifie les deux fils du corpus Probas : la **modélisation ba
 | Front-door | `Σ_m P(M\ | X)Σ_{x'} P(Y\ | M,x')P(x')` |
 | Simpson | agrégé ≠ conditionnel | Renversement : la conclusion s'inverse |
 
-**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) n'abordait la causalité qu'en deux cellules isolées. Infer-5 en fait un traitement dédié et **distributionnel** : les effets causaux sont **calculés** par le moteur d'inférence Infer.NET via mutilation de graphe, là où le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) raisonne en Java propositionnel, et où [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) démontre `P(Cloudy|do(Rain))` en MCMC.
+**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks-CSharp.ipynb) n'abordait la causalité qu'en deux cellules isolées. Infer-5 en fait un traitement dédié et **distributionnel** : les effets causaux sont **calculés** par le moteur d'inférence Infer.NET via mutilation de graphe, là où le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) raisonne en Java propositionnel, et où [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) démontre `P(Cloudy|do(Rain))` en MCMC.
 
 **Ponts causaux** : Infer-5 est le maillon **distributionnel par message passing** (Infer.NET, EP/VMP) d'un pont à quatre paradigmes autour du `do(·)` de Pearl — le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) (Java propositionnel), le jumeau MCMC [PyMC-5](../PyMC/PyMC-05-Causal-Inference.ipynb), et la lecture par l'émergence causale [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), où la distribution d'intervention `p(C)` uniforme **est** `do(X_t = x)`. Vue d'ensemble : le [README IIT](../../IIT/README.md), section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes ».
 
@@ -797,9 +797,9 @@ Cette extraction clarifie les deux fils du corpus Probas : la **modélisation ba
 
 ### Infer-15 : Processus Gaussiens et frontières non-linéaires
 
-Prolongement naturel de la classification bayésienne : là où [Infer-8](Infer-08-Classification.ipynb) (Bayes Point Machine) trace un **hyperplan**, le processus gaussien place un **prior sur des fonctions** (noyau RBF) et infère une frontière **courbe** et **incertaine**.
+Prolongement naturel de la classification bayésienne : là où [Infer-8](Infer-08-Classification-CSharp.ipynb) (Bayes Point Machine) trace un **hyperplan**, le processus gaussien place un **prior sur des fonctions** (noyau RBF) et infère une frontière **courbe** et **incertaine**.
 
-**Durée** : 55 min | **Prérequis** : [Infer-08-Classification](Infer-08-Classification.ipynb) (BPM, modèle probit), [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb), [Infer-11-Modeles-Hierarchiques](Infer-11-Modeles-Hierarchiques.ipynb) (prior partagé = plus robuste qu'un prior isolé)
+**Durée** : 55 min | **Prérequis** : [Infer-08-Classification-CSharp](Infer-08-Classification-CSharp.ipynb) (BPM, modèle probit), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb), [Infer-11-Modeles-Hierarchiques-CSharp](Infer-11-Modeles-Hierarchiques-CSharp.ipynb) (prior partagé = plus robuste qu'un prior isolé)
 
 **Objectifs** :
 
@@ -819,7 +819,7 @@ Prolongement naturel de la classification bayésienne : là où [Infer-8](Infer-
 | Sparse GP | `SparseGPFixed(gp, basis)` | Approximation sur $m$ points inducteurs, coût $O(nm^2)$ |
 | Full GP | basis = inputs ($m = n$) | Équivalent au GP non-sparse, coût $O(n^3)$ |
 
-**Positionnement** : [Infer-8](Infer-08-Classification.ipynb) introduisait le **Bayes Point Machine** (hyperplan séparateur, marginalisation sur les poids). Infer-15 en est le complément **non-linéaire** : le GP infère une fonction $f$ tirée d'un processus gaussien, capable de frontières courbes. La démonstration sur un dataset « donut » (disque intérieur + anneau extérieur, **non-séparable linéairement**) prouve que le GP résout ce que le BPM ne peut pas — 16/16 sur le training, avec une incertitude calibrée (P ≈ 0.5 à mi-rayon, la zone d'indécision). La comparaison sparse (4 inducteurs) vs full (16) illustre le continuum coût-exactitude.
+**Positionnement** : [Infer-8](Infer-08-Classification-CSharp.ipynb) introduisait le **Bayes Point Machine** (hyperplan séparateur, marginalisation sur les poids). Infer-15 en est le complément **non-linéaire** : le GP infère une fonction $f$ tirée d'un processus gaussien, capable de frontières courbes. La démonstration sur un dataset « donut » (disque intérieur + anneau extérieur, **non-séparable linéairement**) prouve que le GP résout ce que le BPM ne peut pas — 16/16 sur le training, avec une incertitude calibrée (P ≈ 0.5 à mi-rayon, la zone d'indécision). La comparaison sparse (4 inducteurs) vs full (16) illustre le continuum coût-exactitude.
 
 **Applications** : classification non-linéaire, régression avec incertitude calibrée, géostatistique (krigeage), optimisation bayésienne (l'acquisition exploite le posterior GP).
 
@@ -831,7 +831,7 @@ Prolongement naturel de la classification bayésienne : là où [Infer-8](Infer-
 
 Cas d'école du **pooling partiel** : quand les données sont **structurées en groupes** (élèves dans des classes, patients dans des hôpitaux, mesures répétées), ni le *complete pooling* (un seul paramètre global qui gomme la variabilité entre groupes) ni le *no pooling* (un paramètre indépendant par groupe qui surajuste les groupes clairsemés) ne sont satisfaisants. La solution bayésienne donne à chaque groupe son propre paramètre `theta[c]`, mais tous tirés d'une **loi de population commune** `(mu, tau)` — les groupes mal informés **rétractent** (*shrinkage*) vers la moyenne globale.
 
-**Durée** : 50 min | **Prérequis** : [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) (prior gaussien, précision), [Infer-04-Bayesian-Networks](Infer-04-Bayesian-Networks.ipynb) (modèle Rats hiérarchique en deux cellules)
+**Durée** : 50 min | **Prérequis** : [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (prior gaussien, précision), [Infer-04-Bayesian-Networks-CSharp](Infer-04-Bayesian-Networks-CSharp.ipynb) (modèle Rats hiérarchique en deux cellules)
 
 **Objectifs** :
 
@@ -850,7 +850,7 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 | Indexation | `y[i] ~ Gaussian(theta[classOfI[i]], obsPrec)` | Rattachement observation → groupe |
 | Shrinkage | `theta[c]` ↔ compromis données/moyenne | Plus fort pour les groupes clairsemés |
 
-**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) effleurait le modèle Rats (8 laboratoires) en deux cellules ; Infer-11 en fait un traitement dédié et **démonstratif** — données synthétiques avec **vrais effets connus**, comparaison **no-pool vs partial-pool** mesurée en MSE de récupération. Le gain net (hierarchique bat le no-pooling) et la rétraction visible sur les groupes clairsemés prouvent que le prior de population partagé **emprunte de la force statistique aux voisins** — exactement le paradigme pour lequel Infer.NET (EP analytique sur gaussiennes, `VariableArray` + indexation) est un moteur natif, sans recours au MCMC.
+**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks-CSharp.ipynb) effleurait le modèle Rats (8 laboratoires) en deux cellules ; Infer-11 en fait un traitement dédié et **démonstratif** — données synthétiques avec **vrais effets connus**, comparaison **no-pool vs partial-pool** mesurée en MSE de récupération. Le gain net (hierarchique bat le no-pooling) et la rétraction visible sur les groupes clairsemés prouvent que le prior de population partagé **emprunte de la force statistique aux voisins** — exactement le paradigme pour lequel Infer.NET (EP analytique sur gaussiennes, `VariableArray` + indexation) est un moteur natif, sans recours au MCMC.
 
 **Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](Infer-14-Recommenders.ipynb)), régressions à coefficients variables par groupe.
 
@@ -862,7 +862,7 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 
 Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HMM d'[Infer-13](Infer-13-Sequences.ipynb) : l'état caché $x_t$ (position, température, prix) évolue linéairement avec un bruit gaussien (la *dynamique*, variance $Q$), et on l'observe à travers un autre bruit gaussien (le *capteur*, variance $R$). Parce que tout est **linéaire et gaussien**, l'inférence est **exactement conjugée** : le postérieur reste gaussien à chaque pas, calculable en temps fermé — c'est le cas d'école où Infer.NET (EP) résout l'inférence de manière **exacte**, sans MCMC ni approximation variationnelle.
 
-**Durée** : 55 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM, structure markovienne), [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) (conjugaison gaussienne)
+**Durée** : 55 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM, structure markovienne), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison gaussienne)
 
 **Objectifs** :
 
@@ -887,7 +887,7 @@ Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HM
 
 ### Infer-16b : Modèles bayésiens dynamiques — capstone de comparaison de moteurs
 
-**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) (moteur EP, récursion), [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM)
+**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) (moteur EP, récursion), [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM)
 
 Le **capstone** de la série .NET : une seule trajectoire/séquence commune alimente **deux moteurs indépendants** — l'inférence EP d'Infer.NET et un **oracle écrit à la main** — et la mesure met en évidence ce que le moteur approximate :
 
@@ -899,9 +899,9 @@ C'est le jumeau .NET du capstone [`PyMC-16b`](../PyMC/) : même discipline (donn
 
 ### Infer-17 : Détection de rupture (change-point bayésien)
 
-Le **point de rupture** (*change-point*) modélise une série qui suit un régime stable, puis **bascule** une seule fois vers un autre régime à un instant `cp` inconnu. Contrairement au HMM d'[Infer-13](Infer-13-Sequences.ipynb) (état discret récurrent) et au filtre de Kalman d'[Infer-16](Infer-16-Kalman-Filter.ipynb) (état continu récurrent), l'inconnue n'est pas une trajectoire d'états mais **un unique entier** — l'indice de la rupture. L'idiome Infer.NET : un *a priori* `Variable.DiscreteUniform(N)` sur `cp`, une sélection de vraisemblance `Variable.If(block.Index <= cp)` / `IfNot` à l'intérieur d'un `Variable.ForEach` sur la plage temporelle, et le moteur **EP** qui retourne un postérieur **`Discrete`** sur la localisation de la rupture.
+Le **point de rupture** (*change-point*) modélise une série qui suit un régime stable, puis **bascule** une seule fois vers un autre régime à un instant `cp` inconnu. Contrairement au HMM d'[Infer-13](Infer-13-Sequences.ipynb) (état discret récurrent) et au filtre de Kalman d'[Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) (état continu récurrent), l'inconnue n'est pas une trajectoire d'états mais **un unique entier** — l'indice de la rupture. L'idiome Infer.NET : un *a priori* `Variable.DiscreteUniform(N)` sur `cp`, une sélection de vraisemblance `Variable.If(block.Index <= cp)` / `IfNot` à l'intérieur d'un `Variable.ForEach` sur la plage temporelle, et le moteur **EP** qui retourne un postérieur **`Discrete`** sur la localisation de la rupture.
 
-**Durée** : 50 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (`Variable.ForEach`), [Infer-02-Gaussian-Mixtures](Infer-02-Gaussian-Mixtures.ipynb) (conjugaison), [Infer-09-Model-Selection](Infer-09-Model-Selection.ipynb) (Bayes factors)
+**Durée** : 50 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (`Variable.ForEach`), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison), [Infer-09-Model-Selection-CSharp](Infer-09-Model-Selection-CSharp.ipynb) (Bayes factors)
 
 **Objectifs** :
 
@@ -920,7 +920,7 @@ Le **point de rupture** (*change-point*) modélise une série qui suit un régim
 | Initialisation EP | `taux.InitialiseTo(...)` | EP déterministe : amorcer les taux évite les optima locaux |
 | Concentration | entropie $H(\text{cp})$ | $H \to 0$ = rupture certaine ; le Bayes factor teste sa réalite (cf. Infer-09) |
 
-**Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) et [Infer-16](Infer-16-Kalman-Filter.ipynb) infèrent un état **récurrent** (un par pas) ; Infer-17 infère un **indice structurel unique** couplé à toute la plage — un usage du `If` sur une plage qu'aucun autre notebook n'exploite. Sur le cas gaussien, EP récupère le vrai point caché **exactement** (mode = 50, masse 0,998) ; sur les catastrophes minières (1851–1962), le mode du postérieur tombe en **1891** (intervalle crédible à 90 % : **1886–1892** ; taux 3,1 → 0,9, rapport 3,3×), soit le résultat canonique de la littérature. Le notebook pointe aussi vers [Infer-5 (Causal)](Infer-05-Causal-Inference.ipynb) : un point de rupture est un changement de mécanisme générateur.
+**Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) et [Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) infèrent un état **récurrent** (un par pas) ; Infer-17 infère un **indice structurel unique** couplé à toute la plage — un usage du `If` sur une plage qu'aucun autre notebook n'exploite. Sur le cas gaussien, EP récupère le vrai point caché **exactement** (mode = 50, masse 0,998) ; sur les catastrophes minières (1851–1962), le mode du postérieur tombe en **1891** (intervalle crédible à 90 % : **1886–1892** ; taux 3,1 → 0,9, rapport 3,3×), soit le résultat canonique de la littérature. Le notebook pointe aussi vers [Infer-5 (Causal)](Infer-05-Causal-Inference-CSharp.ipynb) : un point de rupture est un changement de mécanisme générateur.
 
 **Applications** : contrôle qualité (dérive de production), finance (changement de régime de marché), épidémiologie, surveillance de capteurs, datation d'événements structurels en sciences sociales et climatiques.
 
@@ -946,7 +946,7 @@ L'**analyse de survie** modélise le **délai** qui sépare un instant initial d
 | Censure à droite | `Gamma(nObs, lambda)` observée au temps total à risque | Vraisemblance exacte en statistiques suffisantes (la contrainte `T_i > c*` n'est pas compilable) |
 | Estimation non paramétrique | Kaplan–Meier (1958) | Escalier empirique adapté à la censure ; plat au-delà de `c*` |
 
-**Positionnement** : [Infer-16](Infer-16-Kalman-Filter.ipynb) et [Infer-17](Infer-17-Change-Point.ipynb) infèrent des paramètres d'un processus **observé partout** ; Infer-18 infère un **délai unique** par individu, **partiellement observé** (censure) — l'information manquante entre dans la vraisemblance au lieu d'être ignorée. PyMC-18 mène la même comparaison côté NUTS (censure par `pm.Potential`) : même protocole, même forme fermée, deux encodages du moteur.
+**Positionnement** : [Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) et [Infer-17](Infer-17-Change-Point-CSharp.ipynb) infèrent des paramètres d'un processus **observé partout** ; Infer-18 infère un **délai unique** par individu, **partiellement observé** (censure) — l'information manquante entre dans la vraisemblance au lieu d'être ignorée. PyMC-18 mène la même comparaison côté NUTS (censure par `pm.Potential`) : même protocole, même forme fermée, deux encodages du moteur.
 
 **Applications** : fiabilité industrielle (temps avant panne), essais cliniques (survie), analyse de churn client, garanties produits, maintenance prédictive.
 
@@ -1004,7 +1004,7 @@ var posterior = moteur.Infer<DistributionType>(variable);
 
 ```
 Infer/
-+-- Infer-01-Setup.ipynb ... Infer-18-Survival-Analysis.ipynb   # socle numéroté (Infer-10 = Topic-Models)
++-- Infer-01-Setup-CSharp.ipynb ... Infer-18-Survival-Analysis-CSharp.ipynb   # socle numéroté (Infer-10 = Topic-Models)
 +-- Infer-Glossary.md
 +-- FactorGraphHelper.cs          # Helper pour visualisation Graphviz
 +-- README.md
@@ -1076,14 +1076,14 @@ Infer/
 
 ## FAQ / Troubleshooting
 
-Pour un guide complet, voir [Infer-02b-Debugging-Bonnes-Pratiques](Infer-02b-Debugging-Bonnes-Pratiques.ipynb).
+Pour un guide complet, voir [Infer-02b-Debugging-Bonnes-Pratiques-CSharp](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb).
 
 | Problème | Solution |
 | --- | --- |
 | `The type 'Variable' does not contain a definition for...` | Vérifier que le namespace `MicrosoftResearch.Infer` est importé. Le notebook 1 (Setup) couvre la configuration |
-| `Inference exception: Improper distribution` | Le modèle contient une boucle causale ou une observation contradictoire. Le notebook [Infer-02b (Debugging)](Infer-02b-Debugging-Bonnes-Pratiques.ipynb) détaille les stratégies de diagnostic |
+| `Inference exception: Improper distribution` | Le modèle contient une boucle causale ou une observation contradictoire. Le notebook [Infer-02b (Debugging)](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) détaille les stratégies de diagnostic |
 | `Algorithm compilation failed` | Infer.NET compile un algorithme d'inférence par reflection. Vérifier que le modèle est dans une famille supportée (conjugué). Modèles non-conjugués nécessitent EP ou VMP |
-| Performance lente sur les grands modèles | Utiliser `InferenceEngine.Compiler.ShowGeneratedSource = true` pour inspecter le code généré. Le notebook [Infer-02b](Infer-02b-Debugging-Bonnes-Pratiques.ipynb) compare les algorithmes EP/VMP/Gibbs |
+| Performance lente sur les grands modèles | Utiliser `InferenceEngine.Compiler.ShowGeneratedSource = true` pour inspecter le code généré. Le notebook [Infer-02b](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) compare les algorithmes EP/VMP/Gibbs |
 | `.NET kernel non disponible` | Installer .NET Interactive : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
 
 ### Erreur de compilation
@@ -1136,7 +1136,7 @@ Consultez le [Glossaire](Infer-Glossary.md) pour les définitions des termes tec
 
 ### Ce que vous avez appris
 
-Cette série vous a fait parcourir l'arc complet de la programmation probabiliste en .NET : des **fondamentaux** (variables `Variable<T>`, `InferenceEngine`, compilation Roslyn — [Infer-01-Setup](Infer-01-Setup.ipynb) à [Infer-03-Factor-Graphs](Infer-03-Factor-Graphs.ipynb)) aux **modèles relationnels avancés** (réseaux bayésiens, IRT, TrueSkill, LDA, HMM, recommandation — notebooks 4, 6, 7, 10, 13 et 14), jusqu'aux **frontières** (causalité, processus gaussiens, modèles hiérarchiques, filtre de Kalman — notebooks 5, 11, 15 et 16). La **théorie de la décision** (utilité espérée, EVPI/EVSI, MDPs, bandits) forme un **arc autonome** dans [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md), dont le **capstone formel** Lean 4 ([DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) démontre l'indice de Gittins. Trois acquis clés :
+Cette série vous a fait parcourir l'arc complet de la programmation probabiliste en .NET : des **fondamentaux** (variables `Variable<T>`, `InferenceEngine`, compilation Roslyn — [Infer-01-Setup-CSharp](Infer-01-Setup-CSharp.ipynb) à [Infer-03-Factor-Graphs-CSharp](Infer-03-Factor-Graphs-CSharp.ipynb)) aux **modèles relationnels avancés** (réseaux bayésiens, IRT, TrueSkill, LDA, HMM, recommandation — notebooks 4, 6, 7, 10, 13 et 14), jusqu'aux **frontières** (causalité, processus gaussiens, modèles hiérarchiques, filtre de Kalman — notebooks 5, 11, 15 et 16). La **théorie de la décision** (utilité espérée, EVPI/EVSI, MDPs, bandits) forme un **arc autonome** dans [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md), dont le **capstone formel** Lean 4 ([DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) démontre l'indice de Gittins. Trois acquis clés :
 
 - **Penser en factor graphs et message passing** — Infer.NET propose trois moteurs sur le graphe de facteurs : EP (message passing déterministe, rapide, par défaut, approximatif), VMP (déterministe, converge sur les modèles complexes) et Gibbs (échantillonnage, exact asymptotiquement). Les factor graphs (rendus via `FactorGraphHelper` et Graphviz) exposent la *structure* du modèle, pas seulement ses posteriors.
 - **Lire et choisir son algorithme d'inférence** — contrairement à un échantillonneur générique, Infer.NET **compile un algorithme dédié par modèle** (reflection + Roslyn). Vous savez désormais quand le message passing déterministe (EP/VMP) sur modèles conjugués et structurés est avantageux, et quand il faut céder la place à MCMC.

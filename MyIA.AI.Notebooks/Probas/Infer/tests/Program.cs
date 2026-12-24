@@ -213,12 +213,12 @@ try
     // declenche le visualiseur Infer.NET (Model_<date>.* au cwd + ouverture du SVG
     // par le shell) ; le rendu inline vient de SaveFactorGraphToFolder seul.
     var fakeScoped = new FakeEngine();
-    FactorGraphHelper.ConfigureEngine(fakeScoped, "Infer-02-Gaussian-Mixtures");
+    FactorGraphHelper.ConfigureEngine(fakeScoped, "Infer-02-Gaussian-Mixtures-CSharp");
     Require(!fakeScoped.ShowFactorGraph, "ConfigureEngine ne doit plus poser ShowFactorGraph (#30139).");
     Require(fakeScoped.Compiler.WriteSourceFiles, "ConfigureEngine doit activer WriteSourceFiles.");
-    Require(fakeScoped.Compiler.GeneratedSourceFolder == Path.Combine("GeneratedSource", "Infer-02-Gaussian-Mixtures"),
+    Require(fakeScoped.Compiler.GeneratedSourceFolder == Path.Combine("GeneratedSource", "Infer-02-Gaussian-Mixtures-CSharp"),
         "ConfigureEngine doit router GeneratedSourceFolder vers GeneratedSource/<portee>/.");
-    Require(fakeScoped.SaveFactorGraphToFolder == Path.Combine("GeneratedSource", "Infer-02-Gaussian-Mixtures"),
+    Require(fakeScoped.SaveFactorGraphToFolder == Path.Combine("GeneratedSource", "Infer-02-Gaussian-Mixtures-CSharp"),
         "ConfigureEngine doit router SaveFactorGraphToFolder (le .gv du factor graph, "
         + "propriete du MOTEUR InferenceEngine, pas du compilateur) vers "
         + "GeneratedSource/<portee>/ : sans lui, le .gv atterrit a la racine du cwd "
