@@ -113,7 +113,7 @@ Les règles suivantes s'imposent à tout document ou commit qui touche ces conte
 ## Constat bibliographique
 
 - Constat de l'issue #32152, rapporté tel quel : la série ICT ne cite pas la littérature du jailbreak ; aucun fichier de la série ne cite ses deux articles de référence.
-- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 artefacts `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `scripts/measure_sigma_jailbreak_bridge.py`, en 13 emplacements (lignes 2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 95, 186 et 501), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact. La ligne 95 est le paragraphe d'en-tête ajouté le 2026-12-22 (voir « Décision du mainteneur »).
+- Recoupement mesuré dans le worktree sur `MyIA.AI.Notebooks/IIT/ICT-Series` (565 artefacts `*.py`, `*.ipynb`, `*.md`, `*.tex` et `*.bib`) : le mot `jailbreak` n'apparaît que dans `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py`, en 13 emplacements (lignes 2, 20, 21, 23, 33, 35, 56, 58, 85, 88, 95, 186 et 501), pour nommer le banc, commenter la classe 2 ou désigner le fichier d'artefact. La ligne 95 est le paragraphe d'en-tête ajouté le 2026-12-22 (voir « Décision du mainteneur »).
 - Dans ce même script, recherche des motifs `arXiv`, `DOI`, URL (`http://` et `https://`) et de citation (« et al. ») : aucune occurrence. Aucun autre fichier de la série ne porte le terme `jailbreak`.
 - L'issue ne nomme pas les deux articles de référence et le dépôt n'en porte aucune trace pour cette série. Aucune référence n'est donc citée ici : la référence manque.
 

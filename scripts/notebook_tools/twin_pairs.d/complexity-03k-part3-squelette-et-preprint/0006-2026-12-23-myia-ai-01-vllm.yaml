@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 981a5cd7a045022f28563adae228e5d9ebe47d65
+csharp_sha: e0139924f88e046514c8d5bdc9de0d920730c35c
+content_python_sha: daa95b6e7a2721a460cc0dcd687a8599a59640fbc1bd5ebdf1033ccc7383ba53
+content_csharp_sha: ba7869ff989102794fae1d76186f6ddeeedfafda976a4b0c313c3c14880a04ff
+rust_sha: ca2735e217a2e69899ab333771491b79ab0e3ac3
+content_rust_sha: 272ef1e40b8750c0a03391c69eef44963dba7a7cb4a278c3c28374f8fe4aace3
+reason: Corrections de texte apres relecture, arbre fusionne de la serie Complexity
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 76bdbdfafecf5c7ad02c75466bcf02bcce1d7bc1
+csharp_sha: 1838a4167be023fc0491d849317aa4339762aaa3
+content_python_sha: e5bd21ed26b1e53c6a9e4b618ca5623e83ed8672400d4118ee73b5cc103a4c64
+content_csharp_sha: bc229c14927b9403239672eb3cb918ae9aeb911dd219a323851a226093a0c2ce
+reason: 'Relecture des deux carnets pour #33578 : Python cellules 0, 7, 8, 9, 10,
+  16, 26 ; C# cellules 9 a 14, 16 a 18, 32, 42. Meme table de section 1 (47,2/66,6/69,2/93,6
+  %), meme seuil lu dans LEAN (constante de 1,0 annualisee), memes rapports 47 a 1
+  280. Seule difference : PSR contre 1 en saisie annualisee cote Python, quotidienne
+  cote C#, declaree dans les known_differences.'
+audit_kind: manual

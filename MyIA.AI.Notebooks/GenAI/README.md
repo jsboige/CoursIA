@@ -41,6 +41,7 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 | 12 | CaseStudies - Projets étudiants | [README complet](CaseStudies/README.md) | (durée libre) | Barbie/Shrek, recettes, chatbot médical, Fort Boyard |
 | 13 | Security - Oversight, contrôle et surface d'attaque des outils | [README complet](Security/README.md) | (durée libre) | Scaling laws d'oversight, interprétabilité du refus, attaques/défenses MCP |
 | 14 | 3D - Neural rendering : NeRF et ses limites | [README complet](3D/README.md) | ~3h | NeRF from scratch + cinq limitations mesurées (Pli 2 Epic #18605) |
+| 15 | AgentFramework - La série Semantic Kernel portée sur Microsoft Agent Framework | [README complet](AgentFramework/README.md) | (durée libre) | Même mécanique de jeu, orchestrateur suivant : `Agent` + `GroupChatBuilder` |
 
 ## Activités de cours
 
@@ -145,6 +146,7 @@ GenAI/
 ├── Video/                   # Génération et compréhension vidéo
 ├── Texte/                   # LLMs et génération de texte
 ├── SemanticKernel/          # Microsoft Semantic Kernel
+├── AgentFramework/          # Semantic Kernel porté sur Microsoft Agent Framework
 ├── FineTuning/              # Fine-tuning de modèles : LoRA/QLoRA/SFT/DPO
 ├── PostTraining/            # Post-training SOTA : SFT/RLHF/DPO/GRPO/RLVR
 ├── Aspire/                  # Hosting/observabilité .NET (AppHost, services, OpenTelemetry)

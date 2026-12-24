@@ -12,12 +12,7 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8: bannière d'environnement (versions) côté Python, non mesurée
-#   - c13_text: lignes déclarées par la spec (#33156, Tolerances, cellule 13) : réconciliation de séquences -- absent côté Rust : « Utilisation du planificateur: pyperplan », « Erreur lors de la resolution: », « Note: Assurez-vous que 'up-pyperplan' est installe: », « pip install 'unified-planning[pyperplan]' » (4 ligne(s) retirée(s) côté Python) ; propres à Rust : « Utilisation du planificateur: BFS (std, sans crate) », « Solution trouvee ! », « ======================================== », « 1. turn_on(s) », « Longueur du plan: » (6 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : **absentes côté Rust** : le port résout le problème au lieu de copier l'échec ; ni le nom `pyperplan`, ni sa ligne d'installation ; **propres à Rust** : plan BFS calculé par le port (`=` × 40, `Longueur du plan: 1 action(s)`) ; la ligne `Resolution en cours...` est la seule commune aux deux jumeaux -- 1 mesure de séquence
-#
-# Valeurs non comparées (lignes de tolérance de la spec, appliquées
-# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
-# nommée seule est masquée) :
-#   - c13_text : lignes déclarées par la spec (#33156, Tolerances, cellule 13) : réconciliation de séquences -- absent côté Rust : « Utilisation du planificateur: pyperplan », « Erreur lors de la resolution: », « Note: Assurez-vous que 'up-pyperplan' est installe: », « pip install 'unified-planning[pyperplan]' » (4 ligne(s) retirée(s) côté Python) ; propres à Rust : « Utilisation du planificateur: BFS (std, sans crate) », « Solution trouvee ! », « ======================================== », « 1. turn_on(s) », « Longueur du plan: » (6 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : **absentes côté Rust** : le port résout le problème au lieu de copier l'échec ; ni le nom `pyperplan`, ni sa ligne d'installation ; **propres à Rust** : plan BFS calculé par le port (`=` × 40, `Longueur du plan: 1 action(s)`) ; la ligne `Resolution en cours...` est la seule commune aux deux jumeaux
+#   - c13_text (première ligne) : le nom du planificateur, « pyperplan » côté Python, « BFS (std, sans crate) » côté Rust (#33156, Tolerances, cellule 13)
 - name: "Planners-01-Introduction"
   family: "SymbolicAI/Planners/01-Foundation"
   python: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-Python.ipynb
@@ -43,17 +38,17 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 10 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c13_text
-      description: "Sortie de la cellule 13 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33156, Tolerances, cellule 13))"
+      description: "Sortie de la cellule 13 : les deux jumeaux résolvent le problème ; après la première ligne, qui nomme le planificateur de chacun, texte identique au jumeau Python (#33156, Tolerances, cellule 13)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 13
-          pattern: "\\AUtilisation\\ du\\ planificateur:\\ pyperplan[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)(Resolution\\ en\\ cours\\.\\.\\.)[ \\t]*(?:\\r\\n|\\r|\\n)Erreur\\ lors\\ de\\ la\\ resolution:[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Note:\\ Assurez\\-vous\\ que\\ 'up\\-pyperplan'\\ est\\ installe:[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ pip\\ install\\ 'unified\\-planning\\[pyperplan\\]'[ \\t]*\\s*\\Z"
+          pattern: "\\AUtilisation\\ du\\ planificateur:\\ pyperplan[ \\t]*(?:\\r\\n|\\r|\\n)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           cell: 13
-          pattern: "\\AUtilisation\\ du\\ planificateur:\\ BFS\\ \\(std,\\ sans\\ crate\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)(Resolution\\ en\\ cours\\.\\.\\.)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Solution\\ trouvee\\ ![ \\t]*(?:\\r\\n|\\r|\\n)========================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 1\\.\\ turn_on\\(s\\)[ \\t]*(?:\\r\\n|\\r|\\n)========================================[ \\t]*(?:\\r\\n|\\r|\\n)Longueur\\ du\\ plan:\\ 1\\ action\\(s\\)[ \\t]*\\s*\\Z"
+          pattern: "\\AUtilisation\\ du\\ planificateur:\\ BFS\\ \\(std,\\ sans\\ crate\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c21_text
       description: "Sortie de la cellule 21, texte identique au jumeau Python"
