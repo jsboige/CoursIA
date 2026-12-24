@@ -4,6 +4,8 @@
 
 Auto-generated: 2026-05-03 22:29
 
+Updated: 2026-12-24 — P15293 outillage, lane `myia-ai-01:CoursIA-2` : **seuil de protocole de la garde d'entrée** — `--abort-if-no-signal N` passe sous un seuil de protocole de **20** (vingt pas nuls consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain) ; un seuil inférieur est **refusé** à la ligne de commande (`--allow-sub-protocol-threshold` réservé à la reproduction du témoin historique). Motif mesuré : rejoués sur les `log_history` réels des quatre graines complètes du bras 8B, une garde à 2 pas les arrête **toutes les quatre** (premières observations porteuses aux pas 8, 14, 13 et 4 ; `0.78^2 = 61 %` de faux positifs) — la graine 99, abandonnée le 23/12 par cette garde, était un **faux positif**, pas une graine morte ; elle est relancée au seuil 20 (GPU 2, 24/12). La décision porte désormais sur la **fenêtre** des N premières observations (le verdict contrôlé a posteriori dit enfin la même chose que la garde qui a tranché) ; le comportement en cours de run est inchangé. Temoin dans `selftest` (60 cas) : rejeu des quatre `log_history` réels — seuil 20 → passent, seuil 2 → arrêtées. `summarize` lit désormais les `results/` **récursivement** (les graines sont rangées par bras dans `c384/`) ; les agrégats neufs ne portent plus le `model_path` (chemin du profil Windows). Détail dans `docs/P15293_GRPO_8B_14B.md`.
+
 Updated: 2026-12-22 — Ladder L1/L2 rejoué sur les jours de bourse américains (panier anti-biais construit du 2015-01-01 au 2026-05-04, 25 actifs, VIX exclu ; 2849 jours du 2015-01-02 au 2026-05-01 ; toutes les dates après 252 jours de chauffe sont jugées, en 5 fenêtres contiguës). Sur l'union des calendriers, les trous de week-end laissaient les seules cryptos en position sous pandas 3. L1 TSMOM : **NO BEATS**, Sharpe net -0,15 à 0,38 contre 1,13 au buy-and-hold (stress 252j : -0,67). L2 : **NO BEATS** 0/6, meilleur CS 252d 0,83 contre 1,14 (delta -0,31). Ces chiffres remplacent ceux des lignes L1 et L2 de la table du 2026-06-12 ; détail dans `docs/L1_tsmom.md` et `docs/L2_dual_momentum.md`.
 
 Updated: 2026-12-06 — M20 DLinear, prévision du rendement mensuel des six poches UCITS sous le canari (pré-inscription #30577, harnais #30756, ombre #29376, lane myia-po-2024:CoursIA-3) : **VOIDE_FUITE** — le placebo DLinear nourri de caractéristiques décalées de 3 mois bat la persistance à la conjonction §C sur deux poches (EVAE.PA p=0,039, EGRO.PA p=0,012) : la règle gelée vide l'expérience. Le modèle à jour rend 1 couple BEATS sur 12 (EGRO.PA vs persistance, p=0,011) et 11 INCONCLUSIVE ; ses edges de MSE (+1,7 % à +32,1 % vs momentum 13612W, +44,8 % à +62,9 % vs persistance) sont du même ordre que ceux du placebo (+10,5 % à +26,6 %, +49,7 % à +58,6 %) : l'avantage tient à une prévision resserrée près de zéro face à des baselines bruitées, pas à l'information du mois. Le sign-test cluster 6/6 (p=0,016) aux deux baselines ne se lit pas sous un placebo qui gagne. Aucune couche prévision sur le canari ; le verdict stratégie reste l'ombre de douze mois de #29376 ; voir section M20 ci-dessous.
@@ -237,8 +239,10 @@ l'entraînement si **aucun** des N premiers pas ne porte de gradient
 (`grad_norm` nul sur ses 12 pas tracés), tuée après 6 h 30 de GPU sans produire
 rien ; la graine 7 a perdu son gradient en cours de route (3 pas porteurs sur
 les 20 premiers, 0 sur les 20 derniers) ; rien dans le pré-eval n'annonçait
-cela (reward 0,05, longueur 1 033). La garde aurait arrêté le run 42 en
-quelques minutes.
+cela (reward 0,05, longueur 1 033). La garde peut arrêter ce type de run en
+quelques minutes — mais son seuil est un **seuil de protocole**, pas un réglage
+au jugé (voir la section du 2026-12-24 : une garde trop courte arrête aussi
+des graines saines).
 
 Désactivée par défaut (`--abort-if-no-signal 0`) : le protocole des runs déjà
 mesurés est inchangé — même dataset, même protocole, seuls les backbones
@@ -246,8 +250,9 @@ changent. Le verdict (`aborted`, `no_signal_guard` avec le tableau des
 `grad_norm`) vit dans l'artefact JSON ; un run arrêté n'a pas de post-eval et
 est exclu des deltas de `summarize` (il ne pollue pas la moyenne d'un bras
 sain). La décision est une **fonction pure** (`no_signal_verdict`), couverte par
-le mode `selftest` (28 cas, dont le câblage du callback `TrainerCallback`) :
-aucun GPU requis pour la valider.
+le mode `selftest` (60 cas au 2026-12-24, dont le câblage du callback
+`TrainerCallback` et le rejeu des `log_history` réels) : aucun GPU requis
+pour la valider.
 
 Correction d'environnement au passage : `find_hf_snapshot` lit désormais
 `HF_HUB_CACHE` / `HF_HOME` au lieu d'un chemin figé (`~/.cache/huggingface/hub`),
@@ -294,6 +299,46 @@ poids en cache (CI), il est sauté, jamais échoué.
 
 Tranche 2 (avec GPU, carte 2 d'ai-01) : graine 42 de `qwen3_8b`, essai 3 pas
 du 9B pour mesurer s/step, puis ses 4 graines (0, 1, 7, 42).
+
+## P15293 outillage — seuil de protocole de la garde d'entrée (2026-12-24) — issue #15293
+
+La garde d'entrée (`--abort-if-no-signal N`) est devenue un **paramètre de
+protocole**, plus un réglage : son seuil de protocole est **20** (vingt pas nuls
+consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain),
+et un seuil inférieur est **refusé** à la ligne de commande
+(`--allow-sub-protocol-threshold` est réservé à la reproduction du témoin
+historique).
+
+Motif mesuré, sur les `log_history` **réels** des quatre graines complètes du
+bras 8B : la première observation porteuse arrive au pas **8** (graine 0), **14**
+(graine 1), **13** (graine 7) et **4** (graine 42) ; à ~78 % de pas nuls, une
+garde à **2** pas arrête donc **les quatre** (`0.78^2 = 61 %` de faux
+positifs). L'arrêt de la graine 99 (23/12) était donc un **faux positif**, pas
+une graine morte : son agrégat est conservé comme témoin du mauvais seuil, sous
+le nom qui le dit (`c384/qwen3_8b_seed99_garde_seuil2_witness.json`), et la
+graine est relancée au seuil 20 (GPU 2, 24/12).
+
+Deux conséquences de code :
+
+- **fenêtre de la décision** — la garde abandonne si aucune des N **premières**
+  observations ne porte de gradient ; les compteurs `steps_alive` /
+  `steps_invalid` comptent toutes les observations, et `steps_observed_window` /
+  `steps_alive_window` disent ce que la garde a regardé. Le comportement **en
+  cours de run** est inchangé (au moment où la N-ième observation arrive, la
+  fenêtre et l'historique ont la même longueur) ; le verdict **contrôlé a
+  posteriori** dit enfin la même chose que la garde qui a tranché.
+- **`summarize` lit récursivement** `results/` : les graines sont rangées par
+  bras dans `c384/`, et le glob non récursif ne voyait plus qu'une graine
+  complète du bras 8B (deltas du tableau comparatif calculés sur une partie du
+  bras).
+
+Les agrégats neufs ne portent plus le champ `model_path` (chemin du profil
+Windows de la machine) ; seuls le nom du modèle et la clé de snapshot
+subsistent dans le journal. Temoin : `selftest` (60 cas) rejoue les quatre
+`log_history` réels — au seuil 20 ils **passent**, au seuil 2 ils seraient
+**arrêtés**.
+
+Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 ## M18 TimesFM 2.5 — revalidation cluster 7 actifs (2026-10-03) — Epic #1454
 

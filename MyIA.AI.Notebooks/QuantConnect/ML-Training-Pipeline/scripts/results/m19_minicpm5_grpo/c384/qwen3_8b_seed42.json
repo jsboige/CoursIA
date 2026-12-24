@@ -13,7 +13,6 @@
   "model_key": "qwen3_8b",
   "seed": 42,
   "max_steps": 100,
-  "model_path": "C:\\Users\\MYIA\\.cache\\huggingface\\hub\\models--Qwen--Qwen3-8B\\snapshots\\b968826d9c46dd6066d109eabc6255188de91218",
   "pre_eval": {
     "n_gens": 160.0,
     "reward_mean": 0.05,
