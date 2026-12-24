@@ -146,6 +146,12 @@ EXCLUDED_FILES = frozenset({
     # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
     # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
     "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
+    # Deux TRACES d'une passe du prouveur du 2026-12-02 : le journal et le
+    # resultat JSON nomment le lac et le module tels qu'ils etaient ce jour-la.
+    # Les reecrire apres le deplacement du lac (#24183) fausserait la mesure.
+    # Chemins exacts : une trace future reste un consommateur vivant.
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_panel_local.log",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_result.json",
     # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
     # et le plan de reallocation) : le registre d'exemptions de cette garde,
     # dont les commentaires nomment les chemins des faux positifs MESURES (la
