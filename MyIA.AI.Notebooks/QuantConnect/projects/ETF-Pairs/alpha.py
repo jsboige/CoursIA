@@ -5,13 +5,45 @@ from datetime import timedelta, datetime
 #endregion
 
 class FilteredPairsAlphaModel(PearsonCorrelationPairsTradingAlphaModel):
+    """Alpha des paires cointegrees.
+
+    LEAN appelle `update` a chaque tranche : c'est cette methode qui doit
+    porter la regle annoncee -- negocier les paires retenues par
+    `RebalancePairs` (cointregation p < 0,05 et demi-vie < 30 jours). Sans
+    cette redefinition, la methode de la classe mere
+    (`PearsonCorrelationPairsTradingAlphaModel.update`) s'execute : elle
+    negocie la paire la plus correlee de l'univers, sans test de
+    cointegration ni de demi-vie, et `generate_insights` n'est jamais appele.
+
+    Les paires viennent de l'algorithme (choix du lundi), pas de la classe
+    mere : la selection de la classe mere est neutralisee.
+    """
+
     def __init__(self, lookback=20, resolution=Resolution.Hour, threshold=1.5, pairs=[], cooldown_days=2):
         super().__init__(lookback, resolution, threshold)
+        self.lookback = lookback
+        self.resolution = resolution
+        self.threshold = threshold
         self.pairs = pairs
         self.cooldown = timedelta(days=cooldown_days)
         self.spread_stats = {pair: {"beta": 1.0, "mean": 0, "std": 1} for pair in pairs}
         self.last_signal_time = {pair: datetime.min for pair in pairs}
         self.pair_halflifes = {}
+
+    def update(self, algorithm, data):
+        """Methode appelee par LEAN a chaque tranche : la regle annoncee."""
+        if not self.pairs:
+            return []
+        return self.generate_insights(algorithm, data)
+
+    def on_securities_changed(self, algorithm, changes):
+        """Les paires sont choisies par l'algorithme (RebalancePairs, le lundi).
+
+        La classe mere selectionnait ici la paire la plus correlee de
+        l'univers ; ce calcul est sans effet sur les paires reellement
+        negociees, il est neutralise.
+        """
+        pass
 
     def update_pairs(self, new_pairs, pair_halflifes=None):
         self.pairs = new_pairs
@@ -32,13 +64,17 @@ class FilteredPairsAlphaModel(PearsonCorrelationPairsTradingAlphaModel):
         insights = []
         log_messages = []
         for etf1, etf2 in self.pairs:
-            if etf1 not in data or etf2 not in data:
+            # Jour de dividende : la tranche porte le dividende mais pas la
+            # barre. `symbol in data` est vrai alors, `data[symbol].Close`
+            # vaut None et la lecture arrete l'algorithne (#34139) : on
+            # exige la barre.
+            if not data.bars.contains_key(etf1) or not data.bars.contains_key(etf2):
                 log_messages.append(f"Data not available for pair {etf1}-{etf2}.")
                 continue
             if (algorithm.Time - self.last_signal_time[(etf1, etf2)]) < self.cooldown:
                 continue
-            price1 = data[etf1].Close
-            price2 = data[etf2].Close
+            price1 = float(data.bars[etf1].close)
+            price2 = float(data.bars[etf2].close)
             if price2 == 0:
                 continue
             stats = self.spread_stats[(etf1, etf2)]
