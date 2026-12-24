@@ -11,7 +11,7 @@
 #   - Jupyter kernel 'pyphi-iit' (Python 3.9 (PyPhi/IIT)) : carnets ICT de la
 #     strate Phi ; meme interpreteur
 #
-# Prerequisites: conda (miniconda3 or anaconda)
+# Prerequisites: conda (miniforge3, miniconda3 or anaconda)
 #
 # NOTE conda-forge : le script utilise -c conda-forge --override-channels
 # partout. Raison (mesure firsthand 2026-08-25, Windows + PyPI) :
@@ -37,7 +37,8 @@ echo ""
 # 1. Check conda is available
 CONDA_EXE="$(command -v conda || true)"
 if [ -z "$CONDA_EXE" ]; then
-    for p in "$HOME/miniconda3/bin/conda" "$HOME/anaconda3/bin/conda" \
+    for p in "$HOME/miniforge3/bin/conda" "$HOME/miniconda3/bin/conda" \
+             "$HOME/anaconda3/bin/conda" "/opt/miniforge3/bin/conda" \
              "/opt/miniconda3/bin/conda" "/opt/anaconda3/bin/conda" \
              "/usr/local/miniconda3/bin/conda"; do
         if [ -x "$p" ]; then
@@ -48,8 +49,8 @@ if [ -z "$CONDA_EXE" ]; then
 fi
 
 if [ -z "$CONDA_EXE" ]; then
-    echo "ERROR: conda not found. Install miniconda3 first." >&2
-    echo "  https://docs.conda.io/en/latest/miniconda.html" >&2
+    echo "ERROR: conda not found. Install Miniforge first." >&2
+    echo "  https://conda-forge.org/download/ (steps: docs/reference/setup-linux-macos.md)" >&2
     exit 1
 fi
 

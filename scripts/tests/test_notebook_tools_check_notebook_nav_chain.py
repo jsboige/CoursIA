@@ -146,7 +146,7 @@ class TestScanBrokenNav:
         z3_nb = [nb for nb in notebooks
                  if "SMT/Z3-API" in nb.parts and "Z3-08" in nb.name]
         findings = nav_chain.scan_broken_nav(z3_nb)
-        # Le fondateur (Z3-08 -> Z3-01b-Style-Declaratif-Linq) N'EST PAS un 404 :
+        # Le fondateur (Z3-08 -> Z3-01b-Style-Declaratif-Linq-Python) N'EST PAS un 404 :
         # le fichier existe (kernelspec Python, juste un nom a suffixe -Linq).
         # Si le scan rapporte un link_404 ici, c'est que le test fondateur est
         # faux et qu'il faut corriger la doc de la PR d'origine.
@@ -609,7 +609,7 @@ class TestArtifactExclusion:
         d = tmp_path / "Serie"
         d.mkdir(exist_ok=True)
         out = _write_nb(d, "SL-13-Discover-TPR-output-Python.ipynb", "contenu")
-        course = _write_nb(d, "03_Structured_Outputs.ipynb", "contenu")
+        course = _write_nb(d, "Texte-03-Structured_Outputs-Python.ipynb", "contenu")
         judged, artifacts = nav_chain.split_artifacts([out, course])
         assert [p.name for p in artifacts] == ["SL-13-Discover-TPR-output-Python.ipynb"]
-        assert [p.name for p in judged] == ["03_Structured_Outputs.ipynb"]
+        assert [p.name for p in judged] == ["Texte-03-Structured_Outputs-Python.ipynb"]

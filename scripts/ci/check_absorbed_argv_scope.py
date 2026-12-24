@@ -74,7 +74,16 @@ SCOPE_FLAGS = frozenset({
     "--diff-files", "--diff-base", "--diff", "--pr-diff",
     "--base", "--base-ref", "--paths",
 })
-SCOPE_PLACEHOLDERS = frozenset({"{changed_paths}", "{base_ref}"})
+# `{merge_base}` est l'ancre du delta lui-meme : le point de branchement de la
+# PR, calcule par le moteur (`git merge-base <base_ref> <tete>`). Un garde qui
+# compare cette ancre a la tete ne peut imputer a la PR que ce que la PR a
+# ajoute -- c'est ce que le workflow d'origine calculait lui-meme
+# (`MERGE_BASE=$(git merge-base origin/main HEAD)`). Il n'etait pas compte
+# parce que les gardes qui l'utilisaient portaient aussi `--base` (le JETON
+# suffisait) ; un organe dont la CLI n'a pas de `--base` (`--compare-base`
+# chez `check_notebook_link_render.py`) n'avait aucun moyen de le dire, et sa
+# declaration `diff_bounded=True` aurait ete traitee comme non corroboree.
+SCOPE_PLACEHOLDERS = frozenset({"{changed_paths}", "{base_ref}", "{merge_base}"})
 
 # Marqueurs de bornage dans une commande de workflow. `--diff ` et `--base `
 # sont ecrits avec leur espace : le jeton exact ne matcherait pas
@@ -99,8 +108,10 @@ def scope_tokens(argv: list[str]) -> list[str]:
 
     * un jeton explicite (`--diff-base`, `--diff-files`, `--base`, ...) ;
     * un placeholder seul : `{changed_paths}` (le garde est execute par
-      fichier) ou `{base_ref}` en position (le checker compare la base a la
-      tete -- les cliquets « base vs PR » du depot le prennent en position).
+      fichier), `{base_ref}` en position (le checker compare la base a la
+      tete -- les cliquets « base vs PR » du depot le prennent en position) ou
+      `{merge_base}` (l'ancre du delta : le point de branchement, compare a la
+      tete -- l'ancre elle-meme, pas une valeur de comparaison).
 
     Apres un jeton explicite, le placeholder n'est que sa VALEUR : il n'est
     pas compte une seconde fois.
