@@ -6,7 +6,7 @@ Un état quantique partagé entre deux systèmes est-il intriqué ? Pour un éta
 
 Le mot « intrication » a ici son sens habituel en information quantique : un état composé qui ne s'écrit pas comme un mélange de produits. La sous-série voisine [Chaînes](../Chaines/README.md) emploie le même mot pour un axiome combinatoire sur des paires. Le carnet commence par séparer les deux emplois. Il s'adresse à un lecteur qui connaît l'algèbre linéaire (matrices hermitiennes, spectre, valeurs singulières) et numpy ; aucun cours de physique quantique n'est supposé.
 
-Un troisième carnet ouvre une direction voisine : [InfoQuant-03](InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb) lit le **spectre asymptotique des tenseurs** par le prisme de l'intrication, en faisant le lien avec [Complexity-03n](../../Informatique/Complexity/Complexity-03n-PrixEuclidiens-Tenseurs-Python.ipynb), qui lit le même texte du côté des prix.
+Un troisième carnet ouvre une direction voisine : [InfoQuant-03](InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb) · [jumeau Rust](InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Rust.ipynb) lit le **spectre asymptotique des tenseurs** par le prisme de l'intrication, en faisant le lien avec [Complexity-03n](../../Informatique/Complexity/Complexity-03n-PrixEuclidiens-Tenseurs-Python.ipynb), qui lit le même texte du côté des prix.
 
 ## Comment lire ce README — Découverte
 
