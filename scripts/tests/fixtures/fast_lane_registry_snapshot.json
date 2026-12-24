@@ -5385,7 +5385,7 @@
     "--base",
     "{base_ref}",
     "--head",
-    "HEAD"
+    "{head_sha}"
    ],
    "source": "frozen-aggregates-witness.yml",
    "paths": [
@@ -5393,6 +5393,8 @@
     "scripts/tests/baseline_nb_nav_coverage.json",
     "scripts/notebook_tools/pedagogy_density_baseline.json",
     ".github/workflows/frozen-aggregates-witness.yml",
+    "scripts/ci/check_frozen_aggregates.py",
+    "scripts/tests/test_check_frozen_aggregates.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/tranche61.yaml"
