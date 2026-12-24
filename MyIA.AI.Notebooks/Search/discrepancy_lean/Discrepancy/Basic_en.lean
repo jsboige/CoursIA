@@ -41,11 +41,11 @@ applicable.
 
 ## Conjectures = named `Prop`s
 
-The open statements (Beck–Fiala `O(√k)` below, Komlós `O(1)` and
-Bansal–Jiang forms in `Discrepancy.Komlos_en`) are `def ... : Prop`
-**without proof** — never truncated theorems with `sorry`. The lake contains
-no `sorry` (anti-regression convention D of the repository); the state of
-the proofs lives in `FORMAL_STATUS.md`.
+The target statements (Beck–Fiala `O(√k)` below, Komlós `O(1)` and
+Bansal–Jiang forms in `Discrepancy.Komlos_en`) are `def ... : Prop`; their
+proofs, when they exist, are separate theorems — never truncated theorems
+with `sorry`. The lake contains no `sorry` (anti-regression convention D of
+the repository); the state of the proofs lives in `FORMAL_STATUS.md`.
 -/
 
 namespace Discrepancy_en
@@ -94,7 +94,7 @@ theorem degree_le_card {α : Type*} [DecidableEq α] (F : Finset (Finset α)) (x
   simp only [degree]
   exact Finset.card_filter_le _ _
 
-/-! ## Conjectures and target (statements, without proof) -/
+/-! ## Conjectures and target (statements; the proofs live in other modules) -/
 
 /-- **Beck–Fiala conjecture (1981)**: there exists a universal constant `C`
 such that every family of subsets of `Fin n` of degree at most `k` admits a
@@ -106,9 +106,10 @@ in the large-degree regime `k ≥ (log n)²` — see
 (Guo–Fang–Lu, 10/09/2026) announces a resolution: universal bound
 `3√(2πt)`, i.e. the `√t` dependence predicted by the conjecture.
 
-That preprint is **not yet peer-reviewed** and its proof is existential (no
-implementation claimed). The statement above therefore remains a named `Prop`:
-no formal proof is engaged here. Beware of citing the bound `√(32π)` — it
+**Proved** in this lake: `Discrepancy.Komlos_en.beckFialaConjecture_holds`
+(witness `C = 72`, no regularity assumption), by the Karingula–Lovett route
+(arXiv:2609.20979). The constant of the preprint arXiv:2609.11189, still not
+peer-reviewed, is not formalized; beware of citing the bound `√(32π)` — it
 circulates, but it is not the paper's, `3√(2π) ≈ 7.52`. -/
 def BeckFialaConjecture : Prop :=
   ∃ C : ℕ, ∀ (n k : ℕ) (F : Finset (Finset (Fin n))) (_hk : maxDegree F ≤ k),

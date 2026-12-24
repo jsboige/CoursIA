@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 238
-breakdown: Part1-Foundations=75, Part3-Cas-pratiques=63, Part4-Metaheuristics=44, Part2-CSP=28, Part5-Frontieres=28
-maturity: BETA=233, ALPHA=5
+pedagogical_count: 255
+breakdown: Part1-Foundations=83, Part3-Cas-pratiques=67, Part4-Metaheuristics=46, Part5-Frontieres=30, Part2-CSP=29
+maturity: BETA=251, ALPHA=4
 -->
 
 # Search — algorithmes de recherche et programmation par contraintes
@@ -38,7 +38,7 @@ Les numéros donnent un ordre de lecture conseillé, pas une chaîne de dépenda
 | 1 | [Search-01-StateSpace-Python](Part1-Foundations/Search-01-StateSpace-Python.ipynb) | Formaliser un problème en espace d'états `(S, s₀, A, T, G)` avant de le résoudre : classe abstraite, monde de l'aspirateur, taquin, itinéraire, puis missionnaires et cannibales en exemple guidé. | Découverte — Python 3.10+ | [Partie 1 — fondements](Part1-Foundations/README.md) : exploration non informée et informée, recherche locale, algorithmes génétiques, jeux, métaheuristiques |
 | 2 | [CSP-01-Fundamentals-Python](Part2-CSP/CSP-01-Fundamentals-Python.ipynb) | Écrire un problème comme un triplet `(X, D, C)` et le résoudre par retour arrière, puis ordonner la recherche (MRV, LCV) et déléguer à un solveur (`python-constraint`, Choco). | Découverte — après l'étape 1 | [Partie 2 — programmation par contraintes](Part2-CSP/README.md) : propagation AC-3, contraintes globales, ordonnancement, solveur SMT |
 | 3 | [App-12-ConnectFour-Python](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) | Confronter des familles d'algorithmes sur un même problème : au Puissance 4, un joueur aléatoire, Minimax avec élagage alpha-bêta, Monte Carlo Tree Search et un joueur glouton s'affrontent en tournoi ; le framework du livre AIMA sert de référence. | Intermédiaire — après l'étape 1 | [Partie 3 — cas pratiques](Part3-Cas-pratiques/README.md) : jeux combinatoires, CSP appliqués, hybrides |
-| 4 | [MGS-01-Introduction](Part4-Metaheuristics/MGS-01-Introduction.ipynb) | Construire un algorithme génétique sans patcher la bibliothèque : la thèse « primitives contre bestiaire », l'interface `IMetaHeuristic`, un premier run sur la fonction de Rastrigin, et l'effet de la probabilité de croisement. | Intermédiaire — .NET 9 | [Partie 4 — métaheuristiques composables](Part4-Metaheuristics/README.md) : composition, îles, paysages de fitness, No-Free-Lunch |
+| 4 | [MGS-01-Introduction-CSharp](Part4-Metaheuristics/MGS-01-Introduction-CSharp.ipynb) | Construire un algorithme génétique sans patcher la bibliothèque : la thèse « primitives contre bestiaire », l'interface `IMetaHeuristic`, un premier run sur la fonction de Rastrigin, et l'effet de la probabilité de croisement. | Intermédiaire — .NET 9 | [Partie 4 — métaheuristiques composables](Part4-Metaheuristics/README.md) : composition, îles, paysages de fitness, No-Free-Lunch |
 | 5 | [Frontieres-01-EdgeColoring-Tutte-Python](Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb) | Auditer une garantie récente : la coloration d'arêtes formulée en CP-SAT, le graphe de Petersen qui refuse trois couleurs et en accepte quatre, un théorème de 2026 éprouvé sur des graphes apex non planaires. | Avancé — après les étapes 1 et 2 | [Partie 5 — frontières](Part5-Frontieres/README.md) : audits de garanties, distillations de preprints |
 
 ```mermaid
@@ -147,7 +147,7 @@ C'est ici que la série se confronte au réel. Les carnets d'application, pour l
 
 ### Partie 4 — métaheuristiques composables (`Part4-Metaheuristics/`)
 
-Le versant .NET de la série. Elle reconstruit les métaheuristiques publiées — Whale Optimization, Equilibrium Optimizer, Differential Evolution, Bare-Bones PSO, modèle insulaire — à partir de primitives réutilisables, au-dessus de la bibliothèque [MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp), plutôt que comme des monolithes opaques. L'arc part de la grammaire fluente, caractérise les biais de l'optimiseur (centrage, rotation, synergie d'îles) et culmine sur le No-Free-Lunch : ses capstones mesurent le paysage, sélectionnent l'algorithme, contrôlent le paramètre pendant la course, puis éprouvent le tout sur le banc CEC. Entrée : [MGS-01-Introduction](Part4-Metaheuristics/MGS-01-Introduction.ipynb). La sous-série comparative [MGS vs mealpy](Part4-Metaheuristics/MGS-vs-mealpy/README.md) oppose ces constructions à une bibliothèque Python de métaheuristiques, sur un même Sudoku, à budget d'évaluations, graines et fonction de coût égaux.
+Le versant .NET de la série. Elle reconstruit les métaheuristiques publiées — Whale Optimization, Equilibrium Optimizer, Differential Evolution, Bare-Bones PSO, modèle insulaire — à partir de primitives réutilisables, au-dessus de la bibliothèque [MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp), plutôt que comme des monolithes opaques. L'arc part de la grammaire fluente, caractérise les biais de l'optimiseur (centrage, rotation, synergie d'îles) et culmine sur le No-Free-Lunch : ses capstones mesurent le paysage, sélectionnent l'algorithme, contrôlent le paramètre pendant la course, puis éprouvent le tout sur le banc CEC. Entrée : [MGS-01-Introduction-CSharp](Part4-Metaheuristics/MGS-01-Introduction-CSharp.ipynb). La sous-série comparative [MGS vs mealpy](Part4-Metaheuristics/MGS-vs-mealpy/README.md) oppose ces constructions à une bibliothèque Python de métaheuristiques, sur un même Sudoku, à budget d'évaluations, graines et fonction de coût égaux.
 
 ### Partie 5 — frontières (`Part5-Frontieres/`)
 

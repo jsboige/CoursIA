@@ -228,10 +228,36 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41389,
-            "densite": 2178,
+            "prose_chars": 41665,
+            "densite": 2192,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Le carnet 05 (CRF linéaire), la divergence KL et la diffusion discrète sont requis ; cette dernière est hors série (P3). La classe JointHead du paquet joint_diffusion est réellement configurée avec PyTorch et interrogée (O2). L'exercice 2 demande d'étendre l'énumération des masques à trois positions, de construire deux lois et de calculer huit contributions, sans gabarit (A3). La loi jointe binaire et le contre-exemple aux marginales différentes vérifient le poids r² sur une instance calculée ; les gains rapportés par l'article ne sont pas reproduits (R1).",
+          "mesures": {
+            "exercices": 0,
+            "cellules_code": 5,
+            "cellules_md": 10,
+            "prose_chars": 9774,
+            "densite": 1954,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
             "exigences": {
               "api": false,
               "gpu": false,

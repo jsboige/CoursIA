@@ -27,9 +27,9 @@
   Ce fichier existe parce que le `lean_lib Swaps` du lakefile déclare
   `globs := #[`Swaps.*]` : Lake résout la racine `Swaps` de la
   bibliothèque, et son absence rend `error: Swaps: some modules have
-  bad imports` (CI de la PR #12260). Les quatre bibliothèques sœurs du
-  même package suivent exactement cette convention — `SocialChoice.lean`,
-  `CooperativeGames.lean`, `RepeatedGames.lean`, `StableMarriage.lean`
+  bad imports` (CI de la PR #12260). Les bibliothèques sœurs du
+  même package suivent exactement cette convention —
+  `CooperativeGames.lean` et `StableMarriage.lean`
   sont chacune une racine qui n'agrège que des imports.
 
   Volontairement SANS Mathlib : tout est calcul fini décidable sur des

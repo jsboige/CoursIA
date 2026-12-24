@@ -1,4 +1,4 @@
-# Conformité différentielle de MGS-20-Langage-de-Composition (portage Rust nb_coder).
+# Conformité différentielle de MGS-20-Langage-de-Composition-Python (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -16,9 +16,9 @@
 #   - c3: figure côté Python, 1 ligne(s) de son texte mesurée(s)
 #   - c19: figure côté Python, 2 ligne(s) de son texte mesurée(s)
 #   - c21: figure côté Python, 3 ligne(s) de son texte mesurée(s)
-- name: "MGS-20-Langage-de-Composition"
+- name: "MGS-20-Langage-de-Composition-Python"
   family: "Search/Part4-Metaheuristics"
-  python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition.ipynb
+  python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Rust.ipynb
   measures:

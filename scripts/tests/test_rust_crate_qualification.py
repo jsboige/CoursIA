@@ -101,12 +101,37 @@ class TestLectureDeLicence:
 
 
 class TestVerdict:
-    """Le verdict ne depend que de faits mesures."""
+    """Le verdict ne depend que de faits mesures -- et de la porte de droits."""
 
-    def test_le_rider_bloquant_les_agents_reporte_le_projet(self):
-        verdict, motif = rcq.decider(_mesure(rider=True, rider_bloque_acteurs_ia=True))
+    def test_en_lecture_stricte_le_rider_bloquant_les_agents_reporte_le_projet(self):
+        # Lecture d'avant la decision du mainteneur du 2026-12-21 : le rider
+        # suspend l'adoption. Elle reste rejouable.
+        verdict, motif = rcq.decider(
+            _mesure(rider=True, rider_bloque_acteurs_ia=True), porte_rider_levee=False
+        )
         assert verdict == "REPORT"
         assert "droits non etablis" in motif
+
+    def test_la_porte_levee_ne_suspend_plus_l_adoption_sur_le_seul_rider(self):
+        # Decision du mainteneur du 2026-12-21 (question Z27) : le rider
+        # n'exclut pas les acteurs de la flotte. Un projet distribue passe en
+        # qualification fine, et le motif nomme l'escorte de la clause.
+        verdict, motif = rcq.decider(
+            _mesure(
+                rider=True,
+                rider_bloque_acteurs_ia=True,
+                crates_publiees=[{"nom": "fnp-ndarray", "telechargements": 10}],
+            )
+        )
+        assert verdict == "RETESTER"
+        assert "2026-12-21" in motif
+        assert "THIRD_PARTY_NOTICES.md" in motif
+
+    def test_la_porte_levee_ne_change_pas_l_absence_de_distribution(self):
+        # Sans crate publiee, le rider leve ou non, il n'y a rien a adopter.
+        verdict, motif = rcq.decider(_mesure(rider=True, rider_bloque_acteurs_ia=True))
+        assert verdict == "REPORT"
+        assert "aucun crate publie" in motif
 
     def test_l_absence_de_crate_publie_reporte_le_projet(self):
         verdict, motif = rcq.decider(_mesure(crates_publiees=[]))
@@ -128,16 +153,35 @@ class TestVerdict:
         assert verdict == "RETESTER"
         assert "temoin" in motif
 
-    def test_le_rider_prime_sur_la_distribution(self):
-        # Un projet distribue ET restreint : c'est la restriction qui decide.
+    def test_le_rider_prime_sur_la_distribution_en_lecture_stricte(self):
+        # Un projet distribue ET restreint, lu avant la decision du 2026-12-21 :
+        # c'est la restriction qui decide.
         verdict, _ = rcq.decider(
             _mesure(
                 rider=True,
                 rider_bloque_acteurs_ia=True,
                 crates_publiees=[{"nom": "fnp-ndarray", "telechargements": 10}],
-            )
+            ),
+            porte_rider_levee=False,
         )
         assert verdict == "REPORT"
+
+    def test_la_lecture_stricte_se_propage_jusqu_au_verdict_d_une_serie(self):
+        mesure = _mesure(rider=True, rider_bloque_acteurs_ia=True)
+        crates = {
+            "fnp-ndarray": {"repository": "https://github.com/Dicklesworthstone/franken_numpy"},
+        }
+        portes = {}
+        for levee in (True, False):
+            mesures = rcq.mesurer_tous(
+                [rcq.Projet(mesure.projet, "numpy")],
+                {},
+                charger_crates=lambda prefixes, c=crates: c,
+                mesurer_un=lambda projet, m=mesure: m,
+                porte_rider_levee=levee,
+            )
+            portes[levee] = mesures[0].verdict
+        assert portes == {True: "RETESTER", False: "REPORT"}
 
 
 class TestRepartitionParDepot:
@@ -196,6 +240,8 @@ class TestMesureComplete:
         assert mesure.manifeste_paquet is False
         verdict, motif = rcq.decider(mesure)
         assert verdict == "REPORT"
+        # Le report porte ici sur la distribution, plus sur les droits.
+        assert "aucun crate publie" in motif
 
     def test_un_depot_absent_donne_ecarter_et_non_un_verdict_approximatif(self):
         def _depot_json(url: str) -> dict:

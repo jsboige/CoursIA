@@ -18,7 +18,7 @@ Les notebooks utilisent Python, C# avec .NET Interactive, Rust avec evcxr et Lea
 
 [![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** (les heures gratuites du plan GitHub personnel, puis facturation) — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
+Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** : un compte GitHub personnel inclut 120 heures-cœur gratuites par mois (soit 60 heures sur la machine à 2 cœurs demandée par ce bouton) et 15 Go de stockage, puis la facturation s'applique — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
 
 ```bash
 docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest
@@ -71,6 +71,7 @@ MyIA.AI.Notebooks/
   CaseStudies/     -> Études de cas interdisciplinaires
   Symmetry/        -> Art génératif sur les groupes de symétrie du plan (frieze, wallpaper, rosettes)
   GenAI/           -> IA générative (Image, Audio, Video, 3D, Texte, Semantic Kernel, Aspire, Vibe Coding) -- l'une des plus vastes séries
+    GenAI/AgentFramework/ -> Portage de Semantic Kernel vers Microsoft Agent Framework
   QuantConnect/    -> Trading algorithmique (notebooks pédagogiques + stratégies backtestées + pipeline ML)
   cross-series/    -> Applications transverses (matching-cv, socle métadonnées, i18n)
 ```
@@ -266,7 +267,7 @@ L'autre est [Argumentum](https://www.argumentum.games), le *corpus et le produit
 
 Tout l'enjeu pédagogique tient dans la jointure -- où le LLM, fiable pour extraire mais faible pour prouver, passe la main au vérificateur formel, et comment une boucle informel/formel converge vers un verdict. C'est l'incarnation appliquée du fil de la série : le symbolique comme garde-fou du neuronal, mis au service de la pensée critique, du fact-checking et de l'audit de contenus générés par IA.
 
-**[CLIPS](MyIA.AI.Notebooks/SymbolicAI/CLIPS/README.md) -- règles exactes, appartenance floue et facteurs de certitude** -- La sous-série met le moteur de règles CLIPS au banc de deux façons de formaliser un même constat : d'un côté une règle exacte, un seuil net ; de l'autre un degré d'appartenance floue, une gradation continue exécutée par FuzzyCLIPS. Elle isole ensuite le facteur de certitude de MYCIN, ni probabilité ni degré flou, et rejoue sa propagation et son cumul le long des règles sur l'exemple WINEX livré par CLIPS, confronté au texte de Shortliffe et Buchanan qui l'a fondé. Tout s'exécute dans un vrai moteur via `clipspy`, rien n'est simulé.
+**[CLIPS](MyIA.AI.Notebooks/SymbolicAI/Clips/README.md) -- règles exactes, appartenance floue et facteurs de certitude** -- La sous-série met le moteur de règles CLIPS au banc de deux façons de formaliser un même constat : d'un côté une règle exacte, un seuil net ; de l'autre un degré d'appartenance floue, une gradation continue exécutée par FuzzyCLIPS. Elle isole ensuite le facteur de certitude de MYCIN, ni probabilité ni degré flou, et rejoue sa propagation et son cumul le long des règles sur l'exemple WINEX livré par CLIPS, confronté au texte de Shortliffe et Buchanan qui l'a fondé. Tout s'exécute dans un vrai moteur via `clipspy`, rien n'est simulé.
 
 **[Symbolic Learning](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md) -- apprendre de la connaissance, pas seulement des données** -- Cette série, rangée sous [ML](MyIA.AI.Notebooks/ML/README.md), demande comment apprendre avec peu d'exemples, produire des règles lisibles et réutiliser une théorie du domaine déjà connue. Elle part des espaces de versions et de l'apprentissage par explication, passe par la programmation logique inductive et l'apprentissage actif d'automates, puis rejoint le neuro-symbolique : logiques différentiables, fouille de règles sur graphes et boucles où un LLM propose ce qu'un vérificateur symbolique contrôle. L'apprentissage statistique apporte la généralisation numérique ; l'apprentissage symbolique apporte structure, parcimonie et interprétabilité.
 
@@ -351,6 +352,8 @@ Chaque modalité (Image, Audio, Video) suit la même montée en quatre niveaux -
 **[Texte](MyIA.AI.Notebooks/GenAI/Texte/README.md)** -- Le socle de tout le reste : prompt engineering, sorties structurées, function calling, RAG, code interpreter, modèles de raisonnement et déploiement local. L'arc agentique ajoute orchestration, mémoire persistante, Tree-of-Thoughts et scaling du calcul à l'inférence. Autour de ce socle, les garde-fous sont devenus un parcours à part entière : red-team de prompts, mécanique d'inférence, stratégies de long contexte, évaluation systématique des textes et des agents, plus une veine d'inférence .NET avec LLamaSharp et TensorSharp.
 
 **[Semantic Kernel](MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md)** -- Le SDK d'orchestration agentique de Microsoft, en Python et en C#/.NET Interactive : plugins, agents, filtres, vector stores, Process Framework, multimodalité et MCP. Démonstrateur phare : un NotebookMaker à trois agents (Admin, Coder, Reviewer) qui génère lui-même des notebooks pédagogiques.
+
+**[Agent Framework](MyIA.AI.Notebooks/GenAI/AgentFramework/README.md)** -- L'orchestrateur qui prend la suite de Semantic Kernel chez Microsoft, dans son propre dossier et son propre environnement. Chaque carnet porté garde le numéro de son original, qui reste en place : les deux versions se lisent côte à côte, et l'écart entre les deux SDK devient lui-même un sujet de cours. Premier portage : Fort Boyard, une partie de devinettes entre agents.
 
 **[FineTuning](MyIA.AI.Notebooks/GenAI/FineTuning/README.md) -- adapter sans tout ré-entraîner** -- La boîte à outils pratique de la spécialisation : LoRA et QLoRA pour n'entraîner qu'une poignée de paramètres, SFT pour apprendre un format de réponse, DPO pour aligner sur des préférences et *model merging* pour combiner plusieurs spécialisations. Le parcours va désormais jusqu'au LoRA vision-langage et reste orienté vers une question concrète : qu'est-ce qui tient réellement sur le GPU disponible ?
 
@@ -517,7 +520,7 @@ CoursIA/
       ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
     NLP/                       Traitement automatique des langues (Python, C#)
     GenAI/                     IA générative (Python, C#)
-      00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ FineTuning/ PostTraining/
+      00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ AgentFramework/ FineTuning/ PostTraining/
       Plateformes-Conversationnelles/ Vibe-Coding/ RAG-et-Memoire-Semantique/ CaseStudies/ tutorials/
       FallacyDetection/ HumorDetection/ Security/ activites/
       Integrations-DotNet/     Hub des bindings .NET GenAI
@@ -601,6 +604,8 @@ pip install -r MyIA.AI.Notebooks/<Serie>/requirements.txt
 # 7. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
 git submodule update --init --recursive <chemin du sous-module>
 ```
+
+**Clone léger (facultatif)** : si votre TP ne porte que sur une seule série, un clone superficiel et partiel suffit — la marche à suivre et les tailles mesurées sont dans la section « Clone léger » du [tutoriel GitHub des TP](docs/TUTORIEL-GITHUB-TP.md).
 
 Certains notebooks s'appuient sur un **sous-module** que `git clone` ne récupère pas : sans lui, ils échouent à la cellule qui le charge. Tous sont publics, mais `git clone --recurse-submodules` les téléchargerait tous, Argumentum compris (environ 840 Mo) : n'initialiser que celui de la série visée.
 
@@ -801,10 +806,16 @@ promis.
 
 - **Corpus de traduction** : [`translations/`](translations/README.md) porte un
   CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
-  français cellule par cellule ; les colonnes cibles restent vides tant que le
-  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  français cellule par cellule. Les colonnes cibles ne sont pas toutes vides :
+  `text_en` est remplie en partie dans plusieurs CSV et `text_ru` dans deux,
+  des tranches livrées avant la suspension du 2026-11-01 ; le moteur de
+  traduction existe mais reste verrouillé. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
-  schéma.
+  schéma. Le moteur est présenté dans
+  [`docs/translation-engine.md`](docs/translation-engine.md).
+- **Crédit** : le moteur de traduction d'Argumentum, développé par jsboige,
+  est la base de la couche de traduction de CoursIA — voir
+  [`docs/translation-engine.md`](docs/translation-engine.md).
 - **Documents déjà bilingues** : des README de sous-série ou de dossier existent
   en anglais à côté de leur version française (`README.en.md`), là où un dossier
   a été traduit — par exemple

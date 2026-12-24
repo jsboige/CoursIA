@@ -440,6 +440,16 @@ REFERENCE: dict[str, dict[str, dict]] = {
             },
         },
     },
+    "scripts/check_lane_claim.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "lit le body avec l'etat de la PR livree (`gh pr view --json state,mergedAt,body`) ; aucun workflow ne le lui passe."
+                ),
+            },
+        },
+    },
     "scripts/check_pr_perimeter.py": {
         "channels": {
             "api-gh": {

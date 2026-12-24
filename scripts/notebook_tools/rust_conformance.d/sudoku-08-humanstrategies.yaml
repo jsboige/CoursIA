@@ -1,0 +1,629 @@
+# Conformité différentielle de Sudoku-08-HumanStrategies (jumeau Rust).
+#
+# Correspondance par index de cellule : le carnet Rust garde les 67 cellules
+# que portait le Python avant #34306 ; les cellules 64 à 66 ajoutées depuis
+# (règle sue_de_coq) suivent la dernière cellule comparée (62) et ne décalent
+# aucun index. Chaque cellule qui imprime est comparée en égalité
+# stricte du texte. Les cellules 29, 31 et 37 impriment des durées murales :
+# elles sont découpées, et les durées ne servent que d'ancres en présence.
+- name: "Sudoku-08-HumanStrategies"
+  family: "Sudoku"
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c29_avant_duree
+      description: "Cellule 29, lignes précédant la durée (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*(?m:^Temps:\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*(?m:^Temps:\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c29_apres_duree
+      description: "Cellule 29, lignes suivant la durée : statistiques et solution"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A(?:.*?)(?m:^Temps:\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A(?:.*?)(?m:^Temps:\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_titre
+      description: "Cellule 31, titre du benchmark"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Puzzle\\ 1:\\ )"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Puzzle\\ 1:\\ )"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_statut_puzzle1
+      description: "Cellule 31, statut du puzzle 1 (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 1:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 1:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_statut_puzzle2
+      description: "Cellule 31, statut du puzzle 2 (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 2:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 2:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_statut_puzzle3
+      description: "Cellule 31, statut du puzzle 3 (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 3:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 3:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_statut_puzzle4
+      description: "Cellule 31, statut du puzzle 4 (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 4:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 4:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_statut_puzzle5
+      description: "Cellule 31, statut du puzzle 5 (durée en présence seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 5:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Puzzle\\ 5:\\ (\\w+),\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_resume
+      description: "Cellule 31, nombre de grilles résolues"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^Resume:\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Temps\\ total:\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^Resume:\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Temps\\ total:\\ \\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c31_strategies
+      description: "Cellule 31, cumul des techniques utilisées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^\\ \\ Temps\\ moyen:\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^\\ \\ Temps\\ moyen:\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_titre
+      description: "Cellule 37, titre et premier puzzle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Humain:)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Humain:)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_humain_puzzle1
+      description: "Cellule 37, puzzle 1 : statut des stratégies humaines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_backtracking_puzzle1
+      description: "Cellule 37, puzzle 1 : statut du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_appels_puzzle1
+      description: "Cellule 37, puzzle 1 : nombre d'appels du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 1:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_humain_puzzle2
+      description: "Cellule 37, puzzle 2 : statut des stratégies humaines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_backtracking_puzzle2
+      description: "Cellule 37, puzzle 2 : statut du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_appels_puzzle2
+      description: "Cellule 37, puzzle 2 : nombre d'appels du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 2:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_humain_puzzle3
+      description: "Cellule 37, puzzle 3 : statut des stratégies humaines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(Humain:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_backtracking_puzzle3
+      description: "Cellule 37, puzzle 3 : statut du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(Backtracking:\\ \\w+),\\ \\d+(?:[.,]\\d+)?ms"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c37_appels_puzzle3
+      description: "Cellule 37, puzzle 3 : nombre d'appels du backtracking"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        rust:
+          cell: 37
+          pattern: "(?m:^Puzzle\\ 3:\\r?$)\\s*(?m:^\\ \\ Humain:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms\\r?$)\\s*(?m:^\\ \\ Backtracking:\\ \\w+,\\ \\d+(?:[.,]\\d+)?ms,\\ (\\d+)\\ appels\\r?$)"
+          transform: int
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c45_text
+      description: "Sortie de la cellule 45, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c47_text
+      description: "Sortie de la cellule 47, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c50_text
+      description: "Sortie de la cellule 50, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 50
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 50
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c52_text
+      description: "Sortie de la cellule 52, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 52
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c55_text
+      description: "Sortie de la cellule 55, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c57_text
+      description: "Sortie de la cellule 57, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 57
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 57
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c60_text
+      description: "Sortie de la cellule 60, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 60
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 60
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
+    - id: c62_text
+      description: "Sortie de la cellule 62, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 62
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 62
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."

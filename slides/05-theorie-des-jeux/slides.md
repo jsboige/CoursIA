@@ -506,8 +506,8 @@ layout: dense
 
 ## Ce que Lean établit pour le dilemme du prisonnier
 
-- [`grim_trigger_sustains_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/GrimTrigger.lean) compare le flux coopératif au flux après défection.
-- [`grim_isSPE_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Perfect.lean) établit l’équivalence entre le même seuil et l’équilibre parfait en sous-jeux du profil grim trigger.
+- [`grim_trigger_sustains_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/GrimTrigger.lean) compare le flux coopératif au flux après défection.
+- [`grim_isSPE_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Perfect.lean) établit l’équivalence entre le même seuil et l’équilibre parfait en sous-jeux du profil grim trigger.
 
 ## Au-delà du dilemme : le résultat général
 
@@ -1314,6 +1314,18 @@ layout: dense
 layout: default
 ---
 
+# La dictature aléatoire
+
+> **Énoncé (Hylland).** Avec au moins trois issues, une règle qui associe une loterie aux utilités déclarées par les votants — chacun déclare une fonction d’utilité de von Neumann-Morgenstern, et les loteries sont comparées par leur espérance d’utilité — qui donne toute la probabilité à l’issue préférée de tous quand il y en a une (unanimité), et où aucun votant ne peut augmenter son espérance d’utilité en déclarant de fausses utilités, est une dictature aléatoire : un votant est tiré selon des poids fixés d’avance, et son issue préférée est retenue.
+
+<div class="gt-projection-step"><div><h2>Deux familles de scrutins aléatoires</h2><p>Le support de référence range les scrutins stochastiques en deux entrées : le scrutin stochastique, où l’option préférée est tirée au sort, et la méthode de Condorcet randomisé, qui pondère le peloton de tête selon un équilibre de Nash — l’exemple du shifumi, qui satisfait le critère de Condorcet. Le théorème d’Hylland borne l’ensemble : tirer un bulletin au hasard est la seule façon d’être unanime et non manipulable ; la loterie maximale gagne le critère de Condorcet et perd cette garantie — sur trois issues et cinq votants, la loterie maximale {⅓, ⅓, ⅓} devient {⅗, ⅕, ⅕} dès qu’un votant ment sur ses préférences.</p></div></div>
+
+*Sources : Dutta, Peters et Sen, « Strategy-proof Cardinal Decision Schemes » (version de travail, janvier 2005) — le théorème est dû à Hylland, resté non publié ; Aziz, Brandl, Brandt et Brill, « On the Tradeoff between Efficiency and Strategyproofness » (2018) pour le contre-exemple. Copies archivées au gisement GDrive *Bibliographie IA* (hors dépôt). Support de référence du cours, page 19 (`slides/05-theorie-des-jeux/pptx-reference/slide-19.png`).*
+
+---
+layout: default
+---
+
 # Allocation par la négociation
 
 <div class="gt-projection-step">
@@ -1553,7 +1565,7 @@ layout: dense
   - L’interprète est total : budget nul, action immédiate ; budget épuisé, arrêt. La terminaison est garantie par construction.
   - Simuler l’adversaire coûte des pas de calcul : chaque borne `MAX_DEPTH` ou `STEP_BUDGET` déplace l’équilibre atteignable.
 - **Équilibre par simulation** : deux adversaires au comportement identique sont traités de la même façon ; l’inspection syntaxique du code, elle, se trompe.
-- **Compagnon formel** : le module `ProgramGames.Bounded` du projet Lean `game_theory_lean` (code public, budget, interprète `act`).
+- **Compagnon formel** : le module `ProgramGames.Bounded` du projet Lean `dynamics_lean` (code public, budget, interprète `act`).
 - **Oracles réflexifs** (Fallenstein, Taylor, Christiano 2015) : décider en raisonnant sur sa propre décision, sans paradoxe.
 
 *Notebooks : [Dynamics-04-Open-Source-Game-Theory-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb) · [Dynamics-05-Agents-Bornes-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb) · [Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) (preuves bornées) · [Dynamics-05-Agents-Bornes-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Lean.ipynb) · [Dynamics-07-Equilibres-par-Simulation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb) · [GameTheory-04e-Reflective-Oracles-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb).*
