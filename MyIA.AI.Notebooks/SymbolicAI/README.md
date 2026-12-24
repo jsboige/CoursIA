@@ -304,6 +304,7 @@ Rangée dans `ML/ApprentissageSymbolique/`, la série se lit seule ; elle reste 
 ### Hors série
 
 - [OR-tools-Stiegler](OR-tools-Stiegler.ipynb) (C#) : le problème du régime de Stigler, programmation linéaire avec OR-Tools.
+- [Clips](Clips/README.md) (Python) : le moteur de règles CLIPS, une règle exacte face à une appartenance floue ([CLIPS-01](Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb)), puis des facteurs de certitude propagés et cumulés le long des règles ([CLIPS-02](Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb)).
 
 ### Organisation du dossier
 
@@ -322,6 +323,7 @@ SymbolicAI/
 ├── Planners/            # 00-Environment … 04-NeuroSymbolic, lake planning_lean
 ├── SmartContracts/      # 00-Foundations … 06-Real-World, lake erc20_lean
 ├── ArgumentAnalysis/    # série Argumentation ; Observatoire, socle ontologique, _archive/
+├── Clips/               # moteur de règles CLIPS : logique floue, facteurs de certitude
 └── OR-tools-Stiegler.ipynb
 ```
 
