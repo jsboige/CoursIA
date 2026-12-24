@@ -1,9 +1,9 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb,793a205e,markdown,fr,9acae6e370dfbdcf,"# Génération d'images texte-à-image par API
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb,793a205e,markdown,fr,ed09663b41af7445,"# Génération d'images texte-à-image par API
 
 **Navigation** : [Index](../README.md) | [Suivant >>](Image-01-2-Generation-Image-API-Python.ipynb)
 
-**Version anglaise** : [01-1 — Text-to-Image Generation via API (en)](01-1-Generation-Image-Texte-API_en.ipynb)
+**Version anglaise** : [01-1 — Text-to-Image Generation via API (en)](Image-01-1-Generation-Image-Texte-API-Python_en.ipynb)
 
 **Module :** 01-Images-Foundation  
 **Niveau :** Debutant  
@@ -88,7 +88,7 @@ OpenRouter НЕ поддерживает endpoint `/v1/images/generations`.
 Если у вас есть только ключ OpenRouter, перейдите к notebook 01-2 (анализ изображений GPT-5).
 
 
-**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,9acae6e370dfbdcf,e7505d5c549e1941,,,,,118797eef6b90d29,,9acae6e370dfbdcf,,,,,c6864a39d64ffbcd,,
+**Научная привязка.** У DALL-E 3 нет отдельной научной статьи; OpenAI анонсировала его в записи блога (октябрь 2023), сопровождаемой официальной *System Card*. Его главная инновация -- **автоматическое переписывание prompts** (знаменитая prompt revision, рассматриваемая ниже) -- происходит от языковой модели (GPT-4), которая уплотняет описание, и от **обучения на улучшенных captions** (recaptioning): см. *DALL-E 3 System Card* (OpenAI, 2023) и, для архитектурной преемственности (CLIP latents + diffusion), статью DALL-E 2 [Ramesh et al. 2022, arXiv:2204.06125].",,ed09663b41af7445,e7505d5c549e1941,,,,,118797eef6b90d29,,ed09663b41af7445,,,,,c6864a39d64ffbcd,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb,02190507,code,fr,58bec2d4319d6420,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration generation
