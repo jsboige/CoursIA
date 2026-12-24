@@ -146,6 +146,7 @@ class Measure:
     gpu_total_mib: int
     gpu_bus_id: str
     gpu_compute_processes: int
+    gpu_dda_clients: int
     gpu_util_pct: int
     disk_free_gib: float
     timestamp_utc: str
@@ -167,6 +168,16 @@ class Measure:
         complement : sur un hote dont la liste de processus n'est pas
         attribuable par device (processus du systeme listes avec
         `used_memory=[N/A]`), il vaut zero pour un device charge.
+
+        #34178 : ce compte ne vaut que s'il compte des JOBS. Sur Windows,
+        `--query-compute-apps` liste aussi les clients DDA (Edge, Docker
+        Desktop, ShellHost...), qui ouvrent un contexte sur le bus sans
+        contexte de calcul : nvidia-smi leur rend `[N/A]` pour la memoire.
+        Un device tenu par ces clients seuls, a 0 % d'utilisation, etait
+        declare « en usage » -- le defaut inverse de celui que la regie du
+        GPU cherche a eviter. La lecture compte donc les processus dont la
+        memoire est chiffree (un job de calcul tient de la memoire) et range
+        les autres dans `gpu_dda_clients`.
         """
         return self.gpu_util_pct > 0 or self.gpu_compute_processes > 0
 
@@ -206,6 +217,11 @@ def render(measure: Measure, contexte: str = "") -> str:
     gpu_pct = measure.gpu_used_pct
     processus = ("aucun" if measure.gpu_compute_processes == 0
                  else str(measure.gpu_compute_processes))
+    # #34178 -- les clients DDA sont publies a part : ils sont la, ils ne
+    # calculent pas, et le dire evite de croire a un device occupe.
+    clients = ("" if measure.gpu_dda_clients == 0 else
+               f" ; {measure.gpu_dda_clients} client(s) DDA sans contexte de "
+               "calcul (memorie rendue `[N/A]`)")
     # L'etat du device est derive de l'UTILISATION (attribuable par device),
     # pas du seul compte de processus : sur un hote dont la liste de processus
     # n'est pas attribuable, ce compte vaut zero pour un device charge.
@@ -231,7 +247,7 @@ def render(measure: Measure, contexte: str = "") -> str:
         f"{_entier(measure.gpu_used_mib)} Mio sur {_entier(measure.gpu_total_mib)} Mio utilises "
         f"({_fr(gpu_pct)} %), utilisation du device : **{measure.gpu_util_pct} %**, "
         f"processus de calcul attribues a ce bus : {processus} "
-        f"(`{measure.gpu_bus_id}`).",
+        f"(`{measure.gpu_bus_id}`){clients}.",
         "",
         "**Admission d'un lancement — les deux gardes :**",
         "",
@@ -449,18 +465,42 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
             f"GPU {index} illisible : utilisation non numerique ({util!r})"
         ) from exc
     processus = 0
+    clients_dda = 0
     # Code de sortie nul et sortie vide = liste vide : zero processus de calcul.
     # Une lecture echouee a leve dans `_nvidia` et n'arrive jamais ici.
+    # #34178 : la liste porte la MEMOIRE de chaque client ; un client DDA
+    # rend `[N/A]` (il ouvre un contexte sur le bus sans contexte de
+    # calcul), un job de calcul rend un nombre de Mio.
     lignes = _nvidia([
-        "--query-compute-apps=pid,gpu_bus_id", "--format=csv,noheader"],
+        "--query-compute-apps=pid,used_gpu_memory,gpu_bus_id",
+        "--format=csv,noheader"],
         f"processus de calcul du GPU {index} illisibles").strip()
     for ligne in lignes.splitlines():
         if not ligne.strip():
             continue
         parts = [part.strip() for part in ligne.split(",")]
-        if len(parts) >= 2 and parts[1].lower() == bus.lower():
-            processus += 1
-    return int(used), int(total), bus, processus, util_pct
+        if len(parts) >= 3 and parts[2].lower() == bus.lower():
+            if _memoire_chiffreee(parts[1]):
+                processus += 1
+            else:
+                clients_dda += 1
+    return int(used), int(total), bus, processus, util_pct, clients_dda
+
+
+def _memoire_chiffreee(valeur: str) -> bool:
+    """La valeur rend-elle une memoire en Mio -- donc un contexte de calcul ?
+
+    Sur Windows, un client DDA (Edge, Docker Desktop, ShellHost...) ouvre un
+    contexte sur le bus sans contexte de calcul : nvidia-smi rend `[N/A]`
+    pour sa memoire. Mesure du 24/12 sur la machine : 17 lignes de
+    `--query-compute-apps`, toutes `[N/A]`, dont 4 sur le bus du GPU 2.
+    Une valeur chiffree est la preuve d'un job de calcul.
+    """
+    try:
+        int(valeur)
+    except ValueError:
+        return False
+    return True
 
 
 def lire_disque(chemin: str = "D:/") -> float:
@@ -471,7 +511,7 @@ def lire_disque(chemin: str = "D:/") -> float:
 def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
     """Mesure l'instant : paire, GPU, disque."""
     pair = lire_paire()
-    used, total, bus, processus, util = lire_gpu(gpu_index)
+    used, total, bus, processus, util, clients_dda = lire_gpu(gpu_index)
     return Measure(
         pair=pair,
         gpu_index=gpu_index,
@@ -479,6 +519,7 @@ def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
         gpu_total_mib=total,
         gpu_bus_id=bus,
         gpu_compute_processes=processus,
+        gpu_dda_clients=clients_dda,
         gpu_util_pct=util,
         disk_free_gib=lire_disque(disque),
         timestamp_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
@@ -534,6 +575,7 @@ def main(argv: list[str] | None = None) -> int:
             "gpu_total_mib": mesure.gpu_total_mib,
             "gpu_bus_id": mesure.gpu_bus_id,
             "gpu_compute_processes": mesure.gpu_compute_processes,
+            "gpu_dda_clients": mesure.gpu_dda_clients,
             "gpu_util_pct": mesure.gpu_util_pct,
             "disk_free_gib": round(mesure.disk_free_gib, 1),
         }, ensure_ascii=False, indent=2))

@@ -103,6 +103,9 @@ def mesure_fictive(**kwargs) -> object:
     if "gpu_util_pct" not in defauts:
         if any(f.name == "gpu_util_pct" for f in dataclasses.fields(mod.Measure)):
             defauts["gpu_util_pct"] = 0
+    if "gpu_dda_clients" not in defauts:
+        if any(f.name == "gpu_dda_clients" for f in dataclasses.fields(mod.Measure)):
+            defauts["gpu_dda_clients"] = 0
     return mod.Measure(**defauts)
 
 
@@ -207,6 +210,53 @@ def test_le_registre_porte_l_etat_du_gpu_et_le_disque():
     assert nombre(trouve.group(1)) == 40
     assert nombre(trouve.group(2)) == 24564
     assert "101,2 Go libres" in texte
+
+
+def test_un_device_tenu_par_des_clients_dda_seul_n_est_pas_occupe(
+        monkeypatch, capsys):
+    """#34178 -- le temoin du defaut, mesure a l'instant.
+
+    Les quatre clients du bus du GPU 2 (mesures sur la machine le 24/12)
+    sont des clients DDA : nvidia-smi leur rend `[N/A]` pour la memoire.
+    L'organe d'avant les comptait comme des jobs de calcul et declarait le
+    device « en usage » -- le device libre, refuse a l'admission. Sur la
+    version corrigee, le device est « reserve mais inactif », et les clients
+    DDA sont nommes.
+    """
+    _mesure_simulee(monkeypatch, processus=None,
+                    champs={**CHAMPS_GPU, "memory.used": "196",
+                            "utilization.gpu": "0"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "en usage" not in capture.out
+    assert "reserve mais inactif" in capture.out
+    assert "client(s) DDA sans contexte de calcul" in capture.out
+
+
+def test_un_device_tenu_par_des_clients_dda_seul_n_est_pas_occupe():
+    """Le meme verdict, lu sur la mesure -- sans passer par la CLI.
+
+    L'etat vient de l'occupation, pas de la reponse de la CLI.
+    """
+    mesure = mesure_fictive(gpu_compute_processes=0, gpu_dda_clients=3,
+                            gpu_util_pct=0, gpu_used_mib=196)
+    assert mesure.device_occupe is False
+    texte = mod.render(mesure)
+    assert "en usage" not in texte
+    assert "reserve mais inactif" in texte
+    assert "client(s) DDA sans contexte de calcul" in texte
+
+
+def test_un_job_de_calcul_reste_un_device_occupe():
+    """La contre-mesure : le correctif ne doit pas rendre le registre aveugle.
+
+    Un vrai job de calcul tient une memoire chiffree : il est compte, et le
+    device reste « en usage ».
+    """
+    mesure = mesure_fictive(gpu_compute_processes=1, gpu_dda_clients=3,
+                            gpu_util_pct=0)
+    assert mesure.device_occupe is True
+    assert "en usage" in mod.render(mesure)
 
 
 def test_le_registre_porte_son_horodatage_utc():
@@ -350,16 +400,55 @@ def _ligne_gpu(champs: dict[str, str], demande: str) -> str:
     return ", ".join(champs[nom] for nom in noms) + "\n"
 
 
+#: Les clients du bus du GPU 2, **mesures sur la machine le 24/12** :
+#: `msedge.exe`, `Docker Desktop.exe`, `ShellHost.exe`, `msedge.exe` --
+#: quatre clients DDA, tous rendus `[N/A]` par nvidia-smi. La maquette repond
+#: DANS L'ORDRE DEMANDE, comme `_ligne_gpu` : l'organe d'avant demande
+#: (pid, gpu_bus_id) et compte 4 jobs de calcul ; l'organe d'apres demande
+#: (pid, used_gpu_memory, gpu_bus_id), compte 0 job et 4 clients DDA. C'est
+#: ce qui rend le temoin discriminant sur les DEUX versions de l'organe.
+CLIENTS_DDA = (
+    ("64492", "[N/A]", "00000000:72:00.0"),
+    ("76076", "[N/A]", "00000000:72:00.0"),
+    ("8452", "[N/A]", "00000000:72:00.0"),
+    ("52928", "[N/A]", "00000000:72:00.0"),
+)
+
+#: Un bus melange : un VRAI job de calcul (memoire chiffree), un client DDA, et
+#: une ligne d'un AUTRE bus (qui ne compte pas).
+CLIENTS_MIXTES = (
+    ("1234", "2048", "00000000:72:00.0"),
+    ("5678", "[N/A]", "00000000:72:00.0"),
+    ("9101", "[N/A]", "00000000:01:00.0"),
+)
+
+
+def _ligne_clients(demande: str, clients: tuple[tuple[str, str, str], ...]) -> str:
+    """Les lignes CSV des clients du bus, dans l'ordre exact des champs demandes."""
+    noms = demande.split("=", 1)[1].split(",")
+    lignes = []
+    for pid, memoire, bus in clients:
+        champs = {"pid": pid, "used_gpu_memory": memoire, "gpu_bus_id": bus}
+        manquants = [nom for nom in noms if nom not in champs]
+        assert not manquants, f"champ nvidia-smi non simule : {manquants}"
+        lignes.append(", ".join(champs[nom] for nom in noms))
+    return "\n".join(lignes) + "\n"
+
+
 def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
-                   processus: tuple[int, str, str] = (0, "", ""),
-                   champs: dict[str, str] | None = None) -> list[list[str]]:
+                   processus: tuple[int, str, str] | None = (0, "", ""),
+                   champs: dict[str, str] | None = None,
+                   clients: tuple[tuple[str, str, str], ...] = CLIENTS_DDA
+                   ) -> list[list[str]]:
     """Remplace `subprocess` de l'organe par une maquette a deux reponses.
 
     `processus` est le (code de sortie, stdout, stderr) de la lecture de la
-    liste des processus de calcul. `gpu` force une reponse brute (code,
-    stdout, stderr) -- c'est la voie des pannes simulees. Sans `gpu`, la
-    reponse du device est **derivee des champs demandes** : la maquette ne
-    peut pas servie une grandeur que l'organe n'a pas demandee.
+    liste des processus de calcul ; `None` veut dire que la reponse est
+    **derivee des champs demandes** (les clients mesures, `clients`). `gpu`
+    force une reponse brute (code, stdout, stderr) -- c'est la voie des
+    pannes simulees. Sans `gpu`, la reponse du device est **derivee des
+    champs demandes** : la maquette ne peut pas servie une grandeur que
+    l'organe n'a pas demandee.
 
     Rend la liste des commandes emises ; une commande non simulee echoue le
     test au lieu de sortir.
@@ -369,8 +458,13 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
     def run(argv: list[str], **_kwargs) -> subprocess.CompletedProcess:
         appels.append(list(argv))
         assert argv[0] == "nvidia-smi"
-        if "--query-compute-apps=pid,gpu_bus_id" in argv:
-            code, sortie, erreurs = processus
+        if any(arg.startswith("--query-compute-apps=") for arg in argv):
+            if processus is None:
+                demande = next(arg for arg in argv
+                                if arg.startswith("--query-compute-apps="))
+                code, sortie, erreurs = 0, _ligne_clients(demande, clients), ""
+            else:
+                code, sortie, erreurs = processus
         elif any(arg.startswith("--query-gpu=") for arg in argv):
             if gpu is not None:
                 code, sortie, erreurs = gpu
@@ -387,33 +481,74 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
     return appels
 
 
-def _mesure_simulee(monkeypatch, processus: tuple[int, str, str] = (0, "", ""),
-                    champs: dict[str, str] | None = None) -> None:
+def _mesure_simulee(monkeypatch, processus: tuple[int, str, str] | None = (0, "", ""),
+                    champs: dict[str, str] | None = None,
+                    clients: tuple[tuple[str, str, str], ...] = CLIENTS_DDA
+                    ) -> None:
     """Toutes les lectures simulees ; `processus` est la seconde lecture."""
     monkeypatch.setattr(mod, "lire_paire",
                         lambda: mod.Pair(280 * GIB, 383 * GIB))
     monkeypatch.setattr(mod, "lire_disque", lambda chemin="D:/": 101.2)
-    simuler_nvidia(monkeypatch, processus=processus, champs=champs)
+    simuler_nvidia(monkeypatch, processus=processus, champs=champs,
+                   clients=clients)
 
 
 def test_une_liste_de_processus_vide_reussie_donne_zero_processus(monkeypatch):
     """Code de sortie nul et rien sur la sortie standard (ou une ligne vide,
-    la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif."""
+    la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif.
+
+    Le temoin lit les cinq premieres valeurs de la lecture : la version
+    d'apres en rend une sixieme (les clients DDA), la version d'avant non.
+    """
     for sortie in ("", "\r\n"):
         appels = simuler_nvidia(monkeypatch,
                                 processus=(0, sortie, ""))
-        assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 0, 0)
+        assert tuple(mod.lire_gpu(2)[:5]) == (40, 24564, "00000000:72:00.0",
+                                              0, 0)
         # Le zero vient d'une lecture EMISE, pas d'un chemin qui la saute.
-        assert "--query-compute-apps=pid,gpu_bus_id" in appels[-1]
+        assert any(arg.startswith("--query-compute-apps=") for arg in appels[-1])
 
 
-def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch):
+def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch, capsys):
+    """Le bus filtre, sur les DEUX versions de l'organe.
+
+    Version d'avant : le compte vaut 2 (les deux lignes du bus). Version
+    d'apres : 1 job de calcul + 1 client DDA. Le temoin verifie le
+    FILTRAGE, pas le compte exact -- le compte exact est verifie par le
+    temoin suivant, qui ne vaut que sur la version corrigee.
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES)
+    assert mod.main([]) == 0
+    assert "en usage" in capsys.readouterr().out
+
+
+def test_la_lecture_separe_le_job_de_calcul_du_client_dda(monkeypatch):
+    """#34178 -- un job de calcul compte comme job, un client DDA comme client.
+
+    C'est le temoin du defaut, mecanique : l'organe d'avant comptait les
+    clients DDA comme des jobs (le compte de processus etait 4 sur le bus du
+    GPU 2, mesure du 23/12) et declarait le device « en usage ».
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES)
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 1
+    assert mesure.gpu_dda_clients == 1
+
+
+def test_un_client_dda_seul_ne_compte_pas_comme_un_job_de_calcul(monkeypatch):
+    """Le cas mesure sur la machine le 24/12 : 17 lignes, toutes `[N/A]`.
+
+    Un device tenu par des clients DDA laits n'a aucun job de calcul : le
+    compte de processus vaut zero, et le registre ne peut pas dire « en
+    usage ».
+    """
     simuler_nvidia(monkeypatch, processus=(0, (
-        "1234, 00000000:01:00.0\n"
-        "5678, 00000000:72:00.0\n"
-        "\n"
-        "9101, 00000000:72:00.0\n"), ""))
-    assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 2, 0)
+        "64492, [N/A], 00000000:72:00.0, msedge.exe\n"
+        "76076, [N/A], 00000000:72:00.0, Docker Desktop.exe\n"
+        "8452, [N/A], 00000000:72:00.0, ShellHost.exe\n"), ""))
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 0
+    assert mesure.gpu_dda_clients == 3
 
 
 def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatch):
@@ -518,10 +653,14 @@ def test_un_device_vraiment_inactif_est_publie_inactif(monkeypatch, capsys):
 def test_un_device_avec_des_processus_attribues_est_en_usage_meme_sans_utilisation(
         monkeypatch, capsys):
     """Le complement aussi : un processus attribue au bus du device est une
-    occupation, meme si l'utilisation instantanee vaut 0 %."""
-    _mesure_simulee(monkeypatch, processus=(0, (
-        "1234, 00000000:72:00.0\n"), ""),
-        champs={**CHAMPS_GPU, "utilization.gpu": "0"})
+    occupation, meme si l'utilisation instantanee vaut 0 %.
+
+    La liste melange un job de calcul (memoire chiffree) et un client DDA
+    (#34178) : le device reste occupe, et le temoin reste vert sur les DEUX
+    versions de l'organe.
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES,
+                    champs={**CHAMPS_GPU, "utilization.gpu": "0"})
     assert mod.main([]) == 0
     capture = capsys.readouterr()
     assert "en usage" in capture.out
