@@ -9,20 +9,21 @@ Un lecteur d'une édition localisée arrive avec une correction, pas avec une th
 
 ## 1. Le principe : trois surfaces, un seul chemin durable
 
-Le dépôt de langue est un **rendu** des CSV du hub (plan §2). Le code des cellules y est copié octet pour octet depuis le carnet français ; seule la prose est traduite. Cette asymétrie fonde les trois surfaces de contribution.
+Le dépôt de langue est un **rendu** des CSV du hub (plan §2). La prose **et le code** y sont traduits (commentaires, chaînes affichées, identifiants que le pivot traduit) ; la structure du carnet, l'ordre des cellules, les données et les dépendances restent ceux du pivot. Le dépôt de langue **exécute** ses carnets : ses sorties sont les siennes, plus une copie de l'exécution française. Cette asymétrie fonde les surfaces de contribution.
 
 | Surface | Ce qu'un contributeur y cherche | Geste accepté | Ce qui en advient |
 |---|---|---|---|
 | **Prose** | une traduction fautive, une phrase inutilisable, un terme impropre | une PR sur le dépôt de langue, limitée aux cellules markdown | relue, puis **écrite dans le CSV du hub par une PR** (sens retour, §2) ; la génération suivante la conserve |
-| **Code** | une formule fausse, un paramètre, une cellule cassée | une PR sur le **hub**, contre le carnet français | le correctif passe une fois, et atteint **toutes** les éditions par la génération |
+| **Code traduit** | un commentaire, une chaîne affichée, un identifiant traduit | une PR sur le dépôt de langue, limitée aux cellules de code | relue, puis **écrite dans le CSV du hub par une PR** (sens retour, §2), dans les colonnes `text_<lang>` et `hash_<lang>` ; la génération suivante la conserve et exécute l'édition |
+| **Correction de code** | une formule fausse, un paramètre, une cellule cassée | une PR sur le **hub**, contre le carnet français | le correctif passe une fois, et atteint **toutes** les éditions par la génération |
 | **Nouveau carnet** | un sujet absent, enseigné dans la langue cible | une **issue** de proposition sur le dépôt de langue | le carnet doit d'abord être **adopté par le hub** en français ; ensuite il est traduit et rendu |
 
-Une seule règle suffit à expliquer les trois lignes : **le code est commun à toutes les langues**. Un correctif de code qui vivrait dans une seule édition laisserait le défaut dans les autres, et la génération suivante l'effacerait. Un correctif de prose, lui, n'existe que dans une langue : sa place est dans l'édition, et son domicile durable est le CSV.
+Une seule règle suffit à expliquer les lignes : **la structure est commune à toutes les langues, le texte ne l'est pas**. Un correctif de code de fond qui vivrait dans une seule édition laisserait le défaut dans les autres, et la génération suivante l'effacerait. Une traduction — de prose ou de code — n'existe que dans une langue : sa place est dans l'édition, et son domicile durable est le CSV.
 
 ## 2. Le flux prose, de bout en bout
 
 1. **Le contributeur** ouvre une PR sur le dépôt de langue. Le diff ne touche que des cellules markdown ; le corps donne le chemin du carnet, la cellule, le texte avant et le texte après.
-2. **La relecture** vérifie le prédicat qui rend le retour possible : aucune cellule de code, aucune sortie, aucun `metadata.t4` modifié. Un diff mixte ne se classe pas et se renvoie.
+2. **La relecture** vérifie le prédicat qui rend le retour possible : la structure n'a pas changé (aucune cellule ajoutée, retirée, déplacée ou renommée), aucune sortie ni aucun `metadata.t4` modifié, et un diff de code traduit ne change pas le comportement de la cellule. Un diff mixte ne se classe pas et se renvoie.
 3. **La synchronisation de retour** lit la PR fusionnée avec l'organe déjà livré (fille 3) :
 
    ```text
@@ -36,13 +37,13 @@ Une seule règle suffit à expliquer les trois lignes : **le code est commun à 
 
 Le point 3 est sec par défaut et `--apply` est tout-ou-rien sur le lot : une erreur de round-trip refuse tout le lot plutôt que d'écrire la moitié des corrections.
 
-## 3. Le flux code : porté au pivot, jamais recopié
+## 3. Le flux code traduit, et la correction de fond
 
-Une cellule de code modifiée dans une édition est classée `CODE_DIFF`. Elle n'est **pas** une perte silencieuse : elle est listée pour portage manuel. Mais elle est un détour, et le fichier généré est remplacé à la génération suivante.
+Le retour distingue deux choses dans une cellule de code modifiée. Une **traduction** de la cellule (commentaires, chaînes affichées, identifiants que le pivot traduit) suit le flux ordinaire du §2 : la synchronisation l'écrit dans les colonnes `text_<lang>` et `hash_<lang>` du CSV du hub, et la génération suivante la conserve, en exécutant l'édition dans son propre dépôt. Une **correction de fond** (une formule, un paramètre, une cellule cassée) est classée `CODE_DIFF`. Elle n'est **pas** une perte silencieuse : elle est listée pour portage manuel. Mais elle est un détour, et le fichier généré est remplacé à la génération suivante.
 
-Le chemin direct est donc le hub : la PR porte sur le carnet français, la correction passe la revue habituelle, puis la génération la reproduit dans chaque langue. Un contributeur qui ne sait pas écrire en français n'est pas bloqué pour autant : la PR peut porter le code seul, avec la prose laissée intacte ; le commentaire de la PR explique le correctif en anglais si nécessaire.
+Le chemin direct pour une correction de fond est donc le hub : la PR porte sur le carnet français, la correction passe la revue habituelle, puis la génération la reproduit dans chaque langue. Un contributeur qui ne sait pas écrire en français n'est pas bloqué pour autant : la PR peut porter le code seul, avec la prose laissée intacte ; le commentaire de la PR explique le correctif en anglais si nécessaire.
 
-Ce que le circuit ne fait pas : recopier une cellule de code d'une édition vers le pivot. Le code est identique dans toutes les langues, mais le **contexte** — prose, numérotation, exercices — ne l'est pas, et une recopie automatique écraserait une divergence légitime de pédagogie.
+Ce que le circuit ne fait pas : recopier une correction de fond d'une édition vers le pivot. Le comportement du code est identique dans toutes les langues, mais le **contexte** — prose, numérotation, exercices — ne l'est pas, et une recopie automatique écraserait une divergence légitime de pédagogie.
 
 ## 4. Le flux « nouveau carnet » : adopter au hub, puis traduire
 
@@ -62,8 +63,8 @@ L'organe de génération (`generate_localized_repo.py`) émet deux fichiers à l
 
 | Gabarit | Destinataire | Ce qu'il porte |
 |---|---|---|
-| `CONTRIBUTING.md` | le contributeur humain | les trois surfaces du §1, ce que la génération suivante écrase, les conventions de langue, ce que contient une bonne PR, et les critères à cocher avant de l'ouvrir |
-| `AGENTS.md` | l'assistant IA du contributeur | la frontière « prose oui, code non », les gestes autorisés et interdits, la vérification du diff markdown, l'escalade des cas incertains |
+| `CONTRIBUTING.md` | le contributeur humain | les quatre surfaces du §1, ce que la génération suivante écrase, les conventions de langue, ce que contient une bonne PR, et les critères à cocher avant de l'ouvrir |
+| `AGENTS.md` | l'assistant IA du contributeur | la frontière « prose et code oui, structure et sorties non », les gestes autorisés et interdits, la vérification du diff, l'escalade des cas incertains |
 
 Trois décisions de conception :
 
@@ -79,7 +80,7 @@ Un dépôt de langue n'est **pas** une fourche du hub, et son circuit de contrib
 - pas de `CLAUDE.md` de flotte, pas de `.claude/`, pas de dashboard RooSync, ni de claim de lane : ces objets décrivent la maintenance du hub et n'ont aucun sens pour un contributeur ;
 - pas de CSV local : la source de traduction reste au hub, et c'est ce qui empêche deux mémoires de diverger ;
 - pas de régénération par le contributeur : l'édition se reconstruit depuis les CSV, et une reconstruction locale produirait un arbre que personne ne peut comparer ;
-- pas d'exécution de carnet : les sorties sont la trace de l'exécution française, consignée dans `metadata.t4.source_papermill`. Un contributeur qui ré-exécute et commite remplace une preuve réelle par une preuve locale.
+- pas de ré-exécution manuelle par le contributeur : l'exécution appartient à la génération, qui exécute l'édition dans son propre dépôt, et ses sorties sont la trace du dépôt de langue, consignées dans `metadata.t4`. Un contributeur qui ré-exécute et commite remplace une preuve de génération par une preuve locale.
 
 ## 7. Ce que la CI du dépôt de langue doit vérifier
 
@@ -88,11 +89,11 @@ La CI de l'édition est une décision ouverte (plan §7, fille 4). Le circuit fi
 | Contrôle | Ce qu'il attrape |
 |---|---|
 | validité `nbformat` | un fichier corrompu par une édition manuelle |
-| cellules de code, sorties et `execution_count` identiques au pivot | une correction de code faite dans l'édition, qui serait `CODE_DIFF` |
+| structure et ordre des cellules identiques au pivot ; code des cellules conforme à la traduction déclarée dans le CSV | une correction de fond faite dans l'édition, qui serait `CODE_DIFF` |
 | `metadata.t4` inchangé | une provenance effacée ou fabriquée |
-| diff limité aux cellules markdown | une PR mixte, qu'aucun retour ne sait classer |
+| diff limité aux cellules markdown et code | une PR mixte, qu'aucun retour ne sait classer |
 
-Le quatrième contrôle est celui qui porte le circuit : c'est lui qui rend une PR de prose **automatiquement classable** par l'organe de retour.
+Le quatrième contrôle est celui qui porte le circuit : c'est lui qui rend une PR de prose ou de code traduit **automatiquement classable** par l'organe de retour.
 
 ## 8. Décisions ouvertes
 
