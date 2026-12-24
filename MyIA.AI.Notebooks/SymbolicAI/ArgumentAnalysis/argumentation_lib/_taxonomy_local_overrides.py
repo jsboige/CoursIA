@@ -18,7 +18,7 @@
 The vendored CSV (``argumentum_fallacies_taxonomy.csv``) is a byte-faithful
 mirror of upstream ArgumentumGames/Argumentum at the commit
 ``argumentum_taxonomy_provenance.json`` pins — the integrity guard
-(tests/unit/scripts/test_argumentum_taxonomy_integrity.py) holds that
+(scripts/fallacy_detection/tests/test_argumentum_taxonomy_integrity.py) holds that
 mirror, and re-pulls must keep diffing cleanly against upstream. Local
 fixes therefore NEVER edit the CSV: they live here, addressed by PK,
 reviewable and revertible the day upstream fixes the same rows.
