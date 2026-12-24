@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 417d60c04e386ed737631fab5499e9017457939e
+csharp_sha: 9de008b0540ed7d67dbc77915bacc419662a14cf
+content_python_sha: 027d5a545a72d590c784a5bbc6aa28d2e0391b5ece46294ac7adabd7ebf56018
+content_csharp_sha: e459bd36033caddccffcbabef072b55890e8f0dcddb9ff4034e87f7b67750027
+reason: Lectures fusionnee dans la cellule d'introduction existante (markdown seul,
+  sources code identiques a 1e2d4cfc0e, verifie firsthand), selon reserve coordinateur
+  revue CHANGES_REQUESTED
+audit_kind: manual

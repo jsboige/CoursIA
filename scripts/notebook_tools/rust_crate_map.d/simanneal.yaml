@@ -1,0 +1,8 @@
+bibliotheque: simanneal
+cote: python
+cibles:
+  - type: réécriture
+    description: Boucle de recuit et règle de Metropolis écrites dans la cellule.
+    amorce: if de > 0 && (-de as f64 / t).exp() < rng.random() {
+    preuve: MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

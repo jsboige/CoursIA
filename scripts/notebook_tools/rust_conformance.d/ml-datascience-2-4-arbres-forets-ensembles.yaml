@@ -1,0 +1,230 @@
+# Paire ML 2.4 : jumeau Python + portage Rust (issue #27134, Epic Origami Rust).
+# Les deux carnets ont la meme structure : 45 cellules, 12 cellules de code aux
+# memes indices (1, 7, 10, 13, 16, 19, 23, 26, 28, 31, 35, 38). Cote Python :
+# scikit-learn + numpy + matplotlib. Cote Rust : evcxr + linfa 0.9.0 /
+# linfa-trees 0.9.0 (arbre seul) + smartcore 0.7.0 (foret, boosting).
+#
+# Ce qui se compare, et ce qui ne se compare pas
+# ----------------------------------------------
+# Le JEU est le meme (cancer du sein, 569 observations, 30 variables, classes
+# 212 / 357) et les EFFECTIFS du decoupage aussi (398 / 171, train 148 / 250,
+# test 64 / 107). Les LIGNES du decoupage, non : le cote Python appelle
+# train_test_split(random_state=42) de scikit-learn, le cote Rust un decoupage
+# stratifie sur un xorshift64* maison (graine 42). Les deux moteurs ne sont pas
+# non plus les memes implementations : linfa-trees pour l'arbre, smartcore pour
+# la foret et le boosting (XGRegressor, objectif moindres carres, classe a 0,5)
+# contre DecisionTreeClassifier / RandomForestClassifier / GradientBoostingClassifier
+# de scikit-learn.
+#
+# Consequence : les NIVEAUX d'accuracy de test sont compares a une MARGE DECLAREE
+# de 0,05, pas a une conformite fine. Un point de test vaut 1/171 = 0,0058 ; la
+# marge couvre environ huit points. Ecarts observes entre les deux carnets
+# committes : arbre profond 0,000 (0,918 contre 0,918), foret 0,011 (0,936 cote
+# Python contre 0,947 cote Rust), boosting 0,006 (0,942 contre 0,936). Les
+# accuracies d'entrainement, elles, valent 1,000 des deux cotes (arbre profond,
+# foret) et se comparent a l'egalite.
+#
+# La profondeur retenue par le balayage (cellule 16) est un ARGMAX sur une
+# courbe de test bruitee : 5 des deux cotes ici, mais les ex aequo different
+# ([5] cote Python, [5..15] cote Rust) et les courbes de test ne se superposent
+# pas aux profondeurs 1 a 4 (0,912 / 0,918 / 0,924 / 0,924 contre 0,877 / 0,901 /
+# 0,906 / 0,906). La mesure se declare donc a la tolerance 2 (marge declaree),
+# pas a l'egalite : l'accord observe 5 / 5 n'est pas une invariance mesuree.
+#
+# Le PODIUM des importances (cellule 28) est lu sur la foret de regression de
+# smartcore cote Rust (le classifieur ne sert pas ses arbres) et sur la foret de
+# scikit-learn cote Python : seule la PREMIERE variable est commune (worst
+# concave points, 0,1590 contre 0,1402) et c'est la seule a entrer au registre.
+# Les rangs 2 a 10 different (mean concave points 2e cote Rust, worst area 2e
+# cote Python) : deux decoupages et deux moteurs, pas une divergence de portage.
+#
+# Hors registre, avec leur motif :
+#  - les cartes ASCII des cellules 7, 13 et 26 sont des RENDUS, pas des grandeurs
+#    (cote Python, les cellules 7, 13 et 26 sortent des figures matplotlib) ;
+#  - cote Python, la cellule 26 n'imprime aucune accuracy 2D : la ligne
+#    "Accuracy sur les 569 points des 2 variables ..." et le detail 2D de
+#    l'arbre (profondeur 14, 73 feuilles) sont propres au cote Rust ;
+#  - les lignes propres au cote Rust sans pendant Python : detail de l'arbre
+#    profond (profondeur 6, 16 feuilles, premiere coupure, controle negatif
+#    min_impurity_decrease = 0, cellule 10), somme des importances et
+#    contre-epreuve classifieur/regression (cellule 28), scores predits min/max
+#    du boosting (cellule 35), ligne "Modeles disponibles ..." (cellule 38) ;
+#  - les bannieres de la cellule 1 different apres la premiere ligne : le cote
+#    Rust ajoute ses crates et ses sondes ; la ligne commune "Configuration OK"
+#    est la seule au registre ;
+#  - les exercices (cellules 19, 31, 38) sont des stubs executes des deux cotes
+#    qui impriment la meme ligne d'attente : elle se compare a l'egalite.
+- name: "ML 2.4 Arbres, forets et ensembles"
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb
+  measures:
+    - id: configuration_ok
+      description: "Premiere ligne de la banniere (commune ; le cote Rust poursuit par ses crates et ses sondes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.4 - Arbres, forets et boosting)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.4 - Arbres, forets et boosting)"
+          transform: text
+    - id: decoupage_effectifs
+      description: "Effectifs du decoupage (398 en entrainement, 171 en test) : memes comptes que la source, lignes differentes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(X_train : \\(398, 30\\)\\s+X_test : \\(171, 30\\))"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(X_train : \\(398, 30\\)\\s+X_test : \\(171, 30\\))"
+          transform: text
+    - id: repartition_classes
+      description: "Repartition des classes sur le jeu complet (meme jeu, donc meme comptes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Repartition des classes \\(y complet\\) : (\\[[0-9 ]+\\])"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "Repartition des classes \\(y complet\\) : (\\[[0-9 ]+\\])"
+          transform: text
+    - id: arbre_profond_train
+      description: "Accuracy d'entrainement de l'arbre profond (1,000 des deux cotes : memorisation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Arbre profond -- accuracy entrainement : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "Arbre profond -- accuracy entrainement : ([0-9.]+)"
+          transform: float
+    - id: arbre_profond_test
+      description: "Accuracy de test de l'arbre profond -- 0,918 contre 0,918 ; marge declaree 0,05 (decoupages et moteurs differents, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Arbre profond -- accuracy test\\s+: ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "Arbre profond -- accuracy test\\s+: ([0-9.]+)"
+          transform: float
+    - id: meilleure_profondeur
+      description: "Profondeur retenue par le balayage -- 5 des deux cotes ; tolerance 2 = marge declaree sur un argmax d'une courbe de test bruitee (ex aequo differents)"
+      tolerance: 2
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Meilleure profondeur = ([0-9]+)"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "Meilleure profondeur = ([0-9]+)"
+          transform: int
+    - id: foret_train
+      description: "Accuracy d'entrainement de la foret aleatoire (1,000 des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Foret -- accuracy entrainement : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "Foret -- accuracy entrainement : ([0-9.]+)"
+          transform: float
+    - id: foret_test
+      description: "Accuracy de test de la foret (100 arbres) -- 0,936 cote Python contre 0,947 cote Rust ; marge declaree 0,05 (voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Foret -- accuracy test\\s+: ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 23
+          pattern: "Foret -- accuracy test\\s+: ([0-9.]+)"
+          transform: float
+    - id: boosting_test
+      description: "Accuracy de test du boosting -- 0,942 cote Python contre 0,936 cote Rust ; marge declaree 0,05 (GradientBoostingClassifier contre XGRegressor seuille a 0,5, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Boosting -- accuracy test : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 35
+          pattern: "Boosting -- accuracy test : ([0-9.]+)"
+          transform: float
+    - id: importance_rang_1
+      description: "Variable la plus importante de la foret (rang 1 du top 10) : worst concave points des deux cotes (0,1590 contre 0,1402) ; les rangs 2 a 10 different, voir en-tete"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "1\\.\\s+([a-z][a-z ]*?)\\s+[0-9.]+"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "1\\.\\s+([a-z][a-z ]*?)\\s+[0-9.]+"
+          transform: text
+    - id: exercice_1
+      description: "Ligne d'exercice 1 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(Exercice 1 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(Exercice 1 [^\\n]*)"
+          transform: text
+    - id: exercice_2
+      description: "Ligne d'exercice 2 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(Exercice 2 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(Exercice 2 [^\\n]*)"
+          transform: text
+    - id: exercice_3
+      description: "Ligne d'exercice 3 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(Exercice 3 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(Exercice 3 [^\\n]*)"
+          transform: text

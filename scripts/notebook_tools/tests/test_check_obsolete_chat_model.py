@@ -1199,7 +1199,7 @@ def test_temperature_dynamique_jamais_accuse():
 def test_max_tokens_parametre_de_fonction_nest_pas_un_defaut():
     """Un `max_tokens` qui est un ARGUMENT DE FONCTION n'est pas le
     parametre de l'API : l'accuser serait faux (forme mesuree dans le
-    carnet `22b_Profil_Cognitif_CHC`)."""
+    carnet `Texte-22b-Profil_Cognitif_CHC-Python`)."""
     params = _analyze(nb(code(
         "def interroger(modele, messages, max_tokens=60):\n"
         "    return modele, messages, max_tokens\n"

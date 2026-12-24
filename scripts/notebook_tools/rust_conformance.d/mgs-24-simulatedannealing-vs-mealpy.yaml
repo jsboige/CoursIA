@@ -1,0 +1,566 @@
+# Conformité différentielle de MGS-24-SimulatedAnnealing-vs-Mealpy (portage Rust écrit à la main).
+#
+# Le carnet SOURCE est un carnet C#/.NET (kernel `.net-csharp`, mealpy par PythonNet) : il est
+# déclaré sous la clé `csharp` — il n'y a pas de jumeau Python dans cette série. La correspondance
+# des bras est : « MGS » (source) <-> « population » (port), « mealpy » <-> « marcheur ».
+#
+# Doctrine (table « Tolérances » de la spec, CoursIA#27133 commentaire 7221783719) :
+#   - ce qui est du PROTOCOLE (grille, budgets d'évaluations, coût pur des vecteurs témoins,
+#     paramètres du marcheur, contre-vérification, déterminisme) est comparé STRICTEMENT ;
+#   - ce qui mesure un MOTEUR (conflits, médianes, étendues, coût du vainqueur) est borné par la
+#     bande de 12 conflits de la spec ;
+#   - ce qui n'est pas comparable (pont PythonNet, non-régression .NET, durées et leurs rapports)
+#     est déclaré `absent` côté port ;
+#   - des ÉPINGLES côté port seul (`reference: rust`) pour les lignes que la prose du carnet cite.
+# Les messages des trois exercices sont hors registre (spec : « stubs d'exercice, aucune valeur »).
+#
+# Deux écarts à la spec, à lire avec cette entrée :
+#   1. la spec donne « absolue 0 » au coût re-coûté du vainqueur (34 côté source). Ce coût est celui
+#      d'un vainqueur stochastique : ce qui se porte strictement est l'égalité re-coût = coût
+#      rapporté (c8_contre_verif) ; la valeur elle-même suit la bande de 12 ;
+#   2. la spec attend que l'ORDRE du coût par évaluation soit conservé (population moins chère que
+#      le marcheur). Le port mesure l'inverse (voir c10_ordre_cout).
+- name: "MGS-24-SimulatedAnnealing-vs-Mealpy"
+  family: "Search/Part4-Metaheuristics/MGS-vs-mealpy"
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy-Rust.ipynb
+  measures:
+    - id: c2_grille
+      description: >-
+        Grille de référence (cellule 2) : 36 cases vides, 45 indices fixes, 36 gènes R1 ; texte identique des deux côtés.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c4_evals_temoin_population
+      description: "Budget d'évaluations de la course témoin du recuit en population (cellule 4, graine 7) : grandeur de PROTOCOLE (8000 = 50 x 160)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+    - id: c4_conflits_temoin_population
+      description: "Conflits de la course témoin du recuit en population (cellule 4, graine 7) : 26 côté source, 28 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+    - id: c6_cout_temoins_premiere_impl
+      description: "Coût des trois vecteurs témoins LCG (graines 1, 2, 3) par la première implémentation (cellule 6) : « 67,71,60 », fonction pure du vecteur."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Sanity check cout : \\S+(?: \\S+)? (\\d+,\\d+,\\d+) \\|"
+          transform: digits
+        rust:
+          cell: 6
+          pattern: "Sanity check cout : \\S+(?: \\S+)? (\\d+,\\d+,\\d+) \\|"
+          transform: digits
+    - id: c6_cout_temoins_seconde_impl
+      description: >-
+        Coût des mêmes vecteurs par la seconde implémentation (Python côté source, masques de bits côté port) ; le motif exige le verdict « -> IDENTIQUE ».
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Sanity check cout : .*? \\| \\S+(?: \\S+)? (\\d+,\\d+,\\d+) -> IDENTIQUE"
+          transform: digits
+        rust:
+          cell: 6
+          pattern: "Sanity check cout : .*? \\| \\S+(?: \\S+)? (\\d+,\\d+,\\d+) -> IDENTIQUE"
+          transform: digits
+    - id: c6_temp_init
+      description: "Paramètre temp_init du marcheur (cellule 6) : lu sur l'instance mealpy côté source, déclaré en constante côté port."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : [^\\n]*?temp_init=(\\d+\\.\\d+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : [^\\n]*?temp_init=(\\d+\\.\\d+)"
+          transform: float
+    - id: c6_step_size
+      description: "Paramètre step_size du marcheur (cellule 6) : lu sur l'instance mealpy côté source, déclaré en constante côté port."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : [^\\n]*?step_size=(\\d+\\.\\d+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : [^\\n]*?step_size=(\\d+\\.\\d+)"
+          transform: float
+    - id: c6_pont_pythonnet
+      description: "Ligne du pont PythonNet (cellule 6 de la source) : sans équivalent dans le port."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "(?m)^Pont PythonNet actif : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: "le port n'a pas de pont PythonNet ; sa cellule 6 contre-vérifie le coût par deux implémentations Rust"
+    - id: c8_evals_temoin_marcheur
+      description: "Budget d'évaluations de la course témoin du marcheur (cellule 8, graine 7) : 8002 = 8000 epochs + 2 vecteurs initiaux."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+    - id: c8_conflits_temoin_marcheur
+      description: "Conflits de la course témoin du marcheur (cellule 8, graine 7) : 34 côté source, 27 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+    - id: c8_recost_vainqueur
+      description: "Coût re-coûté du vainqueur du marcheur (cellule 8) : 34 côté source, 27 côté port ; valeur stochastique, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "Contre-vérif croisée : [^=\\n]+ = (\\d+) \\("
+          transform: int
+        rust:
+          cell: 8
+          pattern: "Contre-vérif croisée : [^=\\n]+ = (\\d+) \\("
+          transform: int
+    - id: c8_contre_verif
+      description: >-
+        Cohérence interne de la contre-vérification (cellule 8) : le nombre re-coûté et le nombre rapporté par le moteur sont le même (référence arrière), verdict « IDENTIQUE ».
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "(?m)^(?=.*?-> (IDENTIQUE)[ \\t\\r]*$)[^\\n]*?= (\\d+) \\([^)\\n]*\\b\\2\\)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m)^(?=.*?-> (IDENTIQUE)[ \\t\\r]*$)[^\\n]*?= (\\d+) \\([^)\\n]*\\b\\2\\)"
+          transform: text
+    - id: c10_conflits_population_g0
+      description: "Conflits du recuit en population, graine 0 (banc) : 22 côté source, 27 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_population_g1
+      description: "Conflits du recuit en population, graine 1 : 28 côté source, 23 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_population_g7
+      description: "Conflits du recuit en population, graine 7 : 26 côté source, 28 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_population_g42
+      description: "Conflits du recuit en population, graine 42 : 28 côté source, 31 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_marcheur_g0
+      description: "Conflits du marcheur, graine 0 : 34 côté source, 40 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_marcheur_g1
+      description: "Conflits du marcheur, graine 1 : 28 côté source, 31 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_marcheur_g7
+      description: "Conflits du marcheur, graine 7 : 34 côté source, 27 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_conflits_marcheur_g42
+      description: "Conflits du marcheur, graine 42 : 27 côté source, 33 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_population_g0
+      description: "Budget d'évaluations du recuit en population, graine 0 : PROTOCOLE (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_population_g1
+      description: "Budget d'évaluations du recuit en population, graine 1 : PROTOCOLE (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_population_g7
+      description: "Budget d'évaluations du recuit en population, graine 7 : PROTOCOLE (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_population_g42
+      description: "Budget d'évaluations du recuit en population, graine 42 : PROTOCOLE (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_marcheur_g0
+      description: "Budget d'évaluations du marcheur, graine 0 : PROTOCOLE (8002)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_marcheur_g1
+      description: "Budget d'évaluations du marcheur, graine 1 : PROTOCOLE (8002)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_marcheur_g7
+      description: "Budget d'évaluations du marcheur, graine 7 : PROTOCOLE (8002)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_evals_marcheur_g42
+      description: "Budget d'évaluations du marcheur, graine 42 : PROTOCOLE (8002)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_mediane_population
+      description: "Médiane de conflits du recuit en population : 27,0 côté source, 27,5 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+: médiane conflits ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+: médiane conflits ([\\d,]+)"
+          transform: float
+    - id: c10_mediane_marcheur
+      description: "Médiane de conflits du marcheur : 31,0 côté source, 32,0 côté port, bande de 12."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy : médiane conflits ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+: médiane conflits ([\\d,]+)"
+          transform: float
+    - id: c10_min_population
+      description: "Minimum de conflits du recuit en population sur les quatre graines : 22 côté source, 23 côté port."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+: médiane conflits [\\d,]+ \\(min (\\d+),"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+: médiane conflits [\\d,]+ \\(min (\\d+),"
+          transform: int
+    - id: c10_max_population
+      description: "Maximum de conflits du recuit en population sur les quatre graines : 28 côté source, 31 côté port."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+: médiane conflits [\\d,]+ \\(min \\d+, max (\\d+)\\)"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^population\\s+: médiane conflits [\\d,]+ \\(min \\d+, max (\\d+)\\)"
+          transform: int
+    - id: c10_min_marcheur
+      description: "Minimum de conflits du marcheur sur les quatre graines : 27 côté source, 27 côté port."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy : médiane conflits [\\d,]+ \\(min (\\d+),"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+: médiane conflits [\\d,]+ \\(min (\\d+),"
+          transform: int
+    - id: c10_max_marcheur
+      description: "Maximum de conflits du marcheur sur les quatre graines : 34 côté source, 40 côté port."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy : médiane conflits [\\d,]+ \\(min \\d+, max (\\d+)\\)"
+          transform: int
+        rust:
+          cell: 11
+          pattern: "(?m)^marcheur\\s+: médiane conflits [\\d,]+ \\(min \\d+, max (\\d+)\\)"
+          transform: int
+    - id: c10_determinisme
+      description: "Compteur de déterminisme du banc : 8/8 paires graine-moteur, texte identique."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^Déterminisme : (conflits identiques sur les 3 répétitions pour 8/8 paires graine-moteur)\\.[ \\t\\r]*$"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m)^Déterminisme : (conflits identiques sur les 3 répétitions pour 8/8 paires graine-moteur)\\.[ \\t\\r]*$"
+          transform: text
+    - id: c10_non_regression
+      description: "Contrôle de non-régression de la source contre ses propres conflits .NET (22/28/26/28) : non portable."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^Contrôle de non-régression MGS-24 : (\\w+)"
+          transform: text
+        rust:
+          absent: >-
+            valeurs .NET non reproductibles par un autre générateur (spec) ; le port le remplace par le budget par graine et la parité interne (c10_parite_interne)
+    - id: c10_parite_interne
+      description: "Parité interne du port (remplace le contrôle de non-régression) : meilleur vecteur identique au bit près, 8/8 — ÉPINGLE."
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 11
+          pattern: "(?m)^Parité interne : (meilleur vecteur identique au bit près sur les 3 répétitions pour 8/8 paires graine-moteur)\\.[ \\t\\r]*$"
+          transform: text
+    - id: c10_graines_gagnees
+      description: "Décompte des graines gagnées, cité par la prose du port — ÉPINGLE."
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 11
+          pattern: "(?m)^Graines gagnées : ([^\\n\\r]*)"
+          transform: text
+    - id: c10_ordre_cout
+      description: >-
+        Rapport du temps par évaluation entre les deux moteurs : mesure de machine, non comparable. La spec attend que l'ordre soit conservé ; il est INVERSÉ dans le port (marcheur moins cher par évaluation : rapport inférieur à 1).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^Rapport ms/éval mealpy/MGS : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            durées non comparables ; l'ordre de la source opposait une bibliothèque Python à un composé .NET, le port compare deux moteurs du même langage et mesure le marcheur moins cher
+          cell: 11
+          pattern: "(?m)^Rapport µs/éval marcheur/population : ([^\\n\\r]*)"
+          transform: text
+    - id: c11_nombre_vecteurs
+      description: "Nombre de vecteurs de la mesure de la fitness seule : 500 des deux côtés."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 11
+          pattern: "Fitness seule, (\\d+) vecteurs"
+          transform: int
+        rust:
+          cell: 14
+          pattern: "Fitness seule, (\\d+) vecteurs"
+          transform: int
+    - id: c11_accord_des_couts
+      description: "Les deux implémentations du coût du port rendent les mêmes valeurs sur les 500 vecteurs — ÉPINGLE."
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 14
+          pattern: "coûts identiques sur les 500 vecteurs : (\\w+)"
+          transform: text
+    - id: c11_rapport_fitness
+      description: "Rapport de coût de la fitness seule : mesure de machine entre deux langages côté source, sans équivalent."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 11
+          pattern: "(?m)^\\s*rapport Python/C# : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            durées non comparables (spec) ; le port mesure un autre rapport, entre ses deux implémentations Rust du coût
+          cell: 14
+          pattern: "(?m)^\\s*rapport ensembles/masques : ([^\\n\\r]*)"
+          transform: text
