@@ -184,6 +184,41 @@ class TestWorkedCodeWithReading:
     suivie immediatement de sa lecture satisfait le palier, meme quand le
     code seul est classe stub (mesure : `#eval` Lean de 3-4 lignes)."""
 
+    def test_horizontal_rule_before_reading_label_is_ignored(self):
+        cell = _md("***\n## Transition : lecture de la sortie\n\nLa sortie montre le résultat.")
+        assert cpp._is_reading_cell(cell) is True
+
+    def test_next_section_heading_is_not_a_reading(self):
+        cell = _md("## 6. Section suivante\n\nCette section présente la suite.")
+        assert cpp._is_reading_cell(cell) is False
+
+    def test_code_exercise_index_is_not_credited_as_worked_code(self):
+        cells = [
+            _md("# Cours"),
+            _code("print('énoncé de l’exercice')"),
+            _md("### Lecture du résultat\n\nCette sortie est affichée."),
+            _md("### Exercice 1 : à vous"),
+            _stub(),
+        ]
+        assert cpp._palier_before(cells, 3, "python", {1}) == (None, None)
+
+    def test_sc26_keeps_all_three_findings(self):
+        repo_root = Path(__file__).resolve().parents[3]
+        notebook = (
+            repo_root
+            / "MyIA.AI.Notebooks"
+            / "SymbolicAI"
+            / "SmartContracts"
+            / "06-Real-World"
+            / "SC-26-Final-Project-Python.ipynb"
+        )
+        result = cpp.check_notebooks([notebook])
+        assert [finding.first_exercise_cell for finding in result.paliers_manquants] == [
+            9,
+            14,
+            19,
+        ]
+
     def test_lean_eval_with_lecture_is_ok(self, tmp_path):
         cells = [
             _md("# Cours"),

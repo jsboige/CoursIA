@@ -254,39 +254,58 @@ def _is_reading_cell(cell: dict) -> bool:
 
     Forme 1 de la decision coordinateur du 24/12 (#32500) : la lecture qui
     suit un calcul (`**Lecture** — ...`, `### Lecture de la trace`, ...).
-    Critere : premiere ligne non vide = entete ou entree en gras, et au moins
-    une ligne substantive apres. Un titre NU sans corps n'est pas une
-    lecture (frontiere alignee sur `_example_with_body`).
+    Les filets horizontaux initiaux sont ignores ; un titre n'est une lecture
+    que s'il nomme une lecture, une interprétation, une analyse ou ce qu'une
+    sortie montre. Un titre de section ordinaire ne suffit pas.
     """
     if cell.get("cell_type") != "markdown":
         return False
     lines = [ln.strip() for ln in "".join(cell.get("source", [])).split("\n")]
-    non_blank = [ln for ln in lines if ln]
+    non_blank = [
+        ln for ln in lines
+        if ln and not re.fullmatch(r"(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,}", ln)
+    ]
     if not non_blank:
         return False
     first = non_blank[0]
     if first.startswith("**"):
-        # Entree en gras : corps sur la meme ligne apres ` — ` / ` : ` / ` - `.
-        m = re.match(r"^\*\*[^*]+\*\*\s*(?:—|:|-)\s*(\S.*)$", first)
-        if m:
+        # Entree en gras : le libelle doit nommer une lecture/analyse.
+        match = re.match(r"^\*\*([^*]+)\*\*\s*(?:—|:|-)?", first)
+        if not match or not _is_reading_title(match.group(1)):
+            return False
+        # Corps sur la meme ligne apres le libelle, ou sur les lignes suivantes.
+        remainder = first[match.end():].strip()
+        if remainder:
             return True
-        # Ou corps sur les lignes suivantes.
-        return bool([ln for ln in non_blank[1:] if not ln.startswith("#")])
+        return any(not ln.startswith("#") for ln in non_blank[1:])
     if first.startswith("#"):
-        # Entete : au moins une ligne de corps apres (hors entetes).
-        return bool([ln for ln in non_blank[1:] if not ln.startswith("#")])
+        title = re.sub(r"^#+\s*", "", first).strip()
+        if not _is_reading_title(title):
+            return False
+        return any(not ln.startswith("#") for ln in non_blank[1:])
     return False
 
 
-def _worked_code_with_reading(cells: list[dict], i: int, target_idx: int) -> bool:
+def _is_reading_title(title: str) -> bool:
+    """Recognize pedagogical reading labels, not arbitrary section titles."""
+    normalized = title.casefold()
+    return bool(
+        re.search(r"\b(?:lecture|interprétation|interpretation|analyse)\b", normalized)
+        or re.match(r"^ce que montre\b", normalized)
+    )
+
+
+def _worked_code_with_reading(
+    cells: list[dict], i: int, target_idx: int, exercise_indices: set[int]
+) -> bool:
     """True when ``cells[i]`` (code) is followed IMMEDIATELY by its reading.
 
     Forme 1 (#32500) : une cellule de code avec au moins une ligne effective
-    (ni commentaire, ni import pur) et qui ne mentionne pas d'exercice,
-    suivie de sa cellule de lecture (`_is_reading_cell`), les deux strictement
-    avant `target_idx`. Le test `is_stub_code` n'est PAS applique ici : c'est
-    lui qui classe les `#eval` Lean de demonstration en stubs (3-4 lignes),
-    alors que la paire code + lecture est exactement le palier.
+    (ni commentaire, ni import pur) et non classée comme exercice par
+    `decide_exercises`, suivie de sa cellule de lecture (`_is_reading_cell`),
+    les deux strictement avant `target_idx`. Le test `is_stub_code` n'est PAS
+    applique ici : c'est lui qui classe les `#eval` Lean de demonstration en
+    stubs (3-4 lignes), alors que la paire code + lecture est exactement le palier.
     """
     if i + 1 >= target_idx:
         return False
@@ -294,6 +313,8 @@ def _worked_code_with_reading(cells: list[dict], i: int, target_idx: int) -> boo
     if code_cell.get("cell_type") != "code":
         return False
     src = "".join(code_cell.get("source", []))
+    if i in exercise_indices:
+        return False
     if not src.strip() or code_cell_mentions_exercise(src):
         return False
     # `#eval` / `#check` / `#print` sont des COMMANDES Lean, pas des
@@ -345,7 +366,10 @@ def _in_cell_pas_a_pas(cell: dict) -> bool:
 
 
 def _palier_before(
-    cells: list[dict], target_idx: int, language: str = ""
+    cells: list[dict],
+    target_idx: int,
+    language: str = "",
+    exercise_indices: set[int] | None = None,
 ) -> tuple[int | None, int | None]:
     """First guided-example cell and first intermediate cell before ``target_idx``.
 
@@ -353,6 +377,8 @@ def _palier_before(
     first markdown « Exemple » header whose body is non-empty (`_example_with_body`
     -- a bare title without body does NOT count, review ai-01 16/12 point 1) and
     the first worked code cell (`_is_intermediate_cell`), either or both None.
+    `exercise_indices` comes from the canonical `decide_exercises` result, so a
+    code exercise cannot be credited merely because it is followed by a heading.
     A palier is satisfied when at least one is found. ``language`` is
     the notebook kernelspec language, threaded to `_is_intermediate_cell` so
     the non-Python stub override applies only where `_body_computes_result`
@@ -361,6 +387,7 @@ def _palier_before(
     """
     example_idx: int | None = None
     intermediate_idx: int | None = None
+    exercise_indices = exercise_indices or set()
     for i in range(target_idx):
         cell = cells[i]
         ctype = cell.get("cell_type")
@@ -375,10 +402,10 @@ def _palier_before(
                 if _example_with_body(cell):
                     example_idx = i
         elif ctype == "code":
-            if intermediate_idx is None:
+            if intermediate_idx is None and i not in exercise_indices:
                 src = "".join(cell.get("source", []))
                 if _is_intermediate_cell(src, language) or _worked_code_with_reading(
-                    cells, i, target_idx
+                    cells, i, target_idx, exercise_indices
                 ):
                     intermediate_idx = i
     return example_idx, intermediate_idx
@@ -496,8 +523,9 @@ def _notebook_palier_findings(
     findings: list[PalierVerdict] = []
     for title, sec_hits in sections.items():
         first = min(sec_hits, key=lambda h: h.cell_index)
+        exercise_indices = {hit.cell_index for hit in hits}
         example_idx, intermediate_idx = _palier_before(
-            cells, first.cell_index, language
+            cells, first.cell_index, language, exercise_indices
         )
         # Forme 2 (#32500) : le pas a pas est redige dans la cellule de
         # consigne elle-meme, avant le titre « Exercice ».
