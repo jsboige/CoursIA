@@ -1192,14 +1192,14 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/AdaptiveAssetAllocation/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/AdaptiveAssetAllocation/README.en.md",
-   "sha1_fr": "788c49911ef6fb1be8352c48f6dce1434601185a",
+   "sha1_fr": "ea18f424c2c1d08250bd8bd113f11e224f1ce8ac",
    "sha1_en": "078a6305992ef7dc671c20175759a85db9c26237"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Correlation-Analysis/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Correlation-Analysis/README.en.md",
-   "sha1_fr": "e17bf3081c6e8b41c2384ea4f4dacd1e7e539670",
+   "sha1_fr": "5172f7e45756616dd0be2046863fff1bdc69e7a1",
    "sha1_en": "8ac3d5e9b73670631b1709a1edb9bc343be50d0b"
   },
   {
@@ -1735,8 +1735,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/DeltaTau.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/DeltaTau_en.lean",
-   "sha1_fr": "06acc7ff5ccad19960cf205600c4085e5085f714",
-   "sha1_en": "113334f991a073518278177e2ce5fa20e10b1156"
+   "sha1_fr": "ccb2b5a54fe5cccf815c74663f8e724cec938d74",
+   "sha1_en": "0057192e544afea8a747d28d1d7c610c78bca149"
   },
   {
    "kind": "lean",
@@ -2155,8 +2155,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "5391089ab9a31ed00188f1319d319b62118ce041",
-   "sha1_en": "c27910e961b633406f74f877b8c197142c4b488c"
+   "sha1_fr": "88afdb5eead06764879dcf39f205d945193e03a9",
+   "sha1_en": "db0c29aae3c63e4884e91b10fe1c24d1a574c26b"
   },
   {
    "kind": "lean",

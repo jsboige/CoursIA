@@ -158,8 +158,6 @@ MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-04-Information-entre
 MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-10-Representations-et-Decodage-Python.ipynb	Biologie	gpu,import_absent,reseau,suffisance	gpu=torch;reseau=openneuro.org;import_absent=mne,neuraltrain.pretrain.encoder,universal_brain,universal_brain.checkpoints;suffisance=absent_distribution:loguru : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb	Biologie	import_absent	import_absent=Bio,Bio.Align
 MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/Sequences-02-Recherche-Motif-Poids-Positionnel-Python.ipynb	Biologie	import_absent	import_absent=Bio,Bio.Seq,Bio.motifs.matrix
-MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb	CLIPS	import_absent	import_absent=clips
-MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb	CLIPS	import_absent	import_absent=clips
 MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb	CaseStudies	cle,suffisance	cle=1;suffisance=hors_serie:comfyui_client : module hors serie non livre par le bundle;absent_distribution:dotenv : absent de la distribution;absent_distribution:semantic_kernel : absent de la distribution;absent_distribution:semantic_kernel.agents : absent de la distribution
 MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb	CaseStudies	cle,suffisance	cle=1;suffisance=absent_distribution:dotenv : absent de la distribution;absent_distribution:semantic_kernel : absent de la distribution;absent_distribution:semantic_kernel.agents : absent de la distribution;absent_distribution:semantic_kernel.agents.strategies : absent de la distribution
 MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb	CaseStudies	cle,suffisance	cle=1;suffisance=absent_distribution:dotenv : absent de la distribution;absent_distribution:semantic_kernel : absent de la distribution;absent_distribution:semantic_kernel.agents : absent de la distribution;absent_distribution:semantic_kernel.agents.strategies : absent de la distribution
@@ -175,6 +173,8 @@ MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb	Caus
 MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb	Causalite	suffisance	suffisance=absent_distribution:dowhy : absent de la distribution
 MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb	Causalite	reseau,suffisance	reseau=localhost:8186,localhost:8187,requests;suffisance=absent_distribution:dowhy : absent de la distribution
 MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb	Causalite	gpu	gpu=torch,torch.nn
+MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb	Clips	import_absent	import_absent=clips
+MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb	Clips	import_absent	import_absent=clips
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb	Coalitions	import_absent	import_absent=z3
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb	Coalitions	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb	DataScienceWithAgents	suffisance	suffisance=absent_distribution:seaborn : absent de la distribution
@@ -209,6 +209,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainem
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb	DataScienceWithAgents	gpu	gpu=torch
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,torch.nn.functional
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,torch.nn.functional
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,torch.nn.functional
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb	DataScienceWithAgents	gpu,import_absent	gpu=torch,torch.nn,torch.nn.functional,torch.utils.data,usage CUDA explicite;import_absent=torchvision
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,usage CUDA explicite
@@ -288,6 +289,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Paralleli
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb	GameTheory-17-MultiAgent-RL	suffisance	suffisance=absent_distribution:gymnasium : absent de la distribution;absent_distribution:pettingzoo.test : absent de la distribution;absent_distribution:pettingzoo.utils : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb	Geographie	import_absent,reseau	reseau=api.insee.fr,contours-administratifs.s3.rbx.io.cloud.ovh.net;import_absent=mapclassify
 MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb	Geographie	import_absent,reseau	reseau=contours-administratifs.s3.rbx.io.cloud.ovh.net;import_absent=ortools.linear_solver,ortools.sat.python
+MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-04-Raster-Relief-Python.ipynb	Geographie	reseau	reseau=data.geopf.fr
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb	ICT-Series	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb	ICT-Series	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution;absent_distribution:pyphi.macro : absent de la distribution
