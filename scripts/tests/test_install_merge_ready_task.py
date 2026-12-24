@@ -256,6 +256,77 @@ def test_sync_repo_fast_forward_sur_main(tmp_path, monkeypatch):
     assert any("--ff-only" in c for c in calls)
 
 
+def _no_sleep(_s):
+    pass
+
+
+def test_sync_repo_verrou_puis_succes(tmp_path, monkeypatch):
+    # Un verrou de ref suivi d'un succes : le tour est accepte.
+    lock = _Res(rc=1, err="cannot lock ref 'refs/remotes/origin/main': is at aaa but expected bbb")
+    fake, calls = _scripted([("rev-parse", _Res(out="main")), ("fetch", lock)])
+    real_fake = fake
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        calls.append(cmd)
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            if count[0] == 1:
+                return lock
+            return _Res()
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, _ = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert ok
+    assert count[0] == 2
+
+
+def test_sync_repo_trois_verrous_refuse(tmp_path, monkeypatch):
+    # Trois verrous consecutifs : refus avec le nombre de tentatives.
+    lock = _Res(rc=1, err="cannot lock ref 'refs/remotes/origin/main'")
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            return lock
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, msg = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert not ok
+    assert "3 tentatives" in msg
+    assert count[0] == 3
+
+
+def test_sync_repo_erreur_reseau_refuse_au_premier_essai(tmp_path, monkeypatch):
+    # Une erreur reseau (pas un verrou) : refus immediat, une seule tentative.
+    net = _Res(rc=1, err="Could not resolve host: github.com")
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            return net
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, msg = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert not ok
+    assert "Could not resolve" in msg
+    assert count[0] == 1
+
+
 def test_tache_lance_l_installateur_du_depot_cible(tmp_path):
     # La tache doit executer le wrapper du depot synchronise, pas celui du
     # checkout d'ou l'installation a ete lancee.

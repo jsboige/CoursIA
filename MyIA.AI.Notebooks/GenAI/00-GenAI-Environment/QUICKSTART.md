@@ -74,9 +74,9 @@ curl -s -w "%{http_code}" "https://z-image.myia.io/health"
 
 ### OpenRouter (LLMs - gratuit)
 
-- `01-1-Generation-Image-Texte-API.ipynb` - Génération d'images via API
-- `01-2-Generation-Image-API.ipynb` - Vision multimodale
-- `01-3-Basic-Image-Operations.ipynb` - Opérations de base
+- `Image-01-1-Generation-Image-Texte-API-Python.ipynb` - Génération d'images via API
+- `Image-01-2-Generation-Image-API-Python.ipynb` - Vision multimodale
+- `Image-01-3-Basic-Image-Operations-Python.ipynb` - Opérations de base
 
 **Config requise :**
 
@@ -88,7 +88,7 @@ OPENAI_CHAT_MODEL_ID=meta-llama/llama-3.2-3b-instruct:free
 
 ### SD Forge Turbo (SDXL)
 
-- `01-4-Generation-Image-Locale-Forge.ipynb` - Génération rapide SDXL
+- `Image-01-4-Generation-Image-Locale-Forge-Python.ipynb` - Génération rapide SDXL
 - `02-3-Generation-Image-MMDiT.ipynb` - SD avancé
 
 **Config requise :**
@@ -99,8 +99,8 @@ FORGE_API_URL=https://turbo.stable-diffusion-webui-forge.myia.io
 
 ### ComfyUI Qwen (Édition d'images)
 
-- `01-5-Edition-Image-Prompt.ipynb` - Introduction Qwen
-- `01-5b-Edition-Image-Prompt-Iterations.ipynb` - Édition avancée
+- `Image-01-5-Edition-Image-Prompt-Python.ipynb` - Introduction Qwen
+- `Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb` - Édition avancée
 
 **Config requise :**
 
@@ -111,7 +111,7 @@ COMFYUI_AUTH_TOKEN=<token_fourni>
 
 ### Z-Image Lumina (Text-to-Image)
 
-- `02-4-Z-Image-Lumina2.ipynb` - Génération haute qualité
+- `Image-02-4-Z-Image-Lumina2-Python.ipynb` - Génération haute qualité
 
 **Config requise :**
 

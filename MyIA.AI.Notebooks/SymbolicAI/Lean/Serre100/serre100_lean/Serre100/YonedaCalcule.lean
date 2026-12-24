@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Lemme de Yoneda calculé : l'évaluation est une bijection, prouvée par le noyau
 
-Pendant kernel du notebook `04-lemme-yoneda-categories-finies.ipynb` (série
+Pendant kernel du notebook `SERRE-04-lemme-yoneda-categories-finies-Python.ipynb` (série
 *Serre 100*, EPIC #16334 — voie de graduation « pendants kernel »). Le
 notebook *énumère* les transformations naturelles des catégories finies en
 Python et *mesure* la bijection ; ce module la *démontre* pour toute
