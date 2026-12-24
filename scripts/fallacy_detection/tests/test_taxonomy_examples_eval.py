@@ -273,7 +273,9 @@ def test_run_resumes_and_renders_the_report(tmp_path, monkeypatch, teacher):
     markdown = (tmp_path / 'out.md').read_text(encoding='utf-8')
     assert 'hors invite' in markdown
     assert 'hors distribution' not in markdown
-    assert 'Fausse alarme' in markdown
+    assert 'Signalement, bras négatif' in markdown
+    assert "absence de tout sophisme et son attribution ne sont pas vérifiées" in markdown
+    assert "absence de tout sophisme" in second['paired_fr']['label_limitation']
 
 
 def test_complete_run_publishes_recall_next_to_false_alarm(tmp_path, monkeypatch, teacher):

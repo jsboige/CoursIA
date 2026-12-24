@@ -7,7 +7,8 @@ de concepts connus, pas un corpus naturel.
 
 Les exemples sont tous des sophismes : leur rappel seul ne mesure rien (répondre
 toujours « sophisme » donne 100 %). La même invite est donc posée aux deux bras du lot
-apparié avec / sans sophisme (FR), qui donne le taux de fausse alarme sur textes sains.
+apparié (FR). Son bras négatif est une étiquette de construction, non une preuve
+indépendante d'absence de tout sophisme : son taux de signalement est un proxy.
 
 Les réponses brutes vont dans un checkpoint hors dépôt, qui permet la reprise. Le
 rapport porte les agrégats et les prédictions codées sur un caractère, ce qui permet de
@@ -97,7 +98,7 @@ def load_examples(path: Path) -> tuple[list[dict], dict[str, dict[str, str]]]:
 
 
 def load_paired(path: Path, families: dict) -> list[dict]:
-    """Deux bras par paire ; la vérité du bras sain est « aucun sophisme »."""
+    """Deux bras par paire ; NONE pour le négatif est une hypothèse, non une vérité vérifiée."""
     by_title = {title: key for key, titles in families.items() for title in titles.values()}
     items, arms = [], Counter()
     for row in read_jsonl(path):
@@ -275,7 +276,7 @@ def paired_metrics(items: list[dict], records: dict, seed: int) -> dict:
             pairs.setdefault(item["pair"], {})[item["arm"]] = (item, records[item_key(item)])
     done = [pairs[pair] for pair in sorted(pairs) if len(pairs[pair]) == 2]
     hits = [detected(p["with_fallacy"][1]) for p in done]
-    # Une réponse illisible sur un texte sain compte comme fausse alarme.
+    # Une réponse illisible compte comme signalement sur le bras étiqueté négatif.
     alarms = [p["without_fallacy"][1]["prediction"] != NONE for p in done]
     family = [p["with_fallacy"][1]["prediction"] == p["with_fallacy"][0]["family"] for p in done]
     gaps = [float(hit) - float(alarm) for hit, alarm in zip(hits, alarms)]
@@ -284,6 +285,9 @@ def paired_metrics(items: list[dict], records: dict, seed: int) -> dict:
     gap = sum(gaps) / len(gaps) if gaps else None
     return {
         "pairs_expected": len(expected), "pairs_completed": len(done),
+        "label_limitation": ("Le bras négatif rejette le sophisme cible selon un vote du modèle ; "
+                             "l'absence de tout sophisme et son attribution ne sont pas vérifiées. "
+                             "Fausse alarme et accuracy équilibrée sont conditionnelles à cette étiquette."),
         "unparseable": sum(arm[1]["prediction"] is None for p in done for arm in p.values()),
         "recall_with_fallacy": rate(hits, seed),
         "false_alarm_rate_sound": rate(alarms, seed),
@@ -362,34 +366,35 @@ def render_markdown(result: dict, families: dict) -> str:
         f"mesure du {', '.join(result['measured_on']) or 'non daté'}",
         f"- appels : {calls['answered']}/{calls['expected']} répondus, {calls['missing']} manquants, "
         f"{calls['unparseable']} réponses illisibles", "",
-        "## Rappel et fausse alarme, à lire ensemble", "",
-        "Tous les exemples de la taxonomie sont des sophismes : leur rappel seul ne prouve rien.",
-        "La colonne de droite mesure la même invite sur des textes sains.", "",
-        "| Langue | Rappel, exemples de la taxonomie | Fausse alarme, textes sains appariés |",
+        "## Rappel et signalement, à lire ensemble", "",
+        "Les exemples de la taxonomie sont étiquetés comme sophismes : leur rappel seul ne prouve rien.",
+        "La colonne de droite mesure les signalements sur le bras étiqueté négatif.",
+        paired["label_limitation"], "",
+        "| Langue | Rappel, exemples de la taxonomie | Signalement, bras négatif apparié |",
         "|---|---|---|",
     ]
     for lang in ("fr", "en"):
         measure = result["taxonomy"][lang]["detection_recall"]
         sound = (show(paired["false_alarm_rate_sound"]) + f" (n = {paired['false_alarm_rate_sound']['n']})"
-                 if lang == "fr" else "aucun texte sain apparié en anglais")
+                 if lang == "fr" else "aucun bras négatif apparié en anglais")
         lines.append(f"| {lang.upper()} | {show(measure)} (n = {measure['n']}) | {sound} |")
     lines += [
         "", "Intervalles : bootstrap percentile à 95 %, 2000 tirages. Références de détection :",
         "répondre toujours « sophisme » donne 1,000 / 1,000 ; tirer au hasard parmi les huit",
         "options donne 0,875 / 0,875.", "",
         f"## Lot apparié FR ({paired['pairs_completed']}/{paired['pairs_expected']} paires)", "",
-        "Même scénario et même locuteur, un bras avec sophisme et un bras sans.", "",
+        "Même scénario et même locuteur, bras étiquetés positif et négatif.", "",
         "| Mesure | Valeur |", "|---|---|",
-        f"| Rappel, bras avec sophisme | {show(paired['recall_with_fallacy'])} |",
-        f"| Fausse alarme, bras sain | {show(paired['false_alarm_rate_sound'])} |",
-        f"| Famille exacte, bras avec sophisme | {show(paired['family_accuracy_with_fallacy'])} |",
+        f"| Rappel, bras étiqueté positif | {show(paired['recall_with_fallacy'])} |",
+        f"| Signalement, bras étiqueté négatif | {show(paired['false_alarm_rate_sound'])} |",
+        f"| Famille exacte, bras étiqueté positif | {show(paired['family_accuracy_with_fallacy'])} |",
     ]
     if gap["value"] is not None:
         low, high = gap["ci95_paired_bootstrap"]
-        lines += [f"| Rappel moins fausse alarme (bootstrap apparié) | {gap['value']:.3f} "
+        lines += [f"| Rappel moins signalement négatif (bootstrap apparié) | {gap['value']:.3f} "
                   f"[{low:.3f} ; {high:.3f}] |",
-                  f"| Accuracy équilibrée (hasard 0,500) | {paired['balanced_accuracy']:.3f} |",
-                  f"| Paires discordantes (sophisme seul / sain seul) | "
+                  f"| Accuracy équilibrée conditionnelle (hasard 0,500) | {paired['balanced_accuracy']:.3f} |",
+                  f"| Paires discordantes (positif seul / négatif seul) | "
                   f"{discordant['alarm_on_fallacy_only']} / {discordant['alarm_on_sound_only']} |",
                   f"| McNemar exact, p | {discordant['mcnemar_exact_p']:.2g} |"]
     lines += ["", "## Famille exacte sur les exemples de la taxonomie", "",
@@ -427,12 +432,12 @@ def render_markdown(result: dict, families: dict) -> str:
         "  indépendamment les poids chargés, ni un changement temporaire entre les contrôles.",
         "- Aucun verdict BEATS : le rappel seul ne discrimine pas, et la mesure n'a ni référence",
         "  apprise sur le même corpus ni réplication.",
-        "- Le rappel des exemples et la fausse alarme des textes sains viennent de deux genres de",
+        "- Le rappel des exemples et le signalement du bras négatif viennent de deux genres de",
         "  textes différents ; la comparaison à genre constant est celle du lot apparié.",
         "- Le lot apparié a été généré et filtré par le modèle enseignant du dépôt (bras positif",
-        "  reconnu à l'aller-retour, bras sain retenu si le sophisme cible n'est pas reclassé) :",
-        "  la séparation mesurée dessus est probablement optimiste.",
-        "- Les textes sains suivent une consigne unique (défense loyale, limites reconnues) : un",
+        "  reconnu à l'aller-retour, bras négatif retenu si la cible n'est pas reclassée) :",
+        "  aucun contrôle indépendant n'établit l'absence d'autres sophismes ou leur auteur.",
+        "- Les textes négatifs suivent une consigne unique (défense loyale, limites reconnues) : un",
         "  indice de style peut suffire à les reconnaître.",
     ]
     for lang in ("fr", "en"):
