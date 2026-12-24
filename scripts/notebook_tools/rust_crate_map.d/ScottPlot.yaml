@@ -1,0 +1,10 @@
+bibliotheque: ScottPlot
+cote: csharp
+cibles:
+  - type: crate
+    description: Mêmes figures en SVG.
+    crate: plotters
+    version: 0.3.7
+    amorce: :dep plotters = { version = "0.3.7", default-features = false, features = ["evcxr"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

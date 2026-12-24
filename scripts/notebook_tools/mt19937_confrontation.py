@@ -455,6 +455,7 @@ def executer(program: str) -> dict[tuple[str, str, int], list[str]]:
         raise RuntimeError("dotnet absent : cote C# non mesurable")
     with tempfile.TemporaryDirectory(prefix="mt19937-") as td:
         version = subprocess.run([dotnet, "--version"], cwd=td, capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace",
                                  check=True).stdout.strip()
         (Path(td) / "Program.cs").write_text(program, encoding="utf-8")
         (Path(td) / "harness.csproj").write_text(
