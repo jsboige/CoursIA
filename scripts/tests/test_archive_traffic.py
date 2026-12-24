@@ -89,7 +89,7 @@ class _OuvreurFaux:
 
 
 class _ApiFausse:
-    """Double de la couche réseau : cinq séries, aucun appel HTTP."""
+    """Double de la couche réseau : six séries, aucun appel HTTP."""
 
     def __init__(
         self,
@@ -99,8 +99,10 @@ class _ApiFausse:
         pages: list[dict] | None = None,
         compteurs: dict[str, int] | None = None,
         depot: str = "jsboige/CoursIA",
+        semaines: list[dict] | None = None,
     ) -> None:
         self.depot = depot
+        self._semaines = list(semaines) if semaines is not None else []
         self._vues = list(vues) if vues is not None else []
         self._clones = list(clones) if clones is not None else []
         self._referents = list(referents) if referents is not None else []
@@ -109,6 +111,9 @@ class _ApiFausse:
 
     def vues_par_jour(self) -> list[dict]:
         return list(self._vues)
+
+    def vues_par_semaine(self) -> list[dict]:
+        return list(self._semaines)
 
     def clones_par_jour(self) -> list[dict]:
         return list(self._clones)
@@ -309,6 +314,63 @@ def test_les_vues_par_jour_ported_leur_propre_date(tmp_path: Path) -> None:
     assert vues[0]["data"] == {"count": 30, "uniques": 12}
 
 
+def _jours_du(debut: str, fin: str) -> list[dict]:
+    """Série journalière continue entre deux dates incluses."""
+    jour, dernier = datetime.fromisoformat(debut), datetime.fromisoformat(fin)
+    serie: list[dict] = []
+    while jour <= dernier:
+        horodatage = f"{jour.date().isoformat()}T00:00:00Z"
+        serie.append({"timestamp": horodatage, "count": 2, "uniques": 1})
+        jour += timedelta(days=1)
+    return serie
+
+
+# Réponse de `traffic/views?per=week` relevée le 24/12/2026 : la première
+# semaine est coupée par le bord de la fenêtre, la dernière est en cours.
+SEMAINES_24_12 = [
+    {"timestamp": "2026-12-09T00:00:00Z", "count": 611, "uniques": 185},
+    {"timestamp": "2026-12-14T00:00:00Z", "count": 338, "uniques": 200},
+    {"timestamp": "2026-12-21T00:00:00Z", "count": 137, "uniques": 95},
+]
+
+
+def _semaines_archivees(dossier: Path) -> list[tuple[str, dict]]:
+    return [
+        (ligne["timestamp"], ligne["data"])
+        for ligne in _lignes(dossier / archive.NOM_FICHIER)
+        if ligne["kind"] == archive.SORTE_VUES_SEMAINE
+    ]
+
+
+def test_seules_les_semaines_closes_sont_archivees(tmp_path: Path) -> None:
+    """Une semaine coupée ou en cours n'est pas figée dans l'archive."""
+    api = _ApiFausse(
+        vues=_jours_du("2026-12-09", "2026-12-22"), semaines=SEMAINES_24_12
+    )
+    archive.archiver(api, tmp_path, instant=datetime(2026, 12, 24, tzinfo=timezone.utc))
+    assert _semaines_archivees(tmp_path) == [
+        ("2026-12-14T00:00:00Z", {"count": 338, "uniques": 200})
+    ]
+
+
+def test_une_semaine_attend_le_lundi_suivant(tmp_path: Path) -> None:
+    """Le dimanche servi ne suffit pas : son compte peut encore bouger."""
+    semaines = [{"timestamp": "2026-12-14T00:00:00Z", "count": 300, "uniques": 180}]
+    lu_dimanche = _ApiFausse(
+        vues=_jours_du("2026-12-07", "2026-12-20"), semaines=semaines
+    )
+    archive.archiver(lu_dimanche, tmp_path, instant=DEBUT)
+    assert _semaines_archivees(tmp_path) == []
+    lu_lundi = _ApiFausse(
+        vues=_jours_du("2026-12-08", "2026-12-21"),
+        semaines=[{"timestamp": "2026-12-14T00:00:00Z", "count": 338, "uniques": 200}],
+    )
+    archive.archiver(lu_lundi, tmp_path, instant=DEBUT + timedelta(days=1))
+    assert _semaines_archivees(tmp_path) == [
+        ("2026-12-14T00:00:00Z", {"count": 338, "uniques": 200})
+    ]
+
+
 # --- Couche réseau (sans réseau) --------------------------------------------
 
 
@@ -318,6 +380,9 @@ def _api_reseau(jeton: str = "jeton-factice") -> tuple[Any, _OuvreurFaux]:
         {
             "/traffic/views": {
                 "views": [{"timestamp": _jour(0), "count": 5, "uniques": 2}]
+            },
+            "/traffic/views?per=week": {
+                "views": [{"timestamp": _jour(-5), "count": 9, "uniques": 4}]
             },
             "/traffic/clones": {
                 "clones": [{"timestamp": _jour(0), "count": 3, "uniques": 1}]
@@ -339,15 +404,17 @@ def _api_reseau(jeton: str = "jeton-factice") -> tuple[Any, _OuvreurFaux]:
 
 
 def test_le_client_lit_les_quatre_points_et_le_point_repos() -> None:
-    """La couche réseau vise exactement les cinq points attendus."""
+    """La couche réseau vise exactement les six adresses attendues."""
     api, faux = _api_reseau()
     api.vues_par_jour()
+    api.vues_par_semaine()
     api.clones_par_jour()
     api.sites_referents()
     api.pages_populaires()
     api.etoiles_et_forks()
     assert faux.urls == [
         "https://api.github.com/repos/jsboige/CoursIA/traffic/views",
+        "https://api.github.com/repos/jsboige/CoursIA/traffic/views?per=week",
         "https://api.github.com/repos/jsboige/CoursIA/traffic/clones",
         "https://api.github.com/repos/jsboige/CoursIA/traffic/popular/referrers",
         "https://api.github.com/repos/jsboige/CoursIA/traffic/popular/paths",
@@ -431,6 +498,9 @@ class _FabriqueApiFausse:
     def vues_par_jour(self) -> list[dict]:
         return [{"timestamp": _jour(0), "count": 5, "uniques": 2}]
 
+    def vues_par_semaine(self) -> list[dict]:
+        return [{"timestamp": _jour(-12), "count": 9, "uniques": 4}]
+
     def clones_par_jour(self) -> list[dict]:
         return [{"timestamp": _jour(0), "count": 3, "uniques": 1}]
 
@@ -445,7 +515,7 @@ class _FabriqueApiFausse:
 
 
 def test_la_cli_archive_les_series(monkeypatch, tmp_path: Path, capsys) -> None:
-    """Un passage complet écrit les cinq séries dans l'archive."""
+    """Un passage complet écrit les six séries dans l'archive."""
     monkeypatch.setenv("GITHUB_TOKEN", "jeton-factice")
     monkeypatch.setattr(archive, "TrafficApi", _FabriqueApiFausse)
     code = archive.main(["--archive-dir", str(tmp_path)])
@@ -453,6 +523,7 @@ def test_la_cli_archive_les_series(monkeypatch, tmp_path: Path, capsys) -> None:
     kinds = {ligne["kind"] for ligne in _lignes(tmp_path / archive.NOM_FICHIER)}
     assert kinds == {
         archive.SORTE_VUES,
+        archive.SORTE_VUES_SEMAINE,
         archive.SORTE_CLONES,
         archive.SORTE_REFERENTS,
         archive.SORTE_PAGES,

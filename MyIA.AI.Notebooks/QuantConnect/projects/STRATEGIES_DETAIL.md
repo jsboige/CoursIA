@@ -65,7 +65,7 @@ Leaders vérifiés alignés (backbone no-ML) : **EMATrend 0.611** / **composite-
 - **MeanReversion** : Signaux RSI multi-asset, achat en survente, vente en surachat.
 - **TrendFilteredMeanReversion** : RSI(2) pullback sur SPY conditionné par régime bull (SMA200). Time stop 5 jours. Signal valide (70 % de trades gagnants) mais trop rare (8,4 trades/an sur 2015-2024).
 - **PairsTrading** : Arbitrage statistique sur paires d'actions cointégrées. Paires non cointégrées 2010-2026.
-- **ETF-Pairs** : Cointegration-based pairs trading sur ETFs. Cointégration instable.
+- **ETF-Pairs** : Pairs trading cointégré sur les 10 plus gros constituants de l'ETF IYM (actions de matières, 2015-2024). Règle annoncée enfin exécutée — et **négative** : Sharpe -0,568, gain net -8,65 %, PSR 0,000 % (avant correctifs : -0,295). Le drawdown, lui, passe de 26,6 % à 14,3 %.
 
 ## Options & Volatilité (Avancé)
 
