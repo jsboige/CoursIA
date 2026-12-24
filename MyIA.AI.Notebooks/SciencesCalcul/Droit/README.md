@@ -109,6 +109,10 @@ Le carnet Droit-02, en [Python](Droit-02-Contournements-Fiscaux-Regle-Trou-Plafo
 
 Les deux versions n'emploient que la bibliothèque standard de leur langage et proposent trois exercices. Aucune règle du carnet n'existe dans un code réel. La qualification d'une opération réelle demande le texte en vigueur, la doctrine et un examen professionnel.
 
+### Compter la prescription extinctive
+
+Le carnet [Droit-05](Droit-05-Prescription-Extinctive-Compter-Des-Delais-Python.ipynb), en Python (bibliothèque standard uniquement), applique la même démarche à un délai plutôt qu'à un calendrier de contrats : le délai de cinq ans de l'article 2224, son point de départ à la connaissance des faits, la computation en jours pleins jusqu'au dernier jour utile (articles 2228 et 2229, Cass. 1re civile, 12 décembre 2018, n° 17-25.697), les interruptions des articles 2240 à 2244 qui le repartent de zéro, les suspensions qui le gèlent, et le plafond de vingt ans de l'article 2232, qui court depuis la naissance du droit et ne se repousse pas. Un calcul événementiel est confronté à une simulation jour par jour ; un variant qui oublie les suspensions donne des échéances trop tôt et sert de contre-témoin. Trois expériences à compléter. Tous les faits sont fictifs et les articles sont cités par leur numéro ; le carnet calcule des dates, pas des droits.
+
 ## Installation — Pratique
 
 Toutes les sorties sont lisibles sur place. Les calculs se font hors ligne avec la seule bibliothèque standard du langage choisi ; en Python elle comprend notamment `dataclasses`. Depuis la racine du dépôt, préparez JupyterLab pour la version Python.

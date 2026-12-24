@@ -188,6 +188,16 @@ Dans les trois mondes à cause unique, les deux planchers réunis, la branche ou
 6. **La faisabilité sur `TGB_PLA` n'est pas encore mesurée.** Le serveur de Harvard Dataverse était indisponible le 2026-12-22. Cette mesure reste due avant le premier commit qui contient une statistique LSD.
 7. **Un seul sujet hors du pont ferme P2.** Le pont est étalonné pour des exposants de 0,5 à 3 et n'extrapole pas. Dans une graine sur huit, avec plancher, l'exposant estimé d'un sujet descend sous 0,5 (0,463 dans le monde des rythmes affaiblis) : la hausse prédite du groupe n'est plus définie, et P2 rend `NON CONCLUSIF`. Ce comportement est conservé, aucun sujet n'est retiré pour l'éviter, et le nombre de sujets hors du pont sera rapporté. P7 n'emploie pas le pont : v2 n'est pas concernée.
 
+## 6ter. Confirmation des auteurs — 2026-12-24, avant analyse
+
+La réponse des auteurs, reçue le 2026-12-21 et rapportée sur [#20463](https://github.com/jsboige/CoursIA/issues/20463), confirme que les 15 paires publiques LSD/placebo sont des enregistrements des participants de leur étude. Elle supplante donc la mention « SUPPOSÉE, non établie » du §1 et la réserve correspondante du §6 : il s'agit d'une réplication partielle sur les mêmes enregistrements, non d'un échantillon indépendant.
+
+Les auteurs précisent que la condition est **le repos**, très probablement yeux fermés : les yeux fermés restent à vérifier, et non confirmés. Le contrôle du pic alpha occipital sur les sessions placebo est une mesure **exploratoire**, sans rôle dans les portes ni les verdicts. La condition Musique et les deux participants manquants ne sont pas publics et les auteurs ne peuvent pas les partager ; H3 reste non mesurable ici.
+
+Ils confirment la plage d'ajustement **1–120 Hz** pour le texte principal et **1–45 Hz** pour le supplément : elles correspondent respectivement au bras principal et au bras de robustesse déjà scellés. Le jeu IRM public `ds003059` comporte des anatomies T1, mais la correspondance entre ses identifiants et ceux de Dataverse manque ; toute analyse au niveau source exige cette clé et un nouveau protocole.
+
+Cet amendement ne change **aucune bande, porte ni règle de verdict**. La faisabilité sur `TGB_PLA` reste à établir avant toute statistique LSD ; le présent amendement doit être fusionné avant cette statistique.
+
 ## 7. Ce qui suit
 
 1. **Ce document, commité, est le scellé.** Toute modification se fait par amendement **pré-exécution**, horodaté dans ce fichier (§6bis, §6ter…). Après la première statistique LSD, aucune bande de P0 à P6 et aucun verdict ne change.
@@ -202,3 +212,4 @@ Dans les trois mondes à cause unique, les deux planchers réunis, la branche ou
 
 **Statut : SCELLÉ (v1) — 2026-12-01, AVANT toute statistique sur PharmacoMEG.**
 **Amendement §6bis (v2) — 2026-12-22, AVANT toute statistique sur PharmacoMEG.**
+**Amendement §6ter (v3) — 2026-12-24, AVANT toute statistique sur PharmacoMEG.**
