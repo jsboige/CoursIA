@@ -270,7 +270,7 @@ ouverte documentée**.
 | `Sudoku/LockedCandidates.lean` | Les candidats verrouillés — `Locked`, `Locked.cell_of`, `locked_elim_justified`, `pointing_elim_justified`, `claiming_elim_justified`, `locked_elim_justified_nine`. |
 | `Sudoku/Chains.lean` | Chaînes et motifs associés : `skyscraper`, `two_string_kite`, `remote_pairs`, `x_chain` et `simple_coloring`. |
 | `Sudoku/Fish.lean` | Les poissons — `Fish`, `Fish.IsSpot`, `fish_elim_justified` (n bases → n couvertures), `fish_preserves`, les instances `x_wing_elim_justified`, `swordfish_elim_justified`, `jellyfish_elim_justified`, `fish_elim_justified_nine` + témoins et contre-exemples. |
-| `Sudoku/Rectangles.lean` | Rectangles d'unicité : types 1 et 2 de `UniqueRectangle` (le type 2 : deux coins lâches portant `{a, b, c}`), `HiddenRectangle`, type 1 d'`AvoidableRectangle` (sous unicité de l'état initial) ; `RectangleGeometry.partner`, `unique_rectangle_elim_justified`, `unique_rectangle_type2_elim_justified`, `hidden_rectangle_elim_justified`, `avoidable_rectangle_elim_justified` + témoins et contre-témoins. |
+| `Sudoku/Rectangles.lean` | Rectangles d'unicité : types 1, 2 et 3 de `UniqueRectangle` (le type 2 : deux coins lâches portant `{a, b, c}` ; le type 3 : deux coins lâches alignés et `|E| - 1` cases de la ligne portant des candidats de `E`), `HiddenRectangle`, type 1 d'`AvoidableRectangle` (sous unicité de l'état initial) ; `RectangleGeometry.partner`, `unique_rectangle_elim_justified`, `unique_rectangle_type2_elim_justified`, `unique_rectangle_type3_elim_justified`, `hidden_rectangle_elim_justified`, `avoidable_rectangle_elim_justified` + témoins et contre-témoins. |
 | `Sudoku/Uniqueness.lean` | L'unicité de solution — `UniqueSolution`, `UniqueExactCover`, `unique_solution_iff_unique_exact_cover`, `notUniqueSolution_of_two` + cas négatif `uniqueSolution_not_imp_uniqueExactCover`. |
 | `Sudoku/Wings.lean` | Les ailes — motifs `XYWing`/`XYZWing`, soundness `xy_wing_elim_justified`, `xy_wing_preserves`, `xyz_wing_elim_justified`, `xyz_wing_preserves` + témoins (`witness_*_fires`) et contre-exemples (cible aveugle à l'aile / au pivot). |
 | `Sudoku.lean` | Imports parapluie + doc de statut. |
@@ -286,11 +286,11 @@ le compte annoncé dans #29197. Au 21/12/2026, le lake formalise **23 des 29** :
 les singles nus et cachés, les ensembles nus et cachés (paire/triple/quad), les
 candidats verrouillés (pointing/claiming), les trois poissons ordinaires
 (x-wing, swordfish, jellyfish), `skyscraper`, `two_string_kite`, `remote_pairs`,
-`x_chain`, `simple_coloring`, `unique_rectangle` (types 1 et 2), `hidden_rectangle`,
+`x_chain`, `simple_coloring`, `unique_rectangle` (types 1, 2 et 3), `hidden_rectangle`,
 `avoidable_rectangle` (type 1), et les ailes (`xy_wing`/`xyz_wing`). Restent non couverts : `finned_x_wing`,
 `finned_swordfish`, `empty_rectangle`, `xy_chain`, `w_wing` et `bug_plus_one`.
 Ce décompte porte sur les entrées de `RULE_ORDER` : pour `unique_rectangle`, les
-types 1 et 2 sont formalisés (les types 3 à 6 restent à prouver) ; pour
+types 1, 2 et 3 sont formalisés (les types 4 à 6 restent à prouver) ; pour
 `avoidable_rectangle`, seul le type 1 l'est.
 
 ### Build
