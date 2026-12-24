@@ -658,21 +658,21 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
-   "sha1_fr": "24804ae818dc254ea3fd53017d6a5e8b93ea0471",
-   "sha1_en": "fd7260ca35dfac97010d34bfc93535607aab751c",
-   "sources_sha1_fr": "6108adee9b840c6dea37b90fbfe61ca2de78a3f2",
-   "sources_sha1_en": "15e2cde40e4cafe905c1493fc02d83fc05789dd5"
+   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python_en.ipynb",
+   "sha1_fr": "3ca5bfacd837a346fd7890f3dbbf5915b5c5d7c3",
+   "sha1_en": "7bfebe93175a46df321b92a3be08da8e09142389",
+   "sources_sha1_fr": "5410dcaa398a044452a1787797c6e5f85d9994c8",
+   "sources_sha1_en": "b500b9e1361da5902d50fa700e6316f8d3d9b6ec"
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
-   "sha1_fr": "d1eb0b2c5a5daa0d394150311fb7e9cfb38937f5",
-   "sha1_en": "9a72145907b01b73740271dcc9e9a837c82978cf",
-   "sources_sha1_fr": "9f652380969b1a3561ae7cebff56f77acf54d8db",
-   "sources_sha1_en": "f07dc4dbfc7d82304abb2fb6be6a37037520f86c"
+   "fr": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb",
+   "sha1_fr": "098e312d9534ee725a120e8ef982d6acca201d04",
+   "sha1_en": "9b9994e2c5ade1f3f2621c922427aeb27f12da35",
+   "sources_sha1_fr": "fdd10b04f1d8feaa7d0c63375b9e5d8caf5333d1",
+   "sources_sha1_en": "b93ba698a80deef1d5d3c2309f1188a61abc5bea"
   },
   {
    "kind": "lean",
