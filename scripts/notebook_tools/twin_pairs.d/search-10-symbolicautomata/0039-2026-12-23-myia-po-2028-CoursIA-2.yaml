@@ -1,0 +1,8 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 9b25173633bd893e59648ee5dad22c3b8c409685
+csharp_sha: 6147da6fd0b0c30c36f7125d68252b685c89a28a
+content_python_sha: e06e307675002c0277ab35a4c568a4e03f751a79c572d73d12c1d17af9d15ac7
+content_csharp_sha: b7cd082556c10497a83fd66a70bd49034a84d14a539cb27976f3da6a8aee7949
+reason: rescellement apres renommage Linq2Z3-10 (references reecrites par rename_notebooks.py)
+audit_kind: manual

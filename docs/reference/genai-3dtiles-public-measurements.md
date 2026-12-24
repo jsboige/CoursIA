@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # 3D Tiles — mesures publiques et prototype local
 
@@ -64,6 +64,23 @@ Ce que cette section établit, et ce qu'elle n'établit pas : les deux commandes
 - Les six captures de la section 3 ne démontrent pas le raffinement de niveau de détail : d'un cadrage à l'autre, la surcouche d'état ne compte aucune requête b3dm ou tileset supplémentaire. Elles documentent le rendu disponible, non la substitution de tuiles.
 
 Pour une comparaison reproductible, répéter chaque scénario avec cache froid puis chaud, garder une caméra et un viewport fixes, enregistrer les requêtes et leurs tailles, relever le temps jusqu'à la première image utile et jusqu'à stabilisation, puis répéter depuis un second angle. Une absence de régression des commandes se mesure de la même façon, par l'état de caméra relevé avant et après chaque geste plutôt que par le seul constat que la scène a bougé : c'est ce que fait la section 4. Présenter les résultats comme des observations de l'environnement testé, pas comme des garanties de service.
+
+## 6. Pourquoi la vue proche est illisible — diagnostic
+
+La section 3 décrit ce que montrent les six rendus ; cette section explique ce que ces observations impliquent, sans ajouter de mesure. Trois causes distinctes se superposent, et le tuilage ne traite qu'une d'entre elles.
+
+- **La texture est la source de la lisibilité, pas la géométrie.** À 400 m, les toits en tuiles terracotta, la voirie et les frondaisons se lisent parce que la texture large de la tuile porte cette information. En vue proche, cette même texture ne se dégrade pas : c'est la géométrie qui manque — aucune toiture, fenêtre, volet ou cheminée n'est identifiable à 38 m, et le passage de 0° à 120° fait pivoter la bande sans révéler d'ombre portée ni de modelé. Le relief ne se lit donc pas dans la texture, et la texture ne le remplace pas. Un découpage plus fin du maillage (plus de tuiles, plus de niveaux) ne crée pas le détail absent de la reconstruction : il ne fait que servir plus vite un modèle qui ne contient pas l'information.
+- **Les trous et les bords déchirés sont des trous de reconstruction, pas des artefacts d'affichage.** La scène occupe une bande étroite, trouée de zones noires, avec des lambeaux détachés aux bords et une végétation en plaques séparées. Rien dans la surcouche d'état (85 tuiles visitées, 84 affichées, aucune requête supplémentaire d'un cadrage à l'autre) ne suggère un échec de chargement : les tuiles étaient résidentes. Ces zones correspondent donc à des parties de la scène source que la photogrammétrie n'a pas reconstruites ; les combler en interpolation ou en texture donnerait une surface artificiellement complète, ce que l'inspection du 18 novembre 2026 interdisait explicitement.
+- **Le contrôle mécanique masquait l'absence de scène.** La fraction de pixels non noirs (5,5 % à 11,5 %) était satisfaite par la surcouche d'état dans les vues à 0° les plus rapprochées. Un seuil de non-vide sur le canevas entier ne distingue pas la scène de l'interface ; le contrôle à reprendre pour toute mesure ultérieure est une fraction non noire mesurée sur la zone de scène hors surcouche, ou une lecture visuelle directe.
+
+Conséquence pour la correction : il n'y a rien à « corriger » dans le viewer ou le tuilage pour rendre la vue proche lisible. La correction possible porte sur la reconstruction elle-même (densité de maillage et résolution de texture des tuiles de détail, sur un secteur où les détails témoins sont présents dans les photos source) — c'est le critère 4 de l'issue #27238, qui exige de quantifier d'abord la réduction du dérivé mobile actuel (triangles, dimensions de textures, poids, géoréférencement) avant de décider un nouveau calcul. Ce critère reste ouvert : il suppose les produits complets et le dérivé, qui sont hors dépôt.
+
+Deux points de l'acceptation restent non mesurés, avec le geste qui les conclurait :
+
+- **Substitution de niveau de détail.** Les six captures de la section 3 documentent un même jeu de tuiles résident vu de six points de vue ; la section 4 montre des tuiles PNG d'imagerie demandées au zoom, pas une substitution de tuiles `b3dm` par niveau. Geste : sur le prototype privé, caméra fixe à 400 m puis passage à 38 m avec le réseau enregistré, relever les requêtes `b3dm` et `tileset` avant/après et le délai jusqu'à la première image utile, cache froid puis chaud.
+- **Mobile et réseau lent.** La section 4 a été mesurée sur un poste, cache chaud non contrôlé. Geste : la même session de gestes (zoom −600, pan de 200 px) sous émulation mobile et throttling de réseau, en relevant temps de première image utile et hauteur caméra avant/après chaque geste.
+
+Aucun des deux gestes n'est exécutable depuis le dépôt public : ils portent sur le prototype privé et sur le démonstrateur dont l'adresse reste hors dépôt. Tant qu'ils ne sont pas faits, cette note ne revendique ni raffinement de niveau de détail démontré, ni utilisabilité mobile mesurée.
 
 ## Référence pédagogique
 

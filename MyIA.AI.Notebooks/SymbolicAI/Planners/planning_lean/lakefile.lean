@@ -13,8 +13,9 @@ résultat fondamental est
 
 où `h⁺` (resp. `h*`) est le coût du plan relaxé optimal (resp. plan réel optimal) :
 **tout plan réel est un plan relaxé**, donc le minimum sur les plans relaxés est
-inférieur au minimum sur les plans réels. Cette admissibilité justifie formellement
-les heuristiques de relaxation FF / h_add / h_max au cœur du planning classique.
+inférieur au minimum sur les plans réels. Cela établit formellement que `h⁺` est
+admissible, et avec lui `h_max`, qui minore `h⁺`. Les heuristiques `h_add` et FF, tirées
+de la même relaxation, peuvent au contraire surestimer.
 
 Voir l'issue #4053 (roadmap Lean #4038, Tier 2).
 
