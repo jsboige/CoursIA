@@ -1410,6 +1410,26 @@
       "test": "scripts/ci/tests/test_check_cited_paths.py",
       "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/VALIDATION_TEXTE_FINAL.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/datasets/panier/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/AllWeather/config.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/measures/bab_legs.csv",
+      "resolution": "racine"
     }
   ]
 }
