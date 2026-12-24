@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: 849eac070a9a51bb74bb1af880133ac876168d8e
+csharp_sha: 16704965f56ef47a51eba4130d2adbb4a627e3d1
+content_python_sha: dd037d6c78147fe38fca8c4da86961afe4b96268bdbdda153f2e31aa475ddd3a
+content_csharp_sha: 74186a4b9aae3f10160bc9f9728d36eb227221ffb4273e0f93d16b0d05721381
+reason: 'Renommage #31805: liens de navigation (cellule 0) et chemins de code des
+  carnets du rayon (cellules 9/12 Python, 9 C#) vers les nouveaux noms; deux carnets
+  re-executes 6/6 cellules (commit 359304df5d)'
+audit_kind: manual
