@@ -92,11 +92,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 18
           pattern: 'Paris\s+0\.600\s+(\d[.,]\d+)'
           transform: float
         rust:
-          cell: 24
+          cell: 27
           pattern: 'Paris\s+0\.600\s+(\d[.,]\d+)'
           transform: float
         csharp:
@@ -108,11 +108,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 23
           pattern: 'Flot maximum\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 29
+          cell: 32
           pattern: 'flot maximum\s*:\s*(\d+)'
           transform: int
         csharp:
@@ -124,11 +124,11 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 34
           pattern: 'somme des pr[ée]f[ée]rences\s*=\s*(\d+)'
           transform: int
         rust:
-          cell: 37
+          cell: 40
           pattern: 'somme des preferences\s*=\s*(\d+)'
           transform: int
         csharp:

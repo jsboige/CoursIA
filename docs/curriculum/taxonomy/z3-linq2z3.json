@@ -18,7 +18,7 @@
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
@@ -116,7 +116,7 @@
    "decimal_path": "1.10",
    "depth": 1,
    "label_fr": "Génération de témoins et automates",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -484,19 +484,19 @@
    "definition_en": "Recognizing is not enough, one must produce: the CharSetSolver algebra (BDD over the alphabet), the A & ~B pattern by intersection and complement, the witness engine, and the re.inter SMT-LIB formula solved by Z3.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "13e003ad"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0839c0fe"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "d4128fa0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "35c6807d"
     }
    ],
@@ -2946,11 +2946,11 @@
    "definition_en": "A regex engine asks \"does this string belong to the language?\": that is recognition. Witness generation asks the converse, \"give me a string of the language\"; RexEngine fills that slot, which RE# leaves empty.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "13e003ad"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "bbc5abdb"
     }
    ],
@@ -2969,7 +2969,7 @@
    "definition_en": "A regular language is an automaton whose transitions are labelled by character sets, stored as BDDs. CharSetSolver(BitWidth.BV7), over 7 bits (128 ASCII characters), is the algebra shared by the pipeline: convert a regex, intersect, complement, test.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0839c0fe"
     }
    ],
@@ -2988,11 +2988,11 @@
    "definition_en": "The fork adds the `&` operator to the surface of regular expressions: `A&B` is parsed as the intersection of the two languages and wired to Automaton.Intersect, with no manual handling of automata. Example: `^[ab]$ & ^[bc]` has the singleton {b} as intersection.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "3d989aa5"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "82374f96"
     }
    ],
@@ -3011,11 +3011,11 @@
    "definition_en": "Regular languages are closed under union, intersection and complement (Kleene's theorem): they form a Boolean algebra. This foundation guarantees that `A & ~B` remains a regular language, hence representable by a finite automaton.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0c3818be"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "e5f6a7b8"
     }
    ],
@@ -3034,11 +3034,11 @@
    "definition_en": "The `~` operator complements a language: `~A` is everything not in A. Combined with `&`, it forms the pattern `A & ~B`, \"in A, but not in B\": for example `^[a-z]$ & ~[aeiou]`, a lowercase letter that is not a vowel, i.e. a consonant.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4dabb355"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "a541f2e0"
     }
    ],
@@ -3057,11 +3057,11 @@
    "definition_en": "The `~` operator binds to the atom that immediately follows it (a class, an anchor, a group). To complement a sequence, it must be parenthesized: `~(.*motif.*)` and not `~.*motif.*`, which complements only the `.` and lets the pattern through.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4dabb355"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "ba38e2c5"
     }
    ],
@@ -3080,11 +3080,11 @@
    "definition_en": "RexEngine.GenerateMember(automaton) performs a random walk on the deterministic automaton and returns an accepted word. GenerateMemberUniformly, which requires a finite automaton, throws an exception on an infinite or looping language; each witness is rechecked with Accepts(aut, w).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "d4128fa0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "11e49691"
     }
    ],
@@ -3103,11 +3103,11 @@
    "definition_en": "An automaton built with one CharSetSolver and then handed to a RexEngine that owns another makes generation fail: their BDDs share no terminal identity. The fork turns this into a clear ArgumentException; the right path builds the automaton from the engine itself.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "f4ed7a37"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4590ac3f"
     }
    ],
@@ -3126,11 +3126,11 @@
    "definition_en": "The RegexToSMTConverter converter translates a surface regex into an expression of the SMT-LIB theory of strings: `&` becomes re.inter and `~` becomes re.comp. It is the bridge between the fork's regex syntax and the SMT constraint consumed by a solver such as Z3.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "35c6807d"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "527386f5"
     }
    ],
@@ -3149,11 +3149,11 @@
    "definition_en": "An SMT-LIB formula has value only once a solver resolves it: it is injected into Z3 through ParseSMTLIB2String with the request (str.in_re w R), \"find a complete word w of the language R\", and the model returns the witness. Like the fork, Z3 has no historical cap of ~21 characters.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "9666d8f0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "c5a84be8"
     }
    ],
@@ -3172,7 +3172,7 @@
    "definition_en": "A formula with several variables is monadically decomposable if it is equivalent to a Boolean combination of single-variable predicates. One then replaces the product re.inter, which saturates as soon as the constraints overlap, with a conjunction of tests (str.contains).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "veanes-z3-monadic"
     }
    ],

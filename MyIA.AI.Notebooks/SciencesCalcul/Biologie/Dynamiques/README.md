@@ -2,7 +2,7 @@
 
 [↑ Biologie](../README.md) · [Évolution](../Evolution/README.md) · [Neurones](../Neurones/README.md)
 
-Cette sous-série étudie les populations et épidémies, les épidémies sur réseau, la transmission génétique, puis le passage de naissances aléatoires à leur limite déterministe. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Le tableau du parcours indique les langages de chaque feuille.
+Cette sous-série étudie les populations et épidémies, les épidémies sur réseau, la transmission génétique, le passage de naissances aléatoires à leur limite déterministe, puis ce que des mesures permettent de dire de la loi qui les a produites. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Le tableau du parcours indique les langages de chaque feuille.
 
 ## Comment reconnaître une trajectoire fausse ?
 
@@ -18,10 +18,11 @@ Pour le modèle proie-prédateur, on connaît une quantité qui doit rester cons
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Populations et épidémies en [Python](Dynamiques-01-Populations-et-Epidemies-Python.ipynb) ou [C#](Dynamiques-01-Populations-et-Epidemies-CSharp.ipynb) | Choisir entre une solution exacte, un invariant et un calcul indépendant de la valeur finale. | Licence, équations différentielles | [Diviser le pas par deux](#autour-de-01--diviser-le-pas-par-deux) |
+| 01 | Populations et épidémies en [Python](Dynamiques-01-Populations-et-Epidemies-Python.ipynb) ou [C#](Dynamiques-01-Populations-et-Epidemies-CSharp.ipynb) · [Rust](Dynamiques-01-Populations-et-Epidemies-Rust.ipynb) | Choisir entre une solution exacte, un invariant et un calcul indépendant de la valeur finale. | Licence, équations différentielles | [Diviser le pas par deux](#autour-de-01--diviser-le-pas-par-deux) |
 | 02 | Épidémies sur réseau en [Python](Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) ou [C#](Dynamiques-02-Epidemies-sur-Reseau-CSharp.ipynb) · [Rust](Dynamiques-02-Epidemies-sur-Reseau-Rust.ipynb) | Comprendre quand deux simulations d'un même phénomène aléatoire cessent de représenter les mêmes hypothèses. | Licence, probabilités et graphes | [Interpréter les écarts](#autour-de-02--ce-que-partagent-les-arêtes) |
 | 03 | [Règles de transmission et cartes génétiques en Python](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) · [Règles de transmission et cartes génétiques en Rust](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Rust.ipynb) | Retrouver un équilibre par calcul matriciel et tester l'additivité d'une distance sur une carte fictive. | Licence, matrices et probabilités discrètes | [Changer de limite](#quand-des-positions-restent-liées) |
 | 04 | [Naissances aléatoires et limite déterministe en Python](Dynamiques-04-Croissance-Stochastique-Python.ipynb) | Confronter la moyenne de trajectoires aléatoires à son espérance exacte, avec une incertitude affichée et un contre-témoin. | Licence, probabilités et exponentielle | [Moyenne et fluctuations](#moyenne-et-fluctuations) |
+| 05 | [Départager deux lois de croissance en Python](Dynamiques-05-Quelles-Donnees-Departagent-Python.ipynb) | Reconnaître un jeu de mesures qui ne peut pas trancher entre deux modèles, et en construire un qui le peut. | Licence, probabilités ; notions bayésiennes | [Quelles données départagent](#quelles-données-départagent-deux-lois) |
 
 ## Approfondissements — Licence avancée
 
@@ -91,6 +92,17 @@ Le quatrième carnet revient à une seule population, mais les naissances y arri
 
 Le contre-témoin simule un taux de 0,6 pour 50 individus au départ et garde la référence à 0,4 : la moyenne normalisée atteint 6,04 au lieu de 3,32, à 84,6 erreurs standard. Le contrôle sait donc échouer. Avec une capacité limitée, le taux ne serait plus linéaire et l'exponentielle ou la logistique ne donneraient plus nécessairement la moyenne exacte.
 
+### Quelles données départagent deux lois
+
+La loi logistique et la loi de Gompertz partent du même effectif et atteignent le même plafond ; elles ne diffèrent que par la façon de ralentir. Le cinquième carnet simule des mesures bruitées à partir de la loi de Gompertz, les place de deux façons, puis ajuste les deux lois avec PyMC sans leur dire laquelle est la vraie. La comparaison retire chaque point à son tour et regarde quel modèle l'aurait le mieux prédit ; l'`elpd` résume cette qualité de prédiction.
+
+| Douze mesures | Écart d'`elpd` entre les lois | Ce qu'on apprend |
+|---|---:|---|
+| au plateau, $t$ de 30 à 40 | 0,07 ± 0,04 | la capacité, presque rien sur la vitesse ; les lois ne sont pas départagées |
+| pendant la montée, $t$ de 0 à 16 | 5,65 ± 2,12 | capacité, effectif initial et vitesse ; la loi de Gompertz est départagée |
+
+Réajuster réellement les deux lois en retirant chaque point confirme le second écart (5,94 ± 2,28), et des mesures simulées avec la loi logistique inversent le verdict. Ajustée à tort, une loi peut placer la capacité près du double de sa valeur, sans qu'aucun diagnostic d'échantillonnage ne le signale.
+
 ### Résultats complémentaires des carnets
 
 - **01 — seuil SIR** : pour les paramètres illustratifs, $R_0=2{,}5$ ; sous le seuil, les exemples à $R_0=0{,}6$ et $0{,}9$ donnent malgré tout des tailles finales de 25 et 98,6 personnes. Le carnet compare ces valeurs à l'approximation $I_0/(1-R_0)$.
@@ -103,28 +115,30 @@ Le contre-témoin simule un taux de 0,6 pour 50 individus au départ et garde la
 - **Dynamiques-02** : le graphe simulé n'intègre ni communautés, ni distances géographiques, ni corrélations de degrés ; la comparaison ne tranche pas quelle horloge décrit une infection réelle. Les exercices portent sur la distribution des tailles, la recherche d'un seuil et l'ajout d'arêtes à l'anneau.
 - **Dynamiques-03** : les distributions sont synthétiques ; sélection, mutation et dérive ne sont pas simulées. Les deux modèles de coupure sont construits dans le carnet ; leur comparaison ne constitue pas un résultat attribué à la source de la règle de distance. Le test de l'équilibre sur trois jeux de croisements n'en est pas une preuve. Les taux de reconstruction décrivent la disposition de six gènes étudiée, non les performances générales des critères. Les exercices explorent une génération suivante, une recombinaison à un locus et la relation d'entre sur un chromosome.
 - **Dynamiques-04** : naissances seules, sans décès ni capacité limite ; les paramètres sont fictifs. La bande à 95 % vaut point par point, pas pour toute la courbe, et le seuil de trois erreurs standard reste indicatif. Les exercices comptent les naissances d'une trajectoire, séparent dispersion et erreur standard, puis mesurent l'effet d'un taux plus faible.
+- **Dynamiques-05** : une seule graine et un jeu simulé par cas ; la forme du bruit est connue des modèles, et aucune donnée expérimentale n'est utilisée. Les exercices localisent le point d'inflexion de chaque loi, conçoivent un calendrier de mesure et renforcent le bruit.
 
 ## Installation — Pratique
 
 Depuis la racine du dépôt, ouvrez le dossier dans JupyterLab. Les données sont simulées, sans téléchargement de relevés ni besoin de processeur graphique.
 
 ```bash
-python -m pip install jupyterlab ipykernel numpy scipy matplotlib
+python -m pip install jupyterlab ipykernel numpy scipy matplotlib pymc arviz
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques
 # Ou ouvrir directement un carnet Python :
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-04-Croissance-Stochastique-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-05-Quelles-Donnees-Departagent-Python.ipynb
 ```
 
-Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dynamiques-01 est déterministe sans graine ; les carnets Python 02 à 04 fixent leurs graines pour rejouer leurs nombres à l'identique dans le même environnement. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties, notamment entre langages.
+Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dynamiques-01 est déterministe sans graine ; les carnets Python 02 à 05 fixent leurs graines pour rejouer leurs nombres à l'identique dans le même environnement. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties, notamment entre langages.
 
 ## Pour aller plus loin — Recherche
 
 Trois questions donnent une suite au travail de contrôle. Quand la moyenne d'un ensemble de trajectoires aléatoires se rapproche-t-elle de la solution déterministe ? Quelles données faudrait-il pour distinguer deux hypothèses donnant la même taille finale ? Sur la carte synthétique, peut-on exprimer l'incertitude sur l'ordre des positions au lieu de choisir une unique permutation ?
 
-Le carnet 04 répond au premier problème dans le cas linéaire, où la solution déterministe est exactement l'espérance. Ajouter des décès et une capacité limitée rompt cette égalité : la simulation stochastique de Gillespie permet alors de mesurer l'écart. Le deuxième problème mène à [l'inférence bayésienne avec PyMC](../../../Probas/PyMC/README.md). La [dynamique des réplicateurs](../../../GameTheory/Dynamics/README.md) introduit un mécanisme de sélection absent du modèle de transmission du carnet 03.
+Le carnet 04 répond au premier problème dans le cas linéaire, où la solution déterministe est exactement l'espérance. Ajouter des décès et une capacité limitée rompt cette égalité : la simulation stochastique de Gillespie permet alors de mesurer l'écart. Le carnet 05 répond au deuxième sur des mesures simulées, avec [l'inférence bayésienne avec PyMC](../../../Probas/PyMC/README.md) ; la question reste entière pour des relevés réels. La [dynamique des réplicateurs](../../../GameTheory/Dynamics/README.md) introduit un mécanisme de sélection absent du modèle de transmission du carnet 03.
 
 ## Ressources
 
