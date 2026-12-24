@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: c42d223ec9bf8ec377bbea43119c72ddd742d9f5
+csharp_sha: f1abdca9737c65d8863853f60ccf3ad421e409ac
+content_python_sha: 96ebe839d842b4d260ea3a04408967dccec0cea4d9ead35ebf9635b56295826f
+content_csharp_sha: 1ac2c5df63b4afde398254a142d21f92e90877a6fc6f97e5b048ad1f0d23d768
+reason: 'Renommage canonique Part4 #31808 : seuls les chemins des jumeaux changent,
+  cellules, sorties et execution_count inchangés (vérifié par diff cellulaire dans
+  la review). Ré-attestation des blobs de tête, à re-poser après la fusion de #32015
+  si la résolution de conflit déplace un blob.'
+audit_kind: manual

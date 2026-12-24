@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: b066e2d9fadaa47b8e7255f639d165f96e767921
+csharp_sha: 2327f6736b96ab4674a2af5d5703bcf5478c2070
+content_python_sha: f360c5bbfc770e10bfd7426197f5ab020bb5c52552c68c0044bdf06c1195d6c4
+content_csharp_sha: e90b87adf8668b330b402e9cce446a0d260d5a930dbdd085f6e73c9a682ff013
+reason: empreinte C# relevée après le nettoyage du carnet au commit
+audit_kind: manual
