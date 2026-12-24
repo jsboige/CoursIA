@@ -8127,7 +8127,7 @@ Les imports se divisent en plusieurs catégories fonctionnelles :
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,114cc29b,markdown,fr,9ee08e3d52c03f3f,"## 2. Configuration, Constantes et Données Sources
 
 Définition des constantes (URLs des services, chemins des fichiers), chargement de la clé de chiffrement depuis `.env`, définition de la structure des sources prédéfinies (`EXTRACT_SOURCES`), et création du répertoire de cache.",,,,,,,,9ee08e3d52c03f3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,979f50a7dd974c9f,"# --- Chargement et Dérivation Clé de Chiffrement ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,b3c141a725050d19,"# --- Chargement et Dérivation Clé de Chiffrement ---
 load_dotenv(find_dotenv())
 PASSPHRASE_VAR_NAME = ""TEXT_CONFIG_PASSPHRASE""
 passphrase = os.getenv(PASSPHRASE_VAR_NAME)
@@ -8209,7 +8209,7 @@ EXTRACT_SOURCES = [
         ""extracts"": [
             {""extract_name"": ""1. Débat Complet (Ottawa, 1858)"", ""start_marker"": ""**August 21, 1858**"", ""end_marker"": ""(Three times three cheers were here given for Senator Douglas.)""},
             {""extract_name"": ""2. Discours Principal de Lincoln"", ""start_marker"": ""MY FELLOW-CITIZENS: When a man hears himself"", ""end_marker"": ""The Judge can take his half hour.""},
-            {""extract_name"": ""3. Discours d'Ouverture de Douglas"", ""start_marker"": ""Ladies and gentlemen: I appear before you"", ""end_marker"": ""occupo an half hour in replying to him.""},
+            {""extract_name"": ""3. Discours d'Ouverture de Douglas"", ""start_marker"": ""Ladies and gentlemen: I appear before you"", ""end_marker"": ""occupy an half hour in replying to him.""},
             {""extract_name"": ""4. Lincoln sur Droits Naturels/Égalité"", ""start_marker"": ""I will say here, while upon this subject,"", ""end_marker"": ""equal of every living man._ [Great applause.]""},
             {""extract_name"": ""5. Douglas sur Race/Dred Scott"", ""start_marker"": ""utterly opposed to the Dred Scott decision,"", ""end_marker"": ""equality with the white man. (\""Good.\"")""},
         ]
@@ -8246,7 +8246,7 @@ EXTRACT_SOURCES = [
 # Sera mise à jour par load_extract_definitions lors de l'appel à configure_analysis_task
 current_extract_definitions = []
 
-print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,979f50a7dd974c9f,,,,,,,,,,,,,,,
+print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,b3c141a725050d19,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,p0gm92tr7jp,markdown,fr,1f761d38f10dcadc,"### Analyse des résultats de configuration
 
 **Résultats observés** :

@@ -711,7 +711,7 @@
       "target": "scripts/run_capstone_c1.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/restitution_evidential_roles.ipynb"
     },
