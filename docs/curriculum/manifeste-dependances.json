@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "0b57e3dbda579b0c49604f8b31074e762900dd50",
+  "generated_from": "1917ee54cb56302b44edcf176cd6c528a735f39a",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26270,
-    "notebooks": 2948,
+    "tracked_files": 26407,
+    "notebooks": 2965,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
@@ -8731,6 +8731,7 @@
       "kernel_families": [
         ".NET",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "direct",
@@ -8738,9 +8739,10 @@
         ".net-csharp": 4,
         "lean4-wsl": 4,
         "pyphi": 6,
-        "python3": 1
+        "python3": 1,
+        "rust": 1
       },
-      "notebook_count": 15,
+      "notebook_count": 16,
       "dependency_files": [
         "MyIA.AI.Notebooks/IIT/requirements.txt"
       ],
@@ -8955,14 +8957,16 @@
       "subseries": "ICT-Series",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 9,
-        "python3": 12
+        "python3": 12,
+        "rust": 1
       },
-      "notebook_count": 21,
+      "notebook_count": 22,
       "dependency_files": [],
       "package_count": 14,
       "requires_python": "",
@@ -9963,10 +9967,10 @@
       "kernelspecs": {
         ".net-csharp": 5,
         "coursia-ml-training": 6,
-        "python3": 24,
+        "python3": 25,
         "python3-coursia2": 1
       },
-      "notebook_count": 36,
+      "notebook_count": 37,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9979,12 +9983,12 @@
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb",
           "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb"
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -10002,7 +10006,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 12 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 13 carnet(s) de la serie"
         }
       ],
       "gaps": [
@@ -10550,11 +10554,11 @@
         ".net-csharp": 1,
         "coursia-ml-training": 2,
         "lean4-wsl": 1,
-        "py310-gpu": 3,
+        "py310-gpu": 1,
         "python3": 10,
         "rust": 1
       },
-      "notebook_count": 18,
+      "notebook_count": 16,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/Vision/requirements.txt"
       ],
@@ -10571,10 +10575,10 @@
           "MyIA.AI.Notebooks/ML/Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
+          "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb"
         ],
         "api_key_count": 2,
         "network_services": [],
@@ -10592,7 +10596,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 14 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 12 carnet(s) de la serie"
         },
         {
           "origin": "declaration",
@@ -10624,9 +10628,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 6
+        "python3": 4
       },
-      "notebook_count": 6,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 9,
       "requires_python": "",
@@ -10635,8 +10639,6 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb"
         ],
         "api_key_count": 0,
@@ -10652,7 +10654,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 3 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 1 carnet(s) de la serie"
         },
         {
           "origin": "declaration",
@@ -12003,9 +12005,9 @@
         "coursia-py313-argu": 1,
         "python3": 72,
         "python3-coursia2": 1,
-        "rust": 5
+        "rust": 9
       },
-      "notebook_count": 79,
+      "notebook_count": 83,
       "dependency_files": [],
       "package_count": 49,
       "requires_python": "",
@@ -20435,10 +20437,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 3,
+        "python3": 4,
         "rust": 3
       },
-      "notebook_count": 7,
+      "notebook_count": 8,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20469,9 +20471,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 3
+        "python3": 4
       },
-      "notebook_count": 3,
+      "notebook_count": 4,
       "dependency_files": [
         "MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt"
       ],
@@ -20485,8 +20487,8 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [],
-        "service_call_count": 4,
-        "dynamic_service_calls": 4,
+        "service_call_count": 6,
+        "dynamic_service_calls": 6,
         "companion_files": []
       },
       "verdict": "inclus",
@@ -20495,7 +20497,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6"
         }
       ],
       "gaps": [],
@@ -20578,10 +20580,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 3,
-        "python3": 4,
+        "python3": 5,
         "rust": 4
       },
-      "notebook_count": 11,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20633,10 +20635,10 @@
         ".net-csharp": 39,
         "coursia-ml-training": 2,
         "coursia-py313": 1,
-        "python3": 44,
-        "rust": 31
+        "python3": 46,
+        "rust": 36
       },
-      "notebook_count": 117,
+      "notebook_count": 124,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20653,7 +20655,8 @@
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/goedel_machine.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/wolfram_step.py"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/wolfram_step.py",
+          "MyIA.AI.Notebooks/SymbolicAI/Lean/lean_notebook_utils.py"
         ]
       },
       "verdict": "inclus",
@@ -20868,9 +20871,9 @@
       "kernelspecs": {
         ".net-csharp": 4,
         "python3": 5,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 11,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21196,9 +21199,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "python3": 2,
-        "rust": 1
+        "rust": 2
       },
-      "notebook_count": 3,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21231,9 +21234,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "python3": 20,
-        "rust": 7
+        "rust": 12
       },
-      "notebook_count": 27,
+      "notebook_count": 32,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21529,9 +21532,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 8
+        "python3": 9
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -22540,9 +22543,9 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/CLIPS",
+      "group": "MyIA.AI.Notebooks/SymbolicAI/Clips",
       "series": "SymbolicAI",
-      "subseries": "CLIPS",
+      "subseries": "Clips",
       "kernel_families": [
         "autre"
       ],
@@ -22596,12 +22599,12 @@
         "lean4-wsl-groth16200": 1,
         "lean4-wsl-linear": 1,
         "leandojo-v2": 1,
-        "python3": 24,
+        "python3": 22,
         "python3-lean": 11,
         "python3-wsl": 4,
         "rust": 2
       },
-      "notebook_count": 72,
+      "notebook_count": 70,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt"
       ],
@@ -23024,7 +23027,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [
@@ -23924,9 +23927,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 7
+        "python3": 5
       },
-      "notebook_count": 7,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -27123,7 +27126,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
@@ -27357,7 +27360,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": false
@@ -27589,7 +27592,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
@@ -27785,7 +27788,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": false
@@ -27900,7 +27903,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
@@ -27961,7 +27964,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": false
@@ -28013,7 +28016,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
@@ -28045,7 +28048,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
         "MyIA.AI.Notebooks/Search",
@@ -28111,7 +28114,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced",
@@ -28189,7 +28192,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
@@ -28339,7 +28342,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
@@ -28772,7 +28775,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
@@ -28996,7 +28999,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/Search",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -29048,7 +29051,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -29080,7 +29083,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": false
@@ -29143,7 +29146,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": false
@@ -29230,7 +29233,7 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
       ],
       "conflict": true

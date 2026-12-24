@@ -241,6 +241,7 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
         nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)", premises)
         return _measured(len(set(nodes)))
     if rule == "xor_coloring":
+        # Le support compte les cases des noeuds colores, pas la cible seule.
         marker = "couleurs XOR "
         if marker not in premises:
             return None

@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 025d8940a0d9c794f859e31091880ace010ad078
+content_python_sha: e105690a329eb7a9f3ed95de959ffc1853f46887f864d01324e10af13a7158ca
+rust_sha: c6ee723107b247f54dd03c2a40b098c4f645bdd6
+content_rust_sha: 1a7d6e921f7b95f4dd9dd4df637ef677beaa0af9db9e378cbb976fcc05340f25
+reason: 'Lecture des deux cotes apres la revue de #34423 (reprise du contenu de 3c149e8b971,
+  #34216) : cellule 1, la condition porte sur la somme des correlations de chaque
+  actif avec les autres (les deux cotes) ; cellule 20, les quatre Sharpe sont egaux
+  a l''affichage pres (les deux cotes ; ecart mesure de 3,33e-16 cote Python). Cote
+  Rust re-execute sur le noyau evcxr : 6 cellules de code, 0 erreur, sorties identiques,
+  compteurs 1 a 6. Les 6 mesures de rust_conformance.d sont conformes. Premiere attestation
+  de la paire Python/Rust ; pas de jumeau C#.'
+audit_kind: manual

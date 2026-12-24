@@ -235,6 +235,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # le module de regles `payoff_rules` (stdlib + pytest, zero reseau ;
         # 13 tests). Cable des trois cotes dans la meme PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests",
+        # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
+        # quantités, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un

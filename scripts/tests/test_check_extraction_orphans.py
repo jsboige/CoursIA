@@ -380,6 +380,16 @@ def test_baseline_racine_carnets_stale_signalee(tmp_path, monkeypatch):
     assert hits, out["findings"]
 
 
+# Ancien et nouveau chemins du carnet JOUET de #33709 (renommage canonique de
+# #31808) : donnees d'essai, aucun ne designe un fichier vivant du depot.
+# L'ancien est construit par concatenation, pas ecrit d'un tenant -- la garde
+# releverait sinon, dans ce fichier, le chemin entier comme la reference d'un
+# consommateur vivant au carnet retire. Les valeurs sont celles d'avant.
+DOSSIER_33709 = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
+ANCIEN_33709 = DOSSIER_33709 + "/MGS-07-" + "TSP.ipynb"
+NOUVEAU_33709 = DOSSIER_33709 + "/MGS-07-TSP-" + "CSharp.ipynb"
+
+
 def _depot_references_historiques_33709(
         repo: Path, deplacer: bool = True) -> tuple[str, str]:
     """Rejoue les deux faux positifs de #33709 sur un depot jouet.
@@ -390,8 +400,8 @@ def _depot_references_historiques_33709(
     de consommateurs historiques. `deplacer=False` laisse la suppression en
     dernier commit pour y ajouter un consommateur vivant dans le meme diff.
     """
-    ancien = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
-    nouveau = ancien.replace("MGS-07-TSP.ipynb", "MGS-07-TSP-CSharp.ipynb")
+    ancien = ANCIEN_33709
+    nouveau = NOUVEAU_33709
     contrat = "docs/notebook-metadata/capability-contracts.json"
     audit = ("scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/"
              "0006-2026-12-22-myia-ai-01-vllm.yaml")
@@ -419,9 +429,8 @@ def _depot_references_historiques_33709(
 
 def _deplacer_ancien_33709(repo: Path) -> str:
     """Deplace le carnet jouet ; renvoie son ancien chemin."""
-    ancien = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
-    _git(repo, "mv", ancien,
-         ancien.replace("MGS-07-TSP.ipynb", "MGS-07-TSP-CSharp.ipynb"))
+    ancien = ANCIEN_33709
+    _git(repo, "mv", ancien, NOUVEAU_33709)
     return ancien
 
 
