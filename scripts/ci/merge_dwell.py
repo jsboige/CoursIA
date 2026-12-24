@@ -1081,7 +1081,7 @@ def _main_red_checkrun_motif(repo: str, branch: str, fetch=_gh_json,
     sentinelle `main-red` (`merge_ready._scripts_tests_check`).
 
     L'organe garde les EFFETS : il remonte l'historique de la branche par
-    defaut (borne `MAIN_RED_HISTORY_LIMIT`, celle de la sentinelle) puis
+    defaut (borne `MAIN_RED_HISTORY_LIMIT` du module de decision) puis
     lit les check-runs de chaque commit, et passe les MESURES au module
     pur, qui DECIDE (rouge / vert / remontee) et rend le motif. Les bornes
     du jugement et la raison de chacune sont dans le module.

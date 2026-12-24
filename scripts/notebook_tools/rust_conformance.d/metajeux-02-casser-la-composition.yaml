@@ -16,7 +16,7 @@
   rust: MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Rust.ipynb
   measures:
     - id: c3_text
-      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      description: "Sortie de la cellule 3, texte identique sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
@@ -29,41 +29,45 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 3 diffère du texte Python (ligne 3 : « …st-il Nash du composé : True » contre « …st-il Nash du compose : True » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c3_br_locales_univoques
-      description: "« BR locales univoques : » de la cellule 3, même valeur sur les trois côtés"
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+
+    - id: c3_profil_compose
+      description: "Profil issu des meilleures réponses locales (retour faible), même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 3
-          pattern: "(?m:^BR\\ locales\\ univoques\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "profil compose (\\([^)]*\\))"
           transform: text
         rust:
           cell: 3
-          pattern: "(?m:^BR\\ locales\\ univoques\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "profil compose (\\([^)]*\\))"
           transform: text
         csharp:
           cell: 3
-          pattern: "(?m:^BR\\ locales\\ univoques\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "profil compose (\\([^)]*\\))"
           transform: text
-    - id: c3_profil_issu_de_la_composition
-      description: "« Profil issu de la composition : » de la cellule 3, même valeur sur les trois côtés"
+    - id: c3_retour_fort_non_parfait
+      description: "Avec le retour fort, le profil composé n'est pas un équilibre parfait en sous-jeux"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 3
-          pattern: "(?m:^Profil\\ issu\\ de\\ la\\ composition\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "r = 2\\.0[\\s\\S]*?sous-jeux : (\\w+)"
           transform: text
         rust:
           cell: 3
-          pattern: "(?m:^Profil\\ issu\\ de\\ la\\ composition\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "r = 2\\.0[\\s\\S]*?sous-jeux : (\\w+)"
           transform: text
         csharp:
           cell: 3
-          pattern: "(?m:^Profil\\ issu\\ de\\ la\\ composition\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "r = 2\\.0[\\s\\S]*?sous-jeux : (\\w+)"
           transform: text
+
     - id: c6_text
       description: "Sortie de la cellule 6, texte identique au jumeau Python"
       tolerance: 0
@@ -220,3 +224,20 @@
           transform: text
         csharp:
           absent: "La cellule C# 23 diffère du texte Python (ligne 2 : « Resultat ex3 (a completer) : aucune valeur » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_delt_199_2000_pas
+      description: "Pres de delt = 2, la convergence demande beaucoup de pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "delt = 1\\.99 \\(L = 0\\.99\\), 2000 pas : (\\w+)"
+          transform: text

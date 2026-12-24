@@ -2,7 +2,7 @@
 
 [↑ Projets transversaux](../README.md) · [Tous les carnets](../../README.md) · [Évaluer avant de livrer →](../Evaluation-Livraison/README.md)
 
-Cette série présente quatre carnets pour construire et évaluer des systèmes d'agents composables, de la perception à l'action. Elle étudie les interfaces entre composants, les garde-fous d'exécution, la valeur d'une observation et la comparaison de décideurs ou de harnais. Les deux premiers carnets existent en Python, C# et Rust ; les deux suivants sont en Python.
+Cette série construit et évalue des systèmes d'agents composables, de la perception à l'action. Elle étudie les interfaces entre composants, les garde-fous d'exécution, la valeur d'une observation, la comparaison de décideurs ou de harnais, et la révision d'une décision devenue fausse. Les carnets 01 et 02 existent en Python, C# et Rust ; les autres sont en Python.
 
 La boucle étudiée sépare perception, représentation, inférence, décision, vérification, exécution et observation. Un décideur déterministe ou un modèle peut prendre place derrière une interface, tandis que les vérifications du système restent explicites.
 
@@ -21,6 +21,7 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 3. Vérifier la couverture d'un plan et limiter une recherche qui ne converge pas.
 4. Mesurer l'amortissement d'une politique découverte puis rejouée sans nouvelle inférence.
 5. Calculer la valeur attendue d'une observation et la comparer à son coût avant de la demander.
+6. Détecter qu'une décision rejouée ne convient plus, réviser la croyance qui la justifiait et retirer ce qui en dépendait.
 
 ## Comment lire ce README — Découverte
 
@@ -29,6 +30,7 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 - **Construire un premier agent.** Commencez par 01 et 02 dans la langue de votre choix. Ces expériences se jouent sans service de modèles.
 - **Comparer des stratégies.** Après 01, passez à 03 pour remplacer le décideur tout en gardant les mêmes fichiers et les mêmes opérations.
 - **Étudier les erreurs d'un modèle.** Le 04 fait l'expérience inverse. Le modèle reste le même, les programmes qui organisent ses appels changent. Les traces enregistrées permettent de mener l'enquête sans lancer le service.
+- **Se remettre d'une erreur apprise.** Après 01, passez à 05. Un agent y découvre que sa meilleure habitude ne vaut plus, et doit décider ce qu'il garde. Aucun service n'est nécessaire.
 
 ## Parcours principal — De la découverte à l'expérimentation
 
@@ -38,15 +40,17 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 | 02 | La valeur d'une observation · [Python](AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb) · [C#](AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb) · [Rust](AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb) | Calculer ce qu'une information peut faire gagner avant de payer pour l'obtenir. | Licence | [Le prix d'un renseignement](#autour-de-02--le-prix-dun-renseignement) |
 | 03 | [Trois décideurs sur le même corpus](AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb) | Comparer la place occupée, les appels au modèle et la reconstruction des fichiers. | Licence avancée | [Une mauvaise généralisation](#autour-de-03--une-mauvaise-généralisation) |
 | 04 | [Un modèle et trois façons de guider ses appels](AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb) | Lire la trace d'un appel d'outil, diagnostiquer une erreur et évaluer le coût d'une tentative de réparation. | Recherche | [Les limites d'une reprise](#autour-de-04--les-limites-dune-reprise) |
+| 05 | [Reprise et révision d'une décision rejouée](AgentSystems-05-Reprise-Revision-Decision-Rejouee-Python.ipynb) | Constater qu'une recette rejouée ne convient plus, restreindre la croyance fautive, puis réparer le plan ou déclarer l'impossibilité. | Licence avancée | [La recette qui ne vaut plus](#autour-de-05--la-recette-qui-ne-vaut-plus) |
 
 ### Progression, prérequis et exercices
 
-Le carnet 01 pose la boucle, ses interfaces et la *safety bound* qui arrête une découverte divergente. Le 02 y ajoute le choix des observations : leur valeur attendue d'information (EVOI) est la baisse moyenne du risque bayésien ; l'agent observe si l'EVOI dépasse le coût. Le 03 reprend l'interface `Cerveau` et le catalogue du 01 pour comparer trois décideurs, dont une cascade hybride, et produire un verdict qui nomme le gagnant et son coût. Le 04 reprend la boucle du 01 pour comparer des harnais, dont un harnais minimal Semantic Kernel. Les versions d'un même carnet 01 ou 02 portent chacune le parcours complet et ses exercices.
+Le carnet 01 pose la boucle, ses interfaces et la *safety bound* qui arrête une découverte divergente. Le 02 y ajoute le choix des observations : leur valeur attendue d'information (EVOI) est la baisse moyenne du risque bayésien ; l'agent observe si l'EVOI dépasse le coût. Le 03 reprend l'interface `Cerveau` et le catalogue du 01 pour comparer trois décideurs, dont une cascade hybride, et produire un verdict qui nomme le gagnant et son coût. Le 04 reprend la boucle du 01 pour comparer des harnais, dont un harnais minimal Semantic Kernel. Le 05 reprend le catalogue du 01 et le confie à un système de maintien de vérité (JTMS), pour savoir quoi retirer quand une décision apprise échoue. Les versions d'un même carnet 01 ou 02 portent chacune le parcours complet et ses exercices.
 
 - **01** : environ 1 h 30 ; connaissance des classes et du polymorphisme. Les exercices proposent notamment d'étendre la perception, d'écrire une opération inversible et de brancher un autre décideur.
 - **02** : après le 01 ; les exercices et la bibliographie du carnet approfondissent la valeur de l'information.
 - **03** : après le 01 ; environ 2 h. Les exercices explorent notamment une clé de catalogue plus fine et le routage par forme.
 - **04** : après le 01 ; environ 1 h 30. Les exercices invitent à lire les divergences entre harnais, ajouter une calculatrice et mesurer la stabilité d'un verdict sur plusieurs graines.
+- **05** : après le 01 ; environ 1 h 45 ; le 02 aide pour la section sur l'observation supplémentaire. Les exercices proposent d'écrire une opération qui respecte les fins de ligne, de mesurer ce que coûte un contrôle au hasard et de distinguer un trait d'une cause.
 
 ## Approfondissements — Licence et recherche
 
@@ -106,15 +110,33 @@ Dans cet essai, la boucle avec reprises réussit une tâche de plus que la plani
 
 Une autre épreuve fait renvoyer à un outil une valeur plausible mais fausse. Les trois programmes qui ont accès à cet outil l'acceptent. Une erreur explicite peut déclencher une nouvelle tentative. Pour détecter une réponse fausse qui a toutes les apparences d'un succès, quelle seconde source d'information faudrait-il consulter ?
 
+### Autour de 05 — La recette qui ne vaut plus
+
+Une livraison de six fichiers revient le lendemain. Un seul a changé : la table des ventes, exportée cette fois avec des fins de ligne Windows. L'agent y reconnaît la forme `csv`, rejoue la découpe apprise la veille et produit une archive sans la moindre erreur. La table reconstruite n'a pourtant plus les mêmes octets.
+
+Repartir de zéro ne suffit pas à corriger cela. Consulté à neuf, le même décideur propose la même découpe. Il faut un **témoin** : appliquer la recette, l'inverser, comparer les octets. Une fois l'échec constaté, l'agent demande à un autre fichier `csv` si la recette y tient toujours. La croyance « cette forme appelle cette recette » se restreint alors aux tables dont les lignes finissent comme celle-là.
+
+| Second lot | Inférences | Fichiers rendus | Volume annoncé | Volume réel |
+|---|---:|---:|---:|---:|
+| Rejeu sans témoin | 0 | 5 sur 6 | 2 535 | 2 535 |
+| Reprise, sans retirer ce qui dépendait de la croyance | 1 | 6 sur 6 | 2 535 | 3 793 |
+| Reprise, avec retrait des dépendances | 1 | 6 sur 6 | 2 759 | 2 759 |
+| Remise à zéro, avec témoins | 9 | 6 sur 6 | 2 759 | 2 759 |
+
+Regardez la deuxième ligne. Tous les fichiers sont rendus et la vérification de couverture du 01 passe. L'archive garde pourtant des fragments dont plus rien ne dépend, et le total annoncé date d'avant la révision. Que se passe-t-il si l'on demande ensuite à l'agent de tenir dans 2 700 octets ? Il répond que c'est fait. Celui qui a propagé la rétractation échange des recettes jusqu'à y parvenir ; à 2 600 octets, il déclare l'impossibilité et donne la meilleure valeur atteignable.
+
+Le carnet confronte enfin ses résultats à des prévisions publiées avant le calcul. Deux sont démenties. Avant d'ouvrir la section 12, essayez de deviner lesquelles.
+
 ## Installation — Pratique
 
 - **01 et 02.** Choisissez Python 3.10 ou plus avec `python3`, C# avec .NET Interactive et `.net-csharp`, ou Rust avec le noyau `rust`. Les versions Python et Rust utilisent la bibliothèque standard de leur langage.
 - **03.** Prévoyez Python, `semantic-kernel` et `openai`. Le carnet attend le modèle `swift-1.5-27b` sur le service vLLM déclaré par `VLLM_BASE_URL` dans la [configuration GenAI](../../GenAI/.env.example), avec les droits d'accès nécessaires. La sonde initiale vérifie le service. Conservez les données synthétiques pour l'essai, car des extraits de segments sont transmis au modèle.
 - **04.** Ajoutez `httpx` et `matplotlib`. La capture utilise `qwen2.5:7b` sur Ollama à l'adresse `http://localhost:11434/v1`. Les variables `OLLAMA_BASE` et `OLLAMA_MODEL` permettent de changer la destination et le modèle. Le client emploie une clé factice adaptée au service local. Une API authentifiée demanderait aussi de modifier la configuration du client.
+- **05.** Python 3.10 ou plus et `matplotlib` pour la figure. Le carnet charge les primitives du 01 et le module `truth_maintenance.py` de la série ICT : lancez-le depuis son dossier, dans un clone complet du dépôt.
 
 ### Jumeaux C# et Rust
 
-Les carnets 01 et 02 suivent le même plan en Python, C# et Rust ; le premier portage Rust ajoute une section sur les particularités du langage. Les carnets 03 et 04 sont disponibles en Python seulement. Le 03 s'appuie sur le connecteur Semantic Kernel de Compression-07b ; son portage demanderait un harnais équivalent.
+Les carnets 01 et 02 suivent le même plan en Python, C# et Rust ; le premier portage Rust ajoute une section sur les particularités du langage. Les carnets 02b, 03, 04 et 05 sont disponibles en Python seulement. Le 03 s'appuie sur le connecteur Semantic Kernel de Compression-07b ; son portage demanderait un harnais équivalent.
 
 Les sorties Rust sont comparées à la référence Python à l'aide du [registre de conformité différentielle](../../../scripts/notebook_tools/rust_conformance.d/). Commencez par vérifier qu'on récupère les octets d'origine. En C#, Brotli prend la place de LZMA pour le traitement binaire. En Rust, le flux zlib stocke les données sans compression et l'opération nommée `lzma` les recopie. Ces variantes peuvent toutes réussir l'aller-retour. Pour comparer des taux de compression, il faudrait d'abord rendre les traitements équivalents.
 
@@ -130,6 +152,7 @@ Ce projet présente une méthode transversale : il assemble perception, raisonne
 
 ## Ressources
 
+- [Un maintien de vérité construit pas à pas](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb), le mécanisme que le 05 réutilise
 - [La sélection des opérations dans Compression-07b](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
 - [Les comparaisons entre sorties Python et Rust](../../../scripts/notebook_tools/rust_conformance.d/)
 - [Les projets transversaux](../README.md), dont [l'appariement de profils](../matching-cv/) et [la description d'un système par ses métadonnées](../socle-metadata-driven/)

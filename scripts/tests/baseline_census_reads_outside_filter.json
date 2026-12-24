@@ -308,7 +308,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_cjk_residue.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/09_Production_Patterns.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -338,7 +338,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_md_content_loss.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1173,16 +1173,6 @@
     },
     {
       "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_inventory_names_classify.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_inventory_names_classify.py",
       "path": "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
       "resolution": "racine"
     },
@@ -1404,6 +1394,11 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]

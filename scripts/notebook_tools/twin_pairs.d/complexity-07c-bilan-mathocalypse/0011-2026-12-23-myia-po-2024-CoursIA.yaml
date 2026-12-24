@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 62c6a0bcb21efa3ebcaff8291e0f15ea5e3d4ca4
+csharp_sha: ba4430ada44789bd75a57eefd01e0ecb3db2c4f9
+content_python_sha: 4f3944018d3a097df458993669b69af9673a4c443d638daf041e74dec0a781e8
+content_csharp_sha: 660a0a2ff20cb099ef36e188b9e0e52e42603c7f41a7fee856219e69829b75fa
+reason: 'Pli 1 #32932 : cellule markdown ''La question predictive'' inseree a l''index
+  20 des jumeaux, juste avant ''A retenir'' ; texte identique apres normalisation
+  de la langue du lien vers Compression-06c (lien Python cote Python, lien C# cote
+  C#). Aucune cellule de code ni sortie modifiee, verifie contre origin/main. --update
+  en DERNIERE operation.'
+audit_kind: manual

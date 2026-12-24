@@ -73336,7 +73336,7 @@ Doyle 1979 (*A truth maintenance system*, AI 12) pour le JTMS original ; de Klee
 
 - **[ICT-Argumentation-Capstone — le capstone de la strate 6](ICT-Argumentation-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-- **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
+- **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
 
 **Suivant — tête de la strate 6** : [→ ICT-Argumentation-Capstone](ICT-Argumentation-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
 
@@ -73558,7 +73558,7 @@ Doyle 1979 (*A truth maintenance system*, AI 12) pour le JTMS original ; de Klee
 
 - **[ICT-Argumentation-Capstone — le capstone de la strate 6](ICT-Argumentation-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-- **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
+- **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
 
 **Suivant — tête de la strate 6** : [→ ICT-Argumentation-Capstone](ICT-Argumentation-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
 
@@ -115977,3 +115977,6 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-C
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ipynb,c6936ce6,markdown,fr,2ca3776a870563cf,"Les deux panneaux de la figure disent la même chose autrement : à gauche, des courbes qui se déplacent avec `m` sans reproduire l'ordre des dimensions de boîtes, signe que le plongement domine le signal ; à droite, des points sans alignement, signe qu'il n'y a pas de relation fonctionnelle entre les deux nombres.
 
 **Ce que cela ne dit pas.** Cela ne dit pas que l'instrument de PT-15b est faux. Sur son terrain — des représentations de grande dimension, où le spectre est dense et où la loi de puissance est **observée** et non supposée, avec un diagnostic explicite de Clauset-Shalizi-Newman (alpha de Hill, distance KS, rapport de vraisemblance puissance contre exponentielle, par l'organe `ict.scale_free`) — il mesure quelque chose de réel. Cela dit que son résultat **ne se transporte pas** sur un objet de dimension 2 par un plongement arbitraire. Le pont entre les deux axes doit donc être énoncé comme ce qu'il est : une analogie de forme, avec un domaine de validité à vérifier côté par côté, et non une identité de grandeur.",,,,,,,,2ca3776a870563cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
+
+La flèche se lit ici comme une asymétrie de **description** entre passé et futur. La question prédictive la prolonge : si le modèle court du passé est le bon, à quelle cote annonce-t-il le prochain état, et un modèle plus long que lui ferait-il mieux ? Le carnet [Compression-06c — Le prior universel, calculé](../../SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) calcule ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax.",,,,,,,,4053541223410427,,,,,,,,,,,,,,,

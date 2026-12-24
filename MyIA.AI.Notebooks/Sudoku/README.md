@@ -72,7 +72,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 08 | Human Stratégies — [C#](Sudoku-08-HumanStrategies-CSharp.ipynb) · [Python](Sudoku-08-HumanStrategies-Python.ipynb) | Exprimer des stratégies humaines sur les candidats : singles, paires et interactions entre lignes, colonnes et blocs. | Licence | — |
 | 09 | Graph Coloring — [C#](Sudoku-09-GraphColoring-CSharp.ipynb) · [Python](Sudoku-09-GraphColoring-Python.ipynb) · [Rust](Sudoku-09-GraphColoring-Rust.ipynb) | Représenter les conflits entre cases par un graphe et résoudre une coloration sous contraintes. | Licence | — |
 | 10 | OR-Tools — [C#](Sudoku-10-ORTools-CSharp.ipynb) · [Python](Sudoku-10-ORTools-Python.ipynb) · [Rust](Sudoku-10-CP-SAT-Rust.ipynb) | Modéliser avec OR-Tools ; passer de la satisfaction des règles à l'optimisation d'un carré latin pondéré. | Licence | — |
-| 11 | Choco — [C#](Sudoku-11-Choco-CSharp.ipynb) · [Python](Sudoku-11-Choco-Python.ipynb) | Utiliser les contraintes et propagateurs de Choco depuis C# avec IKVM ou depuis Python avec JPype. | Licence | — |
+| 11 | Choco / Pumpkin — [C#](Sudoku-11-Choco-CSharp.ipynb) · [Python](Sudoku-11-Choco-Python.ipynb) · [Rust](Sudoku-11-Choco-Rust.ipynb) | Comparer Choco via IKVM en C#, Choco via JPype en Python et le modèle CSP transposé vers Pumpkin natif en Rust, sans JVM. | Licence | — |
 | 12 | Z3 SMT — [C#](Sudoku-12-Z3-CSharp.ipynb) · [Python](Sudoku-12-Z3-Python.ipynb) · [Rust](Sudoku-12-Z3-Rust.ipynb) | Exprimer les contraintes avec Z3, combiner arithmétique et logique, puis utiliser une fonction objectif. | Licence | [12b](#autour-de-12--une-interface-linq-licence). |
 | 13 | Symbolic Automata — [C#](Sudoku-13-SymbolicAutomata-CSharp.ipynb) · [Python](Sudoku-13-SymbolicAutomata-Python.ipynb) | Distinguer reconnaissance d'une grille remplie et recherche d'une solution avec expressions régulières, automates et Z3. | Licence | — |
 | 14 | BDD/MDD — [C#](Sudoku-14-BDD-CSharp.ipynb) · [Python](Sudoku-14-BDD-Python.ipynb) · [Rust](Sudoku-14-BDD-Rust.ipynb) | Construire des diagrammes de décision binaires et multi-valués pour représenter des contraintes symboliquement. | Licence | — |
@@ -115,7 +115,7 @@ Les stratégies humaines de [08](Sudoku-08-HumanStrategies-Python.ipynb) rendent
 
 ### Déclarer les règles à un solveur
 
-Dans le modèle Choco de [11](Sudoku-11-Choco-Python.ipynb), le Sudoku devient **81 variables de domaine 1 à 9**, des contraintes `allDifferent` pour chaque ligne, colonne et bloc, et des égalités pour les indices. La propagation réduit les domaines ; un branchement introduit un choix lorsque les règles ne suffisent plus. OR-Tools et Z3 proposent d'autres moteurs et interfaces pour exprimer ces conditions.
+Dans le carnet [Python](Sudoku-11-Choco-Python.ipynb), Choco modélise le Sudoku avec **81 variables de domaine 1 à 9**, 27 contraintes `allDifferent` (lignes, colonnes et blocs) et des égalités pour les indices. Le jumeau [C#](Sudoku-11-Choco-CSharp.ipynb) appelle le même moteur Choco via IKVM ; le jumeau [Rust](Sudoku-11-Choco-Rust.ipynb) transpose ce CSP vers Pumpkin 0.5.0, sans JVM. Les trois renvoient la même grille, puis le carnet Rust vérifie séparément bornes, lignes, colonnes, blocs et indices initiaux. OR-Tools et Z3 proposent d'autres moteurs et interfaces pour exprimer ces conditions.
 
 [![Grille résolue par le modèle de contraintes Choco](assets/readme/sudoku11-choco.png)](Sudoku-11-Choco-Python.ipynb)
 
