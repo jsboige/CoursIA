@@ -524,3 +524,29 @@ def test_le_rapport_de_duree_signale_un_organe_absent(tmp_path):
     assert rc == "absent"
     assert "organe de duree absent" in log.read_text(encoding="utf-8")
 
+
+def test_le_siege_par_defaut_est_le_scratch_du_clone_principal():
+    """Le siege par defaut est un scratch du clone principal (#34120).
+
+    Il ne doit JAMAIS etre a la racine d'un disque : depuis le 23/12, la
+    racine des disques des machines est tenue propre. L'ancien siege
+    (`D:\\CoursIA-wt-merge-ready`) n'est plus vise par defaut -- la tache
+    planifiee doit etre reinstallee pour viser le nouveau.
+    """
+    siege = imod.DEFAULT_REPO
+    assert siege.name == "wt-merge-ready"
+    assert siege.parent.name == ".tmp"
+    clone = siege.parent.parent
+    assert clone != Path(clone.anchor)  # le clone n'est pas la racine du disque
+    assert imod.DEFAULT_REPO != Path(r"D:\CoursIA-wt-merge-ready")
+
+
+def test_le_dry_run_par_defaut_vise_le_siege_du_scratch(capsys):
+    """La commande imprimee vise le siege par defaut -- l'ancien chemin ne
+    doit plus apparaitre nulle part."""
+    rc = imod.main(["--dry-run"])
+    assert rc == 0
+    sortie = capsys.readouterr().out
+    assert str(imod.DEFAULT_REPO) in sortie
+    assert "CoursIA-wt-merge-ready" not in sortie
+

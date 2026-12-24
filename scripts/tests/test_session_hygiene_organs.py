@@ -2,7 +2,8 @@ r"""Tests de ``check_scheduled_organs`` (scripts/coordination/session_hygiene.py
 
 Cas fondateur (2026-09-25, ai-01) : le siege ``D:\CoursIA-wt-merge-ready`` purge, la
 tache ``merge_ready`` se declenchait toutes les 20 min et mourait avant d'ouvrir son
-journal. Les quatre cas ci-dessous pinnent les deux predicats (siege present, journal
+journal (le siege s'appelle aujourd'hui ``D:\CoursIA\.tmp\wt-merge-ready``, #34120).
+Les quatre cas ci-dessous pinnent les deux predicats (siege present, journal
 qui avance) et le cas « non installe ici ». Aucun appel git : ces tests tournent
 aussi sous xdist.
 """
@@ -86,3 +87,45 @@ def test_installed_without_any_log_is_amber(tmp_path):
     _install(tmp_path, seat, log_age_min=None)
     c = _only(sh.check_scheduled_organs(local_appdata=tmp_path, now=NOW))
     assert c.level == sh.AMBER
+
+
+def test_siege_deplace_nomme_l_autre_emplacement(tmp_path, monkeypatch):
+    """Le siege s'est deplace (transition #34120) : l'ancien existe encore.
+
+    L'organe LIT le siege que nomme le lanceur (le lieu reel), donc les DEUX
+    emplacements sont acceptes. Quand celui que nomme le lanceur manque et
+    que l'autre existe, le verdict nomme l'autre : le siege s'est deplace, il
+    n'a pas disparu.
+    """
+    nouveau = tmp_path / "nouveau"
+    ancien = tmp_path / "ancien"
+    ancien.mkdir()
+    monkeypatch.setattr(
+        sh, "SIEGES_CONNUS", {"merge_ready": (nouveau, ancien)}
+    )
+    _install(tmp_path, nouveau, log_age_min=1)
+    c = _only(sh.check_scheduled_organs(local_appdata=tmp_path, now=NOW))
+    assert c.level == sh.RED
+    assert "absent" in c.detail
+    assert str(ancien) in c.detail
+    assert c.data["siege_alternatif"] == str(ancien)
+    # Le geste reste celui qui REFAIT le siege vise par le lanceur.
+    assert "git worktree add --detach" in c.fix
+
+
+def test_siege_lu_dans_le_lanceur_accepte_les_deux_emplacements(tmp_path, monkeypatch):
+    """Le siege que nomme le lanceur fait foi : les deux emplacements passent.
+
+    Controle negatif de la transition : le siegeAncient (nomme par le
+    lanceur, encore installe) est GREEN, comme le siege nouveau.
+    """
+    ancien = tmp_path / "ancien"
+    ancien.mkdir()
+    nouveau = tmp_path / "nouveau"
+    nouveau.mkdir()
+    monkeypatch.setattr(
+        sh, "SIEGES_CONNUS", {"merge_ready": (nouveau, ancien)}
+    )
+    _install(tmp_path, ancien, log_age_min=1)
+    c = _only(sh.check_scheduled_organs(local_appdata=tmp_path, now=NOW))
+    assert c.level == sh.GREEN

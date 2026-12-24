@@ -366,6 +366,9 @@ class ScheduledOrganMesure:
     #: Le siege nomme par le lanceur, normalise (jamais lu par le module).
     siege: str | None = None
     siege_absent: bool = False
+    #: L'AUTRE siege connu de l'organe, s'il existe (transition #34120) :
+    #: le siege s'est deplace, il n'a pas disparu.
+    siege_alternatif: str | None = None
     #: Les sources de vivacite : (libelle, chemin, mtime).
     sources: list[tuple[str, str, float]] = field(default_factory=list)
     #: Le chemin du log de lancement ("" s'il n'y en a pas).
@@ -390,13 +393,26 @@ def scheduled_organ_findings(mesure: ScheduledOrganMesure) -> list[Check]:
     if not mesure.installe:
         return [Check(label, GREEN, "non installe sur cette machine")]
     if mesure.siege_absent:
+        detail = (
+            f"siege {mesure.siege} absent : la tache se declenche et meurt "
+            f"avant d'ouvrir son journal"
+        )
+        if mesure.siege_alternatif:
+            detail += (
+                f" (l'autre siege connu {mesure.siege_alternatif} existe "
+                f"encore : le siege a change, la tache planifiee doit etre "
+                f"reinstallee)"
+            )
         return [
             Check(
                 label,
                 RED,
-                f"siege {mesure.siege} absent : la tache se declenche et meurt avant d'ouvrir son journal",
+                detail,
                 f"git worktree add --detach {mesure.siege} origin/main",
-                {"repo": str(mesure.siege)},
+                {
+                    "repo": str(mesure.siege),
+                    "siege_alternatif": str(mesure.siege_alternatif or ""),
+                },
             )
         ]
     if not mesure.sources:

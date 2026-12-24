@@ -108,14 +108,32 @@ ORGAN_PATHS = [
 ]
 
 # Organes planifies LOCAUX (#17748). Une tache Windows survit a la disparition de son
-# siege : mesure du 2026-09-25, le worktree D:\CoursIA-wt-merge-ready purge, la tache
-# `merge_ready` s'est declenchee toutes les 20 min avec LastTaskResult=2 -- python ne
-# trouvait plus le script -- sans ecrire une ligne de journal. 2 h 20 sans merge
+# siege : mesure du 2026-09-25, le worktree D:\CoursIA\.tmp\wt-merge-ready purge, la
+# tache `merge_ready` s'est declenchee toutes les 20 min avec LastTaskResult=2 -- python
+# ne trouvait plus le script -- sans ecrire une ligne de journal. 2 h 20 sans merge
 # automatique, et rien ne rougissait : la tache etait « prete », le journal se taisait.
 # (nom, dossier d'etat sous %LOCALAPPDATA%\CoursIA, intervalle nominal en minutes)
 SCHEDULED_ORGANS = [
     ("merge_ready", "merge_ready", 20),
 ]
+
+#: Sieges CONNUS par organe planifie, du siege courant a l'ancien.
+#:
+#: Le siege de `merge_ready` a change de place le 24/12 (#34120) : il est
+#: passe de la racine du disque (`D:\CoursIA-wt-merge-ready`) au scratch du
+#: clone principal (`D:\CoursIA\.tmp\wt-merge-ready`). La tache planifiee
+#: vise encore l'ancien siege jusqu'a sa reinstallation -- l'organe LIT le
+#: siege que nomme le lanceur (le lieu reel), donc il accepte les DEUX.
+#:
+#: Cette liste ne sert qu'a NOMMER l'autre emplacement quand le siege
+#: nomme manque : le siege s'est deplace, il n'a pas disparu, et le verdict
+#: doit le dire au lieu de laisser croire a une disparition.
+SIEGES_CONNUS = {
+    "merge_ready": (
+        Path(r"D:\CoursIA\.tmp\wt-merge-ready"),
+        Path(r"D:\CoursIA-wt-merge-ready"),
+    ),
+}
 
 # Journal de TRAVAIL par organe : la source qui avance a chaque unite de travail
 # (pour merge_ready, un verdict par PR evaluee, vide et flush a chaque ligne).
@@ -395,6 +413,23 @@ def _launcher_repo(launcher: Path) -> Path | None:
     return Path(siege) if siege else None
 
 
+def _siege_alternatif(nom: str, siege: Path | None) -> Path | None:
+    """L'AUTRE siege connu de l'organe, s'il existe sur cette machine.
+
+    Pendant la transition du siege (#34120), le siege nomme par le lanceur
+    peut manquer alors que l'autre existe : le siege s'est DEPLACE, il n'a
+    pas disparu. L'organe le dit, plutot que de nommer une disparition.
+    """
+    if siege is None:
+        return None
+    for candidat in SIEGES_CONNUS.get(nom, ()):
+        if str(candidat) == str(siege):
+            continue
+        if candidat.exists():
+            return candidat
+    return None
+
+
 def check_scheduled_organs(local_appdata: Path | None = None, now: float | None = None) -> list[Check]:
     """Vivacite des organes planifies installes sur CETTE machine (#17748).
 
@@ -417,6 +452,10 @@ def check_scheduled_organs(local_appdata: Path | None = None, now: float | None 
         mesure.siege = str(repo) if repo is not None else None
         if repo is not None and not repo.exists():
             mesure.siege_absent = True
+            # Le siege a peut-etre change de place (transition #34120) :
+            # l'autre siege connu est alors nomme dans le verdict.
+            alternatif = _siege_alternatif(name, repo)
+            mesure.siege_alternatif = str(alternatif) if alternatif else None
             checks += lib_checks.scheduled_organ_findings(mesure)
             continue
         logs = sorted((state / "logs").glob("*.log"), key=lambda f: f.stat().st_mtime)

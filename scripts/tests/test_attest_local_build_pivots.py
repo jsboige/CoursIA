@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import base64
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -525,16 +526,30 @@ def test_un_worktree_sans_packages_chaudes_n_est_pas_candidat(monkeypatch, tmp_p
     assert alb.prewarmed_pivot_candidates() == []
 
 
-def test_la_racine_des_pivots_est_hors_du_clone(monkeypatch):
-    """La racine des pivots est HORS du clone principal : c'est la condition
-    du prechauffage (#26630) -- un cache chaud ecrit dans le clone de travail
-    le pollue et concurrence les autres gestes de la machine."""
+def test_la_racine_des_pivots_est_sous_le_scratch_du_clone_principal(monkeypatch):
+    """La racine des pivots est sous le scratch du clone principal (#34120).
+
+    Elle n'est plus « hors du clone » : elle est sous
+    `<clone principal>/.tmp`, un dossier IGNORE par git -- le clone de
+    travail n'est donc pas pollue, ce qui est la condition du prechauffage
+    (#26630 : le cache chaud ne doit pas concurrencer les autres gestes de
+    la machine). Et jamais a la racine d'un disque.
+    """
     monkeypatch.delenv(alb.PIVOT_ROOT_ENV, raising=False)
 
     racine = alb.pivot_root()
 
-    assert alb.REPO_ROOT not in racine.parents
-    assert racine != alb.REPO_ROOT
+    assert racine == alb.scratch_root() / alb.PIVOT_DIRNAME
+    assert racine.parent == alb.main_clone_root() / alb.SCRATCH_DIRNAME
+    # Le scratch est ignore par git : rien n'est commite, rien ne pollue.
+    proc = subprocess.run(
+        ["git", "-C", str(alb.main_clone_root()), "check-ignore", "-q", str(racine)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert proc.returncode == 0, "le scratch des pivots n'est pas ignore par git"
 
 
 def test_le_plan_de_prechauffage_cible_la_racine_des_pivots(monkeypatch, tmp_path):
@@ -569,7 +584,9 @@ def test_le_plan_de_prechauffage_cible_la_racine_des_pivots(monkeypatch, tmp_pat
 # Mesure du 20/11 sur ai-01, lac `formal_logic` (toolchain `v4.33.1`) :
 # `axiom-audit` (`.git`, `AxiomAudit.lean`, `Main.lean`) et `doc-gen4`
 # (`.git`, `.lake`, `DocGen4/`) etient materialises ET resolus dans le pivot
-# `D:/coursia-lean-pivots/formal_logic`. Instance : PR #25236.
+# `D:/coursia-lean-pivots/formal_logic` (chemin de cette date : la racine
+# des pivots est depuis le 24/12 `<clone principal>/.tmp/pivots`, #34120).
+# Instance : PR #25236.
 #
 # Ces tests sont les temoins : ils rougissent sur le code casse (comparaison
 # sans normalisation) et restent verts sur le code corrige.
@@ -642,7 +659,9 @@ def test_le_nom_du_repertoire_est_le_nom_nu():
 # Mesure du 22/11 sur ai-01, lac `busybeaver_lean` : le manifeste declare
 # `Foundation` en `type: path`, `dir: .lake/packages/pa196/PA196/vendor/Foundation`
 # (paquet herite du `git` `pa196`). Le repertoire EXISTE dans le pivot
-# prechauffe `D:/coursia-lean-pivots/busybeaver`, mais la sonde rendait
+# prechauffe `D:/coursia-lean-pivots/busybeaver` (chemin de cette date : la
+# racine des pivots est depuis le 24/12 `<clone principal>/.tmp/pivots`,
+# #34120), mais la sonde rendait
 # `(False, 'packages incomplets : Foundation absent')`. Instance : #27923.
 
 
