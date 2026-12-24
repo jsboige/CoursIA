@@ -205,6 +205,40 @@ def test_real_gate_change_keeps_full_self_cover(dispatch_mod, manifest,
                      if not dispatch_mod.leg_suspended(e)]
 
 
+@pytest.mark.parametrize("line", [
+    "- 'MyIA.AI.Notebooks/Sudoku/{}/lakefile.lean'",   # donnee d'un script
+    "# seuil {}",                                      # ligne d'un heredoc
+])
+def test_script_body_edit_keeps_full_self_cover(dispatch_mod, manifest,
+                                                moved_lake, line):
+    """Une ligne de l'union lue hors de ``on.*.paths`` n'est pas une
+    declaration : dans un bloc ``run: |``, la changer change le gate."""
+    head = moved_lake[1][WORKFLOW]
+    marker = "        run: |\n"
+    assert marker in head
+    pair = [head.replace(marker, f"{marker}          {line.format(v)}\n", 1)
+            for v in ("apres", "avant")]
+    declared, lakes = _designated(dispatch_mod, [WORKFLOW], manifest,
+                                  {WORKFLOW: pair[0]}, {WORKFLOW: pair[1]})
+    assert declared is None
+    assert lakes == [e["lake"] for e in manifest["lakes"]
+                     if not dispatch_mod.leg_suspended(e)]
+
+
+def test_union_line_outside_paths_key_keeps_full_self_cover(
+        dispatch_mod, manifest, moved_lake):
+    """``paths-ignore`` exclut des lacs du declenchement : ce n'est pas une
+    declaration de lac."""
+    head = moved_lake[1][WORKFLOW]
+    ignored = ("  push:\n    paths-ignore:\n"
+               "      - 'MyIA.AI.Notebooks/Sudoku/sudoku_lean/**.lean'\n")
+    base = head.replace("  push:\n", ignored, 1)
+    moved = head.replace("  push:\n", ignored.replace("Sudoku", "Search"), 1)
+    declared, _ = _designated(dispatch_mod, [WORKFLOW], manifest,
+                              {WORKFLOW: moved}, {WORKFLOW: base})
+    assert declared is None
+
+
 @pytest.mark.parametrize("extra", [
     ".github/workflows/lean-build.yml",
     ".github/actions/lean-build/action.yml",

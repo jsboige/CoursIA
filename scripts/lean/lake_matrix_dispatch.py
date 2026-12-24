@@ -204,11 +204,29 @@ _UNION_LINE = re.compile(
 
 
 def _workflow_skeleton(text: str) -> list[str]:
-    """Le workflow sans ses declarations de chemins, commentaires ni vides."""
-    return [line.rstrip() for line in text.splitlines()
-            if line.strip()
-            and not line.lstrip().startswith("#")
-            and not _UNION_LINE.match(line)]
+    """Le workflow sans ses declarations de chemins, commentaires ni vides.
+
+    Une ligne n'est ecartee que la ou elle EST une declaration : une entree
+    ``MyIA.AI.Notebooks/...`` sous un ``paths:`` de la section ``on:``. La
+    meme ligne dans un bloc ``run: |`` est une donnee de script : la changer
+    change le gate. Meme regle pour les commentaires : indentes hors de
+    ``on:``, ils peuvent appartenir a un script, donc ils comptent.
+    """
+    kept: list[str] = []
+    in_on = in_paths = False
+    for line in text.splitlines():
+        body = line.strip()
+        top_level = line[:1] not in ("", " ", "\t")
+        if not body or (body.startswith("#") and (top_level or in_on)):
+            continue
+        if top_level:
+            in_on = bool(re.match(r"(['\"]?)on\1\s*:", line))
+            in_paths = False
+        elif in_on and not body.startswith("- "):
+            in_paths = bool(re.match(r"paths\s*:\s*(#.*)?$", body))
+        if not (in_paths and _UNION_LINE.match(line)):
+            kept.append(line.rstrip())
+    return kept
 
 
 def declarative_gate_lakes(changed: list[str], manifest: dict,
