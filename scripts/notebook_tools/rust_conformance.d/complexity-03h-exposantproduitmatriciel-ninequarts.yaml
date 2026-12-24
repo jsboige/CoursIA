@@ -277,17 +277,19 @@
         csharp:
           absent: "La cellule C# 18 diffère du texte Python (ligne 1 : « les cinq exposants de la chronologie, avec leur source : » contre « exposant             valeur   source » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c21_text
-      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      # Corrigé à la main : la dernière ligne nomme le langage qui a fait
+      # l'énumération (« en Python » / « en Rust »), seule différence attendue.
+      description: "Sortie de la cellule 21 jusqu'au nom du langage, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 21
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*(.*?)\\s+en Python ne prouve PAS la borne inferieure\\.\\s*\\Z"
           transform: text
         rust:
           cell: 21
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*(.*?)\\s+en Rust ne prouve PAS la borne inferieure\\.\\s*\\Z"
           transform: text
         csharp:
           absent: "La cellule C# 21 diffère du texte Python (ligne 2 : « borne superieure rank(T_2) <= 7 : ETABLIE ici (coefficients … » contre «   verification : egalite de polynomes sur Q[a,b,c,d,e,f,g,h]… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
