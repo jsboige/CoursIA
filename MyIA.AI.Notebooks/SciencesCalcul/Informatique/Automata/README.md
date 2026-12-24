@@ -48,7 +48,7 @@ permet de choisir sa profondeur de lecture.
   de l'une à l'autre ; le 03 ajoute la pile, la mémoire qui manquait au 01, et la construction
   qui transforme une grammaire en machine ; le 04 ajoute la bande infinie, les quatre verdicts d'une machine qui
   peut boucler, et la machine universelle qui prend un programme en donnée.
-- **Vous préférez C#** : les carnets 01 et 02 ont un jumeau .NET qui parcourt les mêmes
+- **Vous préférez C#** : les carnets 01, 02 et 04 ont un jumeau .NET qui parcourt les mêmes
   exemples avec la seule bibliothèque standard (BCL) ; la section « Jumeaux Python et C# »
   dit ce qui coïncide d'un langage à l'autre.
 - **Vous creusez** : les exercices de fin de carnet, puis la section « Approfondissements »,
@@ -68,8 +68,8 @@ permet de choisir sa profondeur de lecture.
 ## Jumeaux Python et C#
 
 Chaque carnet de la série existe en Python et en C# (.NET Interactive, BCL uniquement), **à
-l'exception d'Automata-03, d'Automata-04 et d'Automata-05**, livrés en Python seul : leur jumeau
-C# reste à écrire, et la ligne du carnet le dit. Là où les deux versions existent, elles suivent le même
+l'exception d'Automata-03 et d'Automata-05**, dont le jumeau C# reste à écrire. Les carnets 01 à 04
+ont aussi un jumeau Rust. Là où les deux versions existent, elles suivent le même
 plan, les mêmes exemples et les mêmes exercices ; seules les références externes changent de
 bibliothèque. L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas
 remplacer une bibliothèque d'automates de production.
@@ -131,7 +131,7 @@ définitions (AFD, AFN, epsilon-transition) et apporte le pont entre les deux no
 non-déterminisme). **Automata-04** ne dépend que du 01 : il reprend `aⁿbⁿ`, que le 01 laisse
 hors de portée d'un automate fini. Restent à écrire les carnets 06 (automates d'arbres) et 07
 (synthèse) de la trame de l'EPIC [#27158](https://github.com/jsboige/CoursIA/issues/27158), ainsi
-que les jumeaux C# des 03, 04 et 05. De là, la série rejoint
+que les jumeaux C# des carnets 03 et 05. De là, la série rejoint
 [Complexity-01](../Complexity/Complexity-01-StepCounting-Python.ipynb), qui ajoute une bande
 à la machine et compte ses pas.
 
