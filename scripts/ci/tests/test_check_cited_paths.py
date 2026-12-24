@@ -705,3 +705,32 @@ def test_diff_nouvelle_citation_cassee_reste_rouge_apres_deplacement(depot, caps
     assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
     assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == [
         "scripts/encore_absent.py"]
+
+
+def test_le_parallelisme_du_grep_ne_change_pas_le_verdict(depot, monkeypatch):
+    """Le nombre de threads de la passe `git grep` ne change QUE le cout.
+
+    `cited_paths_diff.threads_grep()` est lu a chaque appel, dans `_grep` et
+    dans `_surfaces_citant` ; le test le rebind par une fonction pour prouver
+    que le parallelisme n'altere ni l'ensemble des referents ni l'ordre
+    d'agregation du verdict. Le temoin doit trouver des referents : sans
+    cela, un organe aveugle rendrait le meme ensemble vide a tous les
+    nombres de threads et le test serait vert pour une mauvaise raison.
+    """
+    _ecrire(depot, "docs/guide.md", "Voir scripts/absent.py et scripts/absent2.py.\n")
+    _ecrire(depot, "cours/notes.py", "# scripts/absent.py\n")
+    _ecrire(depot, "cours/autre.py", "# scripts/absent2.py\n")
+    _version(depot, "base")
+
+    arbre = C.DIFF.Arbre(str(depot), "HEAD")
+    noms = {"absent.py", "absent2.py"}
+    reference = C.DIFF._referents(arbre, noms)
+
+    vues = []
+    for threads in (1, 2, 8):
+        monkeypatch.setattr(C.DIFF, "threads_grep", lambda n=threads: n)
+        vues.append(C.DIFF._referents(arbre, noms))
+
+    assert vues[0] == vues[1] == vues[2] == reference
+    assert reference, "le temoin doit trouver des referents : sinon il ne mord pas"
+    assert C.DIFF.threads_grep() >= 1, "l'organe ne doit jamais rendre moins d'un thread"

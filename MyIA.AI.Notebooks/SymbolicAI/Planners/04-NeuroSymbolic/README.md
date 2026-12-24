@@ -56,7 +56,7 @@ Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Plan
 ## Installation
 
 - **Parties 1 à 3 maîtrisées** : modélisation PDDL, planification classique, contraintes, temps et hiérarchie (notebooks 1-9).
-- **Notebooks 10 et 10b** : une clé d'API LLM (OpenAI, Anthropic ou OpenRouter) dans l'environnement, et le goût du prompt. Les cellules d'appel échouent proprement sans clé ; la lecture du raisonnement reste possible, l'exécution des appels non.
+- **Notebooks 10 et 10b** : le goût du prompt, et une clé d'API dans l'environnement. Le carnet 10 accepte une clé OpenAI, Anthropic ou OpenRouter ; le carnet 10b interroge le hub de modèles auto-hébergés du cours et lit `CLAUDISH_PROXY_KEY`. Les cellules d'appel échouent proprement sans clé ; la lecture du raisonnement reste possible, l'exécution des appels non.
 - **Notebook 11** : `unified-planning` avec au moins deux moteurs (`pyperplan`, `fast-downward`). C'est l'installation la plus lourde de la série après le HTN.
 - **Notebook 12** : PyTorch — tenseurs, modules, boucle d'entraînement — et les notions de réseau de neurones (perte, rétropropagation) sans lesquelles la section 4 se lit sans se comprendre.
 

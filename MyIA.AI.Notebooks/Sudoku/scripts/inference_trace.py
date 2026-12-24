@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one", "xor_coloring", "aic")
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1989,6 +1989,78 @@ class InferenceSolver:
                     queue.append((neighbor, not want_strong, new_path))
         return None
 
+    def _als_xz(self) -> Optional[Step]:
+        """Deux ensembles presque verrouilles lies par un candidat restreint.
+
+        Un ensemble presque verrouille (ALS) est un groupe de k cases d'une
+        meme unite dont l'union des candidats compte k+1 valeurs ; une case
+        bivalente en est un. Soient A et B deux ALS sans case commune et X un
+        candidat commun dont toutes les places dans A voient toutes ses places
+        dans B : X ne peut pas figurer a la fois dans A et dans B. Soit Z un
+        autre candidat commun et t une case hors de A et B qui voit toutes les
+        places de Z dans A et dans B. Si t valait Z, A et B perdraient Z : k
+        cases pour k valeurs, donc chacun contiendrait X, ce que la restriction
+        interdit. Z est donc elimine de t.
+
+        Les ALS qui se chevauchent et la forme a deux candidats restreints ne
+        sont pas traites : la regle est correcte, pas exhaustive.
+        """
+        def bit(cell: Cell) -> int:
+            return 1 << (9 * cell[0] + cell[1])
+
+        peers: Dict[Cell, int] = {
+            (r, c): sum(bit(p) for p in _peers(r, c))
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+        places = {v: sum(bit((r, c)) for r, c in peers if v in self.cands[r][c])
+                  for v in range(1, 10)}
+
+        # Les combinaisons d'une unite sont triees : un groupe aligne dans un
+        # bloc, vu par deux unites, n'est retenu qu'une fois.
+        found: Dict[Tuple[Cell, ...], Set[int]] = {}
+        for _, unit in self._all_units():
+            empty = [cell for cell in unit if cell in peers]
+            for size in range(1, len(empty)):
+                for cells in itertools.combinations(empty, size):
+                    values = set().union(*(self.cands[r][c] for r, c in cells))
+                    if len(values) == size + 1:
+                        found[cells] = values
+
+        # Par ALS : ses cases, et par valeur les places et les cases qui les
+        # voient toutes (masques de 81 bits).
+        sets = []
+        for cells in sorted(found, key=lambda group: (len(group), group)):
+            where: Dict[int, int] = {}
+            seen_by: Dict[int, int] = {}
+            for v in found[cells]:
+                holders = [(r, c) for r, c in cells if v in self.cands[r][c]]
+                where[v] = sum(bit(cell) for cell in holders)
+                seen_by[v] = -1
+                for cell in holders:
+                    seen_by[v] &= peers[cell]
+            sets.append((cells, sum(bit(cell) for cell in cells), where, seen_by))
+
+        for (a, a_cells, a_where, a_seen), (b, b_cells, b_where, b_seen) in (
+                itertools.combinations(sets, 2)):
+            common = sorted(a_where.keys() & b_where.keys())
+            if a_cells & b_cells or len(common) < 2:
+                continue
+            for x in common:
+                if b_where[x] & ~a_seen[x]:
+                    continue
+                for z in common:
+                    targets = (a_seen[z] & b_seen[z] & places[z]
+                               & ~(a_cells | b_cells))
+                    if z == x or not targets:
+                        continue
+                    return self._elim_step(
+                        "als_xz",
+                        f"ALS {_fmt(a)} = {sorted(found[a])} et ALS {_fmt(b)} "
+                        f"= {sorted(found[b])}, candidat restreint {x} : "
+                        f"{z} elimine",
+                        [divmod(k, 9) for k in range(81) if targets >> k & 1],
+                        [z])
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -2033,6 +2105,7 @@ class InferenceSolver:
             "bug_plus_one": self._bug_plus_one,
             "xor_coloring": self._xor_coloring,
             "aic": self._aic,
+            "als_xz": self._als_xz,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]
