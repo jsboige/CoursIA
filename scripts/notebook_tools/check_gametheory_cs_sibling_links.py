@@ -65,6 +65,9 @@ Modes (convention check_notebook_nav_chain.py)
     python check_gametheory_cs_sibling_links.py --ref HEAD --check
                                                                        # exit 1 si NEW vs baseline
     ... --check --ref HEAD --diff-files pr_files.txt                   # NEW bloquants s'imputables au diff
+    ... --check --ref HEAD --diff-base origin/main                     # idem, diff calcule ici ;
+                                                                       # un finding deja present a la base
+                                                                       # est une dette, jamais un blocage
     ... --json                                                         # sortie machine
     ... --quiet                                                        # sortie minimale (CI)
 
@@ -309,6 +312,26 @@ def _changed_since(base: str, ref: str = "HEAD"):
     return {l.strip() for l in out.splitlines() if l.strip()}
 
 
+def _present_at_base(base: str, ref: str):
+    """Les findings deja presents au point de depart de la PR : une dette de `main`.
+
+    Le baseline enregistre vieillit : un jumeau C# livre apres sa capture fait
+    naitre des findings que personne n'y a ajoutes. Une PR qui modifie le seul
+    jumeau Python vise par un tel lien n'a rien introduit ; sans cette lecture
+    de la base, la cible presente dans le diff suffisait a lui imputer la dette.
+    Base illisible = ensemble vide, donc fail-closed : l'imputation reste entiere.
+    """
+    rc, out = _git(base, "merge-base", base, ref)
+    depart = out.strip() if rc == 0 and out.strip() else base
+    try:
+        findings, _stats = scan(depart)
+    except (OSError, ValueError) as exc:
+        print(f"WARN: base {depart} illisible ({exc}), dette de base inconnue "
+              "(fail-closed).", file=sys.stderr)
+        return set()
+    return _finding_keys(findings)
+
+
 def _imputable_to_diff(key, diff):
     """Un NEW finding est imputable a la PR si le carnet source OU la cible sont
     dans le diff. Diff vide = fail-closed : tout NEW bloque."""
@@ -364,10 +387,12 @@ def main(argv=None) -> int:
         if args.diff_files or args.diff_base:
             diff = (_load_diff_files(args.diff_files) if args.diff_files
                     else _changed_since(args.diff_base, args.ref))
-            blocking = [k for k in new if _imputable_to_diff(k, diff)]
-            warning = [k for k in new if not _imputable_to_diff(k, diff)]
+            debt = _present_at_base(args.diff_base, args.ref) if args.diff_base else set()
+            blocking = [k for k in new if k not in debt and _imputable_to_diff(k, diff)]
+            warning = [k for k in new if k not in blocking]
             if warning and not args.quiet:
-                print(f"WARN: {len(warning)} NEW finding(s) hors diff (non bloquants):")
+                print(f"WARN: {len(warning)} NEW finding(s) hors diff ou deja sur la base "
+                      "(non bloquants):")
                 for kind, notebook, target, label in warning:
                     print(f"  [{kind}] {notebook} -> {target}  «{label}»")
             new = blocking
