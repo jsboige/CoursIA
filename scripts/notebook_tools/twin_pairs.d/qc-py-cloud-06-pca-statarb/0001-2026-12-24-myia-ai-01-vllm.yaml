@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: cf9ce91b1ea4ac693b56db2b1389f24840c5312a
+content_python_sha: 17bfed236dad0ea92f7c01ade9e3165478af4f44b2b578ee55561fc511f3afb4
+rust_sha: 2a889e87fa72c3f8b2105dad2f6abfd0e73ffff2
+content_rust_sha: 5f3f3282ca062778b1c3fdd0f81385df0063c4e1b5b04a2bfc8c9182116f4df4
+reason: 'Lecture des deux cotes apres la revue de #34423 : cellule 0, le lien Precedent
+  pointe sur QC-Py-Cloud-05-MLP-Forecasting-Python (les deux cotes) ; cellule 11,
+  la methode polaire rend x2 * f et garde x1 * f comme en numpy (mesure sur le noyau
+  evcxr : 50 valeurs sur 50 identiques au bit apres le correctif, 0 sur 50 avant,
+  la serie etant permutee par paires) ; les trois extraits cites du projet QC Cloud
+  restent types text dans les deux jumeaux. Cote Rust re-execute : 6 cellules de code,
+  0 erreur, sorties identiques, compteurs 1 a 6. Les 6 mesures de rust_conformance.d
+  sont conformes. Premiere attestation de la paire Python/Rust ; pas de jumeau C#.'
+audit_kind: manual
