@@ -421,6 +421,11 @@
       "target": "scripts/PrintAxioms.lean"
     },
     {
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Rust.ipynb",
+      "surface": "notebook",
+      "target": "scripts/PrintAxioms.lean"
+    },
+    {
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
