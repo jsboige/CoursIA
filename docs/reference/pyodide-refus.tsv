@@ -292,7 +292,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb	ICT
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb	ICT-Series	reseau,suffisance	reseau=www.arg.dundee.ac.uk;suffisance=hors_serie:dowhy_organs : module hors serie non livre par le bundle;absent_distribution:rdflib : absent de la distribution;absent_distribution:rdflib.namespace : absent de la distribution;hors_serie:search_helpers : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb	ICT-Series	import_absent	import_absent=org.tweetyproject.arg.dung.reasoner
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb	ICT-Series	reseau	reseau=www.charliechaplin.com
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb	ICT-Series	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb	ICT-Series	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb	ICT-Series	gpu	gpu=usage CUDA explicite
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb	ICT-Series	gpu,suffisance	gpu=torch;suffisance=hors_serie:scripts.causal_hooks : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb	ICT-Series	gpu	gpu=torch
