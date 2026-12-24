@@ -1,7 +1,7 @@
 - name: "GameTheory-17e Bayesian-Persuasion"
-  family: "GameTheory/GameTheory-17-MultiAgent-RL"
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Rust.ipynb
+  family: "GameTheory/MultiAgentRL"
+  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17e-Bayesian-Persuasion-Rust.ipynb
   measures:
     - id: banniere_versions
       description: "Cellule 4 : banniere de versions propre a Rust (crates highs et plotters)"

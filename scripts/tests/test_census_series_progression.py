@@ -330,7 +330,7 @@ def test_registre_des_formes_tranche_du_19_12() -> None:
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Coalitions") == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Dynamics") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Metajeux") == FORME_B
-    assert forme_de("MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL") \
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/MultiAgentRL") \
         == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/Probas/PyMC") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Infer") == FORME_A

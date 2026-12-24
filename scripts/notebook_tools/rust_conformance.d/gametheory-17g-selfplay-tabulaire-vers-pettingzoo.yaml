@@ -1,7 +1,7 @@
 - name: "GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo"
-  family: "GameTheory/GameTheory-17-MultiAgent-RL"
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Rust.ipynb
+  family: "GameTheory/MultiAgentRL"
+  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Rust.ipynb
   measures:
     - id: gains_ligne_C
       description: "Table des gains, ligne j1 = C : les deux couples (3,3) et (0,5)"
