@@ -18021,7 +18021,7 @@ C'est le sens de l'algébrisation : **un monde supplémentaire** où l'oracle es
 polynomial. Une preuve doit y survivre aussi. Le théorème d'Aaronson–Wigderson est
 **cité, non démontré** ; ce jouet en montre la raison d'être, et il ne prétend
 rien sur `P ≠ NP`.",,,,,,,,f0f832d0976f3085,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb,c8c1014c,markdown,fr,2f450261ba648a4e,"## 4. Bornes inférieures de circuits : du comptage à l'explicite
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb,c8c1014c,markdown,fr,51cc9ed8e8217ad7,"## 4. Bornes inférieures de circuits : du comptage à l'explicite
 
 Trois paliers, du plus faible au plus concret :
 
@@ -18033,11 +18033,11 @@ Trois paliers, du plus faible au plus concret :
 3. **la borne du registre** — une forme restrictive (forme **étoile**) dont le
    protocole public énonce une formule en `|E|` et `τ` : `|E| + τ − 1` portes.
    Cette formule est **attribuée** au registre du site archivé, avec sa
-   restriction et sa date de relevé ; elle est **ici recalculée** sur des
+   restriction et sa date de relevé (25/11/2026) ; elle est **ici recalculée** sur des
    graphes où le calcul est entier et vérifiable.
 
 Le graphe est ici un **graphe simple** : `E` est l'ensemble des arêtes, `τ` le
-taille d'un couplage maximum (matching maximum).",,,,,,,,2f450261ba648a4e,,,,,,,,,,,,,,,
+taille d'un couplage maximum (matching maximum).",,,,,,,,51cc9ed8e8217ad7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb,66e058f8,code,fr,6cf90dc3ac6ac8a5,"def _portee(n: int, s: int) -> int:
     """"""Decompte (majorant) des configurations de circuits de s portes.
 
