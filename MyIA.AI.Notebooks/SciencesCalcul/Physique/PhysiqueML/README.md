@@ -52,7 +52,7 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 | F3 | Neural ODE et UDE | — | [#34427](https://github.com/jsboige/CoursIA/issues/34427) |
 | F4 | Opérateurs neuronaux (FNO, DeepONet, PINO) | — | [#34428](https://github.com/jsboige/CoursIA/issues/34428) |
 | F5 | MeshGraphNet sur maillage | — | [#34429](https://github.com/jsboige/CoursIA/issues/34429) |
-| F6 | Réseaux hamiltoniens | — | [#34430](https://github.com/jsboige/CoursIA/issues/34430) |
+| F6 | Réseaux hamiltoniens : symétrie, équivariance et conservation — invariance d'un amas de Lennard-Jones, forces tirées de l'énergie, équivariance par translation, puis pendule avec réseau hamiltonien comparé à un témoin non contraint. | [PhysiqueML-18 — Symétrie et réseau hamiltonien](PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb) | [#34430](https://github.com/jsboige/CoursIA/issues/34430) |
 | F7 | Régression symbolique et PDE-FIND | — | [#34431](https://github.com/jsboige/CoursIA/issues/34431) |
 | F8 | Assimilation de données (EKF et EnKF) | — | [#32578](https://github.com/jsboige/CoursIA/issues/32578) |
 | F9 | FFT, analyse spectrale et vibrations | — | [#34432](https://github.com/jsboige/CoursIA/issues/34432) |
