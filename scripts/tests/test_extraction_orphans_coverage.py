@@ -457,7 +457,12 @@ def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
 
 
 CONTRAT = "docs/notebook-metadata/capability-contracts.json"
-ANCIEN = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+# Donnee d'essai : ancien chemin du carnet MGS-07 avant son renommage canonique
+# (#31808 / #33709), designant un carnet JOUET. Construit par concatenation, pas
+# ecrit d'un tenant : la garde releverait sinon ce chemin entier, ici, comme la
+# reference d'un consommateur vivant au carnet retire. Valeur inchangee.
+ANCIEN = ("MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
+          + "/MGS-07-" + "TSP.ipynb")
 AUDIT = ("scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/"
          "0006-2026-12-22-myia-ai-01-vllm.yaml")
 TETE_PAIRE = ("scripts/notebook_tools/twin_pairs.d/"

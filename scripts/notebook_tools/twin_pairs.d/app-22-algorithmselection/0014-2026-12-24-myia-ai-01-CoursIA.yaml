@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 8c71f75a67e963f8e0493cf74b8fad1b7ddd5627
+csharp_sha: f73737071fc89f6caba02088c0ef7e8c0e5d379a
+content_python_sha: 7bbdb9dd329e8b5864ebdbb1c3c0c5bd64dcbe9bbba1865a724133c4efd45d92
+content_csharp_sha: 037d8ca53dea0909ffade09b18431daa0ef88ceac1f4ff6efb847a7e3dce38cd
+rust_sha: 903a49ddffe388d6f291eb11de4a1c9f4cf46b18
+content_rust_sha: ef7ff224cf8a23f933d8ca3acfc420a95678c574b66b90c56fe85648f6395bc6
+reason: 'Re-attestation apres fusion de origin/main (#33709) : seuls les liens markdown
+  des trois carnets vers les MGS renommes de Part4 ont change (Python cellules 0/2/38,
+  C# 0/2/37, Rust 0/2/38 ; suffixe -CSharp des cibles MGS-15/16/17/21) ; sorties et
+  compteurs d''execution inchanges'
+audit_kind: manual
