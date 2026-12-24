@@ -87,6 +87,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # Le graphe de commits suffit a l'organe (merge-base, ancetre) ;
+          # les blobs de l'historique ne sont pas lus (#26383).
+          filter: blob:none
           persist-credentials: true
 
       - name: Checkout the delivery branch (full history)
@@ -95,6 +98,10 @@ jobs:
           ref: chore/catalog-refresh-pending
           path: delivery
           fetch-depth: 0
+          # La fusion se resout par bloc (`git merge-file --ours`) sur les
+          # fichiers en conflit du travail de travail : leur contenu est la,
+          # pas dans l'historique (#26383).
+          filter: blob:none
           persist-credentials: true
 
       - name: Set up Python

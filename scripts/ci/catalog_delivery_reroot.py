@@ -111,7 +111,7 @@ class RerootError(RuntimeError):
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     """Execute une commande git dans `repo` et rend le resultat brut."""
     proc = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotePath=false", *args],
         cwd=str(repo),
         capture_output=True,
         text=True,
