@@ -253,9 +253,9 @@
           "mesures": {
             "exercices": 0,
             "cellules_code": 5,
-            "cellules_md": 9,
-            "prose_chars": 6686,
-            "densite": 1337,
+            "cellules_md": 10,
+            "prose_chars": 9774,
+            "densite": 1954,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
