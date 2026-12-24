@@ -554,6 +554,11 @@ def test_elan_action_relance_toute_la_matrice(dispatch_mod, manifest):
 
 
 def test_elan_action_est_dans_les_deux_listes_de_chemins():
-    """Declencheurs push et pull_request : l'action y figure deux fois."""
+    """L'action figure dans la liste ``push`` ET dans la liste ``pull_request``."""
+    import yaml
     texte = (REPO_ROOT / ".github/workflows/lean-ci-matrix.yml").read_text(encoding="utf-8")
-    assert texte.count("- '.github/actions/lean-elan/action.yml'") == 2
+    doc = yaml.safe_load(texte)
+    # PyYAML lit la cle ``on`` comme le booleen True.
+    declencheurs = doc.get("on") or doc[True]
+    for evenement in ("push", "pull_request"):
+        assert ".github/actions/lean-elan/action.yml" in declencheurs[evenement]["paths"], evenement

@@ -52,11 +52,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/ci/tests/test_lean_hosted_swap.py",
-      "path": ".github/actions/lean-build/action.yml",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/lean/tests/test_check_lean_derived_pages.py",
       "path": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Uniqueness.lean",
       "resolution": "racine"
@@ -668,11 +663,6 @@
     },
     {
       "test": "scripts/tests/test_axiom_matrix_wiring.py",
-      "path": ".github/actions/lean-axiom/action.yml",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_axiom_matrix_wiring.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
       "resolution": "racine"
     },
@@ -1208,11 +1198,6 @@
     },
     {
       "test": "scripts/tests/test_lake_matrix_dispatch.py",
-      "path": ".github/actions/lean-build/action.yml",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_lake_matrix_dispatch.py",
       "path": "MyIA.AI.Notebooks/GameTheory/lean_game_defs/lakefile.toml",
       "resolution": "racine"
     },
@@ -1229,11 +1214,6 @@
     {
       "test": "scripts/tests/test_lane_claim_locked_requires_closing_ref.py",
       "path": "docs/reference/kernels-runtime.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_lean_cache_key_manifest.py",
-      "path": ".github/actions/lean-build/action.yml",
       "resolution": "racine"
     },
     {
