@@ -1,4 +1,4 @@
-//! Ensembles presque verrouillés : ALS-XZ.
+//! Ensembles presque verrouillés : ALS-XZ et Sue de Coq.
 
 use std::collections::BTreeSet;
 
@@ -71,7 +71,127 @@ fn sets(state: &State) -> Vec<Als> {
         .collect()
 }
 
+/// Groupes lexicographiques, par taille croissante, comme `itertools.combinations`.
+fn groupes(state: &State, set: u128, min: usize, max: usize) -> Vec<(u128, u16)> {
+    fn visite(
+        state: &State,
+        cases: &[usize],
+        n: usize,
+        start: usize,
+        group: u128,
+        mask: u16,
+        out: &mut Vec<(u128, u16)>,
+    ) {
+        if n == 0 {
+            out.push((group, mask));
+            return;
+        }
+        for i in start..cases.len() {
+            visite(
+                state,
+                cases,
+                n - 1,
+                i + 1,
+                group | 1 << cases[i],
+                mask | state.mask(cases[i]),
+                out,
+            );
+        }
+    }
+    let cases: Vec<_> = cells(set).collect();
+    let mut out = Vec::new();
+    for n in min..=max {
+        visite(state, &cases, n, 0, 0, 0, &mut out);
+    }
+    out
+}
+
 impl State {
+    /// Sue de Coq : un noyau à l'intersection d'une ligne et d'un bloc,
+    /// et deux secteurs disjoints comptant ensemble autant de valeurs que de cases.
+    /// Chaque secteur est limité à trois cases, comme dans la référence Python.
+    pub fn sue_de_coq(&mut self) -> Option<Step> {
+        let empty = self.empty_where(|_| true);
+        for line in 0..18 {
+            for block in 18..27 {
+                let cross = UNITS[line] & UNITS[block] & empty;
+                if cross.count_ones() < 2 {
+                    continue;
+                }
+                let ds = groupes(self, UNITS[line] & !UNITS[block] & empty, 1, 3);
+                let es = groupes(self, UNITS[block] & !UNITS[line] & empty, 1, 3);
+                for (core, cm) in groupes(self, cross, 2, 3) {
+                    if cm.count_ones() < core.count_ones() + 2 {
+                        continue;
+                    }
+                    for &(d, dm) in &ds {
+                        if dm & cm == 0 {
+                            continue;
+                        }
+                        for &(e, em) in &es {
+                            if em & dm != 0 || em & cm == 0 {
+                                continue;
+                            }
+                            if (cm | dm | em).count_ones()
+                                != core.count_ones() + d.count_ones() + e.count_ones()
+                            {
+                                continue;
+                            }
+                            let line_targets = UNITS[line] & empty & !(core | d);
+                            let block_targets = UNITS[block] & empty & !(core | e);
+                            let line_values = (cm | dm) & !em;
+                            let block_values = (cm | em) & !dm;
+                            let mut eliminations = Vec::new();
+                            for cell in cells(line_targets | block_targets) {
+                                let values = (if line_targets & (1 << cell) != 0 {
+                                    line_values
+                                } else {
+                                    0
+                                }) | (if block_targets & (1 << cell) != 0 {
+                                    block_values
+                                } else {
+                                    0
+                                });
+                                for value in digits(values & self.mask(cell)) {
+                                    eliminations.push((cell / 9, cell % 9, value));
+                                }
+                            }
+                            if eliminations.is_empty() {
+                                continue;
+                            }
+                            for &(r, c, v) in &eliminations {
+                                self.candidates[r][c] &= !(1 << v);
+                            }
+                            let kind = if line < 9 { "ligne" } else { "colonne" };
+                            return Some(Step {
+                                index: 0,
+                                rule: "sue_de_coq",
+                                premises: format!(
+                                    "intersection {} = {:?}, {kind} {} = {:?}, bloc {} = {:?}",
+                                    fmt_cells(cells(core)),
+                                    digits(cm).collect::<Vec<_>>(),
+                                    fmt_cells(cells(d)),
+                                    digits(dm).collect::<Vec<_>>(),
+                                    fmt_cells(cells(e)),
+                                    digits(em).collect::<Vec<_>>()
+                                ),
+                                placements: Vec::new(),
+                                eliminations,
+                                grid_after: self
+                                    .grid
+                                    .iter()
+                                    .flatten()
+                                    .map(|v| char::from(b'0' + *v))
+                                    .collect(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        None
+    }
+
     /// ALS-XZ : deux ALS disjoints A et B partagent un candidat restreint X (les
     /// places de X dans A voient toutes ses places dans B) et un autre candidat Z ;
     /// une case hors des deux ensembles qui voit toutes les places de Z dans A et
