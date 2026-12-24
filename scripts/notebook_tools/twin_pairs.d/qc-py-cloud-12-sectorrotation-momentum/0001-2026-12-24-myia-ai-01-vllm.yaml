@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 6e96272c55491f25ddf350b91fd07ae2982f7ba7
+content_python_sha: 0a73e561181e2ad11107a9b1374d4c4905b8adc9d3f4cfe03f30191d4e0769ce
+rust_sha: 3c6d5d14c790c3745a3306d3fb71738a6839b24d
+content_rust_sha: 83f270b83fbf481ce3f9c2f62e653b2cf9a45dc761c998cb460ac4a3ccf03d3d
+reason: 'Lecture des deux cotes apres la revue de #34423 : cellule 0, le lien Precedent
+  ne pointe plus sur le carnet lui-meme ; cellules 21 et 23, l extrait cite est bien
+  la v3 a parts egales comme en Python ; enonces des exercices 1 et 3 (cellules 8
+  et 19), ils decrivent la signature du stub Rust (liste de couples ticker et serie
+  de prix, periodes explicites) ; exercice 3 (cellule 20), une serie simulee suit
+  le commentaire, identique au bit a numpy (5 x 300 valeurs). Cote Rust re-execute
+  sur le noyau evcxr : 6 cellules de code, 0 erreur, sorties identiques, compteurs
+  1 a 6. Les 6 mesures de rust_conformance.d sont conformes. Premiere attestation
+  de la paire Python/Rust ; pas de jumeau C#.'
+audit_kind: manual

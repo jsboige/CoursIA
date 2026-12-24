@@ -544,3 +544,21 @@ def test_guard_red_on_dead_self_cover_path(tmp_path, manifest):
          "--manifest", str(REPO_ROOT / "scripts" / "lean" / "ci_lakes.json"),
          "--workflow", str(wf), "--repo-root", str(REPO_ROOT)])
     assert rc == 1
+
+
+def test_elan_action_relance_toute_la_matrice(dispatch_mod, manifest):
+    """L'action qui installe la toolchain est un fichier du gate (#29946)."""
+    changed = [".github/actions/lean-elan/action.yml"]
+    assert dispatch_mod.changed_lakes(changed, manifest) == [
+        e for e in manifest["lakes"] if not dispatch_mod.leg_suspended(e)]
+
+
+def test_elan_action_est_dans_les_deux_listes_de_chemins():
+    """L'action figure dans la liste ``push`` ET dans la liste ``pull_request``."""
+    import yaml
+    texte = (REPO_ROOT / ".github/workflows/lean-ci-matrix.yml").read_text(encoding="utf-8")
+    doc = yaml.safe_load(texte)
+    # PyYAML lit la cle ``on`` comme le booleen True.
+    declencheurs = doc.get("on") or doc[True]
+    for evenement in ("push", "pull_request"):
+        assert ".github/actions/lean-elan/action.yml" in declencheurs[evenement]["paths"], evenement
