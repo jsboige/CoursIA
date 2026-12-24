@@ -93391,13 +93391,13 @@ Trois faits sont établis par cette cellule, et ils conditionnent tout le reste 
 
 La cellule suivante demande à l'instrument de verdict ce qu'il sait **du moteur** : sa version, la présence du moteur Wolfram propriétaire, et la surface réellement exposée. On mesure l'outil avant de mesurer quoi que ce soit avec lui.
 ",,,,,,,,b998f83d63e4426e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,27bf3699,markdown,fr,85e0e065674a0aea,"## 2. Le moteur : surface réelle, verdict d'outil, contrôle de cohérence
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,27bf3699,markdown,fr,0e5b216b81b5aa20,"## 2. Le moteur : surface réelle, verdict d'outil, contrôle de cohérence
 
 Mesurer sur un outil suppose trois choses, dans cet ordre.
 
 **1. La surface réelle.** On ne demande pas au *module* ce que le moteur sait faire : on demande au module **et** à ses classes. L'API de `setreplace` vit sur la classe `HypergraphSystem` — `evolve`, `events`, `states_by_event`, `state_at_generation`, `replace_once`, `causal_graph_edges`, `tokens`, `final_state`… Une sonde qui ne lirait que `dir(module)` — quinze noms, dont les classes — rendrait un faux négatif sur toute capacité portée par une classe. L'instrument parcourt donc chaque surface et **rend son dénombrement**, pour que la lecture puisse vérifier ce qui a été regardé.
 
-**2. Le verdict d'outil.** Trois questions : le moteur propriétaire (Wolfram Engine) est-il présent sur cette machine ? l'alternative ouverte est-elle installée et invoquable ? et l'alternative a-t-elle la sémantique exacte de `SetReplace` ? L'instrument rend l'un des cinq verdicts de la règle SOTA et **n'arrondit pas la prémisse** : si le moteur propriétaire est là, le verdict est `SOTA-OK` ; sinon l'alternative ouverte rend `RECOVERABLE-LOCAL`, qui veut dire « l'outil réel est là et fonctionne, mais la voie propriétaire ne l'est pas ».
+**2. Le verdict d'outil.** Trois questions : le moteur propriétaire (Wolfram Engine) est-il présent sur cette machine ? l'alternative ouverte est-elle installée et invoquable ? et l'alternative a-t-elle la sémantique exacte de `SetReplace` ? L'instrument conclut sur l'outillage **sans arrondir la prémisse** : si le moteur propriétaire est là, c'est lui qui fait référence ; sinon l'alternative ouverte rend `RECOVERABLE-LOCAL`, qui veut dire « l'outil réel est là et fonctionne, mais la voie propriétaire ne l'est pas ».
 
 **3. Le contrôle de cohérence.** Avant toute mesure, on vérifie que le moteur fait bien ce que le modèle écrit. Le modèle attendu est écrit **à la main, avant l'exécution**, dans la constante `CALIBRATION` de l'instrument :
 
@@ -93408,7 +93408,7 @@ Mesurer sur un outil suppose trois choses, dans cet ordre.
 Un événement y consomme une arête et en produit deux, dont une vers un atome frais : après `n` événements, il y a donc `n + 1` arêtes et `n + 1` atomes. Ce sont des nombres **calculés de tête**, pas relus depuis la sortie. Si le moteur s'écarte de ce modèle, aucune mesure du carnet n'est produite : la suite est déclarée invalide.
 
 Le contrôle ne valide pas l'adéquation du modèle au moteur réel ; il valide la cohérence interne du moteur avec le modèle. C'est le contrôle négatif que la suite des sections donne au lecteur.
-",,,,,,,,85e0e065674a0aea,,,,,,,,,,,,,,,
+",,,,,,,,0e5b216b81b5aa20,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,5114b8c1,code,fr,18940dc7280e85cf,"import pli5_engine
 
 # --- 1. Surface reellement exposee -------------------------------------------
@@ -93436,18 +93436,18 @@ for point in controle['points']:
     print(f""  {marque} {point['events']} evenement(s) : {point['quantity']:6s} attendu {point['expected']}, obtenu {point['got']}"")
 print('Controle de coherence passe :', controle['passed'])
 ",,,,,,,,18940dc7280e85cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,26dacb84,markdown,fr,4128bde13d605215,"### Lecture du résultat — l'alternative ouverte est là, et elle est cohérente
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,26dacb84,markdown,fr,cd4ebd039767d249,"### Lecture du résultat — l'alternative ouverte est là, et elle est cohérente
 
 Trois lectures, dans l'ordre où elles se décident.
 
 **La surface du moteur est plus large que le module, et l'instrument le montre.** Le module expose 15 noms ; la classe `HypergraphSystem` en expose **17** à elle seule, et les classes `Rule`, `Token`, `Event`, `Plot` en ajoutent d'autres. Une sonde limitée au module aurait conclu à tort que le moteur n'a pas d'API de graphe causal. Le dénombrement est rendu ligne par ligne, ce qui permet de vérifier *ce qui a été regardé* plutôt que de croire le verdict sur parole.
 
-**Le moteur propriétaire n'est pas sur cette machine.** La sonde cherche `wolframscript`, le noyau `WolframKernel` et le répertoire d'installation : les trois sont absents. L'alternative ouverte, elle, est installée (`setreplace` 0.2.0) et répond. L'instrument rend donc **`RECOVERABLE-LOCAL`**, et son motif le dit en clair : paquet MIT, sémantique `SetReplace` exacte, aucun moteur Wolfram requis. Ce verdict ne signifie pas « l'outil est faux » : il signifie que l'outil réel est présent et fonctionne, et que la voie propriétaire — qui demanderait un compte — ne l'est pas. C'est précisément la distinction que la règle SOTA impose : on n'écrit jamais `SOTA-OK` parce que le résultat nous arrange.
+**Le moteur propriétaire n'est pas sur cette machine.** La sonde cherche `wolframscript`, le noyau `WolframKernel` et le répertoire d'installation : les trois sont absents. L'alternative ouverte, elle, est installée (`setreplace` 0.2.0) et répond. L'instrument rend donc **`RECOVERABLE-LOCAL`**, et son motif le dit en clair : paquet MIT, sémantique `SetReplace` exacte, aucun moteur Wolfram requis. Ce verdict ne signifie pas « l'outil est faux » : il signifie que l'outil réel est présent et fonctionne, et que la voie propriétaire — qui demanderait un compte — ne l'est pas. C'est précisément la distinction que l'instrument applique : son verdict décrit l'outillage réellement présent, et non le résultat que l'on souhaiterait obtenir.
 
 **L'absence d'énumération multiway dans le moteur est un fait, pas un soupçon.** La recherche de surface (sur le module et sur chaque classe, sur des fragments de noms comme `multiway`, `all_event`, `branchial`) ne trouve **rien**. En revanche `set_replace_all` est présent : le moteur sait rendre *tous* les états suivants distincts d'un état donné. La brique qui manque n'est donc pas la capacité d'énumérer — elle est l'énumération **multiway** proprement dite, celle qui ferait évoluer non pas un chemin unique mais l'arbre des corrélations. Le carnet construit cette énumération à la main en section 4, et c'est cette construction — et non le moteur — qui fournit le témoin négatif.
 
 **Le contrôle de cohérence passe sur les six points.** Pour `n` = 1, 2 et 3 événements, le moteur donne exactement `n + 1` arêtes et `n + 1` atomes, comme le modèle écrit à la main l'annonçait. Le moteur est donc cohérent avec le modèle ; les mesures qui suivent ont le droit d'exister.
-",,,,,,,,4128bde13d605215,,,,,,,,,,,,,,,
+",,,,,,,,cd4ebd039767d249,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,02875574,markdown,fr,9efb37cd91076aa0,"## 3. Le rejeu : 1500 événements sur l'étoile
 
 Le témoin du carnet est un rejeu **déterministe** de 1500 événements sur l'étoile à quatre feuilles, avec la règle de l'annonce. Cette longueur n'est pas arbitraire : elle est la même dans les trois instruments, et elle est assez longue pour que la structure causale soit non triviale, assez courte pour que le rejeu tienne en quelques secondes.
@@ -93825,7 +93825,7 @@ def mesure_ambiguites(regle: str, etat_initial, n_evenements: int = 1500) -> dic
 
 
 print('Exercices a completer : mesure_multiway, seuil_de_non_reductibilite, mesure_ambiguites')",,,,,,,,4147233cc6d5bdfc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,94328554,markdown,fr,66ec1ee24b997a91,"## Références et provenance
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb,94328554,markdown,fr,1a394c047062064e,"## Références et provenance
 
 Chaque notion mobilisée dans ce carnet est adossée à une **copie archivée** dans le gisement partagé de la bibliographie (`G:\Mon Drive\MyIA\IA\Bibliographie IA`). Les chemins d'archive sont cités plus bas : les affirmations de ce carnet sont écrites **depuis ces copies**, jamais depuis un résumé, une page d'accueil ou un souvenir.
 
@@ -93841,7 +93841,7 @@ Chaque notion mobilisée dans ce carnet est adossée à une **copie archivée** 
 
 **Acquis couverts hors-mapping** : la signature de la règle témoin (degré entrant 2, degré sortant 4) ; le contrôle de cohérence par modèle écrit d'avance ; l'énumération complète des correspondances (témoin C2) ; l'égalité de deux reconstructions indépendantes du graphe causal (CC3a) ; l'ambiguïté de la reconstruction par différences d'états et son déchiffrement par le registre de jetons.
 
-**Cinq SOTA = cinq angles distincts** : formalisme et signature 2 2 → 4 2 (WPP §2.7 + §3.8) · multiway (WPP §2.7 + *Multiway Turing Machines*) · structure causale (WPP §6.5 + Gorard 2020) · moteur et fidélité de sa sémantique (paquet `setreplace` + `maxitg/SetReplace`) · portée physique de l'évolution hypergraphique (Gorard 2021). **Couverture = 5/5 = complète** pour la thématique du carnet.
+**Cinq angles distincts** : formalisme et signature 2 2 → 4 2 (WPP §2.7 + §3.8) · multiway (WPP §2.7 + *Multiway Turing Machines*) · structure causale (WPP §6.5 + Gorard 2020) · moteur et fidélité de sa sémantique (paquet `setreplace` + `maxitg/SetReplace`) · portée physique de l'évolution hypergraphique (Gorard 2021). **Couverture = 5/5 = complète** pour la thématique du carnet.
 
 **Une précision d'attribution** : l'appellation « règle de l'annonce » est **la nôtre** — elle sert à désigner la règle témoin sans la confondre avec les autres règles de la même signature. La source parle de « rules with signature 2 2 → 4 2 » et ne nomme pas cette règle-ci.
 
@@ -93859,7 +93859,7 @@ Chaque notion mobilisée dans ce carnet est adossée à une **copie archivée** 
 - Les trois instruments mobilisés sont des **organes du dépôt**, importés et exécutés par ce carnet, jamais réimplémentés : `scripts/hypergraph_rewrite/pli5_engine.py` (verdict d'outil et contrôle de cohérence), `scripts/hashlife/hypergraph_multiway.py` (énumération complète et exploration en largeur), `scripts/hashlife/causal_structure.py` (graphe causal et ambiguïté).
 - Les résultats de référence déjà committés, pour confronter le rejeu vivant, sont `scripts/hypergraph_rewrite/pli5_results.json` et `scripts/hashlife/causal_structure_results.json` ; le statut de l'outil et la fidélité de la sémantique du moteur sont documentés par `scripts/hypergraph/SETREPLACE-VERDICT.md` et `scripts/hypergraph_rewrite/ENGINE-VERDICT.md`.
 - Le rapprochement entre la mesure de la structure causale et les définitions de Gorard est déjà écrit dans `scripts/hashlife/GORARD-CAUSAL-BRIDGE.md`, sur les copies archivées citées ci-dessus.
-",,,,,,,,66ec1ee24b997a91,,,,,,,,,,,,,,,
+",,,,,,,,1a394c047062064e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb,e75e91cd,markdown,fr,29743f1c8dab0aff,"| [← 01 — Formes modulaires](01-formes-modulaires-sl2z-hecke.ipynb) | [Série Langlands](README.md) | [03 — Chaîne de modularité →](03-chaine-de-modularite-vers-fermat.ipynb) |
 ",,,,,,,,29743f1c8dab0aff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/05-szpiro-pasten-2026.ipynb,d81b5db2,markdown,fr,78965b123dbfc424,"# Szpiro : Pasten 2026 rend `N log log N` inconditionnel
@@ -125052,3 +125052,105 @@ Le même entretien donne la raison technique de ce que ce carnet appelle « le l
 C'est le trajet que ce carnet suit dans l'ordre de ses sections : `GrothendieckTopology` et `Sieve` en section 2, `Sheaf` en section 3, puis `Scheme.zariskiTopology` en section 5. Ce sont des objets construits pour la géométrie algébrique : la lecture intuitionniste vient après, et d'un autre, Lawvere. Le topos est un outil de géométrie avant d'être un modèle de théorie des ensembles ; ce carnet s'en tient là et ne développe pas la relecture logique. La marée montante produit donc ici un effet qu'elle ne visait pas : le mot que Serre opposait à Grothendieck dans la section précédente — *logique* — revient par les topos, mais de l'extérieur.
 
 *Source* : transcription hors dépôt, gisement partagé `G:\Mon Drive\MyIA\IA\Bibliographie IA\NumberTheory\` — `2026 - Jaimungal & Borcherds - Monster Group, String Theory, Moonshine (Theories of Everything, transcription YouTube xu15ZbxxnUQ).srt`, entretien <https://www.youtube.com/watch?v=xu15ZbxxnUQ>. L'anglais est donné tel que parlé, puis traduit ; la reconnaissance vocale écrit « Garthendieck », le nom est rétabli, et les horodatages sont ceux de la piste publique en-US. La transcription du gisement, elle, est inutilisable sur le passage cité : produite par Whisper large-v3-turbo en fenêtres de dix minutes, elle boucle à sa onzième jonction sur « you can do the topos » (01:49:58‑01:50:07) et superpose ensuite une traduction automatique française (01:50:00‑01:50:29) — d'où la citation prise sur la piste publique. Voir [#23988](https://github.com/jsboige/CoursIA/issues/23988).",,,,,,,,9642007b74f68d7f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,d9f94e84,markdown,fr,06148d4070d137cc,"### 5.6 bis — L'état de preuve : ce que `LeanRunner` ne montre pas
+
+La cellule précédente vérifie un théorème et rend un verdict (`SUCCES` ou erreur). C'est ce qu'il faut à un pipeline automatique, mais un verdict ne dit ni quels buts restaient ouverts, ni ce qu'une tactique a changé dans la preuve.
+
+[LeanInteract](https://github.com/augustepoiroux/LeanInteract) parle au **REPL Lean** plutôt que de lancer un `lean` par vérification. Il expose ce que `LeanRunner` ne peut pas produire : les buts avant une tactique, le statut de la preuve après, et les messages typés (`severity`, `data`). Il **complète** `LeanRunner`, il ne le remplace pas : les carnets qui passent déjà par lui continuent de le faire.
+
+Comparaison des informations exposées, du processus et du coût par requête, établie le 2026-12-04 (issue [#30431](https://github.com/jsboige/CoursIA/issues/30431)) :
+
+| | `LeanRunner` | `LeanInteract` |
+|---|---|---|
+| Sortie | verdict et messages en texte | buts, `proof_status`, messages typés |
+| Processus | un `lean --json` par vérification | un REPL vivant pendant la session |
+| Coût par requête | relance du binaire | quelques millisecondes après le démarrage |
+
+**Préparation, une seule fois hors du carnet.** Le REPL doit être construit pour la toolchain du projet. Le projet utilisé ici est celui de la série, `~/lean-projects/notebook_context`, le même que `LeanRunner` ; deux variables d'environnement déplacent ces chemins si besoin : `LEAN_INTERACT_PROJECT_DIR` et `LEAN_INTERACT_REPL_DIR`.
+",,,,,,,,06148d4070d137cc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,fa79a9d4,code,fr,4812b3cccad8243d,"# Section 5.6 bis - Demarrer le REPL Lean et lire les buts ouverts
+import os
+import time
+
+from lean_interact import Command, LeanREPLConfig, LeanServer, LocalProject, ProofStep
+from lean_interact.interface import LeanError
+
+# Memes conventions que lean_runner.py : projet de la serie, REPL preconstruit.
+project_dir = os.path.expanduser(
+    os.getenv(""LEAN_INTERACT_PROJECT_DIR"", ""~/lean-projects/notebook_context"")
+)
+repl_dir = os.path.expanduser(os.getenv(""LEAN_INTERACT_REPL_DIR"", ""~/repl""))
+
+if not os.path.isdir(project_dir):
+    raise RuntimeError(
+        f""Projet Lean introuvable : {project_dir}. Definir LEAN_INTERACT_PROJECT_DIR ""
+        ""ou preparer ~/lean-projects/notebook_context (voir Lean-01-Setup-Lean-Python).""
+    )
+
+# auto_build=False : les .olean deja construits sont utilises. Sans ce drapeau,
+# LocalProject lance un `lake build` complet du projet a la premiere requete.
+options = {""project"": LocalProject(directory=project_dir, auto_build=False)}
+if os.path.isdir(repl_dir):
+    # REPL deja construit : aucun acces reseau a l'execution.
+    options.update(local_repl_path=repl_dir, build_repl=False)
+else:
+    print(f""REPL local absent ({repl_dir}) : recuperation au premier usage (reseau)."")
+
+start = time.perf_counter()
+server = LeanServer(LeanREPLConfig(**options))
+
+# Un theoreme non prouve : le REPL rend ses buts ouverts (sorries).
+etat = server.run(
+    Command(cmd=""theorem ex_imp (p q : Prop) (hp : p) (h : p -> q) : q := by\n  sorry"")
+)
+duree = time.perf_counter() - start
+
+print(f""REPL pret en {duree:.2f} s"")
+print(""Buts ouverts :"")
+for but in etat.sorries:
+    print(f""  [etat {but.proof_state}] {but.goal}"")
+",,,,,,,,4812b3cccad8243d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,062c7d45,markdown,fr,40af1b504609a182,"Le REPL rend les buts d'une preuve non terminee. Une tactique s'applique ensuite sur l'un de ces buts, et le REPL rend le but suivant : c'est cette chaine, but apres but, que `LeanRunner` ne peut pas montrer.
+",,,,,,,,40af1b504609a182,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,a9c44f3d,code,fr,fada530b1b7de59d,"# Section 5.6 bis - Une tactique a la fois : le but avant, le but apres
+
+
+def montrer_etape(tactic: str, proof_state: int):
+    """"""Applique une tactique et affiche le statut et les buts qui restent.""""""
+    etape = server.run(ProofStep(tactic=tactic, proof_state=proof_state))
+    if isinstance(etape, LeanError):
+        print(f""  {tactic!r} -> erreur Lean :"")
+        print(f""      {etape.message}"")
+        return None
+    print(f""  {tactic!r} -> {etape.proof_status}"")
+    for but in etape.goals:
+        print(f""      but restant : {but}"")
+    return etape.proof_state
+
+
+depart = etat.sorries[0].proof_state
+apres_apply = montrer_etape(""apply h"", depart)
+montrer_etape(""exact hp"", apres_apply)
+
+print(""\nUne tactique qui ne s'applique pas rend le message de Lean, pas une paraphrase :"")
+montrer_etape(""intro n"", depart)
+",,,,,,,,fada530b1b7de59d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,14f37e84,markdown,fr,b8cf79c63c553be0,"#### Lecture du résultat
+
+- `apply h` ne ferme pas la preuve : il ramène le but `q` au but `p`, et le REPL le dit (`Incomplete: open goals remain`).
+- `exact hp` referme le dernier but (`Completed`, aucun but restant).
+- `intro n` échoue parce que le but n'a plus de liaison à introduire : le message est celui de Lean, tel quel.
+
+**Un piège mesuré** : `sorries == []` ne veut pas dire « prouvé ». Sur certains buts, une tactique rend une liste `sorries` vide **et** un `proof_status` de la forme `Incomplete: open goals remain`. Le signal fiable est `proof_status` et `goals`, jamais la seule liste `sorries`.
+",,,,,,,,b8cf79c63c553be0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,3d817b82,code,fr,5ac18273cd1b30ee,"# Section 5.6 bis - Messages typés : ce que Lean répond, avec sa severite
+
+controle = server.run(Command(cmd=""#check Nat.add_comm""))
+for message in controle.messages:
+    print(f""[{message.severity}] {message.data}"")
+
+faux = server.run(Command(cmd=""theorem faux (n : Nat) : n + 1 = n := by rfl""))
+print(f""\nErreur detectee : {faux.has_errors()}"")
+for erreur in faux.get_errors():
+    print(f""[{erreur.severity}] {erreur.data}"")
+",,,,,,,,5ac18273cd1b30ee,,,,,,,,,,,,,,,

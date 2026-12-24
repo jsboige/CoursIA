@@ -91,7 +91,7 @@ def load_github_token():
     return "GITHUB_ACCESS_TOKEN" in os.environ
 
 
-def test_repo(repo_key: str) -> dict:
+def run_repo(repo_key: str) -> dict:
     """
     Test LeanDojo on a specific repository.
 
@@ -240,7 +240,7 @@ def main():
         print("Set GITHUB_ACCESS_TOKEN in .env or use 'gh auth login'")
         sys.exit(1)
 
-    print(f"GitHub token: OK ({os.environ['GITHUB_ACCESS_TOKEN'][:10]}...)")
+    print("GitHub token: OK")
     print(f"Python: {sys.version.split()[0]}")
 
     # Parse command line arguments
@@ -275,7 +275,7 @@ def main():
     # Run tests
     results = {}
     for repo_key in repos_to_test:
-        results[repo_key] = test_repo(repo_key)
+        results[repo_key] = run_repo(repo_key)
 
     # Print summary
     print_summary(results)

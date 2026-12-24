@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19465,
-            "densite": 1622,
+            "prose_chars": 19506,
+            "densite": 1625,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20339,
-            "densite": 1694,
+            "prose_chars": 20380,
+            "densite": 1698,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {

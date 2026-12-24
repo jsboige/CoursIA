@@ -4,6 +4,8 @@
 
 Auto-generated: 2026-05-03 22:29
 
+Updated: 2026-12-23 — Ligne L3 de la table du 2026-06-12 : le run GPU committé avec le carnet QCPipeline-06 (#28418, 300 combinaisons, 4200 jours) rend **INCONCLUSIVE**, 1 paire symbole-horizon sur 75 au-dessus du seuil de 2 sigma alors que BEATS en demande 25 ; l'AUC médiane reste 0,509. Le 0/75 de juin venait d'un panier plus court (4141 jours). La lecture ne change pas : aucun signal de direction exploitable.
+
 Updated: 2026-12-22 — Ladder L1/L2 rejoué sur les jours de bourse américains (panier anti-biais construit du 2015-01-01 au 2026-05-04, 25 actifs, VIX exclu ; 2849 jours du 2015-01-02 au 2026-05-01 ; toutes les dates après 252 jours de chauffe sont jugées, en 5 fenêtres contiguës). Sur l'union des calendriers, les trous de week-end laissaient les seules cryptos en position sous pandas 3. L1 TSMOM : **NO BEATS**, Sharpe net -0,15 à 0,38 contre 1,13 au buy-and-hold (stress 252j : -0,67). L2 : **NO BEATS** 0/6, meilleur CS 252d 0,83 contre 1,14 (delta -0,31). Ces chiffres remplacent ceux des lignes L1 et L2 de la table du 2026-06-12 ; détail dans `docs/L1_tsmom.md` et `docs/L2_dual_momentum.md`.
 
 Updated: 2026-12-06 — M20 DLinear, prévision du rendement mensuel des six poches UCITS sous le canari (pré-inscription #30577, harnais #30756, ombre #29376, lane myia-po-2024:CoursIA-3) : **VOIDE_FUITE** — le placebo DLinear nourri de caractéristiques décalées de 3 mois bat la persistance à la conjonction §C sur deux poches (EVAE.PA p=0,039, EGRO.PA p=0,012) : la règle gelée vide l'expérience. Le modèle à jour rend 1 couple BEATS sur 12 (EGRO.PA vs persistance, p=0,011) et 11 INCONCLUSIVE ; ses edges de MSE (+1,7 % à +32,1 % vs momentum 13612W, +44,8 % à +62,9 % vs persistance) sont du même ordre que ceux du placebo (+10,5 % à +26,6 %, +49,7 % à +58,6 %) : l'avantage tient à une prévision resserrée près de zéro face à des baselines bruitées, pas à l'information du mois. Le sign-test cluster 6/6 (p=0,016) aux deux baselines ne se lit pas sous un placebo qui gagne. Aucune couche prévision sur le canari ; le verdict stratégie reste l'ombre de douze mois de #29376 ; voir section M20 ci-dessous.
@@ -14,7 +16,7 @@ Updated: 2026-10-04 — M13 Markov-Switching HAR revalidation cluster 7 actifs a
 
 Updated: 2026-10-03 — M18 TimesFM 2.5 revalidation cluster 7 actifs (Epic #1454, défrichage 3070) : **NO BEATS cluster vs log_har** (3/7 actifs BEATS — BTC, ETH, SOL — p=0,7734, les deux vues {1,5,10}/{1,5,22}) ; le « 5/6 BEATS » #14778 se reproduit exactement sur BTC/ETH mais ne généralise pas aux cinq actifs yfinance courts (~721 j) — aucun horizon NO BEATS, perte de puissance (profil M4). vs har_rv INCONCLUSIVE 5/7 (p=0,2266). Fix harnais au passage : manifeste vide en exit 0 depuis la refonte M16 de `_load_panel` (tuple non unpacké)
 
-Updated: 2026-12-22 — Panier RF / XGBoost rejoué (#33800) : **0 BEATS, 1 PERD, 51 INDÉCIS** sur les 52 couples actif × modèle et cinq fenêtres de test ; remplace « 18 BEATS, 32 FAILS » du 2026-05-06. Sur les quatre cryptos réunies, RF gagne 2,7 points sur la classe majoritaire, sans dépasser une règle de retournement d'un jour. Détail dans la section « Stage -1 ».
+Updated: 2026-12-22 — Panier RF / XGBoost rejoué (#33800) : **0 BEATS, 1 PERD, 51 INDÉCIS** sur les 52 couples actif × modèle et cinq fenêtres de test ; remplace « 18 BEATS, 32 FAILS » du 2026-05-06. Sur les quatre cryptos réunies, RF gagne 2,7 points sur la classe majoritaire ; aucun écart démontré avec une règle de retournement d'un jour. Détail dans la section « Stage -1 ».
 
 Updated: 2026-06-12 — Ladder #1409 verdicts consolidated; legacy SPY-single checkpoints marked ARCHIVED
 
@@ -1253,12 +1255,12 @@ Future trainings MUST use anti-bias panier (26 symbols, 7 asset classes) per Iss
 **0 BEATS, 1 PERD, 51 INDÉCIS**. Le verdict du 06/05/2026 (« 18 BEATS, 32 FAILS ») est remplacé.
 
 Une seule nuance, au niveau du groupe : sur les quatre cryptos réunies, la forêt aléatoire prévoit mieux que la
-classe majoritaire (+2,7 points). Une règle d'une ligne, sans apprentissage, fait aussi bien.
+classe majoritaire (+2,7 points). Entre elle et une règle d'une ligne, sans apprentissage, aucun écart n'est démontré.
 
 ### Ce qui est mesuré
 
 Chaque modèle prévoit si l'actif montera de plus de 0,1 % le lendemain. Les réglages sont ceux de mai : RF et XGBoost
-à 200 arbres de profondeur 8, 38 variables techniques, découpage en marche avant (`n_splits=5, gap=5`), fichiers
+à 200 arbres de profondeur 8, 37 variables techniques (35 pour VIX), découpage en marche avant (`n_splits=5, gap=5`), fichiers
 journaliers arrêtés au 04/05/2026. Trois choses changent dans la façon de juger :
 
 - **cinq fenêtres de test**, de septembre 2017 à mai 2026 pour la plupart des actifs, au lieu de quatre (#33563) ;
@@ -1325,18 +1327,32 @@ indicateurs de volume.
 | *Exploratoire* : règle de retournement contre la même référence | +2,4 | 0,005 |
 | *Exploratoire* : RF contre la règle de retournement | +0,2 | 0,77 |
 | *Exploratoire* : XGBoost contre la règle de retournement | −1,5 | 0,043 |
+| *Exploratoire* : RF contre « jamais de hausse » | +2,5 | 0,001 |
+| *Exploratoire* : règle de retournement contre « jamais de hausse » | +2,3 | 0,027 |
+| *Exploratoire* : XGBoost contre « jamais de hausse » | +0,8 | 0,32 |
 
 La règle de retournement tient en une phrase : si l'actif a monté de plus de 0,1 % aujourd'hui, prévoir que non demain,
-et l'inverse. Elle n'apprend rien. La forêt aléatoire donne la même prévision qu'elle 60 à 69 % des jours, et ne la dépasse pas de
-façon mesurable. Il y a donc un signal sur ces dates, mais rien ne montre que l'apprentissage y ajoute quelque chose.
+et l'inverse. Elle n'apprend rien. La forêt aléatoire donne la même prévision qu'elle 60 à 69 % des jours.
 
-Les trois lignes exploratoires ont été calculées **après** avoir vu le résultat : elles décrivent, elles ne confirment
-pas. Et il s'agit d'exactitude sur le sens du lendemain : ni rendement, ni frais. Les quatre cryptos bougent souvent
-ensemble, ce qui vaut moins que quatre preuves séparées.
+Entre les deux, **aucun écart n'est démontré** : +0,2 point, p = 0,77. Cela ne prouve pas qu'elles se valent. Avec ces
+données, un écart de moins de 2,2 points passerait inaperçu (80 % de puissance), dans un sens comme dans l'autre. Il y a donc
+un signal sur ces dates, mais rien ne montre que l'apprentissage y ajoute quelque chose.
+
+Trois limites à garder en tête :
+
+- **Les six lignes exploratoires ont été calculées après avoir vu le résultat.** Elles décrivent, elles ne confirment pas.
+  Le détail est dans `scripts/results/panier_postfix_replay/crypto_exploration.json`.
+- **Le groupe des cryptos n'est pas une découverte indépendante.** Le tableau de mai l'avait déjà fait remarquer, sur presque les
+  mêmes dates. La p de 0,0005 dit que le gain tient sur ces dates ; elle ne le vérifie pas sur des dates nouvelles.
+- **Quatre cryptos ne font pas quatre preuves.** Elles bougent souvent ensemble, et elles ne sont réunies toutes les quatre que
+  sur 944 des 2 470 dates ; les autres jours, la moyenne porte sur une à trois cryptos.
+
+Enfin, il s'agit d'exactitude sur le sens du lendemain : ni rendement, ni frais.
 
 ### À retenir pour le cours
 
-- Comparer un modèle à une **règle simple**, pas seulement à la classe majoritaire : ici, c'est elle qui explique le gain.
+- Comparer un modèle à une **règle simple**, pas seulement à la classe majoritaire : ici, aucun écart n'est démontré entre les
+  deux.
 - Un écart positif n'est pas un résultat : il faut plusieurs graines, un test, et une correction quand on compare
   52 couples.
 - La phrase de mai, « XGBoost > RF for crypto », ne tient pas : c'est RF qui se distingue, et XGBoost reste indécis.
@@ -1347,6 +1363,12 @@ Rejouer : `python scripts/replay_panier_baselines.py --data-dir <dossier des fic
 `python scripts/explore_panier_crypto.py` pour les lignes exploratoires. Résultats complets, versions et empreintes des
 fichiers : `scripts/results/panier_postfix_replay/`. Avec les quatre fenêtres et le critère d'origine, le rejeu retrouve
 18 cellules positives sur 50, dont 15 des 18 publiées ; les versions des bibliothèques de mai n'ont pas été notées.
+
+**Un écart reste sans explication.** Pour BTC, LTC et XRP, la part de la classe majoritaire recalculée diffère de celle de mai
+(0,5013 contre 0,5000 ; 0,5190 contre 0,5184 ; 0,5017 contre 0,5026), alors qu'elle est identique pour ETH. Cela correspond à
+deux jours de test sur 1 576 pour BTC, un sur 1 576 pour LTC et un sur 1 156 pour XRP. Le retrait du dernier jour, un arrêt au
+1er mai, un départ en 2018 et l'autre jeu de fichiers crypto du dépôt ne redonnent pas les valeurs de mai. L'écart est trop
+petit pour changer un verdict, mais sa cause n'est pas établie.
 
 ## POST-FIX Verdict (2026-05-05) — DEFINITIVE
 

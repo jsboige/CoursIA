@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one", "xor_coloring")
+                  "bug_plus_one", "xor_coloring", "aic")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1926,6 +1926,69 @@ class InferenceSolver:
                                         grid_after=grid_to_string(self.grid))
         return None
 
+    def _aic(self) -> Optional[Step]:
+        """Chaine alternant liens forts et faibles entre candidats individuels.
+
+        Les extremites d'une chaine commencant et finissant par un lien fort
+        ne peuvent etre toutes deux fausses. Un candidat incompatible avec les
+        deux est donc eliminable. Le parcours borne a neuf liens conserve au
+        plus un chemin par etat : il est correct mais ne promet pas d'exhaustivite.
+        """
+        Node = Tuple[int, int, int]
+        nodes: Set[Node] = {(r, c, v) for r in range(9) for c in range(9)
+                            if not self.grid[r][c] for v in self.cands[r][c]}
+        strong: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+        weak: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+
+        def connect(graph: Dict[Node, Set[Node]], a: Node, b: Node) -> None:
+            graph[a].add(b)
+            graph[b].add(a)
+
+        def incompatible(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        for node in nodes:
+            r, c, value = node
+            weak[node].update((r, c, v) for v in self.cands[r][c] if v != value)
+            weak[node].update((pr, pc, value) for pr, pc in _peers(r, c)
+                              if (pr, pc, value) in nodes)
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if not self.grid[r][c] else []
+                if len(values) == 2:
+                    connect(strong, (r, c, values[0]), (r, c, values[1]))
+        for _, unit in self._all_units():
+            for value in range(1, 10):
+                positions = [(r, c, value) for r, c in unit
+                             if (r, c, value) in nodes]
+                if len(positions) == 2:
+                    connect(strong, positions[0], positions[1])
+
+        for start in sorted(nodes):
+            queue = [(start, True, [start])]
+            visited = {(start, True)}
+            for current, want_strong, path in queue:
+                if len(path) > 9:
+                    continue
+                for neighbor in sorted(strong[current] if want_strong else weak[current]):
+                    state = (neighbor, not want_strong)
+                    if neighbor in path or state in visited:
+                        continue
+                    new_path = path + [neighbor]
+                    visited.add(state)
+                    if want_strong and len(new_path) >= 4:
+                        for target in sorted(nodes - set(new_path)):
+                            if incompatible(target, start) and incompatible(target, neighbor):
+                                r, c, value = target
+                                self.cands[r][c].remove(value)
+                                return Step(0, "aic", f"chaine {new_path}",
+                                            eliminations=[target],
+                                            grid_after=grid_to_string(self.grid))
+                    queue.append((neighbor, not want_strong, new_path))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1969,6 +2032,7 @@ class InferenceSolver:
             "avoidable_rectangle": self._avoidable_rectangle,
             "bug_plus_one": self._bug_plus_one,
             "xor_coloring": self._xor_coloring,
+            "aic": self._aic,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]
