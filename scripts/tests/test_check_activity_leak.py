@@ -759,7 +759,7 @@ class TestDiffParity(unittest.TestCase):
         """
         _added, files, incidents = scan_diff("11bf7a9b8^...11bf7a9b8")
         self.assertIn(
-            "MyIA.AI.Notebooks/ML/PythonDonnees/"
+            "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/"
             "notebooks/1.1-Python_pour_la_Data_Science.ipynb",
             files,
         )
