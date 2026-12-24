@@ -99,9 +99,9 @@ Révision de **forme** : la seule ligne du tableau des renommages a été actual
 | `MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/research.ipynb` | QuantConnect | 2/6 | 2026-06-02 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/quantbook.ipynb` | QuantConnect | 3/7 | 2026-05-12 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/RL-Portfolio/quantbook.ipynb` | QuantConnect | 3/10 | 2026-07-02 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb` | QuantConnect | 1/5 | 2026-06-02 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` | QuantConnect | 1/5 | 2026-06-02 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-04-Long-Short-Harvest-Python.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-05-Macro-Factor-Rotation-Python.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/quantbook.ipynb` | QuantConnect | 2/10 | 2026-06-02 |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | SymbolicAI | 23/25 | 2026-07-16 |
 
