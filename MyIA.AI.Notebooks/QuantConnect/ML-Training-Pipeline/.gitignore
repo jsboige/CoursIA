@@ -2,6 +2,16 @@
 checkpoints/
 outputs/
 
+# Results descended from QuantConnect/.gitignore (#34244) : les agrégats JSON
+# commités restent visibles, les séries brutes restent ignorées (type 2).
+results/*
+scripts/results/*
+!results/**/*.json
+!scripts/results/**/*.json
+
+# Le *.csv nu de QuantConnect/.gitignore, reposé ici pour shadow/ uniquement (#34244).
+shadow/*.csv
+
 # Python
 __pycache__/
 *.pyc
