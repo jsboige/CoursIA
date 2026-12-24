@@ -162,6 +162,31 @@ def test_union_comment_only_edit_selects_nothing(dispatch_mod, manifest,
     assert declared == set() and lakes == []
 
 
+def test_unquoted_union_line_is_still_a_declaration(dispatch_mod, manifest,
+                                                    moved_lake):
+    """Retirer les quotes d'une ligne de l'union reste une declaration."""
+    changed, head, base = moved_lake
+    quoted = f"'{OLD_HOME}/lakefile.lean'"
+    assert quoted in base[WORKFLOW]
+    base = {**base, WORKFLOW: base[WORKFLOW].replace(quoted, quoted[1:-1])}
+    declared, _ = _designated(dispatch_mod, changed, manifest, head, base)
+    assert declared == {"sudoku"}
+
+
+def test_removed_lake_keeps_full_self_cover(dispatch_mod, manifest,
+                                            moved_lake):
+    """Un lac retire du manifeste n'est porte par aucune entree restante :
+    sans ce cas, la matrice entiere serait sautee."""
+    _, head, _ = moved_lake
+    old = json.loads(head[MANIFEST])
+    old["lakes"].append({**old["lakes"][0], "lake": "lac_retire"})
+    declared, lakes = _designated(dispatch_mod, [MANIFEST], manifest, head,
+                                  {MANIFEST: json.dumps(old)})
+    assert declared is None
+    assert lakes == [e["lake"] for e in manifest["lakes"]
+                     if not dispatch_mod.leg_suspended(e)]
+
+
 @pytest.mark.parametrize("path, old, new", [
     # une etape, une condition ou un declencheur du gate lui-meme
     (WORKFLOW, "timeout-minutes: 10", "timeout-minutes: 11"),

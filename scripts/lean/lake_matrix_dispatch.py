@@ -184,16 +184,23 @@ def invalid_cache_flags(manifest: dict) -> list[str]:
 # manifeste. Toute autre difference (une etape, une condition, une cle de
 # premier niveau du manifeste, un autre fichier du gate) garde le
 # self-cover complet, de meme qu'une base illisible (fail-CLOSED).
+#
+# RETIRER un lac du manifeste n'est pas declaratif : aucun lac restant ne
+# porte la difference, donc aucune jambe ne partirait, alors que d'autres
+# lacs peuvent dependre de celui qui disparait. Une entree retiree garde
+# le self-cover complet.
 
 MATRIX_WORKFLOW = ".github/workflows/lean-ci-matrix.yml"
 MANIFEST_PATH = "scripts/lean/ci_lakes.json"
 DECLARATIVE_GATE_FILES = frozenset({MATRIX_WORKFLOW, MANIFEST_PATH})
 
-# Une ligne de l'union : un element de liste YAML entre quotes qui designe
-# un chemin de carnets. Les chemins du gate lui-meme (`.github/...`,
+# Une ligne de l'union : un element de liste YAML, avec ou sans quotes, qui
+# designe un chemin de carnets. Les chemins du gate lui-meme (`.github/...`,
 # `scripts/...`) n'en font pas partie : les retirer change le
 # declenchement du gate, pas la declaration d'un lac.
-_UNION_LINE = re.compile(r"^\s*-\s+(['\"])!?MyIA\.AI\.Notebooks/[^'\"]+\1\s*$")
+_UNION_LINE = re.compile(
+    r"^\s*-\s+(?:(['\"])!?MyIA\.AI\.Notebooks/[^'\"]+\1"
+    r"|MyIA\.AI\.Notebooks/[^\s'\"#]+)\s*$")
 
 
 def _workflow_skeleton(text: str) -> list[str]:
@@ -234,6 +241,8 @@ def declarative_gate_lakes(changed: list[str], manifest: dict,
         ignored = {"lakes", "_comment"}
         if ({k: v for k, v in old.items() if k not in ignored}
                 != {k: v for k, v in manifest.items() if k not in ignored}):
+            return None
+        if set(old_lakes) - {e["lake"] for e in manifest["lakes"]}:
             return None
         designated |= {e["lake"] for e in manifest["lakes"]
                        if old_lakes.get(e["lake"]) != e}
