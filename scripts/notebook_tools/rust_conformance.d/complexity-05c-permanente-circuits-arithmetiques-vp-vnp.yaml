@@ -16,14 +16,17 @@
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb
   measures:
+    # Corrigé à la main : la ligne « Imports OK : math, random, itertools » nomme des
+    # modules Python sans équivalent Rust (portage std seul) ; le texte est comparé
+    # strictement à partir de la ligne suivante.
     - id: c4_text
-      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      description: "Sortie de la cellule 4 hors liste des imports Python, texte identique au jumeau"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 4
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*Imports OK[^\\n]*\\n\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           cell: 4
