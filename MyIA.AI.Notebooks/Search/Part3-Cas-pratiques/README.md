@@ -32,7 +32,7 @@ Un algorithme compris sur un exemple jouet n'est pas encore un algorithme maîtr
 |----------|----------|
 | `ModuleNotFoundError: minizinc` | `pip install minizinc` — nécessaire pour App-5 (Timetabling) et App-8 (MiniZinc). Requiert aussi l'installation du solver MiniZinc |
 | `ModuleNotFoundError: optuna` | `pip install optuna` — nécessaire pour App-18 (Hyperparameter Tuning) |
-| `ModuleNotFoundError: rustuna` | `pip install rustuna` — nécessaire pour App-18c (Rustuna vs Optuna) ; statut expérimental, wheel `win_amd64`/`manylinux` cp311-abi3 |
+| `ModuleNotFoundError: rustuna` | `pip install rustuna==0.3.1` — nécessaire pour App-18c (Rustuna vs Optuna) ; version épinglée (le défaut de `best_trial` de la 0.1.0 est corrigé en 0.3.1), wheel `win_amd64`/`manylinux` cp311-abi3 |
 | `ModuleNotFoundError: pbefs` | PBeFS n'est **pas publié sur PyPI** : `pip install "pbefs @ git+https://github.com/dmeoli/PBeFS@fffa2f3d6c3afdea83af341e0f2673a8ee0a2d40"` — exige un compilateur C++20 ; sous Windows, ce commit ne compile pas avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée) : passer par WSL/Linux — nécessaire pour App-27 |
 | `ModuleNotFoundError: pygad` | `pip install pygad` — nécessaire pour App-9/10 (EdgeDetection, Portfolio) |
 | App-9-CSharp/10-CSharp (.NET) : kernel non disponible | Installer .NET Interactive : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
@@ -163,7 +163,7 @@ L'[extension de validité statistique](App-02-GraphColoring-Statistical-Validity
 
 ### Autour de 5 — HyperparameterTuning
 
-Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (bug `best_trial` mesuré). Prérequis en plus : `rustuna` (statut expérimental).
+Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (défaut de `best_trial` de la 0.1.0, corrigé en 0.3.1). Prérequis en plus : `rustuna==0.3.1`.
 
 ---
 
