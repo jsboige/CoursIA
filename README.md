@@ -801,10 +801,16 @@ promis.
 
 - **Corpus de traduction** : [`translations/`](translations/README.md) porte un
   CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
-  français cellule par cellule ; les colonnes cibles restent vides tant que le
-  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  français cellule par cellule. Les colonnes cibles ne sont pas toutes vides :
+  `text_en` est remplie en partie dans plusieurs CSV et `text_ru` dans deux,
+  des tranches livrées avant la suspension des 2026-11-01 ; le moteur de
+  traduction existe mais reste verrouillé. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
-  schéma.
+  schéma. Le moteur est présenté dans
+  [`docs/translation-engine.md`](docs/translation-engine.md).
+- **Crédit** : le moteur de traduction d'Argumentum, développé par jsboige,
+  est la base de la couche de traduction de CoursIA — voir
+  [`docs/translation-engine.md`](docs/translation-engine.md).
 - **Documents déjà bilingues** : des README de sous-série ou de dossier existent
   en anglais à côté de leur version française (`README.en.md`), là où un dossier
   a été traduit — par exemple
