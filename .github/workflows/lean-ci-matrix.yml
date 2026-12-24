@@ -124,6 +124,11 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/**.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
+      # #24183 : jeux repetes et jeux de programmes, sortis du lake gametheory.
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lake-manifest.json'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
       # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
@@ -480,6 +485,11 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/**.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain'
+      # #24183 : jeux repetes et jeux de programmes, sortis du lake gametheory.
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/**.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lake-manifest.json'
       # Contrat certifie SocialChoice (herite du wrapper lean-social-choice.yml
       # supprime, #17374) : le manifeste certifie est un declencheur du lake.
       # T3 #24183 : lib descendue vers SocialChoice/social_choice_core_lean.
