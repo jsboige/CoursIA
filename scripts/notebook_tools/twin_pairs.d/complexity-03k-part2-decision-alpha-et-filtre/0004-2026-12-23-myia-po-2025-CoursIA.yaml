@@ -8,6 +8,6 @@ rust_sha: 4a6a64b1109f081fface2c3684fcc103f108e375
 content_rust_sha: 5c37e69e0805d986793125943f67f4e14392ed1163b95e16f60131d108b6d8c0
 reason: Lecture des sources et sorties textuelles Python, C# et Rust ; les mesures
   combinatoires du registre sont identiques, les tirages C# different et les tableaux
-  aleatoires Python/Rust compares concordent. Les SVG Rust ne sont pas verifies visuellement
-  ; ce controle reste une porte distincte avant ouverture de PR.
+  aleatoires Python/Rust compares concordent. Les deux figures SVG Rust (cellules 9 et 24)
+  ont ete relues apres rendu local en PNG (resvg) le 2026-12-24.
 audit_kind: manual
