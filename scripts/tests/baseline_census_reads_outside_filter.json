@@ -1208,6 +1208,11 @@
     },
     {
       "test": "scripts/tests/test_lake_matrix_dispatch.py",
+      "path": ".github/actions/lean-build/action.yml",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lake_matrix_dispatch.py",
       "path": "MyIA.AI.Notebooks/GameTheory/lean_game_defs/lakefile.toml",
       "resolution": "racine"
     },
