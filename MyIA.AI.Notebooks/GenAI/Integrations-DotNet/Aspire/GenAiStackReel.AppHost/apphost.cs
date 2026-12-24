@@ -29,7 +29,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 // Remontee depuis le cwd : compter des ".." fixes depuis GenAiStackReel.AppHost
 // (4 niveaux = MyIA.AI.Notebooks, pas la racine) a deja fait monter des
-// bind mounts vides (ModuleNotFoundError: lazy_model, #34402). La racine
+// bind mounts vides (module Python absent quand le montage est vide, #34402). La racine
 // porte BOTH MyIA.AI.Notebooks et docker-configurations.
 string FindRepoRoot()
 {
