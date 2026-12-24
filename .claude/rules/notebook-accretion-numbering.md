@@ -104,8 +104,8 @@ Le numero libre le plus haut pris par disponibilite est le tell « numero d'oppo
 
 Quand une branche est trop epaisse pour se lire, l'autre sortie que la fusion du §4 est la **descente en sous-serie**. Elle obeit a trois conventions :
 
-1. **Le dossier porte le numero de son palier** (`ICT-07-<Sujet>/`), et un **capstone** occupe a la racine le numero nu de ce palier. Il presente la sous-serie et en reprend les resultats. Une descente ne laisse donc **aucun trou** a la racine : une PR de descente livre le capstone, ou nomme avant le merge l'issue qui le portera (decision user du 2026-09-25).
-2. **Dans le dossier, les membres gardent leur nom.** L'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
+1. **La descente prend la forme des sous-series de sa serie** (mandat du mainteneur du 2026-12-14). Le dossier et ses membres se nomment comme les autres sous-series de la serie : la forme se **mesure** dans la serie, elle ne se prescrit pas — `GameTheory/Coalitions/` avec des `Coalitions-01-…` a cote d'un `Search/Part1-Foundations/` avec des `Search-01-…` coexistent sur `main`. Ce qui ne se discute pas : un **capstone** occupe a la racine le numero nu du palier ; il presente la sous-serie et en reprend les resultats. Une descente ne laisse donc **aucun trou** a la racine : une PR de descente livre le capstone, ou nomme avant le merge l'issue qui le portera (decision user du 2026-09-25). L'absence de numero dans le nom du repertoire ne dispense en rien de l'escalier.
+2. **Dans le dossier, les membres portent la forme de la sous-serie** : ils gardent leur nom (`Search/Part1-Foundations/Search-01-…`) ou ils prennent le prefixe propre de la sous-serie et sa numerotation propre (`GameTheory/Coalitions/Coalitions-01-…`, `GameTheory/SocialChoice/ChoixSocial-01-…`). Dans les deux cas l'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
 3. **Les carnets d'un meme objet forment un seul dossier**, en escaliers nommes derriere un capstone, plutot que plusieurs dossiers freres.
 
 **Deux formes de sous-serie, deux places pour l'escalier** (mandat du mainteneur du 2026-12-02, precise le 2026-12-04, #29933) :
@@ -124,7 +124,7 @@ La numerotation est **la lecture d'un cheminement**. Deux consequences sur une s
 - un numero eleve pose « a la fin par defaut » est le tell « numero d'opportunite » du §3 : il redescend dans l'accretion du numero qui introduit son substrat, sa mesure ou son objet ;
 - un carnet sans numero recoit une place : un numero du parcours, une accretion, ou une sous-serie derriere un capstone numerote.
 
-Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02).
+Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02). La forme du dossier et de ses membres, mesuree par serie : [notebook-renumbering-detail.md §9](../../docs/reference/notebook-renumbering-detail.md#9-la-forme-de-la-descente-se-lit-dans-la-serie-2026-12-14).
 
 ## 5. Protocole (HARD, l'ordre compte)
 
