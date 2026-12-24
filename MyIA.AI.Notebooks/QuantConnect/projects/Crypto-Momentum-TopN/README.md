@@ -4,6 +4,8 @@ Lundi matin, le classement donne +30 %, +15 % et 0 % aux trois premiers. À comb
 
 Ce calcul associe deux décisions. Le classement relatif désigne les candidats. Leur progression absolue détermine quelles places seront occupées. Pour découvrir ce que chaque décision apporte, on peut inverser le classement ou supprimer le seuil de progression en gardant les dates et les cours.
 
+On parle de momentum **en coupe** : la stratégie compare plusieurs actifs à une même date, au lieu de suivre la tendance d’un seul. La question posée est simple. Détenir chaque semaine les plus forts bat-il BTC détenu, ou le panier entier détenu à parts égales ?
+
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
@@ -20,7 +22,7 @@ Le classement peut faire sortir un actif encore en hausse si un autre le dépass
 
 ## Résultats — choisir avant de voir la suite
 
-Le [protocole de simulation](https://github.com/jsboige/CoursIA/issues/20214) essaie trois horizons et deux tailles de portefeuille. La première décision rapportée tombe le 1er janvier 2018 après initialisation. Chaque configuration parcourt la fenêtre entière une seule fois. La coupure du 1er janvier 2022 sépare les 1 460 jours de développement des 1 642 jours d’évaluation, jusqu’au 30 juin 2026.
+Le [protocole de simulation](https://github.com/jsboige/CoursIA/issues/20214) (#20214, sur le modèle commun de la ligue de stratégies, #19821) a été écrit avant le premier backtest. Il essaie trois horizons (14, 28 et 56 barres) et deux tailles de portefeuille (2 et 3 places). La première décision rapportée tombe le 1er janvier 2018 après initialisation. Chaque configuration parcourt la fenêtre entière une seule fois. La coupure du 1er janvier 2022 sépare les 1 460 jours de développement (2018-01-02 au 2021-12-31) des 1 642 jours d’évaluation, jusqu’au 30 juin 2026. Seule la seconde période porte le verdict : sans période hors échantillon distincte, un verdict `BEATS` ne peut pas se poser (arbitrage c.6092954192 sur la PR #19599).
 
 Cachez les colonnes de droite. Le Sharpe le plus élevé en développement désigne `L14N2`, soit 14 barres et deux places. À égalité au centième, l’horizon le plus long puis le plus grand panier auraient prévalu. Ouvrez maintenant la suite du tableau.
 
@@ -35,9 +37,9 @@ Cachez les colonnes de droite. Le Sharpe le plus élevé en développement dési
 | BTC détenu | 0,80 | 0,36 | 5,4 % | −67,0 % |
 | Panier équipondéré | 0,54 | 0,14 | −11,7 % | −67,4 % |
 
-Le dernier du premier classement, `L56N2`, devient premier. L’adopter à la lecture de ce tableau reviendrait à utiliser les données d’évaluation pour un nouveau choix. Une autre période indépendante serait alors nécessaire pour le tester.
+Le classement s’inverse d’une période à l’autre. Les deux premiers du développement, `L14N2` et `L14N3`, finissent parmi les trois derniers. Le dernier du premier classement, `L56N2`, devient premier. L’adopter à la lecture de ce tableau reviendrait à utiliser les données d’évaluation pour un nouveau choix. Une autre période indépendante serait alors nécessaire pour le tester.
 
-Le réglage retenu passe de 0,91 à 0,22 de Sharpe. Il termine derrière BTC détenu et légèrement devant le panier à parts égales. Son recul maximal atteint 84,3 % après la coupure, contre 83,7 % avant. La comparaison donne **`NO BEATS`**. Même le signe de l’écart à BTC change entre 2023–2024 et les dix-huit mois suivants.
+Le réglage retenu passe de 0,91 à 0,22 de Sharpe. Il termine derrière BTC détenu et légèrement devant le panier à parts égales. Son recul maximal atteint 84,3 % après la coupure, contre 83,7 % avant. La comparaison donne **`NO BEATS`** : aucun des deux écarts n’est significatif. Même le signe de l’écart à BTC change entre 2023–2024 et les dix-huit mois suivants.
 
 | Différence de Sharpe de `L14N2` | Écart | IC 95 % | p | p corrigée | 2022 | 2023-2024 | 2025 → 2026-06 |
 |---|---|---|---|---|---|---|---|
@@ -47,7 +49,7 @@ Le réglage retenu passe de 0,91 à 0,22 de Sharpe. Il termine derrière BTC dé
 <details>
 <summary>Vérifier la sélection, les écarts et les critères statistiques</summary>
 
-Le Sharpe de comparaison utilise un taux nul et 365 jours par an. Les intervalles reposent sur 10 000 tirages de blocs circulaires de 21 jours, graine 18921. La correction de Holm porte sur les deux témoins hors échantillon. Tous deux sont calculés sans frais. La stratégie paie les frais du modèle de courtage.
+Le Sharpe de comparaison utilise un taux nul et 365 jours par an. Les intervalles reposent sur 10 000 tirages de blocs circulaires de 21 jours, graine 18921. La correction de Holm porte sur les deux témoins hors échantillon. Tous deux sont calculés sans frais, sur les clôtures que reçoit l’algorithme ; le script d’analyse vérifie que ces séries sont identiques d’un essai à l’autre. La stratégie paie les frais du modèle de courtier Bitfinex de LEAN.
 
 Le protocole demande, face à chaque témoin, un écart positif avec probabilité corrigée inférieure à 0,05, un avantage conservé à frais doublés, deux sous-périodes positives sur trois et quatre autres configurations positives sur cinq. Les deux probabilités corrigées de 0,89 rendent inutile l’essai à frais doublés.
 
@@ -59,13 +61,13 @@ Le protocole demande, face à chaque témoin, un écart positif avec probabilit�
 | `L56N2` | +0,38 | +0,60 |
 | `L56N3` | +0,24 | +0,46 |
 
-En développement, les écarts de `L14N2` valaient +0,11 contre BTC et +0,36 contre le panier, avec des probabilités brutes de 0,43 et 0,14. Sur la fenêtre entière, les statistiques propres au moteur QC indiquent un Sharpe de 0,72, une croissance annualisée de 15,5 % et un recul maximal de 94,0 %. Cette fenêtre et cette convention diffèrent de celles du verdict.
+En développement, les écarts de `L14N2` valaient +0,11 contre BTC et +0,36 contre le panier, avec des probabilités brutes de 0,43 et 0,14 : là non plus, rien de significatif. Sur la fenêtre entière, les statistiques propres au moteur QC indiquent un Sharpe de 0,72, une croissance annualisée de 15,5 % et un recul maximal de 94,0 %. Cette fenêtre et cette convention diffèrent de celles du verdict.
 
 </details>
 
 ## Mesures — séparer le classement du filtre
 
-Le contrôle `bottom` commence par les deux plus faibles. Si aucun ne monte, les deux places restent libres. Le compte passe ainsi environ 72 % du temps en liquidités. Son moindre recul s’explique en partie par une moindre exposition. Le contrôle `nofilter` prend les deux premiers même quand tous les cours reculent. Face à cette variante, le seuil positif améliore le Sharpe dans chacune des trois sous-périodes, avec un intervalle global qui inclut zéro.
+Le contrôle `bottom` commence par les deux plus faibles. Si aucun ne monte, les deux places restent libres. Le compte passe ainsi environ 72 % du temps en liquidités. Son moindre recul s’explique en partie par une moindre exposition. Son Sharpe de développement (0,78) reste proche de celui de `L14N2` (0,91) : sur cette période, une fois le filtre appliqué, le classement ne sépare guère les plus forts des plus faibles. Le contrôle `nofilter` prend les deux premiers même quand tous les cours reculent. Face à cette variante, le seuil positif améliore le Sharpe dans chacune des trois sous-périodes, avec un intervalle global qui inclut zéro : l’écart reste descriptif.
 
 <details>
 <summary>Comparer les deux contrôles aux mêmes dates</summary>
@@ -93,7 +95,7 @@ Le graphique `shadow` de [main.py](main.py) enregistre avant décision la valeur
 
 Pour interpréter les compteurs, suivez `held` à la fin de `_rebalance`. Cette variable mémorise les actifs sélectionnés après envoi des ordres. Les jours en dollars et le nombre moyen de positions décrivent donc les cibles retenues. Seul le journal des exécutions permet de contrôler les quantités réellement détenues.
 
-La sélection de l’univers pose une autre difficulté. La sonde conserve les paires dont l’historique s’étend du 1er novembre 2017 au 30 juin 2026. Savoir dès 2018 qu’une paire disparaîtra en 2025 suppose de connaître l’avenir. La stratégie et l’indice partagent cette sélection de survivants. Dans la comparaison avec BTC seul, elle peut avantager la stratégie.
+La sélection de l’univers pose une autre difficulté. La sonde conserve les paires dont l’historique s’étend du 1er novembre 2017 au 30 juin 2026. Savoir dès 2018 qu’une paire disparaîtra en 2025 suppose de connaître l’avenir. La stratégie et l’indice partagent cette sélection de survivants. Dans la comparaison avec BTC seul, elle peut avantager la stratégie. La liste des candidates, elle, a été fixée avant toute mesure : les plus grosses cryptomonnaies du début 2018 cotées en dollars sur Bitfinex.
 
 <details>
 <summary>Retrouver les exclusions et les lacunes du flux</summary>
@@ -107,9 +109,15 @@ La sonde du 10 octobre 2026 utilise `Market.BITFINEX` et désactive la recopie d
 | XLM | première barre le 2018-05-02 |
 | OMG | dernière barre le 2025-07-16 |
 
-Les plus grands écarts entre barres atteignent huit jours sur BTC, ETH, LTC et ETC, contre trois jours au plus pour les paires cotées plus tard. La sonde ne date pas le plus grand écart. La simulation ordinaire autorise la recopie du dernier cours. Un univers recomposé chaque année demanderait aussi les capitalisations connues à chaque date.
+Les plus grands écarts entre barres atteignent huit jours sur BTC, ETH, LTC et ETC, contre trois jours au plus pour les paires cotées plus tard. La sonde ne date pas le plus grand écart. Les quatre premières paires sont exactement celles qui étaient cotées avant août 2016 : le trou de huit jours précède donc, selon toute vraisemblance, la fenêtre de mesure. La simulation ordinaire autorise la recopie du dernier cours. Un univers recomposé chaque année demanderait aussi les capitalisations connues à chaque date.
 
 </details>
+
+## Ce que la mesure ne dit pas
+
+- **La pire baisse reste énorme** : −84,3 % hors échantillon et −83,7 % en développement pour `L14N2`. Le filtre de tendance ne protège pas d’une baisse qui commence pendant qu’un actif est détenu : la sortie n’a lieu qu’au lundi suivant, et seulement si le rendement sur `L` jours est devenu négatif ou si un autre actif passe devant.
+- **Une période hors échantillon de quatre ans et demi reste courte** pour une classe d’actifs dont le régime change d’une année à l’autre. Contre BTC détenu, l’écart passe de −1,63 sur 2023-2024 à +1,29 sur 2025 → 2026-06.
+- **Le panier est petit et daté.** Un panier recomposé chaque année selon la capitalisation du moment serait une autre stratégie.
 
 ## Exécution
 
@@ -127,10 +135,16 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-Momentum-TopN"
 | `mode` | `top` | `bottom` (les `N` plus faibles, même filtre), `nofilter` (les `N` plus forts sans filtre de tendance), `probe` (sonde des données, aucun ordre) |
 | `fee_mult` | `1` | multiplie les frais du modèle de courtier |
 
-En mode `probe`, le début par défaut passe au 1er janvier 2016. Le projet Cloud `37609460` documente la simulation. Les traces, le producteur des résultats et les plans sont conservés hors dépôt sous `QC-traces/20214-crypto-momentum-topn/`.
+Avec `mode=probe`, le début par défaut passe au 1er janvier 2016. Le projet Cloud `37609460` documente la simulation. Les traces (sonde, plans, empreintes, graphiques, statistiques, `results.json`, script producteur) sont conservées hors dépôt sous `QC-traces/20214-crypto-momentum-topn/`.
+
+## Exercices de lecture
+
+1. Le point retenu sur la période de développement est l’un des plus mauvais hors échantillon, et le plus mauvais sur la période de développement est le meilleur hors échantillon. Qu’aurait conclu une mesure sans découpage, qui aurait choisi le point de grille sur toute la fenêtre puis testé ce même point sur toute la fenêtre ?
+2. Le panier équipondéré exclut les paires disparues avant 2026, comme la candidate. Pourquoi ce biais du survivant pèse-t-il sur la comparaison avec BTC détenu, mais pas sur la comparaison avec le panier ?
+3. Avec `L` = 14, la stratégie passe environ autant de jours en liquidités qu’avec `L` = 56, mais elle change de lignes plus souvent. Quelle grandeur, tirée du journal des ordres, mesurerait ce coût, et comment le comparer d’un point de grille à l’autre alors que la valeur du portefeuille diffère ?
 
 ## Références
 
-La corrélation hebdomadaire hors échantillon atteint 0,41 avec BTC et 0,70 avec le panier. Le [registre des comparaisons](../../ML-Training-Pipeline/shadow/league_members.json) référence `L14N2` pour le [calcul hebdomadaire](../../ML-Training-Pipeline/scripts/league_correlation.py). Pour isoler une seule décision, comparez [la rotation entre deux actifs](../BTC-ETH-Rotation/README.md) et [la sortie sur changement de tendance](../EMA-Cross-Crypto/README.md).
+La corrélation hebdomadaire hors échantillon atteint 0,41 avec BTC et 0,70 avec le panier. Le [registre des comparaisons](../../ML-Training-Pipeline/shadow/league_members.json) référence `L14N2` pour le [calcul hebdomadaire](../../ML-Training-Pipeline/scripts/league_correlation.py) des corrélations avec les autres membres de la ligue (`ML-Training-Pipeline/scripts/league_correlation.py`, #20083). Pour isoler une seule décision, comparez [la rotation entre deux actifs](../BTC-ETH-Rotation/README.md) et [la sortie sur changement de tendance](../EMA-Cross-Crypto/README.md).
 
 [Retour aux projets](../README.md)

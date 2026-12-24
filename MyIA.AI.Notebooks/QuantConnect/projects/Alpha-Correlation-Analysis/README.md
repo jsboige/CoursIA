@@ -12,9 +12,17 @@ Pour répondre, suivez le même signal de retour à la moyenne, `Mean-Reversion`
 
 ## Objectif — passer de deux signaux à deux séries comparables
 
+La question vient des stratégies composites du dépôt ([#140](https://github.com/jsboige/CoursIA/issues/140)), qui associaient des alphas corrélés :
+
+- **TrendWeather** réunit TrendStocks et AllWeather, mais TrendStocks domine. Le Sharpe de 1.155 affiché à l’origine n’est pas mesuré dans ce carnet.
+- **FamaFrench et AllWeather** : le balayage des poids s’améliore de façon monotone vers AllWeather seul, donc la jambe factorielle ne diversifie pas.
+- **MomentumSector et RegimeSwitching** : les deux deviennent défensives en même temps, au moment du stress.
+
+Ce projet est une recherche analytique : un carnet, sans algorithme de trading.
+
 Un « alpha » désigne ici une règle qui prend position en fonction des prix. Le [carnet](quantbook.ipynb) construit sept séries de rendements journaliers à partir de cours ajustés. Plusieurs règles de tendance observent le même fonds SPY. Même si leurs décisions reposent sur des calculs différents, leur exposition peut devenir très proche. À l’inverse, une règle qui achète après une baisse peut être active quand le suivi de tendance a déjà quitté le marché.
 
-Les sorties enregistrées proviennent de `yfinance` en local. La cellule 6 affiche 18 symboles et 1 258 dates du 2 janvier 2020 au 31 décembre 2024. La cellule 20 assemble les rendements, en appliquant les signaux aux variations de prix qui suivent. Ce calcul compare des séries théoriques. Il laisse de côté le passage d’ordres et les frais d’un portefeuille simulé dans LEAN.
+Les sorties enregistrées proviennent de `yfinance` en local. La cellule 6 affiche 18 symboles et 1 258 dates du 2 janvier 2020 au 31 décembre 2024 (2020-01-02 → 2024-12-31). La cellule 20 assemble les rendements, en appliquant les signaux aux variations de prix qui suivent. Ce calcul compare des séries théoriques. Il laisse de côté le passage d’ordres et les frais d’un portefeuille simulé dans LEAN.
 
 ## Résultats — trois manières d’associer le retour à la moyenne
 
@@ -28,6 +36,8 @@ Les chiffres de la cellule 32 correspondent à un partage 50/50. Le rendement an
 
 La première ligne associe le retour à la moyenne à un croisement de moyennes mobiles exponentielles sur des valeurs technologiques. La deuxième reprend le croisement sur SPY. La troisième mesure directement la progression du cours de SPY. C’est elle qui présente la volatilité combinée la plus faible.
 
+Les trois premières paires partagent la même jambe `Mean-Reversion` : le classement désigne d’abord un diversificateur, plus qu’une paire.
+
 ### Comment la protection change le classement
 
 Les cellules 22 et 24 classent les relations linéaires entre les séries. La cellule 30 fait intervenir trois critères dans une somme pondérée.
@@ -40,7 +50,7 @@ Les cellules 22 et 24 classent les relations linéaires entre les séries. La ce
 
 La protection ne tient compte que des jours où la valeur cumulée de la première stratégie est à la fois sous son sommet et sous sa première valeur. Il faut plus de dix jours de ce type. Un zéro peut donc traduire un manque d’observations ou un rendement nul ou négatif de la seconde stratégie sur ces jours.
 
-Avec les chiffres arrondis, `EMA-Cross-Tech` reçoit 0,339 de la corrélation, 0,400 des régimes et 0,140 de la protection. Le score publié atteint **0,880**. Pour `Momentum-SPY`, le gain sur la corrélation ne compense pas une protection mesurée à zéro. Son score et celui du croisement sur SPY s’affichent tous deux à 0,767 après arrondi.
+Avec les chiffres arrondis, `EMA-Cross-Tech` reçoit 0,339 de la corrélation, 0,400 des régimes et 0,140 de la protection. Le score publié atteint **0,880**. Pour `Momentum-SPY`, le gain sur la corrélation ne compense pas une protection mesurée à zéro. Son score et celui du croisement sur SPY s’affichent tous deux à 0,767 après arrondi. La paire de tête doit donc sa place à la protection en baisse (0,702).
 
 <details>
 <summary>Retrouver les dix associations de la cellule 34 et vérifier trois intuitions</summary>
@@ -60,6 +70,16 @@ Avec les chiffres arrondis, `EMA-Cross-Tech` reçoit 0,339 de la corrélation, 0
 | 9 | EMA-Cross-SPY / Dual-Momentum | **0.450** | 0.855 | 0.574 | **0.795** | 0.081 | 1.013 | 0.000 |
 | 10 | EMA-Cross-SPY / All-Weather | **0.428** | 0.855 | 0.517 | **0.825** | 0.139 | 0.843 | 0.183 |
 
+La première version de ce README proposait trois paires choisies à la main, sans renvoi aux sorties du carnet. Voici ce qu’elles deviennent sur la fenêtre figée :
+
+| Ligne d’origine | Mesure | Verdict |
+|---|---|---|
+| EMA-Cross + All-Weather : corrélation ~0.3, Sharpe combiné > 0.8 | Cellule 34, rang 5 : **0.368** et **1.001** | Sharpe vérifié ; corrélation plus proche de 0.4 que de 0.3 |
+| Dual-Momentum + Mean-Reversion : corrélation ~0.1, Sharpe combiné > 0.7 | Cellule 34, rang 4 : **0.283** et **0.735** | **Corrélation fausse** (≈ 0.3) ; Sharpe tout juste au-dessus de 0.7 |
+| Trend-Following + Mean-Reversion : corrélation ~0.0, Sharpe combiné > 0.6 | Cellule 22 : **0.194** ; cinquième paire la moins corrélée (cellule 24), absente des cellules 30 et 34 | **Faux** : 0.194, pas ~0.0 |
+
+Aucune de ces trois lignes ne désigne la paire de tête du classement.
+
 Associer `All-Weather` et `EMA-Cross-Tech` donne 0,368 de corrélation pour un Sharpe combiné de 1,001. Les deux stratégies `Dual-Momentum` et `Mean-Reversion` affichent 0,283, loin d’une corrélation de 0,1, pour un Sharpe de 0,735. Enfin, la corrélation de `Trend-Following` avec `Mean-Reversion` vaut 0,194 dans la matrice. Cinquième parmi les plus faibles corrélations, cette paire ne figure plus parmi les dix premiers scores.
 
 </details>
@@ -67,7 +87,7 @@ Associer `All-Weather` et `EMA-Cross-Tech` donne 0,368 de corrélation pour un S
 <details>
 <summary>Examiner les régimes de marché des cellules 26 et 28</summary>
 
-La somme des rendements de SPY sur 60 séances situe la tendance par rapport aux seuils de −5 % et +5 %. La volatilité sur 20 séances est répartie selon ses quantiles à 33 % et 67 %. En baisse très volatile (`Bear-High-Vol`), on dispose de 128 séances. Le retour à la moyenne et l’allocation diversifiée ont tous deux un Sharpe supérieur à 2. La colonne voisine `Bear-Med-Vol` ne comporte que 13 séances. Ses valeurs extrêmes de 4,79 et −4,91 sont particulièrement fragiles.
+La somme des rendements de SPY sur 60 séances situe la tendance par rapport aux seuils de −5 % et +5 %. La volatilité sur 20 séances est répartie selon ses quantiles à 33 % et 67 %. En baisse très volatile (`Bear-High-Vol`), on dispose de 128 séances. Le retour à la moyenne et l’allocation diversifiée ont tous deux un Sharpe supérieur à 2. La colonne voisine `Bear-Med-Vol` ne comporte que 13 séances. Ses valeurs extrêmes de 4,79 et −4,91 sont particulièrement fragiles : elles ne se lisent pas comme des mesures. Ce qui se lit : `Mean-Reversion` et `All-Weather` tiennent en `Bear-High-Vol`, où les alphas de tendance sur SPY sont à plat ou faibles, et c’est ce qui fait leur valeur de diversificateurs.
 
 | Alpha | Bear-High-Vol | Bear-Med-Vol | Bull-High-Vol | Bull-Low-Vol | Bull-Med-Vol | Sideways-High-Vol | Sideways-Low-Vol | Sideways-Med-Vol |
 |-------|---------------|--------------|---------------|--------------|--------------|-------------------|------------------|------------------|
@@ -85,12 +105,12 @@ Pour le score, seuls les groupes de plus de dix observations sont examinés. Si 
 
 ## La stabilité de la paire au fil du temps
 
-La cellule 36 prend la paire arrivée en tête, mesure sa corrélation pendant 252 séances puis calcule sa performance pendant les 63 suivantes. Après chaque test, elle décale le début de la fenêtre de 63 séances. Le Sharpe moyen des tests vaut **0,55**, avec des valeurs allant de **−3,30 à +4,15**. Deux trimestres aussi différents peuvent suivre des périodes de faible corrélation.
+La cellule 36 prend la paire arrivée en tête, mesure sa corrélation pendant 252 séances puis calcule sa performance pendant les 63 suivantes. Après chaque test, elle décale le début de la fenêtre de 63 séances. Le Sharpe moyen des tests vaut **0,55**, avec des valeurs allant de **−3,30 à +4,15**. Deux trimestres aussi différents peuvent suivre des périodes de faible corrélation. La paire alterne trimestres très positifs et très négatifs, au rythme des régimes : reprise de 2020-2021, baisse de 2022, hausse de 2023. La corrélation d’apprentissage reste basse sur toute la période, ce qui est le résultat recherché ; la performance, elle, n’est pas stable.
 
 <details>
 <summary>Lire les quinze fenêtres de la cellule 36</summary>
 
-Chaque période va du début de l’apprentissage à la fin du test. `Test_Return` exprime en rythme annuel la moyenne journalière du seul test.
+Chaque période va du début de l’apprentissage à la fin du test. `Test_Return` exprime en rythme annuel (×252) la moyenne journalière du seul test : ce n’est pas le rendement du trimestre.
 
 | Période | Train_Corr | Test_Return (ann.) | Test_Sharpe |
 |---------|-----------|--------------------|-------------|
@@ -113,7 +133,7 @@ Chaque période va du début de l’apprentissage à la fin du test. `Test_Retur
 
 </details>
 
-La paire a été choisie sur toute la période, tests compris. Les seuils de volatilité utilisent eux aussi l’ensemble des observations. Pour éprouver la règle de choix sur des données encore inconnues, recalculer à chaque étape les seuils et le classement sur les seules 252 séances passées, figer le choix pour les 63 suivantes et répéter l’expérience sur plusieurs cycles de marché.
+La paire a été choisie sur toute la période, tests compris. Ces fenêtres ne sont donc pas hors échantillon pour le choix de la paire, et la moyenne de 0,55 est optimiste. Le test porte en outre sur une seule fenêtre de cinq ans. Les seuils de volatilité utilisent eux aussi l’ensemble des observations. Pour éprouver la règle de choix sur des données encore inconnues, recalculer à chaque étape les seuils et le classement sur les seules 252 séances passées, figer le choix pour les 63 suivantes et répéter l’expérience sur plusieurs cycles de marché.
 
 ## Exécution et vérification des données
 
@@ -124,10 +144,23 @@ jupyter nbconvert --execute "MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Corre
   --to notebook --output alpha-rejoue.ipynb --ExecutePreprocessor.timeout=600
 ```
 
-Vérifier le message `Local environment detected - yfinance will be used for data` dans la cellule 1. Les deux chemins de chargement demandent les mêmes bornes fixes. L’ancienne requête `period="5y"` déplaçait la fenêtre à chaque exécution, avec notamment une mesure du 1er juin 2021 au 29 mai 2026.
+Vérifier le message `Local environment detected - yfinance will be used for data` dans la cellule 1, puis la plage 2020-01-02 → 2024-12-31 dans la cellule 6. Les tableaux obtenus doivent être identiques à ceux de ce README une fois arrondis : d’une exécution à l’autre, les écarts n’apparaissent qu’au-delà de la troisième décimale. La fenêtre est figée (#21836). Les deux chemins de chargement demandent les mêmes bornes : `qb.History(symbole, début, fin)` côté `QuantBook`, `history(start=..., end=...)` côté `yfinance`. L’ancienne requête `period="5y"` déplaçait la fenêtre à chaque exécution, et les chiffres de ce README avec elle, avec notamment une mesure du 1er juin 2021 au 29 mai 2026.
 
-Dans l’environnement enregistré, `QuantBook()` était indisponible (`NameError`). Une reproduction avec `qb.History` reste à faire. Avec `lean research`, examiner aussi les dernières variations de chaque titre. Si les données locales s’arrêtent avant fin 2024, `fillDataForward=True` peut prolonger le dernier cours jusqu’à la date demandée.
+Dans l’environnement enregistré, `QuantBook()` était indisponible (`NameError`), d’où le repli déclaré sur `yfinance` (#8772, note de la cellule 2). Une reproduction sur QC Cloud avec `qb.History` reste à faire : elle seule donnera des sorties `QuantBook` authentiques. Avec `lean research`, examiner aussi les dernières variations de chaque titre. Si les données locales s’arrêtent avant fin 2024 (#8734), `fillDataForward=True` peut prolonger le dernier cours jusqu’à la date demandée, ce qui dessine une ligne plate (#8719) : lisez la plage de la cellule 6 avant les chiffres.
 
 ## Fichiers et prolongements
 
-Le [carnet analytique](quantbook.ipynb) réunit les signaux, les tableaux et les graphiques. Pour passer des rendements combinés à des positions, étudiez ensuite [deux stratégies qui demandent le même fonds](../Framework_Composite_MomentumRegime/README.md), [une poche factorielle qui peut rester vide](../Framework_Composite_FamaFrenchAllWeather/README.md) et [la sélection d’actions de TrendWeather](../Framework_Composite_TrendWeather/README.md).
+Le [carnet analytique](quantbook.ipynb) réunit les signaux, les tableaux et les graphiques. Il est la source unique des chiffres de ce README, qui viennent tous de ses sorties :
+
+| Cellule | Contenu |
+|---|---|
+| 6 et 20 | Chargement des prix, puis séries de rendements des sept alphas |
+| 22 et 24 | Matrice de corrélation, paires les moins corrélées |
+| 26 et 28 | Régimes de marché, Sharpe par régime |
+| 30 et 34 | Score de complémentarité, classement final |
+| 32 | Détail des trois paires de tête |
+| 36 | Fenêtres glissantes, apprentissage puis test |
+
+Suivi : #140 (combinaisons d’alphas), #21836 (carnets à fenêtre glissante), #1621 (écarts entre la prose et les mesures du dépôt).
+
+ Pour passer des rendements combinés à des positions, étudiez ensuite [deux stratégies qui demandent le même fonds](../Framework_Composite_MomentumRegime/README.md), [une poche factorielle qui peut rester vide](../Framework_Composite_FamaFrenchAllWeather/README.md) et [la sélection d’actions de TrendWeather](../Framework_Composite_TrendWeather/README.md).
