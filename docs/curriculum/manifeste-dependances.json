@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_from": "427610e3d6a7d8c26f23d24408028526bd7d7e71",
+  "generated_from": "9898bcab7ba8fde1ea39aaff29e966d537ae173b",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26370,
+    "tracked_files": 26402,
     "notebooks": 2965,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
@@ -20622,10 +20622,10 @@
         ".net-csharp": 39,
         "coursia-ml-training": 2,
         "coursia-py313": 1,
-        "python3": 44,
+        "python3": 46,
         "rust": 36
       },
-      "notebook_count": 122,
+      "notebook_count": 124,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20642,7 +20642,8 @@
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/goedel_machine.py",
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/wolfram_step.py"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ict/wolfram_step.py",
+          "MyIA.AI.Notebooks/SymbolicAI/Lean/lean_notebook_utils.py"
         ]
       },
       "verdict": "inclus",
@@ -22620,12 +22621,12 @@
         "lean4-wsl-groth16200": 1,
         "lean4-wsl-linear": 1,
         "leandojo-v2": 1,
-        "python3": 24,
+        "python3": 22,
         "python3-lean": 11,
         "python3-wsl": 4,
         "rust": 2
       },
-      "notebook_count": 72,
+      "notebook_count": 70,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt"
       ],

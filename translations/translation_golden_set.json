@@ -1325,8 +1325,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/README.en.md",
-   "sha1_fr": "1fb4bccd84f92229ca8c14d9ae1f9be4b85dc626",
-   "sha1_en": "09f80de5fd5f1f94274969337562aac4aed8f8d7"
+   "sha1_fr": "b6a10a327b9f397594748b9dd37e8d38e0e8e714",
+   "sha1_en": "0d5e973a342a3aab39d8c74bf90bec2395cbae53"
   },
   {
    "kind": "readme",
@@ -1688,6 +1688,15 @@
    "sha1_en": "c481030cc4135b66893dc07095ba28c5ed993695",
    "sources_sha1_fr": "ef5e5f6247813ca30537980609603389b3303fa6",
    "sources_sha1_en": "74169046f8806d6f0cf86cc22418923c51298c42"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
+   "sha1_fr": "70afa1466104f4d7869f4557c93996b15aec04fb",
+   "sha1_en": "41f602ce202f0ebd67d671e4f702fce8ff2e23ac",
+   "sources_sha1_fr": "209ed98e579a457387148b6eaa8a996531741e21",
+   "sources_sha1_en": "3de7442af393677bdb9eddb168d7f0355ca328cb"
   },
   {
    "kind": "lean",
@@ -3317,15 +3326,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/patterns/README.en.md",
    "sha1_fr": "d6698d39ca3d9b73b738eefb68e398ecfcefb2c3",
    "sha1_en": "824c148ab6ad78bdfe98641317d9ed92039bb4b6"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
-   "sha1_fr": "234b00f340ea119f178449ebb716897d8d4eb457",
-   "sha1_en": "bbb710962d50b8fd163b2dcef78208249ea7a5b4",
-   "sources_sha1_fr": "d40072e1d33e1eaf7342efb245cc552e20d0178b",
-   "sources_sha1_en": "796a030f4047ef59a54a22625ae35ece92efc162"
   },
   {
    "kind": "lean",
