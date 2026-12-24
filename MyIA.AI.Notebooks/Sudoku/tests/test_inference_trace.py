@@ -2984,6 +2984,19 @@ def test_xor_coloring_real_stalled_witness() -> None:
     assert verify_trace(trace).accepted
 
 
+def test_xor_coloring_odd_cycle_does_not_mutate() -> None:
+    """Un cycle XOR impair ne certifie pas la dichotomie des couleurs."""
+    solver = InferenceSolver("." * 81)
+    solver.cands = [[set() for _ in range(9)] for _ in range(9)]
+    solver.cands[0][0] = {1}
+    solver.cands[0][1] = {1, 2}
+    solver.cands[1][0] = {1, 2}
+    solver.cands[1][2] = {1, 3, 4}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._xor_coloring() is None
+    assert (solver.grid, solver.cands) == before
+
+
 def test_xor_coloring_no_links_does_not_mutate() -> None:
     import copy
 

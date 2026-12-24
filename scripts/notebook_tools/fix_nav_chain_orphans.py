@@ -170,6 +170,9 @@ def _insert(entry: dict) -> bool:
 
 def _verify(notebooks, series_filter=None) -> dict:
     """Recompte les orphelines apres ecriture (mesure de l'effet reellement obtenu)."""
+    # Meme perimetre que le controle : les artefacts generes ne comptent pas
+    # comme des crans de chaine (#33215).
+    notebooks = cnc.split_artifacts(notebooks)[0]
     inbound, outbound, series = cnc.build_graph(notebooks)
     report = cnc.analyse(inbound, outbound, series)
     orphans = [f["notebook"] for f in report["findings"] if f["kind"] == "orphan_entry"]

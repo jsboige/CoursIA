@@ -28,10 +28,9 @@
   lakefile déclare `globs := #[`StackelbergBilevel.*]` : Lake résout
   la racine `StackelbergBilevel` de la bibliothèque, et son absence
   rend « error: StackelbergBilevel: some modules have bad imports »
-  (cf convention des sept bibliothèques sœurs du même package —
-  `SocialChoice.lean`, `CooperativeGames.lean`, `RepeatedGames.lean`,
-  `StableMarriage.lean`, `Swaps.lean`, `Abstraction.lean`,
-  `ProgramGames.lean`).
+  (cf convention des bibliothèques sœurs du même package —
+  `CooperativeGames.lean`, `StableMarriage.lean`, `Swaps.lean`,
+  `Abstraction.lean`).
 
   Suivre les usages des autres modules : ce module est
   VOLONTAIREMENT sans `ProgramGames` (pas de bilevel imbriqué —

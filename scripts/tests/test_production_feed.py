@@ -339,12 +339,44 @@ def test_graphql_overflow_fails_closed_at_the_api_ceiling():
 
 
 def test_markdown_is_below_sixty_lines_even_with_many_lanes():
+    """Des sieges de scratch en nombre : ils se replient, ils n'occupent plus la page."""
     lanes = {f"myia-po-{number}:CoursIA-2": lane_hub(0, 0, 0) for number in range(1000, 1100)}
     result = feed.build_feed(NOW, [], {"status": "FRAIS", "lanes": lanes})
     markdown = feed.render_markdown(result)
     assert len(markdown.splitlines()) < 60
-    assert "lignes de sièges supplémentaires" in markdown
+    assert "sièges hors roster — 100 sièges" in markdown
+    assert "myia-po-1000:CoursIA-2" not in markdown
     assert "Cluster : PR créées 2/6/24 h" in markdown
+
+
+def test_roster_larger_than_the_cap_keeps_the_roster_first_and_folds_the_rest():
+    """Un roster plus grand que le plafond : le roster passe avant, le reste se replie."""
+    roster = [f"myia-po-{number}:CoursIA" for number in range(2000, 2000 + feed.MAX_MARKDOWN_LANES + 12)]
+    lanes = {lane: lane_hub(1, 2, 3) for lane in roster}
+    lanes.update({f"scratch-{number}:x": lane_hub(1, 2, 3) for number in range(5)})
+    prs = [pr(lane, 1) for lane in roster]
+    result = feed.build_feed(NOW, prs, {"status": "FRAIS", "lanes": lanes}, hub_cutovers=())
+    markdown = feed.render_markdown(result)
+    lines = markdown.splitlines()
+
+    assert len(lines) < 60
+    # Le roster garde la page : les sieges de scratch ne sont pas listes un par un.
+    assert "| myia-po-2000:CoursIA |" in markdown
+    assert "| scratch-0:x |" not in markdown
+    assert "sièges hors roster — 5 sièges" in markdown
+    # L'excedent du roster est annonce, pas perdu.
+    assert "lignes de sièges supplémentaires" in markdown
+    assert markdown.index("myia-po-2000:CoursIA") < markdown.index("sièges hors roster")
+
+
+def test_declared_and_observed_lanes_form_the_roster():
+    """Le roster reunit les sieges declares, les lanes explicites et les PR observees."""
+    roster = feed.roster_lanes("configured:workspace", [pr(LANE, 1)])
+    assert LANE in roster
+    assert "configured:workspace" in roster
+    assert "myia-ai-01:CoursIA" in roster
+    assert "myia-po-2026:CoursIA" in roster
+    assert "scratch:workspace" not in roster
 
 
 def test_expected_lane_roster_combines_explicit_pr_hub_and_known_seats():

@@ -30,6 +30,26 @@ Mesure du 2026-09-04 (`MyIA.AI.Notebooks/**/*.ipynb`, hors `_archive`/checkpoint
 | … **sans accretion = le speed-run canonique** | **411** |
 | … accretees | 83 |
 
+## 1bis. Le nom de fichier porte la technique, jamais un nom de modele (sign-off user 2026-11-17)
+
+> « Nommer un notebook par un nom de modele, c'est la garantie de presenter du materiel obsolete au bout d'un an, et clairement pas la bonne facon de faire. En revanche, s'il y a une gradation pedagogique a ne pas ecraser, on peut garder les notebooks, il faut juste les repenser en termes de techniques plutot que de noms de modeles. »
+
+**La forme exacte** est celle du canon en vigueur sur `main` (#16231, #31804) : `Prefixe-Serie-NN-Technique[-qualificatif]-Langue`. Le champ `Technique` **prend la place** du nom de modele. Il n'existe ni forme parallele ni « exception d'etude » : une seule regle.
+
+**Le nom du modele reste dans le corps du carnet** — titre et introduction disent quel modele tourne ; c'est le **nom de fichier** qui cesse de le porter. C'est la distinction qui evite de perdre l'information : on renomme l'etiquette, pas le contenu.
+
+**Trois cas deja tranches** (arbitrage du coordinateur du 2026-12-20, dans le fil de #27125) :
+
+| Cas | Regle appliquee |
+|---|---|
+| `Image/05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion` | le nom de fichier porte la **technique** (diffusion guidee par CLIP) ; le nom du modele reste dans le titre et l'introduction, ou il situe le carnet historiquement |
+| `Texte/01_OpenAI_Intro` | **hors du perimetre** de la regle : la serie `GenAI/Texte` passe au canon par #32085, sans double livraison |
+| `Vibe-01` a `Vibe-05-Claude-CLI` | l'**outil est le sujet** enseigne par la serie, pas un modele qui vieillit : le nom est conserve |
+
+**Un jumeau porte le meme nom technique que son jumeau** (§7) : le nom du modele ne reapparait ni d'un cote ni de l'autre, et les deux fichiers portent le meme identifiant.
+
+**Renommer n'est pas renumeroter.** Un carnet dont le nom porte un modele garde son numero (§3-§4) : changer le nom de fichier ne touche ni au parcours canonique, ni a la profondeur de branche, ni au tell « numero d'opportunite ». Le sweep des referents du §6 s'applique comme pour toute renum.
+
 ## 2. La convention se constate, elle ne se decrete pas : la base compte comme `a`
 
 Sur les 83 branches accretees, **80 commencent a `b`**. La base sans lettre occupe donc la place de `a`, et la premiere accretion est `b`. Trois branches s'en ecartent — ce sont des **defauts**, pas des variantes :
@@ -156,4 +176,4 @@ Le volet **inter-series** (meme concept dans deux series *differentes* partagean
 - [catalog-pr-hygiene.md](catalog-pr-hygiene.md) — le catalogue appartient a l'automatisation
 - [proactive-coordination.md](proactive-coordination.md) — L898 (garde de collision), L1356 (`--state all`)
 - [verify-before-claiming.md](verify-before-claiming.md) — lire l'artefact et l'historique, pas le body date
-- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#13769**, **#13755**, **#14545** — chantiers ouverts
+- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#27125** — nommage par technique (§1bis) · **#13769**, **#13755**, **#14545** — chantiers ouverts
