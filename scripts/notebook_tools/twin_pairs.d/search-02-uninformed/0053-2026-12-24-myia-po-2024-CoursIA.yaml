@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: cf4f453a23fe8ae7623d5c638ce2141e8d623bf6
+csharp_sha: a2a8246621232c7cd7195672c332f360da7b3756
+content_python_sha: c548b4109efe074fbb173791c6cf40088e2eaa7a15b3d395c78a755f327afa08
+content_csharp_sha: 729e71849c3c2d3d952423cf3bdf232bd59fbfb8a21561f08b8ccd30663124ba
+rust_sha: 6ea1ad1d8f8ead21e8512b5cb9adce716a8dc4f9
+content_rust_sha: afc63e565d371403b339016d6f739b9336fad41394e0b29e20d10ca7cc9bdbc1
+reason: mesure des coordonnees refaite en quatre temps en fin de carnet, cellules
+  d annonce realignees, cellule Rust reecrite ; blobs Python et Rust deplaces
+audit_kind: manual

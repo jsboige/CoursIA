@@ -17,7 +17,7 @@ Notebooks VALIDES (sans erreur API):
   4. 4_Function_Calling.ipynb       (92% execution)
   5. 6_PDF_Web_Search.ipynb         (89% execution)
   6. 8_Reasoning_Models.ipynb       (78% execution)
-  7. 10_LocalLlama.ipynb            (94% execution, avertissement GPU mineur)
+  7. Texte-10-LocalLlama-Python.ipynb            (94% execution, avertissement GPU mineur)
 
 Notebooks avec ERREURS API (correction requise):
   8. 5_RAG_Modern.ipynb             (62% execution)

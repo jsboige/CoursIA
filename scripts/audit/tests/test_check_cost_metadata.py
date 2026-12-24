@@ -291,10 +291,10 @@ def test_litmus4_free_alternative_dual_base_resolves(tmp_path):
     """A basename free_alternative resolves under MyIA.AI.Notebooks/ (dual-base
     check) -> NO finding. Reproduces the GenAI/Texte pattern surfaced by #8588."""
     # create the target under the notebooks subtree of the repo_root
-    target = tmp_path / "MyIA.AI.Notebooks" / "GenAI" / "Texte" / "10_LocalLlama.ipynb"
+    target = tmp_path / "MyIA.AI.Notebooks" / "GenAI" / "Texte" / "Texte-10-LocalLlama-Python.ipynb"
     _notebook(target, ["x = 1"])
     res = _findings_for(
-        tmp_path, "x = 1", cost_meta={"free_alternative": "GenAI/Texte/10_LocalLlama.ipynb"}
+        tmp_path, "x = 1", cost_meta={"free_alternative": "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb"}
     )
     assert "free_alternative_missing" not in _patterns(res["findings"])
 

@@ -82,7 +82,7 @@ DIAGNOSTIC_LINE_FRACTION = 0.8
 # \n -- nbformat then joins the lines into ONE, turning the cell into a
 # single-line comment -- is the founding shape. The criterion is the DELTA
 # of that count, not the count itself: a per-character serializer
-# (`GenAI/Texte/21_LoRA_FineTuning.ipynb` cell 69b296cb on main: 820 lines,
+# (`GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb` cell 69b296cb on main: 820 lines,
 # 803 unterminated items, healthy, verified by first-hand measurement) sees
 # base == head and stays silent. The threshold is calibrated against a sweep
 # of main: no healthy code cell has more than 1 unterminated item, so a
@@ -300,7 +300,7 @@ def analyze(base_nb, head_nb):
         # is invisible to VOLUME (it can pass through unchanged in volume)
         # and to STRUCTURE (a Python-less Lean cell never reaches the AST
         # pass). The DELTA, not the count, discriminates a repair from a
-        # per-character serializer: `main`'s `21_LoRA_FineTuning.ipynb` cell
+        # per-character serializer: `main`'s `Texte-21-LoRA_FineTuning-Python.ipynb` cell
         # `69b296cb` carries 803 unterminated items and stays healthy, so
         # base == head and the criterion stays silent there (verified by
         # first-hand measurement of the cell on `main`). The threshold
