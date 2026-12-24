@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 640514dac053ef9117ffc8f6d01ec4ccfdd3738e
+csharp_sha: 5768b43c1344954667d86ff0c630db976ed2f5f5
+content_python_sha: 624fde44aa6965b1ab5183bb92f047068d013771bf2366b5a84584dd68e5726c
+content_csharp_sha: 3a081aa1cde25640626996599716fbe61f83a2ae35d65c5edb32bdd58f15eed8
+rust_sha: 5b21b2d59b81f3eb3fb9a1a0aab5610239d2620e
+content_rust_sha: ddf127be14c8655da38dd8ba9f02850ebe2fdc104d9c70ac87d998debc79012a
+reason: 'Cote Rust : le texte et les commentaires sont relus contre les sorties imprimees,
+  aucune instruction ni sortie ne change. Cote Python : seul le lien vers le jumeau
+  Rust s''ajoute a la navigation. Le carnet C# ne change pas.'
+audit_kind: manual
