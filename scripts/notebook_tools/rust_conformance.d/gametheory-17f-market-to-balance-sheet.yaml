@@ -6,8 +6,8 @@
 # initiale ; le cote Rust (27 cellules) est inchange.
 - name: "GameTheory-17f-Market-to-Balance-Sheet C#"
   family: "GameTheory/MultiAgentRL"
-  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17f-Market-to-Balance-Sheet-Rust.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Rust.ipynb
   measures:
     - id: menu_L_prime
       description: "Cellule 3 : contrat L du menu séparateur : prime (déterministe)"

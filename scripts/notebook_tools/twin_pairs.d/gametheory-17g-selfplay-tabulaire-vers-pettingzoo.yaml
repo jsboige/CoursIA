@@ -1,7 +1,7 @@
 - name: "GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo"
   family: GameTheory/MultiAgentRL
-  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Rust.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-06-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-06-SelfPlay-Tabulaire-vers-PettingZoo-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-24 (myia-po-2028:claudish, issue #32246) : côté Rust ajouté, noyau evcxr ; la paire n'a pas de côté C#. PettingZoo n'a pas d'équivalent utilisé ici : le contrat ParallelEnv est écrit dans le carnet comme un trait Rust, et parallel_api_test est remplacé par un vérificateur écrit à la main, qui n'est pas le test de PettingZoo et qui le dit. NumPy default_rng (SeedSequence puis PCG64) est réécrit en bibliothèque standard : mêmes tirages au bit près, donc mêmes probabilités imprimées. Les figures matplotlib sont tracées avec plotters. Le côté Rust ajoute des sections que le Python n'a pas : défauts injectés contre le vérificateur, sondes de compilation (ce que le type impose, ce qu'il laisse passer), état de typage reset puis step, contrôle négatif rejoué sur mille graines. Il ne reprend pas plusieurs affirmations de la prose Python que ses propres mesures contredisent ; la prose Python n'est pas modifiée. Seule la ligne de navigation du carnet Python change, sans réexécution. Conformité mesurée dans rust_conformance.d/gametheory-17g-selfplay-tabulaire-vers-pettingzoo.yaml."

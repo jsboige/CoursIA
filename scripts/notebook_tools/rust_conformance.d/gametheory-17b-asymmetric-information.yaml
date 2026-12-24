@@ -1,7 +1,7 @@
 - name: "GameTheory-17b-Asymmetric-Information C#"
   family: "GameTheory/MultiAgentRL"
-  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17b-Asymmetric-Information-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/GameTheory-17b-Asymmetric-Information-Rust.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Rust.ipynb
   measures:
     - id: initialisation
       description: "Cellule 1 : bannière d'initialisation, préfixe commun aux deux messages"
