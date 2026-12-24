@@ -737,6 +737,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_check_harness_weight_delta.py",
       "path": ".claude/rules/git-workflow.md",
       "resolution": "racine"
@@ -1058,6 +1068,11 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
       "resolution": "racine"
     },
@@ -1094,6 +1109,11 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/trading.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
       "resolution": "racine"
     },
     {
