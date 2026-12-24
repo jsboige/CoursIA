@@ -10,6 +10,8 @@ Après deux jours de forte baisse, le bitcoin paraît survendu. Acheter revient 
 
 ## Objectif — deux façons de sortir
 
+Candidat crypto de la ligue de stratégies (#19821), ce projet mesure l'idée « retour à la moyenne à court terme, qui devrait se décorréler d'une tendance ». La règle de mesure a été pré-inscrite sur #21129 avant le premier backtest : défauts `2/10/60` et garde de 10 du canon, aucun paramètre réglé sur les données, pas de filtre de tendance. Le verdict est **NO BEATS**.
+
 Le programme observe chaque jour BTCUSDT, week-end compris, sur un compte au comptant en USDT. L’indice de force relative (RSI) est calculé sur deux périodes avec le lissage `WILDERS`. La stratégie peut acheter quand cet indice descend sous 10, même si la tendance longue est baissière. L’absence de filtre sur la moyenne mobile à 200 jours permet d’observer directement la réaction aux reculs récents.
 
 Prenez un solde fictif de 1 000 USDT et un prix de 100. À 10 exactement, aucune entrée. À 9,9, si le compte ne détient aucun bitcoin, la cible de 95 % des liquidités donne un ordre de 9,5 unités avant frais. Appelez cette barre `k`.
@@ -44,6 +46,8 @@ Le [relevé de la simulation](https://github.com/jsboige/CoursIA/issues/21129#is
 
 La soustraction directe des deux Sharpe affichés donne **0,106 − 0,742 = −0,636**, alors que le relevé indique −0,529. Un arrondi au millième ne suffit pas à expliquer cet écart. Il faudrait reprendre les deux séries journalières alignées et le calcul statistique pour en déterminer l’origine. Le signe reste le même dans les deux lectures.
 
+La décorrélation mécanique visée par #19821 ne suffit pas sans rendement : le candidat n'entre pas dans la matrice de la ligue comme stratégie suivie. La variante avec filtre de tendance n'a pas été mesurée ; elle exigerait une autre règle pré-inscrite.
+
 Le protocole annualise sur 365 jours à taux sans risque nul. Il rééchantillonne des blocs circulaires de 21 jours avec 10 000 tirages et la graine 18921. La correction de Holm ne change rien pour une seule comparaison. Les statistiques propres au moteur QC, Sharpe de 0,016 et PSR de 0,18 %, relèvent d’un autre calcul.
 
 ## Fichiers et compteurs
@@ -62,6 +66,8 @@ Le code utilise `start=2018-01-01` et **`end=2024-12-31` par défaut**. Pour vis
 
 ## Références
 
-Le projet Cloud `37939451` identifie la simulation `47c2387175a5cebbcd1a2280ce66c9ba`, révision `a008bb4dcd` de [main.py](main.py), empreinte SHA-256 commençant par `7d22b22c5f0eb66f`. La correction de l’énumération du lissage après `6a8ad18111` laisse la règle inchangée. Les traces restent hors dépôt dans `QC-traces/21129-crypto-shortterm-reversion/`.
+Le projet Cloud `37939451` identifie la simulation `47c2387175a5cebbcd1a2280ce66c9ba`, révision `a008bb4dcd` de [main.py](main.py), empreinte SHA-256 commençant par `7d22b22c5f0eb66f`. La correction de l’énumération du lissage de `WILDER` à `WILDERS` dans `main.py` après `6a8ad18111` laisse la règle inchangée. Les traces restent hors dépôt dans `QC-traces/21129-crypto-shortterm-reversion/`.
+
+See #21129 · Part of #19821
 
 Le [registre des comparaisons hebdomadaires](../../ML-Training-Pipeline/shadow/league_members.json) référence la série sous `crypto-short-reversion`. Sa présence permet d’étudier les corrélations avec [une stratégie de tendance](../EMA-Cross-Crypto/README.md) sans préjuger de leur force. [Retour aux projets](../README.md).

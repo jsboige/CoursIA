@@ -4,6 +4,8 @@
 
 Sur cinq actions, deux seulement montent assez vite pour que leur moyenne récente dépasse leur moyenne de long terme. Le portefeuille leur réserve 47,5 % chacune. Le lendemain, les moyennes sont toujours dans le même ordre. Faut-il attendre un nouveau croisement pour rester investi ?
 
+Cette version « algorithm manual » écrit le signal dans `on_data`. Elle se distingue d'EMA-Cross-Alpha, qui expose le même signal EMA20/50 par le framework QuantConnect Alpha Model.
+
 La règle pose chaque jour la même question à chaque titre. Cette simplicité permet de séparer deux décisions souvent confondues dans une simulation. **Quand détenir une action ? Et comment savait-on, au début de la période, quelles actions surveiller ?**
 
 ## Comment lire ce README — Découverte
@@ -36,7 +38,7 @@ Pour isoler l’effet du calendrier, prendre deux cours constants à 100 pendant
 
 ## Résultats — choisir les titres avec les informations de l’époque
 
-La liste fixe a été choisie en connaissant la hausse des titres sur 2015–2024. Avancer le début du test à 2005 laisse intacte cette connaissance du futur. Avec `universe=pit`, le programme reconstitue chaque mois la liste des plus grandes capitalisations connues à la date du choix. Dans les deux univers, le mode `hold` garde la règle de répartition et la marge de cinq points, tout en levant la condition sur les moyennes.
+La liste fixe a été choisie en connaissant la hausse des titres sur 2015–2024. Avancer le début du test à 2005 laisse intacte cette connaissance du futur. La candidate de la mesure hors échantillon #20258 est `universe=pit`, `mode=ema` : le programme reconstitue chaque mois la liste des plus grandes capitalisations connues à la date du choix. Ses références sont SPY détenu sans frais et `pit-hold`. Dans les deux univers, le mode `hold` garde la règle de répartition et la marge de cinq points, tout en levant la condition sur les moyennes.
 
 Le test couvre le 1ᵉʳ janvier 2005 au 30 juin 2026. La période de présentation, 2015–2024, constitue l’échantillon (éch.). Le hors échantillon (HE) réunit 2005–2014 et le 2 janvier 2025 au 30 juin 2026. Les Sharpe sont calculés à taux nul. Le CAGR mesure la croissance annualisée et le Max DD la pire baisse depuis un sommet.
 
@@ -48,7 +50,7 @@ Le test couvre le 1ᵉʳ janvier 2005 au 30 juin 2026. La période de présentat
 | `pit-hold` | 0.45 | 6.5 % | −38.9 % | 0.94 | 21.1 % | −37.3 % |
 | SPY détenu | 0.54 | 9.1 % | −55.2 % | 0.78 | 13.0 % | −33.7 % |
 
-**`NO BEATS`.** Sur les titres que l’on pouvait sélectionner à l’époque, le Sharpe hors échantillon passe de 0,45 sans filtre à 0,33 avec filtre, contre 0,54 pour SPY. L’écart est négatif sur les trois sous-périodes. À liste fixe, le filtre atténue la pire baisse hors échantillon, au prix d’environ dix-huit fois plus d’ordres. Son avantage en Sharpe reste incertain.
+**`NO BEATS`.** Sur les titres que l’on pouvait sélectionner à l’époque, le Sharpe hors échantillon passe de 0,45 sans filtre à 0,33 avec filtre, contre 0,54 pour SPY. L’écart est négatif sur les trois sous-périodes. À liste fixe, le filtre atténue la pire baisse hors échantillon, de −62,3 % à −48,2 %, au prix d’environ dix-huit fois plus d’ordres. Son avantage en Sharpe reste incertain.
 
 <details>
 <summary>Distinguer la contribution du signal de celle du choix des titres</summary>
@@ -85,18 +87,22 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Stocks"
 
 Le programme part de 100 000, prend SPY pour référence et initialise les indicateurs sur 60 séances. Le mode `pit` exige aussi les données fondamentales historiques. À l’arrivée d’un nouveau titre, le programme initialise ses deux moyennes. Quand un titre quitte l’univers, il demande sa liquidation.
 
+Le modèle `ibkr` est un compte sur marge. `brokerage=none` ne fixe pas les frais à zéro : il laisse le modèle de courtage et donc les frais par défaut de LEAN.
+
 | Paramètre | Défaut | Expérience |
 |---|---|---|
 | `start`, `end` | `2015-01-01`, `2024-12-31` | Fixer les mêmes bornes pour les quatre couples univers et signal. |
 | `universe`, `top_n` | `fixed`, `5` | En mode `pit`, classer les actions principales par capitalisation positive, hors certificats de dépôt, avec un prix supérieur à 5. |
 | `mode` | `ema` | Passer à `hold` pour isoler l’effet du filtre. |
 | `brokerage`, `fee_mult` | `ibkr`, `1` | Modèle sur marge et multiplicateur de frais. `none` laisse le modèle par défaut de LEAN. |
-| `trace` | `0` | Avec `1`, comparer le portefeuille et SPY sur le graphique `shadow`. |
+| `trace` | `0` | Avec `1`, comparer le portefeuille et SPY sur le graphique `shadow`, au format de la ligue #19821. |
 
 Vérifier le projet avant toute reproduction distante. La mesure d’août identifie le projet `28789946`, tandis que [la configuration locale](config.json) nomme `Framework-EMA-Cross-Stocks` et indique `31244059`.
 
 <details>
 <summary>Retrouver les ordres de minuit et les trois simulations QC sur 2015–2024</summary>
+
+### Défaut corrigé : la tranche de minuit (#20258)
 
 Sur 2 516 séances, 442 des 1 423 ordres de la simulation initiale d’octobre partent à minuit, sur 111 jours. Avec le contrôle de cotation, aucun ordre ne part à minuit et les frais sont divisés par 2,2. Ici le Sharpe QC déduit un taux sans risque.
 
@@ -120,5 +126,7 @@ Les paramètres de mesure laissés à leurs valeurs par défaut ont reproduit le
 </details>
 
 ## Références
+
+Le carnet de recherche `quantbook.ipynb` étudie les périodes EMA et l'allocation sur le panier des cinq actions. La [version anglaise](README.en.md) conserve un état antérieur du projet, non mis à jour.
 
 Pour suivre la même condition jusqu’à un constructeur qui répartit tout le capital, passer à [EMA-Cross-Alpha](../EMA-Cross-Alpha/README.md). Pour retrouver les règles de moyenne mobile dans leur contexte historique, voir *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns* (1992). La [version anglaise](README.en.md) conserve un état antérieur du projet.

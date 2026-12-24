@@ -20,7 +20,7 @@ Garder le cours sous la moyenne courte et le RSI à 9 permet de tester le cas li
 
 ## Résultats — compter aussi les jours sans position
 
-Les simulations QC du 12 novembre 2026 comparent la version 1.0 et SPY détenu en continu, avec les mêmes données journalières et le même modèle de courtage, frais inclus.
+La version 1.0 du [`main.py`](main.py) est mesurée par QC Cloud sur sa fenêtre codée. Les simulations du 12 novembre 2026 la comparent à SPY détenu en continu, avec les mêmes données journalières et le même modèle de courtage, frais inclus. Les chiffres historiques antérieurs, Sharpe −0,016, CAGR 3,4 % et « 2015-2026 », ne citaient ni projet ni date ; ce tableau mesuré les remplace, tandis que l'historique des versions reste non remesuré.
 
 | Métrique | TrendFilteredMeanReversion | Témoin SPY |
 |----------|----------------------------|------------|
@@ -35,7 +35,7 @@ Les simulations QC du 12 novembre 2026 comparent la version 1.0 et SPY détenu e
 | Durée moyenne d’une opération | 4,4 jours | — |
 | Période | 2015-01-01 → 2024-12-31 | 2015-01-01 → 2024-12-31 |
 
-Les durées cumulées représentent environ 10 % des jours calendaires. Un faible temps de présence réduit l’exposition aux baisses comme aux hausses. La stratégie affiche ainsi un recul maximal de 11,4 % et une volatilité annualisée de 4,9 %. Le résultat dépend aussi de la rémunération du capital disponible entre deux opérations.
+Le signal est donc fréquemment gagnant, 70,2 % sur la mesure QC, mais trop rare pour égaler la détention de SPY sur cette fenêtre. Les durées cumulées représentent environ 10 % des jours calendaires, soit environ 90 % du temps en liquidités. Un faible temps de présence réduit l’exposition aux baisses comme aux hausses. La stratégie affiche ainsi un recul maximal de 11,4 % et une volatilité annualisée de 4,9 %. Le résultat dépend aussi de la rémunération du capital disponible entre deux opérations. Le journal des essais utilisait des T-bills à 2-5 % annualisés comme repère de coût d’opportunité, face à des liquidités non rémunérées ; le carnet ci-dessous mesure une autre convention.
 
 ## Fichiers — trois contre-épreuves dans le carnet
 
@@ -59,6 +59,8 @@ Dans [`research.ipynb`](research.ipynb), les données du 2 janvier 2015 au 30 d�
 Le signal gagne plus souvent que les entrées aléatoires dans cette expérience. Pour le gain moyen, l’écart reste incertain au seuil de 5 %. Les deux conclusions peuvent coexister dès que les pertes et les gains ont des amplitudes différentes.
 
 **3. Contrôler le retour à la moyenne.** Dans H-C, une marche aléatoire synthétique conservant la dérive de SPY produit déjà 60,3 % de gains. À mesure que l’on renforce la tendance des variations à s’inverser, le Sharpe monte de −0,033 en moyenne sans retour à la moyenne à 0,564 pour un coefficient de −0,20. Cet essai teste la sensibilité du moteur à une propriété connue des cours simulés.
+
+Ce plafond est un contre-exemple pédagogique, pas la preuve que tout retour à la moyenne échoue : des marchés baissiers, une forte volatilité, un filtrage discrétionnaire d'actions ou d'autres classes d'actifs changent l'expérience. Sur SPY en 2015–2024, la fréquence et la rémunération du cash restent le problème principal.
 
 ## Exécution
 

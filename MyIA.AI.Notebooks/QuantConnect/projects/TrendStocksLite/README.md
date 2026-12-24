@@ -31,7 +31,7 @@ Le compte sur marge démarre avec 100 000. Les cibles d’achat totalisent 100 %
 
 ## Résultats — changer de témoin
 
-La [comparaison du 20 octobre 2026](https://github.com/jsboige/CoursIA/issues/21594) utilise les valeurs du portefeuille relevées à chaque ouverture de SPY. Le ratio de Sharpe est recalculé à taux sans risque nul. Les deux témoins du test détiennent respectivement SPY seul et un portefeuille à 60 % de SPY et 40 % de BND.
+Le protocole #21594 a été écrit avant le premier backtest, sur le modèle de #21329. Les deux témoins du verdict tournent dans le même algorithme et sous le même modèle de courtage que la stratégie ; le troisième, `ew15`, ne sert qu'au diagnostic. La règle écrite avant la mesure est : `BEATS` si l'écart de Sharpe Ledoit-Wolf corrigé par Holm est positif et inférieur à 0,05 contre les deux témoins ; `NO BEATS` si le Sharpe de la stratégie est inférieur à celui de SPY ; `INCONCLUSIVE` dans tous les autres cas. La [comparaison du 20 octobre 2026](https://github.com/jsboige/CoursIA/issues/21594) utilise les valeurs du portefeuille relevées à chaque ouverture de SPY. Le ratio de Sharpe est recalculé à taux sans risque nul. Les deux témoins du test détiennent respectivement SPY seul et un portefeuille à 60 % de SPY et 40 % de BND.
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Par rapport au panier de quinze actions, la stratégie gagne 0,048 point de Shar
 <details>
 <summary>Examiner le protocole et les statistiques des simulations</summary>
 
-Le [programme statistique](../Paradox46Benchmarks/significance.py) combine un test d’écart de Sharpe de Ledoit-Wolf, un rééchantillonnage stationnaire et un test d’écart de moyennes de Newey-West. Pour chaque fenêtre, la correction de Holm porte sur les six valeurs de p des deux témoins. Le diagnostic `ew15` a sa propre correction sur trois valeurs.
+Le [programme statistique `Paradox46Benchmarks/significance.py`](../Paradox46Benchmarks/significance.py) combine un test d’écart de Sharpe de Ledoit-Wolf, un rééchantillonnage stationnaire et un test d’écart de moyennes de Newey-West. Pour chaque fenêtre, la correction de Holm porte sur les six valeurs de p des deux témoins. Le diagnostic `ew15` a sa propre correction sur trois valeurs.
 
 Sur la première fenêtre, les intervalles de rééchantillonnage à 95 % vont de +0,13 à +0,79 face à SPY et de +0,08 à +0,81 face au 60/40. Le protocole fonde le verdict sur le test de Ledoit-Wolf corrigé. Les intervalles seuls ne suffisent donc pas à conclure.
 
@@ -66,7 +66,7 @@ Le rapport QuantConnect (QC) part de ses propres séries journalières et soustr
 | Hors échantillon | 60/40 | 0,546 | 12,68 % | 11,2 % | 30 | `2af5e094a8b6c49f8631395089d8b9f7` |
 | Hors échantillon | 15 titres à poids égal | 0,825 | 18,87 % | 13,9 % | 189 | `b42acdc71f09577e33f1363ec348be8d` |
 
-Sur 2015–2024, le projet instrumenté `38163246` reproduit les 3 671 ordres de la simulation `b78394a166cf681bc471760cc20f92b7` du projet témoin `38163245`. Dates, symboles, quantités et 27 statistiques QC concordent. Les deux identifiants désignent des projets de mesure.
+Sur 2015–2024, le projet instrumenté `38163246` reproduit les 3 671 ordres de la simulation `b78394a166cf681bc471760cc20f92b7` du projet témoin `38163245`. Dates, symboles, quantités et 27 statistiques QC concordent. Les deux identifiants désignent des projets de mesure. Le dossier ne déclare pas d'identifiant de projet cloud d'origine ; la mesure de référence date du 20 octobre 2026.
 
 </details>
 
@@ -89,4 +89,4 @@ lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/TrendStocksLite" --parame
 
 Le paramètre `mode` accepte `strategy` par défaut, `spy`, `6040` et `ew15`. Seul `6040` souscrit à BND. Les témoins rétablissent leurs poids une minute après l’ouverture de la première séance du mois. La stratégie prépare ses indicateurs sur 200 séances et utilise le modèle de courtage IBKR.
 
-Les paramètres `start_date` et `end_date` s’écrivent au format `AAAAMMJJ`. Sans paramètres, le programme demande le 1er janvier 2015 et le 31 décembre 2024. Pour suivre chaque simulation, réunir par date les points `e0` à `e4` du graphique `shadow`. Ils se relayent à l’ouverture de SPY, avant les ordres du jour.
+Les paramètres `start_date` et `end_date` s’écrivent au format `AAAAMMJJ` (`%Y%m%d` dans le code). Sans paramètres, le programme demande le 1er janvier 2015 et le 31 décembre 2024. Pour suivre chaque simulation, réunir par date les points `e0` à `e4` du graphique `shadow`. Ils se relayent à l’ouverture de SPY, avant les ordres du jour.

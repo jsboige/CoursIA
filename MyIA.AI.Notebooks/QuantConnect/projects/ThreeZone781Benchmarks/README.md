@@ -12,6 +12,10 @@ La stratégie 781, elle, attend que SPY s’éloigne de son sommet pour modifier
 
 ## Objectif — choisir le témoin
 
+Ces témoins répondent au point 3 du [protocole #18905](https://github.com/jsboige/CoursIA/issues/18905). Le projet est le compagnon de [ThreeZoneSPYDrawdownRotation](../ThreeZoneSPYDrawdownRotation/), la stratégie évaluée.
+
+Le paramètre de backtest `mode` sélectionne les deux allocations ci-dessous.
+
 | Mode | Cible | Ce qu'on y apprend |
 |---|---|---|
 | `spy` | 100 % de SPY | Mesurer ce qu’aurait donné la détention du fonds qui sert de signal à la rotation. |
@@ -46,4 +50,4 @@ Un ancien relevé de la rotation donnait 0,404 de Sharpe, 9,22 % de CAGR et seul
 
 ## Sources et prolongements
 
-Le [protocole de comparaison](https://github.com/jsboige/CoursIA/issues/18905) fixe la fenêtre commune et le coût des ordres. Pour savoir si les baisses surviennent les mêmes semaines que dans d’autres allocations, passez aux [corrélations sur 2018–2024](../ThreeZone781Correlation/README.md).
+Le [protocole de comparaison #18905, point 3](https://github.com/jsboige/CoursIA/issues/18905) fixe la même fenêtre, 2018-01-01 → 2026-09-25, et le même modèle de frais Interactive Brokers que la stratégie évaluée, pour une comparaison ceteris paribus. Pour savoir si les baisses surviennent les mêmes semaines que dans d’autres allocations, passez aux [corrélations sur 2018–2024](../ThreeZone781Correlation/README.md).

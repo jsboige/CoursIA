@@ -14,15 +14,17 @@ Cette égalité offre un moyen de vérifier ce que l’on compare. Le programme 
 
 | Panier | Poids appliqués chaque semaine | Ce qu'on y apprend |
 |---|---|---|
-| `VT2` | SPY, QQQ, IEF et GLD à 25 % chacun | Isoler l’univers de la [variante à quatre fonds](../Cloud-VolTargeting/README.md). Sa pondération par volatilité est remplacée ici par quatre parts égales. |
+| `VT2` | SPY, QQQ, IEF et GLD à 25 % chacun | Isoler l’univers de la [variante 2 de Cloud-VolTargeting](../Cloud-VolTargeting/README.md). Le calcul ERC de la variante est remplacé ici par quatre parts égales, proxy déclaré. |
 | `AW` | SPY, IEF et GLD à 30 % chacun, XLP à 10 % | Suivre l’allocation cible de [AllWeather](../AllWeather/README.md) v5.0. |
-| `TW` | Mêmes quatre positions que `AW` | Étudier uniquement la composante diversifiée de [TrendWeather](../Framework_Composite_TrendWeather/README.md). La sélection d’actions qui représente 75 % de la stratégie complète reste hors du calcul. |
+| `TW` | Mêmes quatre positions que `AW` | Étudier uniquement la composante diversifiée de [Framework_Composite_TrendWeather](../Framework_Composite_TrendWeather/README.md). La sélection d’actions qui représente 75 % de la stratégie complète reste hors du calcul. |
 
 Si seul SPY gagne 4 % pendant la semaine, `VT2` gagne 1 % et les deux autres paniers 1,2 %. La semaine suivante, le programme réutilise les pondérations du tableau. Il ignore la dérive des poids entre deux rééquilibrages mensuels et n’impute aucun ordre à ces portefeuilles théoriques.
 
 ## Fichiers et paramètres
 
-Dans [`main.py`](main.py), la sélection, la lecture des dividendes et la rotation reprennent les règles du [projet principal](../ThreeZoneSPYDrawdownRotation/README.md). Les méthodes `_sample_week` et `on_end_of_algorithm` ajoutent la comparaison. [La configuration](config.json) indique l’identifiant local 37320712.
+Le [protocole #18905, point 3](https://github.com/jsboige/CoursIA/issues/18905) rattache ce projet à [ThreeZoneSPYDrawdownRotation](../ThreeZoneSPYDrawdownRotation/). Les corrélations hebdomadaires de Pearson sont calculées en fin de backtest sur la période pleine et par année civile. Le programme principal exécute la rotation 781 ; sa série de rendements hebdomadaires vient de la valeur de son portefeuille. Les trois allocations sont des portefeuilles ombres à poids cibles, sans ordres pour ces paniers.
+
+Dans [`main.py`](main.py), la sélection, la lecture des dividendes et la rotation reprennent les règles du [projet principal](../ThreeZoneSPYDrawdownRotation/README.md). Les méthodes `_sample_week` et `on_end_of_algorithm` ajoutent la comparaison. [La configuration](config.json) indique l’identifiant local `37320712`.
 
 La période commune va du 1er janvier 2018 au 31 décembre 2024. Elle se trouve à l’intersection des périodes documentées pour VT2 (2018–2025), AW (2015–2024) et TW (2015–2025). Le programme conserve les seuils de recul de 5 % et 10 %, vingt actions au plus, un rendement du dividende d’au moins 3 %, une distribution estimée entre 5 % et 80 % et dix années civiles d’historique à examiner.
 
@@ -50,7 +52,7 @@ Dans la v2, la lecture des dividendes échouait et la part destinée aux actions
 
 Le premier vendredi initialise les prix. Au suivant, le programme peut calculer les rendements des fonds et mémoriser une première valeur du compte. Il lui faut encore un relevé pour enregistrer le premier rendement de la stratégie. Au moment du calcul de Pearson, il reconstruit les rendements des paniers à partir des valeurs accumulées. La première observation de chaque série reconstruite est fixée à zéro, y compris en début d’année pour les calculs annuels.
 
-Le calcul global exige au moins quatre observations enregistrées. Une année en exige dix. Une série constante donne un coefficient indéfini. Avant d’interpréter un décalage entre deux années, vérifiez les vendredis disponibles et l’effet de cette première valeur nulle. Enfin, la corrélation mesure la covariation linéaire des rendements. Elle ne donne ni l’ampleur des pertes communes ni celle des gains cumulés.
+Le calcul global exige au moins quatre relevés hebdomadaires enregistrés. Une année en exige dix. La fonction de Pearson exige trois observations. Une série constante donne un coefficient indéfini. Avant d’interpréter un décalage entre deux années, vérifiez les vendredis disponibles et l’effet de cette première valeur nulle. Enfin, la corrélation mesure la covariation linéaire des rendements. Elle ne donne ni l’ampleur des pertes communes ni celle des gains cumulés.
 
 ## Sources
 

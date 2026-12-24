@@ -2,6 +2,8 @@
 
 [↑ QuantConnect](../README.md) · [Parcours en Python](../Python/README.md) · [Options](../Python/QC-Py-06-Options-Trading-Python.ipynb) · [Analyse des simulations historiques](../Python/QC-Py-12-Backtesting-Analysis-Python.ipynb)
 
+Ces deux travaux sont les jumeaux .NET des carnets Python : même contrat, mêmes calculs analytiques, même pédagogie, écrits en C# avec la bibliothèque standard, sans paquet externe. Le carnet QC-06b compare la forme fermée de Black-Scholes, l'arbre binomial CRR et Monte-Carlo ; QC-12b mesure l'erreur-type du Sharpe, le bruit du meilleur essai, le PSR et la dérive d'une fenêtre ouverte.
+
 Un programme estime le prix d'une option à 10,454572. Un rapport publié donne à une stratégie un ratio de Sharpe de 0,787. Ces décimales donnent une impression de précision. Combien d'entre elles sauriez-vous défendre ?
 
 Pour le prix de l'option, on peut partir d'un contrat assez simple pour disposer d'une formule de référence. On mesure alors directement l'erreur d'une approximation. Pour une stratégie, son rendement futur reste inconnu. Il faut inventer une autre expérience de contrôle. **Que pourrait obtenir, par le seul jeu du hasard, quelqu'un qui essaie plusieurs stratégies et ne publie que la meilleure ?**
@@ -74,5 +76,6 @@ Dans le carnet sur les tests historiques, modifiez le nombre de variantes en con
 
 ## Ressources
 
-- Les fiches de parité de [valorisation des dérivés](../../../scripts/notebook_tools/twin_pairs.d/qc-06b-valorisation-derives.yaml) et de [validité des backtests](../../../scripts/notebook_tools/twin_pairs.d/qc-12b-validite-backtests.yaml) documentent le rapprochement des deux langages.
+- Les fiches du registre `scripts/notebook_tools/twin_pairs.d/` documentent le niveau de parité et les différences connues entre les langages : [valorisation des dérivés](../../../scripts/notebook_tools/twin_pairs.d/qc-06b-valorisation-derives.yaml) et [validité des backtests](../../../scripts/notebook_tools/twin_pairs.d/qc-12b-validite-backtests.yaml).
+- Le jumeau Python se lit d'abord : la version C# reprend son contrat et ses mesures. Outre le langage, elle n'ajoute que ce qui se lit dans une source citée, notamment le seuil de référence du moteur dans QC-12b.
 - [Poursuivre vers les contrats à terme et le marché des changes](../Python/QC-Py-07-Futures-Forex-Python.ipynb) après l'étude des options.
