@@ -290,11 +290,11 @@
       sides:
         python:
           cell: 27
-          pattern: "Exercice 2 : a completer \\(combien des antipodes de distance 15 sont raccourcis par les murs\\)"
+          pattern: "Exercice 2 : a completer \\(tables raccourcies par les murs, distance par distance\\)"
           transform: text
         rust:
           cell: 27
-          pattern: "Exercice 2 : a completer \\(combien des antipodes de distance 15 sont raccourcis par les murs\\)"
+          pattern: "Exercice 2 : a completer \\(tables raccourcies par les murs, distance par distance\\)"
           transform: text
     - id: exo3_stub
       description: "Ligne de titre du stub exercice 3 (C.1 : ligne fixe a l'identique)"
@@ -309,3 +309,16 @@
           cell: 29
           pattern: "Exercice 3 : a completer \\(chemin minimal vers une table portant un ex aequo triple\\)"
           transform: text
+    - id: geodesiques_treillis
+      description: "Geodesiques antipodales dans le treillis"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "dans le treillis \\(10 pas\\) : (\\d+)"
+          transform: int
+        rust:
+          cell: 23
+          pattern: "dans le treillis \\(10 pas\\) : (\\d+)"
+          transform: int
