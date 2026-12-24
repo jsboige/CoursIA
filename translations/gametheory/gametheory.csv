@@ -57142,7 +57142,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python
 
 # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,3bf2f358ce31cc91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,60ca73353be68450,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,5cc959b8f935ca3c,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -57178,8 +57178,8 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 - Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
-[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,60ca73353be68450,,,,,,,,,,,,,,,
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,5cc959b8f935ca3c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
 **Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)
@@ -61040,7 +61040,7 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0
 
 **Carnet suivant.** [Dynamics-05-Agents-Bornes-Python](Dynamics-05-Agents-Bornes-Python.ipynb) - les agents-programmes à budget explicite, versant calcul fini de la série.
 
-**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
+**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
 
 **Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,d24555291d690b08,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,a3a1ec75fcbbd724,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
@@ -166838,7 +166838,7 @@ théorèmes qui donnent à ce plan son statut — il existe, et rien ne fait mie
 **Prérequis.** La double lecture témoin/théorème des carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb), et du carnet
-[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
+[Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
 vue « règles = programme à gardes » de la librairie `ProgramGames` du même lake. Aucun
 prérequis fiscal : toutes les règles du jouet sont déclarées ci-dessous.
 
@@ -167191,7 +167191,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 C'est la dualité travaillée aux carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb),
-et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
+et au carnet [Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
 démontre la possibilité par l'exemple, un **théorème** démontre l'universel — et
 `backdoor_optimal` est la **jonction** des deux : le témoin atteint exactement la borne, donc
 il est optimal. La recherche seule ne pourrait jamais conclure à l'optimalité (il reste
@@ -167323,7 +167323,7 @@ Le §3 ne devient donc pas faux ; il devient daté, ce qui est précisément le 
   de la théorie des jeux, et le fil des sous-séries.
 - [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) — témoins et
   impossibilité : la même dualité, du côté de la preuve négative.
-- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
+- [Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
   vocabulaire formel employé ici.
 - [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) — un mécanisme
   prouvé **sans** faille de manipulation : le contraste exact avec les règles du jouet.
@@ -201720,7 +201720,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.i
 // Etape 3 : comparer alloc et alloc2 joueur par joueur (certaines parts changent, la somme non)
 
 println!(""Exercice a completer"");",,,,,,,,b9e82d16cebb52ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,8df7eec3,markdown,fr,30048676d38efe4a,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,8df7eec3,markdown,fr,13e54267f1059ac7,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -201759,5 +201759,5 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 - Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
-[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,30048676d38efe4a,,,,,,,,,,,,,,,
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,13e54267f1059ac7,,,,,,,,,,,,,,,

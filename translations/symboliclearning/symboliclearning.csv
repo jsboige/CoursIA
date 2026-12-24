@@ -39681,14 +39681,14 @@ Non. Chaque graine descend par paliers : rien pendant des centaines ou des milli
 Le carnet ne le dit pas, et il ne peut pas le dire : il compte `9` entrées de test et `2` graines, et la graine `1` ne calcule que `2` de ces `9` entrées. Ce qui est mesuré : sur les `20` entrées, la graine `0` donne `16` réponses exactes, `3` sorties vides et `1` autre sortie ; la graine `1`, `13`, `7` et `0`.
 
 </details>",,,,,,,,6bd9e9e434d938d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb,fca7b989,markdown,fr,71a5bb09fb4c23ac,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb,fca7b989,markdown,fr,457e478330c6b53f,"## Pour aller plus loin
 
 **Dans la série et autour**
 
 - [SL-12 — Portes logiques différentiables](SL-12-DifferentiableLogicGateNetworks-Python.ipynb) : l'autre voie pour apprendre un circuit, des portes logiques relaxées entraînées par descente de gradient puis discrétisées.
 - [Complexity-08 — la règle 30 comme générateur d'aléa, la règle 110 et son universalité](../../SciencesCalcul/Informatique/Complexity/Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) : autre étape du même parcours de lecture, sur l'automate cellulaire élémentaire et le même organe `wolfram_step`.
 - [ICT-18 — Flèche du temps et réversibilisation](../../IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb) : le même organe `wolfram_step`, dans la série qui le porte.
-- [GOL-09 — Perplexité structurelle et Hashlife](../../SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) : le jeu de la vie de Conway, un automate cellulaire classique, lu par les mêmes questions de structure.
+- [GOL-09 — Perplexité structurelle et Hashlife](../../SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) : le jeu de la vie de Conway, un automate cellulaire classique, lu par les mêmes questions de structure.
 - [README de la série](README.md) : la place de ce carnet dans le parcours.
 
 **Bibliographie**
@@ -39697,4 +39697,4 @@ Les deux essais sont cités d'après leur version en ligne. Aucune publication n
 
 - Stephen Wolfram, *What’s Really Going On in Machine Learning? Some Minimal Models*, 22 août 2024 — <https://writings.stephenwolfram.com/2024/08/whats-really-going-on-in-machine-learning-some-minimal-models/>.
 - Stephen Wolfram, *What Is ChatGPT Doing … and Why Does It Work?*, 14 février 2023 — <https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/>.
-",,,,,,,,71a5bb09fb4c23ac,,,,,,,,,,,,,,,
+",,,,,,,,457e478330c6b53f,,,,,,,,,,,,,,,

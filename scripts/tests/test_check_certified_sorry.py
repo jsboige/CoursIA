@@ -202,7 +202,7 @@ def test_workflow_targets_match_manifest():
         f"allowed={sorted(allowed_extras)}")
 
     # La descente doit etre complete : gametheory ne porte plus AUCUNE cible
-    # SocialChoice.* — ses compagnons legitimes (Abstraction, ProgramGames)
+    # SocialChoice.* — ses compagnons legitimes (Abstraction, Swaps, ...)
     # restent seuls dans son entree.
     gametheory = next(e for e in lakes["lakes"] if e["lake"] == "gametheory")
     gt = {m.strip() for m in gametheory["axiom-target-modules"].split(",")}
@@ -218,8 +218,6 @@ def test_workflow_targets_match_manifest():
     # ci-dessus verifie qu'elles ne sont pas revenues.
     allowed_companions = {
         "Abstraction", "Abstraction.Basic",
-        "ProgramGames.Basic", "ProgramGames.Basic_en",
-        "ProgramGames.Bounded", "ProgramGames.Bounded_en",
         # #25858 : 30 modules de gametheory hors SocialChoice, ajoutes a
         # axiom-target-modules apres recensement (chacun verifie a
         # code_sorry = 0 et 0 occurrence des classes forbidden par le
@@ -235,15 +233,6 @@ def test_workflow_targets_match_manifest():
         # revue que les precedents.
         "CooperativeGames.GroupShapley",
         "CooperativeGames.Shapley", "CooperativeGames.Shapley_en",
-        "ProgramGames.FairBot", "ProgramGames.FairBot_en",
-        "RepeatedGames.Discounting", "RepeatedGames.Discounting_en",
-        "RepeatedGames.GrimTrigger", "RepeatedGames.GrimTrigger_en",
-        # #26945 T3 : equilibre parfait en sous-jeux (deviation unique +
-        # grim_isSPE_iff), ajoute a axiom-target-modules avec la tranche --
-        # meme statut de revue, 0 sorry verifie par count_code_sorry.
-        "RepeatedGames.Perfect", "RepeatedGames.Perfect_en",
-        "RepeatedGames.Stage", "RepeatedGames.Stage_en",
-        "RepeatedGames_en",
         "StableMarriage.Definitions", "StableMarriage.Definitions_en",
         "StableMarriage.GSState", "StableMarriage.GSState_en",
         "StableMarriage.GaleShapley", "StableMarriage.GaleShapley_en",
@@ -259,12 +248,10 @@ def test_workflow_targets_match_manifest():
         # liste faisait paraitre l'ecart du recensement comme un manque
         # de couverture alors qu'il n'y avait rien a auditer : la racine
         # est desormais une cible explicite, comme les trois racines
-        # declaration-free deja presentes (Abstraction, RepeatedGames_en,
-        # StableMarriage_en). Elles sont 7 ici et non 8 : la racine
-        # SocialChoice a suivi la descente #24183 (#25262) dans le lac
-        # autonome, ou elle figure parmi les `allowed_extras`.
-        "CongestionGames", "CooperativeGames", "ProgramGames",
-        "RepeatedGames", "StableMarriage",
+        # declaration-free deja presentes (Abstraction, StableMarriage_en).
+        # Les racines SocialChoice (#25262), ProgramGames et RepeatedGames
+        # ont suivi leurs libs dans les lacs autonomes (#24183).
+        "CongestionGames", "CooperativeGames", "StableMarriage",
         "StackelbergBilevel", "Swaps",
         # #25686/#26022 : LegalLoophole (racine aggregatrice, sans
         # declaration) + LegalLoophole.Toy (module reel, 0 sorry / 0 axiome
@@ -276,6 +263,22 @@ def test_workflow_targets_match_manifest():
         f"gametheory matrix entry has unreviewed companion targets: "
         f"extras={sorted(gt - allowed_companions)} "
         f"missing={sorted(allowed_companions - gt)}")
+
+    # #24183 : les jeux repetes et les jeux de programmes vivent dans le lac
+    # autonome `dynamics`. Meme contrat de liste epinglee : la couverture
+    # d'axiomes quitte gametheory sans perdre un seul module.
+    dynamics = next(e for e in lakes["lakes"] if e["lake"] == "dynamics")
+    dyn = {m.strip() for m in dynamics["axiom-target-modules"].split(",")}
+    assert dyn == {
+        "ProgramGames", "ProgramGames.Basic", "ProgramGames.Basic_en",
+        "ProgramGames.Bounded", "ProgramGames.Bounded_en",
+        "ProgramGames.FairBot", "ProgramGames.FairBot_en",
+        "RepeatedGames", "RepeatedGames_en",
+        "RepeatedGames.Discounting", "RepeatedGames.Discounting_en",
+        "RepeatedGames.GrimTrigger", "RepeatedGames.GrimTrigger_en",
+        "RepeatedGames.Perfect", "RepeatedGames.Perfect_en",
+        "RepeatedGames.Stage", "RepeatedGames.Stage_en",
+    }
 
     # Le declencheur lake-entier suit le lac autonome : glob **.lean du
     # nouveau repertoire, strictement plus large que les sous-chemins

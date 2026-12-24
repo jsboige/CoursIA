@@ -5,21 +5,25 @@ Ce dossier rend **reproductible** la confrontation entre la bibliothèque
 écrit en Python dans ce dépôt (`MyIA.AI.Notebooks/Sudoku/dlx_certificates.py`), sur des
 instances communes de **couverture exacte générale** et de **Sudoku**.
 
-Il répond à une objection qui circule dans les carnets depuis la section 8 de
-[Search-08-DancingLinks-CSharp](../Search-08-DancingLinks-CSharp.ipynb) : *« DlxLib ne
-s'exécute pas sur .NET 10, donc on ne peut pas la charger. »* Cette affirmation est
-**fausse**, et elle est mesurable :
+DlxLib ne cible que .NET Framework 4.0 (`lib/net40`), et elle s'exécute néanmoins sous
+.NET 10 :
 
 | Environnement | Cible | Résultat mesuré |
 |---|---|---|
-| Application console `net10.0` | DlxLib 1.3.0 | **3 solutions** sur la matrice de référence de Knuth, avec l'avertissement `NU1701` (paquet `net40` accepté par le runtime .NET 10) |
-| Application console `net48` | DlxLib 1.3.0 | **3 solutions**, sans avertissement (le SDK .NET moderne compile `net48` grâce à `Microsoft.NETFramework.ReferenceAssemblies`) |
-| Kernel .NET Interactive du carnet [Sudoku-02-DancingLinks-CSharp](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb) | `#r "nuget: DlxLib"` | DlxLib **1.3.0.0** s'exécute sous **.NET 10.0.8** (sorties commises de la section 6.3) |
+| Application console `net10.0` | DlxLib 1.3.0 | s'exécute, avec l'avertissement `NU1701` (paquet `net40` accepté par le runtime .NET 10) |
+| Application console `net48` | DlxLib 1.3.0 | s'exécute sans avertissement (le SDK .NET moderne compile `net48` grâce à `Microsoft.NETFramework.ReferenceAssemblies`) |
+| Kernel .NET Interactive des carnets [Search-08](../Search-08-DancingLinks-CSharp.ipynb) (section 8) et [Sudoku-02](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb) (section 6.3) | `#r "nuget: DlxLib"` | DlxLib **1.3.0.0** s'exécute sous .NET 10 (sorties commises) |
 
-La matrice utilisée est celle de `dlxRef` dans Search-08, avec les lignes
-`1000`, `0110`, `1001`, `0011`, `0100`, `0010` dans cet ordre. Ses trois
-couvertures exactes sont `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` ; le test
-`test_reference_matrix.py` les vérifie par énumération indépendante.
+Deux matrices de couverture exacte générale sont partagées avec la section 8 de
+Search-08 :
+
+| Instance | Origine | Couvertures exactes |
+|---|---|---|
+| `knuth` (6 × 7) | matrice (3) du papier [Dancing Links](https://arxiv.org/abs/cs/0011047) de Knuth ; c'est aussi l'exemple de la documentation XML de DlxLib | une seule : `{0, 3, 4}` (les lignes 1, 4 et 5) |
+| `readme_dlxlib` (6 × 4) | exemple du [README de DlxLib](https://github.com/taylorjg/DlxLib), qui le présente comme celui du papier | trois : `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` |
+
+Le test `test_reference_matrix.py` vérifie ces couvertures par énumération de tous les
+sous-ensembles de lignes.
 
 ## Ce que contient le dossier
 
@@ -38,17 +42,18 @@ couvertures exactes sont `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` ; le test
    colonne de taille minimale, énumération paresseuse de **toutes** les solutions.
 2. **Moteur Python du dépôt** (`dlx_certificates.DancingLinks`) : même algorithme écrit à la
    main, dans le module qui sert les carnets Sudoku.
-3. **Témoins indépendants** : l'énumération par force brute du dépôt pour le 4 × 4
-   (`enumerate_4x4_independent`) et le second encodeur du dépôt pour le 9 × 9
+3. **Témoins indépendants** : l'énumération de tous les sous-ensembles de lignes pour
+   les deux matrices (`witness_matrix`), l'énumération par force brute du dépôt pour le
+   4 × 4 (`enumerate_4x4_independent`) et le second encodeur du dépôt pour le 9 × 9
    (`DLXSudokuSolver`, qui n'applique pas le filtrage des candidats incompatibles).
    Aucun moteur n'est son propre témoin : chaque comptage est confronté à une
    implémentation qui ne partage pas son code.
 
 ## Protocole de mesure
 
-- **Instances communes** : la matrice de Knuth (6 × 4, couverture exacte générale), trois
-  grilles 4 × 4 (unique, à 288 solutions, insoluble) et cinq grilles 9 × 9 prises dans le
-  corpus du dépôt (`Puzzles/Sudoku_top95.txt`, `Puzzles/Sudoku_hardest.txt`).
+- **Instances communes** : les deux matrices de couverture exacte générale ci-dessus,
+  trois grilles 4 × 4 (unique, à 288 solutions, insoluble) et cinq grilles 9 × 9 prises
+  dans le corpus du dépôt (`Puzzles/Sudoku_top95.txt`, `Puzzles/Sudoku_hardest.txt`).
 - **Encodage séparé de la résolution** : dans les deux moteurs, l'encodage (construction
   de la matrice 0/1 de couverture exacte) est chronométré à part ; la résolution (montage
   de la structure et parcours) est l'autre phase. L'API générique de DlxLib ne sépare pas
@@ -68,9 +73,9 @@ couvertures exactes sont `{0, 3, 4}`, `{1, 2}` et `{2, 4, 5}` ; le test
 ## Résultats
 
 Voir [`results/dlx_comparison.md`](results/dlx_comparison.md) pour le tableau complet. Sur
-les neuf instances, les trois moteurs s'accordent : **comptes de solutions identiques** et
-**ensembles de solutions identiques**, y compris sur la grille insoluble (0 solution des
-trois côtés) et sur la grille à 288 solutions.
+toutes les instances, DlxLib, le moteur Python et le témoin s'accordent : **comptes de
+solutions identiques** et **ensembles de solutions identiques**, y compris sur la grille
+insoluble (0 solution des trois côtés) et sur la grille à 288 solutions.
 
 Deux observations, à lire comme des mesures de machine et non comme des propriétés des
 algorithmes :
@@ -100,8 +105,8 @@ algorithmes :
   génériques / spécifiques au Sudoku sont dans la section 6 du carnet
   [Sudoku-02-DancingLinks-CSharp](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb)
   (livrée par la PR #30439). Ce dossier ne les recopie pas : il les complète par la
-  comparaison **inter-langages** (C# ↔ Python) et par l'instance de **couverture exacte
-  générale**, absente de la mesure du carnet.
+  comparaison **inter-langages** (C# ↔ Python) et par les instances de **couverture
+  exacte générale**, absentes de la mesure du carnet.
 - Le **moteur Python** comparé ici est `MyIA.AI.Notebooks/Sudoku/dlx_certificates.py` ; son
   jumeau distille la même structure en Lean (`MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/ExactCover.lean`).
 

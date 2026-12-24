@@ -27,7 +27,10 @@ regles 26 et 27 (``finned_x_wing``, ``finned_swordfish``) sont declarees
 vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas. Elle l'est a nouveau
 au lot 11 : la 28e regle (``empty_rectangle``) est declaree ``cas_borne``, sa
 preuve supposant la cible porte la valeur pour en tirer une contradiction ; le
-chiffre de tete ne bouge pas davantage.
+chiffre de tete ne bouge pas davantage. Sur le corpus pilote mesure le
+24/12/2026, avant et apres la documentation de ``xor_coloring``, les comptes
+(a), (b), (c) restent respectivement 145, 150 et 152 grilles sur 186 : ecart
+nul pour cette modification, qui ne change ni les regles ni leur classement.
 
 Le critere de classement est celui que les docstrings du module nomment deja :
 
@@ -39,11 +42,16 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     conflit de couleur -- chaine, comme ``x_chain`` dont elle est la variante
     coloriee ; son pas de conflit conclut un placement par reductio sur la
     dichotomie des couleurs, ce que le commentaire de mesure signale ;
+  - ``xor_coloring`` : coloration bipartite de liens exclusifs entre candidats
+    de plusieurs chiffres ; la dichotomie des couleurs classe la regle parmi
+    les chaines, en prolongement de ``simple_coloring`` ;
   - ``empty_rectangle`` : rectangle vide plus paire conjuguee, dont la
     conclusion est une preuve par un cas borne (la cible porte la valeur, d'ou
     contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
     examine explicitement une hypothese de valeur, la ou ``skyscraper`` et
     ``two_string_kite`` concluent par propagation sans hypothese ;
+  - ``sue_de_coq`` : denombrement -- N cases pour N valeurs qui y figurent
+    chacune au plus une fois, donc exactement une fois, sans hypothese ;
   - ``als_xz`` : deux ensembles presque verrouilles, meme critere -- la preuve
     suppose la cible porte Z, ce qui force le candidat restreint dans les deux
     ensembles ;
@@ -52,11 +60,13 @@ Le critere de classement est celui que les docstrings du module nomment deja :
 Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
 gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
-les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
+les treize regles de ``denombrement`` qui precedent ``sue_de_coq`` et les deux
+ailes. Le lac prouve aussi les
 cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
 restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring`` et
 ``aic`` sont egalement hors du compte : aucun theoreme de justification pour ces
-regles n'est declare dans le lac. Le compte omet donc sept chaines du solveur.
+regles n'est declare dans le lac, et ``sue_de_coq`` n'y a pas de theoreme non
+plus. Le compte omet donc sept chaines du solveur et une regle de denombrement.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
 regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
 partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
@@ -119,7 +129,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 32 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 33 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -136,6 +146,8 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
+    # Sue de Coq : compte exact de N cases pour N valeurs, aucun cas examine.
+    "sue_de_coq": "denombrement",
     # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",
