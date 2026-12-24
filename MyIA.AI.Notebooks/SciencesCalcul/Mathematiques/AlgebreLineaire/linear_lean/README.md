@@ -20,26 +20,28 @@ de 400 issues ouvertes n'est pas repassé (veto notebooks du 2026-11-03).
   pas son texte : les définitions sont portées par les organes natifs de
   Mathlib, déclarées et citées.
 
-## Structure (marches 1-3 : chapitres 1-3)
+## Structure (marches 1-4 : chapitres 1-4)
 
 | Module | Contenu | Numéros Axler |
-|---|---|---|
+| --- | --- | --- |
 | `Linear/EspacesVectoriels.lean` | scalaires et vecteur nul, sommes, sommes directes | 1.31, 1.32, 1.44, 1.45 |
 | `Linear/DimensionFinie.lean` | familles libres, bases, dimension finie, Grassmann | 2.19, 2.22, 2.28, 2.33, 2.35, 2.37-2.43 |
 | `Linear/ApplicationsLineaires.lean` | applications linéaires, noyau, image, théorème fondamental 3.21, inversibilité, isomorphismes | 3.A, 3.B, 3.D |
 | `Linear/Matrices.lean` | matrices, matrice d'une application linéaire, produit matriciel, rang, transposée | 3.C (3.29-3.58) |
+| `Linear/Polynomes.lean` | facteur linéaire et zéro ; exemple exact évalué | 4.5-4.8 (sens direct de 4.6 illustré) |
 | `Linear.lean` | agrégateur racine | — |
 
-Les tranches suivantes (3.E produits et quotients, 3.F dualité, puis
-chapitres 4-9 : polynômes, valeurs propres, produits scalaires, opérateurs,
-formes bilinéaires, déterminants) sont extraites verbatim dans `.tmp/` du
-dépôt principal (headers + exercices par chapitre) et attendent leurs
-issues.
+Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
+linéaires) existent. Cette tranche ajoute le module Lean `Linear.Polynomes` ; le
+compagnon `LINEAR-03` sur les polynômes reste à écrire et à exécuter. Les
+chapitres 5-9 (valeurs propres, produits scalaires, opérateurs, formes
+bilinéaires et déterminants) restent des marches à écrire ; aucun contenu
+préparatoire de ces chapitres n'est déclaré livré par cette tranche.
 
 ## Correspondance Axler → Mathlib
 
 | Axler | Mathlib |
-|---|---|
+| --- | --- |
 | 𝔽 = ℝ ou ℂ (1.6) | `K` corps quelconque |
 | espace vectoriel (1.20) | `AddCommGroup V` + `Module K V` |
 | sous-espace (1.33) | `Submodule K V` |
@@ -54,6 +56,8 @@ issues.
 | produit matriciel (3.41) | `Matrix.mul` |
 | rang, rang des colonnes, rang des lignes (3.52) | `Matrix.rank` (`Matrix.rank_eq_finrank_span_cols`, `Matrix.rank_eq_finrank_span_row`) |
 | transposée (3.54) | `Matrix.transpose` |
+| facteur linéaire et zéro (4.6) | `Polynomial.eval_mul`, `Polynomial.eval_sub` |
+| facteur et zéro, réciproque (4.7) | `Polynomial.isRoot_iff_dvd` (non extrait) |
 
 Chaque théorème du lake cite son numéro Axler en docstring et délègue à
 l'organe Mathlib (`smul_zero`, `Submodule.exists_isCompl`,
