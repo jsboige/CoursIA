@@ -16,13 +16,13 @@ Configuration Docker pour ComfyUI avec support video (HunyuanVideo, Wan 2.1/2.2,
 
 ```bash
 # Depuis docker-configurations/services/comfyui-video/
-docker-compose up -d
+docker compose up -d
 
 # Suivre les logs
-docker-compose logs -f
+docker compose logs -f
 
 # Arreter
-docker-compose down
+docker compose down
 ```
 
 ## Custom Nodes
@@ -44,7 +44,7 @@ cp .env.example .env
 
 | Variable | Defaut | Description |
 |----------|--------|-------------|
-| `GPU_DEVICE_ID` | `0` | Carte visee, par son index nvidia-smi (0 = RTX 3080 Ti, 1 = RTX 3090) ; a regler sur `1` dans le `.env` |
+| `GPU_DEVICE_ID` | `1` | Carte visee, par son index nvidia-smi (0 = RTX 3080 Ti, 1 = RTX 3090) : le compose vise par defaut la RTX 3090, comme `comfyui-qwen` |
 | `CUDA_VISIBLE_DEVICES` | celle de `GPU_DEVICE_ID` | Cartes visibles de CUDA : c'est ce reglage qui isole la carte |
 | `COMFYUI_VIDEO_PORT` | `8189` | Port externe |
 | `COMFYUI_WORKSPACE_PATH` | `./workspace` | Chemin workspace ComfyUI |
@@ -87,7 +87,7 @@ Le controle `torch` dans le conteneur ne mesure que le masque, pas la carte que 
 docker exec comfyui-video venv/bin/python3 -c "import torch; n=torch.cuda.device_count(); print(n, [torch.cuda.get_device_name(i) for i in range(n)])"
 ```
 
-**Cartes distinctes avec `comfyui-qwen`** : ce service vise la RTX 3090 (GPU 1, masque `1` + `PCI_BUS_ID`), `comfyui-qwen` la RTX 3080 Ti (GPU 0, masque `0` + `PCI_BUS_ID`). L'ancienne exclusivite entre les deux est levee (decision #28423 §5) : elle etait de surcroit infeasible, 24-26 Go sur une carte de 24 Go.
+**Meme carte que `comfyui-qwen`** : ce service vise la RTX 3090 (GPU 1, masque `1` + `PCI_BUS_ID`), et `comfyui-qwen` vise aussi la RTX 3090 (GPU 1) depuis l'arbitrage du 2026-12-21 (#28423, choix (a)). L'exclusivite entre les deux est donc retablie : le pic mesure de `comfyui-qwen` (20 755 Mio) et les 18-20 Go de `comfyui-video` ne tiennent pas ensemble dans les 24 576 Mio de la carte.
 
 ## Architecture
 

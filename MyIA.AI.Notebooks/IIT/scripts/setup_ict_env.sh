@@ -79,14 +79,15 @@ fi
 # 3. Install the local `ict` package (editable) + its declared core deps.
 #    Les pins durs (pyphi==1.2.0, numpy<2) sont deja satisfaits par le clone,
 #    le resolver ne les touche pas ; pip complete seulement ce qui manque
-#    (antropy, pandas, cryptography -- tous en wheel, sans compilation).
+#    (antropy, gudhi, pandas, cryptography -- tous en wheel, sans compilation).
+#    antropy et gudhi viennent de l'extra [iit] : le coeur seul ne les porte pas.
 echo "[3/5] Installing local package 'ict' (editable)..."
 ICT_SERIES_DIR="$SCRIPT_DIR/../ICT-Series"
 if [ ! -d "$ICT_SERIES_DIR" ]; then
     echo "ERROR: ICT-Series dir not found at $ICT_SERIES_DIR" >&2
     exit 1
 fi
-"$CONDA_EXE" run -n "$ENV_NAME" pip install --quiet -e "$ICT_SERIES_DIR"
+"$CONDA_EXE" run -n "$ENV_NAME" pip install --quiet -e "${ICT_SERIES_DIR}[iit]"
 
 # 4. torch (build CPU) + transformers pour les strates LLM/SAE
 echo "[4/5] Installing torch (CPU) + transformers..."

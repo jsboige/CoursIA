@@ -592,7 +592,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # #22979). D'ou la portee par PREFIXE de repertoire ci-dessous, qui
     # couvre la serie entiere sans elargir au kernelspec (#23187).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.8c-Borne-Temoin-Concentration.ipynb",
+     "MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
      "coursia-ml-training", "3.11", "3.13"):
         "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours, declare par son requirements.txt "
@@ -708,7 +708,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # ne declarent pas 3.13 : l'entree reste nominative (reserve de revue
     # #22979).
     ("MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/"
-     "04-Tokenisation-From-Scratch.ipynb",
+     "RAG-04-Tokenisation-From-Scratch-Python.ipynb",
      "coursia-ml-training", "3.11", "3.13"):
         "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon d'execution 3.13 de la serie RAG ; la dependance qui motivait "

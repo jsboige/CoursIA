@@ -1,6 +1,10 @@
-# Dynamiques — comment reconnaître une trajectoire fausse ?
+# Dynamiques — modèles du vivant et contrôles indépendants
 
 [↑ Biologie](../README.md) · [Évolution](../Evolution/README.md) · [Neurones](../Neurones/README.md)
+
+Cette sous-série de trois carnets étudie les populations et épidémies, les épidémies sur réseau et la transmission génétique. Elle confronte chaque modèle à des contrôles indépendants et à des contre-témoins, sur des données synthétiques. Les deux premiers carnets existent en Python et en C# ; le troisième est en Python.
+
+## Comment reconnaître une trajectoire fausse ?
 
 Sur le graphique, les proies se multiplient, les prédateurs suivent, puis les deux populations déclinent. La courbe recommence à tourner. Tout semble en ordre. Pourtant, dans l'un des essais du premier carnet, le programme finit par annoncer un effectif négatif. Avec un pas un peu plus fin, ce symptôme disparaît. **Comment savoir si le calcul est devenu fiable ?**
 
@@ -15,8 +19,8 @@ Pour le modèle proie-prédateur, on connaît une quantité qui doit rester cons
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | Populations et épidémies en [Python](Dynamiques-01-Populations-et-Epidemies-Python.ipynb) ou [C#](Dynamiques-01-Populations-et-Epidemies-CSharp.ipynb) | Choisir entre une solution exacte, un invariant et un calcul indépendant de la valeur finale. | Licence, équations différentielles | [Diviser le pas par deux](#autour-de-01--diviser-le-pas-par-deux) |
-| 02 | Épidémies sur réseau en [Python](Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) ou [C#](Dynamiques-02-Epidemies-sur-Reseau-CSharp.ipynb) | Comprendre quand deux simulations d'un même phénomène aléatoire cessent de représenter les mêmes hypothèses. | Licence, probabilités et graphes | [Interpréter les écarts](#autour-de-02--ce-que-partagent-les-arêtes) |
-| 03 | [Règles de transmission et cartes génétiques en Python](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) | Retrouver un équilibre par calcul matriciel et tester l'additivité d'une distance sur une carte fictive. | Licence, matrices et probabilités discrètes | [Changer de limite](#quand-des-positions-restent-liées) |
+| 02 | Épidémies sur réseau en [Python](Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb) ou [C#](Dynamiques-02-Epidemies-sur-Reseau-CSharp.ipynb) · [Rust](Dynamiques-02-Epidemies-sur-Reseau-Rust.ipynb) | Comprendre quand deux simulations d'un même phénomène aléatoire cessent de représenter les mêmes hypothèses. | Licence, probabilités et graphes | [Interpréter les écarts](#autour-de-02--ce-que-partagent-les-arêtes) |
+| 03 | [Règles de transmission et cartes génétiques en Python](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb) · [Règles de transmission et cartes génétiques en Rust](Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Rust.ipynb) | Retrouver un équilibre par calcul matriciel et tester l'additivité d'une distance sur une carte fictive. | Licence, matrices et probabilités discrètes | [Changer de limite](#quand-des-positions-restent-liées) |
 
 ## Approfondissements — Licence avancée
 
@@ -28,13 +32,13 @@ Pour la croissance logistique, la population `N` se rapproche d'une capacité li
 |---|---:|---:|---:|---:|
 | Erreur maximale | 22,96 | 11,74 | 6,12 | 3,10 |
 
-L'erreur est à peu près divisée par deux à chaque étape. C'est l'ordre un que le carnet retrouve en mesurant la pente en coordonnées logarithmiques. Avec le solveur à pas adaptatif, l'écart maximal sur les 400 points de comparaison descend à environ $6{,}28\times10^{-8}$. L'exercice sur la méthode du point milieu propose de refaire le diagnostic avec un autre schéma.
+L'erreur est à peu près divisée par deux à chaque étape : les rapports mesurés vont de 1,92 à 1,98. C'est l'ordre un que le carnet retrouve par régression log-log, avec des pentes de 0,94 à 0,98. Avec le solveur à pas adaptatif réglé à `rtol = 1e-10`, l'écart maximal sur les 400 points de comparaison descend à environ $6{,}28\times10^{-8}$. L'exercice sur la méthode du point milieu propose de refaire le diagnostic avec un autre schéma.
 
 Pour les proies $x$ et les prédateurs $y$ du système de Lotka-Volterra, on peut se passer d'une formule donnant les deux effectifs à chaque instant. Tant qu'ils sont positifs, la quantité suivante doit rester constante.
 
 $$H(x,y)=\delta x-\gamma\ln x+\beta y-\alpha\ln y.$$
 
-Avec un pas de 0,5, Euler sort du domaine positif au 31ᵉ pas et le logarithme cesse d'être défini. Avec un pas de 0,1, les effectifs restent positifs, mais la dérive relative maximale de $H$ atteint environ 15, soit 1 500 %. Dans la sortie du solveur adaptatif, elle vaut environ $1{,}66\times10^{-10}$. Une trajectoire peut donc satisfaire la première exigence et manquer largement la seconde.
+Avec un pas de 0,5, Euler sort du domaine positif au 31ᵉ pas et le logarithme cesse d'être défini. Avec un pas de 0,1, les effectifs restent positifs, mais la dérive relative maximale de $H$ atteint environ 15, soit 1 500 %. Aux pas de 0,02 et 0,004, cette dérive retombe respectivement à environ 0,98 et 0,16. Dans la sortie du solveur adaptatif, elle vaut environ $1{,}66\times10^{-10}$. Une trajectoire peut donc satisfaire la première exigence et manquer largement la seconde.
 
 ### Deux calculs pour une même limite
 
@@ -42,7 +46,7 @@ Le modèle SIR répartit une population fictive entre personnes susceptibles, in
 
 $$S_{\infty}=S_0 e^{-R_0(N-S_{\infty})/N}.$$
 
-Les deux calculs de $N-S_\infty$ donnent 892 646,0 et 892 646,2 sur un million. La fraction de personne rappelle que le modèle travaille avec des grandeurs continues. Le maximum simultané, environ 233 487 personnes infectieuses vers le jour 56, répond à une autre question. Même dans les exemples où l'effectif infectieux décroît dès le début, le cumul final reste positif.
+Les deux calculs de $N-S_\infty$ donnent 892 646,0 et 892 646,2 sur un million. La fraction de personne rappelle que le modèle travaille avec des grandeurs continues. Le maximum simultané, environ 233 487 personnes infectieuses (23,35 % de la population) vers le jour 56, répond à une autre question. Même dans les exemples où l'effectif infectieux décroît dès le début, le cumul final reste positif.
 
 ### Autour de 02 — Ce que partagent les arêtes
 
@@ -59,21 +63,33 @@ Les générateurs aléatoires diffèrent. L'observation qui se répète est l'au
 
 ### Deux graphes de même degré moyen
 
-Imaginez un anneau où chaque sommet rejoint ses deux voisins de part et d'autre. Beaucoup de chemins courts reviennent vers des sommets déjà visités. Une formule de seuil fondée sur les moments des degrés donne ici environ 0,3333. Elle suppose une structure localement semblable à un arbre, que les triangles de l'anneau mettent en défaut.
+Imaginez un anneau 4-régulier où chaque sommet rejoint ses deux voisins de part et d'autre. Beaucoup de chemins courts reviennent vers des sommets déjà visités. Une formule de seuil fondée sur les moments des degrés donne ici environ 0,3333. Elle suppose une structure localement semblable à un arbre, que les triangles de l'anneau mettent en défaut.
 
 À $T=0{,}60$, les sorties Python donnent une fraction moyenne de 2,97 % dans l'amas mesuré sur l'anneau, contre 88,0 % sur un graphe aléatoire de même degré moyen, quatre. En C#, on lit 3,02 % et 87,5 %. Le degré moyen est identique, la distribution des degrés et la disposition des liens diffèrent. Les exercices invitent à examiner la distribution des tailles, à situer un seuil par dichotomie et à étudier les effets de la géométrie du graphe.
 
 ### Une génération jusqu'au point fixe
 
-Dans le troisième carnet, le temps avance par générations. Le produit de deux formes linéaires donne pour deux hétérozygotes les proportions 0,25, 0,50 et 0,25. Une énumération des quatre issues équiprobables retrouve cette règle de Mendel. Le même calcul permet de chercher les populations qui restent inchangées.
+Dans le troisième carnet, le temps avance par générations. Le produit de deux formes linéaires donne pour deux hétérozygotes les proportions 0,25, 0,50 et 0,25. Une énumération des quatre issues équiprobables retrouve cette règle de Mendel et le rapport rouges/blancs de 3,0 ; le contrôle de distributivité mesure un écart maximal de 0,0. Le même calcul permet de chercher les populations qui restent inchangées.
 
-À partir des proportions 0,50, 0,20 et 0,30, la première génération donne 0,36, 0,48 et 0,16. La suivante reproduit exactement cette dernière distribution. C'est un point fixe de Hardy-Weinberg. Attention à la convention de la matrice symétrique du carnet. Les trois proportions s'écrivent $p,2q,r$. Pour vérifier $q^2=pr$, il faut donc prendre **la moitié** de la proportion centrale.
+À partir des proportions 0,50, 0,20 et 0,30, la première génération donne 0,36, 0,48 et 0,16. La suivante reproduit exactement cette dernière distribution. C'est un point fixe de Hardy-Weinberg. Attention à la convention de la matrice symétrique du carnet. Les trois proportions s'écrivent $p,2q,r$. Pour vérifier $q^2=pr$, il faut donc prendre **la moitié** de la proportion centrale. Pour 0,36 : 0,48 : 0,16, $q^2=pr=0,0576$ ; le carnet vérifie aussi la population d'équilibre 0,49 : 0,42 : 0,09, où les deux membres valent 0,0441.
 
 ### Quand des positions restent liées
 
 Pour six positions, le carnet confronte les distributions successives à l'équilibre de Robbins-Geiringer. Dans un exemple, la distance à la distribution produit descend de 0,96875 à 0,064366 en douze générations. Dans un autre, deux positions ne sont jamais séparées. La distance au produit complet reste alors à 0,5. En regroupant les positions inséparables, on retrouve une convergence vers un produit **par blocs**. Au quarantième tour, le calcul en fractions exactes donne une distance d'environ $3{,}2\times10^{-7}$ à cette nouvelle limite.
 
-La question de la carte génétique de Sturtevant se lit avec le même souci des hypothèses. Pour trois positions ordonnées, les deux petites distances doivent s'additionner pour donner la grande. Sur la carte synthétique du carnet, le résidu d'additivité d'une fréquence de séparation vaut zéro dans le modèle à coupure unique et environ −0,20 dans le modèle de Poisson. Retrouver l'ordre global devient plus facile que départager les trois positions très rapprochées. Les taux de réussite des méthodes comparées décrivent cette disposition particulière.
+La question de la carte génétique de Sturtevant se lit avec le même souci des hypothèses. Pour trois positions ordonnées, les deux petites distances doivent s'additionner pour donner la grande. Sur la carte synthétique du carnet, le résidu d'additivité d'une fréquence de séparation vaut zéro dans le modèle à coupure unique et −0,199788 (environ −0,20) dans le modèle de Poisson. Retrouver l'ordre global devient plus facile que départager les trois positions très rapprochées. Les taux de réussite des méthodes comparées décrivent cette disposition particulière.
+
+### Résultats complémentaires des carnets
+
+- **01 — seuil SIR** : pour les paramètres illustratifs, $R_0=2{,}5$ ; sous le seuil, les exemples à $R_0=0{,}6$ et $0{,}9$ donnent malgré tout des tailles finales de 25 et 98,6 personnes. Le carnet compare ces valeurs à l'approximation $I_0/(1-R_0)$.
+- **02 — anneau et taille finie** : le contre-témoin examine les points de coupure, leur nombre attendu $n(1-T)^3$ et l'effet de la taille du réseau ; à $T=0{,}90$, un grand amas peut réapparaître dans le réseau fini sans établir une transition dans la limite de taille infinie.
+- **03 — recombinaison et carte** : dans l'exemple à six locus, l'entropie passe de 0,693147 à 4,147054 en douze tours, pour un maximum de $6\ln 2 = 4{,}158883$. La distance au produit par blocs après quarante tours vaut environ $3{,}2\times10^{-7}$ en fractions exactes, contre $2{,}44\times10^{-6}$ en flottants. Sur la disposition synthétique étudiée, les taux de reconstruction exacte à mille progénies sont compris entre 0,80 et 0,92 selon le critère à coupure unique ; sous Poisson, ils sont de 0,66 pour la longueur totale, contre 0,41 et 0,44 pour les deux autres critères. Ces valeurs ne caractérisent pas les méthodes en général.
+
+### Limites des modèles et exercices
+
+- **Dynamiques-01** : les modèles sont déterministes, à population homogène et mélange parfait ; les paramètres sont illustratifs, pas des estimations biologiques. Les exercices comparent le point milieu à Euler, examinent la conservation de l'invariant et situent le pic infectieux.
+- **Dynamiques-02** : le graphe simulé n'intègre ni communautés, ni distances géographiques, ni corrélations de degrés ; la comparaison ne tranche pas quelle horloge décrit une infection réelle. Les exercices portent sur la distribution des tailles, la recherche d'un seuil et l'ajout d'arêtes à l'anneau.
+- **Dynamiques-03** : les distributions sont synthétiques ; sélection, mutation et dérive ne sont pas simulées. Les deux modèles de coupure sont construits dans le carnet ; leur comparaison ne constitue pas un résultat attribué à la source de la règle de distance. Le test de l'équilibre sur trois jeux de croisements n'en est pas une preuve. Les taux de reconstruction décrivent la disposition de six gènes étudiée, non les performances générales des critères. Les exercices explorent une génération suivante, une recombinaison à un locus et la relation d'entre sur un chromosome.
 
 ## Installation — Pratique
 
@@ -82,9 +98,13 @@ Depuis la racine du dépôt, ouvrez le dossier dans JupyterLab. Les données son
 ```bash
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques
+# Ou ouvrir directement l'un des trois carnets Python :
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb
+jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb
 ```
 
-Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties.
+Choisissez `python3` pour les versions Python. Pour les deux versions C#, préparez le [noyau .NET Interactive](../../../../docs/reference/kernels-runtime.md) et sélectionnez `.net-csharp`. Elles utilisent la bibliothèque standard de .NET. Le premier carnet C# rend notamment visibles les étapes du solveur adaptatif. Dynamiques-01 est déterministe sans graine ; les carnets Python 02 et 03 fixent leurs graines pour rejouer leurs nombres à l'identique dans le même environnement. Dans les essais aléatoires, notez le générateur et la graine avant de comparer les sorties, notamment entre langages.
 
 ## Pour aller plus loin — Recherche
 

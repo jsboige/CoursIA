@@ -10,17 +10,28 @@ on:
     # 05:17 UTC on the 1st of each month (avoids the top-of-hour rush).
     - cron: "17 5 1 * *"
   push:
+    # Le `push:` ne porte QUE `main` : sans ce filtre, un push sur une
+    # branche de PR qui touche ces chemins emettrait un second check
+    # « parity gate », a cote de celui de la voie rapide -- le double
+    # verdict que l'absorption supprime.
+    branches:
+      - main
     paths:
       - ".pre-commit-config.yaml"
       - ".github/workflows/hooks-parity.yml"
       - "scripts/check_hooks_parity.py"
       - "scripts/setup_hooks.py"
-  pull_request:
-    paths:
-      - ".pre-commit-config.yaml"
-      - ".github/workflows/hooks-parity.yml"
-      - "scripts/check_hooks_parity.py"
-      - "scripts/setup_hooks.py"
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 63) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche63.yaml`.
+  # Le `push:` et le `schedule:` restent : la parite est un ETAT DU DEPOT, il
+  # doit continuer de se verifier sur `main` (le `push:` garde les memes
+  # `paths:`), la voie rapide ne couvrant que les PR.
+  # Relance manuelle a la demande, sur le meme etat du depot.
+  workflow_dispatch:
 
 concurrency:
   group: hooks-parity-${{ github.ref }}

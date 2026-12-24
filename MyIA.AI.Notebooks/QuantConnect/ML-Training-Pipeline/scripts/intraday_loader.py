@@ -9,7 +9,9 @@ daily Realized Variance from intraday log returns. Pure pandas, no GPU.
 Local data sources (read-only, paths from `dataset_paths.md` memory):
 - BTC: `G:/Mon Drive/MyIA/Dev/Trading/Data/Bitstamp_BTCUSD_1h_2014-20240808.csv`
        Header: `unix,date,symbol,open,high,low,close,Volume BTC,Volume USD`
-       Coverage: 2014-2024 (~10y)
+       Coverage: 2018-05 to 2024-08
+       Without this file, the same Bitstamp bars are read from the versioned
+       `datasets/crypto/BTC_USD_1h_stitched.csv` (rows with source "bitstamp").
 - ETH: `G:/Mon Drive/MyIA/Dev/Trading/Data/Binance/Hour/ethbusd_trade.zip`
        Header (no col names): `YYYYMMDD HH:MM,open,high,low,close,volume`
        Coverage: 2019-10 to 2023-12 (~4y)
@@ -33,6 +35,10 @@ DEFAULT_DATA_ROOT = Path(os.environ.get(
     "G:/Mon Drive/MyIA/Dev/Trading/Data",
 ))
 
+STITCHED_BTC_CSV = (
+    Path(__file__).resolve().parents[2] / "datasets" / "crypto" / "BTC_USD_1h_stitched.csv"
+)
+
 
 @dataclass(frozen=True)
 class IntradayDataset:
@@ -52,10 +58,19 @@ class IntradayDataset:
 
 
 def load_bitstamp_btc(path: Path | str | None = None) -> IntradayDataset:
-    """Load the Bitstamp BTC/USD hourly CSV (CryptoDataDownload format)."""
+    """Load the Bitstamp BTC/USD hourly CSV (CryptoDataDownload format).
+
+    Without an explicit `path`, fall back to the Bitstamp rows of the versioned
+    stitched dataset when the original CSV is not on this machine.
+    """
     p = Path(path) if path else DEFAULT_DATA_ROOT / "Bitstamp_BTCUSD_1h_2014-20240808.csv"
     if not p.exists():
-        raise FileNotFoundError(f"Bitstamp BTC CSV not found at {p}")
+        if path is None and STITCHED_BTC_CSV.exists():
+            return _load_stitched_bitstamp()
+        raise FileNotFoundError(
+            f"Bitstamp BTC CSV not found at {p}. Set TRADING_DATA_ROOT to the folder "
+            f"that holds it, or restore {STITCHED_BTC_CSV} from the repository."
+        )
     df = pd.read_csv(p, skiprows=1)
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
     df = df.dropna(subset=["date"]).rename(columns={"close": "close", "Volume BTC": "volume_btc"})
@@ -63,6 +78,14 @@ def load_bitstamp_btc(path: Path | str | None = None) -> IntradayDataset:
     df = df.sort_index()
     df = df[~df.index.duplicated(keep="last")]
     return IntradayDataset("BTC-USD", df, source="bitstamp")
+
+
+def _load_stitched_bitstamp() -> IntradayDataset:
+    """Bitstamp rows of the versioned stitched BTC/USD hourly dataset."""
+    df = pd.read_csv(STITCHED_BTC_CSV, parse_dates=["timestamp"])
+    df = df[df["source"] == "bitstamp"].rename(columns={"timestamp": "date"})
+    df = df[["date", "open", "high", "low", "close", "volume_btc"]].set_index("date")
+    return IntradayDataset("BTC-USD", df.sort_index(), source="bitstamp")
 
 
 def load_binance_eth(path: Path | str | None = None, tmp_dir: Path | str | None = None) -> IntradayDataset:

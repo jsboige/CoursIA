@@ -1,4 +1,4 @@
-# Automata Fork Build Script for CoursIA SymbolicAI Notebooks
+﻿# Automata Fork Build Script for CoursIA SymbolicAI Notebooks
 #
 # Builds the AutomataDotNet fork (which adds surface '&' / '~' regex operators and
 # lifts the 21-char witness cap, #2979) and gathers the DLLs the SMT/Z3 notebook 06

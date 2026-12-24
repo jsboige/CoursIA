@@ -1,6 +1,6 @@
 # Clé unique d'exercice — l'identité d'un exercice de TP, partageable entre classes
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 **Issue** : [#31232](https://github.com/jsboige/CoursIA/issues/31232) (escalade EPF des soutenances du 08/12 : « Faire en sorte que les collisions entre deux classes ne soient plus possibles »).
 **Organe** : [`scripts/notebook_tools/exercise_key.py`](../../scripts/notebook_tools/exercise_key.py) — calcul de clé, résolution de réservation, état d'un catalogue.
@@ -31,10 +31,11 @@ ancre-carnet    = "nb-<10 hex>"              identifiant stable du carnet, s'il 
 ancre-exercice  = titre normalisé de l'exercice, préfixe ordinal retiré
                   ("Exercice 1 : X"  ->  "x")
                   + " ~<ordinal>" seulement si un autre exercice du même carnet partage cette ancre
-sujets          = "S:<code>"                 code de l'enseignant (hors catalogue reconstruit)
+sujets          = "S:<catalogue>:<partie>:<code>"
+                                             catalogue de sujets, partie du cours, code de l'enseignant
 ```
 
-Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:S01`.
+Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:IA2:P1:S01`.
 
 Trois propriétés, chacune vérifiée :
 
@@ -83,11 +84,12 @@ Les outils de réservation restent privés (dossier de cohorte) : seuls l'organe
 - **Réécriture du titre d'un exercice** : l'ancre change ; la colonne `clé` du catalogue est régénérée et les réservations portant l'ancien titre sont à rejouer.
 - **Collisions déjà mesurées le 08/12** : elles restent en place (décision Q33 : premier arrivé, premier servi) et sont **enregistrées** au registre, pas annulées.
 
-## 7. Ce qui reste ouvert
+## 7. Décisions prises
 
-1. Support du registre central : classeur partagé dédié, ou onglet d'un classeur existant lu par tous ? (l'onglet miroir rend la seconde option possible sans `IMPORTRANGE`).
-2. Sujets de projet : la clé `S:<code>` suffit-elle, ou faut-il une ancre de contenu comme pour les exercices ?
-3. Colonne `clé` du catalogue : artefact régénéré à chaque rafraîchissement — acceptable de même nature que `_quarto.yml` ?
+1. **Support du registre central** : un classeur partagé dédié, un par année scolaire, commun à toutes les classes. L'acceptation doit être atomique entre classes, et un seul fichier porte un seul verrou.
+2. **Sujets de projet** : la clé `S:<catalogue>:<partie>:<code>`. Le code seul ne suffit pas : deux classes qui partagent un catalogue ont les mêmes sujets, mais une classe dont le catalogue diffère réutilise les mêmes codes pour d'autres sujets. Sans le nom du catalogue, la garde refuserait à tort. L'organe `exercise_key.py` ne calcule pas cette clé : la garde de réservation la compose.
+3. **Colonne `clé` du catalogue** : artefact régénéré à chaque rafraîchissement, jamais modifié à la main, comme `_quarto.yml`.
+4. **Installation de la garde** : essai sur des classeurs fictifs, puis mise en service pour la promotion 2027-2028. Les classeurs de l'année en cours ne sont pas touchés.
 
 ## Voir aussi
 

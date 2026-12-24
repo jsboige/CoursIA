@@ -12,6 +12,7 @@ import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
 import Sudoku.Chains
+import Sudoku.TraceCheck
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -139,6 +140,16 @@ Voir issue #4055 (roadmap Lean #4038).
   (`witness_x_chain_not_justified`, `witness_skyscraper_not_justified`,
   `witness_two_string_kite_not_justified`, `witness_remote_pairs_not_justified`,
   `witness_coloring_not_justified`).
+- `Sudoku.TraceCheck` : le **checker calculable des prémisses d'une étape et le rejeu
+  d'une trace** (T6 de #29197) — la géométrie du 9×9 en portées indexées (`Scope9`),
+  la paire et le candidat dérivés de l'état (`isPeer9`, `candB`) prouvés égaux aux
+  prédicats abstraits, le certificat `StepCert` des quinze règles prouvées dans le
+  lake et son prédicat `checkStep` (son acceptation prouve `Justified`), le rejeu
+  `checkTrace` (une trace acceptée est `TraceJustified` et préserve exactement les
+  solutions compatibles), 0 `sorry`. Quatre témoins sont décidés par le noyau : la
+  trace réelle de 52 pas d'une grille d'Easy51 est acceptée (`trace_corpus_acceptee`),
+  sa grille rejouée est complète (`trace_corpus_complete`), et deux traces fausses
+  sont rejetées (`trace_faussee_valeur`, `trace_faussee_portee`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

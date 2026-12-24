@@ -17,10 +17,10 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 ## pymc5-irt-curves.png
 
 - **Source** : notebook `PyMC-06-Skills-IRT.ipynb` (cellule 15, output 3)
-- **Description visuelle** : Courbe ROC matplotlib (690×590, fond blanc) titrée « Courbe ROC - Modele IRT ». Axes standard ROC : X « Taux de faux positifs » (0.0-1.0), Y « Taux de vrais positifs » (0.0-1.0). **Une seule courbe en escalier bleue pleine** « IRT (AUC = 0.788) » + **diagonale pointillée noire** « Aleatoire » (référence hasard, ligne y=x). Légende interne coin haut-gauche (2 entrées). Stats RGB PIL : moyenne (249.09, 249.09, 250.90), std (35.07, 35.07, 28.93) — **R=G (249/249)** signature d'une diagonale pointillée pure (la courbe IRT bleue tire B vers le bas à 250.90). Pas d'autres marqueurs ni séries. Cohérent avec une **évaluation ROC sklearn** sur modèle IRT binaire.
-- **Alt-text (FR)** : Évaluation IRT : courbe ROC du modèle sur la prédiction de réussite aux items, AUC=0.788 au-dessus du hasard.
-- **Poids** : 29.3 KB (PIL optimisé)
-- **Contenu réel vérifié (2026-07-14, c.483)** : **Courbe ROC sklearn-style** : axe x « Taux de faux positifs » 0-1, axe y « Taux de vrais positifs » 0-1, courbe bleue IRT (AUC=0.788) + diagonale pointillée noire « Aleatoire ». Title « Courbe ROC - Modele IRT ».
+- **Description visuelle** : Courbe ROC matplotlib (690×590, fond blanc) titrée « Courbe ROC - Modele IRT ». Axes standard ROC : X « Taux de faux positifs » (0.0-1.0), Y « Taux de vrais positifs » (0.0-1.0). **Une seule courbe en escalier bleue pleine** « IRT (AUC = 0.776) » + **diagonale pointillée noire** « Aleatoire » (référence hasard, ligne y=x). Légende interne coin haut-gauche (2 entrées). Stats RGB PIL : moyenne (249.08, 249.08, 250.91), std (35.38, 35.38, 28.90) — **R=G (249/249)** signature d'une diagonale pointillée pure (la courbe IRT bleue tire B vers le bas à 250.90). Pas d'autres marqueurs ni séries. Cohérent avec une **évaluation ROC sklearn** sur modèle IRT binaire.
+- **Alt-text (FR)** : Évaluation IRT : courbe ROC du modèle sur la prédiction de réussite aux items, AUC=0.776 au-dessus du hasard.
+- **Poids** : 31.2 KB (PIL optimisé)
+- **Contenu réel vérifié (2026-12-22)** : **Courbe ROC sklearn-style** : axe x « Taux de faux positifs » 0-1, axe y « Taux de vrais positifs » 0-1, courbe bleue IRT (AUC=0.776) + diagonale pointillée noire « Aleatoire ». Title « Courbe ROC - Modele IRT ».
 - **Ce qui n'est PAS dans la figure** : aucune « courbe de réponse aux items » au sens IRT canonique (probabilité de bonne réponse vs compétence latente) n'est tracée — il s'agit d'une **évaluation** (discrimination binaire items réussis/échoués), pas des courbes ICC/IFT du modèle. Alt-text v1 confondait l'objet IRT avec son évaluation ; corrigé pour décrire ce que la figure MONTRE.
 
 ## pymc11-sequences.png
@@ -43,12 +43,12 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## pymc13-mcmc-diagnostics.png
 
-- **Source** : notebook `PyMC-02b-Debugging-Python.ipynb` (cellule 21, output 6)
-- **Description visuelle** : Figure ArviZ grille 2×2 (1189×413, fond blanc quasi-pur) avec **title général centré** « Trace plots : verifier le melange des chaines ». 4 panneaux : ligne 1 « hyper_mean » avec à gauche une **densité KDE bleue** (overlay 4 chaînes en pointillés + courbe pleine, axe X -10 à 17, pic ~5) + à droite un **trace plot** (axe X 0-2000 samples, axe Y -10 à 20, oscillation dense bleue semi-transparente autour de 5 + rug plot noir en bas marquant les samples) ; ligne 2 « hyper_sigma » symétrique (densité KDE à gauche, axe X 0.0-17.5, pic ~2, queue étalée vers 7+ ; trace plot à droite, axe Y 0-15, oscillations 0-10). Pas de panneau numérique R-hat/ESS visible. Stats RGB PIL : moyenne (233.16, 237.48, 240.46), std (55.07, 47.46, 44.17) — **B plus haut que R** (240 vs 233), std modéré typique d'une grille 2×2 sur fond pâle avec beaucoup de pixels bleus (KDE + trace dense). Cohérent avec un **diagnostic MCMC ArviZ `plot_trace` standard** (densité KDE + trace, **pas de R-hat/ESS numérique**).
-- **Alt-text (FR)** : Diagnostics MCMC : vérification visuelle du mélange des chaînes via KDE postérieure et trace plot pour les hyperparamètres.
-- **Poids** : 142.1 KB (PIL optimisé)
-- **Contenu réel vérifié (2026-07-14, c.483)** : **4 panneaux ArviZ en grille 2×2** : ligne 1 « hyper_mean » (densité KDE à gauche + trace plot 0-2000 samples à droite) ; ligne 2 « hyper_sigma » (densité KDE + trace). Title général « Trace plots : verifier le melange des chaines ».
-- **Ce qui n'est PAS dans la figure** : aucun R-hat ni ESS n'est affiché directement (pas de panneau numérique) — le diagnostic est **purement visuel** (KDE + trace), conformément au title. Alt-text v1 mentionnait R-hat et ESS comme « vérifient la convergence » mais la figure montre seulement le mélange des chaînes via KDE et trace. Alt-text corrigé pour refléter ce qui est réellement visible.
+- **Source** : notebook `PyMC-02b-Debugging-Python.ipynb` (cellule 21, première image)
+- **Description visuelle** : Figure ArviZ (1270×267, fond blanc) avec titre général centré « Trace plots : verifier le melange des chaines ». Deux panneaux côte à côte, un par paramètre, axe X « Draw » de 0 à 2000, quatre chaînes superposées en bleu, orange, vert et rouge. À gauche « hyper_mean », axe Y de -10 à 15 environ, oscillation autour de 4. À droite « hyper_sigma », axe Y de 0 à 30 environ, valeurs positives avec des pics vers 25 à 30. En bas de chaque panneau, des traits noirs marquent les tirages divergents. Stats RGB PIL : moyenne (231.84, 221.02, 214.75), std (60.98, 72.66, 82.96).
+- **Alt-text (FR)** : Traces de la moyenne et de la dispersion entre groupes, quatre chaînes superposées.
+- **Poids** : 85.2 KB
+- **Contenu réel vérifié (2026-12-22)** : deux panneaux de traces, « hyper_mean » et « hyper_sigma », quatre chaînes de 2000 tirages, traits noirs sur les tirages divergents. Aucun panneau de densité.
+- **Ce qui n'est PAS dans la figure** : ni densité, ni `R-hat`, ni taille effective, ni nombre de divergences. Le carnet imprime ces valeurs sous la figure (181 divergences sur 8000 tirages, `r_hat` 1.01).
 
 ## pymc15-sparse-gp.png
 

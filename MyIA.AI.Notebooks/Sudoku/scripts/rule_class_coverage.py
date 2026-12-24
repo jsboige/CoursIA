@@ -46,11 +46,28 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     ``two_string_kite`` concluent par propagation sans hypothese ;
   - les trois rectangles : supposent la grille a solution unique.
 
+Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
+gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
+justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
+les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
+cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
+restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring`` et
+``aic`` sont egalement hors du compte : aucun theoreme de justification pour ces
+regles n'est declare dans le lac. Le compte omet donc sept chaines du solveur.
+``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
+regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
+partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
+nombre vaut 1 par construction pour une trace acceptee, et la recherche reste
+comme garde. Un etat arrete qui garde une solution unique dit que les regles du lac
+ne decident pas la solvabilite ; le temoin Lean a prouver est pris parmi les etats
+les plus simples que rend la mesure.
+
 Usage :
 
     python scripts/rule_class_coverage.py --markdown
     python scripts/rule_class_coverage.py --json /chemin/mesure.json
     python scripts/rule_class_coverage.py --limit 10 --markdown
+    python scripts/rule_class_coverage.py --markdown --witnesses 5
 """
 from __future__ import annotations
 
@@ -65,6 +82,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import dlx_certificates as dlx  # noqa: E402
 from inference_trace import (  # noqa: E402
     InferenceSolver,
     grid_to_string,
@@ -98,7 +116,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 29 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 31 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -115,10 +133,12 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
-    # Propagation et chaines : liens forts et faibles sur une valeur, sans cas.
+    # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",
     "simple_coloring": "chaine",
+    "xor_coloring": "chaine",
+    "aic": "chaine",
     "skyscraper": "chaine",
     "two_string_kite": "chaine",
     # Cas bornes : deux ou trois cas examines explicitement, sans essai.
@@ -146,6 +166,35 @@ CUMS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("b", ("denombrement", "chaine", "cas_borne")),
     ("c", ("denombrement", "chaine", "cas_borne", "unicite")),
 )
+
+# Les quinze regles gelees comme cible de T7 de #29197, chacune reliee au theoreme
+# qui la justifie. Les deux singles : ``Sudoku/Singles.lean`` ; les cinq fournees de
+# T5 : ensembles nus (``NakedSets.lean``), ensembles caches (``HiddenSets.lean``),
+# candidats verrouilles (``LockedCandidates.lean``), poissons (``Fish.lean``), ailes
+# (``Wings.lean``). Le lac prouve aussi cinq chaines (``Chains.lean``) et deux
+# rectangles d'unicite (``Rectangles.lean``) : elles restent hors de ce compte par
+# perimetre, pas par preuve. Les chaines ``xor_coloring`` et ``aic`` sont hors
+# du compte sans theoreme de justification declare ; le test d'ecart d'ensemble
+# verifie ces exclusions. Les
+# tests verifient aussi que chaque theoreme nomme existe bien dans les sources du
+# lac : une regle du solveur qui perd sa preuve fait echouer le test.
+LAKE_THEOREMS: Dict[str, str] = {
+    "naked_single": "naked_single_justified",
+    "hidden_single": "hidden_single_justified",
+    "naked_pair": "naked_pair_elim_justified",
+    "naked_triple": "naked_triple_elim_justified",
+    "naked_quad": "naked_quad_elim_justified",
+    "hidden_pair": "hidden_pair_elim_justified",
+    "hidden_triple": "hidden_triple_elim_justified",
+    "hidden_quad": "hidden_quad_elim_justified",
+    "pointing_pair": "pointing_elim_justified",
+    "locked_claiming": "claiming_elim_justified",
+    "x_wing": "x_wing_elim_justified",
+    "swordfish": "swordfish_elim_justified",
+    "jellyfish": "jellyfish_elim_justified",
+    "xy_wing": "xy_wing_elim_justified",
+    "xyz_wing": "xyz_wing_elim_justified",
+}
 
 
 def partition_errors(rule_order: Optional[Sequence[str]] = None) -> List[str]:
@@ -203,11 +252,90 @@ def _counted(rules: Sequence[str], puzzles: Sequence[str],
             "traces_refusees": len(refused), "par_corpus": by_corpus}
 
 
+def lake_errors(rule_order: Optional[Sequence[str]] = None) -> List[str]:
+    """Regles du lac absentes de ``RULE_ORDER``. Vide = sous-ensemble sain."""
+    order = list(InferenceSolver.RULE_ORDER if rule_order is None else rule_order)
+    return [f"regle du lac absente de RULE_ORDER : {rule}"
+            for rule in LAKE_THEOREMS if rule not in order]
+
+
+def lake_rules(rule_order: Optional[Sequence[str]] = None) -> List[str]:
+    """Les quinze regles gelees comme cible de T7, dans l'ordre ``RULE_ORDER``.
+
+    Leve ``ValueError`` si l'une d'elles a quitte ``RULE_ORDER`` : aucun compte du
+    lac n'est rendu sur un sous-ensemble ampute.
+    """
+    errors = lake_errors(rule_order)
+    if errors:
+        raise ValueError("regles du lac incompletes : " + " ; ".join(errors))
+    order = list(InferenceSolver.RULE_ORDER if rule_order is None else rule_order)
+    return [rule for rule in order if rule in LAKE_THEOREMS]
+
+
+def lake_frontier(puzzles: Sequence[str], origin: Dict[str, str],
+                  rule_order: Optional[Sequence[str]] = None) -> Dict[str, object]:
+    """Compte du lac et etats ou ses regles s'arretent (T7 de #29197).
+
+    Le compte passe par ``measure_coverage``, comme les comptes cumulatifs : la
+    trace de chaque grille est controlee par l'oracle exact. Une grille non resolue
+    a trace acceptee est ensuite rejouee pour relever son etat d'arret -- la grille
+    partiellement remplie, ses cases vides et ses candidats -- et le nombre de
+    solutions de cet etat, compte par l'organe exact ``dlx_certificates``
+    (recherche epuisee, limite 2) : 1 = solution unique, 2 = au moins deux, 0 =
+    etat sans solution. Ce nombre porte sur la grille partielle sans ses candidats
+    et vaut 1 par construction pour une trace acceptee d'une grille a solution
+    unique : la recherche exacte reste comme garde. Une trace refusee ne donne
+    aucun etat : l'etat releve n'est pas celui que les regles atteignent legitiment.
+
+    ``etats`` est triee du plus simple au plus complexe (cases vides, puis
+    candidats) : le temoin Lean de T7 se prend en tete.
+    """
+    rules = lake_rules(rule_order)
+    rows = measure_coverage(list(puzzles), rules=rules)
+    solved = [row.puzzle for row in rows if row.solved_by_inference]
+    refused = [row.puzzle for row in rows if not row.trace_accepted]
+    by_corpus: Dict[str, int] = {}
+    for puzzle in solved:
+        name = origin[puzzle]
+        by_corpus[name] = by_corpus.get(name, 0) + 1
+    stopped: List[Dict[str, object]] = []
+    by_solutions: Dict[str, int] = {}
+    not_stalled = 0
+    for row in rows:
+        if row.solved_by_inference or not row.trace_accepted:
+            continue
+        solver = InferenceSolver(row.puzzle)
+        trace = solver.solve(rules=rules)
+        if not trace.stalled:
+            not_stalled += 1
+            continue
+        state = grid_to_string(solver.grid)
+        cert = dlx.solve_certificate(state, find_all=True, limit=2)
+        n_solutions = 0 if cert is None else cert.solutions_found
+        key = str(n_solutions)
+        by_solutions[key] = by_solutions.get(key, 0) + 1
+        stopped.append({
+            "corpus": origin[row.puzzle], "puzzle": row.puzzle, "etat": state,
+            "cases_vides": sum(1 for ch in state if ch == "0"),
+            "candidats": sum(len(c) for line in solver.cands for c in line),
+            "pas": len(trace.steps), "solutions": n_solutions,
+            "statut": "" if cert is None else str(cert.status),
+        })
+    stopped.sort(key=lambda d: (d["cases_vides"], d["candidats"], d["puzzle"]))
+    return {"n_regles": len(rules), "resolues": len(solved),
+            "traces_refusees": len(refused), "par_corpus": dict(by_corpus),
+            "etats_arretes": len(stopped), "non_arretes": not_stalled,
+            "solutions_des_etats_arretes": dict(by_solutions), "etats": stopped}
+
+
 def run(corpus_dir: Path, limit: Optional[int] = None) -> Dict[str, object]:
-    """Trois comptes cote a cote sur les six corpus du pilote."""
+    """Trois comptes cote a cote sur les six corpus du pilote, plus le compte du lac."""
     errors = partition_errors()
     if errors:
         raise ValueError("partition incomplete : " + " ; ".join(errors))
+    errors = lake_errors()
+    if errors:
+        raise ValueError("regles du lac incompletes : " + " ; ".join(errors))
     puzzles: List[str] = []
     origin: Dict[str, str] = {}
     n_lines = 0
@@ -232,13 +360,18 @@ def run(corpus_dir: Path, limit: Optional[int] = None) -> Dict[str, object]:
     }
     for count, _classes in CUMS:
         result["counts"][count] = _counted(rules_for(count), puzzles, origin)
+    result["lake"] = lake_frontier(puzzles, origin)
     return result
 
 
-def render_markdown(result: Dict[str, object]) -> str:
-    """Tableau des trois comptes, precedent du classement des regles."""
+def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
+    """Tableaux des trois comptes et du compte du lac, apres le classement des regles.
+
+    ``n_temoins`` borne les etats d'arret imprimes ; ``--json`` les rend tous.
+    """
     counts = result["counts"]
     grids = result["grids"]
+    lake = result["lake"]
     lines: List[str] = []
     lines.append("### Classement des regles")
     lines.append("")
@@ -262,20 +395,48 @@ def render_markdown(result: Dict[str, object]) -> str:
     lines.append("")
     lines.append("### Par corpus (grilles distinctes resolues)")
     lines.append("")
-    lines.append("| Corpus | (a) | (b) | (c) |")
-    lines.append("|---|---:|---:|---:|")
+    lines.append("| Corpus | (a) | (b) | (c) | (l) |")
+    lines.append("|---|---:|---:|---:|---:|")
     for name in CORPUS_PILOTE:
-        cells = []
-        for count in ("a", "b", "c"):
-            cells.append(str(counts[count]["par_corpus"].get(name, 0)))
+        cells = [str(counts[count]["par_corpus"].get(name, 0)) for count in ("a", "b", "c")]
+        cells.append(str(lake["par_corpus"].get(name, 0)))
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    lines.append("")
+    n_unique = lake["solutions_des_etats_arretes"].get("1", 0)
+    lines.append("### Compte du lac Lean (les quinze regles visees par T7)")
+    lines.append("")
+    lines.append("| Compte | Regles | Grilles resolues | Traces refusees | "
+                 "Etats arretes | Dont a solution unique |")
+    lines.append("|---|---:|---:|---:|---:|---:|")
+    lines.append(f"| (l) | {lake['n_regles']} | {lake['resolues']} / "
+                 f"{grids['distinctes']} | {lake['traces_refusees']} | "
+                 f"{lake['etats_arretes']} | {n_unique} |")
+    lines.append("")
+    if n_unique > 0:
+        lines.append(f"{n_unique} etat(s) arrete(s) sur {lake['etats_arretes']} "
+                     "garde(nt) une solution unique : les regles du lac ne decident "
+                     "pas la solvabilite. Le compte porte sur la grille partielle "
+                     "sans ses candidats et vaut 1 par construction pour une trace "
+                     "acceptee ; la recherche exacte epuisee sous limite 2 reste "
+                     "comme garde.")
+        lines.append("")
+    lines.append(f"Etats arretes les plus simples ({n_temoins} premiers sur "
+                 f"{lake['etats_arretes']}) :")
+    lines.append("")
+    lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
+    lines.append("|---|---:|---:|---:|---:|---|---|")
+    for etat in lake["etats"][:max(n_temoins, 0)]:
+        lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
+                     f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
+                     f"`{etat['etat']}` |")
     lines.append("")
     return "\n".join(lines)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Trois comptes de couverture par classe de regle (#27214).")
+        description="Trois comptes de couverture par classe de regle (#27214), "
+                    "plus le compte du lac Lean et ses etats d'arret (#29197).")
     parser.add_argument("--corpus-dir", type=Path,
                         default=_SUDOKU / "Puzzles",
                         help="dossier des six corpus du pilote (defaut : Sudoku/Puzzles)")
@@ -285,6 +446,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="ecrit la mesure complete dans ce fichier")
     parser.add_argument("--markdown", action="store_true",
                         help="imprime les tableaux en markdown")
+    parser.add_argument("--witnesses", type=int, default=3,
+                        help="etats d'arret imprimes en markdown (defaut 3 ; "
+                             "--json les rend tous)")
     args = parser.parse_args(argv)
 
     result = run(args.corpus_dir, limit=args.limit)
@@ -292,12 +456,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         args.json.write_text(json.dumps(result, indent=1, ensure_ascii=False),
                              encoding="utf-8")
     if args.markdown:
-        print(render_markdown(result))
+        print(render_markdown(result, n_temoins=args.witnesses))
     else:
         counts = result["counts"]
+        lake = result["lake"]
         print(f"grilles distinctes={result['grids']['distinctes']} "
               + " ".join(f"({c})={counts[c]['resolues']}/{counts[c]['n_regles']}r"
-                         for c in ("a", "b", "c")))
+                         for c in ("a", "b", "c"))
+              + f" (l)={lake['resolues']}/{lake['n_regles']}r"
+              + f" etats_arretes={lake['etats_arretes']}")
     return 0
 
 

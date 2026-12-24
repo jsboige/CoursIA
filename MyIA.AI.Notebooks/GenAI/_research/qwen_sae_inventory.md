@@ -29,7 +29,7 @@ Variantes L0_100 également publiées sur 9B et 8B (cf. §« Variantes L0_100 »
 | **Base model** | `Qwen/Qwen3.5-9B-Base` (denses, ~9B params, 32 couches, `d_model=4096`) | `extract_sae_traces.py:300` + model card HF |
 | **SAE repo** | `Qwen/SAE-Res-Qwen3.5-9B-Base-W64K-L0_50` | `extract_sae_traces.py:301` |
 | **URL** | https://huggingface.co/Qwen/SAE-Res-Qwen3.5-9B-Base-W64K-L0_50 | WebFetch 2026-08-10 |
-| **Checkpoint path** | `hf_hub_download(sae_repo, layer=L, ...)` — 1 `.pt` par couche 0–31 (32 fichiers) | Model card HF + `extract_sae_traces.py:398+` |
+| **Checkpoint path** | `hf_hub_download(sae_repo, layer=L, ...)` — 1 `.pt` par couche 0–31 | Model card HF + `extract_sae_traces.py:398+` |
 | **d_sae (largeur dict.)** | 65 536 (16× expansion sur 4096) | Model card HF |
 | **L0 (top-k)** | 50 strict | `trace.meta["k"] = 50` |
 | **Layers SAE publiés** | 0–31 (couche residuelle après chaque decoder layer) | Model card HF |
@@ -58,7 +58,7 @@ Variantes L0_100 également publiées sur 9B et 8B (cf. §« Variantes L0_100 »
 | **Base model** | `Qwen/Qwen3.5-2B-Base` (denses, ~2B params, 24 couches, `d_model=2048`) | `extract_sae_traces.py` (usage L36-39) + model card HF |
 | **SAE repo** | `Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50` | idem |
 | **URL** | https://huggingface.co/Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50 | WebFetch 2026-08-10 |
-| **Checkpoint path** | 1 `.pt` par couche 0–23 (24 fichiers) | Model card HF |
+| **Checkpoint path** | 1 `.pt` par couche 0–23 | Model card HF |
 | **d_sae** | 32 768 (16× expansion sur 2048) | Model card HF |
 | **L0 (top-k)** | 50 strict | `trace.meta["k"] = 50` |
 | **Layers SAE publiés** | 0–23 | Model card HF |
@@ -88,7 +88,7 @@ Variantes L0_100 également publiées sur 9B et 8B (cf. §« Variantes L0_100 »
 | **Base model** | `Qwen/Qwen3.5-35B-A3B-Base` (**MoE** : 35B total params / 3B actifs, 40 couches, `d_model=2048`) | WebFetch model card 2026-08-10 |
 | **SAE repo** | `Qwen/SAE-Res-Qwen3.5-35B-A3B-Base-W32K-L0_50` | idem |
 | **URL** | https://huggingface.co/Qwen/SAE-Res-Qwen3.5-35B-A3B-Base-W32K-L0_50 | idem |
-| **Checkpoint path** | 1 `.pt` par couche 0–39 (40 fichiers) — clés `W_enc (32768×2048)`, `W_dec (2048×32768)`, `b_enc (32768,)`, `b_dec (2048,)` | idem (file format PyTorch dict) |
+| **Checkpoint path** | 1 `.pt` par couche 0–39 — clés `W_enc (32768×2048)`, `W_dec (2048×32768)`, `b_enc (32768,)`, `b_dec (2048,)` | idem (file format PyTorch dict) |
 | **d_sae** | 32 768 (16× expansion sur 2048) | idem |
 | **L0 (top-k)** | 50 strict | idem |
 | **Layers SAE publiés** | 0–39 (40 couches du MoE) | idem |

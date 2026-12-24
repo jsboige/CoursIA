@@ -16281,9 +16281,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb
 # la condition de l'enonce porte sur la moitie de `n`, et `np.flatnonzero` rend les indices.
 instants_degeneres = None  # TODO étudiant : exploiter effective_size et n
 print(""Exercice 2 à compléter"" if instants_degeneres is None else instants_degeneres)",,,,,,,,9d7f8ec107fdb1e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,5fa0409a,markdown,fr,6158a56ea125ca53,"### Exercice 3 — Filtrer ou lisser ?
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,5fa0409a,markdown,fr,55a2004c31f7accf,"### Exercice 3 — Comparer filtre et lisseur sans fuite
 
-Dans le carnet [PyMC-13](PyMC-13-Sequences.ipynb), identifiez les sorties de `forward_backward` correspondant au filtrage et au lissage. Décrivez quelles observations chacune utilise à l'instant $t$ et pourquoi un lissage ne peut pas être employé tel quel en temps réel. Proposez un protocole de comparaison sans fuite d'information future.",,,,,,,,6158a56ea125ca53,,,,,,,,,,,,,,,
+Vous disposez de plusieurs séquences terminées dont les vrais états sont connus. Proposez un protocole pour évaluer, aux mêmes instants, un système d’alerte déclenchée en temps réel et un système de diagnostic rétrospectif. Indiquez quelles observations et quelles séquences sont accessibles pour choisir le seuil de décision, produire chaque prédiction et calculer le score final. Donnez un exemple de fuite qui rendrait le score de l’alerte trop optimiste.",,,,,,,,55a2004c31f7accf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,25744e24,code,fr,59cd4a3fac0a540a,"protocole_comparaison = None  # TODO étudiant : préciser les informations disponibles à t
 print(""Exercice 3 à compléter"" if protocole_comparaison is None else protocole_comparaison)",,,,,,,,59cd4a3fac0a540a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,e89779d2,markdown,fr,4ad2af689ee42fa6,"## À retenir
@@ -17419,3 +17419,57 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,references,markdown,
 - [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb) — le modèle témoin : partial pooling, shrinkage, paramétrisation non centrée.
 - Série [Aspire/OTel (.NET)](../../GenAI/Integrations-DotNet/Aspire/README.md) — le miroir C#/.NET de ce carnet (Aspire, OTLP, dashboards).",,,,,,,,5560e94a953e83e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,retour,markdown,fr,54be075c336da4e6,**Retour** : [Série PyMC](README.md) | [Série Probas](../README.md) | [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb),,,,,,,,54be075c336da4e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,7c287afa,markdown,fr,38b7ca626adf2887,"### Quatre questions sur les mêmes observations
+
+Avant de recevoir $y_t$, quelle loi prédit-on pour $z_t$ ? Après réception, quelle loi **filtrée** obtient-on ? Une fois la séquence terminée, que change le **lissage** ? Enfin, quelle **trajectoire entière** maximise la probabilité conditionnelle ? Cette dernière question ne se résout pas en choisissant séparément l'état le plus probable à chaque instant.
+
+Pour le voir, on garde les émissions gaussiennes du moteur du carnet 13, avec moyennes 0 et 1 et écarts-types 1. Les observations sont choisies pour produire deux rapports de vraisemblance en faveur de l'état 0, puis deux en faveur de l'état 1. La transition est asymétrique : quitter 0 coûte davantage que quitter 1. Les 16 chemins possibles servent de témoin exhaustif ; un tel témoin n'est praticable que sur une séquence courte.",,,,,,,,38b7ca626adf2887,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,aa4cb311,code,fr,d586792e4a09ecf7,"# Deux régimes, quatre observations : le futur peut changer le choix marginal.
+loi_depart = np.array([0.5, 0.5])
+transition_toy = np.array([[0.85, 0.15], [0.25, 0.75]])
+centres, ecarts = np.arange(2), np.ones(2)
+rapports = np.array([0.25 / 0.70] * 2 + [0.75 / 0.30] * 2)
+# Pour N(0, 1) et N(1, 1), log(p(y|1) / p(y|0)) = y - 1/2.
+y_toy = 0.5 + np.log(rapports)
+lisse, filtre, _ = forward_backward(y_toy, centres, ecarts, transition_toy, loi_depart)
+predit = np.vstack([loi_depart, filtre[:-1] @ transition_toy])
+emissions = espace13[""norm""].pdf(y_toy[:, None], centres, ecarts)
+
+
+def oracle_chemins() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """"""Énumère les chemins complets et conditionne sur chaque préfixe observé.""""""
+    temps = np.arange(len(y_toy))
+    chemins = np.array(list(product(range(len(loi_depart)), repeat=len(temps))))
+    poids_etat = loi_depart[chemins[:, 0]] * np.prod(
+        transition_toy[chemins[:, :-1], chemins[:, 1:]], axis=1
+    )
+    masses = np.column_stack([
+        poids_etat,
+        poids_etat[:, None] * np.cumprod(emissions[temps, chemins], axis=1),
+    ])
+    probabilites = masses / masses.sum(axis=0)
+    marginales_1 = (chemins == 1).T @ probabilites
+    return chemins, probabilites[:, -1], marginales_1
+
+
+chemins, poids_finaux, oracle_1 = oracle_chemins()
+np.testing.assert_allclose(predit[:, 1], np.diag(oracle_1[:, :-1]))
+np.testing.assert_allclose(filtre[:, 1], np.diag(oracle_1[:, 1:]))
+np.testing.assert_allclose(lisse[:, 1], oracle_1[:, -1])
+np.testing.assert_allclose(filtre[-1], lisse[-1])
+
+choix_locaux = lisse.argmax(axis=1)
+indice_local = np.flatnonzero(np.all(chemins == choix_locaux, axis=1)).item()
+indice_joint = int(np.argmax(poids_finaux))
+assert poids_finaux[indice_joint] > poids_finaux[indice_local]
+assert np.count_nonzero(np.isclose(poids_finaux, poids_finaux[indice_joint])) == 1
+print("" t    y_t     prédit(1)   filtré(1)   lissé(1)"")
+for t, y_t in enumerate(y_toy):
+    print(f""{t:2d} {y_t:7.3f} {predit[t, 1]:11.4f} {filtre[t, 1]:11.4f} {lisse[t, 1]:10.4f}"")
+print(f""Modes marginaux : {choix_locaux}, masse jointe = {poids_finaux[indice_local]:.4f}"")
+print(f""Mode joint      : {chemins[indice_joint]}, masse jointe = {poids_finaux[indice_joint]:.4f}"")",,,,,,,,d586792e4a09ecf7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0f8623ba,markdown,fr,9be34947e6383b1d,"À $t=2$, le filtre préfère encore l’état 0 ($P(z_2=1)\simeq 0{,}431$). En tenant compte de la quatrième observation, le lissage préfère l’état 1 ($\simeq 0{,}568$). À $t=3$, il n’y a plus d’observation future : filtrage et lissage coïncident.
+
+Les modes marginaux donnent `0011`. Ce chemin a une probabilité conditionnelle d’environ 25,25 %, contre 25,95 % pour `0000` : les observations favorisent localement un changement de régime, mais la transition hors de l’état 0 pénalise le chemin qui le réalise. Le choix dépend de la perte : les modes marginaux minimisent le nombre moyen d’états mal classés, tandis que le mode joint maximise la probabilité d’avoir toute la trajectoire juste.
+
+L’énumération vérifie les trois lois marginales en conditionnant les mêmes chemins complets sur des préfixes d’observations différents. Elle sert ici de témoin indépendant ; pour obtenir le chemin joint sur une longue série, on utilise la programmation dynamique de [Viterbi](../../NLP/03-HMM-Viterbi.ipynb), pas l’énumération.",,,,,,,,9be34947e6383b1d,,,,,,,,,,,,,,,

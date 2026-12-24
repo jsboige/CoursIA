@@ -49,6 +49,26 @@ def test_placeholder_base_en_position_est_un_bornage():
     assert cas.scope_tokens(["python", "check.py", "{base_ref}"]) == ["{base_ref}"]
 
 
+def test_placeholder_merge_base_est_un_bornage():
+    """L'ancre du delta (point de branchement) borne le verdict a la PR.
+
+    Un organe dont la CLI n'a pas de `--base` (`--compare-base` chez
+    `check_notebook_link_render.py`) ne peut porter le bornage que par
+    l'ancre : le moteur calcule `git merge-base <base_ref> <tete>` et le
+    garde compare cette ancre a la tete. Sans ce jeton, la declaration
+    `diff_bounded=True` serait traitee comme non corroboree alors que le
+    verdict EST un delta.
+    """
+    assert cas.scope_tokens(
+        ["python", "check.py", "--compare-base", "{merge_base}"]
+    ) == ["{merge_base}"]
+
+
+def test_placeholder_merge_base_ne_donne_pas_de_bornage_a_un_argv_vide():
+    """Le jeton ne pardonne pas : un argv sans ancre reste sans bornage."""
+    assert cas.scope_tokens(["python", "check.py", "--compare-base", "main"]) == []
+
+
 def test_placeholder_apres_un_jeton_nest_qu_un_bornage():
     """Apres `--base`, le placeholder n'en est que la VALEUR."""
     assert cas.scope_tokens(["python", "check.py", "--base", "{base_ref}"]) == [
@@ -303,14 +323,24 @@ def _base_lisible():
     return result.returncode == 0
 
 
+@pytest.fixture(scope="module")
+def corpus_reel():
+    """Mesure du corpus reel partagee par les deux tests de non-regression.
+
+    Le depot n'est pas mute entre ces deux tests : le resultat est immuable
+    pendant la session et les assertions restent toutes executees.
+    """
+    return cas.findings("origin/main")
+
+
 @pytest.mark.skipif(not _base_lisible(), reason="origin/main illisible")
-def test_corpus_reel_sans_portede_perdue():
+def test_corpus_reel_sans_portede_perdue(corpus_reel):
     """NEGATIF : le registre reel ne perd aucune portee (mesure du jour).
 
     C'est le controle continu : un garde absorbé qui perd sa portee fait
     rougir ce test, sur chaque PR ou le registre change.
     """
-    problems, _skipped, stats, _evidence = cas.findings("origin/main")
+    problems, _skipped, stats, _evidence = corpus_reel
     assert problems == [], problems
     # Plancher de non-vacuite : le corpus mesure doit etre un corpus, pas
     # zero garde. 10 (et non 29) : une consolidation future du registre peut
@@ -319,13 +349,13 @@ def test_corpus_reel_sans_portede_perdue():
 
 
 @pytest.mark.skipif(not _base_lisible(), reason="origin/main illisible")
-def test_les_deux_cas_connus_ont_retrouve_leur_portee():
+def test_les_deux_cas_connus_ont_retrouve_leur_portee(corpus_reel):
     """Les deux reparations mesurees (#20582, #21023) sont en place.
 
     C'est le temoin du correctif : si une porte disparait, ce test rougit
     AVANT que l'organe ne trouve un garde reellement borne.
     """
-    evidence = {row["name"]: row for row in cas.findings("origin/main")[3]}
+    evidence = {row["name"]: row for row in corpus_reel[3]}
     presents = [nom for nom in ("check-nav-chain", "check-navlinks")
                 if nom in evidence]
     assert presents, "aucun des deux cas connus n'est dans le corpus mesure"

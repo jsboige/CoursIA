@@ -45,6 +45,10 @@ et les occurrences par unite. Les recettes precedentes restent inchangees ;
 les scores reposent desormais sur ce vocabulaire etendu, defini ici avant leur
 nouvelle mesure.
 
+La version 4 distingue les chaines de candidats individuels et l'incompatibilite
+d'une cible avec leurs deux extremites : voir deux cases ne suffit pas lorsque
+deux candidats partagent une meme case.
+
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
@@ -74,7 +78,7 @@ from dataclasses import dataclass
 from typing import Final, Iterable, Mapping
 
 # --------------------------------------------------------------------------- #
-# 1. Le langage : vocabulaire ferme (v3, fige avant la mesure)
+# 1. Le langage : vocabulaire ferme (v4, fige avant la mesure)
 # --------------------------------------------------------------------------- #
 
 #: Loci et quantifications.
@@ -119,6 +123,10 @@ LINKS: Final[Mapping[str, str]] = {
     "COLOR": "composante connexe coloree en n couleurs le long des liens forts",
     "CONFLICT": "deux cases de meme couleur se voient",
     "OUT": "les places du lien fort sont hors du motif nomme",
+    "XOR_CANDIDATES": "liens exclusifs entre candidats dans une case ou une unite",
+    "OPPOSITE_CONFLICTS": "le candidat cible contredit les deux couleurs",
+    "AIC_PATH": "chaine simple bornee de candidats, alternant liens forts et faibles, forte aux deux bouts",
+    "ENDPOINT_CONFLICTS": "le candidat cible est incompatible avec chacune des deux extremites",
 }
 
 #: Guards et hypotheses.
@@ -155,7 +163,7 @@ VOCABULARY: Final[Mapping[str, str]] = {
 #: Symboles qui exigent un parametre : un `CARD` nu ne dit rien, un `XS` nu non plus.
 _NEEDS_SUFFIX: Final[frozenset[str]] = frozenset(
     {"XS", "VS", "CARD", "SPOTS", "IN", "SHARE", "RECT", "SOLVED", "EMPTY", "ALT",
-     "PATH", "COLOR", "OUT"}
+     "PATH", "COLOR", "OUT", "AIC_PATH"}
 )
 
 #: Symboles qui n'en prennent pas : un suffixe y serait du bruit de lecture.
@@ -164,6 +172,7 @@ _NEEDS_SUFFIX: Final[frozenset[str]] = frozenset(
 _NO_SUFFIX: Final[frozenset[str]] = frozenset(
     {"U", "L", "C", "B", "X", "P", "K", "V", "ONLY", "SEES", "NOSEES", "DIAG",
      "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE",
+     "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "ENDPOINT_CONFLICTS",
      "PLACE", "ELIM", "ELIM_U"}
 )
 
@@ -273,7 +282,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 29 regles de l'organe, transcrites depuis
+#: Recettes des 30 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
@@ -355,6 +364,10 @@ RECIPES: Final[Mapping[str, Recipe]] = {
                variants=2),
         Recipe("bug_plus_one", ("HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE"),
                "PLACE", "inference_trace.py:1817-1852"),
+        Recipe("xor_coloring", ("XOR_CANDIDATES", "COLOR(2)", "OPPOSITE_CONFLICTS"),
+               "ELIM", "inference_trace.py:1854-1927"),
+        Recipe("aic", ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS"), "ELIM",
+               "inference_trace.py:1929-1990"),
     )
 }
 
