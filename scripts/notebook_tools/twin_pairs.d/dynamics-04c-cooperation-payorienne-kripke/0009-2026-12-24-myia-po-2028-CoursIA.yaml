@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 3151ed94236f2f51225750f2f1ae6be1a22be472
+csharp_sha: 708631aff4457c6650fe0a54df0877608fab1efd
+content_python_sha: 81f46ffbe8be3945d2212743e3fe837413eb92fb18855e3efc42bfea593ace34
+content_csharp_sha: 44dc3c8b67f0eba24a37bebe906bb6a4f1a144052e1ab9f7ef61f617b4bad797
+reason: 'Deplacement R1 du lake ProgramGames vers Dynamics/dynamics_lean (#24183)
+  : les deux editions ont recu le meme retargetage de chemins (game_theory_lean vers
+  dynamics_lean), lu cellule par cellule ; le seul ecart structurel cote Python est
+  le titre de section qui nomme le chemin du compagnon formel. Aucun compteur de cellules,
+  d''exercices ni d''asserts n''a bouge.'
+audit_kind: manual

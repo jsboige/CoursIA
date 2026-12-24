@@ -245,14 +245,33 @@
       "lake": "gametheory",
       "project-path": "MyIA.AI.Notebooks/GameTheory/game_theory_lean",
       "display-name": "game_theory_lean",
-      "sorry-baseline": "2",
+      "sorry-baseline": "0",
       "sorry-filter-mode": "real",
-      "axiom-target-modules": "Abstraction,Abstraction.Basic,ProgramGames,ProgramGames.Basic,ProgramGames.Basic_en,ProgramGames.Bounded,ProgramGames.Bounded_en,CongestionGames,CongestionGames.PoA,CooperativeGames,CooperativeGames.Basic,CooperativeGames.Basic_en,CooperativeGames.ConeKernel,CooperativeGames.ConeKernel_en,CooperativeGames.GroupShapley,CooperativeGames.Shapley,CooperativeGames.Shapley_en,ProgramGames.FairBot,ProgramGames.FairBot_en,RepeatedGames,RepeatedGames.Discounting,RepeatedGames.Discounting_en,RepeatedGames.GrimTrigger,RepeatedGames.GrimTrigger_en,RepeatedGames.Stage,RepeatedGames.Stage_en,RepeatedGames_en,StableMarriage,StableMarriage.Definitions,StableMarriage.Definitions_en,StableMarriage.GSState,StableMarriage.GSState_en,StableMarriage.GaleShapley,StableMarriage.GaleShapley_en,StableMarriage.Lattice,StableMarriage.Lattice_en,StableMarriage.Lemmas,StableMarriage.Lemmas_en,StableMarriage_en,Swaps,Swaps.Basic,Swaps.Parite,StackelbergBilevel,LegalLoophole,LegalLoophole.Toy,RepeatedGames.Perfect,RepeatedGames.Perfect_en",
+      "axiom-target-modules": "Abstraction,Abstraction.Basic,CongestionGames,CongestionGames.PoA,CooperativeGames,CooperativeGames.Basic,CooperativeGames.Basic_en,CooperativeGames.ConeKernel,CooperativeGames.ConeKernel_en,CooperativeGames.GroupShapley,CooperativeGames.Shapley,CooperativeGames.Shapley_en,StableMarriage,StableMarriage.Definitions,StableMarriage.Definitions_en,StableMarriage.GSState,StableMarriage.GSState_en,StableMarriage.GaleShapley,StableMarriage.GaleShapley_en,StableMarriage.Lattice,StableMarriage.Lattice_en,StableMarriage.Lemmas,StableMarriage.Lemmas_en,StableMarriage_en,Swaps,Swaps.Basic,Swaps.Parite,StackelbergBilevel,LegalLoophole,LegalLoophole.Toy",
       "axiom-fail-on-sorry": "true",
       "paths": [
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/**.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain",
+        "scripts/lean/check_certified_sorry.py",
+        "scripts/lean/count_code_sorry.py",
+        "scripts/tests/test_check_certified_sorry.py"
+      ],
+      "axiom-include-i18n-siblings": "false"
+    },
+    {
+      "lake": "dynamics",
+      "project-path": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean",
+      "display-name": "dynamics_lean",
+      "sorry-baseline": "2",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "ProgramGames,ProgramGames.Basic,ProgramGames.Basic_en,ProgramGames.Bounded,ProgramGames.Bounded_en,ProgramGames.FairBot,ProgramGames.FairBot_en,RepeatedGames,RepeatedGames.Discounting,RepeatedGames.Discounting_en,RepeatedGames.GrimTrigger,RepeatedGames.GrimTrigger_en,RepeatedGames.Stage,RepeatedGames.Stage_en,RepeatedGames_en,RepeatedGames.Perfect,RepeatedGames.Perfect_en",
+      "axiom-fail-on-sorry": "true",
+      "paths": [
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/**.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lake-manifest.json",
         "scripts/lean/check_certified_sorry.py",
         "scripts/lean/count_code_sorry.py",
         "scripts/tests/test_check_certified_sorry.py"
