@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA
+python_sha: 1cebff1e83e4943457a77f9005fe53cf9be357f4
+csharp_sha: 1c9f942ebac54754386ff47cc0404feecc1a0807
+content_python_sha: 803241a0b48145c33cdc1402179e5c3fcba2c0eaa15cc3bcfad9aec4e2ebdaa5
+content_csharp_sha: 5b0f4e4e483f89baba9b8f228c1b86710223afd49f3fab15816f39596f67d5e3
+reason: Re-attestation apres les corrections de la revue (barre de navigation vers
+  3.4e, Python et C# edites de facon symetrique) ; parite semantique re-verifiee,
+  aucun changement de contenu de code.
+audit_kind: manual

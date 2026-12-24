@@ -541,6 +541,7 @@ Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --
 | `pyphi` | 3.9.25 | 1.25.0 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
 | `smartcontracts-win` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/smartcontracts/python.exe` |
 | `coursia-ds-agents` | 3.13.18 | 2.5.5 | `%USERPROFILE%/miniconda3/envs/coursia-ds-agents/python.exe` — **enreg nouveau** (absent du relevé du 25/11) |
+| `coursia-maf` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/coursia-maf/python.exe` — **enreg ajouté hors sonde** (mesure directe de l'interpréteur, 2026-12-23) : environnement **dédié** à Microsoft Agent Framework (`agent-framework-core` 1.26.0, `agent-framework-openai` 1.18.2, `mcp` 2.2.0, `pydantic` 2.14.4). Il est **dédié** parce que `semantic-kernel` exige `mcp>=1.26.0,<2.0` et `agent-framework-core` exige `mcp>=2.2.0,<3` (via son extra `all`) : les deux moteurs ne tiennent pas dans un même environnement conda. Les carnets [AgentFramework-08-MCP-Python](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-08-MCP-Python.ipynb) le portent ; le nom d'affichage du kernel est **CoursIA MAF**. |
 | `python3-wsl` | 3.12.3 | 2.4.6 | `wsl.exe` → `~/.lean4-venv/bin/python3` (Ubuntu) |
 | `leandojo-v2` | 3.12.3 | 2.5.3 | `wsl.exe` → `~/venvs/leandojo-v2/bin/python` (Ubuntu) |
 | `lean4` / `lean4-wsl` / `smartcontracts` | **démarrage en échec** (RuntimeError) | - | `wsl.exe` → wrapper WSL — statut mesuré tel quel |

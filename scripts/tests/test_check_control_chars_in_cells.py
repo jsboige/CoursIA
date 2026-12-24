@@ -2,7 +2,7 @@
 
 Les deux temoins du body de l'issue sont reproduits en fixture decodee :
 
-- POSITIF (tete f19ca6ff91 de la PR #17919, MGS-01-Introduction cellule 10) :
+- POSITIF (tete f19ca6ff91 de la PR #17919, MGS-01-Introduction-CSharp cellule 10) :
   un outil d'ecriture a interprete l'echappement Python ``\\a`` de
   ``\\approx`` en BEL ; la source decodee porte ``$\\sigma <BEL>pprox 12$``.
 - NEGATIF (main post-fix, auditer-la-conformite-visuelle cellule 18) : la
