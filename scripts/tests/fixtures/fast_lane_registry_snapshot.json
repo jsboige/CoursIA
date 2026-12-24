@@ -796,6 +796,7 @@
    "paths": [
     "**.ipynb",
     "scripts/notebook_tools/check_output_flood.py",
+    "scripts/notebook_tools/output_flood_restauration.py",
     ".github/workflows/notebook-output-flood-ratchet.yml"
    ],
    "blocking": true,
