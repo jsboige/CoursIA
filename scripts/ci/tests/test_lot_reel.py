@@ -186,10 +186,12 @@ class Forge:
         self.descriptions: dict[str, str] = {}
         self.refus: str | None = None
         self.service: bool | None = True
+        self.main_en_file = False
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
 
     def en_service(self): return self.service
+    def main_attend(self): return self.main_en_file
     def prs_ouvertes(self): return self._prs
     def jambes(self, tete): return self._jambes[tete] if isinstance(self._jambes, dict) else self._jambes
     def run_du_lot(self, branche): return self._run
@@ -558,6 +560,60 @@ def test_allume_la_boucle_lance(poste, depart, boucle) -> None:
 def test_eteint_le_geste_a_la_main_lance(poste, depart) -> None:
     forge = Forge([_pr(1)])
     forge.service = False
+    poste(forge, _etat())
+    assert "parti avec 1 PR(s) [1]" in lot_reel.tour() and len(depart) == 1
+
+
+# --- `main` passe avant ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("runs, attend", [
+    ([{"status": "queued"}], True), ([{"status": "in_progress"}], True),
+    # Annule ou rouge, le run est fini : il ne tient plus de runner.
+    ([{"status": "completed", "conclusion": "cancelled"}], False), ([], False),
+])
+def test_main_attend_se_lit_sur_son_dernier_push(runs, attend) -> None:
+    lus: list[str] = []
+    forge = lot_reel.Forge.__new__(lot_reel.Forge)
+    forge.api = lambda chemin: lus.append(chemin) or {"workflow_runs": runs}
+    assert forge.main_attend() is attend
+    assert lus == ["actions/workflows/scripts-tests.yml/runs?branch=main&event=push&per_page=1"]
+
+
+def test_aucun_lot_ne_part_tant_que_main_attend(poste, depart, boucle) -> None:
+    forge = Forge([_pr(1), _pr(2)])
+    forge.main_en_file = True
+    poste(forge, _etat(a_scinder=[[2]]))
+    dit = boucle()
+    assert depart == [] and forge.gestes == [] and "`main` attend son verdict" in dit
+    assert lot_reel.lire_etat() == _etat(a_scinder=[[2]])
+    forge.main_en_file = False
+    assert "parti avec 1 PR(s) [2]" in boucle() and len(depart) == 1
+
+
+def test_un_lot_rouge_n_est_pas_relance_tant_que_main_attend(poste, boucle) -> None:
+    """Le 23/12 : la relance d'un lot a tenu les deux runners reserves devant `main`."""
+    forge = Forge(run=_run("failure"), rapport={"verdict": "non-attribue", "coupables": {}})
+    forge.main_en_file = True
+    poste(forge, _etat(en_cours=_lot(1, 2)))
+    assert "`main` attend son verdict" in boucle() and forge.gestes == []
+    assert lot_reel.lire_etat()["en_cours"]["branche"] == "lot/x"
+    forge.main_en_file = False
+    assert "relance" in boucle() and forge.gestes == ["run rerun"]
+
+
+def test_un_lot_fini_se_conclut_meme_quand_main_attend(poste, depart, boucle) -> None:
+    forge = Forge([_pr(3)], run=_run("success"))
+    forge.main_en_file = True
+    poste(forge, _etat(en_cours=_lot(1, 2)))
+    boucle()
+    assert forge.statuts == {"t1": True, "t2": True} and depart == []
+    assert lot_reel.lire_etat()["en_cours"] is None
+
+
+def test_le_geste_a_la_main_n_attend_pas_main(poste, depart) -> None:
+    forge = Forge([_pr(1)])
+    forge.main_en_file = True
     poste(forge, _etat())
     assert "parti avec 1 PR(s) [1]" in lot_reel.tour() and len(depart) == 1
 

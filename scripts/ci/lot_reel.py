@@ -34,6 +34,10 @@ L'interrupteur est la variable de depot. Tant qu'elle ne vaut pas `true`, `tour
 chaque PR sa suite lourde au prochain push ; celles deja sautees veulent un
 `update-branch`, car `merge_ready` ne les retient plus.
 
+`main` passe avant. Un lot et un push sur `main` prennent les memes runners
+reserves ; tant que le dernier push de `main` attend son verdict, `tour --auto` ne
+lance ni ne relance de lot. Sans verdict de `main`, `merge_ready` ne fusionne rien.
+
 Usage :
     python scripts/ci/lot_reel.py tour --auto         # la boucle : obeit a l'interrupteur
     python scripts/ci/lot_reel.py tour                # a la main : un pas ; ne bloque pas
@@ -90,6 +94,9 @@ SANS_RUN_S = 10 * 60
 #: Un appel `gh` muet au-dela de ce delai est une panne : sans borne, il retiendrait
 #: la passe de `merge_ready` qui attend ce tour.
 DELAI_GH_S = 120
+#: Ce que dit un lot retenu. Le 23/12, la relance d'un lot rouge a tenu les deux
+#: runners reserves pendant que `main` attendait : aucune fusion pendant 1 h 30.
+MAIN_D_ABORD = "`main` attend son verdict, il passe avant"
 #: Un verrou plus vieux vient d'un tour tue : le lanceur coupe le sien a 10 min.
 VERROU_S = 15 * 60
 
@@ -201,6 +208,12 @@ class Forge:
 
     def lancer(self, branche: str) -> None:
         self.api(f"actions/workflows/{WORKFLOW}/dispatches", entree={"ref": branche})
+
+    def main_attend(self) -> bool:
+        """Le dernier push de `main` attend-il encore le verdict de sa suite lourde ?"""
+        runs = self.api(f"actions/workflows/{WORKFLOW}/runs?branch=main"
+                        "&event=push&per_page=1")["workflow_runs"]
+        return bool(runs) and runs[0]["status"] != "completed"
 
     def run_du_lot(self, branche: str) -> dict | None:
         runs = self.api(f"actions/workflows/{WORKFLOW}/runs?branch={branche}"
@@ -414,18 +427,18 @@ def description_verte(taille: int, rapport: dict | None) -> str:
     return f"verte dans un lot de {taille} PRs{reserve}"
 
 
-def conclure(forge: Forge, etat: dict, run: dict, relance: bool = True) -> str:
+def conclure(forge: Forge, etat: dict, run: dict, retenue: str = "") -> str:
     """Pose les verdicts d'un lot termine et libere la place.
 
-    Sans `relance` (interrupteur eteint), un lot a rejouer garde sa place : le
-    prochain `tour` lance a la main le rejoue.
+    Avec une `retenue` (interrupteur eteint, `main` en attente), un lot a rejouer
+    garde sa place : un prochain `tour` le rejoue.
     """
     lot = etat["en_cours"]
     rouge = run["conclusion"] != "success"
     rapport = forge.attribution(run["id"]) if rouge else None
     suite = decider(lot, run, rapport)
-    if suite["relancer"] and not relance:
-        return f"lot {lot['branche']} : rouge sans coupable nomme, a rejouer a la main (`tour`)"
+    if suite["relancer"] and retenue:
+        return f"lot {lot['branche']} : rouge sans coupable nomme, {retenue}"
     if suite["relancer"]:
         forge.gh("run", "rerun", str(run["id"]), "--repo", DEPOT, "--failed")
         # La relance reprend la file a zero : son delai d'abandon aussi.
@@ -553,8 +566,9 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
          auto: bool = False) -> str:
     """Un pas : conclure le lot termine, puis lancer le suivant s'il est temps.
 
-    `auto` obeit a l'interrupteur. Eteint ou illisible, rien ne part : ni lot, ni
-    relance. Un lot deja parti est conclu, sinon ses PRs attendraient sans verdict.
+    `auto` obeit a l'interrupteur, puis cede la place a `main` : eteint, illisible, ou
+    `main` en attente de son verdict, rien ne part -- ni lot, ni relance. Un lot deja
+    parti est conclu, sinon ses PRs attendraient sans verdict.
     """
     etat = lire_etat()
     forge = Forge()
@@ -566,12 +580,14 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
         + ("illisible" if service is None else "ne vaut pas true"))
     if eteint and not lot:
         return eteint
+    cede = MAIN_D_ABORD if auto and not eteint and forge.main_attend() else ""
+    retenue = "a rejouer a la main (`tour`)" if eteint else cede
     if lot:
         run = forge.run_du_lot(lot["branche"])
         if run and run["status"] == "completed":
             if a_blanc:
                 return f"a blanc : lot {lot['branche']} termine, {run['conclusion']}"
-            dit.append(conclure(forge, etat, run, relance=not eteint))
+            dit.append(conclure(forge, etat, run, retenue))
             ecrire_etat(etat)
         elif run is None and time.time() - lot["depart"] > SANS_RUN_S and not a_blanc:
             liberer_sans_execution(etat)
@@ -584,8 +600,8 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
             dit.append(f"lot {lot['branche']} abandonne apres {ABANDON_S // 3600} h")
     if etat["en_cours"]:
         return " | ".join([*dit, f"lot {etat['en_cours']['branche']} en cours"])
-    if eteint:
-        return " | ".join([*dit, eteint])
+    if eteint or cede:
+        return " | ".join([*dit, eteint or f"aucun lot ne part : {cede}"])
     attente = INTERVALLE_S - (time.time() - etat["dernier_depart"])
     if attente > 0 and not maintenant and not etat["a_scinder"]:
         return " | ".join([*dit, f"prochain lot dans {int(attente // 60)} min"])
