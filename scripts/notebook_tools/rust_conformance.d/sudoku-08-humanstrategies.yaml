@@ -1,7 +1,9 @@
 # Conformité différentielle de Sudoku-08-HumanStrategies (jumeau Rust).
 #
 # Correspondance par index de cellule : le carnet Rust garde les 67 cellules
-# du jumeau Python. Chaque cellule qui imprime est comparée en égalité
+# que portait le Python avant #34306 ; les cellules 64 à 66 ajoutées depuis
+# (règle sue_de_coq) suivent la dernière cellule comparée (62) et ne décalent
+# aucun index. Chaque cellule qui imprime est comparée en égalité
 # stricte du texte. Les cellules 29, 31 et 37 impriment des durées murales :
 # elles sont découpées, et les durées ne servent que d'ancres en présence.
 - name: "Sudoku-08-HumanStrategies"
