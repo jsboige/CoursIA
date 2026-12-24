@@ -30,7 +30,7 @@
 
 QC Cloud backtests: `c8f6616d13606199cd380272cdbb0115` (before) and `dd561c8449db28d5d29ca6b11ca18a03` (after). Same project code (`main.py`, `universe.py`, `portfolio.py`, `risk.py`), only `alpha.py` differs.
 
-Reproducibility control run: `1563fe2cb689f6074a3f2540a35e3f66` replays the "before" column with `main`'s `alpha.py` restored byte for byte; its outcome is recorded in the PR body.
+Reproducibility control run: `1563fe2cb689f6074a3f2540a35e3f66` replays the "before" column with `main`'s `alpha.py` restored byte for byte — **identical figures** (Sharpe -0.295, CAGR -1.059 %, MaxDD 26.6 %, -101 052.78 $, 7 686 orders, -128 793.01 $ in fees).
 
 ## The defect: the announced rule was never executed
 

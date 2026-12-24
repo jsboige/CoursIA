@@ -30,7 +30,7 @@
 
 Backtests QC Cloud : `c8f6616d13606199cd380272cdbb0115` (avant) et `dd561c8449db28d5d29ca6b11ca18a03` (après). Même code de projet (`main.py`, `universe.py`, `portfolio.py`, `risk.py`), seul `alpha.py` diffère.
 
-Run de contrôle de reproductibilité : `1563fe2cb689f6074a3f2540a35e3f66` rejoue la colonne « avant » sur le `alpha.py` de `main` restauré à l'identique ; son résultat est consigné dans le corps de la PR.
+Run de contrôle de reproductibilité : `1563fe2cb689f6074a3f2540a35e3f66` rejoue la colonne « avant » sur le `alpha.py` de `main` restauré à l'identique — **mêmes chiffres à l'identique** (Sharpe -0,295, CAGR -1,059 %, MaxDD 26,6 %, -101 052,78 $, 7 686 ordres, -128 793,01 $ de frais).
 
 ## Le défaut : la règle annoncée n'était jamais exécutée
 
