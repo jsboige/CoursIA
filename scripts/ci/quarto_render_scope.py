@@ -38,6 +38,13 @@ input (the root theme, a ``_metadata.yml``, or a file a project config names).
 See ``pure_move_is_inert`` and #28576, where a PR that only moved a demo
 stylesheet paid the full render of 3 088 documents.
 
+A stylesheet whose delta lives only inside ``/* ... */`` comments is inert
+for the same reason: a comment cannot change a rendered byte. The two sides
+are compared with their comments removed, and any doubt -- an unreadable
+side, an unbalanced comment -- keeps the full render. See
+``css_change_is_comment_only``; measured on #34103, where a one-line comment
+in ``styles.css`` (a script path) killed the Quarto control at 137.
+
 The CI-machinery exemption is not a convenience: without it this script's own
 PR would be classified FULL by its own rule and killed by the 60-min ceiling
 it exists to avoid -- a fix that cannot pass its own gate.
@@ -346,6 +353,75 @@ def yml_change_is_render_list_only(base: str, head: str) -> bool:
     return outside_render_block(texts[0]) == outside_render_block(texts[1])
 
 
+def _read_text_at_ref(ref: str, path: str) -> str | None:
+    """The content of `path` at `ref`, or None if it cannot be read.
+
+    None means "unknown", and every caller treats it as a difference it must
+    not interpret: an unreadable file falls back to the conservative answer.
+    """
+    try:
+        r = subprocess.run(["git", "-c", "core.quotePath=false", "show",
+                            ref + ":" + path],
+                           capture_output=True, encoding="utf-8", check=True)
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return r.stdout
+
+
+def strip_css_comments(text: str) -> str | None:
+    """`text` with every `/* ... */` comment removed, or None if the comment
+    structure is unbalanced.
+
+    Only comments are removed. An unterminated `/*` or a stray `*/` returns
+    None rather than a guess: the caller keeps the conservative full render.
+    """
+    stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    if "/*" in stripped or "*/" in stripped:
+        return None
+    return stripped
+
+
+def _css_canonical(text: str) -> str:
+    """Whitespace-collapsed form of `text` for the comment-only comparison.
+
+    Whitespace runs outside quoted strings collapse to a single space, so a
+    comment added on its own line (leaving a blank line behind) still reads
+    as inert; quoted strings are kept byte-for-byte, so a change inside one
+    still reads as a difference.
+    """
+    parts = re.split(r'("[^"]*"|\'[^\']*\')', text)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            out.append(part)
+        else:
+            out.append(re.sub(r"\s+", " ", part))
+    return "".join(out).strip()
+
+
+def css_texts_differ_only_in_comments(base_text: str, head_text: str) -> bool:
+    """True when two stylesheet texts are identical once their comments are
+    removed. Unbalanced comments on either side return False."""
+    base = strip_css_comments(base_text)
+    head = strip_css_comments(head_text)
+    if base is None or head is None:
+        return False
+    return _css_canonical(base) == _css_canonical(head)
+
+
+def css_change_is_comment_only(base: str, head: str, path: str) -> bool:
+    """True when `path` differs between base and head ONLY inside CSS
+    comments. Any failure to read either side returns False, so the caller
+    keeps the conservative full render."""
+    texts = []
+    for ref in (base, head):
+        text = _read_text_at_ref(ref, path)
+        if text is None:
+            return False
+        texts.append(text)
+    return css_texts_differ_only_in_comments(texts[0], texts[1])
+
+
 def _fetch_deepen() -> str:
     """Best-effort deepen of the current shallow checkout (see changed_files).
 
@@ -515,7 +591,8 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
            yml_render_list_only: bool = False,
            named_assets: frozenset[str] | None = None,
            nav_confined: bool = False,
-           nav_targets: list[str] | None = None) -> tuple[str, list[str], str]:
+           nav_targets: list[str] | None = None,
+           css_comment_only_paths: frozenset[str] = frozenset()) -> tuple[str, list[str], str]:
     """Return (mode, files, reason).
 
     ``named_assets`` is the set of basenames a project config names; ``None``
@@ -524,6 +601,12 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
 
     ``nav_confined`` says the ``_quarto.yml`` delta stays inside a navigation
     block; ``nav_targets`` are the documents its added hrefs designate (#29497).
+
+    ``css_comment_only_paths`` is the set of ``.css``/``.scss`` paths whose
+    delta between base and head lives only inside comments (see
+    ``css_change_is_comment_only``): a comment cannot change a rendered byte,
+    so such a change is inert for rendering, like a pure move -- it does not
+    force the full render, not even for the root theme.
     """
     # Literal entries match by string; glob entries match by pattern. An entry
     # whose glob cannot be translated forces a full render rather than a scope
@@ -556,6 +639,9 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
         if path == "_quarto.yml" and nav_confined:
             nav_changed = True
             continue  # only the navigation moved (see #29497)
+        if (status == "M" and path.endswith((".css", ".scss"))
+                and path in css_comment_only_paths):
+            continue  # comment-only stylesheet delta: no rendered byte differs
         if path in FULL_RENDER_TRIGGERS:
             return "full", [], path + " changed (project-wide effect)"
         if path.startswith(FULL_RENDER_PREFIXES):
@@ -696,10 +782,17 @@ def main() -> int:
                 nav_confined = True
                 nav_targets = targets
                 print("[quarto-scope] navigation delta: " + nav_reason)
+    css_comment_only_paths: set[str] = set()
+    if args.base and args.head:
+        for row in rows:
+            if row[0] == "M" and row[1].endswith((".css", ".scss")):
+                if css_change_is_comment_only(args.base, args.head, row[1]):
+                    css_comment_only_paths.add(row[1])
     mode, files, reason = decide(rows, entries, yml_only,
                                  named_assets=config_named_assets(),
                                  nav_confined=nav_confined,
-                                 nav_targets=nav_targets)
+                                 nav_targets=nav_targets,
+                                 css_comment_only_paths=frozenset(css_comment_only_paths))
     print("[quarto-scope] mode=%s (%s)" % (mode, reason))
     for f in files:
         print("[quarto-scope]   " + f)

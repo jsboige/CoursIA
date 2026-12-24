@@ -550,6 +550,88 @@ def test_moved_documents_are_scoped_and_their_moved_asset_is_not_rendered():
     assert files == ["MyIA.AI.Notebooks/Search/Search-02c.ipynb"]
 
 
+# ---------------------------------------------------------------------------
+# decide -- a comment-only stylesheet delta is not a content change (#34103)
+# ---------------------------------------------------------------------------
+
+_CSS_BASE = (".coursia-launch-buttons {\n"
+             "  display: flex;\n"
+             "}\n")
+_CSS_COMMENT_ONLY = ("/* Boutons de lancement. La passe : "
+                     "scripts/notebook_tools/launch_buttons.py */\n"
+                     ".coursia-launch-buttons {\n"
+                     "  display: flex;\n"
+                     "}\n")
+_CSS_RULE_CHANGED = (".coursia-launch-buttons {\n"
+                      "  display: block;\n"
+                      "}\n")
+
+
+def test_strip_css_comments_removes_block_and_multiline_comments():
+    text = ("/* one line */ .a { color: red; }\n"
+            "/* multi\n   line */ .b { color: blue; } /* trailing */\n")
+    assert qrs.strip_css_comments(text) == " .a { color: red; }\n .b { color: blue; } \n"
+
+
+def test_strip_css_comments_returns_none_when_unbalanced():
+    assert qrs.strip_css_comments("/* unterminated .a {}") is None
+    assert qrs.strip_css_comments(".a {} */") is None
+
+
+def test_css_texts_differ_only_in_comments():
+    assert qrs.css_texts_differ_only_in_comments(_CSS_BASE, _CSS_COMMENT_ONLY)
+    assert qrs.css_texts_differ_only_in_comments(_CSS_BASE, _CSS_BASE)
+    assert not qrs.css_texts_differ_only_in_comments(_CSS_BASE, _CSS_RULE_CHANGED)
+    assert not qrs.css_texts_differ_only_in_comments("/* open", _CSS_BASE)
+
+
+def test_css_canonical_preserves_quoted_string_content():
+    assert not qrs.css_texts_differ_only_in_comments(
+        '.a::after { content: "hello  world"; }',
+        '.a::after { content: "hello world"; }')
+    assert qrs.css_texts_differ_only_in_comments(
+        '.a::after { content: "hello world"; }',
+        '/* note */ .a::after { content: "hello world"; }')
+
+
+def test_comment_only_root_theme_does_not_force_full():
+    """The measured case (#34103): one comment line in styles.css paid the
+    full render of 3 896 documents and the control died at 137."""
+    rows = [("M", "styles.css")]
+    mode, files, _ = qrs.decide(rows, ENTRIES,
+                                 css_comment_only_paths=frozenset({"styles.css"}))
+    assert mode == "empty"
+    assert files == []
+
+
+def test_stylesheet_change_without_comment_only_proof_still_forces_full():
+    rows = [("M", "styles.css")]
+    assert qrs.decide(rows, ENTRIES)[0] == "full"
+    assert qrs.decide(rows, ENTRIES, css_comment_only_paths=frozenset())[0] == "full"
+
+
+def test_rule_change_in_stylesheet_is_not_exempted():
+    """A negative witness: the exemption is keyed on the measured comparison,
+    so a rule change keeps the full render even when the path is listed."""
+    assert not qrs.css_texts_differ_only_in_comments(_CSS_BASE, _CSS_RULE_CHANGED)
+
+
+def test_comment_only_scss_does_not_force_full():
+    rows = [("M", "assets/theme.scss")]
+    mode, _, _ = qrs.decide(rows, ENTRIES,
+                             css_comment_only_paths=frozenset({"assets/theme.scss"}))
+    assert mode == "empty"
+
+
+def test_comment_only_css_alongside_a_document_scopes_to_the_document():
+    rows = [("M", "styles.css"),
+            ("M", "MyIA.AI.Notebooks/Search/Search-02c.ipynb")]
+    mode, files, _ = qrs.decide(rows, ENTRIES,
+                                 css_comment_only_paths=frozenset({"styles.css"}))
+    assert mode == "scoped"
+    assert files == ["MyIA.AI.Notebooks/Search/Search-02c.ipynb"]
+
+
 def test_config_named_assets_finds_the_real_theme():
     """The one git-driven test of this module: the scan reads the repo's own
     configs the way the script does in CI, and the repo's only project theme
