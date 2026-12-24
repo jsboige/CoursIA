@@ -220,51 +220,51 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [MGS-1 : Introduction a MetaGeneticSharp et au moteur…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-01-Introduction.ipynb) | BETA | Oui |
-| 2 | [MGS-2 : Composition de métaheuristiques -- Match et…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-02-Composition.ipynb) | BETA | Oui |
-| 3 | [MGS-3 : L'Eukaryote -- sous-populations et chromosomes…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-03-Eukaryote.ipynb) | BETA | Oui |
-| 4 | [MGS-4 : Le Modèle Insulaire -- populations structurees…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb) | BETA | Oui |
-| 5 | [MGS-5 : Construire les métaheuristiques composées — des…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-05-CompoundMetaheuristics.ipynb) | BETA | Oui |
-| 6 | [MGS-6 : Benchmarks comparatifs -- l'argument…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-06-Benchmarks.ipynb) | BETA | Oui |
-| 7 | [MGS-7 : TSP combinatoire -- la grammaire de composition…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb) | BETA | Non |
-| 8 | [MGS-7b : projection multi-dimensionnelle des paysages…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim.ipynb) | BETA | Oui |
-| 9 | [MGS-7c : Rosenbrock (vallée étroite) + Griewank…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07c-RosenbrockGriewank.ipynb) | BETA | Oui |
-| 10 | [MGS-7d : Michalewicz (steep ridges) + Dixon-Price…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07d-MichalewiczDixonPrice.ipynb) | BETA | Oui |
-| 11 | [MGS-07e : CMA-ES natif — ce que le rang-un achète sur…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation.ipynb) | BETA | Oui |
-| 12 | [MGS-07f : Redémarrages à population croissante — ce que…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07f-RestartsCroissants.ipynb) | BETA | Oui |
-| 13 | [MGS-8 : Fitness Landscape Explorer -- voir la surface…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb) | BETA | Oui |
-| 14 | [MGS-9 - Trouver l'Everest : relief reel et bassins…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-09-EverestRelief.ipynb) | BETA | Oui |
-| 15 | [MGS-10 : Le test du biais central — un optimiseur «…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-10-CenterBias.ipynb) | BETA | Oui |
-| 16 | [MGS-11 : Synergie d'iles complementaires -- exploration…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-11-IslandSynergy.ipynb) | BETA | Oui |
-| 17 | [MGS-12 : Le test de l'alignement d'axes -- un…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-12-AxisAlignment.ipynb) | BETA | Oui |
-| 18 | [MGS-13 — Visualiser les paysages dé-biaisés : comment…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-13-LandscapeDebias.ipynb) | BETA | Oui |
-| 19 | [MGS-14 — Trouver une synergie (et dire quand il n'y en…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-14-IslandSynergyFound.ipynb) | BETA | Oui |
-| 20 | [MGS-15 : Analyse de paysage -- la corrélation…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) | BETA | Oui |
-| 21 | [MGS-16-AlgorithmSelection : Sélectionner le bon…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb) | BETA | Oui |
-| 22 | [MGS-17 — Contrôle de paramètres (Parameter Control)](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-17-ParameterControl.ipynb) | BETA | Oui |
-| 23 | [MGS-18 — Banc CEC consolide : la combinaison des deux…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-18-CecBanc.ipynb) | BETA | Oui |
-| 24 | [MGS-19 — Recuit simulé décomposé : l'opérateur de…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-19-MetropolisReinsertion.ipynb) | BETA | Oui |
+| 1 | [MGS-1 : Introduction a MetaGeneticSharp et au moteur…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-01-Introduction-CSharp.ipynb) | BETA | Oui |
+| 2 | [MGS-2 : Composition de métaheuristiques -- Match et…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-02-Composition-CSharp.ipynb) | BETA | Oui |
+| 3 | [MGS-3 : L'Eukaryote -- sous-populations et chromosomes…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-03-Eukaryote-CSharp.ipynb) | BETA | Oui |
+| 4 | [MGS-4 : Le Modèle Insulaire -- populations structurees…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands-CSharp.ipynb) | BETA | Oui |
+| 5 | [MGS-5 : Construire les métaheuristiques composées — des…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-05-CompoundMetaheuristics-CSharp.ipynb) | BETA | Oui |
+| 6 | [MGS-6 : Benchmarks comparatifs -- l'argument…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-06-Benchmarks-CSharp.ipynb) | BETA | Oui |
+| 7 | [MGS-7 : TSP combinatoire -- la grammaire de composition…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb) | BETA | Non |
+| 8 | [MGS-7b : projection multi-dimensionnelle des paysages…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07b-LandscapeMultidim-CSharp.ipynb) | BETA | Oui |
+| 9 | [MGS-7c : Rosenbrock (vallée étroite) + Griewank…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07c-RosenbrockGriewank-CSharp.ipynb) | BETA | Oui |
+| 10 | [MGS-7d : Michalewicz (steep ridges) + Dixon-Price…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07d-MichalewiczDixonPrice-CSharp.ipynb) | BETA | Oui |
+| 11 | [MGS-07e : CMA-ES natif — ce que le rang-un achète sur…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation-CSharp.ipynb) | BETA | Oui |
+| 12 | [MGS-07f : Redémarrages à population croissante — ce que…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07f-RestartsCroissants-CSharp.ipynb) | BETA | Oui |
+| 13 | [MGS-8 : Fitness Landscape Explorer -- voir la surface…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer-CSharp.ipynb) | BETA | Oui |
+| 14 | [MGS-9 - Trouver l'Everest : relief reel et bassins…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-09-EverestRelief-CSharp.ipynb) | BETA | Oui |
+| 15 | [MGS-10 : Le test du biais central — un optimiseur «…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-10-CenterBias-CSharp.ipynb) | BETA | Oui |
+| 16 | [MGS-11 : Synergie d'iles complementaires -- exploration…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-11-IslandSynergy-CSharp.ipynb) | BETA | Oui |
+| 17 | [MGS-12 : Le test de l'alignement d'axes -- un…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-12-AxisAlignment-CSharp.ipynb) | BETA | Oui |
+| 18 | [MGS-13 — Visualiser les paysages dé-biaisés : comment…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-13-LandscapeDebias-CSharp.ipynb) | BETA | Oui |
+| 19 | [MGS-14 — Trouver une synergie (et dire quand il n'y en…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-14-IslandSynergyFound-CSharp.ipynb) | BETA | Oui |
+| 20 | [MGS-15 : Analyse de paysage -- la corrélation…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) | BETA | Oui |
+| 21 | [MGS-16-AlgorithmSelection-CSharp : Sélectionner le bon…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-16-AlgorithmSelection-CSharp.ipynb) | BETA | Oui |
+| 22 | [MGS-17 — Contrôle de paramètres (Parameter Control)](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-17-ParameterControl-CSharp.ipynb) | BETA | Oui |
+| 23 | [MGS-18 — Banc CEC consolide : la combinaison des deux…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-18-CecBanc-CSharp.ipynb) | BETA | Oui |
+| 24 | [MGS-19 — Recuit simulé décomposé : l'opérateur de…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-19-MetropolisReinsertion-CSharp.ipynb) | BETA | Oui |
 | 25 | [MGS-20 : Langage de composition pour métaheuristiques…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-CSharp.ipynb) | BETA | Oui |
 | 26 | [MGS-20 : Langage de composition pour métaheuristiques](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Rust.ipynb) | BETA | Oui |
-| 27 | [MGS-20 : Langage de composition pour métaheuristiques](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition.ipynb) | BETA | Oui |
-| 28 | [MGS-21 : Représentation contre algorithme — la preuve…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb) | BETA | Oui |
-| 29 | [MGS-22 : MGS contre mealpy — le bench croisé lib-vs-lib…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb) | BETA | Oui |
+| 27 | [MGS-20 : Langage de composition pour métaheuristiques](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-20-Langage-de-Composition-Python.ipynb) | BETA | Oui |
+| 28 | [MGS-21 : Représentation contre algorithme — la preuve…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb) | BETA | Oui |
+| 29 | [MGS-22 : MGS contre mealpy — le bench croisé lib-vs-lib…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 30 | [MGS-23 : évolution différentielle sur Sudoku — deux…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 31 | [MGS-23 : DifferentialEvolution MGS contre mealpy —…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy.ipynb) | BETA | Oui |
+| 31 | [MGS-23 : DifferentialEvolution MGS contre mealpy —…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 32 | [MGS-24 : recuit simulé en population contre marcheur à…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 33 | [MGS-24 : SimulatedAnnealing MGS contre mealpy — deux…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy.ipynb) | BETA | Oui |
+| 33 | [MGS-24 : SimulatedAnnealing MGS contre mealpy — deux…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 34 | [MGS-25 : Whale Optimization Algorithm — spirale,…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-25-WhaleOptimisation-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 35 | [MGS-25 : WhaleOptimisation MGS contre mealpy — le WOA…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-25-WhaleOptimisation-vs-Mealpy.ipynb) | BETA | Oui |
+| 35 | [MGS-25 : WhaleOptimisation MGS contre mealpy — le WOA…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-25-WhaleOptimisation-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 36 | [MGS-26 : EquilibriumOptimizer — le portage Rust qui…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 37 | [MGS-26 : EquilibriumOptimizer MGS contre mealpy — le…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb) | BETA | Oui |
+| 37 | [MGS-26 : EquilibriumOptimizer MGS contre mealpy — le…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 38 | [MGS-27 : ForensicBasedInvestigation — le portage Rust…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 39 | [MGS-27 : ForensicBasedInvestigation MGS contre mealpy —…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb) | BETA | Oui |
+| 39 | [MGS-27 : ForensicBasedInvestigation MGS contre mealpy —…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 40 | [MGS-28 : Bare Bones PSO en Rust — le PSO sans vitesse,…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 41 | [MGS-28 : Bare Bones PSO MGS contre mealpy — le PSO sans…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy.ipynb) | BETA | Oui |
+| 41 | [MGS-28 : Bare Bones PSO MGS contre mealpy — le PSO sans…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
 | 42 | [MGS-29 : GA en Rust (genetic_algorithm) contre le…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb) | BETA | Oui |
-| 43 | [MGS-29 : GA MGS compose "Default" contre BaseGA mealpy…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy.ipynb) | BETA | Oui |
-| 44 | [MGS-30 : Scatter Search MGS contre son ombre — la…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-30-ScatterSearch-Decomposition.ipynb) | BETA | Oui |
-| 45 | [MGS-31 : Synthèse croisée MGS contre mealpy — neuf…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-31-Synthese-Croisee.ipynb) | BETA | Oui |
+| 43 | [MGS-29 : GA MGS compose "Default" contre BaseGA mealpy…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-CSharp.ipynb) | BETA | Oui |
+| 44 | [MGS-30 : Scatter Search MGS contre son ombre — la…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-30-ScatterSearch-Decomposition-CSharp.ipynb) | BETA | Oui |
+| 45 | [MGS-31 : Synthèse croisée MGS contre mealpy — neuf…](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-31-Synthese-Croisee-CSharp.ipynb) | BETA | Oui |
 
 ## Search/Part5-Frontieres (30 notebooks)
 

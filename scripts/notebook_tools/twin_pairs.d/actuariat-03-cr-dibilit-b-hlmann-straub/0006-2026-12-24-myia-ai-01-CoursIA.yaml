@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 83ac15d5831c3ea004dfbbeeb3ab2763cc97bd2a
+csharp_sha: e7c715064c65f3a958c0dafbad7a3b1858dae216
+content_python_sha: 6806796d881fba4a2e307f62ee61f236bf826e8dc18a3a95ef606e68ac945ae7
+content_csharp_sha: 36b3952cb2bcf6732f28217b37346be3df1a5507c529ddaa3c245cff8d35d9ce
+reason: phrase sur la reproductibilite reecrite dans les deux jumeaux ; code et sorties
+  inchanges
+audit_kind: manual
