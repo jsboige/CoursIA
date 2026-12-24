@@ -43795,7 +43795,7 @@ Console.WriteLine($""256×2048 : B12={Mult(256, 2048, 12)}, B14={Mult(256, 2048,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,1d5c8f33,markdown,fr,9657f7f5027ffe3e,"### Lecture du résultat — décrire, puis prédire
 
 Les deux termes reproduisent exactement les séquences : `f(n-2).f(n-1)` calcule `[4, 8, 32]` aux positions 2..4 et prédit 256 (attendu 256) ; `f(n-1)+f(n-2)` calcule `[5, 8, 13, 21]` sur la suite de Fibonacci décalée. Le calcul borné ne se contente pas de vérifier : il étend la séquence d'une position. La dernière ligne rappelle la limite : le grand produit `256*2048` reste hors budget à B=12 et n'y entre qu'à B=14.",,,,,,,,9657f7f5027ffe3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,cell-7,markdown,fr,9c72337305bae384,"## 4. Le solveur : énumération par longueur croissante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,cell-7,markdown,fr,f4135d11ec203510,"## 4. Le solveur : énumération par longueur croissante
 
 La recherche du terme le plus court est un **approfondissement itératif** sur l'espace des termes : pour L = 1, 2, 3, … on énumère tous les termes de longueur exactement L, on garde ceux qui **décrivent** la séquence (avec calculs bornés), et on s'arrête au premier L qui fournit un candidat. Les candidats de même L sont départagés par l'**ordre de préférence** du papier :
 
@@ -43804,7 +43804,9 @@ La recherche du terme le plus court est un **approfondissement itératif** sur l
 3. termes sans `n` nu (les valeurs passées sont plus basiques que les positions) ;
 4. plus petite valeur prédite.
 
-Le budget de recherche du notebook est **déclaré** : numérales jusqu'à 99, regards en arrière jusqu'à 3, longueur maximale 5 par défaut (la longueur 7, coûteuse, reste disponible en démo ponctuelle). Le cube `n·n·n` a longueur 5 ; la batterie choisie ne contient pas de cubes. La puissance `n·n·n·n` a longueur 7 et dépasse le budget par défaut : c'est une limite de la démonstration, pas du langage.",,,,,,,,9c72337305bae384,,,,,,,,,,,,,,,
+Le budget de recherche du notebook est **déclaré** : numérales jusqu'à 99, regards en arrière jusqu'à 3, longueur maximale 5 par défaut (la longueur 7, coûteuse, reste disponible en démo ponctuelle). Le cube `n·n·n` a longueur 5 ; la batterie choisie ne contient pas de cubes. La puissance `n·n·n·n` a longueur 7 et dépasse le budget par défaut : c'est une limite de la démonstration, pas du langage.
+
+**Ce que l'entretien apporte à cette section.** Invité de Curt Jaimungal pour *The Math That Life Is (Still) Missing* (chaîne *Theories of Everything*, 23 novembre 2026, <https://www.youtube.com/watch?v=010zB6EpJYQ>), le mathématicien Gromov décrit un espace de symboles de taille exponentielle comme un tas de foin qui, le plus souvent, ne cache aucune aiguille — et c'est, dit-il, exactement le point. Quand une aiguille s'y trouve, elle a une tout autre structure que le foin qui l'entoure, et un mécanisme étonnamment simple sait la localiser ; il donne l'apprentissage des réseaux de neurones pour instance d'un tel mécanisme. L'animateur reprend l'image : une quantité énorme de foin, une aiguille dedans, et pourtant on la trouve. Gromov prend alors les échecs, plus transparents à ses yeux que le langage : un système qui n'a qu'environ un milliard de paramètres, dit-il, prédit raisonnablement le développement d'une partie une vingtaine de coups d'avance, alors que le nombre des développements possibles est exponentiellement grand, bien au-delà d'un milliard. Le solveur de cette section est ce mécanisme, sur un espace minuscule. Le foin, ce sont les termes du langage : l'énumérateur les parcourt tous, une longueur après l'autre. L'aiguille, c'est le terme le plus court qui décrit la séquence. La recherche par longueur croissante, c'est le mécanisme simple : il ne suppose rien sur la séquence, il essaie les termes les uns après les autres et il s'arrête au premier qui convient. À essayer : donnez-lui une suite tirée au hasard, et regardez ce qu'il rend. La référence de l'entretien et les limites de ce passage sont en fin de carnet.",,,,,,,,f4135d11ec203510,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,cell-8,code,fr,9b6ad3dd5a12d397,"// La recherche parcourt les longueurs successives dans la grammaire finie déclarée.
 Console.WriteLine(""Solveur prêt : constantes 0..99, regards 1..3, longueur par défaut 5."");
 ",,,,,,,,9b6ad3dd5a12d397,,,,,,,,,,,,,,,
@@ -44223,19 +44225,29 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-Kolmogoro
 3. **E1 corrobore la prédiction de monotonie.** Sur la batterie maison de 30 items, le score suit la borne : 16/30 à B=4, 20/30 à B=6, 28/30 à B=8, 29/30 à B=10 — aucune non-monotonie, plateau depuis B=10.
 4. **E2 corrobore la discrimination à la borne.** Le seuil de basculement des suites géométriques tombe exactement sur le plus petit B admissible : 7 pour k=2 et k=3, 8 pour k=7, 13 pour k=17 et k=23 — cinq MATCH sur cinq.
 5. **Le solveur borné domine les baselines honnêtes.** 28/30 (à B=8) contre 9/30 pour l'interpolation polynomiale et 9/30 pour les différences finies ; l'interpolation ne rejoint le solveur que sur la classe `poly` (5/5) — en répondant partout, juste souvent à côté : un modèle cognitif borné doit aussi savoir ne pas répondre.",,,,,,,,3a87ddc4ebc0848d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,e7f71f85,markdown,fr,b1e00272aedbf27b,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,e7f71f85,markdown,fr,1ebeee77373b71e4,"## Vérifiez votre compréhension
 
 1. `67 · 89` est refusé à B=8 et accepté à B=12, alors que sa longueur (5) ne change pas. Que vérifient les prédicats et la taille des résultats, et pourquoi cela ne constitue-t-il pas une chaîne de réécriture fidèle ?
 2. À B=8, deux items manquent, de deux façons : `(2, 3, 5, 9, 17)` reçoit une réponse fausse (15 au lieu de 33), `(6, 36, 216, 1296)` ne reçoit aucune prédiction. Que révèle la coexistence de ces deux modes d'échec sur ce que le modèle affirme de l'agent borné ?
 3. Pour k=7 le seuil mesuré est 8 ; pour k=17 il monte à 13. Pourquoi le seuil issu des prédicats et la recherche du solveur concordent-ils dans ces cinq cas, et quelle limite vient du fait qu’ils partagent les mêmes prédicats ?
-4. L'interpolation de Lagrange répond aux 30 items et en réussit 9 ; le solveur borné n'en résout que 28, mais ses deux échecs sont propres (une réponse fausse, une absence de réponse). Pourquoi la seconde ligne est-elle plus informative pour un modèle cognitif que la première ?",,,,,,,,b1e00272aedbf27b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,c20ab555,markdown,fr,7051119c8e005152,"## Pour aller plus loin
+4. L'interpolation de Lagrange répond aux 30 items et en réussit 9 ; le solveur borné n'en résout que 28, mais ses deux échecs sont propres (une réponse fausse, une absence de réponse). Pourquoi la seconde ligne est-elle plus informative pour un modèle cognitif que la première ?
+
+<details><summary>Réponses</summary>
+
+1. Les prédicats simplifiés estiment le coût de la décomposition sous la fenêtre de bits : à B=8, `67 · 89` est refusé parce que les décompositions intermédiaires dépassent la fenêtre, tandis qu'à B=12 il passe (`borne a B=8 : False`) ; `8 * 32` tient dès B=8 et `1111 * 10` par geste élémentaire (×10 est gratuit), et `48 * 3` bascule entre B=6 et B=7. Lors de l'évaluation d'un terme, la longueur de chaque résultat calculé est également contrôlée. Donc la longueur du terme (5) ne détermine pas à elle seule l'acceptation : les valeurs intermédiaires comptent. Et ces prédicats ne produisent pas une suite d'étapes d'un TRS arithmétique correct ni ne reproduisent toutes les règles du papier : ils estiment une faisabilité dans un modèle simplifié.
+2. Que les échecs du modèle borné sont **structurés**, pas du bruit. La réponse fausse (15 au lieu de 33) vient de la hiérarchie de préférence du modèle, la longueur avant la complétude : la sous-séquence impaire `3, 9` se décrit plus court — `3·n` modulo 2, longueur 3 — et le solveur répond 15 à toute borne. L'absence de prédiction arrive quand aucune description ne tient dans le budget : le produit qui donnerait 7776 dépasse B=8. Coexistence de ces deux modes : le modèle sait s'abstenir quand la borne est dépassée, et ses erreurs sont interprétables (hiérarchie de préférence pour la mauvaise réponse, budget pour le silence) ; les deux comptent comme des échecs dans le score (28/30 à B=8, plateau 29/30 depuis B=10).
+3. Parce que le seuil est calculé avant la mesure par `bounded_mul` / `bounded_add`, les mêmes prédicats dont le solveur se sert pour juger qu'un résultat tient dans le budget. L'accord est donc une cohérence interne : le balayage obéit à la borne que le modèle déclare. Les cinq cas concordent (k=2 et k=3 basculent à B=7, k=7 à B=8, k=17 et k=23 à B=13 — cinq MATCH), mais le parcours est restreint aux descriptions directes de longueur ≤ 4 (la forme `f(n−1)·k`, `f(n−2)·k²` quand k² ≤ 99, le double `f(n−1) + f(n−1)`), et des routes de longueur ≤ 5 existent pourtant (les doubles `2, 4, 8, 16, 32` se calculent dès B=5 par `8 · (f(n−2) ÷ 2)`). Partager les prédicats limite ce que le test peut montrer : la cohérence du modèle, pas sa fidélité cognitive.
+4. Parce que la seconde ligne dit ce qu'un modèle cognitif borné doit faire : répondre quand il le peut (28/30 à B=8 ; 5/5 sur arith, geo, recc, mod2 et poly, 3/5 sur mixte) et laisser deux échecs propres et localisés — une réponse fausse, une absence de réponse. L'interpolation de Lagrange répond aux 30 items et n'en réussit que 9 : elle ne gagne que là où la suite est polynomiale (5/5 sur `poly`, 4/5 sur arith) et se trompe partout ailleurs (0/5 sur geo, recc, mod2, mixte). Répondre à tout en répondant à côté ne dit rien sur ce que l'agent sait faire ; les deux échecs du solveur borné, eux, s'attribuent (à l'ordre de préférence pour le premier, à la borne pour le second) — savoir ne pas répondre fait partie du modèle.
+
+</details>",,,,,,,,1ebeee77373b71e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,c20ab555,markdown,fr,b142b5f03f05bd59,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) — ici la borne limite ce qu'un agent calcule ; là-bas c'est l'écriture elle-même qui ne tient plus dans l'univers : chaque étage de notation écrit plus court ce qu'il rend plus incalculable.
 - **Dans la même série** : [Complexity-07c — Le bilan Mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — la synthèse de la série, du point de vue de ce qui reste calculable ; [Complexity-04b — Conjectures en ligne](Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb) — un autre agent borné, qui doit décider sans jamais pouvoir tout revoir.
 - **Carnet voisin d'une autre série** : [Planners-12 — LOOP](../../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb) — l'agent borné qui apprend : là où ce carnet énumère sous une fenêtre de mémoire, LOOP imite des plans optimaux — précision finale 4/4 (100 %) sur son banc mesuré ; son banc de couverture, imitation contre politique aléatoire, est en cours d'intégration à la série.
-- **Lecture** : Strannegård, Nizamati, Sjöberg et Engström (2013), *Bounded Kolmogorov Complexity Based on Cognitive Models* — la méthode que ce carnet réimplémente from scratch (langage de termes, métrique de longueur, calcul borné par mémoire de travail) ; copie archivée au gisement partagé : `Bibliographie IA/MachineLearning/Deep Learning Foundations/2013 - Strannegard et al - Bounded Kolmogorov Complexity Based on Cognitive Models.pdf`. Les items du test IST cités par le papier restent sous droits — la batterie de 30 items est de construction maison.",,,,,,,,7051119c8e005152,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-0,markdown,fr,208d3f8c1d9b06e8,"# Complexity-07 — Complexité de Kolmogorov bornée : résolution de séquences numériques à mémoire limitée
+- **Lecture** : Strannegård, Nizamati, Sjöberg et Engström (2013), *Bounded Kolmogorov Complexity Based on Cognitive Models* — la méthode que ce carnet réimplémente from scratch (langage de termes, métrique de longueur, calcul borné par mémoire de travail) ; copie archivée au gisement partagé : `Bibliographie IA/MachineLearning/Deep Learning Foundations/2013 - Strannegard et al - Bounded Kolmogorov Complexity Based on Cognitive Models.pdf`. Les items du test IST cités par le papier restent sous droits — la batterie de 30 items est de construction maison.
+- **L'entretien** : Curt Jaimungal, *The Math That Life Is (Still) Missing* (Theories of Everything), 23 novembre 2026, <https://www.youtube.com/watch?v=010zB6EpJYQ> — passage utilisé : 00:17:43–00:19:32 ; le chapitre « Needle in a Haystack » commence à 00:18:24. Le propos est rendu en paraphrase, d'après la transcription automatique de l'entretien, archivée au gisement partagé, rayon *Biology*, et relue sur ces horodatages. Limites : la transcription ne sépare pas les tours de parole, rétablis d'après le contenu ; l'enregistrement n'a pas été écouté ; le titre du chapitre vient de la description de la vidéo, rédigée par la chaîne.",,,,,,,,b142b5f03f05bd59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-0,markdown,fr,54d4166287fee20e,"# Complexity-07 — Complexité de Kolmogorov bornée : résolution de séquences numériques à mémoire limitée
 
 **Navigation** : [<< Complexity-06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) | [Index de la série](README.md) | [Complexity-07b — Le tour des grands nombres →](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb)
 
@@ -44252,8 +44264,8 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-Kolmogoro
 
 **Pourquoi ce notebook est falsifiable et pas une démonstration.** Chaque expérience E1-E3 porte une prédiction qui peut échouer : une courbe score(B) non monotone réfuterait la revendication de monotonicité du modèle sur notre batterie ; un basculement E2 qui n'arrive pas au seuil prédit réfuterait la métrique de longueur. Les verdicts sont écrits dans les sorties, y compris négatifs.
 
-**Navigation** : [→ Explorer la version C#](Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb)
-",,,,,,,,208d3f8c1d9b06e8,,,,,,,,,,,,,,,
+**Navigation** : [→ Explorer la version C#](Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb) | [→ Explorer la version Rust](Complexity-07-KolmogorovBornee-Sequences-Rust.ipynb)
+",,,,,,,,54d4166287fee20e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-1,markdown,fr,5c2d8f8535278d41,"## 1. Le problème : pourquoi K ne suffit pas
 
 Une séquence numérique d'un test de type QI est un objet éminemment ambigu. La séquence `1, 2` se continue par 1 (répétition `1,2,1,2`), par 2 (miroir `1,2,2,1`), par 3 (incréments `1,2,3`), par 4 (doublements `1,2,4,8`)… Le « bon » continuant dépend du **sujet** qui regarde — d'où l'idée du papier : modéliser le sujet.
@@ -44561,7 +44573,7 @@ print(""grands produits : 256*2048 borne a B=12 :"", bounded_mul(256, 2048, 12),
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,1d5c8f33,markdown,fr,1959dfc7de2e0f8d,"### Lecture du résultat — décrire, puis prédire
 
 Les deux termes reproduisent exactement les séquences — chaque ligne porte son verdict dérivé `[OK]`, pas une attente recopiée : `f(n-2).f(n-1)` calcule `[4, 8, 32]` aux positions 2..4 et prédit 256 ; `f(n-1)+f(n-2)` calcule `[5, 8, 13, 21]` sur la suite de Fibonacci décalée. Le calcul borné ne se contente pas de vérifier : il étend la séquence d'une position. La dernière ligne rappelle la limite : le grand produit `256*2048` reste hors budget à B=12 et n'y entre qu'à B=14.",,,,,,,,1959dfc7de2e0f8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-7,markdown,fr,9c72337305bae384,"## 4. Le solveur : énumération par longueur croissante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-7,markdown,fr,f4135d11ec203510,"## 4. Le solveur : énumération par longueur croissante
 
 La recherche du terme le plus court est un **approfondissement itératif** sur l'espace des termes : pour L = 1, 2, 3, … on énumère tous les termes de longueur exactement L, on garde ceux qui **décrivent** la séquence (avec calculs bornés), et on s'arrête au premier L qui fournit un candidat. Les candidats de même L sont départagés par l'**ordre de préférence** du papier :
 
@@ -44570,7 +44582,9 @@ La recherche du terme le plus court est un **approfondissement itératif** sur l
 3. termes sans `n` nu (les valeurs passées sont plus basiques que les positions) ;
 4. plus petite valeur prédite.
 
-Le budget de recherche du notebook est **déclaré** : numérales jusqu'à 99, regards en arrière jusqu'à 3, longueur maximale 5 par défaut (la longueur 7, coûteuse, reste disponible en démo ponctuelle). Le cube `n·n·n` a longueur 5 ; la batterie choisie ne contient pas de cubes. La puissance `n·n·n·n` a longueur 7 et dépasse le budget par défaut : c'est une limite de la démonstration, pas du langage.",,,,,,,,9c72337305bae384,,,,,,,,,,,,,,,
+Le budget de recherche du notebook est **déclaré** : numérales jusqu'à 99, regards en arrière jusqu'à 3, longueur maximale 5 par défaut (la longueur 7, coûteuse, reste disponible en démo ponctuelle). Le cube `n·n·n` a longueur 5 ; la batterie choisie ne contient pas de cubes. La puissance `n·n·n·n` a longueur 7 et dépasse le budget par défaut : c'est une limite de la démonstration, pas du langage.
+
+**Ce que l'entretien apporte à cette section.** Invité de Curt Jaimungal pour *The Math That Life Is (Still) Missing* (chaîne *Theories of Everything*, 23 novembre 2026, <https://www.youtube.com/watch?v=010zB6EpJYQ>), le mathématicien Gromov décrit un espace de symboles de taille exponentielle comme un tas de foin qui, le plus souvent, ne cache aucune aiguille — et c'est, dit-il, exactement le point. Quand une aiguille s'y trouve, elle a une tout autre structure que le foin qui l'entoure, et un mécanisme étonnamment simple sait la localiser ; il donne l'apprentissage des réseaux de neurones pour instance d'un tel mécanisme. L'animateur reprend l'image : une quantité énorme de foin, une aiguille dedans, et pourtant on la trouve. Gromov prend alors les échecs, plus transparents à ses yeux que le langage : un système qui n'a qu'environ un milliard de paramètres, dit-il, prédit raisonnablement le développement d'une partie une vingtaine de coups d'avance, alors que le nombre des développements possibles est exponentiellement grand, bien au-delà d'un milliard. Le solveur de cette section est ce mécanisme, sur un espace minuscule. Le foin, ce sont les termes du langage : l'énumérateur les parcourt tous, une longueur après l'autre. L'aiguille, c'est le terme le plus court qui décrit la séquence. La recherche par longueur croissante, c'est le mécanisme simple : il ne suppose rien sur la séquence, il essaie les termes les uns après les autres et il s'arrête au premier qui convient. À essayer : donnez-lui une suite tirée au hasard, et regardez ce qu'il rend. La référence de l'entretien et les limites de ce passage sont en fin de carnet.",,,,,,,,f4135d11ec203510,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,cell-8,code,fr,cf531b3180257600,"# -*- coding: utf-8 -*-
 """"""Enumeration des termes par longueur exacte + solveur complet.""""""
 from functools import lru_cache
@@ -45018,18 +45032,29 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-Kolmogoro
 3. **E1 corrobore la prédiction de monotonie.** Sur la batterie maison de 30 items, le score suit la borne : 16/30 à B=4, 20/30 à B=6, 28/30 à B=8, 29/30 à B=10 — aucune non-monotonie, plateau depuis B=10.
 4. **E2 corrobore la discrimination à la borne.** Le seuil de basculement des suites géométriques tombe exactement sur le plus petit B admissible : 7 pour k=2 et k=3, 8 pour k=7, 13 pour k=17 et k=23 — cinq MATCH sur cinq.
 5. **Le solveur borné domine les baselines honnêtes.** 28/30 (à B=8) contre 9/30 pour l'interpolation polynomiale et 9/30 pour les différences finies ; l'interpolation ne rejoint le solveur que sur la classe `poly` (5/5) — en répondant partout, juste souvent à côté : un modèle cognitif borné doit aussi savoir ne pas répondre.",,,,,,,,3a87ddc4ebc0848d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,e7f71f85,markdown,fr,b1e00272aedbf27b,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,e7f71f85,markdown,fr,1ebeee77373b71e4,"## Vérifiez votre compréhension
 
 1. `67 · 89` est refusé à B=8 et accepté à B=12, alors que sa longueur (5) ne change pas. Que vérifient les prédicats et la taille des résultats, et pourquoi cela ne constitue-t-il pas une chaîne de réécriture fidèle ?
 2. À B=8, deux items manquent, de deux façons : `(2, 3, 5, 9, 17)` reçoit une réponse fausse (15 au lieu de 33), `(6, 36, 216, 1296)` ne reçoit aucune prédiction. Que révèle la coexistence de ces deux modes d'échec sur ce que le modèle affirme de l'agent borné ?
 3. Pour k=7 le seuil mesuré est 8 ; pour k=17 il monte à 13. Pourquoi le seuil issu des prédicats et la recherche du solveur concordent-ils dans ces cinq cas, et quelle limite vient du fait qu’ils partagent les mêmes prédicats ?
-4. L'interpolation de Lagrange répond aux 30 items et en réussit 9 ; le solveur borné n'en résout que 28, mais ses deux échecs sont propres (une réponse fausse, une absence de réponse). Pourquoi la seconde ligne est-elle plus informative pour un modèle cognitif que la première ?",,,,,,,,b1e00272aedbf27b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,c20ab555,markdown,fr,7051119c8e005152,"## Pour aller plus loin
+4. L'interpolation de Lagrange répond aux 30 items et en réussit 9 ; le solveur borné n'en résout que 28, mais ses deux échecs sont propres (une réponse fausse, une absence de réponse). Pourquoi la seconde ligne est-elle plus informative pour un modèle cognitif que la première ?
+
+<details><summary>Réponses</summary>
+
+1. Les prédicats simplifiés estiment le coût de la décomposition sous la fenêtre de bits : à B=8, `67 · 89` est refusé parce que les décompositions intermédiaires dépassent la fenêtre, tandis qu'à B=12 il passe (`borne a B=8 : False`) ; `8 * 32` tient dès B=8 et `1111 * 10` par geste élémentaire (×10 est gratuit), et `48 * 3` bascule entre B=6 et B=7. Lors de l'évaluation d'un terme, la longueur de chaque résultat calculé est également contrôlée. Donc la longueur du terme (5) ne détermine pas à elle seule l'acceptation : les valeurs intermédiaires comptent. Et ces prédicats ne produisent pas une suite d'étapes d'un TRS arithmétique correct ni ne reproduisent toutes les règles du papier : ils estiment une faisabilité dans un modèle simplifié.
+2. Que les échecs du modèle borné sont **structurés**, pas du bruit. La réponse fausse (15 au lieu de 33) vient de la hiérarchie de préférence du modèle, la longueur avant la complétude : la sous-séquence impaire `3, 9` se décrit plus court — `3·n` modulo 2, longueur 3 — et le solveur répond 15 à toute borne. L'absence de prédiction arrive quand aucune description ne tient dans le budget : le produit qui donnerait 7776 dépasse B=8. Coexistence de ces deux modes : le modèle sait s'abstenir quand la borne est dépassée, et ses erreurs sont interprétables (hiérarchie de préférence pour la mauvaise réponse, budget pour le silence) ; les deux comptent comme des échecs dans le score (28/30 à B=8, plateau 29/30 depuis B=10).
+3. Parce que le seuil est calculé avant la mesure par `bounded_mul` / `bounded_add`, les mêmes prédicats dont le solveur se sert pour juger qu'un résultat tient dans le budget. L'accord est donc une cohérence interne : le balayage obéit à la borne que le modèle déclare. Les cinq cas concordent (k=2 et k=3 basculent à B=7, k=7 à B=8, k=17 et k=23 à B=13 — cinq MATCH), mais le parcours est restreint aux descriptions directes de longueur ≤ 4 (la forme `f(n−1)·k`, `f(n−2)·k²` quand k² ≤ 99, le double `f(n−1) + f(n−1)`), et des routes de longueur ≤ 5 existent pourtant (les doubles `2, 4, 8, 16, 32` se calculent dès B=5 par `8 · (f(n−2) ÷ 2)`). Partager les prédicats limite ce que le test peut montrer : la cohérence du modèle, pas sa fidélité cognitive.
+4. Parce que la seconde ligne dit ce qu'un modèle cognitif borné doit faire : répondre quand il le peut (28/30 à B=8 ; 5/5 sur arith, geo, recc, mod2 et poly, 3/5 sur mixte) et laisser deux échecs propres et localisés — une réponse fausse, une absence de réponse. L'interpolation de Lagrange répond aux 30 items et n'en réussit que 9 : elle ne gagne que là où la suite est polynomiale (5/5 sur `poly`, 4/5 sur arith) et se trompe partout ailleurs (0/5 sur geo, recc, mod2, mixte). Répondre à tout en répondant à côté ne dit rien sur ce que l'agent sait faire ; les deux échecs du solveur borné, eux, s'attribuent (à l'ordre de préférence pour le premier, à la borne pour le second) — savoir ne pas répondre fait partie du modèle.
+
+</details>",,,,,,,,1ebeee77373b71e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,c20ab555,markdown,fr,fb87985156813217,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) — ici la borne limite ce qu'un agent calcule ; là-bas c'est l'écriture elle-même qui ne tient plus dans l'univers : chaque étage de notation écrit plus court ce qu'il rend plus incalculable.
+- **→ Explorer la version Rust** → [Complexity-07-KolmogorovBornee-Sequences-Rust](Complexity-07-KolmogorovBornee-Sequences-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-07c — Le bilan Mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — la synthèse de la série, du point de vue de ce qui reste calculable ; [Complexity-04b — Conjectures en ligne](Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb) — un autre agent borné, qui doit décider sans jamais pouvoir tout revoir.
 - **Carnet voisin d'une autre série** : [Planners-12 — LOOP](../../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb) — l'agent borné qui apprend : là où ce carnet énumère sous une fenêtre de mémoire, LOOP imite des plans optimaux — précision finale 4/4 (100 %) sur son banc mesuré ; son banc de couverture, imitation contre politique aléatoire, est en cours d'intégration à la série.
-- **Lecture** : Strannegård, Nizamati, Sjöberg et Engström (2013), *Bounded Kolmogorov Complexity Based on Cognitive Models* — la méthode que ce carnet réimplémente from scratch (langage de termes, métrique de longueur, calcul borné par mémoire de travail) ; copie archivée au gisement partagé : `Bibliographie IA/MachineLearning/Deep Learning Foundations/2013 - Strannegard et al - Bounded Kolmogorov Complexity Based on Cognitive Models.pdf`. Les items du test IST cités par le papier restent sous droits — la batterie de 30 items est de construction maison.",,,,,,,,7051119c8e005152,,,,,,,,,,,,,,,
+- **Lecture** : Strannegård, Nizamati, Sjöberg et Engström (2013), *Bounded Kolmogorov Complexity Based on Cognitive Models* — la méthode que ce carnet réimplémente from scratch (langage de termes, métrique de longueur, calcul borné par mémoire de travail) ; copie archivée au gisement partagé : `Bibliographie IA/MachineLearning/Deep Learning Foundations/2013 - Strannegard et al - Bounded Kolmogorov Complexity Based on Cognitive Models.pdf`. Les items du test IST cités par le papier restent sous droits — la batterie de 30 items est de construction maison.
+- **L'entretien** : Curt Jaimungal, *The Math That Life Is (Still) Missing* (Theories of Everything), 23 novembre 2026, <https://www.youtube.com/watch?v=010zB6EpJYQ> — passage utilisé : 00:17:43–00:19:32 ; le chapitre « Needle in a Haystack » commence à 00:18:24. Le propos est rendu en paraphrase, d'après la transcription automatique de l'entretien, archivée au gisement partagé, rayon *Biology*, et relue sur ces horodatages. Limites : la transcription ne sépare pas les tours de parole, rétablis d'après le contenu ; l'enregistrement n'a pas été écouté ; le titre du chapitre vient de la description de la vidéo, rédigée par la chaîne.",,,,,,,,fb87985156813217,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,0cd5d783,markdown,fr,9aa0b058bc8575b1,"# C# — Le tour des grands nombres — quelle écriture courte pour quelle croissance ?
 
 **Série Complexity — accrétion 07b** · Public : **Recherche** · Hommage fondateur : **Tibor Rado** (1962)
@@ -63520,3 +63545,332 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independ
 - K. Gödel, *Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I*, 1931 — référence [2] du papier.
 - Dépôt : [jamesyc/BusyBeaver](https://github.com/jamesyc/BusyBeaver), commit `8419afeb6513c2ec5a14d4cbd0d2ade43d5553b0`.
 - Série : [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb).",,,,,,,,c67fbadb1c8aec62,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,52cde4ca,markdown,fr,34e6f0603c3326e6,"## 5 bis. Une troisième famille — les tribus, et la fenêtre des exposants
+
+La majorité réfute toute borne $c\,\mathrm{Var}^\alpha/d^\beta$ avec $\beta < 1/2$ : à variance $1$, son influence maximale ne décroît que comme $d^{-1/2}$. Une famille dont l'influence maximale décroît **plus vite** à variance fixée resserrerait la contrainte sur $\beta$. Le §3 en contient une : les **tribus** (`tribus_3x2`), un OU de $t$ ET disjoints de largeur $w$, sur $n = tw$ variables.
+
+Trois quantités se calculent en formule fermée, en échelle $\pm 1$. Une tribu accepte avec probabilité $2^{-w}$, donc $f$ accepte avec probabilité $P = 1 - (1-2^{-w})^t$, et $\mathrm{Var}(f) = 4P(1-P)$. Un bit est **pivot** quand les $w-1$ autres bits de sa tribu valent $1$ et qu'aucune autre tribu n'accepte : $\max_i \mathrm{Inf}_i = 2^{-(w-1)}(1-2^{-w})^{t-1}$. Enfin le degré vaut $n$ : dans le développement de $1 - \prod_j (1 - \mathrm{ET}_j)$, le monôme de tous les bits apparaît une seule fois et ne se compense pas. En prenant $t \approx 2^w \ln 2$, on obtient $P \approx 1/2$ et une variance proche de $1$ : ce sont les tribus **équilibrées**.
+
+La cellule suivante vérifie d'abord les trois formules contre le calcul direct sur le cube (sept tailles, $n$ de 4 à 15). Elle balaie ensuite les tribus équilibrées jusqu'à $d \approx 2 \cdot 10^{10}$, bien au-delà de ce que le cube permet d'énumérer, et trace deux panneaux : (a) l'influence maximale contre le degré à variance quasi constante, (b) le plan des exposants $(\alpha, \beta)$.",,,,,,,,34e6f0603c3326e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,db41b0e4,code,fr,ca201bdd0fffa63e,"# 5 bis -- troisieme obstruction : les tribus equilibrees, puis la fenetre des exposants (alpha, beta).
+# C_PM (echelle +-1) vient de la cellule des constantes du §1 ; bits, degre, infl_pm de la boite a outils du §2.
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+
+def tribus_cube(t, w):
+    """"""OU de t ET disjoints de largeur w sur le cube {0,1}^(t*w), echelle +-1 (-1 = accepte).""""""
+    X = bits(t * w)
+    accepte = np.zeros(1 << (t * w), dtype=bool)
+    for j in range(t):
+        accepte |= X[:, j * w:(j + 1) * w].all(1)
+    return np.where(accepte, -1.0, 1.0)
+
+
+def tribus_ferme(t, w):
+    """"""(Var, maxInf, degre) des tribus en formule fermee, echelle +-1.""""""
+    q = 2.0 ** -w                      # probabilite qu'une tribu accepte
+    P = 1 - (1 - q) ** t               # probabilite que f accepte
+    return 4 * P * (1 - P), 2 * q * (1 - q) ** (t - 1), t * w
+
+
+# (1) Les trois formules contre le calcul direct sur le cube.
+for t, w in ((2, 2), (3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (5, 3)):
+    f_tw = tribus_cube(t, w)
+    V_f, I_f, d_f = tribus_ferme(t, w)
+    assert abs(f_tw.var() - V_f) < 1e-12
+    assert abs(infl_pm(f_tw, t * w).max() - I_f) < 1e-12
+    assert degre(f_tw) == d_f
+print(""tribus : Var, maxInf et degre en formule fermee = calcul direct sur le cube, 7 tailles (n de 4 a 15)"")
+
+# (2) Tribus equilibrees t = round(2^w ln 2), donc P ~ 1/2 et Var ~ 1, de w = 2 a w = 30.
+tri = np.array([tribus_ferme(max(1, round(math.log(2) * 2 ** w)), w) for w in range(2, 31)])
+V_tri, I_tri, d_tri = tri[:, 0], tri[:, 1], tri[:, 2]
+# Majorite (§5) : Var = 1, maxInf = C(2k,k)/4^k, degre d = 2k + 1 ; logarithmes via lgamma.
+k_maj = np.unique(np.round(np.logspace(0, 10, 80)).astype(np.int64))
+d_maj = 2.0 * k_maj + 1
+I_maj = np.exp([math.lgamma(2 * k + 1) - 2 * math.lgamma(k + 1) - k * math.log(4) for k in k_maj])
+
+grand_t, grand_m = d_tri > 1e3, d_maj > 1e3
+pente_maj = np.polyfit(np.log(d_maj[grand_m]), np.log(I_maj[grand_m]), 1)[0]
+pente_tri = np.polyfit(np.log(d_tri[grand_t]), np.log(I_tri[grand_t]), 1)[0]
+pente_tri_ln = np.polyfit(np.log(d_tri[grand_t]), np.log(I_tri[grand_t] / np.log(d_tri[grand_t])), 1)[0]
+rapport_ln = (I_tri * d_tri / np.log(d_tri))[grand_t]
+marge_tri = I_tri / (C_PM * V_tri ** 2.5 / d_tri ** 6)
+print(f""tribus equilibrees : Var entre {V_tri.min():.4f} et {V_tri.max():.4f} ; d de {d_tri.min():.0f} a {d_tri.max():.2e}"")
+print(f""pente de log maxInf en log d (d > 10^3) : majorite {pente_maj:+.4f} ; tribus {pente_tri:+.4f} ; ""
+      f""tribus, maxInf / ln d : {pente_tri_ln:+.4f}"")
+print(f""tribus : maxInf * d / ln d entre {rapport_ln.min():.3f} et {rapport_ln.max():.3f} (d > 10^3)"")
+print(f""tribus : maxInf / borne PSI entre {marge_tri.min():.1e} et {marge_tri.max():.1e}"")
+assert abs(pente_maj + 0.5) < 0.01 and abs(pente_tri_ln + 1) < 0.02 and V_tri.min() > 0.97
+
+# (3) La figure.
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
+
+ax1.loglog(d_maj, I_maj, color=""#0072B2"", lw=2.2, label=r""majorité : $\binom{2k}{k}/4^k \sim d^{-1/2}$"")
+ax1.loglog(d_tri, I_tri, ""o-"", color=""#D55E00"", ms=4, lw=1.5, label=r""tribus équilibrées : $\sim \ln d\,/\,d$"")
+d_ref = np.logspace(0, 10.5, 200)
+ax1.loglog(d_ref, C_PM / d_ref ** 6, ""--"", color=""black"", lw=1.5, label=r""borne PSI à Var $= 1$ : $c_{PM}/d^{6}$"")
+d_sortie = (C_PM / 1e-12) ** (1 / 6)
+texte = (f""la borne PSI sort du cadre vers d = {d_sortie:.0f}\n""
+         f""et vaut {C_PM / 1e10 ** 6:.0e} à d = 1e10"")
+ax1.annotate(texte, xy=(d_sortie, 1.3e-12), xytext=(60, 1e-9), fontsize=9,
+             arrowprops=dict(arrowstyle=""->"", color=""black"", lw=0.8))
+ax1.set_xlim(1, 3e10)
+ax1.set_ylim(1e-12, 1.5)
+ax1.set_xlabel(r""degré $d$"")
+ax1.set_ylabel(r""influence maximale $\mathrm{max}_i\, \mathrm{Inf}_i$"")
+ax1.set_title(""(a) Influence maximale à variance quasi constante"")
+ax1.grid(True, which=""major"", alpha=0.3)
+ax1.legend(loc=""upper right"", fontsize=9)
+
+ax2.add_patch(Rectangle((1, 0), 1, 7, facecolor=""#56B4E9"", alpha=0.45,
+                        label=r""réfuté par la moyenne : $\alpha < 2$""))
+ax2.add_patch(Rectangle((2, 0), 1.5, 0.5, facecolor=""#0072B2"", alpha=0.6,
+                        label=r""réfuté par la majorité : $\beta < 1/2$""))
+ax2.add_patch(Rectangle((2, 0.5), 1.5, 0.5, facecolor=""#D55E00"", alpha=0.55, hatch=""//"",
+                        label=r""réfuté en plus par les tribus : $1/2 \leq \beta < 1$""))
+ax2.add_patch(Rectangle((2.5, 6), 1, 1, facecolor=""#009E73"", alpha=0.55,
+                        label=r""garanti par PSI : $\alpha \geq 5/2$ et $\beta \geq 6$""))
+ax2.plot([2.5], [6], marker=""*"", color=""black"", ms=15, ls=""none"")
+ax2.annotate(r""PSI $(5/2,\ 6)$"", xy=(2.5, 6), xytext=(2.05, 6.45), fontsize=10)
+ax2.text(3.0, 3.5, ""non tranché\npar ce carnet"", ha=""center"", va=""center"", fontsize=11, style=""italic"")
+ax2.set_xlim(1, 3.5)
+ax2.set_ylim(0, 7)
+ax2.set_xlabel(r""exposant de la variance $\alpha$"")
+ax2.set_ylabel(r""exposant du degré $\beta$"")
+ax2.set_title(r""(b) Borne $\mathrm{max}_i\, \mathrm{Inf}_i \geq c\,\mathrm{Var}^{\alpha}/d^{\beta}$"")
+ax2.legend(loc=""upper center"", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9)
+
+plt.tight_layout()
+plt.show()",,,,,,,,ca201bdd0fffa63e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,b5254a5f,markdown,fr,f859a1ef134e9f63,"## Lecture de la figure — trois familles, trois murs, et une fenêtre ouverte
+
+**Ce que l'on voit.** Pour les sept tailles testées, les trois formules fermées des tribus coïncident avec le calcul direct sur le cube. Le balayage jusqu'à $d \approx 2 \cdot 10^{10}$ prolonge donc une quantité contrôlée, pas une approximation.
+
+Sur le panneau (a), la variance reste quasi constante. La majorité décroît avec une pente de $-0{,}50$, les tribus avec une pente de $-0{,}92$. L'écart à $-1$ vient du facteur $\ln d$ : une fois divisée par $\ln d$, l'influence maximale des tribus décroît avec une pente de $-0{,}99$. Au-delà de $d = 10^3$, le produit $\max_i \mathrm{Inf}_i \cdot d / \ln d$ reste entre $0{,}77$ et $0{,}87$, sans tendre vers $0$.
+
+La borne PSI quitte le cadre dès les petits degrés. Les deux familles la satisfont donc avec une marge astronomique, ce qu'on attend d'une borne inférieure démontrée.
+
+**Ce que la figure démontre.** Prenons une borne de la forme $\max_i \mathrm{Inf}_i \ge c\,\mathrm{Var}^\alpha / d^\beta$, avec $c$ indépendant de $n$. Pour être valable, elle doit tenir sur les trois familles :
+
+- La moyenne ($d = 1$, $\max_i \mathrm{Inf}_i = \mathrm{Var}^2$) force $\alpha \ge 2$.
+- La majorité force $\beta \ge 1/2$.
+- Les tribus équilibrées vont plus loin. Pour tout $\beta < 1$, $c/d^\beta$ finit par dépasser $\ln d / d$, donc toute valeur $\beta < 1$ est réfutée.
+
+Le panneau (b) reporte ces trois zones dans le plan $(\alpha, \beta)$. Il ajoute le quart de plan que garantit le théorème PSI : $\alpha \ge 5/2$, $\beta \ge 6$.
+
+**Ce qu'elle ne démontre pas.** Les zones réfutées s'arrêtent autour de $(2, 1)$, l'étoile PSI est en $(5/2, 6)$. Entre les deux s'étend une fenêtre que ce carnet ne tranche pas.
+
+Deux mouvements pourraient la réduire. Une famille qui ferait mieux que les tribus étendrait les zones réfutées ; une preuve plus fine rapprocherait l'étoile. Ni la figure ni les mesures ci-dessus ne disent lequel des deux est possible, ni où se situent les exposants optimaux.",,,,,,,,f859a1ef134e9f63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,f8056c54,markdown,fr,3960669062375bad,"## La question prédictive
+
+Un polynôme borné qui varie a une variable influente : la structure est nécessaire à qui décide sur le cube. La question prédictive de la série prend la même exigence du côté de la description : un programme court qui rend un préfixe est-il le seul à prédire sa suite, et que vaut la prédiction des autres ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) répond sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax — au lieu de garder le seul plus court.",,,,,,,,3960669062375bad,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,eacdf966,markdown,fr,b0af0342d7af3f6e,"## 5 bis. Une troisième famille — les tribus, et la fenêtre des exposants
+
+La majorité réfute toute borne $c\,\mathrm{Var}^\alpha/d^\beta$ avec $\beta < 1/2$ : à variance $1$, son influence maximale ne décroît que comme $d^{-1/2}$. Une famille dont l'influence maximale décroît **plus vite** à variance fixée resserrerait la contrainte sur $\beta$. Le §3 en contient une : les **tribus** (`tribus_3x2`), un OU de $t$ ET disjoints de largeur $w$, sur $n = tw$ variables.
+
+Trois quantités se calculent en formule fermée, en échelle $\pm 1$. Une tribu accepte avec probabilité $2^{-w}$, donc $f$ accepte avec probabilité $P = 1 - (1-2^{-w})^t$, et $\mathrm{Var}(f) = 4P(1-P)$. Un bit est **pivot** quand les $w-1$ autres bits de sa tribu valent $1$ et qu'aucune autre tribu n'accepte : $\max_i \mathrm{Inf}_i = 2^{-(w-1)}(1-2^{-w})^{t-1}$. Enfin le degré vaut $n$ : dans le développement de $1 - \prod_j (1 - \mathrm{ET}_j)$, le monôme de tous les bits apparaît une seule fois et ne se compense pas. En prenant $t \approx 2^w \ln 2$, on obtient $P \approx 1/2$ et une variance proche de $1$ : ce sont les tribus **équilibrées**.
+
+La cellule suivante vérifie d'abord les trois formules contre le calcul direct sur le cube (sept tailles, $n$ de 4 à 15). Elle balaie ensuite les tribus équilibrées jusqu'à $d \approx 2 \cdot 10^{10}$, bien au-delà de ce que le cube permet d'énumérer, et trace deux panneaux : (a) l'influence maximale contre le degré à variance quasi constante, (b) le plan des exposants $(\alpha, \beta)$. Tous les nombres sont calculés en C# ; seule la figure passe par matplotlib, à travers le pont Python.NET déjà ouvert au §2 pour SciPy.",,,,,,,,b0af0342d7af3f6e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,bdc46b0d,code,fr,e6c844b818121f43,"// 5 bis -- troisième obstruction : les tribus équilibrées, puis la fenêtre des exposants (alpha, beta).
+// CPM (échelle ±1) vient de la cellule des constantes du §1 ; Variance, Influences et Degre de la boîte à outils du §2.
+// Tous les nombres sont calculés en C# ; seule la figure est tracée par matplotlib, à travers le pont Python.NET.
+using Microsoft.DotNet.Interactive.Formatting;
+
+// Une figure PNG s'affiche comme une image (image/png), pas comme du texte.
+record FigurePng(byte[] Octets);
+Formatter.Register<FigurePng>((figure, writer) => writer.Write(Convert.ToBase64String(figure.Octets)), ""image/png"");
+Formatter.SetPreferredMimeTypesFor(typeof(FigurePng), ""image/png"");
+
+// OU de t ET disjoints de largeur w sur le cube {0,1}^(t*w), échelle ±1 (-1 = accepte).
+double[] TribusCube(int t, int w)
+{
+    int N = 1 << (t * w), bloc = (1 << w) - 1;
+    var f = new double[N];
+    for (int x = 0; x < N; x++)
+    {
+        // La tribu j accepte quand ses w bits valent tous 1.
+        bool accepte = false;
+        for (int j = 0; j < t && !accepte; j++)
+            accepte = ((x >> (j * w)) & bloc) == bloc;
+        f[x] = accepte ? -1.0 : 1.0;
+    }
+
+    return f;
+}
+
+// (Var, maxInf, degré) des tribus en formule fermée, échelle ±1.
+(double V, double I, double D) TribusFerme(long t, int w)
+{
+    double q = Math.Pow(2.0, -w);          // probabilité qu'une tribu accepte
+    double P = 1 - Math.Pow(1 - q, t);     // probabilité que f accepte
+    return (4 * P * (1 - P), 2 * q * Math.Pow(1 - q, t - 1), t * w);
+}
+
+// Pente d'une droite des moindres carrés y = a x + b.
+double Pente(double[] x, double[] y)
+{
+    double mx = x.Average(), my = y.Average(), sxy = 0, sxx = 0;
+    for (int i = 0; i < x.Length; i++)
+    {
+        sxy += (x[i] - mx) * (y[i] - my);
+        sxx += (x[i] - mx) * (x[i] - mx);
+    }
+
+    return sxy / sxx;
+}
+
+string Inv(FormattableString texte) => FormattableString.Invariant(texte);
+
+// (1) Les trois formules contre le calcul direct sur le cube.
+foreach (var (t, w) in new[] { (2, 2), (3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (5, 3) })
+{
+    var fTw = TribusCube(t, w);
+    var (vF, iF, dF) = TribusFerme(t, w);
+    if (Math.Abs(Variance(fTw) - vF) > 1e-12
+        || Math.Abs(Influences(fTw, t * w, true).Max() - iF) > 1e-12
+        || Degre(fTw) != (int)dF)
+        throw new Exception($""Formule fermée des tribus incorrecte pour (t, w) = ({t}, {w})"");
+}
+
+Console.WriteLine(""tribus : Var, maxInf et degré en formule fermée = calcul direct sur le cube, 7 tailles (n de 4 à 15)"");
+
+// (2) Tribus équilibrées t = round(2^w ln 2), donc P ≈ 1/2 et Var ≈ 1, de w = 2 à w = 30.
+// Math.Round arrondit au pair le plus proche, comme round() en Python.
+var tri = Enumerable.Range(2, 29)
+    .Select(w => TribusFerme(Math.Max(1L, (long)Math.Round(Math.Log(2) * Math.Pow(2, w))), w))
+    .ToArray();
+double[] vTri = tri.Select(r => r.V).ToArray();
+double[] iTri = tri.Select(r => r.I).ToArray();
+double[] dTri = tri.Select(r => r.D).ToArray();
+
+// Majorité (§5) : Var = 1, maxInf = C(2k,k)/4^k, degré d = 2k + 1 ; logarithmes via GammaLn de MathNet.
+// Les k sont les entiers distincts de logspace(0, 10, 80), triés.
+long[] kMaj = Enumerable.Range(0, 80)
+    .Select(i => (long)Math.Round(Math.Pow(10, i * (10.0 / 79))))
+    .Distinct().OrderBy(k => k).ToArray();
+double[] dMaj = kMaj.Select(k => 2.0 * k + 1).ToArray();
+double[] iMaj = kMaj.Select(k => Math.Exp(MathNet.Numerics.SpecialFunctions.GammaLn(2 * k + 1)
+    - 2 * MathNet.Numerics.SpecialFunctions.GammaLn(k + 1) - k * Math.Log(4))).ToArray();
+
+// Pentes ajustées sur le régime d > 10^3.
+int[] grandT = Enumerable.Range(0, dTri.Length).Where(i => dTri[i] > 1e3).ToArray();
+int[] grandM = Enumerable.Range(0, dMaj.Length).Where(i => dMaj[i] > 1e3).ToArray();
+double penteMaj = Pente(grandM.Select(i => Math.Log(dMaj[i])).ToArray(), grandM.Select(i => Math.Log(iMaj[i])).ToArray());
+double penteTri = Pente(grandT.Select(i => Math.Log(dTri[i])).ToArray(), grandT.Select(i => Math.Log(iTri[i])).ToArray());
+double penteTriLn = Pente(grandT.Select(i => Math.Log(dTri[i])).ToArray(),
+    grandT.Select(i => Math.Log(iTri[i] / Math.Log(dTri[i]))).ToArray());
+double[] rapportLn = grandT.Select(i => iTri[i] * dTri[i] / Math.Log(dTri[i])).ToArray();
+double[] margeTri = Enumerable.Range(0, dTri.Length)
+    .Select(i => iTri[i] / (CPM * Math.Pow(vTri[i], 2.5) / Math.Pow(dTri[i], 6))).ToArray();
+
+Console.WriteLine(Inv($""tribus équilibrées : Var entre {vTri.Min():F4} et {vTri.Max():F4} ; d de {dTri.Min():F0} à {dTri.Max():0.00e+00}""));
+Console.WriteLine(Inv($""pente de log maxInf en log d (d > 10^3) : majorité {penteMaj:+0.0000;-0.0000} ; tribus {penteTri:+0.0000;-0.0000} ; tribus, maxInf / ln d : {penteTriLn:+0.0000;-0.0000}""));
+Console.WriteLine(Inv($""tribus : maxInf * d / ln d entre {rapportLn.Min():F3} et {rapportLn.Max():F3} (d > 10^3)""));
+Console.WriteLine(Inv($""tribus : maxInf / borne PSI entre {margeTri.Min():0.0e+00} et {margeTri.Max():0.0e+00}""));
+if (Math.Abs(penteMaj + 0.5) >= 0.01 || Math.Abs(penteTriLn + 1) >= 0.02 || vTri.Min() <= 0.97)
+    throw new Exception(""Pentes ou variance des tribus hors des bornes attendues"");
+
+// (3) La figure : les séries calculées ci-dessus passent à matplotlib en JSON, le PNG revient en base64.
+string json = JsonSerializer.Serialize(new { dMaj, iMaj, dTri, iTri, cpm = CPM });
+byte[] png;
+using (Py.GIL())
+{
+    using var scope = Py.CreateScope();
+    scope.Set(""donnees"", json);
+    scope.Exec(@""import base64, io, json
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+s = json.loads(donnees)
+d_maj, I_maj = np.array(s['dMaj']), np.array(s['iMaj'])
+d_tri, I_tri = np.array(s['dTri']), np.array(s['iTri'])
+C_PM = s['cpm']
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
+
+ax1.loglog(d_maj, I_maj, color='#0072B2', lw=2.2, label=r'majorité : $\binom{2k}{k}/4^k \sim d^{-1/2}$')
+ax1.loglog(d_tri, I_tri, 'o-', color='#D55E00', ms=4, lw=1.5, label=r'tribus équilibrées : $\sim \ln d\,/\,d$')
+d_ref = np.logspace(0, 10.5, 200)
+ax1.loglog(d_ref, C_PM / d_ref ** 6, '--', color='black', lw=1.5, label=r'borne PSI à Var $= 1$ : $c_{PM}/d^{6}$')
+d_sortie = (C_PM / 1e-12) ** (1 / 6)
+texte = (f'la borne PSI sort du cadre vers d = {d_sortie:.0f}\n'
+         f'et vaut {C_PM / 1e10 ** 6:.0e} à d = 1e10')
+ax1.annotate(texte, xy=(d_sortie, 1.3e-12), xytext=(60, 1e-9), fontsize=9,
+             arrowprops=dict(arrowstyle='->', color='black', lw=0.8))
+ax1.set_xlim(1, 3e10)
+ax1.set_ylim(1e-12, 1.5)
+ax1.set_xlabel(r'degré $d$')
+ax1.set_ylabel(r'influence maximale $\mathrm{max}_i\, \mathrm{Inf}_i$')
+ax1.set_title('(a) Influence maximale à variance quasi constante')
+ax1.grid(True, which='major', alpha=0.3)
+ax1.legend(loc='upper right', fontsize=9)
+
+ax2.add_patch(Rectangle((1, 0), 1, 7, facecolor='#56B4E9', alpha=0.45,
+                        label=r'réfuté par la moyenne : $\alpha < 2$'))
+ax2.add_patch(Rectangle((2, 0), 1.5, 0.5, facecolor='#0072B2', alpha=0.6,
+                        label=r'réfuté par la majorité : $\beta < 1/2$'))
+ax2.add_patch(Rectangle((2, 0.5), 1.5, 0.5, facecolor='#D55E00', alpha=0.55, hatch='//',
+                        label=r'réfuté en plus par les tribus : $1/2 \leq \beta < 1$'))
+ax2.add_patch(Rectangle((2.5, 6), 1, 1, facecolor='#009E73', alpha=0.55,
+                        label=r'garanti par PSI : $\alpha \geq 5/2$ et $\beta \geq 6$'))
+ax2.plot([2.5], [6], marker='*', color='black', ms=15, ls='none')
+ax2.annotate(r'PSI $(5/2,\ 6)$', xy=(2.5, 6), xytext=(2.05, 6.45), fontsize=10)
+ax2.text(3.0, 3.5, 'non tranché\npar ce carnet', ha='center', va='center', fontsize=11, style='italic')
+ax2.set_xlim(1, 3.5)
+ax2.set_ylim(0, 7)
+ax2.set_xlabel(r'exposant de la variance $\alpha$')
+ax2.set_ylabel(r'exposant du degré $\beta$')
+ax2.set_title(r'(b) Borne $\mathrm{max}_i\, \mathrm{Inf}_i \geq c\,\mathrm{Var}^{\alpha}/d^{\beta}$')
+ax2.legend(loc='upper center', bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9)
+
+plt.tight_layout()
+tampon = io.BytesIO()
+fig.savefig(tampon, format='png', dpi=100)
+plt.close(fig)
+image = base64.b64encode(tampon.getvalue()).decode('ascii')"");
+    png = Convert.FromBase64String(scope.Get<string>(""image""));
+}
+
+display(new FigurePng(png));",,,,,,,,e6c844b818121f43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,7629887c,markdown,fr,f859a1ef134e9f63,"## Lecture de la figure — trois familles, trois murs, et une fenêtre ouverte
+
+**Ce que l'on voit.** Pour les sept tailles testées, les trois formules fermées des tribus coïncident avec le calcul direct sur le cube. Le balayage jusqu'à $d \approx 2 \cdot 10^{10}$ prolonge donc une quantité contrôlée, pas une approximation.
+
+Sur le panneau (a), la variance reste quasi constante. La majorité décroît avec une pente de $-0{,}50$, les tribus avec une pente de $-0{,}92$. L'écart à $-1$ vient du facteur $\ln d$ : une fois divisée par $\ln d$, l'influence maximale des tribus décroît avec une pente de $-0{,}99$. Au-delà de $d = 10^3$, le produit $\max_i \mathrm{Inf}_i \cdot d / \ln d$ reste entre $0{,}77$ et $0{,}87$, sans tendre vers $0$.
+
+La borne PSI quitte le cadre dès les petits degrés. Les deux familles la satisfont donc avec une marge astronomique, ce qu'on attend d'une borne inférieure démontrée.
+
+**Ce que la figure démontre.** Prenons une borne de la forme $\max_i \mathrm{Inf}_i \ge c\,\mathrm{Var}^\alpha / d^\beta$, avec $c$ indépendant de $n$. Pour être valable, elle doit tenir sur les trois familles :
+
+- La moyenne ($d = 1$, $\max_i \mathrm{Inf}_i = \mathrm{Var}^2$) force $\alpha \ge 2$.
+- La majorité force $\beta \ge 1/2$.
+- Les tribus équilibrées vont plus loin. Pour tout $\beta < 1$, $c/d^\beta$ finit par dépasser $\ln d / d$, donc toute valeur $\beta < 1$ est réfutée.
+
+Le panneau (b) reporte ces trois zones dans le plan $(\alpha, \beta)$. Il ajoute le quart de plan que garantit le théorème PSI : $\alpha \ge 5/2$, $\beta \ge 6$.
+
+**Ce qu'elle ne démontre pas.** Les zones réfutées s'arrêtent autour de $(2, 1)$, l'étoile PSI est en $(5/2, 6)$. Entre les deux s'étend une fenêtre que ce carnet ne tranche pas.
+
+Deux mouvements pourraient la réduire. Une famille qui ferait mieux que les tribus étendrait les zones réfutées ; une preuve plus fine rapprocherait l'étoile. Ni la figure ni les mesures ci-dessus ne disent lequel des deux est possible, ni où se situent les exposants optimaux.",,,,,,,,f859a1ef134e9f63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,61786bfd,markdown,fr,72f6ccfb5ac2daac,"## La question prédictive
+
+Un polynôme borné qui varie a une variable influente : la structure est nécessaire à qui décide sur le cube. La question prédictive de la série prend la même exigence du côté de la description : un programme court qui rend un préfixe est-il le seul à prédire sa suite, et que vaut la prédiction des autres ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-CSharp.ipynb) répond sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax — au lieu de garder le seul plus court.",,,,,,,,72f6ccfb5ac2daac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb,c24896cb,markdown,fr,c7b2e72e618920e2,"## La question prédictive
+
+Ici, le terme le plus court désigne une séquence et prédit sa suite, sous une fenêtre de mémoire. La question prédictive se pose au-delà du seul meilleur terme : que prédire quand plusieurs programmes compatibles coexistent, chacun avec son poids ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) fait ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax — au lieu de garder la seule énumération bornée.",,,,,,,,c7b2e72e618920e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,4a560b31,markdown,fr,6766cd8709e542ec,"## La question prédictive
+
+Ici, le terme le plus court désigne une séquence et prédit sa suite, sous une fenêtre de mémoire. La question prédictive se pose au-delà du seul meilleur terme : que prédire quand plusieurs programmes compatibles coexistent, chacun avec son poids ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-CSharp.ipynb) fait ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax — au lieu de garder la seule énumération bornée.",,,,,,,,6766cd8709e542ec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,738c4d19,markdown,fr,82e2ec4c5ff1be51,"## La question prédictive
+
+Ce carnet mesure la **description courte** d'énoncés lourds : ce que la vague d'octobre a produit de plus compact. De la description à la prédiction, la question change de bord : une description courte dit-elle quelque chose de l'énoncé suivant, ou seulement de celui qu'elle couvre ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) pose la question dans le cas où tout s'énumère : un prior en `2^-longueur` sur une classe finie de modèles, un mélange bayésien, une décision par expectimax.",,,,,,,,82e2ec4c5ff1be51,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,e693a92a,markdown,fr,5e31788bdf294065,"## La question prédictive
+
+Ce carnet mesure la **description courte** d'énoncés lourds : ce que la vague d'octobre a produit de plus compact. De la description à la prédiction, la question change de bord : une description courte dit-elle quelque chose de l'énoncé suivant, ou seulement de celui qu'elle couvre ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-CSharp.ipynb) pose la question dans le cas où tout s'énumère : un prior en `2^-longueur` sur une classe finie de modèles, un mélange bayésien, une décision par expectimax.",,,,,,,,5e31788bdf294065,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb,b9406673,markdown,fr,9160a02f962537fd,"## La question prédictive
+
+Ce carnet mesure la **description courte** d'énoncés lourds : ce que la vague d'octobre a produit de plus compact. De la description à la prédiction, la question change de bord : une description courte dit-elle quelque chose de l'énoncé suivant, ou seulement de celui qu'elle couvre ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Rust.ipynb) pose la question dans le cas où tout s'énumère : un prior en `2^-longueur` sur une classe finie de modèles, un mélange bayésien, une décision par expectimax.",,,,,,,,9160a02f962537fd,,,,,,,,,,,,,,,

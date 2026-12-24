@@ -17660,12 +17660,13 @@ compilerait — d'où l'ordre d'exécution demandé en introduction.
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,f4626282,code,fr,62a12b3cf7a3f0c7,"import PrefixCodes
 import Kolmogorov
 open CompressionLean",,,,,,,,62a12b3cf7a3f0c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,82fad333,markdown,fr,1a9875c8b8e9334d,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,82fad333,markdown,fr,365352a05f8e7a86,"### Lecture du résultat
 
 La sortie ne porte aucun message d'erreur et rend l'environnement `0` : les deux modules
 sont importés. Chaque cellule suivante s'exécute sur l'environnement rendu par la
 précédente, d'où l'ordre d'exécution demandé plus haut.
-",,,,,,,,1a9875c8b8e9334d,,,,,,,,,,,,,,,
+
+Chaque cellule de code suivante rend à son tour un nouvel environnement (`--% env 1`, `--% env 2`, …), lisible en queue de chaque sortie : la session est une chaîne d'environnements successifs, pas un état global.",,,,,,,,365352a05f8e7a86,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,2c59cdb6,markdown,fr,2546d4263141b7ad,"## Les résultats, en contrat
 
 Quatre énoncés, du plus général au plus concret — chacun est **prouvé** dans
@@ -17715,8 +17716,7 @@ pour k = 1 et k = 3. La borne est **serrée** sur le code à longueur fixe : `fu
 compte exactement `8` mots de longueur ≤ 3 et `0` de longueur ≤ 2, soit `2 ^ 3` —
 la saturation de Kraft vue du **nombre de mots**, que le carnet 01b montrait sur
 la **somme des poids** `kraftSum`. Un code préfixe ne peut pas aligner plus de
-`2 ^ k` mots courts : c'est la forme combinatoire du budget unitaire.
-",,,,,,,,2b6d82e98ad8aa85,,,,,,,,,,,,,,,
+`2 ^ k` mots courts : c'est la forme combinatoire du budget unitaire.",,,,,,,,2b6d82e98ad8aa85,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,f94292ce,markdown,fr,59b73405c621eb03,"## 2. Nommage → borne de comptage des données
 
 On « nomme » une donnée par un mot du code : la machine de nommage
@@ -17734,7 +17734,7 @@ def mNaming : NamingMachine ℕ := { tree := sf4, decode := fun w => w.length }
 
 -- La borne `atMostK`, appliquée à cette machine.
 example : ((shortWords mNaming.tree 2).image mNaming.decode).card ≤ 2 ^ 2 := atMostK mNaming 2",,,,,,,,c406c2b6bd490aaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,800d6c3c,markdown,fr,b24b8c1066a253a5,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,800d6c3c,markdown,fr,4884d95254e14e28,"### Lecture du résultat
 
 Sur `sf4`, les données nommables en ≤ 1 bit sont au plus `2 ^ 1 = 2`, en ≤ 2
 bits au plus `4`, en ≤ 3 bits au plus `8`. Le décodage `decode` peut
@@ -17747,7 +17747,9 @@ Les cardinalités affichées valent `1`, `2` et `3`, sous la borne `2 ^ k` (2, 4
 fusion se voit à k = 3 : `sf4` y a quatre mots courts (longueurs 1, 2, 3, 3) mais
 seulement trois longueurs distinctes, et `decode` envoie les deux mots de longueur 3 sur
 la même donnée.
-",,,,,,,,b24b8c1066a253a5,,,,,,,,,,,,,,,
+
+L'`example` final ne produit aucun message : `atMostK mNaming 2` est accepté contre la borne `≤ 2 ^ 2`, exactement comme `kraft_short_count` à la section 1.
+",,,,,,,,4884d95254e14e28,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,83b6369d,code,fr,c384a3598477dbcf,"-- Exercice 1.
 -- TODO etudiant : notez vos prédictions AVANT d'exécuter.
 -- Combien de données la machine `mNaming` nomme-t-elle en ≤ 2 bits ? En ≤ 3 bits ?
@@ -17768,14 +17770,16 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compr
 -- Concrètement, pour n = 4 : 2 ^ 4 = 16 données, au moins 2 ^ 3 = 8 exigent ≥ 4 bits.
 #eval (2 : ℕ) ^ 4
 #eval (2 : ℕ) ^ 3",,,,,,,,3b50fbda254618bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,d1acceb6,markdown,fr,10f08c6f1f239810,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,d1acceb6,markdown,fr,0aa7698f8a6df740,"### Lecture du résultat
 
 C'est le **théorème d'incompressibilité** en forme combinatoire : si `2 ^ n`
 données pouvaient toutes être nommées en ≤ `n - 1` bits, il y aurait au moins
 `2 ^ n` données nommables en ≤ `n - 1` bits — mais `atMostK` borne celles-ci à
 `2 ^ (n-1)`, contradiction. Donc au moins `2 ^ n - 2 ^ (n-1) = 2 ^ (n-1)`
 données exigent ≥ `n` bits. **On ne peut pas tout compresser** : avec un bit de
-moins, la moitié des données ne rentre pas.",,,,,,,,10f08c6f1f239810,,,,,,,,,,,,,,,
+moins, au moins la moitié des données ne rentre pas.
+Sur le `#check`, la condition `¬namedWithin m x (n - 1)` se lit : la donnée `x` n'est nommable par aucun mot de longueur `≤ n - 1`, c'est-à-dire qu'elle exige au moins `n` bits. Pour `n = 4`, la sortie imprime les deux nombres de l'énoncé, `2 ^ 4 = 16` et `2 ^ 3 = 8` : au moins 8 données sur 16 exigent 4 bits ou plus.
+",,,,,,,,0aa7698f8a6df740,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,b3b92ce1,code,fr,ca99e92fb2b79081,"-- Exercice 2.
 -- TODO etudiant : pour n = 6, combien de données (sur 2 ^ 6) exigent ≥ 6 bits ?
 -- (indice : la borne est 2 ^ (n-1))
@@ -17796,20 +17800,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compr
 
 -- Le théorème : pour tout k ≥ 1, au-delà d'un certain N, m / (m + n) ≤ 1 / k.
 #check mdlModelShareTendsToZero",,,,,,,,1ee20e8c32ebc821,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,3516c74f,markdown,fr,c1eabfdbd7e5e27b,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,3516c74f,markdown,fr,c749f27eaea64706,"### Lecture du résultat
 
-`mdlCost 10 100 = 110` et `mdlCost 10 1000 = 1010` : les `10` bits du modèle
-sont **noyés** dans les données. La part du modèle `10 / 110 ≈ 0.091` tombe à
-`10 / 1010 ≈ 0.010` quand `n` passe de `100` à `1000`. Le théorème
-`mdlModelShareTendsToZero` en fait une limite : la part du modèle tend vers `0`,
-donc **à modèle fixé, c'est le terme « données » qui gouverne la facture** — le
-coût de décrire le modèle est un terme d'ordre inférieur, amorti par la taille
-des données.
+`mdlCost 10 100 = 110` et `mdlCost 10 1000 = 1010` : la facture affichée est la somme des deux termes, modèle + données. La part du modèle, telle que l'impriment les deux `#eval` suivants, passe de `1 / 11` à `1 / 101` quand `n` passe de `100` à `1000` : les `10` bits du modèle sont **noyés** dans les données. Le théorème `mdlModelShareTendsToZero` en fait une limite : la part du modèle tend vers `0`, donc **à modèle fixé, c'est le terme « données » qui gouverne la facture** — le coût de décrire le modèle est un terme d'ordre inférieur, amorti par la taille des données.
 
-Le `#check` final énonce la forme quantifiée : pour tout `k ≥ 1`, il existe un rang
-`N` à partir duquel la part du modèle vaut au plus `1 / k` — « le modèle s'amortit »
-devient une limite formalisée, pas une image.
-",,,,,,,,c1eabfdbd7e5e27b,,,,,,,,,,,,,,,
+Le `#check` final énonce la forme quantifiée : pour tout `k ≥ 1`, il existe un rang `N` à partir duquel la part du modèle vaut au plus `1 / k` — « le modèle s'amortit » devient une limite formalisée, pas une image.
+",,,,,,,,c749f27eaea64706,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,7193a193,code,fr,65ff31c17b94720c,"-- Exercice 3.
 -- TODO etudiant : pour m = 20 bits de modèle, calculez la part du modèle
 -- m / (m + n) pour n = 200 puis n = 2000. Observez la décroissance.
@@ -17829,7 +17825,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compr
 #print axioms atMostK
 #print axioms incompressible
 #print axioms mdlModelShareTendsToZero",,,,,,,,f00025d5ae1e80a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,b9dce9a2,markdown,fr,a7c6351c4031d43a,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,b9dce9a2,markdown,fr,b380b9c0c14f9670,"### Lecture du résultat
 
 Chaque `#print axioms` répond de la même liste :
 `[propext, Classical.choice, Quot.sound]`. Ce sont les trois axiomes de
@@ -17838,7 +17834,9 @@ quasi-totalité de sa bibliothèque — pas des axiomes introduits par ces
 preuves. Le raisonnement en lui-même reste **constructif** (arithmétique sur
 `ℕ` et `ℚ`, inégalités de puissances de `2`, comptage de `Finset`) : la
 borne de comptage, l'incompressibilité et la limite MDL n'invocent **aucun**
-choix non constructif au-delà de la fondation standard.",,,,,,,,a7c6351c4031d43a,,,,,,,,,,,,,,,
+choix non constructif au-delà de la fondation standard.
+Les quatre lignes de la sortie citent le même triplet d'axiomes, du comptage fini (`kraft_short_count`) à la limite (`mdlModelShareTendsToZero`) : il suffit à tout l'arc combinatoire du module.
+",,,,,,,,b380b9c0c14f9670,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,fdc23a12,markdown,fr,d22c266f8b3527a9,"## À retenir
 
 - **Kraft = comptage** : `kraft_le_one` (carnet 01b) force `kraft_short_count`
@@ -17974,12 +17972,9 @@ des modules chargés avec le lake :
 Le lake est chargé : les sections 1 à 3 mettent chacun de ces trois contrats
 en œuvre sur des exemples concrets ; la section 4 (annexe) poursuit avec
 l'arc Huffman, dont les dix modules sont chargés dans la même cellule.",,,,,,,,c71462fde35943a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,33b73cdd,markdown,fr,d77856603f4d63f1,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,33b73cdd,markdown,fr,1cd8a47804f63cff,"### Lecture du résultat
 
-Les longueurs des feuilles de `sf4` sortent `[1, 2, 3, 3]` : quatre feuilles, de
-longueurs 1, 2, 3 et 3. Le comptage suit, un par un : `1`, `2`, `4` mots de
-longueur ≤ k pour k = 1, 2, 3, toujours strictement sous la borne `2 ^ k` (2, 4, 8).
-",,,,,,,,d77856603f4d63f1,,,,,,,,,,,,,,,
+Les longueurs des feuilles de `sf4` sortent `[1, 2, 3, 3]` : quatre feuilles, donc au plus quatre mots courts. Le comptage affiche `1`, `2`, puis `4` mots de longueur ≤ k pour k = 1, 2, 3 : il croît avec `k` mais reste strictement sous la borne `2 ^ k` (2, 4, 8) à chaque profondeur. La borne est atteinte par un arbre complet, dont tous les mots ont exactement la longueur `k` — c'est le `full 3` de la cellule suivante, qui la sature à `2 ^ 3`.",,,,,,,,1cd8a47804f63cff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03c-Deflate-zlib-Lean.ipynb,17b2eb4a,markdown,fr,5f0fd71aa87329f6,"# Compression-03c — DEFLATE, zlib et gzip sous Lean 4 : le compagnon formel
 
 **Navigation** : [Index de la série](README.md) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-03b — LZMA et LZMA2](Compression-03b-LZMA-LZMA2-Python.ipynb) | [Compagnon Lean 01b — Kraft-McMillan](Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) | [Le lac dédié](Compression_deflate_lean/)
@@ -18407,3 +18402,9 @@ if essai is not None:
     print(""  distances :"", {nom: f""{v:.3f}"" for nom, v in distances.items()})
 else:
     print(""Exercice à compléter"")",,,,,,,,265ddb23c1817664,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,d8779ffc,markdown,fr,69fbc646906beb97,"## La question prédictive
+
+Le découvreur énumère des recettes et le critère MDL arbitre : ce carnet mesure ce qu'il en coûte de **décrire** un flux, pas ce que cette description permet de **prédire**. La question prédictive est celle de la suite : une recette trouvée sur un préfixe, à quelle cote annonce-t-elle l'octet suivant, et un tiers vérificateur aurait-il à y redire ? Le carnet [Compression-06c — Le prior universel, calculé](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) fait ce pas sur une classe finie de modèles : prior `2^-longueur`, mélange bayésien, décision par expectimax.",,,,,,,,69fbc646906beb97,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,7e7b2828,markdown,fr,73190d92138f9035,"## La question prédictive
+
+Les énoncés de ce carnet bornent la **longueur** d'une description : comptage des mots courts, incompressibilité, facture MDL. Reste la question que la longueur seule ne pose pas : une fois un programme retenu, avec quelle probabilité engage-t-on le symbole suivant ? Le carnet [Compression-06c — Le prior universel, calculé](../Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) calcule ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax. Il n'a pas de jumeau Lean : la version Python est la référence calculée, portée aussi en [C#](../Compression-06c-Prior-Universel-Melange-Bayesien-CSharp.ipynb) et en [Rust](../Compression-06c-Prior-Universel-Melange-Bayesien-Rust.ipynb).",,,,,,,,73190d92138f9035,,,,,,,,,,,,,,,
