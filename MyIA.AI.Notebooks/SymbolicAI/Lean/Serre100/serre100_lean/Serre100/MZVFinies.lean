@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Valeurs zêta multiples finies : stuffle et retournement prouvés par le noyau
 
-Pendant kernel du notebook `02-valeurs-zeta-multiples-finies.ipynb` (série
+Pendant kernel du notebook `SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` (série
 *Serre 100*, EPIC #16334 — voie de graduation « pendants kernel »).
 Le notebook *mesure* les identités de l'anneau des adèles du pauvre en
 Python ; ce module les *démontre* dans `𝔽_p`, pour tout premier `p`.

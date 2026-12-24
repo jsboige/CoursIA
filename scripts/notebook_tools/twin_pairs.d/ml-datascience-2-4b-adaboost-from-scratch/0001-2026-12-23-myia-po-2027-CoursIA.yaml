@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: 706eda66789c21ac01a11b059530de9c24fd7788
+content_python_sha: 2a291aae70547e69699946e085f330d6462bf9f115d26037d5774b5e2acbd2ef
+rust_sha: 6f08768eb1aa87ae40664f4621634f720f624ca1
+content_rust_sha: cafd116f8900941d41f020f29bc43e7c6cca6c1f5f4672f65ad04dfafdc52553
+reason: jumeau Rust cree, 17 mesures conformes (marge declaree 0,05), execution reelle
+  13/13 par le noyau evcxr, audit manuel firsthand
+audit_kind: manual

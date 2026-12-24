@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 6abadc4b26c5e27d476da50546266ba6bcefd0d7
+csharp_sha: 42677ec925a6547dfeb53cafc7b1dd740e547e66
+content_python_sha: 7101c8022cfe055de954fc877de16b9def83c1aa81c97e8daa2063916f0eb82e
+content_csharp_sha: 5c5d7b3bd8573e775a0377a80098e9bbea73dd6302367fce602e43198f3fd844
+reason: 'Relecture firsthand des variantes Python et C# : seuls des liens et descriptions
+  de navigation jumelle en markdown ont changé ; cellules de code, sorties et execution_count
+  restent inchangés. Parité pédagogique et implémentations conservées.'
+audit_kind: manual

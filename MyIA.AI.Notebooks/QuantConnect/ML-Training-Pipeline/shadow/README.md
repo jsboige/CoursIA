@@ -29,6 +29,7 @@ Limite : seul le code est gelé. L'environnement Python (versions de numpy, pand
 |---|---|
 | `registry.json` | les candidates gelées (créé par le premier `freeze`) |
 | `passes.csv` | une ligne par candidate et par passage, en ajout seul |
+| `failures.csv` | une ligne par passage local en échec, en ajout seul (créé par le premier échec) |
 | `qc_example/main.py` | candidate QC d'exemple, qui montre le contrat d'une candidate QuantConnect (pas une candidate à suivre) |
 | `league_members.json` | séries de la matrice de corrélation de la ligue (#19821, brique 4) : une variante mesurée par stratégie, avec son issue et sa PR de mesure |
 
@@ -114,7 +115,9 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 
 Lancées d'un autre dossier, ces commandes ne trouvent pas `shadow/registry.json` et s'arrêtent avec le code 1, comme `shadow_schedule.py plan`. Seul `freeze` accepte un registre absent : il le crée.
 
-Une candidate locale en échec n'écrit aucune ligne et n'arrête pas la passe : la commande affiche `FAILED <identifiant>` avec la cause, rejoue les suivantes, puis rend le code 1. La candidate reste due et se rejoue plus tard dans le mois. Exemple mesuré le 23/12/2026 : `etf-rotation` échouait faute d'historique, parce que deux de ses six fonds, `EQUA.PA` et `EGRO.PA`, ne cotent plus à Paris depuis le 24/11/2026 (#34206).
+Une candidate locale en échec n'écrit aucune ligne et n'arrête pas la passe : la commande affiche `FAILED <identifiant>` avec la cause, rejoue les suivantes, puis rend le code 1. Chaque échec ajoute une ligne à `shadow/failures.csv` (candidate, SHA, date du passage, heure, cause), un journal en ajout seul qu'un rejeu réussi n'efface pas ; `--failures` change son emplacement. La candidate reste due et se rejoue plus tard dans le mois. Exemple mesuré le 23/12/2026 : `etf-rotation` échouait faute d'historique, parce que deux de ses six fonds, `EQUA.PA` et `EGRO.PA`, ne cotent plus à Paris depuis le 24/11/2026 (#34206).
+
+Une candidate locale se gèle si ses lignes cotent encore. Son module déclare les lignes Yahoo qu'un passage télécharge par une fonction `symbols(**params)`, que `freeze` lit au SHA gelé avec les paramètres du registre. Une ligne sans aucune séance vivante parmi les cinq dernières avant D fait refuser le gel ; une séance est vivante si la ligne s'échange ou si sa clôture change. Le contrôle ne se contente pas de la date de la dernière cotation, parce que Yahoo prolonge un fonds fermé par des clôtures répétées de volume nul : au gel du 01/12/2026, `EQUA.PA` et `EGRO.PA` avaient encore une ligne datée du 30/11. Sans déclaration `symbols()`, le gel passe avec un `WARNING`. C'est le cas d'`emu_small_momentum`, dont la règle traite elle-même une série qui s'arrête.
 
 Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
 
@@ -194,6 +197,7 @@ Fonctionnement de `inverse_vol` :
 
 Fonctionnement de `etf_rotation` :
 
+- la candidate de cette version est `etf-rotation-v2`. L'univers d'`etf-rotation`, gelée le 01/12/2026, contient deux fonds fermés en novembre 2026. #34206 les remplace par `QCEU.PA` (qualité) et `CG9.PA` (croissance), selon une règle écrite avant toute lecture de cours ; les paramètres de la rotation ne changent pas. `canary_rotation` et `canary_letter` importent les mêmes poches ;
 - à chaque fin de mois, il classe six poches d'actions cotées à Paris (petites capitalisations de la zone euro, valeur, qualité, croissance, émergents, Japon) par leur momentum 9-1, le rendement de la fin de mois t-9 à la fin de mois t-1 ;
 - les deux premières reçoivent chacune la moitié. Une poche choisie dont le momentum n'est pas strictement positif laisse sa moitié à la ligne d'attente (taux au jour le jour en euros) ;
 - ouverture, fenêtre et calendrier des rotations sont ceux d'`inverse_vol` ; une ligne n'est retraitée que si son écart au poids cible atteint la bande ;
@@ -239,11 +243,11 @@ python scripts/league_core_series.py --out <traces>/20365-league-core/core-equit
     --closes-dir <traces>/20365-league-core/closes
 ```
 
-Les candidates d'ombre `etf-rotation` (#28992) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité.
+Les candidates d'ombre `etf-rotation-v2` (#34206) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité. Le membre `etf-rotation` de la matrice garde la série déposée le 30/11/2026, sur l'univers d'avant #34206 : les mesures publiées la lisent.
 
 ```bash
-python scripts/league_local_series.py etf-rotation --end <fin exclue> \
-    --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
+python scripts/league_local_series.py etf-rotation-v2 --end <fin exclue> \
+    --out <traces>/34206-etf-rotation-v2/strategy --closes-dir <traces>/34206-etf-rotation-v2/closes
 ```
 
 ### Stabilité de la corrélation

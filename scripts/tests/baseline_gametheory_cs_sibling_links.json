@@ -2,9 +2,9 @@
   "provenance": {
     "instrument": "2026-12-09.1",
     "ref": "HEAD",
-    "ref_sha": "35742c20917decda83e7039d56da5f59477073aa",
-    "origin_main": "e602738090a93119768f2724864e9e3c68983875",
-    "written_at": "2026-12-23T22:43:42Z"
+    "ref_sha": "9136f22ec7ee03e0733c76c2a9304458ce1f90ed",
+    "origin_main": "5feaa674b5c0c1b659b631d6a6977df984e11214",
+    "written_at": "2026-12-24T06:54:12Z"
   },
   "findings": [
     {
@@ -27,12 +27,6 @@
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb",
-      "label": "<< 2-NormalForm"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-Python.ipynb",
       "label": "GameTheory-03d-Deux-Especes-de-Fleches-Python"
@@ -45,73 +39,19 @@
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb",
-      "label": "`GameTheory-03-Topology2x2-Python.ipynb`"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-03e-Meta-Actions-Tarifees-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-Python.ipynb",
-      "label": "← GameTheory-03d-Deux-Especes-de-Fleches-Python"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb",
       "label": "<< 3-Topology2x2"
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
-      "label": "GameTheory-04-NashEquilibrium-Python"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
-      "label": "GameTheory-04-NashEquilibrium-Python.ipynb"
+      "label": "GameTheory-04 — Nash (Python)"
     },
     {
       "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
-      "label": "GameTheory-04 — Nash"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb",
-      "label": "<< 4h-Routing-PriceOfAnarchy"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb",
-      "label": "4j-Rationalisabilite >>"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb",
-      "label": "GameTheory-04j — Rationalisabilité"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Python.ipynb",
-      "label": "GameTheory-04k — Équilibre corrélé"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb",
-      "label": "GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
       "label": "GameTheory-04-NashEquilibrium-Python.ipynb"
     },
@@ -159,24 +99,6 @@
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb",
-      "label": "GameTheory-09-BackwardInduction-Python"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb",
-      "label": "<< 12-Reputation"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb",
-      "label": "14-DifferentialGames >>"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
       "label": "GameTheory-13 — CFR"
@@ -195,39 +117,9 @@
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb",
-      "label": "GameTheory-13d-Optimistic-CFR-Python.ipynb"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb",
-      "label": "13d — Optimistic CFR"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb",
-      "label": "GameTheory-13d — Optimistic CFR"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb",
-      "label": "GameTheory-14 — Jeux différentiels et équilibres de Stackelberg"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
       "label": "GameTheory-15-CooperativeGames-Python"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
-      "label": "<< 15-CooperativeGames (track principal)"
     },
     {
       "kind": "cs_sibling_to_python_twin",
@@ -243,75 +135,21 @@
     },
     {
       "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
-      "label": "<< 15-CooperativeGames"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
-      "label": "GameTheory-15-CooperativeGames-Python"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb",
-      "label": "17-MultiAgent-RL >>"
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb",
+      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
+      "label": "GameTheory-16 -- Conception de mecanismes (Python)"
     },
     {
       "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
-      "label": "GameTheory-16 -- Conception de mecanismes"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
-      "label": "GameTheory-16 — Mécanismes"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb",
-      "label": "GameTheory-16h — Coopération LLM"
+      "label": "GameTheory-16 — Mécanismes (Python)"
     },
     {
       "kind": "cs_sibling_to_python_twin",
       "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb",
       "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
-      "label": "GameTheory-16 — Mécanismes"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb",
-      "label": "forme normale"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb",
-      "label": "<< 15g-Capstone-Coalitions"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
-      "label": "palier 16"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
-      "label": "<< 16-MechanismDesign"
-    },
-    {
-      "kind": "cs_sibling_to_python_twin",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-CSharp.ipynb",
-      "target": "MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb",
-      "label": "GameTheory-17b"
+      "label": "GameTheory-16 — Mécanismes (Python)"
     }
   ]
 }
