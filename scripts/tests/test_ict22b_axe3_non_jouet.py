@@ -67,6 +67,7 @@ def test_jugement_peut_echouer_sur_chaque_critere(graines: list, verdict: str) -
 @pytest.mark.parametrize("graines, informatif", [
     ([mesure(0.005, 0.0, 0.0)] * 5, False),
     ([mesure(0.005, 0.8, 0.0)] * 4 + [mesure(0.005, 0.0, 0.0)], False),
+    ([mesure(0.005, 0.0, 0.0)] * 4 + [mesure(0.005, 0.8, 0.0)], False),
     ([mesure(0.005, 0.0, 0.1)] * 5, True),
     ([mesure(0.005, 0.8, 0.0)] * 5, True),
 ])
