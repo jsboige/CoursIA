@@ -368,17 +368,57 @@ def _read_text_at_ref(ref: str, path: str) -> str | None:
     return r.stdout
 
 
+def _scan_css(text: str, comment_replacement: str) -> str | None:
+    """One left-to-right pass over `text`: quoted strings are copied verbatim
+    (backslash escapes included), each `/* ... */` comment is replaced by
+    `comment_replacement`, everything else is copied as-is.
+
+    Returns None on any unbalanced construct -- unterminated comment, stray
+    `*/`, or unterminated string -- so the caller keeps the conservative full
+    render instead of guessing. Recognising strings first matters: a `/*`
+    inside a string is content, not a comment opener, and an escaped quote
+    must not end the string early.
+    """
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "\"'":
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == ch:
+                    break
+                j += 1
+            if j >= n:
+                return None
+            out.append(text[i:j + 1])
+            i = j + 1
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end < 0:
+                return None
+            out.append(comment_replacement)
+            i = end + 2
+        elif text.startswith("*/", i):
+            return None
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
 def strip_css_comments(text: str) -> str | None:
     """`text` with every `/* ... */` comment removed, or None if the comment
     structure is unbalanced.
 
-    Only comments are removed. An unterminated `/*` or a stray `*/` returns
-    None rather than a guess: the caller keeps the conservative full render.
+    Only comments are removed, and only real ones: comment markers inside
+    quoted strings are content. An unterminated `/*`, a stray `*/`, or an
+    unterminated string returns None rather than a guess.
     """
-    stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    if "/*" in stripped or "*/" in stripped:
-        return None
-    return stripped
+    return _scan_css(text, "")
 
 
 def _css_canonical(text: str) -> str:
@@ -387,23 +427,46 @@ def _css_canonical(text: str) -> str:
     Whitespace runs outside quoted strings collapse to a single space, so a
     comment added on its own line (leaving a blank line behind) still reads
     as inert; quoted strings are kept byte-for-byte, so a change inside one
-    still reads as a difference.
+    still reads as a difference. Strings are recognised with escape handling,
+    so an escaped quote does not end a string early.
     """
-    parts = re.split(r'("[^"]*"|\'[^\']*\')', text)
-    out = []
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            out.append(part)
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "\"'":
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == ch:
+                    break
+                j += 1
+            out.append(text[i:j + 1] if j < n else text[i:])
+            i = j + 1 if j < n else n
+        elif ch.isspace():
+            while i < n and text[i].isspace():
+                i += 1
+            out.append(" ")
         else:
-            out.append(re.sub(r"\s+", " ", part))
+            out.append(ch)
+            i += 1
     return "".join(out).strip()
 
 
 def css_texts_differ_only_in_comments(base_text: str, head_text: str) -> bool:
     """True when two stylesheet texts are identical once their comments are
-    removed. Unbalanced comments on either side return False."""
-    base = strip_css_comments(base_text)
-    head = strip_css_comments(head_text)
+    removed. Unbalanced comments or strings on either side return False.
+
+    Each comment is replaced by a single space (not by nothing), so a
+    comment wedged between two tokens -- `.a/* n */b` versus `.ab` -- still
+    reads as a difference: removing it would join the tokens into a new
+    selector. A comment edited in place leaves the same space on both sides
+    and still reads as inert.
+    """
+    base = _scan_css(base_text, " ")
+    head = _scan_css(head_text, " ")
     if base is None or head is None:
         return False
     return _css_canonical(base) == _css_canonical(head)

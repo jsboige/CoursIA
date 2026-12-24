@@ -616,6 +616,38 @@ def test_rule_change_in_stylesheet_is_not_exempted():
     assert not qrs.css_texts_differ_only_in_comments(_CSS_BASE, _CSS_RULE_CHANGED)
 
 
+def test_comment_markers_inside_strings_are_not_comments():
+    """Review of #34510: the `/*` and `*/` live inside strings, so the colour
+    change between them is a real rule change, not a comment edit."""
+    base = 'a::before{content:"/*"} b{color:red} c::after{content:"*/"}'
+    head = 'a::before{content:"/*"} b{color:blue} c::after{content:"*/"}'
+    assert not qrs.css_texts_differ_only_in_comments(base, head)
+    assert qrs.css_texts_differ_only_in_comments(base, base)
+
+
+def test_escaped_quote_keeps_string_boundaries():
+    """Review of #34510: an escaped quote inside a string must not end the
+    string early, or the spaces inside it would be collapsed."""
+    base = r'a{content:"x\"  y"}'
+    head = r'a{content:"x\" y"}'
+    assert not qrs.css_texts_differ_only_in_comments(base, head)
+    assert qrs.css_texts_differ_only_in_comments(
+        base, r'/* note */ a{content:"x\"  y"}')
+
+
+def test_comment_separating_two_tokens_is_a_real_change():
+    """Review of #34510: removing the comment would join `.a` and `b` into
+    the new selector `.ab`."""
+    assert not qrs.css_texts_differ_only_in_comments(
+        '.a/* n */b{color:red}', '.ab{color:red}')
+
+
+def test_comment_edited_in_place_stays_comment_only():
+    assert qrs.css_texts_differ_only_in_comments(
+        '.a{color:red} /* old note */ .b{color:blue}',
+        '.a{color:red} /* new note */ .b{color:blue}')
+
+
 def test_comment_only_scss_does_not_force_full():
     rows = [("M", "assets/theme.scss")]
     mode, _, _ = qrs.decide(rows, ENTRIES,
