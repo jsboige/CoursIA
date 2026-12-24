@@ -51,9 +51,9 @@ gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
 les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
 cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
-restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring``,
-declaree ``chaine`` par #33355 sur main, n'a aucun theoreme de lac : elle sort
-du compte par absence de preuve, ce qui porte les chaines hors lac a six.
+restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring`` et
+``aic`` sont egalement hors du compte : aucun theoreme de justification pour ces
+regles n'est declare dans le lac. Le compte omet donc sept chaines du solveur.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
 regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
 partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
@@ -116,7 +116,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 30 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 31 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -133,11 +133,12 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
-    # Propagation et chaines : liens forts et faibles sur une valeur, sans cas.
+    # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",
     "simple_coloring": "chaine",
     "xor_coloring": "chaine",
+    "aic": "chaine",
     "skyscraper": "chaine",
     "two_string_kite": "chaine",
     # Cas bornes : deux ou trois cas examines explicitement, sans essai.
@@ -172,9 +173,9 @@ CUMS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 # candidats verrouilles (``LockedCandidates.lean``), poissons (``Fish.lean``), ailes
 # (``Wings.lean``). Le lac prouve aussi cinq chaines (``Chains.lean``) et deux
 # rectangles d'unicite (``Rectangles.lean``) : elles restent hors de ce compte par
-# perimetre, pas par preuve. La sixieme chaine du solveur, ``xor_coloring``
-# (declaree ``chaine`` par #33355), n'a aucun theoreme dans le lac : elle est hors
-# du compte par absence de preuve, ce que le test d'ecart d'ensemble verifie. Les
+# perimetre, pas par preuve. Les chaines ``xor_coloring`` et ``aic`` sont hors
+# du compte sans theoreme de justification declare ; le test d'ecart d'ensemble
+# verifie ces exclusions. Les
 # tests verifient aussi que chaque theoreme nomme existe bien dans les sources du
 # lac : une regle du solveur qui perd sa preuve fait echouer le test.
 LAKE_THEOREMS: Dict[str, str] = {

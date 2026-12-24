@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 8fb56a1b2107a6fee546174e340d9fd7037e2a1c
+csharp_sha: e17ba78abd94dba16ff5f8473d331c160eefce57
+content_python_sha: e49be34ec548d469c9be24696768c7a4a65f8652b9dd11b28e60abf11a2d00f0
+content_csharp_sha: 04cb09b7bf4dd48aa6aec8b3aef12bf8aeb3f11288048f457e08f6b937ba7ec0
+reason: 'Rescellement apres fusion de origin/main : le carnet C# porte desormais la
+  prose deja merged sur main ; l''attestation 0029 decrivait un etat qui n''existe
+  plus dans l''arbre.'
+audit_kind: manual
