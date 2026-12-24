@@ -62751,7 +62751,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 La contrainte de risque est **saturée** : en maximisant le rendement, on pousse jusqu'au mur — et le mur est la frontière du §3. Le même compromis variance-rendement se décrit soit comme une famille de QP (minimiser la variance à rendement fixé), soit comme un SOCP (maximiser le rendement à variance plafonnée) : deux façons de longer la même courbe. La cellule précédente vérifie cette coïncidence : la QP de variance minimale à la cible du point SOCP restitue le risque de 12 % avec un écart inférieur à `1e-6`.
 
 Au-dessus encore, l'étage **SDP** contraint des matrices entières (`X ⪰ 0`) : c'est la relaxation de MaxCut de [Search-09b — Minima fallacieux](Search-09b-SpuriousMinima-CSharp.ipynb), et son revers non convexe (la factorisation `Y = XXᵀ`).",,,,,,,,eafc8229dd6510a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-018,markdown,fr,3e77c4cd20cc5862,"## 5. Convexe ou métaheuristique : la règle de décision
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-018,markdown,fr,798cbcd056697ba9,"## 5. Convexe ou métaheuristique : la règle de décision
 
 | Le problème est... | Outil | Pourquoi |
 |---|---|---|
@@ -62762,8 +62762,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 
 Dans ce jumeau, les problèmes qui admettent une formulation quadratique sont résolus en C# par le solveur KKT exact de l'issue : la source mentionne cvxpy et CLARABEL, mais le statut `optimal` est ici délivré uniquement lorsqu'un point satisfaisant les conditions KKT a été certifié.
 
-La dualité — celle que Search-09 §4 rencontre par les shadow prices, la version **linéaire** du certificat — fonde la colonne « certification » ; les conditions KKT, qui la généralisent aux contraintes non linéaires, ne sont **pas** enseignées par Search-09 : ici, elles ne sont que le critère que le solveur C# vérifie (paragraphe précédent). Le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.
-",,,,,,,,3e77c4cd20cc5862,,,,,,,,,,,,,,,
+La dualité — celle que la section « Analyse de sensibilité et dualité » (§4) de Search-09 rencontre par les shadow prices, la version **linéaire** du certificat — fonde la colonne « certification » ; les conditions KKT, qui la généralisent aux contraintes non linéaires, ne sont **pas** enseignées par Search-09 : ici, elles ne sont que le critère que le solveur C# vérifie (paragraphe précédent). Le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.
+",,,,,,,,798cbcd056697ba9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-019,markdown,fr,77ee5955fac2c849,"## 6. Exemples résolus et exercices
 
 ### Exemple résolu : minimum de variance à deux actifs, vérifié analytiquement
@@ -63062,7 +63062,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
    La comparaison sert à vérifier que les deux lectures décrivent **la même** courbe : le SOCP ajoute une contrainte en norme quadratique, mais sur la même instance et le même compromis risque-rendement. Si les points ne coïncidaient pas, il y aurait trois lectures concurrentes du même objet (QP exacte, échantillonnage, SOCP) et il faudrait chercher laquelle se trompe — typiquement un solveur conique approché qui s'arrête trop tôt sur la seule contrainte non-linéaire du problème, celle en norme.
 
    </details>",,,,,,,,c5fd218854d695f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-032,markdown,fr,5b578b96f54d12ec,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-032,markdown,fr,4285bdcc65561d84,"## Pour aller plus loin
 
 **Carnet suivant.** [Search-10 — Automates symboliques](Search-10-SymbolicAutomata-CSharp.ipynb) — l'autre pilier de la Partie 1 : la combinatoire sur mots, encadrée formellement par les automates.
 
@@ -63070,7 +63070,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 - Boyd & Vandenberghe, *Convex Optimization* (Cambridge UP, 2004) — chapitres 4 (problèmes convexes, QP/SOCP) ; [pdf gratuit Stanford](https://web.stanford.edu/~boyd/cvxbook/) ; le LP y est défini comme cas particulier (§4.8.2... p. 146 sq.)
 - [cvxpy](https://www.cvxpy.org/) — modélisation convexe (CLARABEL, solveur conique) ; dans ce jumeau, le même problème est résolu par le solveur KKT exact écrit en C#
 - [App-10 — Optimisation de portefeuille](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb) — la mesure complète GA / échantillonnage / NSGA-II sur la même instance
-- Search-09 §4 — dualité et shadow prices, la version LP des certificats
+- Search-09, section « Analyse de sensibilité et dualité » (§4) — dualité et shadow prices, la version LP des certificats
 
 **Carnets voisins.**
 
@@ -63080,7 +63080,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 
 ***
 
-> Jumeau .NET du carnet Search-09f — Du linéaire au convexe (l'escalier LP → QP → SOCP) : même fil pédagogique, mêmes instances, solveur KKT exact en C# à la place de cvxpy/CLARABEL.",,,,,,,,5b578b96f54d12ec,,,,,,,,,,,,,,,
+> Jumeau .NET du carnet Search-09f — Du linéaire au convexe (l'escalier LP → QP → SOCP) : même fil pédagogique, mêmes instances, solveur KKT exact en C# à la place de cvxpy/CLARABEL.",,,,,,,,4285bdcc65561d84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,7cea4ad7,markdown,fr,b572781a030b9374,"### Exemple guidé — le portefeuille de variance minimale globale (exercice 2)
 
 Une seule QP suffit si l'on retire la contrainte de rendement : `min w^T Sigma w` sous `somme(w) = 1` et `w >= 0`. Le point obtenu est l'**extrémité basse de la frontière** du §3 — le rendement cible n'y mord pas, puisque le portefeuille le moins risqué rend déjà plus que le minimum des rendements attendus. La cellule suivante vérifie les trois propriétés annoncées : les poids forment un portefeuille, la variance coïncide avec le premier point de `frontier`, et la restriction à deux actifs redonne la formule fermée de l'exemple résolu.
