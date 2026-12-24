@@ -174,6 +174,47 @@ bloquer le travail.
 vendored-binaries (25–63 MB) tout en respectant la queue légitime des notebooks-avec-outputs
 de taille modeste. Le seuil est calibré sur les chiffres réels, pas sur une intuition.
 
+## 7. Croissance de l'historique — point 3 de #33009
+
+L'historique hébergé dépasse 5 Go (champ `size` de l'API GitHub : 5 507 657 Kio au 21/12)
+alors que l'arbre courant de `main` fait 1 779 Mio : l'écart vient des **ré-exécutions**, chaque
+nouvelle version d'un carnet à sorties étant un blob de plus dans l'historique. La taille
+hébergée ne se rattrape pas (pas de réécriture d'historique, §2.2) : seule la **croissance
+future** se pilote.
+
+Le relevé hebdomadaire (`scripts/notebook_tools/notebook_size_census.py --growth-since`,
+déclenché par `.github/workflows/repo-growth-cron.yml` le lundi à 05:23 UTC) mesure les octets
+**ajoutés** sur sept jours, par chemin et par répertoire, et les publie en artefact
+(`growth.json`, `growth.txt`, `growth-hosted-size.json`).
+
+**Décision du 24/12 (coordinateur `myia-ai-01`) : aucune garde de croissance pour l'instant.**
+Un relevé isolé, pris en pleine semaine de surproduction, ne permet pas de fixer un seuil ; la
+question est relue **le 18/01/2027**, sur **quatre** relevés hebdomadaires. L'emplacement de la
+section reste le tutoriel des TP (`docs/TUTORIEL-GITHUB-TP.md`, section « Clone léger ») ; le
+README racine n'en porte qu'une phrase et le lien.
+
+**Relevé mesuré le 24/12** (fenêtre `8cdf1a5bb1bd..origin/main`, sept jours) : **1 772,8 Mio**
+de blobs ajoutés (9 259 blobs, 6 207 chemins), dont **61 %** sur des carnets — relevé **officiel**
+du cron hebdomadaire (run `51573645016`, terminé en 1 min 36 s). La taille hébergée est relevée dans
+le même état : **5 937 008 Kio** (5,66 Gio) au 24/12, contre 5 507 657 Kio au 21/12.
+
+Le découpage ci-dessous a été calculé sur une **re-mesure locale de la même fenêtre** (9 237
+blobs, 1 763,0 Mio) : les 22 blobs d'écart sont les commits poussés entre les deux mesures. Ce
+que la mesure change, c'est la nature du coût :
+
+| Population | Mio | Part | Lecture |
+|---|---|---|---|
+| Blobs au-dessus du seuil advisory de 10 MiB (§6) | 380,3 | 21,6 % | **déjà signalés** par `repo-size-advisory.yml` — dont les premiers contributeurs de la semaine (68,1 ; 33,6 ; 33,2 ; 32,7 Mio) |
+| Blobs ≤ 10 MiB, carnets (2 824 chemins) | 781,5 | 44,3 % | ré-exécutions : ~277 KiB par chemin en moyenne |
+| Blobs ≤ 10 MiB, traductions (44 chemins) | 453,4 | 25,7 % | **réécriture** du CSV à chaque synchronisation (11 versions du premier chemin) |
+| Blobs ≤ 10 MiB, autres (3 318 chemins) | 147,9 | 8,4 % | réécriture de petits fichiers (42 versions du `README.md` de GameTheory, 30 du registre de plafonds de taille de script, 25 de `_quarto.yml`) |
+
+Autrement dit, le coût dominant est la **réécriture du même chemin**, pas un excès de sorties
+par ré-exécution : un plafond advisory sur les octets de sorties ajoutés par une PR de
+ré-exécution resterait muet sur près de 60 % des octets de la semaine et bruiterait sur des
+ré-exécutions pédagogiques légitimes (C.2). C'est la mesure qui fonde la décision de ne pas poser
+la garde, et non une intuition.
+
 ## Voir aussi
 
 - [notebook-conventions.md](../../.claude/rules/notebook-conventions.md) — C.2 (outputs
