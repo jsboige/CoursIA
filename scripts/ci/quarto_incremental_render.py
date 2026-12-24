@@ -20,9 +20,14 @@ notebooks are rendered statically (``execute.enabled: false``, freeze auto)
 and no rendered document inlines source files, so a ``.cs``/``.py``/``.rs``/
 ``.lean``/``.toml`` helper or a ``.gitignore``/``.gitattributes``/``.gitleaks.toml``
 edit cannot change any page (#31958, measured on the 25 completed push runs
-since #33079: 11 forced full renders on such paths alone). Deletions still
-force a full render, and asset extensions (``.png``, ``.csv``, ...) stay
-fail-closed: a scoped render does not sync resources into the cached site.
+since #33079: 11 forced full renders on such paths alone).
+
+Changed non-render files no longer force a full render: after a scoped
+render, ``scripts/ci/quarto_sync_resources.py`` copies every added or
+modified non-render file from the delta into the cached ``_site/<path>``
+(Quarto publishes linked source files as resources, so the sync keeps
+them current). Deletions and renames still force a full render, so a
+stale cached resource is never retained.
 """
 from __future__ import annotations
 
@@ -70,6 +75,7 @@ GLOBAL_SCOPE_PATHS = {
 # exhaustive by scripts/tests/test_quarto_incremental_pipeline_sync.py, which
 # re-derives it from the workflow's invocations and the scripts' imports.
 RENDER_PIPELINE_SCRIPTS = {
+    "scripts/ci/quarto_sync_resources.py",
     "scripts/ci/quarto_render_timing.py",
     "scripts/curriculum/generate_prereq_map.py",
     "scripts/curriculum/prereq_map_derive.py",
@@ -143,12 +149,17 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             # Even a path currently outside the render list may be linked from
             # a rendered page; do not retain a stale cached output on deletion.
             return f"{path} deleted (cached-site integrity)"
+        if path == ".quarto-ignore":
+            # Quarto honours .quarto-ignore: a change can hide files from
+            # every render, so it stays fail-closed (never synced).
+            return f"{path} changed (Quarto honours it)"
         if path in SAFE_NON_RENDER_DOTFILES or path.endswith(SAFE_NON_RENDER_SUFFIXES):
             # Source helper or repo-tooling dotfile, modified or added: no
             # rendering effect (execution disabled, nothing inlines them).
             continue
-        if not is_render_document(path):
-            return f"{path} is not a classified render document"
+        # Other added/modified non-render files (assets, linked sources) are
+        # copied into the cached site by quarto_sync_resources.py after the
+        # scoped render; deletions and renames above stay fail-closed.
     return None
 
 

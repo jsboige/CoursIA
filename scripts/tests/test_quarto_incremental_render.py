@@ -66,8 +66,11 @@ def test_document_delta_can_be_scoped() -> None:
     assert qir.force_full_for_rows(rows) is None
 
 
-def test_unknown_non_document_path_forces_full() -> None:
-    assert qir.force_full_for_rows([("M", "data/new.csv")])
+def test_non_document_path_does_not_force_full() -> None:
+    # quarto_sync_resources.py copies added/modified non-render files into
+    # the cached site after a scoped render (#31958 reserve).
+    assert qir.force_full_for_rows([("M", "data/new.csv")]) is None
+    assert qir.force_full_for_rows([("A", "data/new.csv")]) is None
 
 
 @pytest.mark.parametrize("path", [
@@ -98,10 +101,13 @@ def test_deleted_source_helper_still_forces_full() -> None:
     assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/Config/Settings.cs")]) is not None
 
 
-def test_asset_extensions_stay_fail_closed() -> None:
-    # A scoped render does not sync resources into the cached site.
-    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/figure.png")]) is not None
-    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/data.csv")]) is not None
+def test_asset_extensions_do_not_force_full() -> None:
+    # Assets are copied into the cached site by quarto_sync_resources.py
+    # after a scoped render (#31958 reserve); deletions stay fail-closed.
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/figure.png")]) is None
+    assert qir.force_full_for_rows([("A", "MyIA.AI.Notebooks/X/figure.png")]) is None
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/data.csv")]) is None
+    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/X/figure.png")]) is not None
 
 
 def test_choose_scope_falls_back_when_qrs_identifies_global_trigger(monkeypatch) -> None:
