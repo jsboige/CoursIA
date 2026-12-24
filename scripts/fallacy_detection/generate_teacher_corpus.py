@@ -125,6 +125,7 @@ class Reply:
     completion_tokens: int
     finish_reason: str
     prompt_tokens: int = 0
+    response_model: Optional[str] = None
 
 
 class Teacher(Protocol):
@@ -190,6 +191,7 @@ class HubTeacher:
             completion_tokens=int(usage.get("completion_tokens") or 0),
             finish_reason=str(choice.get("finish_reason") or ""),
             prompt_tokens=int(usage.get("prompt_tokens") or 0),
+            response_model=payload.get("model"),
         )
 
 

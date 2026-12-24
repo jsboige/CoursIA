@@ -662,6 +662,7 @@ def test_hub_teacher_porte_le_dialecte_vllm_et_le_retire_du_niveau_racine(monkey
 
         def read(self):
             return json.dumps({
+                "model": "model-served",
                 "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
                 "usage": {"completion_tokens": 3, "prompt_tokens": 7},
             }).encode()
@@ -679,6 +680,7 @@ def test_hub_teacher_porte_le_dialecte_vllm_et_le_retire_du_niveau_racine(monkey
     assert reply.text == "ok" and reply.completion_tokens == 3
     assert reply.finish_reason == "stop"
     assert reply.prompt_tokens == 7
+    assert reply.response_model == "model-served"
 
 
 # --------------------------------------------------------------------------
