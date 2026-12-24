@@ -95,11 +95,13 @@ def _monkey(monkeypatch, runs: list[dict], jobs: dict[int, list | None]) -> None
 
 
 def _watch(monkeypatch, capsys, runs: list[dict],
-           jobs: dict[int, list | None]) -> tuple[int, dict]:
+           jobs: dict[int, list | None],
+           extra: list[str] | None = None) -> tuple[int, dict]:
     """Joue `--watch --repo` sur une file fixee et rend (exit, payload)."""
     _monkey(monkeypatch, runs, jobs)
     mod = _mod()
-    code = mod.main(["--repo", "jsboige/CoursIA", "--watch", "--stale-hours", "24"])
+    code = mod.main(["--repo", "jsboige/CoursIA", "--watch", "--stale-hours", "24",
+                     *(extra or [])])
     payload = json.loads(capsys.readouterr().out)
     return code, payload
 
@@ -137,6 +139,26 @@ def test_la_sonde_ne_compte_que_les_candidats_stale(monkeypatch, capsys) -> None
     assert payload["job_less_stale"]["ids"] == [47900240244]
     # le run frais reste dans le seau frais, il n'a pas ete sonde
     assert payload["counts"]["fresh_live"] == 1
+
+
+def test_la_sonde_est_bornee_par_un_plafond(monkeypatch, capsys) -> None:
+    """Au-dela du plafond, les candidats restants ne sont PAS sondes.
+
+    Ils restent donc VIVANTS, et le watch alerte : une sonde bornee borne
+    le cout, elle ne peut pas transformer une derive en silence.
+    """
+    runs = [_run_stale(47900240240 + i, 400.0 + i) for i in range(3)]
+    jobs = {r["id"]: [] for r in runs}
+    code, payload = _watch(monkeypatch, capsys, _plancher() + runs, jobs,
+                           extra=["--job-less-probe-limit", "1"])
+    assert code == 1, json.dumps(payload, indent=2)
+    assert payload["verdict_watch"] == "DRIFT"
+    sonde = payload["job_less_stale"]
+    assert sonde["candidates"] == 3
+    assert sonde["probed"] == 1
+    assert sonde["not_probed"] == 2
+    # les deux candidats non sondes sont toujours vivants
+    assert len(payload["stale_live"]) == 2
 
 
 # ---------------------------------------------------------------------------

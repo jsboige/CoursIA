@@ -206,6 +206,14 @@ KNOWN_ZOMBIE_IDS = KNOWN_ZOMBIE_RUN_IDS | LIMBO_2026_11_11_RUN_IDS
 # zombie. Below it, a queued run is ordinary pool saturation, not drift.
 DEFAULT_STALE_HOURS = 24.0
 
+# Plafond de la sonde « sans job » du watch (#26357) : combien de candidats
+# stale la sonde peut inspecter (un appel API chacun). Au-dela, les
+# candidats restants ne sont pas sondes -- ils restent VIVANTS et le watch
+# alerte dessus. Une sonde bornee ne peut donc pas transformer une derive
+# en silence ; le plafond borne seulement le COUT, sur un quota partage par
+# tout le depot (5 000 appels/h).
+DEFAULT_JOB_LESS_PROBE_LIMIT = 50
+
 # Fourth class, opt-in (issue #26357, measured 2026-11-14 on CoursIA):
 # a queued run whose `jobs` list is empty. The run never reached a runner,
 # so no job was created and no check-run exists for it -- the run holds a
@@ -1138,6 +1146,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="watch mode: a live run queued longer than this, and not "
                              "a known zombie, counts as drift (default "
                              f"{DEFAULT_STALE_HOURS:g}h); younger runs are backlog")
+    parser.add_argument("--job-less-probe-limit", type=int,
+                        default=DEFAULT_JOB_LESS_PROBE_LIMIT,
+                        help="watch mode: how many stale candidates the no-job "
+                             "probe may inspect (one API call each). Beyond "
+                             "the cap the remaining candidates are NOT "
+                             "probed: they stay live and the watch keeps "
+                             "alarming on them (fail-CLOSED -- a bounded "
+                             "probe can never turn a drift into silence). "
+                             f"Default {DEFAULT_JOB_LESS_PROBE_LIMIT}.")
     parser.add_argument("--now", help="watch mode: reference time (ISO 8601), for "
                                       "replaying a snapshot deterministically; "
                                       "default: current UTC time")
@@ -1445,20 +1462,36 @@ def main(argv: list[str] | None = None) -> int:
         # A snapshot replay cannot prove a job state (the snapshot carries
         # none): there the identity route stays the only one.
         job_less_probe: dict = {"ids": set(), "probed": 0, "job_less": 0,
-                                "with_jobs": 0, "unknown": 0}
+                                "with_jobs": 0, "unknown": 0,
+                                "candidates": 0, "not_probed": 0}
         job_less_mode = "replay" if args.input else "off"
         if args.watch and args.repo:
             parts0 = split_live(classification["live"],
                                  now or datetime.now(timezone.utc),
                                  args.stale_hours)
-            candidates = sorted(r["id"] for r in parts0["stale_live"]
-                                if isinstance(r.get("id"), int))
+            # Les plus anciens d'abord : ce sont eux qui sont bloques depuis
+            # le plus longtemps. Le plafond borne le COUT de la sonde (un
+            # appel API par candidat) : au-dela, les candidats restants ne
+            # sont pas sondes, ils restent VIVANTS et le watch alerte
+            # dessus (fail-CLOSED -- une sonde bornee ne peut pas
+            # transformer une derive en silence).
+            candidates = [r for r in parts0["stale_live"]
+                          if isinstance(r.get("id"), int)]
+            candidates.sort(key=lambda r: (str(r.get("created_at")), r["id"]))
+            total_candidates = len(candidates)
+            plafond = max(0, args.job_less_probe_limit)
+            if total_candidates > plafond:
+                candidates = candidates[:plafond]
             if candidates:
-                job_less_probe = probe_job_less_runs(
-                    args.repo, candidates,
+                probe = probe_job_less_runs(
+                    args.repo, [r["id"] for r in candidates],
                     max_workers=max(1, args.cancel_workers))
+                probe["candidates"] = total_candidates
+                probe["not_probed"] = total_candidates - len(candidates)
+                job_less_probe = probe
                 job_less_mode = "live-probe"
             else:
+                job_less_probe["candidates"] = total_candidates
                 job_less_mode = "no-candidate"
             if job_less_probe["ids"]:
                 # The PROVEN runs join the explained floor: they carry no
@@ -1547,6 +1580,9 @@ def main(argv: list[str] | None = None) -> int:
                 "job_less": job_less_probe["job_less"],
                 "with_jobs": job_less_probe["with_jobs"],
                 "unknown": job_less_probe["unknown"],
+                "candidates": job_less_probe.get("candidates", 0),
+                "not_probed": job_less_probe.get("not_probed", 0),
+                "limit": args.job_less_probe_limit,
             }
             # Cheap diagnostic (no extra API call): the share of the live
             # queue carried by COMMENT- and REVIEW-triggered runs. Those
