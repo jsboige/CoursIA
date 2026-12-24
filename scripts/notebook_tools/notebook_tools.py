@@ -77,7 +77,7 @@ NOTEBOOK_FAMILIES = {
     "Sudoku": {
         "path": "MyIA.AI.Notebooks/Sudoku",
         "kernel": "dotnet",
-        "notes": "Uses #!import, requires cell-by-cell execution",
+        "notes": "Uses #!import ; Papermill (.net-csharp) executes those cells (measured 2026-12-22)",
         "expected_notebooks": ["Sudoku-{}-*.ipynb".format(i) for i in range(10)]
     },
     "Search": {

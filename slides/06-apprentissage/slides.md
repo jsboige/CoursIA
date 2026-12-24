@@ -887,7 +887,7 @@ layout: two-cols-header
 - **Couches cachées** : on rétropropage la « cause » de l’erreur, $\Delta_j = g'(\mathit{in}_j) \sum_k w_{j,k} \Delta_k$, puis même mise à jour. C’est la règle de la chaîne appliquée couche par couche.
 - Une procédure ad hoc, sans fondement biologique ; elle entraîne pourtant les réseaux multicouches, clé du deep learning.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
 
 ::right::
 
@@ -941,13 +941,13 @@ layout: two-cols-header
 - **Courbe d’apprentissage** (restaurant, 100 exemples) : l’erreur d’entraînement converge exactement vers zéro. La diapositive suivante montre notre propre courbe, sur un autre jeu de données.
 - **Points forts** : bons pour les tâches de reconnaissance complexes. **Limites** : convergence parfois lente, minima locaux, surapprentissage, hypothèses assez opaques.
 - **Contre le surapprentissage** : éviter trop de paramètres ou d’unités, validation croisée, *optimal brain damage* (proche de l’élagage d’arbre), couches de dropout. À l’inverse, le pavage fait croître le réseau, comme l’apprentissage de listes de décision.
-- **Mesuré dans 3.1-Retropropagation** (deux demi-lunes, 600 exemples, 3 000 itérations) : avec des poids initiaux nuls, les gradients de $W_1$ et $W_2$ sont nuls ; la perte reste à **0,6931** ($\ln 2$) et l’accuracy test à **0,500**. Avec l’initialisation de He, la perte descend à **0,1054**.
+- **Mesuré dans DL-01-Retropropagation-Python** (deux demi-lunes, 600 exemples, 3 000 itérations) : avec des poids initiaux nuls, les gradients de $W_1$ et $W_2$ sont nuls ; la perte reste à **0,6931** ($\ln 2$) et l’accuracy test à **0,500**. Avec l’initialisation de He, la perte descend à **0,1054**.
 - **Le raffinement** : la règle de mise à jour ne suffit pas, il faut aussi briser la symétrie. Avec des poids nuls et des ReLU, aucun gradient ne circule : le réseau ne fait pas mieux que le hasard.
 
 </div>
 
 <div class="retro-impl">
-<div class="retro-impl-titre"><strong>Notre implémentation</strong> · <code>3.1-Retropropagation.ipynb</code> → <code>backward()</code></div>
+<div class="retro-impl-titre"><strong>Notre implémentation</strong> · <code>DL-01-Retropropagation-Python.ipynb</code> → <code>backward()</code></div>
 <pre>dZ2 = (fwd["P"] - Y) / n      # softmax + cross-entropy combines
 dW2 = fwd["A1"].T @ dZ2
 dA1 = dZ2 @ params["W2"].T
@@ -955,7 +955,7 @@ dZ1 = dA1 * (fwd["Z1"] &gt; 0)   # ReLU'(z) : 1 si z &gt; 0, sinon 0
 dW1 = X.T @ dZ1</pre>
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (initialisation nulle contre initialisation de He).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
 
 <style>
 .retro-impl { margin-top: 8px; background: #0f172a; color: #e2e8f0; border-left: 4px solid #2563EB; border-radius: 6px; padding: 5px 12px 6px; font-size: 13px; line-height: 1.25; }
@@ -971,8 +971,8 @@ dW1 = X.T @ dZ1</pre>
 # Courbe d’apprentissage : notre réseau, mesuré dans le carnet
 
 <figure class="m-0">
-<img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet 3.1-Retropropagation. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
-<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
+<img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet DL-01-Retropropagation-Python. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
+<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
 </figure>
 
 <style>
@@ -1316,7 +1316,7 @@ layout: two-cols
 <img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="display:block; margin:24px auto 16px; max-width:96%;">
 <img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="display:block; margin:0 auto; max-width:90%;">
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb">3.8-Representations-Contrastives.ipynb</a> (apprentissage contrastif).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
 
 
 ---
@@ -3010,7 +3010,7 @@ layout: section
 - **Théorie formelle (Lean)** : `ML/learning_theory_lean/` — PAC, perceptron, flot de gradient
 - **ML.NET** (C#) : `ML/ML.Net/` — classification, régression, clustering
 - **Reinforcement Learning** : `ML/ApprentissageParRenforcement/` — CartPole, DQN, Stable Baselines3
-- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb`
+- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb`
 - **Deep Learning et GenAI** : `GenAI/` — transformers, diffusion, LLMs
 - **Post-training LLM** : `GenAI/PostTraining/` — SFT, DPO, GRPO, RLVR
 - **Probabilités et inférence** : `Probas/` — Infer.NET, réseaux bayésiens

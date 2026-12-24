@@ -68,6 +68,29 @@ def test_jdk_urls_cover_three_platforms():
         assert jdk.JDK_BUILD in url
 
 
+@pytest.mark.parametrize(
+    "system, python_platform, machine, suffix",
+    [
+        ("Linux", "linux-x86_64", "x86_64", "-linux_x64.tar.gz"),
+        ("Linux", "linux-aarch64", "aarch64", "-linux_aarch64.tar.gz"),
+        ("Darwin", "macosx-10.13-x86_64", "x86_64", "-macosx_x64.tar.gz"),
+        ("Darwin", "macosx-11.0-arm64", "arm64", "-macosx_aarch64.tar.gz"),
+        ("Darwin", "macosx-10.13-universal2", "arm64", "-macosx_aarch64.tar.gz"),
+        ("Darwin", "macosx-10.13-universal2", "x86_64", "-macosx_x64.tar.gz"),
+        ("Windows", "win-amd64", "AMD64", "-win_x64.zip"),
+        # Python x64 émulé sur une machine ARM : la JVM doit rester x64.
+        ("Windows", "win-amd64", "ARM64", "-win_x64.zip"),
+        ("Windows", "win-arm64", "ARM64", "-win_aarch64.zip"),
+    ],
+)
+def test_jdk_url_follows_interpreter_architecture(
+    monkeypatch, system, python_platform, machine, suffix
+):
+    monkeypatch.setattr(jdk.sysconfig, "get_platform", lambda: python_platform)
+    monkeypatch.setattr(jdk.platform, "machine", lambda: machine)
+    assert jdk.jdk_url(system).endswith(suffix)
+
+
 def test_jdk_portable_dir_is_sibling_of_module():
     assert isinstance(jdk.JDK_PORTABLE_DIR, Path)
     assert jdk.JDK_PORTABLE_DIR.name == "jdk-17-portable"

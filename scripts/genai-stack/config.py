@@ -249,15 +249,15 @@ NOTEBOOK_SERVICE_MAP = {
 
     # --- Audio ---
     "audio_api": [
-        "Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
-        "Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+        "Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
+        "Audio-01-2-STT-Par-API-Python.ipynb",
         "Audio-03-3-Realtime-Voice-API-Python.ipynb",
     ],
     "audio_local": [
         "Audio-01-3-Basic-Audio-Operations-Python.ipynb",
     ],
     "audio_whisper": [
-        "Audio-01-4-Whisper-Local-Python.ipynb",
+        "Audio-01-4-STT-Local-GPU-Python.ipynb",
     ],
     "audio_tts_light": [
         "Audio-01-5-TTS-Local-ONNX-Python.ipynb",

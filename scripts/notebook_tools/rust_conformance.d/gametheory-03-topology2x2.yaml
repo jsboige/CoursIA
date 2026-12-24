@@ -327,32 +327,32 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 72 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c74_text
-      description: "Sortie de la cellule 74, texte identique au jumeau Python"
+      description: "Sortie de la cellule 74, consigne identique au jumeau Python ; le type attendu porte le nom de chaque langage (« un dict » en Python, « une table » en Rust)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 74
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(nom -> \\(classe, signature\\))"
           transform: text
         rust:
           cell: 74
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(nom -> \\(classe, signature\\))"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 74 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c76_text
-      description: "Sortie de la cellule 76, texte identique au jumeau Python"
+      description: "Sortie de la cellule 76, consigne identique au jumeau Python ; la valeur attendue s'écrit True en Python et true en Rust"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 76
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(sur un echantillon \\(ou la limite exacte\\))"
           transform: text
         rust:
           cell: 76
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(sur un echantillon \\(ou la limite exacte\\))"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 76 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

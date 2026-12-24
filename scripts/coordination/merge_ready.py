@@ -80,17 +80,6 @@ nommee :
    -> ``coordinator-approval-stale`` ; preuve illisible ->
    ``coordinator-approval-unverifiable`` (fail-closed). Controle place
    AVANT la porte STACK : une PR non lue ne paie pas l'index de pile ;
-3. porte STACK (#20251), EN PROCESSUS via le module du gate
-   (``check_adjoint_prevalidation`` importe, jamais un sous-processus) :
-   ``gate.default_stack_index()`` construit et met en cache l'index des
-   piles des PRs ouvertes ; ``gate.stack_reasons(pr, index)`` rend une
-   raison par PR partenaire ouverte dont la tete porte des corrections
-   absentes ici (sommet de pile perime) -> skip ``stack-top:<parente>`` ;
-   index illisible (``None``) -> fail-open assume (convention UNKNOWN !=
-   rouge forge), etat ``unmeasured`` journalise avec ses incidents ;
-   construction SOUS BUDGET (un seul fil, attendu au plus le budget de la
-   PR qui la declenche, une fois par passe) -> delai expire : skip
-   ``stack-timeout``, porte ``unmeasured``, rien n'est fusionne ;
 3bis. prelecture REST : ``repos/jsboige/CoursIA/pulls/<N>`` ->
    ``mergeable_state`` et ``head.sha``, budget COURT (#26799). Placee
    AVANT l'etape 4 : elle ne coute qu'une lecture, alors que les etapes
@@ -105,6 +94,19 @@ nommee :
 4. organe B.0 ``check_unaddressed_nits.py <PR>`` exit 0 -- code de
    retour capture DIRECTEMENT (subprocess.returncode, jamais a travers
    un pipe) ;
+3. porte STACK (#20251), EN PROCESSUS via le module du gate
+   (``check_adjoint_prevalidation`` importe, jamais un sous-processus) :
+   ``gate.default_stack_index()`` construit et met en cache l'index des
+   piles des PRs ouvertes ; ``gate.stack_reasons(pr, index)`` rend une
+   raison par PR partenaire ouverte dont la tete porte des corrections
+   absentes ici (sommet de pile perime) -> skip ``stack-top:<parente>`` ;
+   index illisible (``None``) -> fail-open assume (convention UNKNOWN !=
+   rouge forge), etat ``unmeasured`` journalise avec ses incidents ;
+   construction SOUS BUDGET (un seul fil, attendu au plus le budget de la
+   PR qui la declenche, une fois par passe) -> delai expire : skip
+   ``stack-timeout``, porte ``unmeasured``, rien n'est fusionne. Jouee
+   APRES 3bis et 4 (#25510) : construire l'index coute 225 a 554 s
+   (22/12, 241 PRs ouvertes), une PR bloquee ne le paie plus ;
 5bis. si la PR touche ``scripts/notebook_tools/twin_pairs.d/`` : organe
    ``check_twin_index_collisions.py --base origin/main --head <tete>``
    exit 0, apres ``git fetch origin main pull/<N>/head``. Deux PRs au
@@ -121,7 +123,10 @@ nommee :
    merge entretemps. Rouge -> ``combined-tree-red:<test>`` ; conflit ->
    ``combined-tree-conflict`` ; illisible -> ``combined-tree-unreadable``
    (fail-closed). ~1 min par PR qui atteint cette etape. Retrait
-   operateur : ``MERGE_READY_COMBINED_CHECK=0`` ;
+   operateur : ``MERGE_READY_COMBINED_CHECK=0``. Un lot des tests
+   mutualises VERT a la tete exacte (#25510) : de moins de 6 h, il
+   dispense de l'etape ; plus ancien, l'etape se joue et seul un delai
+   depasse cesse de bloquer ;
 6. REST ``repos/jsboige/CoursIA/pulls/<N>`` : ``mergeable_state`` ==
    ``clean`` (jusqu'a 12 relectures a 10 s d'intervalle pendant ``unknown`` --
    apres un merge les PRs soeurs passent ``unknown``), et ``head.sha``
@@ -148,9 +153,12 @@ Comportement :
 - Ordre : les PRs approuvees par le coordinateur a la TETE EXACTE d'abord,
   puis les autres ; chaque groupe par numero croissant, apres le curseur de
   reprise (#28009). L'approbation est lue en UNE lecture GraphQL paginee a
-  l'ouverture de la passe (``lire_priorite``) : un renseignement d'ORDRE,
-  qui ne change ni une garde ni un verdict -- lecture non mesuree, l'ordre
-  du curseur s'applique seul.
+  l'ouverture de la passe (``lire_priorite``) -- lecture non mesuree, l'ordre
+  du curseur s'applique seul. La meme lecture ECARTE sans visite les PRs que
+  le coordinateur n'a jamais approuvees (#25510, ``_motifs_groupes``) : une
+  ligne de journal ``no-coordinator-approval`` ou ``draft``, en fin de passe.
+  Leurs autres portes n'ont pas ete jouees : la ligne ne dit pas
+  ``review-ready``.
 - Retenues : ``hold.txt`` a cote du journal (surchargeable
   ``--hold-file``), une PR par ligne -- ``<numero> [motif]`` ; lignes
   vides et commentaires ``# ...`` ignores. La sentinelle reserve le numero
@@ -347,6 +355,7 @@ from merge_ready_verdict import (  # noqa: E402
     _is_non_blocking,
     _job_id_of_check,
     _lean_attestation_reason,
+    _motifs_groupes,
     _ordonner_apres_curseur,
     _ordonner_avec_differees,
     _ordonner_par_priorite,
@@ -412,6 +421,11 @@ SLOT_RESERVATIONS_PATH = SCRIPTS_DIR / "notebook_tools" / "slot_reservations.jso
 # Etape 5quinquies : tests d'integrite joues sur l'arbre fusionne (2026-11-05).
 COMBINED_PATH = SCRIPTS_DIR / "coordination" / "premerge_combined_check.py"
 COMBINED_DISABLE_ENV = "MERGE_READY_COMBINED_CHECK"
+# Statut que le lot des tests mutualises pose sur chaque tete qu'il a jugee (#25510).
+from matrix_legs import CONTEXTE_DU_LOT as LOT_CONTEXTE  # noqa: E402
+#: Age au-dela duquel un lot vert ne DISPENSE plus de l'arbre combine local :
+#: `main` a trop bouge depuis. Six heures = quatre lots a leur cadence de 90 min.
+LOT_FRAICHEUR_S = 6 * 3600.0
 REPO_ROOT = SCRIPTS_DIR.parent
 
 
@@ -1492,14 +1506,22 @@ def read_pass_deferred(
 # 100 PRs x reviews font 504 sur ce depot (mesure du 20/09).
 
 def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
-    """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE.
+    """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE."""
+    lues, tronquees = _tetes_approuvees(noeuds)
+    tetes = {n["number"]: n.get("headRefOid") for n in noeuds
+             if isinstance(n, dict) and isinstance(n.get("number"), int)}
+    return {pr for pr, oid in lues.items() if oid and oid == tetes[pr]}, tronquees
+
+
+def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[int]]:
+    """Commit approuve par PR (``None`` : aucun), et PRs a lecture INCOMPLETE.
 
     L'incompletude est nommee, jamais lue comme une absence d'approbation :
     une PR sans tete lue, ou dont une voix du coordinateur a plus de reviews
     que la fenetre, n'est priorisee par personne -- elle garde sa place dans
     l'ordre du curseur.
     """
-    approuvees: set[int] = set()
+    lues: dict[int, str | None] = {}
     tronquees: list[int] = []
     for node in noeuds:
         if not isinstance(node, dict) or not isinstance(node.get("number"), int):
@@ -1538,9 +1560,8 @@ def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
             tronquees.append(numero)
             continue
         # Canon de l'etape 2ter, sans runner (lecture pure des rangees typees).
-        if coordinator_approval_oid({"reviews": rangees}) == tete:
-            approuvees.add(numero)
-    return approuvees, tronquees
+        lues[numero] = coordinator_approval_oid({"reviews": rangees})
+    return lues, tronquees
 
 
 def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
@@ -1551,8 +1572,9 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     "tronquees": [...], "pages": n, "lues": n}`` ou ``{"lecture":
     "non-mesuree", "motif": "..."}``.
 
-    Renseignement d'ORDRE : il decide de la seule PLACE d'une PR dans la
-    file. Aucune panne de cette lecture ne peut donc arreter ou rougir la
+    Renseignement d'ORDRE : il decide de la PLACE d'une PR dans la file, et
+    dispense de visite celles que le coordinateur n'a jamais approuvees
+    (``ecartees``, cf ``_motifs_groupes``). Aucune panne de cette lecture ne peut donc arreter ou rougir la
     passe -- quelle qu'en soit la forme (rc non nul, delai, sortie illisible,
     exception du runner) : elle vaut « priorite non mesuree », et l'ordre du
     curseur s'applique seul. Le verdict de chaque PR, lui, ne change pas : il
@@ -1612,6 +1634,7 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
     return {
         "lecture": PRIORITE_LUE,
         "approuvees": approuvees,
+        "ecartees": _motifs_groupes(noeuds, _tetes_approuvees(noeuds)[0]),
         "tronquees": tronquees,
         "pages": pages,
         "lues": len(noeuds),
@@ -1632,7 +1655,16 @@ SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
 #: ai-01 du 2026-11-10, point 1). On juge le dernier commit qui porte un
 #: VERDICT TERMINE de `Scripts Tests (CPU)` ; au-dela de cette borne, et
 #: seulement au-dela, l'organe refuse de demarrer (fail-closed).
-MAIN_RED_HISTORY_LIMIT = 20
+#:
+#: 20 -> 60 (#25510, mesure du 2026-12-23 18:18Z) : une poussee sur `main`
+#: remplace le run EN ATTENTE de la precedente, donc une salve de fusions
+#: laisse derriere elle une suite de commits sans verdict. Ce jour-la,
+#: 21 commits en 2 h 30 separaient la tete du dernier verdict termine
+#: (`ea8b84a5a`, vert) : il etait au rang 22, et plus aucune fusion n'etait
+#: possible alors que rien n'etait rouge. La remontee s'arrete au premier
+#: commit juge : hors salve, la borne large ne coute aucun appel de plus.
+#: Elle reste sous 100, la taille d'une page de l'API des commits.
+MAIN_RED_HISTORY_LIMIT = 60
 
 #: Conclusions qui portent un VERDICT DE CODE. Seul `failure` pose la
 #: retenue, `success` la retire. Tout le reste -- `cancelled`,
@@ -3689,6 +3721,80 @@ def _quarantine_deadline() -> str:
     return fin.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def lot_a_la_tete(
+    runner: Runner, head: str, gh_env: dict[str, str],
+    maintenant: _dt.datetime | None = None,
+) -> str | None:
+    """Ce que le lot des tests mutualises dit de cette tete (#25510).
+
+    ``"recent"`` : statut ``success`` sur le commit EXACT, pose il y a au
+    plus ``LOT_FRAICHEUR_S``. ``"ancien"`` : ``success``, mais plus vieux --
+    ``main`` a bouge depuis. ``None`` : pas de lot vert, date illisible ou
+    dans le futur, ou lecture impossible ; l'etape locale garde alors sa
+    rigueur d'avant.
+
+    Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte
+    celui du coordinateur, qui conduit le lot. ``/statuses`` nomme l'auteur, la
+    plus recente d'abord ; le resume ``/status`` ne le rend pas. Le DERNIER
+    fait foi : un lot rouge pose apres un vert retire donc la dispense.
+    """
+    res = runner.run(["gh", "api",
+                      f"repos/{REPO}/commits/{head}/statuses?per_page=100"],
+                     env=gh_env)
+    if res.returncode != 0:
+        return None
+    try:
+        statut = next(
+            x for x in json.loads(res.stdout or "")
+            if x["context"] == LOT_CONTEXTE
+            and (x["creator"] or {}).get("login") == COORDINATOR_USER)
+        if statut.get("state") != "success":
+            return None
+        pose = _dt.datetime.fromisoformat(
+            str(statut["updated_at"]).replace("Z", "+00:00"))
+        age = ((maintenant or _dt.datetime.now(_dt.timezone.utc))
+               - pose).total_seconds()
+    except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
+        return None
+    if age < 0:
+        return None
+    return "recent" if age <= LOT_FRAICHEUR_S else "ancien"
+
+
+def _combined_tree_ou_lot(
+    runner: Runner, pr: int, head: str, gh_env: dict[str, str]
+) -> tuple[str | None, str | None]:
+    """Etape 5quinquies, dispensee ou assouplie par un lot vert (#25510).
+
+    Le lot joue les suites lourdes sur ``main`` + un groupe de PRs, tete par
+    tete. Les tests d'integrite locaux jouent les memes suites sur la meme
+    fusion : apres un lot RECENT ils n'apprennent rien, et sur une machine
+    saturee ils coutaient 10 a 15 min par PR approuvee avant d'expirer
+    (#33434 et #33455 : 1 461 s le 22/12, aucune fusion).
+
+    Un lot ANCIEN ne dispense pas : l'etape se joue, et un rouge ou un conflit
+    bloque comme avant. Seul un DELAI depasse cesse de bloquer -- il ne dit
+    rien de l'arbre, et le lot en a deja dit quelque chose. Sans lot vert,
+    rien ne change.
+    """
+    if os.environ.get(COMBINED_DISABLE_ENV, "1").strip() == "0":
+        return None, None
+    lot = lot_a_la_tete(runner, head, gh_env)
+    if lot == "recent":
+        print(f"PR #{pr} : arbre combine couvert par le lot (tete {head[:12]})",
+              file=sys.stderr)
+        return None, None
+    reason, detail = _combined_tree(runner, pr, head, gh_env)
+    if lot == "ancien" and reason is not None and (
+        reason == "combined-tree-timeout"
+        or reason.split(" | ", 1)[0] == "combined-tree-unreadable:timeout"
+    ):
+        print(f"PR #{pr} : arbre combine non mesure ({reason[:60]}), lot vert "
+              f"a la tete {head[:12]} : non bloquant", file=sys.stderr)
+        return None, None
+    return reason, detail
+
+
 def _combined_tree(
     runner: Runner, pr: int, head: str, gh_env: dict[str, str]
 ) -> tuple[str | None, str | None]:
@@ -4446,47 +4552,11 @@ def evaluate_pr(
         if reason is not None:
             return PRVerdict(pr, view_head, "skipped", reason, False,
                              REVIEW_READY, None, None, None,
-                             mode_label, lifts)    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
-    # qu'aucune autre etape ne couvrait ; le module du gate l'expose
-    # directement : ``default_stack_index`` construit l'index une fois par
-    # run (verrou + cache dans le module), ``stack_reasons`` nomme les
-    # sommets de pile perimes. Fail-open sur index illisible, meme
-    # convention que le gate (UNKNOWN != rouge forge) : l'etat se
-    # journalise, il ne fabrique aucun refus.
-    #
-    # La construction elle-meme est attendue SOUS BUDGET (``_index_pile``) :
-    # c'est du travail en processus, que le runner ne borne pas. Un delai
-    # expire fait exception au fail-open -- comme tout delai de cet organe,
-    # la PR est SAISIE, jamais fusionnee sur un etat inconnu.
-    stack_state: str | None
-    stack_inc: tuple[str, ...] | None
-    if mode is not None and mode.replay:
-        # Un replay porte sur une paire (base, tete) : l'index de pile est
-        # construit sur les PRs OUVERTES du moment. Il ne dit rien de la
-        # paire rejouee. La porte n'est pas sautee en silence pour autant :
-        # l'etat se journalise (`unmeasured` + incident nomme).
-        stack_state = "unmeasured"
-        stack_inc = ("mode-replay:porte STACK non jouee",)
-    else:
-        index, incidents_pile, delai_expire = _index_pile(
-            gate, _reste_avant_echeance(runner),
-        )
-        if delai_expire:
-            return skip("stack-timeout", "unmeasured", (incidents_pile[0],))
-        if index is None:
-            stack_state = "unmeasured"
-            stack_inc = tuple(str(item) for item in incidents_pile) or None
-        else:
-            stack_state = "measured"
-            stack_inc = None
-            reasons = gate.stack_reasons(pr, index)
-            if reasons:
-                # Motif court nommant la PR partenaire ; la raison complete du
-                # gate (commits partages, sujets manquants) vit dans le rapport
-                # de la porte elle-meme.
-                match = _STACK_PARTNER_RE.search(reasons[0])
-                partner = match.group(1) if match else "?"
-                return skip(f"stack-top:{partner}", "measured")
+                             mode_label, lifts)
+    # La porte STACK se joue apres B.0 (#25510) : jusque-la, l'etat de pile
+    # n'est pas mesure, et un saut ne porte aucun etat de pile.
+    stack_state: str | None = None
+    stack_inc: tuple[str, ...] | None = None
     # 3bis. Prelecture REST bon marche : ne pas payer les etapes couteuses
     # (B.0, collisions d'index twin et de slot) pour une PR que l'etape 6
     # refuserait. Elle est placee AVANT l'etape 4 (#26799) : la lecture
@@ -4523,6 +4593,50 @@ def evaluate_pr(
         return skip("b0-timeout", stack_state, stack_inc)
     if nits_rc != 0:
         return skip("b0-organ-blocked", stack_state, stack_inc)
+    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
+    # qu'aucune autre etape ne couvrait ; le module du gate l'expose
+    # directement : ``default_stack_index`` construit l'index une fois par
+    # run (verrou + cache dans le module), ``stack_reasons`` nomme les
+    # sommets de pile perimes. Fail-open sur index illisible, meme
+    # convention que le gate (UNKNOWN != rouge forge) : l'etat se
+    # journalise, il ne fabrique aucun refus.
+    #
+    # La construction elle-meme est attendue SOUS BUDGET (``_index_pile``) :
+    # c'est du travail en processus, que le runner ne borne pas. Un delai
+    # expire fait exception au fail-open -- comme tout delai de cet organe,
+    # la PR est SAISIE, jamais fusionnee sur un etat inconnu.
+    #
+    # Placee APRES la prelecture REST et B.0 (#25510) : construire l'index
+    # demande un `git fetch` de toutes les tetes ouvertes puis un parcours
+    # par PR (225 a 554 s mesures le 22/12 sur 241 PRs). Une PR approuvee
+    # mais bloquee le payait pour rien, et toute la file attendait.
+    if mode is not None and mode.replay:
+        # Un replay porte sur une paire (base, tete) : l'index de pile est
+        # construit sur les PRs OUVERTES du moment. Il ne dit rien de la
+        # paire rejouee. La porte n'est pas sautee en silence pour autant :
+        # l'etat se journalise (`unmeasured` + incident nomme).
+        stack_state = "unmeasured"
+        stack_inc = ("mode-replay:porte STACK non jouee",)
+    else:
+        index, incidents_pile, delai_expire = _index_pile(
+            gate, _reste_avant_echeance(runner),
+        )
+        if delai_expire:
+            return skip("stack-timeout", "unmeasured", (incidents_pile[0],))
+        if index is None:
+            stack_state = "unmeasured"
+            stack_inc = tuple(str(item) for item in incidents_pile) or None
+        else:
+            stack_state = "measured"
+            stack_inc = None
+            reasons = gate.stack_reasons(pr, index)
+            if reasons:
+                # Motif court nommant la PR partenaire ; la raison complete du
+                # gate (commits partages, sujets manquants) vit dans le rapport
+                # de la porte elle-meme.
+                match = _STACK_PARTNER_RE.search(reasons[0])
+                partner = match.group(1) if match else "?"
+                return skip(f"stack-top:{partner}", "measured")
     # 5bis. collision d'index twin contre le main du moment.
     reason = twin_collision_reason(runner, pr, view_head, view.get("files") or [])
     if reason is not None:
@@ -4599,7 +4713,7 @@ def evaluate_pr(
     # 5quinquies. tests d'integrite sur l'arbre fusionne main + tete. Place
     # apres tous les autres controles bon marche (il coute ~1 min) et avant le
     # REST final, qui reste le dernier pour garder la fenetre de course courte.
-    reason, detail = _combined_tree(runner, pr, view_head, gh_env)
+    reason, detail = _combined_tree_ou_lot(runner, pr, view_head, gh_env)
     if reason is not None:
         return skip(reason, stack_state, stack_inc, detail)
     # 6. REST : mergeable + tete.
@@ -4773,6 +4887,8 @@ def emit_output(
                 f"exacte servie(s) en premier -- lecture groupee de "
                 f"{resume['read_prs']} PR(s) en {resume['pages']} page(s)"
                 + (f", {incompletes} lecture(s) incomplete(s)" if incompletes else "")
+                + (f", {resume['set_aside']} ecartee(s) sans visite"
+                   if resume.get("set_aside") else "")
             )
         else:
             print(
@@ -5108,6 +5224,12 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     if differees:
         prs = _ordonner_avec_differees(prs, differees)
 
+    # Les PRs que la lecture groupee ecarte passent en dernier : elles ne
+    # coutent plus qu'une ligne de journal, ecrite sans visite (#25510).
+    ecartees: dict[int, tuple[str, str]] = priorite.get("ecartees") or {}
+    if ecartees:
+        prs = _ordonner_avec_differees(prs, set(ecartees))
+
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
     #: passe suivante reprend (revue du 22/11).
@@ -5240,6 +5362,17 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 exit_code = 1
                 break
             dernier_evalue = pr
+            continue
+        if pr in ecartees:
+            motif, tete = ecartees[pr]
+            ecartee = PRVerdict(pr, tete, "skipped", motif, False, NO_APPROVAL)
+            results.append(ecartee)
+            try:
+                append_journal(journal_path, ecartee)
+            except UnexpectedError as exc:
+                stopped_reason = f"unexpected-error:{exc}"
+                exit_code = 1
+                break
             continue
         try:
             dernier_evalue = pr
