@@ -16,6 +16,9 @@ codes de sortie) et ce qui se DECIDE :
     basename) et l'aiguille qui les cherche ;
   * les MENTIONS GENERIQUES d'une queue partagee -- neutralisees occurrence
     par occurrence (jeton exact, forme exacte), le fichier restant vivant ;
+  * les REFERENCES D'HISTORIQUE de #33709 -- les valeurs `exposes_ancien` du
+    contrat de capacite et `reason` des audits de parite append-only, masquees
+    du texte avant le scan -- le reste du fichier restant vivant ;
   * les REGISTRES D'HISTORIQUE -- un rename-ledger, un plan de reallocation, un
     artefact de resultat DATE -- qui ne sont pas des consommateurs vivants ;
   * les ARTEFACTS DERIVES -- regeneres par l'automatisation au merge ;
@@ -277,6 +280,72 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
     `tail` ne neutralise ni `path`, ni `relpath`, ni `basename`.
     """
     return frozenset(GENERIC_MENTIONS.get(consumer, {}).get(form, ()))
+
+
+# Deux REFERENCES D'HISTORIQUE mesurees sur la tete 3325c6e87c de #33709
+# (37 renommages Search/Part4-Metaheuristics) : deux faux positifs que la
+# branche ne peut pas lever en reecrivant les valeurs, qui sont son objet.
+#
+# - `exposes_ancien` garde l'ancien chemin du carnet dans le CONTRAT DE
+#   CAPACITE, pour rattacher le catalogue AVANT sa regeneration au merge
+#   (decision de revue #33709 ; `exposes` porte le chemin vivant) ;
+# - `reason` d'un audit de parite append-only enregistre le motif mesure a la
+#   date de l'audit. La convention d'ecriture de check_twin_parity est
+#   `twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml` ; le tri du prefixe
+#   sequentiel est l'ordre d'append (#14911).
+#
+# Le masquage porte sur le TEXTE, avant le scan, et seulement sur ces deux
+# valeurs : `exposes`, les autres champs et le YAML de TETE de paire restent
+# dans le texte scanne. Le jeton n'est PAS neutralise pour tout le fichier :
+# si `exposes` ou un autre champ porte le meme ancien chemin que la valeur
+# historique, cette occurrence vivante reste signalee (bascule oubliee).
+# Un JSON illisible ou d'une forme inattendue rend le blob inchange.
+CAPABILITY_CONTRACTS = "docs/notebook-metadata/capability-contracts.json"
+
+TWIN_AUDIT_PATH_RE = re.compile(
+    r"^scripts/notebook_tools/twin_pairs\.d/[^/]+/"
+    r"\d{4}-[^/]+\.yaml$")
+TWIN_AUDIT_REASON_RE = re.compile(
+    r"(?m)^reason:[ \t]*(?P<quote>['\"]?)(?P<value>.*?)(?P=quote)[ \t]*$"
+    r"(?:\n(?P<continuation>(?:[ \t]+[^\r\n]*(?:\n|$))*))?")
+
+
+def is_twin_parity_audit(path: str) -> bool:
+    """Vrai pour un audit append-only `<paire>/<NNNN>-*.yaml` (profondeur 2).
+
+    La forme canonique de `check_twin_parity._audit_filename` commence par
+    quatre chiffres ; le YAML de TETE `<paire>.yaml` ne remplit jamais cette
+    condition et reste un consommateur vivant.
+    """
+    return TWIN_AUDIT_PATH_RE.match(path) is not None
+
+
+def strip_historical_values(consumer: str, blob: str) -> str:
+    """Texte de `consumer` prive des seules valeurs historiques de #33709.
+
+    Contrat de capacite : `exposes_ancien` est retire de chaque contrat, sans
+    toucher a `exposes` ni aux autres champs ; le document est reserialise en
+    JSON lisible. JSON illisible ou forme inattendue : blob inchange.
+
+    Audit append-only : la ligne `reason` et sa continuation YAML indentee
+    sont retirees ; les autres champs restent dans le texte scanne. Tout autre
+    fichier (dont le YAML de TETE) rend son blob inchange.
+    """
+    if consumer == CAPABILITY_CONTRACTS:
+        try:
+            document = json.loads(blob)
+        except (json.JSONDecodeError, ValueError):
+            return blob
+        contrats = document.get("contracts") if isinstance(document, dict) else None
+        if not isinstance(contrats, list):
+            return blob
+        for contrat in contrats:
+            if isinstance(contrat, dict):
+                contrat.pop("exposes_ancien", None)
+        return json.dumps(document, indent=1, ensure_ascii=False)
+    if is_twin_parity_audit(consumer):
+        return TWIN_AUDIT_REASON_RE.sub("", blob)
+    return blob
 
 
 # Deux classes de registres d'historique mesurees sur la tranche Geometry de
