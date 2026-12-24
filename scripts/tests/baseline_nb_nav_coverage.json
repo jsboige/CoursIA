@@ -25,7 +25,7 @@
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
-      "IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb",
+      "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
@@ -33,12 +33,12 @@
       "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15b-SensitivityCanonicity-Python.ipynb",
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
-      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
     ],
     "IIT/ICT-Series/lentilles": [
       "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",

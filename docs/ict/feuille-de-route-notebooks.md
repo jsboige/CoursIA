@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Feuille de route des notebooks ICT
 

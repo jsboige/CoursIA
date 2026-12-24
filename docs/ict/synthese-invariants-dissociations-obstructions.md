@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # ICT — trois régimes de lecture d'une trajectoire : invariants, dissociations, obstructions
 
