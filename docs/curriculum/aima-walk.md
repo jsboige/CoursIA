@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-21
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).
@@ -80,7 +80,7 @@ sont nommés en **Angles morts** en fin de page.
 
 4. **[`Search-04-LocalSearch-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb)** (45 min) — hill-climbing, simulated annealing.
 5. **[`Search-05-GeneticAlgorithms-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb)** (1 h) — algorithmes génétiques.
-   **[`MGS-01-Introduction.ipynb`](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-01-Introduction.ipynb)** (30 min) — ouverture du
+   **[`MGS-01-Introduction-CSharp.ipynb`](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-01-Introduction-CSharp.ipynb)** (30 min) — ouverture du
    dépôt **au-delà d'AIMA** : métaheuristiques composées (série MetaGeneticSharp).
 
 ### Phase 3 — Recherche adversariale (AIMA ch. 5) — Search-06→07, ~1 h 30

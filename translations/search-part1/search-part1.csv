@@ -60771,14 +60771,14 @@ $S^0$ est discret et son gradient tangent est nul ; les signes initiaux ne chang
 <details><summary>Réponse</summary>
 Elles ne montrent qu'une absence d'amélioration dans cet échantillon, pas un certificat de maximum local.
 </details>",,,,,,,,2a938419f7ce0fbc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb,d94e4a53,markdown,fr,21e8642d3a431f79,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb,d94e4a53,markdown,fr,5dfe80c538d5794d,"## Pour aller plus loin
 
 **Carnet suivant.** [Search-09c — Discrépance combinatoire : colorier ±1 sans déséquilibrer](Search-09c-CombinatorialDiscrepancy-Python.ipynb) — le même geste de « borner un déséquilibre », appliqué cette fois à des sommes de parties, avec une garantie algorithmique.
 
 **Références.** S. Burer, R. D. C. Monteiro, *Local Minima and Convergence in Low-Rank Semidefinite Programming*, Mathematical Programming 103(3), 427–444 (2005) — [DOI 10.1007/s10107-004-0564-1](https://link.springer.com/article/10.1007/s10107-004-0564-1) · G. Blekherman et al. pour le contexte Barvinok–Pataki (1995/1998) · *Low-Rank Univariate Sum of Squares Has No Spurious Local Minima*, SIAM J. Optim. 33(2) (2023) — [DOI 10.1137/22M1516208](https://epubs.siam.org/doi/abs/10.1137/22M1516208) · M. Yurtsever et al., [Scalable Semidefinite Programming](https://web.stanford.edu/~udell/doc/yurtsever21_scalable.pdf) (l'usage pratique de la factorisation). Pilote #13194 / EPIC #13106.
 
-**Carnets voisins.** [Search-4 — Recherche locale](Search-04-LocalSearch-Python.ipynb) · [Search-9 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) · [MGS-15 — Analyse de paysage](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) (Partie 4 — l'autre famille, l'autre méthode : la même question de paysage, mesurée par corrélation fitness-distance).
-",,,,,,,,21e8642d3a431f79,,,,,,,,,,,,,,,
+**Carnets voisins.** [Search-4 — Recherche locale](Search-04-LocalSearch-Python.ipynb) · [Search-9 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) · [MGS-15 — Analyse de paysage](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) (Partie 4 — l'autre famille, l'autre méthode : la même question de paysage, mesurée par corrélation fitness-distance).
+",,,,,,,,5dfe80c538d5794d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb,ba20aa96,markdown,fr,e3bbc9f41cbab73a,"# Search-09c — Discrépance combinatoire : colorier ±1 sans déséquilibrer
 
 **Navigation** : [Partie 1](README.md) | [Version Python](Search-09c-CombinatorialDiscrepancy-Python.ipynb) | [Search-09d — Beck–Fiala en Lean](Search-09d-BeckFiala-Lean-Python.ipynb)
