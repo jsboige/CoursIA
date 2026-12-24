@@ -6,7 +6,7 @@ Why this organ exists
 ---------------------
 
 ``main`` has now turned red **four** times for the same class: a carnet PR
-adds a new ``*_en.ipynb`` sibling (e.g. ``ANALYSE-07-Percolation-Critique_en``)
+adds a new ``*_en.ipynb`` sibling (e.g. ``ANALYSE-07-Percolation-Critique-Lean_en``)
 without bumping the constant ``EXPECTED_PAIR_COUNT`` in
 ``scripts/translation/tests/test_check_translation_parity.py``. The
 downstream ``test_full_repo_state_passes_parity`` then fails on every
@@ -32,7 +32,7 @@ renommage coordonne ou un remplacement a cardinalite constante ne le change pas.
 
 Acceptance (``#21391``):
   1. POSITIVE on #19943 (commit ``c91ad9872d`` vs parent): ROUGE,
-     names ``ANALYSE-07-Percolation-Critique_en``.
+     names ``ANALYSE-07-Percolation-Critique-Lean_en``.
   2. NEGATIVE on #21383: GREEN.
   3. M-only diff (existing ``_en`` modified): GREEN.
   4. ``.tmp/`` orphan on local disk: guard reads ``git diff``, not disk;

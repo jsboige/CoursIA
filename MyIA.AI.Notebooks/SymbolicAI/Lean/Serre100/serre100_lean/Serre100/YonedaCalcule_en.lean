@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Computed Yoneda lemma: evaluation is a bijection, proved by the kernel
 
-Kernel pendant of the notebook `04-lemme-yoneda-categories-finies.ipynb`
+Kernel pendant of the notebook `SERRE-04-lemme-yoneda-categories-finies-Python.ipynb`
 (*Serre 100* series, EPIC #16334 — "kernel pendants" graduation track).
 The notebook *enumerates* the natural transformations of finite
 categories in Python and *measures* the bijection; this module *proves*

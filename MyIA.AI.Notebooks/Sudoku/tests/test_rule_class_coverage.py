@@ -105,11 +105,12 @@ def test_lake_rules_are_fifteen_and_keep_the_sweep_order() -> None:
 def test_lake_is_the_strict_count_minus_the_chains_plus_the_two_wings() -> None:
     # Sept regles de chaine separent (a) du lac : les cinq que prouve
     # ``Chains.lean``, ainsi que ``xor_coloring`` et ``aic``, sans theoreme
-    # declare dans le lac.
+    # declare dans le lac. ``sue_de_coq`` (denombrement) n'en a pas non plus.
     strict = set(rcc.rules_for("a"))
     lake = set(rcc.lake_rules())
     assert strict - lake == {"x_chain", "remote_pairs", "simple_coloring",
-                             "skyscraper", "two_string_kite", "xor_coloring", "aic"}
+                             "skyscraper", "two_string_kite", "xor_coloring", "aic",
+                             "sue_de_coq"}
     assert lake - strict == {"xy_wing", "xyz_wing"}
 
 

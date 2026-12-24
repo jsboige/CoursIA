@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: d0defc2b5c245fefb64ef4cb1da61fc3bb929ac6
+csharp_sha: 08a8b8a6877d2198867fea5a34e316c16346f792
+content_python_sha: 932841d4e615333777e79d7606ff76d3474c38d46d05a75f9f0211845f4aa154
+content_csharp_sha: d217e42900328740f482e626dd0cdc14650b9259a1f7cfba09cb548d0c604602
+rust_sha: 27daa8f75cbb05805ea2386a20285df09fd68e09
+content_rust_sha: 0f59ddf3be4aff563fb48b6a834f9eb62b03abb39979e2ab9c30700c51723126
+reason: 'Fusion d''origin/main relue sur l arbre fusionne : les deux jumeaux Python
+  et C# portent les memes corrections (lecture du controle, contre-temoin, consignes
+  des exercices 2 et 3), memes sections et memes conclusions ; l ecart mesure differe
+  entre les deux cotes (environ un sixieme cote Python, environ un septieme cote C#),
+  conforme aux generateurs declares dans known_differences. Le jumeau Rust, ajoute
+  sur main apres la base de la PR, porte encore la formulation precedente des exercices
+  2 et 3.'
+audit_kind: manual

@@ -39,6 +39,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Optional
 
+from prover import type_signature
 from prover.lean_utils import (
     ATTRIBUTE, ATTRIBUTES, MODIFIERS, NAME, NAME_REST, declaration_header,
     last_part, name_tokens, unquoted)
@@ -336,11 +337,14 @@ def _pristine_type_elaboration_decision(
     """Compare the two elaborated types printed for ``decl_name``.
 
     Statuses: ``"SAME_TYPE"``, ``"TYPE_DRIFTED"``, ``"ELABORATION_ERROR"``.
-    The comparison is on the ``pp.all`` text: instance arguments, universe
-    levels and implicit binders are all in it, so two types that differ only
-    by an implicit argument or by the instance they picked are reported as
-    drifted -- which is the point.
+    When both sides carry a structural signature (``type_signature``), it
+    decides: it holds the instance arguments, the universe levels and the
+    binder kinds, and neither elides nor names what it should show. Without
+    one, the ``pp.all`` text decides, and two equal texts that say they leave
+    something out are no evidence of the same type (``failure`` says why).
     """
+    original_output, original_signature = type_signature.detach(original_output)
+    current_output, current_signature = type_signature.detach(current_output)
     original_type = _elaborated_type_text(original_output, decl_name, also)
     current_type = _elaborated_type_text(current_output, decl_name, also)
     if original_type is None or current_type is None:
@@ -352,7 +356,22 @@ def _pristine_type_elaboration_decision(
             "original_type": original_type,
             "current_type": current_type,
         }
-    if original_type == current_type:
+    signed = original_signature is not None and current_signature is not None
+    if signed:
+        same = original_signature == current_signature
+    else:
+        same = original_type == current_type
+        undecided = type_signature.undecided_text(current_type) if same else None
+        if undecided is not None:
+            return {
+                "status": "ELABORATION_ERROR",
+                "decl": decl_name,
+                "side": "current" if current_signature is None else "original",
+                "original_type": original_type,
+                "current_type": current_type,
+                "failure": undecided,
+            }
+    if same:
         return {
             "status": "SAME_TYPE",
             "decl": decl_name,
@@ -360,13 +379,16 @@ def _pristine_type_elaboration_decision(
             "original_type": original_type,
             "current_type": current_type,
         }
-    return {
+    drifted = {
         "status": "TYPE_DRIFTED",
         "decl": decl_name,
         "side": None,
         "original_type": original_type,
         "current_type": current_type,
     }
+    if original_type == current_type:
+        drifted["failure"] = "printed alike, but the expressions differ"
+    return drifted
 
 
 def _pristine_type_check(
@@ -1202,6 +1224,8 @@ def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
     stderr_failure = _stderr_failure(err)
     if stderr_failure is not None:
         return [f"error: the run reported on stderr ({stderr_failure})"] * count
+    refusals = type_signature.refusals(out)
+    out, signatures = type_signature.split(out)
     marks = list(_PROBE_MARKER_LINE_RE.finditer(out))
     head = out[: marks[0].start()] if marks else out
     file_error = _FILE_ERROR_RE.search(head)
@@ -1214,7 +1238,11 @@ def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
         end = marks[index + 1].start() if index + 1 < len(marks) else len(out)
         tag = int(mark.group(1))
         if 0 <= tag < count:
-            slices[tag] = out[mark.end() : end]
+            if tag in refusals:
+                slices[tag] = f"error: Lean refused the type signature ({refusals[tag]})"
+            else:
+                slices[tag] = type_signature.attach(
+                    out[mark.end() : end], signatures.get(tag))
     return slices
 
 
@@ -1242,6 +1270,7 @@ def _lake_lean_probe_runner(filepath: str):
         payload += "".join(
             _type_probe_source(tag, name)
             for tag, name in enumerate(probe_names))
+        payload += type_signature.section(probe_names)
         return _run_lean_stdin(
             str(lake_root), payload, _lean_probe_timeout_s())
 
@@ -1944,7 +1973,8 @@ def _verdict_integrity_scan(filepath: str, original_content: str,
                             and _UNRESOLVED_RE.search(
                                 outputs.get(candidate, original_content))):
                         break
-                if verdict["status"] == "ELABORATION_ERROR":
+                if (verdict["status"] == "ELABORATION_ERROR"
+                        and "failure" not in verdict):
                     # The slice of the side that printed no type says why
                     # (``_split_probe_output``): the run timed out, the organ
                     # refused it, Lean did not resolve the name. That line
@@ -2012,6 +2042,7 @@ def _probe_failure_cause(output: str) -> str:
     diagnostic: what Lean printed under a name the reader did not accept is
     the diagnosis too.
     """
+    output, _signature = type_signature.detach(output)
     lines = [line for line in
              (" ".join(part.split()) for part in output.splitlines()) if line]
     for line in lines:

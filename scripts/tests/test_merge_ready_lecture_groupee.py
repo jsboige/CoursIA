@@ -97,6 +97,21 @@ def test_une_pr_jamais_approuvee_est_ecartee_sans_visite(tmp_path):
     assert len(_fusions(runner)) == 1
 
 
+@pytest.mark.parametrize("revue", [
+    _revue(etat="CHANGES_REQUESTED"),
+    _revue(etat="COMMENTED", corps="VERDICT: CONCERNS\npoint a reprendre"),
+], ids=["etat-reel", "verdict-en-corps"])
+def test_une_pr_refusee_par_le_coordinateur_a_son_motif(tmp_path, revue):
+    """#33864 : la lecture groupee distingue la PR refusee de la PR jamais lue."""
+    rc, lignes, runner = _passe(tmp_path, [_lu(101, {HUMAIN: [revue]})], extra=("--apply",))
+
+    assert rc == 0
+    assert _vues_lues(runner) == [], "une PR refusee ne se visite pas"
+    assert [(r["pr"], r["verdict"], r["reason"]) for r in lignes] == [
+        (101, "skipped", "coordinator-changes-requested"),
+    ]
+
+
 @pytest.mark.parametrize("cas, noeud", [
     ("champ-absent", _noeud(101)),
     ("lecture-tronquee", _lu(101, totaux={HUMAIN: 99})),
