@@ -1,16 +1,14 @@
 date: '2026-12-24'
 by: myia-po-2025:roo-extensions
-python_sha: 7d337cb054ae470c36958f863ff2fa52faa09890
-csharp_sha: 88c3248383aab37745183957956c953096d6ea1f
-content_python_sha: 106097e1d40bf75a124d2dddb04d9b2b68cd2a6069215c6917b6632a4120c92f
-content_csharp_sha: 0a21ce925dc2b93528202229656ce57d9f69664599cff90210d1718e552e8c86
-rust_sha: c27037ed6a18e0a978bb08e4c5d77081142081ea
-content_rust_sha: 7d73d7bf1592ecd97177014c7e8d764b15e13f3482901441b94ca292ad5aacd1
-reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-03h-ExposantProduitMatriciel-NineQuarts-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb
-  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 437d3bce1c7d
-  / contenu f31484f7f81e (attestation scripts/notebook_tools/twin_pairs.d/complexity-03h-exposant-produit-matriciel-nine-quarts/0007-2026-12-23-myia-po-2027-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+python_sha: 3003a3153e452fa1b7c85212434f61941a8539c3
+csharp_sha: 753a0f30240a401a13dffc4719ed7ca0f99797c1
+content_python_sha: f87ce47ecaac02184fd3805673247cd7168ecc9c4507c8ad3ca74472875d798e
+content_csharp_sha: 38d49c91adac65d7367caf98077c9422056399fc4d69da208bcf6fa3a2a73d7e
+rust_sha: 8115be00ab89799c668945eb36500596f209104a
+content_rust_sha: d1c72440e16ba604b82f1371ec17d20881d23580b78a871fb2291e546c0ff939
+reason: 'Lecture agent des diffs des trois carnets (Python, C#, Rust), comparaison
+  cellule a cellule : memes corrections de prose aux cellules 9, 17, 24 et 38 ; commentaires
+  des cellules 23 et 29 (Python, Rust) ; chaine affichee de la cellule 21 (Rust seul,
+  ''en Python'' devient ''en Rust''). Aucune autre difference de source. Carnets Python
+  et Rust re-executes.'
+audit_kind: manual
