@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: b1c66aea1f3b0d1ce80feae68cfa205e2de95dd0
+csharp_sha: 33a4eb2551bb7e78ac193fa0f67fb2f8d48c882a
+content_python_sha: b90ef11b70a9a6238bf7ae1985479ab5d9144b2a8a8bd64ef3c9283b0f33f15d
+content_csharp_sha: 46bd1a609f455aa65eaf5cb9f79497ff96acb579ec676531b0009db23e1cdc51
+rust_sha: 6b9d3c6ca566e1244d74948b4a9276e4ec2a84e5
+content_rust_sha: 6868e68c87aea4e0f508c59232eba17f83617c7f08b04b5ac25239deb26c9b0a
+reason: durees absolues retirees de la prose du carnet Rust (markdown seul), apres
+  prise de main
+audit_kind: manual

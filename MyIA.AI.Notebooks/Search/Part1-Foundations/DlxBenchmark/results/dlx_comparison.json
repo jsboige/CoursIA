@@ -14,25 +14,80 @@
   "instances": [
     {
       "ident": "knuth",
-      "label": "matrice de reference de Knuth (6x4)",
+      "label": "matrice (3) du papier de Knuth (6x7)",
+      "kind": "matrix",
+      "dlxlib": {
+        "count": 1,
+        "capped": false,
+        "encode_ms": 0.003,
+        "solve_ms": 0.023
+      },
+      "python_dlx": {
+        "count": 1,
+        "capped": false,
+        "encode_ms": 0.013,
+        "solve_ms": 0.059
+      },
+      "agreement": {
+        "counts_equal": true,
+        "solutions_equal": true,
+        "witness_count": 1,
+        "witness_count_equal": true,
+        "witness_solutions_equal": true
+      },
+      "witness": {
+        "brute_force_count": 1,
+        "brute_force_covers": [
+          [
+            0,
+            3,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "ident": "readme_dlxlib",
+      "label": "exemple du README de DlxLib (6x4)",
       "kind": "matrix",
       "dlxlib": {
         "count": 3,
         "capped": false,
         "encode_ms": 0.001,
-        "solve_ms": 0.007
+        "solve_ms": 0.015
       },
       "python_dlx": {
         "count": 3,
         "capped": false,
-        "encode_ms": 0.004,
-        "solve_ms": 0.012
+        "encode_ms": 0.011,
+        "solve_ms": 0.037
       },
       "agreement": {
         "counts_equal": true,
-        "solutions_equal": true
+        "solutions_equal": true,
+        "witness_count": 3,
+        "witness_count_equal": true,
+        "witness_solutions_equal": true
       },
-      "witness": null
+      "witness": {
+        "brute_force_count": 3,
+        "brute_force_covers": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            2,
+            4,
+            5
+          ]
+        ]
+      }
     },
     {
       "ident": "s4_unique",
@@ -42,13 +97,13 @@
         "count": 1,
         "capped": false,
         "encode_ms": 0.004,
-        "solve_ms": 0.023
+        "solve_ms": 0.058
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.079,
-        "solve_ms": 0.078
+        "encode_ms": 0.224,
+        "solve_ms": 0.232
       },
       "agreement": {
         "counts_equal": true,
@@ -71,14 +126,14 @@
       "dlxlib": {
         "count": 288,
         "capped": false,
-        "encode_ms": 0.009,
-        "solve_ms": 1.469
+        "encode_ms": 0.019,
+        "solve_ms": 3.31
       },
       "python_dlx": {
         "count": 288,
         "capped": false,
-        "encode_ms": 0.249,
-        "solve_ms": 6.014
+        "encode_ms": 0.824,
+        "solve_ms": 19.144
       },
       "agreement": {
         "counts_equal": true,
@@ -101,14 +156,14 @@
       "dlxlib": {
         "count": 0,
         "capped": false,
-        "encode_ms": 0.004,
-        "solve_ms": 0.014
+        "encode_ms": 0.003,
+        "solve_ms": 0.017
       },
       "python_dlx": {
         "count": 0,
         "capped": false,
-        "encode_ms": 0.06,
-        "solve_ms": 0.028
+        "encode_ms": 0.176,
+        "solve_ms": 0.077
       },
       "agreement": {
         "counts_equal": true,
@@ -131,14 +186,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.254,
-        "solve_ms": 1.332
+        "encode_ms": 0.42,
+        "solve_ms": 2.925
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 7.209,
-        "solve_ms": 4.976
+        "encode_ms": 20.598,
+        "solve_ms": 12.648
       },
       "agreement": {
         "counts_equal": true,
@@ -483,14 +538,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.245,
-        "solve_ms": 1.634
+        "encode_ms": 0.419,
+        "solve_ms": 3.05
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 7.53,
-        "solve_ms": 10.574
+        "encode_ms": 19.102,
+        "solve_ms": 22.272
       },
       "agreement": {
         "counts_equal": true,
@@ -835,14 +890,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.24,
-        "solve_ms": 1.35
+        "encode_ms": 0.419,
+        "solve_ms": 2.442
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 7.84,
-        "solve_ms": 6.005
+        "encode_ms": 21.657,
+        "solve_ms": 13.227
       },
       "agreement": {
         "counts_equal": true,
@@ -1187,14 +1242,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.208,
-        "solve_ms": 1.028
+        "encode_ms": 0.348,
+        "solve_ms": 1.739
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 7.191,
-        "solve_ms": 1.932
+        "encode_ms": 19.054,
+        "solve_ms": 5.423
       },
       "agreement": {
         "counts_equal": true,
@@ -1539,14 +1594,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.209,
-        "solve_ms": 2.056
+        "encode_ms": 0.315,
+        "solve_ms": 2.416
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 5.698,
-        "solve_ms": 6.435
+        "encode_ms": 17.478,
+        "solve_ms": 16.131
       },
       "agreement": {
         "counts_equal": true,

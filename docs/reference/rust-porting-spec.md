@@ -1,6 +1,6 @@
 # Gabarit de spécification de portage Rust — un seul format, deux producteurs
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-24
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 3** [#27098](https://github.com/jsboige/CoursIA/issues/27098), points 3 (« la crate pédagogique partagée ») et 4 (« le gabarit de spécification de portage »). Le pli 1 a livré la table de correspondance : [rust-ecosystem-map.md](rust-ecosystem-map.md). Le pli 0 a livré la chaîne d'outils : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -308,6 +308,24 @@ Toolchain et exécution : [kernels-runtime.md § Rust](kernels-runtime.md#rust-n
 - Une section de plus ou de moins dans une spec = une **amendement** de la forme : il se justifie dans la page, il ne se crée pas par usage.
 - Les specs C# déjà en production ne sont pas réécrites : elles **adoptent** la forme. Une spec C# qui manque une section propre au Rust (tolérances, écueils) est complétée au fil de l'eau, pas convertie.
 - Toute divergence de forme entre deux producteurs se tranche dans la page la plus récente, jamais par convention tacite.
+
+## 7. Graines du lot 3 (#27131)
+
+Le lot 3 ([#27131](https://github.com/jsboige/CoursIA/issues/27131) : `ndarray` et `nalgebra` pour le rôle de numpy, `plotters` pour celui de matplotlib) a pour graines les carnets numériques de Physique, GameTheory et ML. La liste ci-dessous applique un seul critère : un carnet `-Rust` de l'une de ces trois séries dont une cellule de code exécutée sans erreur **emploie** `ndarray` ou `nalgebra` (une directive `:dep`, un `use` ou un commentaire seuls ne comptent pas). Relevé du 2026-12-24 ; les numéros de cellule comptent à partir de 0.
+
+| Carnet | Crate numérique (version écrite) | Cellule qui l'emploie | `plotters` |
+|---|---|---|---|
+| [Chaines-01](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb) (Physique) | `nalgebra` 0.33.3 | c. 4 | 0.3, c. 23 |
+| [Dynamics-09](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Rust.ipynb) | `ndarray` 0.17.2 | c. 11 | 0.3, c. 16 |
+| [GameTheory-02](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Rust.ipynb) | `ndarray` =0.16.1 | c. 6 | =0.3.7, c. 24 |
+| [GameTheory-10](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb) | `ndarray` 0.17.2 | c. 10 | =0.3.7, c. 19 |
+| [GameTheory-22](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb) | `ndarray` 0.16 | c. 8 | 0.3, c. 8 |
+| [ChoixSocial-05](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Rust.ipynb) | `ndarray` 0.17.2 | c. 6 | 0.3.7, c. 18 |
+| [MLC-03](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 1 | aucun |
+| [MLC-04](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 7 | aucun |
+| [CV-01](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) (ML) | `ndarray` =0.17.2 | c. 5 | aucun |
+
+Les versions diffèrent d'un carnet à l'autre : la table constate ce que les carnets écrivent, elle ne fixe pas la version à épingler (voir [Versions à épingler](rust-ecosystem-map.md#versions-à-épingler)). Un carnet qui n'emploie que `plotters` n'entre pas dans cette liste.
 
 ## Voir aussi
 

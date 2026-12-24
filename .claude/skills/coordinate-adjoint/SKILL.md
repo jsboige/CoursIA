@@ -30,7 +30,7 @@ Restent réservés à `myia-ai-01:CoursIA` :
 
 - les merges, les clôtures d'issues **sans** dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE`, et les clôtures d'EPICs (jamais sur PR — leur dette vit dans le ledger `issue-debt`) ;
 - reviews `APPROVED` ou `CHANGES_REQUESTED` ;
-- marqueurs `[OVERRIDE]`, HOLD G-VAR et batch-close ;
+- marqueurs `[OVERRIDE]`, HOLD G-VAR et batch-close — sauf la levée par phrase d'une réserve de **bot** (Hermes, NanoClaw, `clusterManager-Myia`), que l'adjoint pose sous son App `coursia-lane-po-2025[bot]` une fois la correction vérifiée à la tête (Q185, [§Prescription B.0](../../../docs/reference/pr-review-context.md)) ;
 - PR étudiantes ;
 - arbitrages inter-lanes ou décisions qui changent la politique de flotte.
 

@@ -38,7 +38,7 @@ require mathlib from git
 --
 -- c.371 (po-2023) : absorption `RepeatedGames` (Stage + GrimTrigger + Discounting
 -- + Folk, FR+EN i18n EPIC #4980). 9 fichiers (4 modules FR + 4 siblings _en +
--- 1 root RepeatedGames.lean) deplaces byte-identique depuis `repeated_games_lean/`
+-- 1 root agregateur) deplaces byte-identique depuis `repeated_games_lean/`
 -- vers `game_theory_lean/RepeatedGames/`. Lake source `repeated_games_lean/`
 -- reste en place (docs + lakefile + manifest archives), pattern identique a
 -- c.357 pour `social_choice_lean/`. Theoreme-phare `grim_trigger_sustains_iff`
@@ -82,12 +82,11 @@ lean_lib CooperativeGames where
 -- suit les carnets consommateurs ; sortie du hub validee par le user le
 -- 2026-11-02 avec la doctrine des lakes). Le hub ne declare plus cette lib.
 
-@[default_target]
-lean_lib RepeatedGames where
-  -- Repeated Games Library for Lean 4
-  -- Includes: stage game (Prisoner's Dilemma), discounting, grim trigger
-  -- Theorem phare: grim_trigger_sustains_iff (one-shot deviation principle)
-  globs := #[`RepeatedGames.*, `RepeatedGames_en]
+-- #24183 (2026-12-24) : `lean_lib RepeatedGames` et `lean_lib ProgramGames`
+-- DESCENDUES vers GameTheory/Dynamics/dynamics_lean (doctrine R1 : le site
+-- suit les carnets consommateurs de la sous-serie Dynamics). Elles partent
+-- ensemble parce que ProgramGames importe RepeatedGames.Stage. Le hub ne
+-- declare plus ces deux libs.
 
 -- c.5383117259 (po-2025) : ajout `lean_lib Swaps` — grain #12222
 -- (GameTheory-3c, chemins de swaps). Vérificateur certifié des chemins
@@ -112,24 +111,6 @@ lean_lib Swaps where
 @[default_target]
 lean_lib Abstraction where
   globs := #[`Abstraction.*]
-
--- Grain #15176 (po-2026) : ajout `lean_lib ProgramGames` — EPIC #15062
--- (Math for AI Safety), tranche L1 noyau borné. Équilibre en programmes
--- (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184)
--- LIMITÉ aux agents bornés : `ProgramAgent` = fonction totale des profils
--- de sondes triviales (CoopBot/DefectBot), sémantique `outcome` sans
--- récursion, table de confrontations finie, organes décidables
--- (MutualCooperation, Unexploitable), `ProgramNash` sur famille finie.
--- Réutilise `RepeatedGames.PDAction` / `PrisonersDilemma` / `stagePayoff`
--- (import RepeatedGames.Stage). PAS de Löb (L2/L3 hors scope). 0 sorry.
--- Théorèmes-phare : `outcome_probeBot_probeBot` (rfl, coopération par
--- sondage bornée), `programNash_probeBot_probeBot` (la coopération EST
--- un Nash de la famille : dévier vers DefectBot est puni P < R),
--- `probeBot_unexploitable_in_family`, `probeBot_exploited_by_exploiterBot`
--- (limite exacte du L1 hors famille : exploitable, non insondable).
-@[default_target]
-lean_lib ProgramGames where
-  globs := #[`ProgramGames.*]
 
 -- c.1548 (po-2023, #21221 organe 2/2) : ajout `lean_lib StackelbergBilevel`
 -- — Distillation D4 du co-design bilevel morphologie-controle par
@@ -187,27 +168,9 @@ lean_lib CongestionGames where
 -- dans le module. Compagnon Lean du carnet
 -- GameTheory-23-Loopholes-Fiscaux-Lean-Python. 10e cohorte `lean_lib`
 -- du meme package. 0 sorry, 0 axiome ad hoc.
--- c.Hermes-26022 : `@[default_target]` requis comme pour les 9 autres libs --
+-- c.Hermes-26022 : `@[default_target]` requis comme pour les autres libs --
 -- sans lui, `lake -R build` (la jambe CI) ne construit pas la cible et le
 -- module peut casser sans faire rougir aucun job.
 @[default_target]
 lean_lib LegalLoophole where
   globs := #[`LegalLoophole.*]
-
--- Tranche L2 (po-2025) : `ProgramGames/FairBot.lean` (+ sibling `_en`) —
--- EPIC #15062, FairBot par le théorème de Löb. Interface
--- `ModalProvability box` (D1 nécessitation, D2 distribution, D3
--- introspection positive, + schéma de Löb en CHAMP de structure),
--- point fixe coordonné `loeb_mutual_fixedpoint` (la dérivation de
--- Barasz et al. 2014), `fairBot_fairBot_cooperation` (FairBot × FairBot
--- = (C,C)), inexploitabilité sous fiabilité locale explicite
--- (`fairBot_unexploitable`). AUCUN axiome ad hoc : l'indépendance du
--- schéma vis-à-vis de D1/D2/D3 est mesurée dans le module
--- (`bump_loeb_fails`), et le champ `loeb` reste une hypothèse explicite
--- de l'interface — sa non-vacuité est attestée par le témoin
--- noyau-vérifié `FormalLogic.GLBridge.loeb_schema` (lake voisin
--- `formal_logic_lean` v4.33.1, PR #15923), cité par RÉFÉRENCE et jamais
--- importé ; ce module ne définit aucune instance de `ModalProvability` —
--- conformément au gate L3 de
--- l'EPIC : « sans forcer ces dépendances dans game_theory_lean 4.32.1 »
--- (split toolchain 4.32.1/4.33.1 mesuré). 0 sorry ajouté.
