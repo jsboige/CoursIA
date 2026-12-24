@@ -222,7 +222,7 @@ CALIBRATION_META = {
 # Provenance optionnelle du lens consomme (mode --lens-repo, 9B #8236) :
 # presente seulement quand la calib part d'un lens publie. sha256 tronque
 # a 16 hex minuscules ; provenance = source ASCII imprimable.
-CALIBRATION_META_OPTIONAL = {"meta_lens_sha256", "meta_provenance"}
+CALIBRATION_META_OPTIONAL = {"meta_lens_sha256", "meta_provenance", "meta_quantization"}
 
 
 def _assert_calib_jlens_schema(path: Path) -> None:
