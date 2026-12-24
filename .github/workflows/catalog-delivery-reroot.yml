@@ -67,6 +67,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write         # liberer les runs gares par la poussee du bot (#34401)
 
 concurrency:
   group: catalog-delivery-reroot
@@ -181,6 +182,24 @@ jobs:
           fi
           echo "delivery_identity=${delivery_identity}" >> "$GITHUB_OUTPUT"
           echo "::notice title=Catalog delivery::$BRANCH re-enracinee sur main et poussee (identite : ${delivery_identity})."
+
+      # Sans cette etape, chaque re-enracinement laissait la PR de livraison
+      # bloquee (#34401) : l'App n'a pas le droit d'ecrire sur le depot, la
+      # poussee se replie sur `github-actions[bot]`, et les runs de la nouvelle
+      # tete naissent `action_required`. Mesure du 24/12 sur #32823 : trois
+      # re-enracinements dans la matinee, 13 runs gares a la derniere tete,
+      # aucun check requis. `catalog-cron.yml` les libere deja ; ce travail
+      # appelle le meme organe, avec les memes bornes.
+      - name: Release the parked runs on the delivery branch
+        if: steps.push.outputs.delivery_identity != 'app'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/catalog-refresh-pending
+          RELEASE_STAGGER_SECONDS: "15"
+          RELEASE_CEILING: "40"
+          RELEASE_SETTLE_POLLS: "8"
+        run: python3 scripts/ci/release_parked_runs.py --tag "Catalog delivery"
 
       - name: Ping the delivery PR
         uses: actions/github-script@v7

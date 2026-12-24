@@ -44,6 +44,8 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
     examine explicitement une hypothese de valeur, la ou ``skyscraper`` et
     ``two_string_kite`` concluent par propagation sans hypothese ;
+  - ``sue_de_coq`` : denombrement -- N cases pour N valeurs qui y figurent
+    chacune au plus une fois, donc exactement une fois, sans hypothese ;
   - ``als_xz`` : deux ensembles presque verrouilles, meme critere -- la preuve
     suppose la cible porte Z, ce qui force le candidat restreint dans les deux
     ensembles ;
@@ -52,11 +54,13 @@ Le critere de classement est celui que les docstrings du module nomment deja :
 Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
 gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
-les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
+les treize regles de ``denombrement`` qui precedent ``sue_de_coq`` et les deux
+ailes. Le lac prouve aussi les
 cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
 restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring`` et
 ``aic`` sont egalement hors du compte : aucun theoreme de justification pour ces
-regles n'est declare dans le lac. Le compte omet donc sept chaines du solveur.
+regles n'est declare dans le lac, et ``sue_de_coq`` n'y a pas de theoreme non
+plus. Le compte omet donc sept chaines du solveur et une regle de denombrement.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
 regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
 partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
@@ -119,7 +123,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 32 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 33 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -136,6 +140,8 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
+    # Sue de Coq : compte exact de N cases pour N valeurs, aucun cas examine.
+    "sue_de_coq": "denombrement",
     # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",

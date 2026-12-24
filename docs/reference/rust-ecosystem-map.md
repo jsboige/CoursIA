@@ -410,7 +410,7 @@ Les 44 pages portées donnent la mesure des versions résolues : la cellule [SW-
 | `Microsoft.ML`, `Microsoft.ML.FastTree` (C#) | 1 (4e) | `gbdt` 0.1.3 pour les arbres boostés, ou l’indicateur écrit dans la cellule | à qualifier | à prouver |
 | `tensorflow` | 1 (4e) | la perte et sa descente de gradient écrites dans la cellule ; `burn`, cible déjà proposée pour les carnets `torch` | à qualifier | à prouver |
 | `lernd` | 1 (4e) | l’apprentissage inductif écrit dans la cellule | à qualifier | à prouver |
-| `MathNet.Numerics` (C#) | 1 (4e) | `nalgebra` 0.35.0 pour les valeurs propres ; `ndarray` 0.17.2 pour l’algèbre | natif ou réécrit | à prouver (`nalgebra` n’est employée par aucun carnet fusionné) |
+| `MathNet.Numerics` (C#) | 1 (4e) | `nalgebra` 0.35.0 pour les valeurs propres ; `ndarray` 0.17.2 pour l’algèbre | natif ou réécrit | [Chaines-01](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb) c. 4 (hors lot), valeurs propres par `SymmetricEigen` avec `nalgebra` 0.33.3 |
 | `openai` | 1 (4e) | aucune crate retenue : clé d’API et réseau exigent un service | hors périmètre | à prouver |
 | `dotenv` | 1 (4e) | aucune : la clé se lit dans la cellule, sans bibliothèque | sans objet | à prouver |
 
@@ -482,7 +482,7 @@ Versions relevées sur crates.io le 2026-12-23 ; écritures des carnets relevée
 | `pddl` | 0.5.0 | 2026-11-21 | **EUPL-1.2 OR MPL-2.0** | 1.86.0 | seul Planners-02 écrit « 0.5 » ; aucune autre version en ligne |
 | `miniplan` | 0.5.0 | 2026-11-28 | **EUPL-1.2** | 1.88 | seul Planners-02 écrit « 0.5 » ; aucune autre version en ligne |
 | `z3-sys` | 0.14.2 | 2026-11-11 | MIT | 1.88.0 | seul Z3-12 l’épingle (`=0.14.2`, avec `z3 = "=0.25.0"`) ; le carnet y appelle l’interface C de z3 directement |
-| `nalgebra` | 0.35.0 | 2026-05-24 | Apache-2.0 | 1.89.0 | cible envisagée pour SL-12b ; aucun carnet fusionné ne l’emploie |
+| `nalgebra` | 0.35.0 | 2026-05-24 | Apache-2.0 | 1.89.0 | cible envisagée pour SL-12b ; aucun carnet du lot ne l’emploie ; hors lot, [Chaines-01](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb) l’emploie en 0.33.3 |
 | `gbdt` | 0.1.3 | 2024-01-24 | Apache-2.0 | — | cible envisagée pour SL-03 ; aucun carnet fusionné ne l’emploie ; dernière version publiée en 2024 |
 | `alloy` | 2.9.1 | 2026-12-22 | MIT OR Apache-2.0 | 1.94.1 | cible envisagée pour SC-03 et SC-04 ; aucun carnet fusionné ne l’emploie ; demande rustc 1.94.1 |
 | `foundry-compilers` | 0.21.0 | 2026-05-13 | MIT OR Apache-2.0 | 1.93 | cible envisagée pour SC-03 et SC-04 ; aucun carnet fusionné ne l’emploie |

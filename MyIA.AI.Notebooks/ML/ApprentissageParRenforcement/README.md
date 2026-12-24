@@ -102,6 +102,8 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 | 06e | [RL-06e-GRPO-Depuis-Zero-Python](RL-06e-GRPO-Depuis-Zero-Python.ipynb) | python3 | GRPO depuis zéro : avantage relatif intra-groupe sans critic, clip PPO et pénalité KL contre la référence, portefeuille synthétique multi-graines | 45-50 min |
 | 06f | [RL-06f-SAC-Reel-Comparaison-Python](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | python3 | SAC réel avec Stable-Baselines3 : même environnement Pendulum-v1 que le jouet RL-06d, trois graines, évaluation déterministe, et comparaison chiffrée des deux étages (paramètres appris, budget de pas, temps mural, reward final) | 30-35 min |
 
+La lignée de 06 continue vers la [sous-série PostTraining](PostTraining/README.md) (RLPT-00 → 04) : reward model, PPO-RLHF, GRPO, DPO — la transposition du policy gradient et de GRPO à l'alignement des modèles de langage, dès ce palier.
+
 #### Autour de 07
 
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée |
