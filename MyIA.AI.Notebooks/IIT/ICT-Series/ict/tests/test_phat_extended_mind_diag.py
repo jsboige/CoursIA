@@ -93,8 +93,12 @@ def test_results_json_synchro_avec_run(diag):
     assert committed["verdict"] == diag["verdict"]
     assert committed["gate_P0_reproduction"] == diag["gate_P0_reproduction"]
     for key in ("H1_nopin", "H2_scan_k", "H3_power", "H4_decomposition"):
-        assert committed["hypotheses"][key] == pytest.approx(
-            diag["hypotheses"][key]), key
+        attendu, obtenu = committed["hypotheses"][key], diag["hypotheses"][key]
+        assert set(attendu) == set(obtenu), key
+        # Champ par champ : pytest.approx refuse un dictionnaire dont une
+        # valeur est une liste (H2_scan_k porte la liste des medianes).
+        for champ, valeur in attendu.items():
+            assert valeur == pytest.approx(obtenu[champ]), f"{key}.{champ}"
     assert [r["rho"] for r in committed["repro_rows"]] == pytest.approx(
         [r["rho"] for r in diag["repro_rows"]])
     assert committed["power_rhos"] == pytest.approx(diag["power_rhos"])

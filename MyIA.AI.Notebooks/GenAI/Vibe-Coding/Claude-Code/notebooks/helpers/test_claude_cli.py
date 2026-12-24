@@ -77,18 +77,20 @@ def test_verify_installation_false_when_not_in_path(monkeypatch):
 
 
 def test_verify_installation_true_when_in_path(monkeypatch):
-    # Hermetic: mock BOTH layers -- shutil.which resolves the binary AND
-    # subprocess.run answers -- so the verdict never depends on a real CLI
-    # installed on the host running the suite (#15672).
+    # Hermetic: mock BOTH layers -- shutil.which resolves the binary AND the
+    # helper that runs it answers -- so the verdict never depends on a real CLI
+    # installed on the host running the suite (#15672). The helper wraps
+    # subprocess.Popen, so patching subprocess.run would leave a real launch.
     monkeypatch.setattr(claude_cli.shutil, "which", lambda cmd: "/usr/local/bin/claude")
+    calls = []
 
-    class _FakeOk:
-        returncode = 0
-        stdout = "1.0.100 (Claude Code)\n"
-        stderr = ""
+    def _fake_run(cmd, timeout, **kwargs):
+        calls.append(cmd)
+        return "1.0.100 (Claude Code)\n", "", 0
 
-    monkeypatch.setattr(claude_cli.subprocess, "run", lambda *a, **k: _FakeOk())
+    monkeypatch.setattr(claude_cli, "_run_with_timeout", _fake_run)
     assert claude_cli.verify_installation() is True
+    assert calls and calls[0][-1] == "--version"
 
 
 def test_verify_installation_false_when_run_fails(monkeypatch):
@@ -97,13 +99,15 @@ def test_verify_installation_false_when_run_fails(monkeypatch):
     # shutil.which alone.
     monkeypatch.setattr(claude_cli.shutil, "which", lambda cmd: "/usr/local/bin/claude")
 
-    class _FakeFail:
-        returncode = 127
-        stdout = ""
-        stderr = "command failed"
+    calls = []
 
-    monkeypatch.setattr(claude_cli.subprocess, "run", lambda *a, **k: _FakeFail())
+    def _fake_run(cmd, timeout, **kwargs):
+        calls.append(cmd)
+        return "", "command failed", 127
+
+    monkeypatch.setattr(claude_cli, "_run_with_timeout", _fake_run)
     assert claude_cli.verify_installation() is False
+    assert calls, "la commande n'a pas ete lancee"
 
 
 # --------------------------------------------------------------------------
