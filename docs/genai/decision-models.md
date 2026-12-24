@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Modèles de décision — relevé et shortlist (issue #18204, Pli 1)
 
@@ -142,6 +142,9 @@ L'entrée « Jev 1.13 » (59.22) qui domine ce palier dans l'index brut est un `
 | StartLux-Decision v1.1 4B | 4.66 B | 54.80 | startlux-models/StartLux-Decision-v1.1-4B-Instant | Qwen/Qwen3.5-4B | **cc-by-nc-4.0** |
 | Perplexity Decider Flash v1.2 (4B) | 4.54 B | 54.29 | perplexity-ai/pplx-decider-flash-v1.2 | Qwen/Qwen3.5-4B | apache-2.0 |
 | Jeffan-4B-2010 | 4.21 B | 52.21 | tattrongvu/Jeffan-4B-2010 | Qwen/Qwen3.5-4B | apache-2.0 |
+| SenseNova-Decision-4B | 4.55 B | — | sensenova/SenseNova-Decision-4B | Qwen/Qwen3.5-4B | apache-2.0 |
+
+**Candidat non classé — SenseNova-Decision-4B (entrée du 23/12/2026, #34181).** Ce modèle n'est pas présent dans l'index vivant : `data/index.json` généré le 2026-12-21T21:31:30Z (406 modèles, relu le 23/12 par `decision_index_report.py --licenses --top 5`, même horodatage) porte 0 occurrence de `sensenova`. Les seuls chiffres disponibles sont ceux de l'éditeur, qui ne sont pas des scores d'index : Vision Public 79,02 et Text Public 75,80 sur la suite publique Decision Index 0.4.1, plus localisation RefCOCO/+/g Acc@0.5 90,97 % et vidéo Video-187 84,14 %. `balanced_skill` est calculé sur des tests privés et `public_skill` est corrigé du hasard banc par banc : aucun de ces deux nombres n'est comparable aux scores d'éditeur ci-dessus. Présentation notée : carte complète, `inference.py`, exemples `examples/en/`, limites documentées. Voie de service : HTTP dédié (`localhost:18777`) ou moteur C++ llama.cpp — **pas vLLM** : le modèle ne produit pas de texte libre, il rend un JSON de probabilités et de localisations en un seul passage avant. Licence apache-2.0 pour le dépôt et pour la base `Qwen/Qwen3.5-4B`. Statut : **non mesuré chez nous** — aucune tranche de suite publique, latence ni pic VRAM n'ont encore été relevés ; la mesure locale et l'évaluation advisory du Pli 3 attendent une lane d'exécution nommée par le coordinateur.
 
 #### Palier 9-12B
 
