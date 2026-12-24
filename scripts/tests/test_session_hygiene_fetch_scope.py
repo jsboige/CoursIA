@@ -108,6 +108,8 @@ def test_le_fetch_de_l_organe_ne_porte_que_sur_origin_main(monkeypatch, tmp_path
 
     assert captured, "check_fetch n'a lance aucun fetch"
     argv = captured[0]
+    # `check_fetch` lance son propre `git fetch` : il n'emporte aucun chemin,
+    # donc pas de `core.quotePath` (#30957) -- et son argv reste lisible.
     assert argv[:2] == ["git", "fetch"], argv
     assert "origin" in argv, argv
     assert "main" in argv, f"le fetch doit nommer la branche comparee : {argv}"

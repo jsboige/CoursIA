@@ -527,7 +527,7 @@ class TestCodeCellOnlyExercise:
         but carries a multi-line skeleton (no ``# TODO``/``pass``/``return
         None``) escaped STUB_PATTERNS and the ``<= 1 effective code-line``
         rule, so it was under-counted. Regression for
-        ``Search-11-Metaheuristics`` cell 43 (``# A COMPLETER`` + truncated
+        ``Search-11-Metaheuristics-Python`` cell 43 (``# A COMPLETER`` + truncated
         ``problem_profit = Problem(`` skeleton).
         """
         nb = _write_nb(
@@ -1308,6 +1308,16 @@ class TestCorpusScope:
             # Canon #31806 : the generated artifact carries its series prefix;
             # the exact-stem form `^notebook-generated$` no longer matches it.
             "SemanticKernel-99-Notebook-Generated-Python",
+            # Canon #31814 (companions QCPartner/QCProjet, serie 4/4) : the
+            # rename moved "Research" mid-stem, so the token patterns above
+            # stopped matching -- these artifacts would re-enter the
+            # pedagogical corpus (measured: 8 notebooks flipped).
+            "QCPartner-01-Research-Archive-Python",
+            "QCPartner-01-Research-Archive-Python_en",
+            "QCPartner-02-Research-Robustness-Python",
+            "QCPartner-02-Research-Robustness-Python_en",
+            "QCProjet-01-Research-Robustness-Python",
+            "QCProjet-01-Quantbook-Composite-Research-Python",
         ],
     )
     def test_execution_artifacts_are_out_of_corpus(self, tmp_path, stem):
@@ -1956,7 +1966,7 @@ class TestGenericNoneAssignGate15713:
     @pytest.mark.parametrize(
         "source",
         [
-            # Search-03-Informed c4 -- a complete ``class Node`` whose only
+            # Search-03-Informed-Python c4 -- a complete ``class Node`` whose only
             # ``= None`` hit is a CONTINUED SIGNATURE DEFAULT. STUB_PATTERNS
             # [10] is multiline-anchored and ``\s`` folds the newline, so the
             # bare pattern fired on the parameter line (#15688, measured at
@@ -2101,7 +2111,7 @@ class TestD01UnpairedHeaders:
         )
 
     def test_no_exercise_notebook_has_zero_declared_instances(self, tmp_path):
-        """R05b (05b-Stockage-Vectoriel-Serveur) has no exercise word at all --
+        """R05b (RAG-05b-Stockage-Vectoriel-Serveur-Python) has no exercise word at all --
         a demonstration of method. It must render 0 count AND 0 declared
         instances, so it is distinguishable from the CSK detached-headings case.
         """

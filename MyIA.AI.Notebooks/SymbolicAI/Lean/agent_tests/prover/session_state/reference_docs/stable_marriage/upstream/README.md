@@ -52,7 +52,7 @@ upstream/
 | Preferences | Incomplete (subset of opposite side, includes `acceptable` filter) | **Total bijective** (each side ranks all of opposite — simplified) |
 | Namespace | `StableMarriageLean` | `StableMarriage` |
 | Stability definition | Allows individually-irrational matches | Bijection on `Fin n` |
-| Module split | `Basic.lean` + `GaleShapley.lean` + `Lemmas.lean` + `Properties.lean` (4 files) | `Definitions.lean` + `GSState.lean` + `Lemmas.lean` + `GaleShapley.lean` (4 files) |
+| Module split | `Basic.lean` + `GaleShapley.lean` + `Lemmas.lean` + `Properties.lean` | `Definitions.lean` + `GSState.lean` + `Lemmas.lean` + `GaleShapley.lean` |
 
 The **structural patterns** of the proofs transfer; the **exact lemma names + signatures** need adaptation for total bijective preferences.
 

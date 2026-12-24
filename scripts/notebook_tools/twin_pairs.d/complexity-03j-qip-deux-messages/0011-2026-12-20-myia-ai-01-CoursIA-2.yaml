@@ -1,0 +1,23 @@
+date: '2026-12-20'
+by: myia-ai-01:CoursIA-2
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: ffa60120e2886a7fe44ba9a6f52df9eba4ce2efc
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 66a67a8e5cfcedf75020e85fabf3ea82b1f1495d9b4a860b495ea9fe546d6519
+reason: 'Portage du §3g cote C# (#32318) : les deux carnets ont ete relus apres re-execution
+  complete du jumeau C# (noyau .net-csharp, 23 cellules de code, 0 erreur).
+  CONVENTION DES DUREES -- les trois chiffres qui decrivent cette execution ne mesurent
+  pas la meme grandeur : 1943,4 s est le temps mur de la commande papermill (journal
+  d''execution, noyau et ecriture compris) ; 1939,1 s est `metadata.papermill.duration`
+  du carnet commite, mesure entre `start_time` et `end_time` (noyau seul) ; 1931,5 s est
+  la somme des cellules, imprimee par la cellule de duree du carnet (compteur interne).
+  Aucun de ces trois nombres n''est faux, aucun ne se deduit des deux autres, et la
+  somme des cellules n''est pas mesurable par cellule ici (les cellules ne portent pas
+  `metadata.papermill.execution_time`) : c''est le compteur interne du carnet qui la
+  donne. Les 2764 s de l''attestation 0008 portaient sur une execution anterieure et
+  distincte (2026-12-17), non sur celle-ci.
+  Les deux cotes portent les trois cellules de la §3g ; les copies de la borne (612/628/748)
+  et du Lemme 3.8 (799/2218/4348) coincident a l''identique, les copies du temoin
+  different (78/76/75 cote Python, 87/87/81 cote C#) -- divergence declaree pour le
+  §3f, chaque solveur rendant un sommet different de la face optimale.'
+audit_kind: manual

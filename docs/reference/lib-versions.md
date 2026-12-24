@@ -1,6 +1,6 @@
 # Versions de bibliotheques chargees par les carnets
 
-> REFERENCE — vivante — dernière révision 2026-12-14
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 Organe : `scripts/notebook_tools/check_lib_versions.py` — manifeste :
 `scripts/notebook_tools/lib_versions_manifest.json` — issue : #23073.
@@ -120,7 +120,7 @@ donc relevee dans les sorties, et non dans les lignes d'epinglage :
   "ecosystem": "observed",
   "observe_outputs": true,
   "canonical_by_series": [
-    { "series": "RL", "canonical": "2.13.0" },
+    { "series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0" },
     {
       "series": "ML/DataScienceWithAgents/04-Vision",
       "canonical_source": "artifact",
@@ -133,9 +133,10 @@ donc relevee dans les sorties, et non dans les lignes d'epinglage :
 Deux mecanismes cohabitent :
 
 - **`canonical_by_series`** — la version attendue peut differer d'une serie a
-  l'autre. Le **prefixe le plus long** gagne (`RL/PostTraining` decrit une
-  sous-serie plus fine que `RL`), et la frontiere d'un prefixe est un
-  **segment** : `RL` ne couvre pas `RLance`. Une serie non couverte retombe
+  l'autre. Le **prefixe le plus long** gagne
+  (`ML/ApprentissageParRenforcement/PostTraining` decrit une sous-serie plus
+  fine que `ML/ApprentissageParRenforcement`), et la frontiere d'un prefixe est un
+  **segment** : `ML` ne couvre pas `ML.Net`. Une serie non couverte retombe
   sur la canonique unique de la bibliotheque.
 - **`canonical_source: "artifact"`** — la version est lue dans un artefact de
   la serie au moment de l'execution (`torch==2.14.0` dans le `requirements.txt`

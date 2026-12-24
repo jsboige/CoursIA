@@ -193,7 +193,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
           "title": "OpenAI TTS - Synthese Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -206,7 +206,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
           "title": "OpenAI Whisper STT - Reconnaissance Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -219,7 +219,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
           "title": "Whisper Local - Transcription GPU avec faster-whisper",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -419,7 +419,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
+          "path": "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb",
           "title": "Docteur vs ChatGPT : Chatbot medical multi-agent",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -432,7 +432,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
+          "path": "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb",
           "title": "Duel Verbal : Barbie vs l'Âne de Shrek",
           "duration_minutes": 45,
           "kernel": "Python 3 (ipykernel)",
@@ -445,7 +445,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb",
+          "path": "GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb",
           "title": "Générateur de Recettes PDF",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -628,7 +628,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
+          "path": "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
           "title": "Surface d'attaque des outils MCP — le piège de la description",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -920,7 +920,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
           "title": "XTTS v2 - Clonage Vocal Zero-Shot",
           "duration_minutes": 45,
           "kernel": "Python 3",

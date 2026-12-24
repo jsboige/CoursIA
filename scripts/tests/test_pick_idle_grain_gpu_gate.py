@@ -3,7 +3,7 @@
 
 Le protocole (`docs/coordination/gpu-reservation.md`, section « Liaison
 picker <-> file #1454 ») prescrit depuis c.257 que le picker consulte
-`scripts/coordination/debt_ledger.py check_pending` AVANT de proposer un
+`scripts/coordination/ledger/debt_ledger.py check_pending` AVANT de proposer un
 grain GPU-bound. Le protocole l'annoncait ; le CODE ne le faisait pas
 (mesure 2026-10-27 : `git grep -n check_pending scripts/` ne renvoie que le
 ledger, ses tests et la documentation).

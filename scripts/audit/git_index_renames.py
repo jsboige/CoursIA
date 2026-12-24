@@ -130,7 +130,7 @@ def git_out(*args: str) -> str | None:
     """
     try:
         proc = subprocess.run(
-            ["git", *args], capture_output=True,
+            ["git", "-c", "core.quotePath=false", *args], capture_output=True,
             encoding="utf-8", errors="replace", check=False,
             timeout=GIT_TIMEOUT,
         )

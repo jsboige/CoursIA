@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA
+python_sha: cf3c998001a1a40c4e35ddef279099545c59e800
+csharp_sha: a48297a23863c1b16fe1e4db4bab2262d8846841
+content_python_sha: 0ed5c387dd864ba9977ee0e926a1d8c6c2df088110de792505f03ca8e278216b
+content_csharp_sha: b06c2a7da78311e72ee0ec06c978763039a63b969ca1f9c20b33c1f88fd3e876
+reason: 'Retouche de navigation sur les DEUX editions du jumeau (ligne ''Navigation
+  - palier lettre 04b'' ajoutee dans la cellule de liens de fin) pour le renommage
+  #28905 Chaines-17 -> Jauge/Jauge-04b ; meme ajout cote Python et cote C#, aucune
+  cellule de code ni sortie touchee ; parite preservee.'
+audit_kind: manual

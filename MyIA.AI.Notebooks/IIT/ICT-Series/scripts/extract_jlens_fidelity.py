@@ -1,8 +1,8 @@
 """Fidelite J-lens par taille (sous-grain (c) #8236).
 
-Applique un lens fitte localement (``fit_jlens_local.py``, C:/dev/jlens_fits,
-JAMAIS commite) aux PROMPT_SETS de calibration SAE et mesure l'accord
-lens-vs-modele aux profondeurs de calibration (frac 0.25/0.5) :
+Applique un lens fitte localement (``fit_jlens_local.py``, JAMAIS commite ;
+dossier : ``JLENS_FITS_DIR``, cf. ``jlens_dirs.py``) aux PROMPT_SETS de
+calibration SAE et mesure l'accord lens-vs-modele aux profondeurs de calibration (frac 0.25/0.5) :
 
   - ``overlap@10`` : |top10(lens) ∩ top10(modele)| / 10, moyen positions+prompts
   - ``rel_l2``     : ||lens - modele||_2 / ||modele||_2 (lignes positions)
@@ -34,6 +34,16 @@ Mode offload (modele > VRAM, ex 27B ~52 Go bf16 sur GPU 24+16 Go) :
       --lens-filename "qwen3.5-27b/jlens/Salesforce-wikitext/Qwen3.5-27B_jacobian_lens.pt" \
       --layers 16,32 --offload
 
+Mode NF4 (controle de quantification puis tailles > 9B, #8236) : poids d'origine
+compresses en quatre bits au chargement, une seule carte. La trace part dans
+``traces/nf4/`` : les registres bf16 ne la comptent pas comme une taille collectee,
+et :mod:`ict.nf4_calibration` dit ce que la quantification change.
+
+  python extract_jlens_fidelity.py --lens qwen3-5-9b --model Qwen/Qwen3.5-9B-Base \
+      --lens-repo neuronpedia/jacobian-lens \
+      --lens-filename "qwen3.5-9b-pt/jlens/Salesforce-wikitext/Qwen3.5-9B-Base_jacobian_lens.pt" \
+      --layers 8,16 --quant nf4
+
 La provenance publiee remplace le fit_stats local : attribution modele verifiee
 contre le nom de fichier, identite par sha256 de l'artefact telecharge,
 n_prompts porte par le lens lui-meme.
@@ -44,6 +54,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -52,8 +63,16 @@ if TYPE_CHECKING:
     import torch
 
 import numpy as np
+from jlens_dirs import jlens_fits_dir
 
-FITS_DIR = Path("C:/dev/jlens_fits")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ict.nf4_calibration import (  # noqa: E402
+    QUANTIZATIONS,
+    check_readout_quantization,
+    trace_directory,
+)
+
+FITS_DIR = jlens_fits_dir()
 TRACES_DIR = Path(__file__).resolve().parent.parent / "traces"
 EVAL_MAX_SEQ_LEN = 128
 SKIP_FIRST = 16
@@ -175,7 +194,20 @@ def main() -> None:
         "shard puis dispatch hooks ; jlens normalise les devices "
         "(transport/unembed suivent le residual)",
     )
+    ap.add_argument(
+        "--quant",
+        choices=QUANTIZATIONS,
+        default="bf16",
+        help="precision de lecture ; nf4 = quatre bits, trace rangee dans nf4/",
+    )
+    ap.add_argument(
+        "--out-dir",
+        default=str(TRACES_DIR),
+        help="dossier des traces bf16 (le sous-dossier nf4/ en derive)",
+    )
     args = ap.parse_args()
+    if args.quant == "nf4" and args.offload:
+        ap.error("--quant nf4 tient sur une seule carte : incompatible avec --offload")
 
     import jlens
     import torch
@@ -235,8 +267,12 @@ def main() -> None:
         eval_layers = list(lens.source_layers)
 
     device = torch.device("cuda")
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
+    check_readout_quantization(
+        getattr(AutoConfig.from_pretrained(args.model), "quantization_config", None),
+        args.quant,
+    )
     tok = AutoTokenizer.from_pretrained(args.model)
     if args.offload:
         # Mesure 2026-10-02 (po-2023, GPU 24+16 Go, commit libre ~57 Go) : tous
@@ -264,7 +300,6 @@ def main() -> None:
         from accelerate.utils import set_module_tensor_to_device
         from huggingface_hub import snapshot_download
         from safetensors import safe_open
-        from transformers import AutoConfig
 
         snap = Path(snapshot_download(args.model, local_files_only=True))
         cfg = AutoConfig.from_pretrained(args.model)
@@ -354,6 +389,11 @@ def main() -> None:
             + " ".join(f"{k}={v}" for k, v in sorted(repartition.items())),
             flush=True,
         )
+    elif args.quant == "nf4":
+        from nf4_loading import load_nf4_by_shard, quantized_linear_counts
+
+        hf_model = load_nf4_by_shard(args.model)
+        print(f"[quant] couches lineaires {quantized_linear_counts(hf_model)}", flush=True)
     else:
         hf_model = AutoModelForCausalLM.from_pretrained(
             args.model, dtype=torch.bfloat16, device_map=device
@@ -406,6 +446,9 @@ def main() -> None:
             )
 
     arrays["meta_model"] = np.array([ord(c) for c in args.model], dtype=np.int16)
+    arrays["meta_quantization"] = np.array(
+        [ord(c) for c in args.quant], dtype=np.int16
+    )
     arrays["meta_layers"] = np.array(eval_layers, dtype=np.int64)
     arrays["meta_lens_sha256"] = np.array(
         [ord(c) for c in lens_sha[:16]], dtype=np.int16
@@ -425,8 +468,9 @@ def main() -> None:
     arrays["meta_skip_first"] = np.array([SKIP_FIRST], dtype=np.int64)
     arrays["meta_n_eval"] = np.array(n_eval_per_set, dtype=np.int64)
 
-    TRACES_DIR.mkdir(parents=True, exist_ok=True)
-    out = TRACES_DIR / f"calib_jlens_{args.lens}.npz"
+    out_dir = trace_directory(args.out_dir, args.quant)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"calib_jlens_{args.lens}.npz"
     np.savez_compressed(out, **arrays)
     print(f"[out] {out} ({out.stat().st_size / 1024:.1f} KiB)", flush=True)
     print("EXTRACT_OK", flush=True)

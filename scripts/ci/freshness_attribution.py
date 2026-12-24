@@ -52,7 +52,7 @@ def _git(repo: Path | str, *args: str, timeout: int = 120) -> tuple[int, bytes]:
     """Lance `git -C <repo> <args>` et rend `(rc, sortie)` sans jamais lever."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
             capture_output=True, timeout=timeout)
     except (OSError, subprocess.SubprocessError):
         return 1, b""

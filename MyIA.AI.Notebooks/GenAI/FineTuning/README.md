@@ -111,10 +111,10 @@ Les deux séries se suivent : faire FineTuning d'abord pour la pratique, puis Po
 | Série | Ce qu'elle apporte | Détails |
 |-------|-------|---------|
 | **[GenAI/PostTraining](../PostTraining/README.md)** | La math derrière le loss | Série sœur : SFT, DPO, GRPO et RLVR traités en profondeur. FineTuning donne les recettes, PostTraining dit pourquoi elles fonctionnent. |
-| **[RL — RL-05 MDP / Q-Learning](../../RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb)** | Les fondations policy/value | Le socle Bellman et Q est réutilisé par tout post-training. |
-| **[RL — RL-06c PPO from scratch](../../RL/RL-06c-PPO-Depuis-Zero-Python.ipynb)** | L'optimiseur du RLHF | PPO écrit pas à pas, y compris dans sa forme appliquée au post-training. |
-| **[RL — RL-09 offline RL](../../RL/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)** | SFT comme behavior cloning | DPO comme apprentissage de préférences hors ligne, avec sa contrainte de support. |
-| **[RL — RL-10 reward shaping](../../RL/RL-10-Reward-Shaping-Curriculum-Python.ipynb)** | Le modèle de récompense | Le reward shaping comme récompense apprise, et le reward hacking qu'il préfigure. |
+| **[RL — RL-05 MDP / Q-Learning](../../ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb)** | Les fondations policy/value | Le socle Bellman et Q est réutilisé par tout post-training. |
+| **[RL — RL-06c PPO from scratch](../../ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb)** | L'optimiseur du RLHF | PPO écrit pas à pas, y compris dans sa forme appliquée au post-training. |
+| **[RL — RL-09 offline RL](../../ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb)** | SFT comme behavior cloning | DPO comme apprentissage de préférences hors ligne, avec sa contrainte de support. |
+| **[RL — RL-10 reward shaping](../../ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb)** | Le modèle de récompense | Le reward shaping comme récompense apprise, et le reward hacking qu'il préfigure. |
 
 ### Ressources
 

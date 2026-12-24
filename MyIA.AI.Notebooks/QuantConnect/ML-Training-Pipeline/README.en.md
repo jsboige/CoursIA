@@ -8,24 +8,24 @@ All notebooks in this directory are **(c) standalone research** — independent 
 
 | Notebook | Topic | Type |
 |----------|-------|------|
-| `ML-Research-Template.ipynb` | Template for ML research | (c) |
-| `m3_har_asymmetric_semivariance.ipynb` | M16 — Asymmetric HAR, debiased: does the signal survive outside the bias? | (c) |
-| `research_what_dl_can_predict.ipynb` | What DL can predict in finance | (c) |
-| `research_l1_tsmom.ipynb` | L1 TSMOM — time-series momentum baseline (NO BEATS) | (c) |
-| `research_l2_dual_momentum.ipynb` | L2 Cross-sectional + dual momentum (NO BEATS) | (c) |
-| `research_l3_trend.ipynb` | L3 Trend long-horizon — directional LSTM (NO BEATS) | (c) |
-| `research_l4_decision_transformer.ipynb` | L4 Decision Transformer (NO BEATS under the causal protocol, #21187) | (c) |
-| `xrp_dt_foldwise_research.ipynb` | XRP Decision Transformer: fold-wise §C validation (per-bucket verdicts) | (c) |
-| `hmm_alpha_research.ipynb` | Gaussian HMM for alpha trading (Broad Ch6 Ex4) | (c) |
-| `hmm_alpha_dm_research.ipynb` | HMM-alpha: strict Diebold-Mariano test validation (50 bps stress, INCONCLUSIVE) | (c) |
-| `m4_dlinear_vol_research.ipynb` | DLinear-vol: linear DL vs HAR (pure forecasts) | (c) |
-| `m5_hmm_regime_research.ipynb` | HMM regime-switching HAR: when structural sophistication hurts | (c) |
-| `m9_tft_vol_research.ipynb` | TFT (Temporal Fusion Transformer): the failure of over-parameterization | (c) |
-| `m11e_ensemble_research.ipynb` | HAR-Kelly ensemble: dilution confirmed (3rd failure axis) | (c) |
-| `m12_har_rv_j_research.ipynb` | HAR-RV-J: jump decomposition (Andersen-Bollerslev-Diebold 2007) | (c) |
-| `m15_lstm_rv_research.ipynb` | Log-LSTM RV: sequential memory for realized variance | (c) |
-| `m4_dlinear_vol_sc_validation.ipynb` | M4 — DLinear-vol: §C registry entry (multi-seed conjunction + DM `loss_fn="linear"`) | (c) |
-| `m15_lstm_rv_sc_validation.ipynb` | M15 — LSTM RV: §C registry entry (2nd §C entry, same protocol) | (c) |
+| `QCPipeline-01-ML-Research-Template-Python.ipynb` | Template for ML research | (c) |
+| `QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb` | M16 — Asymmetric HAR, debiased: does the signal survive outside the bias? | (c) |
+| `QCPipeline-03-What-DL-Can-Predict-Python.ipynb` | What DL can predict in finance | (c) |
+| `QCPipeline-04-L1-TSMOM-Python.ipynb` | L1 TSMOM — time-series momentum baseline (NO BEATS) | (c) |
+| `QCPipeline-05-L2-Dual-Momentum-Python.ipynb` | L2 Cross-sectional + dual momentum (NO BEATS) | (c) |
+| `QCPipeline-06-L3-Trend-Python.ipynb` | L3 Trend long-horizon — directional LSTM (NO BEATS) | (c) |
+| `QCPipeline-07-L4-Decision-Transformer-Python.ipynb` | L4 Decision Transformer (NO BEATS under the causal protocol, #21187) | (c) |
+| `QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb` | XRP Decision Transformer: fold-wise §C validation (per-bucket verdicts) | (c) |
+| `QCPipeline-09-HMM-Alpha-Research-Python.ipynb` | Gaussian HMM for alpha trading (Broad Ch6 Ex4) | (c) |
+| `QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb` | HMM-alpha: strict Diebold-Mariano test validation (50 bps stress, INCONCLUSIVE) | (c) |
+| `QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb` | DLinear-vol: linear DL vs HAR (pure forecasts) | (c) |
+| `QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb` | HMM regime-switching HAR: when structural sophistication hurts | (c) |
+| `QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb` | TFT (Temporal Fusion Transformer): the failure of over-parameterization | (c) |
+| `QCPipeline-14-M11e-Ensemble-Research-Python.ipynb` | HAR-Kelly ensemble: dilution confirmed (3rd failure axis) | (c) |
+| `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb` | HAR-RV-J: jump decomposition (Andersen-Bollerslev-Diebold 2007) | (c) |
+| `QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb` | Log-LSTM RV: sequential memory for realized variance | (c) |
+| `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` | M4 — DLinear-vol: §C registry entry (multi-seed conjunction + DM `loss_fn="linear"`) | (c) |
+| `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` | M15 — LSTM RV: §C registry entry (2nd §C entry, same protocol) | (c) |
 
 Full classification: [docs/qc/qc-strategies-status.md](../../../docs/qc/qc-strategies-status.md)
 
@@ -448,12 +448,12 @@ Systematic evaluation of trading signal generation approaches, 7 hard discipline
 
 | Rung | Model | Approach | Verdict | Key metric | Doc |
 |------|-------|----------|---------|------------|-----|
-| L1 | TSMOM | Time-series momentum | NO BEATS | net Sharpe -2.26 to -2.56 (costs kill the signal) | `docs/L1_tsmom.md` |
-| L2 | CS+DM | Carry + dual momentum | NO BEATS | best CS 252d delta -0.153 | `docs/L2_dual_momentum.md` |
-| L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, median AUC 0.509, 300 combos | `results/l3_trend_long_horizon/` |
-| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, median AUC 0.496, 104 combos, causal protocol (#21187, #21584); the former 24/26 (AUC 0.558) came from a test return-to-go drawn from realized future returns | `docs/L4_decision_transformer.md` |
+| L1 | TSMOM | Time-series momentum | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold; costs weigh (252d: 0.55 gross, 0.38 net) | `docs/L1_tsmom.en.md` |
+| L2 | CS+DM | Cross-sectional + dual momentum | NO BEATS | best CS 252d delta -0.31 | `docs/L2_dual_momentum.en.md` |
+| L3 | Trend | Regime + trend long-horizon | INCONCLUSIVE | 1/75 signal, median AUC 0.509, 300 combos | `docs/L3_trend_long_horizon.md` |
+| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/25 signal, median AUC 0.496, 100 combos measured out of 104 launched (VIX has no volume), causal protocol (#21187, #21584); the former 24/26 (AUC 0.558) came from a test return-to-go drawn from realized future returns | `docs/L4_decision_transformer.md` |
 | L5 | Vol-targeted composite | Trend filter + 10% vol-targeting on S7 composite | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
-| (side) | PatchTST | Forecast-based (return prediction) — mislabeled "L5" before 2026-06-12 | NO BEATS | 0/26, median AUC 0.501 | `results/l5_patchtst/` |
+| (side) | PatchTST | Forecast-based (return prediction) — mislabeled "L5" before 2026-06-12 | NO BEATS | 0/26, median AUC 0.501 | results not committed |
 
 **Key findings**:
 
@@ -461,7 +461,7 @@ Systematic evaluation of trading signal generation approaches, 7 hard discipline
 2. **Trend overlays are systematically destructive** on this universe/period: L1, L2, L3 all NO BEATS, and the L5 ablation isolates the 12-1 TSMOM filter as the cause of its deficit (-0.260 alone vs -0.025 for vol-targeting alone).
 3. **Vol-targeting is a risk tool, not alpha**: L5's 10% vol-target hits its risk objective (realised vol 10.3% vs 16.6%, reduced MaxDD) at ~zero Sharpe cost. Keep it as a risk overlay on a candidate strategy, not as a signal (the S3 and S4 v2 candidates meant here were removed on 2026-10-20, #21633).
 
-Results: `scripts/results/{l1_tsmom,l2_dual_momentum,l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted,l5_patchtst}/results.json`. The extended DT multi-seed and its QC Cloud migration, planned after its BEATS, are moot since the causal re-measurement.
+Results committed to the repository: `scripts/results/{l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted}/results.json`. Those of L1, L2 and PatchTST are not. The extended DT multi-seed and its QC Cloud migration, planned after its BEATS, are moot since the causal re-measurement.
 
 ## Reproducibility
 
@@ -486,7 +486,7 @@ Ce pipeline matérialise **l'empirisme honnête appliqué au ML financier** : pl
 ### Prochaines étapes
 
 1. **Reproduire les verdicts** : cloner le repo, installer les dépendances (`Dependencies` ci-dessus), lancer `python scripts/dry_run_validation.py` pour valider le pipeline CPU, puis relancer M15 sur les données du pipeline (`python scripts/m15_lstm_rv.py`) et retrouver son NO BEATS §C. Les scripts S3/S4 restent disponibles (`python scripts/s3_hmm_regime.py`, `--witness` pour le témoin de fuite) comme études de cas de lecture du futur.
-2. **Bilan L4 Decision Transformer** : NO BEATS sous protocole causal (0/26 avec signal, AUC médian 0.496, #21187). Le BEATS panel @10bps (24/26) venait d'un return-to-go de test tiré des rendements futurs réalisés ; le carnet `research_l4_decision_transformer.ipynb` refait la mesure en fermant cette porte (#21584).
+2. **Bilan L4 Decision Transformer** : NO BEATS sous protocole causal (0/25 avec signal, AUC médiane 0.496, #21187). Le BEATS panel @10bps (24/26) venait d'un return-to-go de test tiré des rendements futurs réalisés ; le carnet `QCPipeline-07-L4-Decision-Transformer-Python.ipynb` refait la mesure en fermant cette porte (#21584).
 3. **Migration QC Cloud** : les modèles du pipeline sont des modèles research standalone (type (c), données yfinance) ; aucun n'a aujourd'hui de BEATS confirmé. Un modèle qui en obtiendrait un passerait ensuite dans un `QCAlgorithm` (cf. `../projects/` et la série QC-Py).
 4. **Surveiller la thermal safety** : tout training GPU doit passer par `shared/gpu_training.py` (MAX_TEMP=80C, AMP) — le repo RTX 3090/4090 a déjà subi des throttling thermiques.
 5. **Consulter le REGISTRY** : [`REGISTRY.md`](REGISTRY.md) catalogue les 70+ checkpoints par stage (-1/0/1/2) avec verdict BEATS/FAIL/MIXED et l'audit Anti-Bias.

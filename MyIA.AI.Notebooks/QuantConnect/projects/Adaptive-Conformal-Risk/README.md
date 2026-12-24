@@ -90,7 +90,7 @@ Mesures antérieures, sur d'autres projets QC et d'autres fenêtres. Le code act
 | Sharpe | **0.449** | 2018-2025, IBKR frais réels (#1630-aligned) |
 | CAGR | 11.5 % | 2018-2025, IBKR |
 | MaxDD | 22.5 % | 2018-2025, IBKR |
-| PSR | 12.5 % (non significatif) | 2018-2025, IBKR |
+| PSR | 12.5 % (probabilité que le vrai Sharpe dépasse 1, [lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) | 2018-2025, IBKR |
 | Sharpe (préalable, sans frais) | 0.604 | 2015-2026, modèle de frais par défaut (négligeable) |
 
 **Caveat #1630 (vérifié 2026-06-23).** Deux constats : (a) le rééquilibrage mensuel à faible rotation + le vol-targeting ACI rendent la couverture **résistante aux frais** (0.449 avec IBKR n'est que modérément inférieur à 0.604 sans frais, et une bonne part de cet écart tient à la fenêtre alignée plus exigeante) — ce qui confirme le discriminateur *realized-turnover* du #1630 ; (b) **mais l'univers est lourd en Mag7** (AAPL/MSFT/NVDA/AMZN/TSLA = 5 des 7 Mag7), donc le Sharpe relève pour l'essentiel de la dérive de survivance Mag7 plutôt que de la valeur marginale de la couche conforme (même classe de caveat qu'EMATrend). Analyse complète : `docs/qc/qc-comparative-backtests.md` finding #38 (See #1630).

@@ -327,7 +327,8 @@ def _render(template: str, values: dict[str, str]) -> str:
 def _github_context(api_url: str, pr_number: int, event_base: str) -> dict[str, str]:
     """Le contexte `github` d'un evenement `pull_request`."""
     return {
-        "github.event.pull_request.number": str(pr_number),
+        # Le numero vient de l'evenement de PR, ou de l'entree d'une relance manuelle.
+        "github.event.pull_request.number || inputs.pr_number": str(pr_number),
         "github.event.pull_request.base.sha": event_base,
         "github.token": "fake-token",
         "github.repository": "o/r",

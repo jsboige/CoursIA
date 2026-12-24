@@ -40,6 +40,25 @@ from fast_lane_registry import (  # noqa: E402
 )
 import fast_lane_registry  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _isolate_verdict_cache(monkeypatch, tmp_path):
+    """Chaque test recoit un `RUNNER_TEMP` neuf : le cache de verdicts
+    (#27012 point 2b) ne doit jamais fuir d'un test a l'autre.
+
+    Les cles de cache sont derivees d'un `git` mocke qui rend une constante
+    (`"sha"` / `"deadbeef"`), donc deux tests different peuvent produire la
+    MEME cle ; un PASS mis en cache par l'un serait reutilise par l'autre et
+    ferait passer un garde qui doit echouer (mesure : `canonique-bloquant`
+    rendu `success` au lieu de `failure` dans
+    `test_mixed_emission_absorbed_is_canonical_and_blocking`, et
+    `cmd-scan` jamais appelle dans `test_pre_argv_success_chains_into_the_scan`).
+    En CI comme en local, `RUNNER_TEMP` est partagé par tous les tests d'un
+    meme job : l'isolation doit donc etre PAR TEST, pas par job.
+    """
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+
+
 # Lot PILOTE absorbe a l'etape 3 de #12856 (programme #12567) : comparaison
 # conclue pour ces neuf gardes -- job renomme byte-identique au `guard.name`
 # + declencheur `pull_request` retire du workflow source dans le meme commit.
@@ -87,6 +106,10 @@ PILOT_ABSORBED_LOT_12856 = frozenset({
     # gardes de la tranche 1, dont le workflow portait `pull_request`
     # avant absorption.
     "check-nav-coverage (advisory, #24224)",
+    # DOUZIEME garde du lot pilote absorbe (#25510, 2026-12-22) : le garde
+    # de perimetre, dans la voie du corps (`body_lane`) -- son workflow perd
+    # `pull_request` ET `pull_request_review` dans le meme commit.
+    "perimeter review guard (#11268)",
 })
 
 
@@ -677,7 +700,7 @@ def test_advisory_flags_match_the_source_workflows():
     assert "--strict" in by_name["prose-counts"].argv
     assert by_name["probeAddresses banner guard (main-repo notebooks)"].blocking is True
     assert by_name["!pip install HIGH delta guard (#6314)"].blocking is True
-    assert by_name["perimeter-review-guard"].blocking is True
+    assert by_name["perimeter review guard (#11268)"].blocking is True
     # 5 gardes ajoutees (extension 5 -> 10) -- bloquer par defaut
     assert by_name["No bare cross-dir #load in changed notebooks"].blocking is True
     assert by_name["check-navlinks"].blocking is True
@@ -690,10 +713,13 @@ def test_advisory_flags_match_the_source_workflows():
     assert by_name["self-hosted-runner-policy"].blocking is True
 
 
-def test_perimeter_registry_stays_on_its_dedicated_workflow():
-    """The registry route must remain tied to the live, body-aware owner."""
-    guard = {g.name: g for g in PILOT}["perimeter-review-guard"]
+def test_perimeter_registry_runs_in_the_body_lane():
+    """Le garde de perimetre vit dans le job qui ecoute `edited`, et bloque
+    sous son nom reel (#25510)."""
+    guard = {g.name: g for g in PILOT}["perimeter review guard (#11268)"]
     assert guard.source == "perimeter-review-guard.yml"
+    assert guard.body_lane is True
+    assert guard.absorbed is True
     assert guard.paths == []
     assert guard.blocking is True
     assert "scripts/check_pr_perimeter.py" in guard.argv
@@ -783,7 +809,7 @@ def test_non_iterate_guards_have_no_paths_placeholder():
     by_name = {g.name: g for g in PILOT}
     for name in ("probeAddresses banner guard (main-repo notebooks)", "!pip install HIGH delta guard (#6314)",
                  "Solution-leak HIGH delta (advisory, WARN phase, #8053)",
-                 "prose-counts", "perimeter-review-guard"):
+                 "prose-counts", "perimeter review guard (#11268)"):
         assert "{changed_paths}" not in by_name[name].argv, (
             f"{name} n'est pas iterates_paths mais porte le placeholder"
         )
@@ -1007,11 +1033,11 @@ def test_tranche1_guards_are_absorbed_and_pilot_is_not():
     pilote bloque sans preuve de comparaison, soit la tranche absorbee est
     neutralisee et son garde d'origine parti sans remplacement.
 
-    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les ONZE gardes
+    Lot PILOTE absorbe (#12856 etape 3, programme #12567) : les DOUZE gardes
     de PILOT_ABSORBED_LOT_12856 ont conclu leur comparaison -- job renomme
     byte-identique + declencheur `pull_request` retire dans le meme commit,
     pour les gardes a workflow ; absorption seule, pour le garde natif.
-    Le lot est EPINGLE par intention : absorber un douzieme garde PILOT sans
+    Le lot est EPINGLE par intention : absorber un treizieme garde PILOT sans
     mettre a jour cette liste (ni le checker d'identite) doit rougir ici --
     chaque absorption du pilote est un geste trace, pas un effet de bord."""
     assert TRANCHE1, "la tranche 1 est vide : ce test n'exerce plus rien"
@@ -1718,16 +1744,24 @@ def test_le_registre_passe_l_inventaire_et_la_baseline_du_ratchet():
     la liste de `paths` du test d'absorption ne les couvre pas.
     """
     guard = TRANCHE5[0]
-    assert "--inventory" in guard.argv, (
+    import run_testpaths_and_scripts_root_guards as combined_guard
+
+    assert guard.argv == [
+        "python",
+        "scripts/ci/run_testpaths_and_scripts_root_guards.py",
+    ], f"le garde doit lancer son wrapper fusionné, obtenu {guard.argv}"
+    testpaths_args = combined_guard.TESTPATHS_ARGS
+    assert "--inventory" in testpaths_args, (
         f"`{guard.name}` sans --inventory : les sens d'inventaire ne sont "
-        f"plus calcules et le ratchet de dette devient muet (argv={guard.argv})"
+        f"plus calcules et le ratchet de dette devient muet "
+        f"(args={testpaths_args})"
     )
-    assert "--baseline" in guard.argv, (
+    assert "--baseline" in testpaths_args, (
         f"`{guard.name}` sans --baseline : la dette connue redevient du "
         f"NOUVEAU et chaque PR rougit sur les findings deja enregistres"
     )
-    i = guard.argv.index("--baseline")
-    baseline_rel = guard.argv[i + 1]
+    i = testpaths_args.index("--baseline")
+    baseline_rel = testpaths_args[i + 1]
     assert baseline_rel == "scripts/tests/baseline_testpaths_inventory.json", (
         f"le ratchet doit lire la baseline de dette enregistree, obtenu "
         f"`{baseline_rel}`"
@@ -2374,8 +2408,6 @@ _TRANCHE33_PATHS = {
         "MyIA.AI.Notebooks/**/*.ipynb",
         "scripts/check_markdown_claims_output.py",
         "scripts/tests/test_check_markdown_claims_output.py",
-        "scripts/check_stale_claims.py",
-        "scripts/tests/test_check_stale_claims.py",
         "scripts/check_factual_mislabel.py",
         "scripts/tests/test_check_factual_mislabel.py",
         # #23394 : le quatrieme detecteur frere vit dans le meme job, donc son
@@ -2796,12 +2828,13 @@ def test_abstention_sans_merge_base_ne_lance_pas_le_detecteur(monkeypatch):
                         lambda repo, pr, header, body, dry: bodies.append(body))
     rc, _, failures = fast_lane.run_effects(guard, ctx, dry_run=True)
     assert rc == 0 and not failures
-    # #23394 : quatre detecteurs de prose partagent ce job depuis l'arrivee de
-    # `listing-coherence`. L'assertion porte sur le NOMBRE DE DETECTEURS, pas
-    # sur un 4 litteral : elle se lit contre le registre.
+    # #23394 : les detecteurs de prose partagent ce job depuis l'arrivee de
+    # `listing-coherence`. #33843 : le detecteur stale-claims est retire de
+    # la tranche 1b, il en reste trois. L'assertion porte sur le NOMBRE DE
+    # DETECTEURS, pas sur un litteral : elle se lit contre le registre.
     assert len(bodies) == len(guard.commenters), (
         "un sticky par detecteur, meme en abstention")
-    assert len(bodies) == 4, "les quatre detecteurs de prose de la tranche 1b"
+    assert len(bodies) == 3, "les trois detecteurs de prose de la tranche 1b"
     for body in bodies:
         assert "abstained" in body, f"corps d'abstention attendu, vu {body[:60]!r}"
 

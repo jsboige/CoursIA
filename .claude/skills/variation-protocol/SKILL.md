@@ -31,13 +31,13 @@ Le litmus LIGHT est le **cœur anti-gaming** (détail §7).
 
 ### GENRE — énumération CLOSE
 
-`lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `slides` · `docs` · `guard` · `refactor` · `ledger` · `readme` · `test` · `tooling` · `research-code`.
+`lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `notebook-rust` · `slides` · `docs` · `guard` · `refactor` · `ledger` · `readme` · `test` · `tooling` · `research-code`.
 
 **L'énumération se partitionne en deux, et la frontière porte G-VAR-1 :**
 
 | Classe | Genres | Ce qu'un grain y produit |
 |---|---|---|
-| **CONTENU** | `lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `slides` · `research-code` | une capacité, une preuve, un résultat, du matériel pédagogique — ce que le dépôt existe pour offrir |
+| **CONTENU** | `lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `notebook-rust` · `slides` · `research-code` | une capacité, une preuve, un résultat, du matériel pédagogique — ce que le dépôt existe pour offrir |
 | **META** | `guard` · `tooling` · `ledger` · `docs` · `readme` · `test` · `refactor` | l'outillage, les garde-fous et la prose *autour* du contenu — nécessaire, jamais suffisant |
 
 **`slides`** : CONTENU si le grain écrit ou enrichit le deck ; sinon le genre du type de travail (gate CI de build → `guard`, script → `refactor`, convertisseur → `tooling`).
@@ -68,7 +68,7 @@ Le litmus LIGHT est le **cœur anti-gaming** (détail §7).
 
 **Exception MED/DEEP mesurable (#14357)** : deux grains consécutifs d'un même genre LIGHT sont autorisés **ssi** (i) le **second** est MED ou DEEP et (ii) les deux PRs ne partagent **aucun fichier**. Le critère est **mécanique, jamais jugé à la main, fail-CLOSED** (rendu par `variation_light_cap.py`, consommé par `variation_adjacency_guard.py`) — un run de ≥3 s'exempte seulement si **chaque paire adjacente** satisfait (i) et (ii).
 
-**Exemption de lane (#26988, décision user Q194 a du 16/11/2026)** : la lane désignée pour les organes de CI est **exempte de G-VAR-3** (liste unique : `G_VAR3_EXEMPT_LANES` dans l'organe) ; **G-VAR-1 et G-VAR-2 restent appliqués**.
+**Exemption de lane (#26988, décision Q194 a du 16/11/2026)**. La lane de CI désignée par `EXEMPT_LANES` de [`scripts/ci/variation_adjacency_decision.py`](../../../scripts/ci/variation_adjacency_decision.py) est **exempte de G-VAR-3**. **G-VAR-1 et G-VAR-2 restent appliqués**.
 
 ## 3. Merge-gate coordinateur (ai-01) — les dents (HARD)
 

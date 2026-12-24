@@ -5,3 +5,5 @@
   parity_level: semantic
   known_differences:
     - "Machine locale en C# BCL ; sémantique fondée calculée par la DLL Tweety réelle via IKVM 8.15, et trace assemblée par l'adaptateur C#."
+    - "Organisation des exercices (ecart mesure le 2026-12-19 par check_twin_alignment, declare par la lane myia-ai-01:vllm) : le C# ouvre une section « Exercices » et place ses trois exercices au fil du carnet, chacun apres la notion qu'il exerce ; le Python les place en fin de carnet. Les trois libelles sont les memes des deux cotes : le détecteur de période 3 ; une persuasion qui ne meurt jamais (presque) ; qui meurt, et comment ? L'organe compte 0 exercice cote C# et ne les apparie donc pas ; aucun exercice ne manque d'un cote."
+    - "Sections propres a un cote : « La sémantique fondée : un second contrat » n'existe que cote C# (la semantique fondee y est calculee par la DLL Tweety reelle via IKVM) ; « Le dialogue de grounding : l'organe de production, sur le même exemple » n'existe que cote Python."

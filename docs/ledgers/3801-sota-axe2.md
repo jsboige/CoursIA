@@ -879,7 +879,7 @@ Total .ipynb: 36
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/RL/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
 | Owner-lane | **po-2025 strict** (RL = lane Python du turf po-2025 ; reward-shaping bug #3360 closed 2026-07-02) |
 | Date audit | 2026-07-10 (c.403) |
 | Auditeur | `myia-po-2025:CoursIA` |
@@ -2925,6 +2925,28 @@ Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici 
 | SOTA Prong A | **SOTA-OK** | instrument exact, organe natif nommé, copie déclarée justifiée |
 | SOTA Prong B | **CONFORME** | problème non dégénéré (information imparfaite, 64 stratégies pures), témoin négatif et résultat négatif mesurés |
 
+## Entry #034 — Sudoku-11 Pumpkin Rust (owner myia-po-2026:CoursIA-2, #32244)
+
+| Métrique | Valeur |
+|----------|--------|
+| Famille | `MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb` — troisième backend CSP natif, en plus des jumeaux Choco Python/JPype et C#/IKVM |
+| Kernel | `evcxr` |
+| Owner-lane | `myia-po-2026:CoursIA-2` |
+| Date | 2026-12-22 |
+| PR | #33736 — issue #32244 |
+| Verdict agrégé | **SOTA-OK** — Pumpkin `pumpkin-solver` 0.5.0 exécuté réellement, sans backend de substitution |
+
+### Synthèse
+
+| Nb | Kernel | Outil SOTA | Verdict |
+|----|--------|------------|---------|
+| Sudoku-11-Choco-Rust | evcxr | Pumpkin `pumpkin-solver` 0.5.0, CSP Sudoku avec 81 variables et 27 contraintes `all_different` | **SOTA-OK** |
+
+- **EXEC_PROVED** : exécution complète Papermill, toutes les cellules de code avec sorties et `execution_count`, aucune erreur ; validation notebook au vert.
+- **Parité sémantique** : la grille de référence à 45 indices est identique dans les notebooks Python, C# et Rust ; contrôle automatisé `check_rust_conformance.py` : 1 entrée conforme, 0 divergence.
+- **Prong B** : la grille commune à 45 indices est explicitement un témoin facile, pas un benchmark de performance. La résolution est aussi exercée sur le corpus `Sudoku_Easy51.txt` (3/3) et `Sudoku_hardest.txt` (2/2), avec les durées mesurées affichées plutôt que comparées entre moteurs.
+- **Vérification indépendante** : domaine `[1, 9]`, lignes, colonnes, blocs 3×3 et conservation des indices validés sur la solution retournée.
+
 ## Cumul entries (registre axe-2 SOTA)
 
 Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Toute nouvelle entry doit etre ajoutee ici dans la meme PR (regle #14562).
@@ -2964,5 +2986,6 @@ Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Tout
 | 031 | GameTheory/13f-Ataraxos-Patron-Python (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (copie pédagogique déclarée) | #20435 |
 | 032 | GameTheory/13g-Ataraxos-Organe-Natif (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (organe natif invoqué, limite PerfectDou documentée) | #20446 |
 | 033 | GameTheory/13h-Ataraxos-DynamicDamping (1 nb) | po-2027 | 2026-10-21 | SOTA-OK 1/1 (instrument exact, résultat négatif mesuré) | #21824 — branche `feature/20408-13h-dynamic-damping` |
+| 034 | Sudoku-11 Pumpkin Rust (1 nb) | po-2026 | 2026-12-22 | SOTA-OK 1/1 (Pumpkin réel, corpus résolu) | #33736 — #32244 |
 
-**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **33** (vérifié le 2026-10-21 ; l'entrée #033 arrive avec le grain C de #20408 ; l'entrée #032 était arrivée avec #20446). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.
+**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **34** (vérifié le 2026-12-22 ; l'entrée #034 documente le nouveau jumeau Sudoku-11 Rust). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.

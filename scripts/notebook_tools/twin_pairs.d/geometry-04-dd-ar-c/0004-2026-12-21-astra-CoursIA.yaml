@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: astra:CoursIA
+python_sha: 7390741dc7ba84a6eef4d1796573f40058441ec0
+csharp_sha: 38cbe3377c8b2d07a5a5128864af2c40f6806bca
+content_python_sha: d98d189540e9f5d60914fc2ffbc1dcdeb6849d28a10c2df472f5b24b709f6b75
+content_csharp_sha: 1ddbf87d0f09ffdf6f0d04f9b05d114c7a32a941b32f41edc5d42dc06c9b75ee
+reason: Lecture croisée des deux carnets et rejeu Python. Au §4 le quart de MB vaut
+  le huitième de BC dans les deux versions. Le reste 15 BC²/64 est positif pour B
+  distinct de C sur les réels. Le résumé Python précise ce qui réfute la cible. Les
+  quatre placements de la droite commune restent propres à la règle C#. Code et sorties
+  inchangés.
+audit_kind: manual

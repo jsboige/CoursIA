@@ -75,6 +75,34 @@ class TestCuspIdentities:
 
 
 class TestCuspGeometry:
+    @pytest.mark.parametrize("a, b, expected", [
+        (-3.0, 2.0, [(-2.0, True), (1.0, False)]),
+        (-3.0, -2.0, [(-1.0, False), (2.0, True)]),
+        (-12.0, 16.0, [(-4.0, True), (2.0, False)]),
+        (-0.75, -0.25, [(-0.5, False), (1.0, True)]),
+    ])
+    def test_fold_has_two_distinct_equilibria(self, a, b, expected):
+        eq = c.cusp_equilibria(a, b)
+        assert len(eq) == 2
+        for (x, stable), (expected_x, expected_stable) in zip(eq, expected):
+            assert x == pytest.approx(expected_x)
+            assert stable is expected_stable
+        assert c.count_equilibria(a, b) == 2
+        assert c.count_stable(a, b) == 1
+
+    def test_cusp_triple_root_is_counted_once(self):
+        assert c.cusp_equilibria(0.0, 0.0) == [(0.0, False)]
+        assert c.count_equilibria(0.0, 0.0) == 1
+
+    @pytest.mark.parametrize("sign", [-1.0, 1.0])
+    def test_near_fold_distinct_roots_are_not_merged(self, sign):
+        inside = c.cusp_equilibria(-3.0, sign * (2.0 - 1e-6))
+        outside = c.cusp_equilibria(-3.0, sign * (2.0 + 1e-6))
+        assert len(inside) == 3
+        assert sum(stable for _, stable in inside) == 2
+        assert len(outside) == 1
+        assert outside[0][1] is True
+
     def test_equilibria_bistable_three_real_two_stable(self):
         # a=-1, b=0 : cubique x^3 - x = 0 => racines {-1, 0, 1}.
         # Stables : V''(-1)=2>0, V''(0)=-1<0 (col), V''(1)=2>0.

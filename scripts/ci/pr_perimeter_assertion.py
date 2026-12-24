@@ -56,6 +56,8 @@ from pr_perimeter_assertion_lexique import (  # noqa: F401
     COMPARISON_PREFIX,
     COUNT_CLAIM,
     WORD_FORM_TRIGGERS,
+    _NUMBER,
+    _count_value,
     _count_has_incidental_qualifier,
     _count_in_citation,
     _count_is_exempt,
@@ -64,6 +66,7 @@ from pr_perimeter_assertion_lexique import (  # noqa: F401
     _count_is_out_of_scope_annotation,
     _count_is_provenance_sha,
     _count_is_range_enum,
+    _count_is_separated_measurement,
     _EDIT_VERB,
     _has_strong_scope,
     _INDEF_ARTICLE,
@@ -448,7 +451,7 @@ def _word_form_count(text: str) -> int | None:
 # compound « re-touche » / « retouche » is avoided by requiring a word
 # boundary before the verb.
 _TOUCHE_N = re.compile(
-    r"\b(?:touche|to[uû]che|toucher|touchez|touched|touches|touch)\s+(\d+)",
+    rf"\b(?:touche|to[uû]che|toucher|touchez|touched|touches|touch)\s+({_NUMBER})",
     re.IGNORECASE,
 )
 
@@ -508,7 +511,7 @@ def _additive_line_sum(line: str, files: list[dict] | None = None) -> int:
     de tests" = 1 + 2 = 3, not 1). Post-#14438 vocabulary: deux..dix and
     "un seul"; the bare article "un/une" never sums."""
     total = sum(
-        int(m.group(1))
+        _count_value(m.group(1))
         for m in COUNT_CLAIM.finditer(line)
         if not _count_is_exempt(line, m)
         and not _count_in_citation(line, m)
@@ -588,13 +591,25 @@ def evaluate_assertion(
             (
                 mm
                 for mm in COUNT_CLAIM.finditer(scan_target)
-                if int(mm.group(1)) != 0
+                if _count_value(mm.group(1)) != 0
                 and not _count_in_citation(scan_target, mm)
                 and not _count_is_range_enum(scan_target, mm)
                 and not _count_is_out_of_scope_annotation(scan_target, mm)
                 and not _count_is_negated(scan_target, mm)
                 and not _count_is_other_pr(scan_target, mm)
                 and not _count_is_language_variant_reference(scan_target, mm, files)
+                # #11268 (reprise, 20/12, revue Hermes) : le COMPTE DE
+                # MESURE a separateur de milliers n'est pas une
+                # revendication de perimetre. Ce filtre etait pose dans
+                # `_count_is_exempt`, que ce chemin ne consulte JAMAIS : la
+                # selection du compte revendique ne lisait que les masques
+                # (citation, plage, annotation, negation, autre PR,
+                # variante). Un body qui portait la mesure AVANT la
+                # declaration rougissait alors sur un compte qui ne
+                # designe rien. Le filtre est pose ICI, sur le chemin qui
+                # bloque, et il reste pose dans `_count_is_exempt`
+                # (consommateur `Candidate`).
+                and not _count_is_separated_measurement(scan_target, mm)
             ),
             None,
         )
@@ -620,7 +635,7 @@ def evaluate_assertion(
             if count_claim is None and body_hint:
                 count_claim = _first_touche_n(body_hint)
     if count_claim:
-        claimed = int(count_claim.group(1))
+        claimed = _count_value(count_claim.group(1))
         if claimed != len(files):
             # #12103: additive enumeration -- "1 fichier modifie, 1 fichier
             # ajoute" declares 1 + 1 = 2 files. The first non-zero count (1)

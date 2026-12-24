@@ -1,0 +1,954 @@
+# Conformité différentielle de GameTheory-14-DifferentialGames (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties exécutées
+# des deux carnets (le carnet Rust est commité avec ses sorties dans la même PR) :
+# correspondance par index de cellule : le portage gardait la structure du jumeau
+# Python (53 cellules, 19 de code) ; depuis la vignette, le Python en compte 54 et
+# ses index bruts sont décalés de +1 — PR #33150, recalage 22c26871b7a40 —
+# tolérance 0 sur les 92 mesures (88 de la version d'avant #33281, +4).
+#
+# Classes des 92 mesures (chiffrées sur ce fichier par la lane) :
+#   - 67 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
+#     \s+, groupe capturant unique) ;
+#   - 12 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE
+#     côté Rust (générateurs StdRng distincts en 21/23/28, figures SVG plotters au
+#     lieu de PNG matplotlib en 07/17, optimiseur gradient projeté au lieu de SLSQP
+#     en 32) ; une ligne Rust égale à la référence signale une sortie recopiée ;
+#   - 13 lignes propres au Rust en reference: rust : c07_r01 et c17_r02 (figure SVG
+#     plotters), c17_r01 (ligne de simulation 5 jeux x0), c21_r01..r03, c23_r01..r04
+#     et c28_r01..r02 (valeurs propres au tirage StdRng), c32_r01 (ligne de
+#     l'optimiseur gradient projeté).
+# Côté C# : non déclaré dans cette entrée (le jumeau C# a une structure de cellules
+# différente — 31 cellules, 12 de code — et n'est pas comparé ligne à ligne ici ;
+# la paire Python/C# reste attestée par twin_pairs.d/gametheory-14-differentialgames.yaml).
+#
+# Cellule non comparée : c38 (index brut 39 côté Python depuis la vignette, #33150 ;
+# aucun flux texte des deux côtés — figure seule, SVG plotters côté Rust contre PNG
+# matplotlib côté Python).
+# Page de spécification : issue #33074 (station 3b), qui porte le registre complet.
+- name: GameTheory-14 DifferentialGames
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb
+  measures:
+    - id: c03_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: '(Imports\s+reussis)'
+        rust:
+          cell: 3
+          pattern: '(Imports\s+reussis)'
+    - id: c05_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Duopole\s+avec\s+demande\s+P\(Q\)\s+=\s+100\s+\-\s+Q,\s+couts\s+marginaux\s+c\s+=\s+10)'
+        rust:
+          cell: 5
+          pattern: '(Duopole\s+avec\s+demande\s+P\(Q\)\s+=\s+100\s+\-\s+Q,\s+couts\s+marginaux\s+c\s+=\s+10)'
+    - id: c05_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Equilibre\s+de\s+Cournot\s+\(simultane\):)'
+        rust:
+          cell: 5
+          pattern: '(Equilibre\s+de\s+Cournot\s+\(simultane\):)'
+    - id: c05_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(q_A\s+=\s+30\.00,\s+q_B\s+=\s+30\.00)'
+        rust:
+          cell: 5
+          pattern: '(q_A\s+=\s+30\.00,\s+q_B\s+=\s+30\.00)'
+    - id: c05_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Q\s+total\s+=\s+60\.00,\s+Prix\s+=\s+40\.00)'
+        rust:
+          cell: 5
+          pattern: '(Q\s+total\s+=\s+60\.00,\s+Prix\s+=\s+40\.00)'
+    - id: c05_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Profits:\s+pi_A\s+=\s+900\.00,\s+pi_B\s+=\s+900\.00)'
+        rust:
+          cell: 5
+          pattern: '(Profits:\s+pi_A\s+=\s+900\.00,\s+pi_B\s+=\s+900\.00)'
+    - id: c05_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Equilibre\s+de\s+Stackelberg\s+\(A\s+leader\):)'
+        rust:
+          cell: 5
+          pattern: '(Equilibre\s+de\s+Stackelberg\s+\(A\s+leader\):)'
+    - id: c05_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(q_A\s+\(leader\)\s+=\s+45\.00,\s+q_B\s+\(follower\)\s+=\s+22\.50)'
+        rust:
+          cell: 5
+          pattern: '(q_A\s+\(leader\)\s+=\s+45\.00,\s+q_B\s+\(follower\)\s+=\s+22\.50)'
+    - id: c05_l08
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Q\s+total\s+=\s+67\.50,\s+Prix\s+=\s+32\.50)'
+        rust:
+          cell: 5
+          pattern: '(Q\s+total\s+=\s+67\.50,\s+Prix\s+=\s+32\.50)'
+    - id: c05_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Profits:\s+pi_A\s+=\s+1012\.50,\s+pi_B\s+=\s+506\.25)'
+        rust:
+          cell: 5
+          pattern: '(Profits:\s+pi_A\s+=\s+1012\.50,\s+pi_B\s+=\s+506\.25)'
+    - id: c05_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Avantage\s+du\s+leader:\s+112\.50\s+\(vs\s+Cournot\))'
+        rust:
+          cell: 5
+          pattern: '(Avantage\s+du\s+leader:\s+112\.50\s+\(vs\s+Cournot\))'
+    - id: c05_l11
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Desavantage\s+du\s+follower:\s+\-393\.75\s+\(vs\s+Cournot\))'
+        rust:
+          cell: 5
+          pattern: '(Desavantage\s+du\s+follower:\s+\-393\.75\s+\(vs\s+Cournot\))'
+    - id: c07_l01_ref
+      description: "Cellule 07, ligne 1 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '(Figure\s+sauvegardee:\s+stackelberg_vs_cournot\.png)'
+        rust:
+          cell: 7
+          absent: >-
+            sortie de figure : le jumeau Python sauvegarde un PNG matplotlib et imprime son nom ; le portage Rust affiche la figure en SVG plotters (titre, courbes et donnees identiques). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c07_r01
+      description: "Cellule 07 : figure SVG plotters propre au portage (remplace le PNG matplotlib)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(Figure\s+affichee\s+:\s+stackelberg_vs_cournot\s+\(SVG\s+plotters,\s+a\s+la\s+place\s+du\s+PNG\s+matplotlib\))'
+    - id: c11_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: '(Classe\s+DifferentialGame\s+definie)'
+        rust:
+          cell: 11
+          pattern: '(Classe\s+DifferentialGame\s+definie)'
+    - id: c15_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: '(Gains\s+feedback\s+initiaux:\s+K1\(0\)\s+=\s+0\.5450,\s+K2\(0\)\s+=\s+\-0\.5450)'
+        rust:
+          cell: 15
+          pattern: '(Gains\s+feedback\s+initiaux:\s+K1\(0\)\s+=\s+0\.5450,\s+K2\(0\)\s+=\s+\-0\.5450)'
+    - id: c17_l01_ref
+      description: "Cellule 17, ligne 1 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(Figure\s+sauvegardee:\s+lq_game_feedback_nash\.png)'
+        rust:
+          cell: 17
+          absent: >-
+            sortie de figure : le jumeau Python sauvegarde un PNG matplotlib et imprime son nom ; le portage Rust affiche la figure en SVG plotters et imprime en plus sa ligne de simulation (5 jeux x0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c17_r01
+      description: "Cellule 17 : ligne de simulation propre au portage (5 jeux x0, couts J1 de 0.0 a 2.2)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 17
+          pattern: '(Simulations\s+x0\s+dans\s+\{\-2,\-1,0,1,2\}\s+:\s+5\s+jeux,\s+couts\s+J1\s+de\s+0\.0\s+a\s+2\.2)'
+    - id: c17_r02
+      description: "Cellule 17 : figure SVG plotters propre au portage (remplace le PNG matplotlib)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 17
+          pattern: '(Figure\s+affichee\s+:\s+lq_game_feedback_nash\s+\(SVG\s+plotters,\s+a\s+la\s+place\s+du\s+PNG\s+matplotlib\))'
+    - id: c20_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(Nash\s+feedback\s+\(iterations\s+de\s+meilleures\s+reponses,\s+independantes\s+du\s+gradient\s+play\)\s+:)'
+        rust:
+          cell: 20
+          pattern: '(Nash\s+feedback\s+\(iterations\s+de\s+meilleures\s+reponses,\s+independantes\s+du\s+gradient\s+play\)\s+:)'
+    - id: c20_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(K1\*\s+=\s+\[\[0\.4675\s+0\.1502\]\]\s+K2\*\s+=\s+\[\[\-0\.3842\s+0\.0289\]\])'
+        rust:
+          cell: 20
+          pattern: '(K1\*\s+=\s+\[\[0\.4675\s+0\.1502\]\]\s+K2\*\s+=\s+\[\[\-0\.3842\s+0\.0289\]\])'
+    - id: c20_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(Verifications\s+:)'
+        rust:
+          cell: 20
+          pattern: '(Verifications\s+:)'
+    - id: c20_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(rho\(Fbar\*\)\s+=\s+0\.5284\s+\(<\s+1\s+:\s+hypothese\s+de\s+stabilisation\))'
+        rust:
+          cell: 20
+          pattern: '(rho\(Fbar\*\)\s+=\s+0\.5284\s+\(<\s+1\s+:\s+hypothese\s+de\s+stabilisation\))'
+    - id: c20_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(\|\|omega\(K\*\)\|\|\s+=\s+1\.2e\-11\s+\(point\s+critique\))'
+        rust:
+          cell: 20
+          pattern: '(\|\|omega\(K\*\)\|\|\s+=\s+1\.2e\-11\s+\(point\s+critique\))'
+    - id: c20_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(BR1\(K2\*\)\s+\-\s+K1\*\s+=\s+1\.9e\-12\s+;\s+BR2\(K1\*\)\s+\-\s+K2\*\s+=\s+1\.8e\-12\s+\(point\s+fixe\s+des\s+meilleures\s+reponses\))'
+        rust:
+          cell: 20
+          pattern: '(BR1\(K2\*\)\s+\-\s+K1\*\s+=\s+1\.9e\-12\s+;\s+BR2\(K1\*\)\s+\-\s+K2\*\s+=\s+1\.8e\-12\s+\(point\s+fixe\s+des\s+meilleures\s+reponses\))'
+    - id: c20_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(Analyse\s+lineaire\s+au\s+Nash\s+:)'
+        rust:
+          cell: 20
+          pattern: '(Analyse\s+lineaire\s+au\s+Nash\s+:)'
+    - id: c20_l08
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(spec\(D_omega\)\s+=\s+\[\-5\.4000e\-01\+0\.j\s+\-1\.6000e\-03\+0\.j\s+4\.1030e\-01\+0\.j\s+6\.0113e\+00\+0\.j\])'
+        rust:
+          cell: 20
+          pattern: '(spec\(D_omega\)\s+=\s+\[\-5\.4000e\-01\+0\.j\s+\-1\.6000e\-03\+0\.j\s+4\.1030e\-01\+0\.j\s+6\.0113e\+00\+0\.j\])'
+    - id: c20_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(\|1\s+\-\s+alpha\*lambda\|\s+=\s+\[0\.6994\s+0\.9795\s+1\.0001\s+1\.027\s+\]\s+\(une\s+valeur\s+>\s+1\s+=>\s+direction\s+instable\))'
+        rust:
+          cell: 20
+          pattern: '(\|1\s+\-\s+alpha\*lambda\|\s+=\s+\[0\.6994\s+0\.9795\s+1\.0001\s+1\.027\s+\]\s+\(une\s+valeur\s+>\s+1\s+=>\s+direction\s+instable\))'
+    - id: c20_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(Selle\s+stricte\s+\(parties\s+reelles\s+des\s+deux\s+signes\)\s+:\s+True)'
+        rust:
+          cell: 20
+          pattern: '(Selle\s+stricte\s+\(parties\s+reelles\s+des\s+deux\s+signes\)\s+:\s+True)'
+    - id: c21_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(Gradient\s+play\s+simultane\s+\(pas\s+0\.05\)\s+depuis\s+12\s+points\s+dans\s+la\s+boule\s+0\.25\s+autour\s+du\s+Nash\s+:)'
+        rust:
+          cell: 21
+          pattern: '(Gradient\s+play\s+simultane\s+\(pas\s+0\.05\)\s+depuis\s+12\s+points\s+dans\s+la\s+boule\s+0\.25\s+autour\s+du\s+Nash\s+:)'
+    - id: c21_l02_ref
+      description: "Cellule 21, ligne 2 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+11/12)'
+        rust:
+          cell: 21
+          absent: >-
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c21_l03_ref
+      description: "Cellule 21, ligne 5 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(distances\s+finales\s+:\s+\[0\.417\s+0\.805\s+0\.265\s+0\.408\s+0\.441\s+0\.433\s+0\.396\s+0\.438\s+0\.483\s+0\.378\s+0\.439\s+0\.448\])'
+        rust:
+          cell: 21
+          absent: >-
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c21_r01
+      description: "Cellule 21 : sorties du voisinage (distance finale) propres au generateur StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 21
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+12/12)'
+    - id: c21_r02
+      description: "Cellule 21 : distances finales propres au generateur StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 21
+          pattern: '(distances\s+finales\s+:\s+\[0\.439\s+0\.435\s+0\.441\s+0\.437\s+0\.431\s+0\.435\s+0\.434\s+0\.438\s+0\.43\s+0\.434\s+0\.437\s+0\.433\])'
+    - id: c23_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(Attracteur\s+post\-echappement\s+\(t\s+>=\s+5000\)\s+:)'
+        rust:
+          cell: 23
+          pattern: '(Attracteur\s+post\-echappement\s+\(t\s+>=\s+5000\)\s+:)'
+    - id: c23_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(amplitude\s+\(distance\s+max\s+au\s+Nash\)\s+:\s+1\.301)'
+        rust:
+          cell: 23
+          pattern: '(amplitude\s+\(distance\s+max\s+au\s+Nash\)\s+:\s+1\.301)'
+    - id: c23_l03_ref
+      description: "Cellule 23, ligne 3 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(distance\s+moyenne\s+au\s+Nash\s+:\s+0\.458)'
+        rust:
+          cell: 23
+          absent: >-
+            trajectoire longue de 30000 pas tiree par le generateur du cote (numpy default_rng(0) en Python, StdRng graine 0 en Rust) : distance moyenne, moyenne temporelle, K_bar et pic FFT dependent du tirage (l'amplitude 1.301 est commune et mesuree a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c23_l04_ref
+      description: "Cellule 23, ligne 4 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(distance\s+de\s+la\s+moyenne\s+temporelle\s+au\s+Nash\s+:\s+0\.234)'
+        rust:
+          cell: 23
+          absent: >-
+            trajectoire longue de 30000 pas tiree par le generateur du cote (numpy default_rng(0) en Python, StdRng graine 0 en Rust) : distance moyenne, moyenne temporelle, K_bar et pic FFT dependent du tirage (l'amplitude 1.301 est commune et mesuree a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c23_l05_ref
+      description: "Cellule 23, ligne 5 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(K_bar\s+=\s+\[\s+0\.58\s+0\.2986\s+\-0\.4428\s+\-0\.1001\]\s+vs\s+K\*\s+=\s+\[\s+0\.4675\s+0\.1502\s+\-0\.3842\s+0\.0289\])'
+        rust:
+          cell: 23
+          absent: >-
+            trajectoire longue de 30000 pas tiree par le generateur du cote (numpy default_rng(0) en Python, StdRng graine 0 en Rust) : distance moyenne, moyenne temporelle, K_bar et pic FFT dependent du tirage (l'amplitude 1.301 est commune et mesuree a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c23_l06_ref
+      description: "Cellule 23, ligne 6 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(periode\s+dominante\s+\~\s+12500\s+iterations\s+\(part\s+d''energie\s+31%\))'
+        rust:
+          cell: 23
+          absent: >-
+            trajectoire longue de 30000 pas tiree par le generateur du cote (numpy default_rng(0) en Python, StdRng graine 0 en Rust) : distance moyenne, moyenne temporelle, K_bar et pic FFT dependent du tirage (l'amplitude 1.301 est commune et mesuree a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c23_r01
+      description: "Cellule 23 : distance moyenne propre au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 23
+          pattern: '(distance\s+moyenne\s+au\s+Nash\s+:\s+0\.438)'
+    - id: c23_r02
+      description: "Cellule 23 : distance de la moyenne temporelle propre au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 23
+          pattern: '(distance\s+de\s+la\s+moyenne\s+temporelle\s+au\s+Nash\s+:\s+0\.285)'
+    - id: c23_r03
+      description: "Cellule 23 : K_bar propre au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 23
+          pattern: '(K_bar\s+=\s+\[\s+0\.6043\s+0\.3182\s+\-0\.4959\s+\-0\.1193\]\s+vs\s+K\*\s+=\s+\[\s+0\.4675\s+0\.1502\s+\-0\.3842\s+0\.0289\])'
+    - id: c23_r04
+      description: "Cellule 23 : pic FFT propre au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 23
+          pattern: '(aucune\s+periode\s+dominante\s+\(pic\s+FFT\s+:\s+23%\s+de\s+l''energie\)\s+:\s+errance\s+quasi\-periodique\s+bornee)'
+    - id: c26_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Controle\s+mono\-agent\s+\(LQR,\s+meme\s+instance\)\s+:\s+K_LQR\s+=\s+\[\[0\.1211\s+0\.1773\]\])'
+        rust:
+          cell: 26
+          pattern: '(Controle\s+mono\-agent\s+\(LQR,\s+meme\s+instance\)\s+:\s+K_LQR\s+=\s+\[\[0\.1211\s+0\.1773\]\])'
+    - id: c26_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+2\.0e\-11\s+\->\s+convergence)'
+        rust:
+          cell: 26
+          pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+2\.0e\-11\s+\->\s+convergence)'
+    - id: c26_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Controle\s+zero\-sum\s+:\s+rho\(F\)\s+=\s+0\.5992,\s+\|\|omega_zs\|\|\s+=\s+4\.5e\-08)'
+        rust:
+          cell: 26
+          pattern: '(Controle\s+zero\-sum\s+:\s+rho\(F\)\s+=\s+0\.5992,\s+\|\|omega_zs\|\|\s+=\s+4\.5e\-08)'
+    - id: c26_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(spec\(D_omega_zs\)\s+=\s+\[1\.4774\+0\.j\s+2\.0907\+0\.j\s+5\.0209\+0\.j\s+7\.1054\+0\.j\])'
+        rust:
+          cell: 26
+          pattern: '(spec\(D_omega_zs\)\s+=\s+\[1\.4774\+0\.j\s+2\.0907\+0\.j\s+5\.0209\+0\.j\s+7\.1054\+0\.j\])'
+    - id: c26_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(toutes\s+parties\s+reelles\s+>\s+0\s+:\s+True\s+\->\s+\|1\s+\-\s+alpha\*lambda\|\s+<\s+1\s+dans\s+toutes\s+les\s+directions\s+\(stabilite\s+locale\))'
+        rust:
+          cell: 26
+          pattern: '(toutes\s+parties\s+reelles\s+>\s+0\s+:\s+True\s+\->\s+\|1\s+\-\s+alpha\*lambda\|\s+<\s+1\s+dans\s+toutes\s+les\s+directions\s+\(stabilite\s+locale\))'
+    - id: c26_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+4\.3e\-09\s+\->\s+convergence\s+locale)'
+        rust:
+          cell: 26
+          pattern: '(distances\s+finales\s+\(10\s+inits,\s+8000\s+iterations\)\s+:\s+max\s+=\s+4\.3e\-09\s+\->\s+convergence\s+locale)'
+    - id: c28_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Recherche\s+aleatoire\s+dans\s+la\s+famille\s+exacte\s+du\s+papier\s+\(b=0,\s+q=0\.147,\s+r=0\.01\)\s+:)'
+        rust:
+          cell: 28
+          pattern: '(Recherche\s+aleatoire\s+dans\s+la\s+famille\s+exacte\s+du\s+papier\s+\(b=0,\s+q=0\.147,\s+r=0\.01\)\s+:)'
+    - id: c28_l02_ref
+      description: "Cellule 28, ligne 2 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(jeux\s+avec\s+Nash\s+calcule\s+et\s+verifie\s+:\s+65/120)'
+        rust:
+          cell: 28
+          absent: >-
+            les 120 jeux sont tires par le generateur du cote (numpy default_rng(2024) en Python, StdRng graine 2024 en Rust) : le nombre de Nash valides (64/120 ici contre 65/120) et de selles (4 contre 12) dependent du tirage. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c28_l03_ref
+      description: "Cellule 28, ligne 3 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Nash\s+selles\s+strictes\s+:\s+12\s+\(18%\s+des\s+Nash\s+valides\))'
+        rust:
+          cell: 28
+          absent: >-
+            les 120 jeux sont tires par le generateur du cote (numpy default_rng(2024) en Python, StdRng graine 2024 en Rust) : le nombre de Nash valides (64/120 ici contre 65/120) et de selles (4 contre 12) dependent du tirage. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c28_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(\(papier\s+:\s+jusqu''a\s+25%\s+au\s+meilleur\s+reglage,\s+au\s+moins\s+5%\s+pour\s+b=0\))'
+        rust:
+          cell: 28
+          pattern: '(\(papier\s+:\s+jusqu''a\s+25%\s+au\s+meilleur\s+reglage,\s+au\s+moins\s+5%\s+pour\s+b=0\))'
+    - id: c28_r01
+      description: "Cellule 28 : compte de Nash valides propre au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 28
+          pattern: '(jeux\s+avec\s+Nash\s+calcule\s+et\s+verifie\s+:\s+64/120)'
+    - id: c28_r02
+      description: "Cellule 28 : compte de selles propres au tirage StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 28
+          pattern: '(Nash\s+selles\s+strictes\s+:\s+4\s+\(6%\s+des\s+Nash\s+valides\))'
+    - id: c32_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Stackelberg\s+Dynamique\s+:\s+cout\s+d''ajustement\s+et\s+ramp\-up)'
+        rust:
+          cell: 32
+          pattern: '(Stackelberg\s+Dynamique\s+:\s+cout\s+d''ajustement\s+et\s+ramp\-up)'
+    - id: c32_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(References\s+statiques\s+:\s+Cournot\s+q=30\.00,\s+Stackelberg\s+q_L=45\.00\s+\(pi_L=1012\.5\))'
+        rust:
+          cell: 32
+          pattern: '(References\s+statiques\s+:\s+Cournot\s+q=30\.00,\s+Stackelberg\s+q_L=45\.00\s+\(pi_L=1012\.5\))'
+    - id: c32_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Parametres\s+:\s+T=10,\s+dt=0\.2,\s+delta=0\.15,\s+gamma=6\.0)'
+        rust:
+          cell: 32
+          pattern: '(Parametres\s+:\s+T=10,\s+dt=0\.2,\s+delta=0\.15,\s+gamma=6\.0)'
+    - id: c32_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Profit\s+actualise\s+net\s+sur\s+\[0,\s+T\]\s+pour\s+3\s+strategies\s+:)'
+        rust:
+          cell: 32
+          pattern: '(Profit\s+actualise\s+net\s+sur\s+\[0,\s+T\]\s+pour\s+3\s+strategies\s+:)'
+    - id: c32_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(myope\s+\(rester\s+a\s+Cournot\)\s+:\s+4771\.7\s+\(cout\s+d''ajustement\s+nul\))'
+        rust:
+          cell: 32
+          pattern: '(myope\s+\(rester\s+a\s+Cournot\)\s+:\s+4771\.7\s+\(cout\s+d''ajustement\s+nul\))'
+    - id: c32_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(saut\s+aggressif\s+\(\->\s+q_stack\)\s+:\s+1993\.1\s+\(cout\s+d''ajustement\s+ecrasant\s+au\s+pas\s+0\))'
+        rust:
+          cell: 32
+          pattern: '(saut\s+aggressif\s+\(\->\s+q_stack\)\s+:\s+1993\.1\s+\(cout\s+d''ajustement\s+ecrasant\s+au\s+pas\s+0\))'
+    - id: c32_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(dynamique\-optimal\s+\(ramp\s+lisse\)\s+:\s+5144\.4\s+<\-\-\s+bat\s+les\s+deux)'
+        rust:
+          cell: 32
+          pattern: '(dynamique\-optimal\s+\(ramp\s+lisse\)\s+:\s+5144\.4\s+<\-\-\s+bat\s+les\s+deux)'
+    - id: c32_l08_ref
+      description: "Cellule 32, ligne 8 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(SLSQP\s+:\s+success=True,\s+nit=57)'
+        rust:
+          cell: 32
+          absent: >-
+            optimiseur propre au portage : montee de gradient projetee (nit=3000) au lieu de SLSQP (nit=57) ; l'optimum, la rampe et t90 sont identiques (mesures a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c32_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Trajectoire\s+optimale\s+:\s+u_L\*\s+ramp\s+de\s+30\.99\s+\->\s+44\.26\s+\(std=3\.67,\s+non\-constant\))'
+        rust:
+          cell: 32
+          pattern: '(Trajectoire\s+optimale\s+:\s+u_L\*\s+ramp\s+de\s+30\.99\s+\->\s+44\.26\s+\(std=3\.67,\s+non\-constant\))'
+    - id: c32_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Temps\s+pour\s+atteindre\s+90%\s+du\s+ramp\s+:\s+t90=7\.00\s+\(sur\s+T=10\))'
+        rust:
+          cell: 32
+          pattern: '(Temps\s+pour\s+atteindre\s+90%\s+du\s+ramp\s+:\s+t90=7\.00\s+\(sur\s+T=10\))'
+    - id: c32_r01
+      description: "Cellule 32 : ligne de l'optimiseur propre au portage (montee de gradient projetee)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 32
+          pattern: '(Montee\s+de\s+gradient\s+projetee\s+:\s+success=True,\s+nit=3000)'
+    - id: c34_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: '(Gauche\s+:\s+le\s+ramp\-up\s+est\s+NON\-constant\s+\(preuve\s+que\s+le\s+dynamique\s+n''est\s+plus\s+decoratif\)\.)'
+        rust:
+          cell: 34
+          pattern: '(Gauche\s+:\s+le\s+ramp\-up\s+est\s+NON\-constant\s+\(preuve\s+que\s+le\s+dynamique\s+n''est\s+plus\s+decoratif\)\.)'
+    - id: c34_l02
+      description: "Cellule 34 : t90 croit avec delta jusqu'a 0.30 ; a delta=0.50 le seuil de 90% n'est pas atteint (les deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
+        rust:
+          cell: 34
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
+    - id: c37_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(References\s+statiques\s+:\s+Cournot\s+=\s+30\.00,\s+Stackelberg\s+\(leader\)\s+=\s+45\.00)'
+        rust:
+          cell: 37
+          pattern: '(References\s+statiques\s+:\s+Cournot\s+=\s+30\.00,\s+Stackelberg\s+\(leader\)\s+=\s+45\.00)'
+    - id: c37_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(Sweep\s+du\s+taux\s+de\s+DEPRECIATION\s+du\s+capital\s+\(delta_x\)\s+:)'
+        rust:
+          cell: 37
+          pattern: '(Sweep\s+du\s+taux\s+de\s+DEPRECIATION\s+du\s+capital\s+\(delta_x\)\s+:)'
+    - id: c37_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(delta_x\s+\|\s+converge\s+\|\s+x_final\s+\|\s+x_peak\s+\|\s+profit\s+net\s+\|\s+inv_total)'
+        rust:
+          cell: 37
+          pattern: '(delta_x\s+\|\s+converge\s+\|\s+x_final\s+\|\s+x_peak\s+\|\s+profit\s+net\s+\|\s+inv_total)'
+    - id: c37_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(0\.00\s+\|\s+True\s+\|\s+45\.00\s+\|\s+45\.00\s+\|\s+8008\.68\s+\|\s+13\.67)'
+        rust:
+          cell: 37
+          pattern: '(0\.00\s+\|\s+True\s+\|\s+45\.00\s+\|\s+45\.00\s+\|\s+8008\.68\s+\|\s+13\.67)'
+    - id: c37_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(0\.10\s+\|\s+True\s+\|\s+40\.80\s+\|\s+44\.24\s+\|\s+7890\.65\s+\|\s+51\.64)'
+        rust:
+          cell: 37
+          pattern: '(0\.10\s+\|\s+True\s+\|\s+40\.80\s+\|\s+44\.24\s+\|\s+7890\.65\s+\|\s+51\.64)'
+    - id: c37_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(0\.30\s+\|\s+True\s+\|\s+32\.77\s+\|\s+40\.64\s+\|\s+7315\.57\s+\|\s+117\.70)'
+        rust:
+          cell: 37
+          pattern: '(0\.30\s+\|\s+True\s+\|\s+32\.77\s+\|\s+40\.64\s+\|\s+7315\.57\s+\|\s+117\.70)'
+    - id: c37_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(0\.50\s+\|\s+True\s+\|\s+25\.85\s+\|\s+35\.25\s+\|\s+6462\.39\s+\|\s+164\.25)'
+        rust:
+          cell: 37
+          pattern: '(0\.50\s+\|\s+True\s+\|\s+25\.85\s+\|\s+35\.25\s+\|\s+6462\.39\s+\|\s+164\.25)'
+    - id: c37_l08
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(\->\s+delta_x=0\.0\s+:\s+capacite\s+finale\s+45\.0\s+=\s+Stackelberg\s+45\s+\(le\s+capital\s+persiste\)\.)'
+        rust:
+          cell: 37
+          pattern: '(\->\s+delta_x=0\.0\s+:\s+capacite\s+finale\s+45\.0\s+=\s+Stackelberg\s+45\s+\(le\s+capital\s+persiste\)\.)'
+    - id: c37_l09
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(\->\s+delta_x=0\.5\s+:\s+capacite\s+finale\s+25\.8\s+<\s+Cournot\s+30\s+\(le\s+capital\s+s''erode\s+trop\s+vite\)\.)'
+        rust:
+          cell: 37
+          pattern: '(\->\s+delta_x=0\.5\s+:\s+capacite\s+finale\s+25\.8\s+<\s+Cournot\s+30\s+\(le\s+capital\s+s''erode\s+trop\s+vite\)\.)'
+    - id: c42_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Application\s+:\s+Jeu\s+d''entree\s+sur\s+le\s+marche)'
+        rust:
+          cell: 42
+          pattern: '(Application\s+:\s+Jeu\s+d''entree\s+sur\s+le\s+marche)'
+    - id: c42_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Capacite\s+de\s+deterrence:\s+K\*\s+=\s+61\.72)'
+        rust:
+          cell: 42
+          pattern: '(Capacite\s+de\s+deterrence:\s+K\*\s+=\s+61\.72)'
+    - id: c42_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Profit\s+entrant\s+si\s+K\s+=\s+K\*:\s+0\.00)'
+        rust:
+          cell: 42
+          pattern: '(Profit\s+entrant\s+si\s+K\s+=\s+K\*:\s+0\.00)'
+    - id: c42_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Scenario\s+Capacite\s+Profit\s+Inc\.\s+Monopole\?)'
+        rust:
+          cell: 42
+          pattern: '(Scenario\s+Capacite\s+Profit\s+Inc\.\s+Monopole\?)'
+    - id: c42_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Monopole\s+sans\s+investissement\s+0\.00\s+1525\.00\s+True)'
+        rust:
+          cell: 42
+          pattern: '(Monopole\s+sans\s+investissement\s+0\.00\s+1525\.00\s+True)'
+    - id: c42_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Duopole\s+30\.00\s+750\.00\s+False)'
+        rust:
+          cell: 42
+          pattern: '(Duopole\s+30\.00\s+750\.00\s+False)'
+    - id: c42_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: '(Deterrence\s+par\s+capacite\s+61\.72\s+1716\.42\s+True)'
+        rust:
+          cell: 42
+          pattern: '(Deterrence\s+par\s+capacite\s+61\.72\s+1716\.42\s+True)'
+    - id: c45_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: '(Exercice\s+a\s+completer\s+:\s+Valeur\s+de\s+l\s+engagement\s+\(Stackelberg\s+vs\s+Cournot\))'
+        rust:
+          cell: 45
+          pattern: '(Exercice\s+a\s+completer\s+:\s+Valeur\s+de\s+l\s+engagement\s+\(Stackelberg\s+vs\s+Cournot\))'
+    - id: c47_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: '(Exercice\s+a\s+completer)'
+        rust:
+          cell: 47
+          pattern: '(Exercice\s+a\s+completer)'
+    - id: c49_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 50
+          pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
+        rust:
+          cell: 49
+          pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
+    - id: c21_l04
+      description: "Cellule 21, ligne 3 : sorties du voisinage au moins une fois, egales des deux cotes (12/12)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+        rust:
+          cell: 21
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+    - id: c21_l05_ref
+      description: "Cellule 21, ligne 4 : retours sous 0.3 apres une sortie, divergents par le tirage, temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+8/12)'
+        rust:
+          cell: 21
+          absent: >-
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les retours sous 0.3 dependent du tirage (12/12 retours ici contre 8/12 cote Python). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c21_r03
+      description: "Cellule 21 : retours sous 0.3 apres une sortie, propres au generateur StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 21
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+12/12)'
+    - id: c34_l03
+      description: "Cellule 34 : a delta=0.50 le seuil de 90% depasse le maximum de la trajectoire (les deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'
+        rust:
+          cell: 34
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'

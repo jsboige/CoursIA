@@ -133,7 +133,7 @@ docker et `/proc/net/snmp` des conteneurs sont joignables) :
 
 Depuis un shell deja dans WSL, ou en CI Linux :
 
-    ./scripts/ci/check_dns_rate.py --window 60
+    python3 scripts/ci/check_dns_rate.py --window 60
 
 Le chemin `/mnt/d/CoursIA` est celui du clone principal sur ai-01 ; depuis un
 worktree, remplacer par son propre chemin (`/mnt/d/CoursIA-<suffixe>`).

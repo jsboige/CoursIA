@@ -25,6 +25,13 @@
 #            de la flotte, et sa condition est INDEPENDANTE de l'argument :
 #            avec un nombre de slots (14, comme sur ai-01) le lanceur est
 #            appele, avec `stop` il ne l'est pas.
+#   cas 1k-1n -- PowerShell et socket d'interop TROUVES par le lecteur (PATH
+#            sans PowerShell, WSL_INTEROP absent / mort / dossier) : la porte
+#            ne refuse plus un demarrage pour une variable absente ;
+#   cas 6 -- le PATH restreint du wrapper po-2027 garde le dossier de
+#            Windows PowerShell 5.1 (#33203) : sans lui, porte et veille
+#            rendent powershell-5.1-missing et aucun runner ne redemarre,
+#            meme sur lien UNBILLED.
 #
 # Chaque cas a un CONTROLE : une variante qui doit passer. Un garde qui
 # refuse tout ne prouverait rien -- c'est ce que le harnais reproche aux
@@ -279,6 +286,63 @@ elif ! printf '%s' "$sortie" | grep -q 'REFUSE'; then
   ko "cas 1j la porte refuse un BILLED/0 (mot REFUSE absent : $sortie)"
 else
   ok "cas 1j la porte refuse un BILLED/0 (le mot fait foi, code 4)"
+fi
+
+# CAS 1k a 1n -- POWERSHELL ET INTEROP TROUVES PAR LE LECTEUR (mesure po-2027
+# du 2026-12-20 19:41Z, en unite systemd) : une unite systemd n'herite ni du
+# PATH d'un shell ni de WSL_INTEROP. Sous le lecteur d'avant, les cas 1k/1l/1n
+# rendaient UNKNOWN (powershell-5.1-missing, no-interop, no-verdict-line) et
+# la porte refusait tout demarrage du runner, pour une raison qui ne disait
+# pas son remede. Le contrat est ici un .ps1 STUB (le chemin non-stub appelle
+# powershell.exe -File) qui rend UNBILLED sans toucher aux API Windows.
+cat >"$TMP/contrat-unbilled-1k.ps1" <<'EOF'
+Write-Output 'UNBILLED reason=stub'
+exit 0
+EOF
+
+if [ -z "${WSL_DISTRO_NAME:-}" ] || ! ls -d /mnt/[a-zA-Z] >/dev/null 2>&1; then
+  skip "cas 1k PATH sans PowerShell : hors WSL, pas de /mnt/<disque> (l'emplacement standard n'existe pas)"
+else
+  sortie="$(env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+    bash "$ICI/link-verdict.sh" 2>&1)"
+  code=$?
+  if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+    ko "cas 1k PATH sans PowerShell -> PowerShell trouve a son emplacement standard (sortie : $sortie, rc=$code)"
+  else
+    ok "cas 1k PATH sans PowerShell -> PowerShell trouve a son emplacement standard (UNBILLED, rc 0)"
+  fi
+fi
+
+sortie="$(env -u WSL_INTEROP COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1l WSL_INTEROP absent -> appel tente, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1l WSL_INTEROP absent -> appel tente, verdict lu (UNBILLED, rc 0)"
+fi
+
+# CONTROLE : un socket MORT (chemin inexistant) passait deja sous l'ancien
+# lecteur (WSL retombe sur son socket) -- il doit continuer de passer.
+sortie="$(WSL_INTEROP=/run/WSL/999999_interop COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1m CONTROLE socket mort -> appel tente, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1m CONTROLE socket mort -> appel tente, verdict lu (UNBILLED, rc 0)"
+fi
+
+# Un DOSSIER n'est pas un socket : WSL_INTEROP=/run/WSL echoue (UtilConnectUnix
+# 535, connect failed 111, mesure 19:41Z). Le lecteur ne s'y fie pas.
+sortie="$(WSL_INTEROP=/run/WSL COURSIA_LINK_BILLED_SCRIPT="$TMP_W/contrat-unbilled-1k.ps1" \
+  bash "$ICI/link-verdict.sh" 2>&1)"
+code=$?
+if [ "$code" -ne 0 ] || ! printf '%s' "$sortie" | grep -q '^UNBILLED'; then
+  ko "cas 1n WSL_INTEROP = dossier -> socket non-socket ignore, verdict lu (sortie : $sortie, rc=$code)"
+else
+  ok "cas 1n WSL_INTEROP = dossier -> socket non-socket ignore, verdict lu (UNBILLED, rc 0)"
 fi
 
 # --- CAS 2 : ARRET SUR BASCULE -------------------------------------------
@@ -571,6 +635,60 @@ for siege in racine po-2027 po-2028 po-2023 po-2025 ai-01; do
   fi
   ok "cas 5 $siege : bloc present, declenche avec 14 slots, muet sur stop"
 done
+
+# --- CAS 6 : LE WRAPPER po-2027 LAISSE POWERSHELL TROUVABLE (#33203) --------
+echo "cas 6 -- le PATH restreint du wrapper po-2027 garde le dossier de PowerShell"
+
+# LE DÉFAUT QUE CE CAS EMPÊCHE (mesure po-2027, 2026-12-21 : 33 refus de
+# 01:06Z à 03:46Z) : le wrapper pose
+# un PATH explicite SANS le dossier de Windows PowerShell 5.1. La porte et la
+# veille qu'elle lance appellent la sonde par `command -v powershell.exe` et
+# rendent UNKNOWN reason=powershell-5.1-missing -- refus fermé, donc aucune
+# fuite, mais aucun runner ne redémarre, même sur lien UNBILLED (une tentative
+# refusée toutes les 5 minutes). Le bloc est extrait TEL QU'IL EST ÉCRIT dans
+# le wrapper livré, puis exécuté avec un PATH initial sans PowerShell.
+f="$ICI/po-2027/coursia-runner-start.sh"
+bloc="$(awk '/^# --- POWERSHELL 5\.1 POUR LA PORTE ET LA VEILLE \(#33203\) -- DEBUT ---$/,/^# --- POWERSHELL 5\.1 POUR LA PORTE ET LA VEILLE \(#33203\) -- FIN ---$/' "$f" 2>/dev/null)"
+if [ -z "$bloc" ]; then
+  ko "cas 6 : le bloc PowerShell est absent du wrapper po-2027 ($f)"
+else
+  avant="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  # Un saut de ligne separe le bloc du printf : le bloc extrait se termine par
+  # une ligne de commentaire (sans fin de ligne), qui avalerait la suite.
+  apres="$(PATH="$avant" bash -c "$bloc"$'\n'"printf '%s' \"\$PATH\"" 2>"$TMP/cas6.err")"
+  code=$?
+  ajout=""
+  if [ "$apres" != "$avant" ] && [ "${apres#"$avant":}" != "$apres" ]; then
+    ajout="${apres#"$avant":}"
+  fi
+  # INVARIANT, toutes plateformes : le bloc n'enlève rien au PATH de départ et
+  # n'ajoute qu'une entrée, en fin.
+  if [ "$code" -ne 0 ]; then
+    ko "cas 6a : le bloc PowerShell échoue (code $code ; $(head -c 200 "$TMP/cas6.err"))"
+  elif [ -z "$ajout" ] && [ "$apres" != "$avant" ]; then
+    ko "cas 6a : le bloc PowerShell modifie le PATH autrement que par un ajout final ($apres)"
+  else
+    ok "cas 6a : le PATH de départ est conservé, un seul ajout possible en fin"
+    # CONTRÔLE positif : sur un siège où PowerShell est à son emplacement
+    # standard, l'entrée ajoutée EST son dossier et la sonde devient trouvable.
+    # Ailleurs (runner Linux sans PowerShell), l'efficacité n'est pas
+    # mesurable : SKIP, jamais un faux vert.
+    attendu="$(ls /mnt/[a-zA-Z]/[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/[Ss]ystem32/WindowsPowerShell/v1.0/powershell.exe 2>/dev/null | head -n 1)"
+    if [ -z "$attendu" ]; then
+      if [ -n "$ajout" ]; then
+        ko "cas 6b : aucun PowerShell standard sur ce siège, et pourtant une entrée ajoutée ($ajout)"
+      else
+        skip "cas 6b : pas de PowerShell 5.1 sur ce siège, efficacité non mesurable ici"
+      fi
+    elif [ "$ajout" != "$(dirname "$attendu")" ]; then
+      ko "cas 6b : PowerShell est présent ($(dirname "$attendu")) et le bloc ne l'ajoute pas (ajout : ${ajout:-aucun})"
+    elif ! PATH="$apres" command -v powershell.exe >/dev/null 2>&1; then
+      ko "cas 6b : le dossier est ajouté mais powershell.exe reste introuvable"
+    else
+      ok "cas 6b : PowerShell 5.1 présent, son dossier ajouté au PATH du wrapper"
+    fi
+  fi
+fi
 
 # --- BILAN ----------------------------------------------------------------
 p=$(wc -l <"$TMP/pass"); f=$(wc -l <"$TMP/fail"); s=$(wc -l <"$TMP/skip")

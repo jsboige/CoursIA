@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-18
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -262,6 +262,27 @@ défaut (`--cycles`, `--cycle-heures`), comparé strictement. Passer `claims_san
 --json` rend **tous** les claims actifs ; avec le seuil par défaut de cet organe (2 cycles), un claim
 récent est absent de la sortie et son grain retombe dans `worker` — sans fichier de claims, `claims_lus:
 false` et le compteur `sans_claims` disent cet angle mort.
+
+### Branchées dans le tirage (#29540, T4-b)
+
+Depuis T4-b, `tapis_simple.py tirer` rend le classement lui-même : le tirage porte un bloc
+`files_actions` (les cinq rôles, la table ci-dessus), imprimé dans le texte **avant** les grains — la tête
+bloquée a son action avant sa ligne de détail. Les claims sont lus **en groupe au moment du tirage** : une
+seule lecture des fils des numéros de la tête (grains, conteneurs, urne), en deux passes (issues seules,
+puis les PRs par la timeline des seules issues à claim), jamais issue par issue. Le seuil de lecture est 0 :
+tous les claims actifs, l'entrée exacte du classeur.
+
+Une lecture échouée **se dit** (`claims_lecture: "ILLISIBLE…"` dans le JSON, header du bloc dans le texte,
+avertissement stderr) : les fichiers `revue`, `adjoint` et `worker` restent rendus, `relance` et
+`en_service` sont absents — jamais un « sans claim » qui laisserait croire à une tête libre. `--sans-files`
+saute le bloc et la lecture (mesure du delta, diagnostic). Le CLI T4-a ci-dessus reste la voie manuelle :
+mêmes entrées, mêmes rôles.
+
+```bash
+python scripts/coordination/tapis_simple.py tirer            # texte, files d'actions incluses
+python scripts/coordination/tapis_simple.py tirer --json     # bloc "files_actions" dans le JSON
+python scripts/coordination/tapis_simple.py tirer --sans-files
+```
 
 ## Les items éteints — l'urne de clôture (#26973)
 
@@ -734,6 +755,8 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_compte.py` | le **compte historique** des visites — extrait de `tapis_equilibre.py` pour tenir son plafond (19/11) |
 | `scripts/coordination/tapis_etat_issue.py` | le dataclass `Etat` de l'issue servie — extrait de `tapis_rapide.py` (19/11) |
 | `scripts/coordination/plafond_epic.py` | le **plafond hebdomadaire des EPICs** (#22500 point 3) : la visite qui arme le plafond, et le motif rendu — module **partagé** avec le contrôle de claim, une seule règle pour les deux organes (#30488) |
+| `scripts/coordination/requalify_merged_exclusions.py` | le **détecteur de la famille du reste** : `preuves_reste_fenetre` conjoint le mot du reste à son contexte ; appelé par `tapis_livree.reste_annonce` pour le marqueur de livraison (#32138) |
+| `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 

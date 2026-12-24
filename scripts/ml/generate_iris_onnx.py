@@ -3,7 +3,7 @@
 Régénère le modèle ONNX Iris avec options propres pour Microsoft.ML.OnnxTransformer 5.0.0.
 
 Usage:
-    python scripts/ml/regen_iris_onnx.py
+    python scripts/ml/generate_iris_onnx.py
 
 Sortie:
     MyIA.AI.Notebooks/ML/ML.Net/iris_model.onnx

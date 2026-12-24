@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e523a366c79aecff186e224682e15a4e70b299fd
+csharp_sha: 5654ff03996aa52c557f0857d4990f82346151dc
+content_python_sha: 904cf7d8389dc17c040b3194194ffa3434c4d41c0ded49ecab6b9dc4c3a6636a
+content_csharp_sha: 867a4a73931ab3b96c3bbe416fa92b25aff20930ad25203b2d828a35efb1300b
+reason: 'Relecture des deux carnets et de leurs sorties. Seule la cellule d''import
+  du cote Python change de code : elle remonte jusqu''au paquet ict au lieu de supposer
+  le dossier de lancement, et affiche la racine trouvee. Le jumeau C# genere ses substrats
+  sans lire de fichier. Les b1 Python re-executes sont identiques jusqu''a la quinzieme
+  decimale. Verdict NON_TRIVIAL des deux cotes, avec les trois memes substrats au-dessus
+  du seuil (axelrod, grokking, may).'
+audit_kind: manual

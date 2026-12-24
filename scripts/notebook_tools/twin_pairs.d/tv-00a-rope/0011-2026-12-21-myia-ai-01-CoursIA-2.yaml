@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-ai-01:CoursIA-2
+python_sha: 92cc22a5fc4735f6801fd0bf49d3e8b33dae9882
+csharp_sha: e18dfe422369a8a40d03a0e874cd3e3a441e71bf
+content_python_sha: 6ea5290a2f8b8f8fd09ed2b08818dcca7d6a9c2c278d7c08997b4e3ad3410143
+content_csharp_sha: fccc0f56175c77d54d7337945171099e6506e6f99fbcac1826f7c8482b9936bc
+reason: 'TV-00a : controle mesure de l''orthogonalite de R(m) ajoute dans les deux
+  jumeaux, les deux carnets re-executes (C.2) le 2026-12-21 ; sorties des 13 cellules
+  preexistantes identiques, parite de structure inchangee'
+audit_kind: manual

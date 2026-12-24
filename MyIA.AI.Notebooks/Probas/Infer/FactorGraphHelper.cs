@@ -7,6 +7,9 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
+using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.DotNet.Interactive.Formatting;
 
 // Contexte nullable explicite : sans lui, chaque annotation "string?" du
@@ -210,8 +213,9 @@ public static class FactorGraphHelper
         return list.ToArray();
     }
 
-    public static string GetLatestFactorGraphHtml(int maxWidth = 800, string? modelScope = null)
+    public static string GetLatestFactorGraphHtml(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
+        var title = caption ?? modelScope ?? "Factor Graph";
         var gvFiles = GetFactorGraphSearchDirectories(modelScope)
             .SelectMany(d => SafeEnumerateFiles(d, "Model*.gv"))
             .Distinct()
@@ -234,7 +238,7 @@ public static class FactorGraphHelper
             // perime (bug #3473 stale-pick).
             if (IsGraphvizAvailable())
             {
-                return ConvertAndGetGvHtml(chosenGv, maxWidth);
+                return ConvertAndGetGvHtml(chosenGv, maxWidth, title);
             }
 
             // Sans Graphviz : le .svg ne sert de cache QUE s'il partage le chemin
@@ -246,7 +250,7 @@ public static class FactorGraphHelper
                     StringComparison.OrdinalIgnoreCase));
             if (matchingSvgFile != null)
             {
-                return GetSvgFileHtml(matchingSvgFile, maxWidth);
+                return GetSvgFileHtml(matchingSvgFile, maxWidth, title);
             }
             if (svgFiles.Length > 0)
             {
@@ -254,7 +258,7 @@ public static class FactorGraphHelper
             }
             // .gv unique, ni Graphviz ni .svg : voie de secours (viz-js), pas
             // un "aucun fichier".
-            return ConvertAndGetGvHtml(chosenGv, maxWidth);
+            return ConvertAndGetGvHtml(chosenGv, maxWidth, title);
         }
 
         // Cas 2 : plusieurs .gv dans la portee → ambiguite nommee, jamais de
@@ -274,7 +278,7 @@ public static class FactorGraphHelper
             {
                 return GetAmbiguousArtifactsHtml(".svg", svgFiles);
             }
-            return GetSvgFileHtml(chosenSvg, maxWidth);
+            return GetSvgFileHtml(chosenSvg, maxWidth, title);
         }
 
         return FormatGraphUnavailable(0, modelScope, "gv");
@@ -313,9 +317,9 @@ public static class FactorGraphHelper
     /// <c>image/svg+xml</c>. Usage :
     /// <c>FactorGraphHelper.GetLatestFactorGraphDisplay().Display();</c>
     /// </summary>
-    public static FactorGraphDisplay GetLatestFactorGraphDisplay(int maxWidth = 800, string? modelScope = null)
+    public static FactorGraphDisplay GetLatestFactorGraphDisplay(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
-        var html = GetLatestFactorGraphHtml(maxWidth, modelScope);
+        var html = GetLatestFactorGraphHtml(maxWidth, modelScope, caption);
         return new FactorGraphDisplay(ExtractSvgFromHtml(html), html);
     }
 
@@ -417,7 +421,8 @@ public static class FactorGraphHelper
                 : $", pour la portee <code>{scope}</code>";
             return $@"<div style='padding: 10px; border: 1px solid #d9534f; background: #f2dede; border-radius: 5px;'>
                 Aucun fichier .{ext} trouve{scopeNote}.<br/>
-                Activez <code>ShowFactorGraph = true</code> sur le moteur d'inference.
+                Appelez <code>FactorGraphHelper.ConfigureEngine(moteur, ""portee"")</code> avant l'inférence :
+                le graphe de ce moteur est alors écrit dans <code>GeneratedSource/&lt;portee&gt;/</code>.
             </div>";
         }
         return $@"<div style='padding: 10px; border: 1px solid #f0ad4e; background: #fcf8e3; border-radius: 5px;'>
@@ -468,7 +473,7 @@ public static class FactorGraphHelper
     /// <summary>
     /// Retourne le HTML pour afficher un fichier SVG inline dans le notebook
     /// </summary>
-    public static string GetSvgFileHtml(string svgPath, int maxWidth = 800)
+    public static string GetSvgFileHtml(string svgPath, int maxWidth = 800, string? caption = null)
     {
         if (!File.Exists(svgPath))
         {
@@ -477,7 +482,7 @@ public static class FactorGraphHelper
 
         var svgContent = File.ReadAllText(svgPath);
         var fileName = Path.GetFileName(svgPath);
-        return GetSvgContentHtml(svgContent, fileName, maxWidth);
+        return GetSvgContentHtml(svgContent, caption ?? fileName, maxWidth);
     }
 
     /// <summary>
@@ -485,19 +490,78 @@ public static class FactorGraphHelper
     /// </summary>
     public static string GetSvgContentHtml(string svgContent, string title = "Factor Graph", int maxWidth = 800)
     {
+        svgContent = AddGraphLegend(svgContent, title);
         return $@"
 <div style=""margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa;"">
-    <div style=""font-weight: bold; margin-bottom: 8px; color: #333;"">{title}</div>
+    <div style=""font-weight: bold; margin-bottom: 8px; color: #333;"">{WebUtility.HtmlEncode(title)}</div>
     <div style=""max-width: {maxWidth}px; overflow: auto;"">
         {svgContent}
     </div>
 </div>";
     }
 
+    // Le graphe original reste un SVG imbrique : son viewBox et ses transformations
+    // ne sont pas modifies. La legende et le titre partagent le SVG racine afin
+    // d'etre presents aussi dans le MIME image/svg+xml.
+    private static string AddGraphLegend(string svgContent, string title)
+    {
+        try
+        {
+            var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
+            using var input = new StringReader(svgContent);
+            using var reader = XmlReader.Create(input, settings);
+            var document = XDocument.Load(reader);
+            var graph = document.Root;
+            XNamespace ns = "http://www.w3.org/2000/svg";
+            if (graph == null || graph.Name != ns + "svg") return svgContent;
+            var parts = ((string?)graph.Attribute("viewBox") ?? "")
+                .Split(new[] { ' ', ',', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 4 || !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var graphWidth)
+                || !double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out var graphHeight)
+                || !double.IsFinite(graphWidth) || !double.IsFinite(graphHeight) || graphWidth <= 0 || graphHeight <= 0)
+                return svgContent;
+
+            var width = Math.Max(graphWidth, 650);
+            var height = graphHeight + 220;
+            string F(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+            graph.SetAttributeValue("x", "0");
+            graph.SetAttributeValue("y", "30");
+            graph.SetAttributeValue("width", F(graphWidth));
+            graph.SetAttributeValue("height", F(graphHeight));
+            var legend = new XElement(ns + "g", new XAttribute("id", "fg-legend"),
+                new XAttribute("font-family", "sans-serif"), new XAttribute("font-size", "12"));
+            var lines = new[]
+            {
+                "Légende du graphe de facteurs",
+                "Rectangle noir : facteur (méthode ou opérateur).",
+                "Ellipse, texte bleu : variable du modèle ; texte noir : lecture seule.",
+                "Sans contour : variable observée, parfois affichée par sa valeur.",
+                "Étiquette grise sur une arête : nom de l'argument du facteur.",
+                "[i] : indice d'une boucle ; vbool… : nom par défaut sans Named.",
+                "Flèche : lien variable–facteur, pas flux de messages ; lien sans pointe : même variable."
+            };
+            for (int i = 0; i < lines.Length; i++)
+                legend.Add(new XElement(ns + "text", new XAttribute("x", "10"),
+                    new XAttribute("y", F(graphHeight + 53 + i * 22)), lines[i]));
+            var root = new XElement(ns + "svg", new XAttribute("width", F(width) + "pt"),
+                new XAttribute("height", F(height) + "pt"),
+                new XAttribute("viewBox", $"0 0 {F(width)} {F(height)}"),
+                new XElement(ns + "text", new XAttribute("x", "10"), new XAttribute("y", "20"),
+                    new XAttribute("font-family", "sans-serif"), new XAttribute("font-size", "16"), title),
+                graph, legend);
+            return root.ToString(SaveOptions.DisableFormatting);
+        }
+        catch (XmlException)
+        {
+            // Ne pas masquer un SVG existant si son format n'est pas reconnu.
+            return svgContent;
+        }
+    }
+
     /// <summary>
     /// Convertit un fichier .gv en SVG et retourne le HTML
     /// </summary>
-    public static string ConvertAndGetGvHtml(string gvPath, int maxWidth = 800)
+    public static string ConvertAndGetGvHtml(string gvPath, int maxWidth = 800, string? caption = null)
     {
         if (!File.Exists(gvPath))
         {
@@ -535,7 +599,7 @@ public static class FactorGraphHelper
 
             if (proc.ExitCode == 0 && File.Exists(svgPath))
             {
-                return GetSvgFileHtml(svgPath, maxWidth);
+                return GetSvgFileHtml(svgPath, maxWidth, caption);
             }
             else
             {
@@ -559,7 +623,7 @@ public static class FactorGraphHelper
     /// <c>LastWriteTime</c> global (defaut #25276 : les carnets de
     /// <c>Probas/Infer/</c> s'echangent mutuellement leur graphe).
     /// </summary>
-    public static string ConvertAndGetLatestGvHtml(int maxWidth = 800, string? modelScope = null)
+    public static string ConvertAndGetLatestGvHtml(int maxWidth = 800, string? modelScope = null, string? caption = null)
     {
         var gvFiles = GetFactorGraphSearchDirectories(modelScope)
             .SelectMany(d => SafeEnumerateFiles(d, "Model*.gv"))
@@ -577,7 +641,7 @@ public static class FactorGraphHelper
             return GetAmbiguousArtifactsHtml(".gv", gvFiles);
         }
 
-        return ConvertAndGetGvHtml(chosen, maxWidth);
+        return ConvertAndGetGvHtml(chosen, maxWidth, caption ?? modelScope ?? "Factor Graph");
     }
 
     /// <summary>
@@ -638,11 +702,18 @@ public static class FactorGraphHelper
     }
 
     /// <summary>
-    /// Configure un InferenceEngine pour generer des factor graphs
+    /// Configure un InferenceEngine pour generer des factor graphs.
+    /// Ne pose PAS <c>ShowFactorGraph</c> (#30139, geste 2) : ce drapeau prend la
+    /// branche <c>Visualizer.FactorGraphVisualizer</c> d'InferenceEngine, qui ecrit
+    /// un <c>Model_&lt;date&gt;.gv/.svg</c> au repertoire courant puis demande au
+    /// shell d'ouvrir le SVG (<c>Process.Start(..., UseShellExecute = true)</c>) —
+    /// fichiers parasites et ouverture <c>file:///</c> mesures lors du lot #30043.
+    /// Le rendu inline n'a besoin que de <c>SaveFactorGraphToFolder</c> : la branche
+    /// <c>Visualizer.GraphWriter</c>, independante, y ecrit <c>Model.gv</c> (sonde du
+    /// 03/12 sur l'issue : moteur sans le drapeau, 0 fichier horodate au cwd).
     /// </summary>
     public static void ConfigureEngine(dynamic engine, string? scope = null)
     {
-        engine.ShowFactorGraph = true;
         engine.Compiler.WriteSourceFiles = true;
         // Portee par carnet/modele : ecrire les artefacts sous GeneratedSource/<scope>/
         // pour que la selection par portee (SelectFactorGraphFile) devienne effective.

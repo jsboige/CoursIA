@@ -1,0 +1,698 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques/AlgebreLineaire",
+      "decimal_path": "1.2.1",
+      "depth": 2,
+      "label_fr": "LINEAR — l’algèbre linéaire d’Axler en marches Lean"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/AlgebreLineaire/01-Lean",
+      "decimal_path": "1.2.1.1",
+      "depth": 3,
+      "label_fr": "Espaces vectoriels et dimension finie : les marches d'Axler face à Mathlib",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/AlgebreLineaire/02-Lean",
+      "decimal_path": "1.2.1.2",
+      "depth": 3,
+      "label_fr": "Applications linéaires : noyau, image, théorème du rang",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "2b68a152-4083-5239-a72c-ba30aae925ff",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Espaces vectoriels et dimension finie",
+      "label_en": "Vector spaces and finite dimension",
+      "definition_fr": "Le carnet transpose en prose la marche 1 du lac `linear_lean` (chapitres 1 et 2 d'Axler) : l'algèbre des scalaires et des sous-espaces, puis la dimension finie comme invariant, chaque énoncé étant vérifié dans le kernel Lean.",
+      "definition_en": "The notebook renders in prose the first walk of the `linear_lean` lake (Axler's chapters 1 and 2): the algebra of scalars and subspaces, then finite dimension as an invariant, each statement being checked by the Lean kernel.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-15"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "030541b2-7ab2-583f-bbb1-ca46bac941b3",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/espace-vectoriel-module-sur-corps",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Espace vectoriel comme module sur un corps",
+      "label_en": "Vector space as a module over a field",
+      "definition_fr": "Le carnet pose que les hypothèses de type `[Field K] [AddCommGroup V] [Module K V]` sont exactement la structure de module sur un corps, ni plus ni moins : sur elles, Mathlib attend les identités du chapitre 1.",
+      "definition_en": "The notebook states that the type hypotheses `[Field K] [AddCommGroup V] [Module K V]` are exactly the structure of a module over a field, nothing more and nothing less: on them, Mathlib expects the identities of chapter 1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-08"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff"
+      ],
+      "matches": []
+    },
+    {
+      "id": "27222779-8e83-5fbe-ac25-1a5aac967f09",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/identites-scalaire-vecteur-nul",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Identités a • 0 = 0 et -1 • v = -v",
+      "label_en": "Identities a • 0 = 0 and -1 • v = -v",
+      "definition_fr": "Deux énoncés Lean : multiplier le vecteur nul par un scalaire donne le vecteur nul (`scalaire_fois_zero`, a • 0 = 0) et multiplier par -1 donne l'opposé (`moins_un_fois_vecteur`, -1 • v = -v) ; chacun délègue sa preuve à un organe Mathlib, la marche n'écrivant que l'énoncé minimal.",
+      "definition_en": "Two Lean statements: scaling the zero vector gives the zero vector (`scalaire_fois_zero`, a • 0 = 0) and scaling by -1 gives the opposite (`moins_un_fois_vecteur`, -1 • v = -v); each delegates its proof to a Mathlib organ, the walk writing only the minimal statement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-08"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "030541b2-7ab2-583f-bbb1-ca46bac941b3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "248ece5e-c363-5fe1-800d-5b24b0545885",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/somme-somme-directe-sous-espaces",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Somme et somme directe de sous-espaces",
+      "label_en": "Sum and direct sum of subspaces",
+      "definition_fr": "La somme U + W de deux sous-espaces est le plus petit sous-espace les contenant : x ∈ U ⊔ W si et seulement si x = u + w avec u ∈ U et w ∈ W ; quand la somme est directe (`IsCompl U W`), chaque vecteur a une unique décomposition.",
+      "definition_en": "The sum U + W of two subspaces is the smallest subspace containing them: x ∈ U ⊔ W if and only if x = u + w with u ∈ U and w ∈ W; when the sum is direct (`IsCompl U W`), every vector has a unique decomposition.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-11"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "030541b2-7ab2-583f-bbb1-ca46bac941b3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e6206117-ec9c-5536-805f-ca45fe9cc434",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/familles-libres-couvrantes",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Familles libres, familles couvrantes",
+      "label_en": "Independent families, spanning families",
+      "definition_fr": "Une famille libre n'a aucune combinaison non triviale qui s'annule, une famille couvrante engendre tout l'espace. Deux énoncés Lean : une famille finie dépendante admet une combinaison non triviale nulle (2.19) et, en dimension finie, une famille libre n'est jamais plus longue qu'une couvrante (2.22).",
+      "definition_en": "An independent family has no nontrivial vanishing combination; a spanning family generates the whole space. Two Lean statements: a finite dependent family admits a nontrivial zero combination (2.19) and, in finite dimension, an independent family is never longer than a spanning one (2.22).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-18"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "030541b2-7ab2-583f-bbb1-ca46bac941b3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9e9858a4-f033-577f-a04d-379e0793ddbf",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/base-libre-et-couvrante",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Base : famille libre et couvrante",
+      "label_en": "Basis: independent and spanning family",
+      "definition_fr": "Une famille à la fois libre et couvrante est une base. L'énoncé Lean `critere_base` en donne la lecture par coefficients : un vecteur x appartient à l'engendrement de la famille v si et seulement s'il est combinaison linéaire des v i.",
+      "definition_en": "A family that is both independent and spanning is a basis. The Lean statement `critere_base` gives its reading through coefficients: a vector x belongs to the span of the family v if and only if it is a linear combination of the v i.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-21"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "e6206117-ec9c-5536-805f-ca45fe9cc434"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9125ee7f-3967-5d7d-bf4a-677cb1691509",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/dimension-longueur-des-bases",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Dimension : longueur commune des bases",
+      "label_en": "Dimension: the common length of bases",
+      "definition_fr": "La longueur d'une base ne dépend pas de la base choisie : c'est la dimension. L'énoncé Lean `dimension_base` la fixe : `finrank K V = Fintype.card ι` pour toute base `b : Basis ι K V`.",
+      "definition_en": "The length of a basis does not depend on the chosen basis: it is the dimension. The Lean statement `dimension_base` fixes it: `finrank K V = Fintype.card ι` for every basis `b : Basis ι K V`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-21"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "9e9858a4-f033-577f-a04d-379e0793ddbf"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8b2aa376-4ece-5fd7-a0ba-b0e221733021",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/existence-supplementaire",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Existence d'un supplémentaire",
+      "label_en": "Existence of a complement",
+      "definition_fr": "Tout sous-espace admet un supplémentaire : l'énoncé Lean `complement_existe` donne, pour tout `U : Submodule K V`, un W tel que `IsCompl U W`, sans même exiger la dimension finie.",
+      "definition_en": "Every subspace has a complement: the Lean statement `complement_existe` gives, for every `U : Submodule K V`, a W such that `IsCompl U W`, without even requiring finite dimension.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-21"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "248ece5e-c363-5fe1-800d-5b24b0545885"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e22cabb7-9c22-56e0-adcf-2b93c8facfb6",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/criteres-bonne-taille",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "Bonne taille et dimension d'un sous-espace",
+      "label_en": "Right size and dimension of a subspace",
+      "definition_fr": "En dimension finie n, un sous-espace a une dimension au plus n et est tout l'espace si elle vaut n ; une famille libre de n vecteurs est couvrante, une famille couvrante de n vecteurs est libre (Axler 2.37-2.42) : quatre énoncés Lean.",
+      "definition_en": "In finite dimension n, a subspace has dimension at most n and is the whole space when it equals n; an independent family of n vectors spans, a spanning family of n vectors is independent (Axler 2.37-2.42): four Lean statements.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-23"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-24"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "9e9858a4-f033-577f-a04d-379e0793ddbf",
+        "9125ee7f-3967-5d7d-bf4a-677cb1691509"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ef82b16e-334e-51fc-92a4-a0366634c39f",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/formule-grassmann",
+      "decimal_path": "1.9",
+      "depth": 1,
+      "label_fr": "Formule de Grassmann",
+      "label_en": "Grassmann's formula",
+      "definition_fr": "L'énoncé Lean `grassmann` donne, en dimension finie, la formule `dim (U ∩ W) + dim (U + W) = dim U + dim W` pour deux sous-espaces U et W. C'est la forme additive de la formule 2.43 d'Axler, qui relie l'intersection à la somme.",
+      "definition_en": "The Lean statement `grassmann` gives, in finite dimension, the formula `dim (U ∩ W) + dim (U + W) = dim U + dim W` for two subspaces U and W. It is the additive form of Axler's formula 2.43, which relates the intersection to the sum.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-25"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-27"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff",
+        "248ece5e-c363-5fe1-800d-5b24b0545885",
+        "9125ee7f-3967-5d7d-bf4a-677cb1691509"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bba660c7-b9b9-5972-a0f0-d163b41b90b9",
+      "path": "sciencescalcul/espaces-vectoriels-dimension-finie/empreinte-axiomes",
+      "decimal_path": "1.10",
+      "depth": 1,
+      "label_fr": "Empreinte des axiomes d'une preuve",
+      "label_en": "Axiom footprint of a proof",
+      "definition_fr": "La commande `#print axioms` affiche les axiomes dont dépend un énoncé Lean : les théorèmes ne reposent que sur `propext`, `Classical.choice` et `Quot.sound`, une preuve non écrite laisse `sorryAx` et un `native_decide` ajouterait `Lean.ofReduceBool`.",
+      "definition_en": "The command `#print axioms` lists the axioms a Lean statement depends on: the theorems rest only on `propext`, `Classical.choice` and `Quot.sound`, an unwritten proof leaves `sorryAx`, and a `native_decide` would add `Lean.ofReduceBool`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-31"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+          "cell_id": "linear01-32"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "g57l001"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff"
+      ],
+      "matches": [
+        {
+          "concept": "5b9e9c79-e926-46ee-ab0c-fc3890fbbebc",
+          "kind": "exact"
+        }
+      ]
+    },
+    {
+      "id": "9058c154-79d2-5cab-8a73-11348017a7a9",
+      "path": "sciencescalcul/applications-lineaires",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Applications linéaires : noyau, image, théorème du rang",
+      "label_en": "Linear maps: kernel, range, rank theorem",
+      "definition_fr": "Le carnet transpose en prose la marche 2 du lac `linear_lean` (chapitre 3 d'Axler) et met au travail, sur les applications linéaires, la dimension installée par la marche 1 ; chaque énoncé est vérifié par le kernel dans une cellule `#check`.",
+      "definition_en": "The notebook renders in prose the second walk of the `linear_lean` lake (Axler's chapter 3) and puts to work, on linear maps, the dimension installed by the first walk; each statement is checked by the kernel in a `#check` cell.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-00"
+        }
+      ],
+      "prerequisites": [
+        "2b68a152-4083-5239-a72c-ba30aae925ff"
+      ],
+      "matches": []
+    },
+    {
+      "id": "400746f2-2e8c-541c-9a79-b5d3ac6af8a1",
+      "path": "sciencescalcul/applications-lineaires/application-lineaire",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Application linéaire et vecteur nul",
+      "label_en": "Linear map and the zero vector",
+      "definition_fr": "Une application linéaire, notée en Lean `T : V →ₗ[K] W`, respecte les additions et les scalaires. Toute application linéaire envoie le vecteur nul sur le vecteur nul (Axler 3.10), énoncé `zero_vers_zero` : T 0 = 0.",
+      "definition_en": "A linear map, written `T : V →ₗ[K] W` in Lean, respects additions and scalars. Every linear map sends the zero vector to the zero vector (Axler 3.10), statement `zero_vers_zero`: T 0 = 0.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-07"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "030541b2-7ab2-583f-bbb1-ca46bac941b3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d3dc043d-ca46-5891-b726-af843293e1ab",
+      "path": "sciencescalcul/applications-lineaires/espace-vectoriel-applications-lineaires",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Espace vectoriel des applications linéaires",
+      "label_en": "Vector space of linear maps",
+      "definition_fr": "Les applications linéaires forment elles-mêmes un espace vectoriel : on les additionne et on les multiplie par un scalaire point par point (`somme_point_par_point`, `scalaire_point_par_point`) ; Mathlib en fait une instance de `Module K (V →ₗ[K] W)` (Axler 3.6).",
+      "definition_en": "Linear maps form a vector space themselves: they are added and scaled point by point (`somme_point_par_point`, `scalaire_point_par_point`); Mathlib makes it an instance of `Module K (V →ₗ[K] W)` (Axler 3.6).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-07"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "030541b2-7ab2-583f-bbb1-ca46bac941b3",
+        "400746f2-2e8c-541c-9a79-b5d3ac6af8a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1ec8e3a6-ae64-51f4-9ae3-566c862b08fe",
+      "path": "sciencescalcul/applications-lineaires/composition-applications-lineaires",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Composition des applications linéaires",
+      "label_en": "Composition of linear maps",
+      "definition_fr": "Composer des applications linéaires reste linéaire. Quatre énoncés Lean : la composition est associative, l'identité est neutre à gauche comme à droite, et elle commute aux scalaires au sens où `(a • S) ∘ T = a • (S ∘ T)`.",
+      "definition_en": "Composing linear maps stays linear. Four Lean statements: composition is associative, the identity is neutral on the left as on the right, and it commutes with scalars in the sense that `(a • S) ∘ T = a • (S ∘ T)`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-10"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "400746f2-2e8c-541c-9a79-b5d3ac6af8a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e7052708-e201-592a-9c8d-5a91eecf8137",
+      "path": "sciencescalcul/applications-lineaires/algebre-des-endomorphismes",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Algèbre des endomorphismes",
+      "label_en": "Algebra of endomorphisms",
+      "definition_fr": "Munis de l'addition, de la multiplication par un scalaire et de la composition, les endomorphismes `V →ₗ[K] V` forment une algèbre : un espace vectoriel muni d'une multiplication associative et unifère, chaque identité étant déléguée à un organe Mathlib.",
+      "definition_en": "Equipped with addition, scalar multiplication and composition, the endomorphisms `V →ₗ[K] V` form an algebra: a vector space endowed with an associative unital multiplication, each identity being delegated to a Mathlib organ.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-10"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "d3dc043d-ca46-5891-b726-af843293e1ab",
+        "1ec8e3a6-ae64-51f4-9ae3-566c862b08fe"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e25de68f-b0aa-5dce-9210-70fa40bee408",
+      "path": "sciencescalcul/applications-lineaires/noyau-et-injectivite",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Noyau et injectivité",
+      "label_en": "Kernel and injectivity",
+      "definition_fr": "Le noyau mesure ce que T écrase : v ∈ T.ker si et seulement si T v = 0 (`membre_noyau`), et le noyau est nul si et seulement si T est injective (`injectif_ssi_noyau_nul`).",
+      "definition_en": "The kernel measures what T crushes: v ∈ T.ker if and only if T v = 0 (`membre_noyau`), and the kernel is trivial if and only if T is injective (`injectif_ssi_noyau_nul`).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-11"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-13"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "400746f2-2e8c-541c-9a79-b5d3ac6af8a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5717a40c-e5dc-507e-8e8f-cdc885a82c7d",
+      "path": "sciencescalcul/applications-lineaires/image-et-surjectivite",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Image et surjectivité",
+      "label_en": "Image and surjectivity",
+      "definition_fr": "L'image mesure ce que T atteint : w ∈ T.range si et seulement si il existe v tel que T v = w (`membre_image`), et l'image est pleine si et seulement si T est surjective (`surjectif_ssi_image_pleine`).",
+      "definition_en": "The image measures what T reaches: w ∈ T.range if and only if there exists v with T v = w (`membre_image`), and the image is full if and only if T is surjective (`surjectif_ssi_image_pleine`).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-11"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-13"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "400746f2-2e8c-541c-9a79-b5d3ac6af8a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "600f0d30-f1f7-58ec-ba80-38e8ef97640d",
+      "path": "sciencescalcul/applications-lineaires/theoreme-du-rang",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Théorème du rang (théorème fondamental)",
+      "label_en": "Rank theorem (fundamental theorem)",
+      "definition_fr": "Pour `T : V →ₗ[K] W` avec V de dimension finie, dim V = dim ker T + dim range T (Axler 3.21). L'énoncé Lean `theoreme_fondamental` formalise ce partage de la dimension de départ entre le noyau et l'image, sans perte ni création.",
+      "definition_en": "For `T : V →ₗ[K] W` with V of finite dimension, dim V = dim ker T + dim range T (Axler 3.21). The Lean statement `theoreme_fondamental` formalises this split of the source dimension between kernel and image, without loss or creation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-16"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "9125ee7f-3967-5d7d-bf4a-677cb1691509",
+        "e25de68f-b0aa-5dce-9210-70fa40bee408",
+        "5717a40c-e5dc-507e-8e8f-cdc885a82c7d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1140508b-2abe-5a86-8d27-d12908c67263",
+      "path": "sciencescalcul/applications-lineaires/corollaires-theoreme-du-rang",
+      "decimal_path": "2.8",
+      "depth": 1,
+      "label_fr": "Corollaires du théorème du rang",
+      "label_en": "Corollaries of the rank theorem",
+      "definition_fr": "Corollaires en dimension finie : aucune application linéaire de V vers W n'est injective lorsque dim W < dim V (`vers_dimension_inferieure_non_injectif`), aucune n'est surjective lorsque dim V < dim W (`vers_dimension_superieure_non_surjectif`) : on ne compresse pas sans perte, on ne couvre pas plus grand que soi.",
+      "definition_en": "Corollaries in finite dimension: no linear map from V to W is injective when dim W < dim V (`vers_dimension_inferieure_non_injectif`), none is surjective when dim V < dim W (`vers_dimension_superieure_non_surjectif`): one does not compress without loss, one does not cover something bigger than oneself.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-18"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "e22cabb7-9c22-56e0-adcf-2b93c8facfb6",
+        "e25de68f-b0aa-5dce-9210-70fa40bee408",
+        "5717a40c-e5dc-507e-8e8f-cdc885a82c7d",
+        "600f0d30-f1f7-58ec-ba80-38e8ef97640d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fa34a1a4-46ba-5e86-ac02-0b71d0bea50d",
+      "path": "sciencescalcul/applications-lineaires/inversibilite-dimension-finie",
+      "decimal_path": "2.9",
+      "depth": 1,
+      "label_fr": "Inversibilité : trois caractérisations",
+      "label_en": "Invertibility: three characterisations",
+      "definition_fr": "Avoir un inverse bilatéral équivaut à être bijectif (`bilaterne_ssi_bijectif`) ; en dimension finie et à dimensions égales, injectif équivaut à surjectif (`injectif_ssi_surjectif_meme_dimension`) et un inverse unilatéral se complète tout seul (`bilaterne_a_droite_ssi_a_gauche`).",
+      "definition_en": "Having a two-sided inverse is equivalent to being bijective (`bilaterne_ssi_bijectif`); in finite dimension and at equal dimensions, injective is equivalent to surjective (`injectif_ssi_surjectif_meme_dimension`) and a one-sided inverse completes itself (`bilaterne_a_droite_ssi_a_gauche`).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-21"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "1ec8e3a6-ae64-51f4-9ae3-566c862b08fe",
+        "e25de68f-b0aa-5dce-9210-70fa40bee408",
+        "5717a40c-e5dc-507e-8e8f-cdc885a82c7d",
+        "600f0d30-f1f7-58ec-ba80-38e8ef97640d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "02eb3afe-7a28-515a-a931-140ebbd8f73d",
+      "path": "sciencescalcul/applications-lineaires/isomorphisme-meme-dimension",
+      "decimal_path": "2.10",
+      "depth": 1,
+      "label_fr": "Isomorphisme et classification par la dimension",
+      "label_en": "Isomorphism and classification by dimension",
+      "definition_fr": "Deux espaces de dimension finie sur K sont isomorphes si et seulement s'ils ont même dimension : l'énoncé Lean `isomorphe_ssi_meme_dimension` l'écrit `Nonempty (V ≃ₗ[K] W) ↔ Module.finrank K V = Module.finrank K W`. La dimension est ainsi le seul invariant de classification.",
+      "definition_en": "Two finite-dimensional spaces over K are isomorphic if and only if they have the same dimension: the Lean statement `isomorphe_ssi_meme_dimension` writes it `Nonempty (V ≃ₗ[K] W) ↔ Module.finrank K V = Module.finrank K W`. Dimension is thus the only classification invariant.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-22"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+          "cell_id": "linear02-23"
+        }
+      ],
+      "prerequisites": [
+        "9058c154-79d2-5cab-8a73-11348017a7a9",
+        "9125ee7f-3967-5d7d-bf4a-677cb1691509",
+        "fa34a1a4-46ba-5e86-ac02-0b71d0bea50d"
+      ],
+      "matches": []
+    }
+  ]
+}

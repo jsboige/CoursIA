@@ -82,6 +82,47 @@ def test_candidate_paths_include_appdata(monkeypatch):
     assert len([path for path in paths if "fake" in str(path)]) == 1
 
 
+def _data_dir_candidates(monkeypatch, tmp_path, system, **env):
+    """Candidats hors profils Windows, pour un systeme et des variables simules."""
+    monkeypatch.setattr("platform.system", lambda: system)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    for name in ("APPDATA", "JUPYTER_DATA_DIR", "XDG_DATA_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, str(value))
+    monkeypatch.setattr(
+        "lean_kernel_check.windows_kernel_json_candidates", lambda kernel_name: [])
+    return [p.parents[2] for p in candidate_kernel_json_paths("lean4-wsl")]
+
+
+def test_candidate_paths_default_unchanged(monkeypatch, tmp_path):
+    for system in ("Linux", "Windows"):
+        dirs = _data_dir_candidates(monkeypatch, tmp_path, system)
+        assert dirs == [tmp_path / ".local" / "share" / "jupyter"], system
+
+
+def test_candidate_paths_macos_library(monkeypatch, tmp_path):
+    dirs = _data_dir_candidates(
+        monkeypatch, tmp_path, "Darwin", XDG_DATA_HOME=tmp_path / "xdg")
+    assert dirs == [tmp_path / "Library" / "Jupyter",
+                    tmp_path / ".local" / "share" / "jupyter"]
+
+
+def test_candidate_paths_linux_xdg(monkeypatch, tmp_path):
+    dirs = _data_dir_candidates(
+        monkeypatch, tmp_path, "Linux", XDG_DATA_HOME=tmp_path / "xdg")
+    assert dirs == [tmp_path / "xdg" / "jupyter",
+                    tmp_path / ".local" / "share" / "jupyter"]
+
+
+def test_candidate_paths_jupyter_data_dir_first(monkeypatch, tmp_path):
+    for system in ("Linux", "Darwin", "Windows"):
+        dirs = _data_dir_candidates(
+            monkeypatch, tmp_path, system, JUPYTER_DATA_DIR=tmp_path / "data")
+        assert dirs[0] == tmp_path / "data", system
+        assert dirs[-1] == tmp_path / ".local" / "share" / "jupyter", system
+
+
 def test_candidate_paths_without_appdata(monkeypatch, tmp_path):
     # La partie Windows de la liste a deux sources : %APPDATA%, et l'enumeration de
     # /mnt/c/Users/<profil>/AppData/Roaming quand cette racine existe (#21614) -- le cas

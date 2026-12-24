@@ -259,6 +259,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
+        # 04-Vision/tests (#32352) : dossier de tests de la serie 04-Vision --
+        # temoins des lectures ancrees des sorties d'amont (module partage
+        # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
+        # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
+        # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par
@@ -335,8 +341,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
-        "MyIA.AI.Notebooks/RL/gateway/test_mdp_policy_iteration_core.py",
-        "MyIA.AI.Notebooks/RL/gateway/test_mdp_value_iteration_core.py",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
@@ -433,6 +439,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_compare.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py",
@@ -602,7 +609,19 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # sur l'arbre fusionne avec main le 03/12 (tete dfd42e65b25). Les deux
 # fichiers de test de la PR ne comptent pas dans la population : leur
 # dossier est couvert, donc le cliquet du dossier exclu ne les voit pas.
-CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 59, "items": 1017}
+# `SymbolicAI/Lean/scripts/tests` : `test_demo_manager.py` et
+# `test_notebook_utils.py` entrent sous le marqueur du dossier, et
+# `test_verify_lean.py` grandit (copies temporaires, zero reseau, rejoues
+# depuis le dossier Lean, code de retour des executions). Comme pour #29295,
+# ce relevement ne pretend pas ajouter une couverture CI : le dossier reste
+# exclu tant que lean_dojo y est exige. 59 + 2 = 61 fichiers,
+# 1017 + 23 = 1040 items, mesure par cet organe sur la branche.
+# Reprise de la PR #34039 : 5 tests de plus dans ce dossier (validateur
+# charge par son chemin, convergence de `format` et de `update` sur une
+# copie de Lean-09), stdlib et pytest seuls. Marqueurs et fichiers ne
+# bougent pas. 1040 + 5 = 1045 items, mesure par cet organe sur l'arbre
+# fusionne avec main le 23/12.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1045}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

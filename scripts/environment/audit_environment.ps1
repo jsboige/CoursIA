@@ -1,9 +1,9 @@
-#!/usr/bin/env powershell
+﻿#!/usr/bin/env powershell
 # =============================================================================
 # AUDIT TECHNIQUE ENVIRONNEMENT NOTEBOOKS - CoursIA
 # =============================================================================
 # Description: Script d'audit complet de l'environnement avant formation
-# Usage: .\scripts\audit_environment.ps1
+# Usage: .\scripts\environment\audit_environment.ps1 [-Detailed] [-ExportJson]
 # =============================================================================
 
 param(
@@ -18,7 +18,7 @@ $ResultsFile = "audit_results.json"
 # Couleurs et formatage
 function Write-Section { param($Title) Write-Host "`n=== $Title ===" -ForegroundColor Green }
 function Write-Check { param($Item, $Status, $Details = "") 
-    $Color = if ($Status -eq "OK") { "Green" } elseif ($Status -eq "WARNING") { "Yellow" } else { "Red" }
+    $Color = if ($Status -eq "OK") { "Green" } elseif ($Status -eq "WARNING") { "Yellow" } elseif ($Status -eq "INFO") { "Cyan" } else { "Red" }
     Write-Host "[$Status] $Item" -ForegroundColor $Color
     if ($Details) { Write-Host "    $Details" -ForegroundColor Gray }
 }
@@ -63,8 +63,8 @@ try {
     
 } catch {
     $Results.Conda = @{ Installed = $false; Error = $_.Exception.Message }
-    $Results.Issues += "Conda non disponible dans le PATH"
-    Write-Check "Conda" "ERROR" "Non trouvé dans le PATH"
+    # Un environnement virtuel (venv) suffit : l'absence de Conda n'est pas une erreur.
+    Write-Check "Conda" "INFO" "Absent du PATH (facultatif : un venv suffit)"
 }
 
 # Vérification Python
@@ -102,6 +102,20 @@ try {
     }
     
     Write-Check "Jupyter installé" "OK" "Version détectée"
+
+    # Les deux noyaux que déclarent la plupart des carnets Python et C#.
+    $ExpectedKernels = @(
+        @{Name="python3"; Command="python -m ipykernel install --user"},
+        @{Name=".net-csharp"; Command="dotnet interactive jupyter install"}
+    )
+    foreach ($kernel in $ExpectedKernels) {
+        if ($kernels -match "^\s*$([regex]::Escape($kernel.Name))\s") {
+            Write-Check "Kernel $($kernel.Name)" "OK" "Enregistré"
+        } else {
+            Write-Check "Kernel $($kernel.Name)" "WARNING" "Non enregistré"
+            $Results.Recommendations += "Enregistrer le kernel $($kernel.Name): $($kernel.Command)"
+        }
+    }
     
     # Test de lancement Jupyter
     $jupyterTest = Start-Job -ScriptBlock { 
@@ -141,6 +155,12 @@ try {
     }
     
     Write-Check ".NET SDK" "OK" "$($dotnetVersions.Count) SDK(s) installé(s)"
+    # .NET Interactive 1.0.712001 est un outil net10.0 : son installation échoue
+    # sans le SDK 10.
+    if (-not (@($dotnetVersions) -match '^[1-9][0-9]\.')) {
+        Write-Check ".NET SDK 10" "WARNING" "Absent, .NET Interactive 1.0.712001 en a besoin"
+        $Results.Recommendations += "Installer le SDK .NET 10: https://dotnet.microsoft.com/download"
+    }
     
     # Test dotnet interactive
     try {
@@ -305,6 +325,11 @@ $RepairTimeMinutes += $MissingOptional.Count * 2  # 2 min par package optionnel
 $RepairTimeMinutes += $Results.Issues.Count * 5   # 5 min par problème système
 
 Write-Host "`nESTIMATION TEMPS DE RÉPARATION: $RepairTimeMinutes minutes" -ForegroundColor Cyan
+
+if ($Results.Recommendations.Count -gt 0) {
+    Write-Host "`nRECOMMANDATIONS:"
+    foreach ($rec in $Results.Recommendations) { Write-Host "  - $rec" }
+}
 
 # Export des résultats
 if ($ExportJson) {

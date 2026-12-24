@@ -4,14 +4,14 @@
 > *The Unexpected AI Stack: C#/.NET, Part 1* (Charles Chen, 08/2026).
 > Sub-grain [#10500b](https://github.com/jsboige/CoursIA/issues/10500) — packaging
 > `.csproj` standalone des analyseurs prototypés dans
-> [`Vibe-Roslyn-Code-Guardrails-CSharp.html`](Vibe-Roslyn-Code-Guardrails-CSharp.ipynb) (PR #10502).
+> [`Vibe-01-Roslyn-Code-Guardrails-CSharp.html`](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) (PR #10502).
 > Sub-grain #10500c — extension `AGSEC004` (HttpClient non-constant URL).
 > Sub-grain #10500d — registry de suppressions `#pragma warning disable AGSECxxx`.
 > Sub-grain #10500e — extension `AGSEC005` (credentials hardcodées).
 
 ## Pourquoi ce dossier
 
-Le notebook [`Vibe-Roslyn-Code-Guardrails-CSharp`](Vibe-Roslyn-Code-Guardrails-CSharp.ipynb),
+Le notebook [`Vibe-01-Roslyn-Code-Guardrails-CSharp`](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb),
 désormais hébergé dans ce dossier `analyzers/`, a prototypé trois analyseurs Roslyn
 en cellules .NET Interactive (cell 4) et un `CodeFixProvider` (cell 10) — c'est la
 **démonstration pédagogique** de l'axe.
@@ -80,28 +80,32 @@ analyzers/
 │   └── HardcodedCredentialCodeFixProvider.cs  # Correctif auto pour AGSEC005
 └── AgentSafetyAnalyzer.Tests/            # net8.0, xUnit
     ├── AgentSafetyAnalyzer.Tests.csproj
-    └── AgentSafetyAnalyzerTests.cs       # 23 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 6 AGSEC005)
+    └── AgentSafetyAnalyzerTests.cs       # 26 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 9 AGSEC005)
 ```
 
 ## Build & test (CPU-only, pas d'Aspire requis)
 
 ```bash
+# depuis MyIA.AI.Notebooks/GenAI/Vibe-Coding/
 cd analyzers/AgentSafetyAnalyzer && dotnet build
 cd ../AgentSafetyAnalyzer.Tests && dotnet test
 ```
 
-Résultat attendu : **23 tests verts**, dont
+Le projet de tests cible .NET 8. Si seul un SDK plus récent est installé, lancez `DOTNET_ROLL_FORWARD=Major dotnet test`.
+
+Résultat attendu : **26 tests verts**, dont
 - 6 tests analyzer (3 règles × 2 — discriminant littéral littéral vs variable attaquant-contrôlée) ;
 - 5 tests AGSEC004 (HttpClient no-diagnostic + 4 variants `GetAsync`/`PostAsync`/`SendAsync`/`GetStringAsync`) ;
 - 1 test codefix (`AGSEC002_CodeFix_TransformsConcatToInterpolatedString`) ;
 - 5 tests suppression par pragma (`AGSEC001_NoDiagnostic_OnPragmaDisable_ForSameRule`,
   `…StillDiagnostic_OnPragmaDisable_ForOtherRule`, `…NoDiagnostic_OnBarePragmaDisable`,
   `…Diagnostic_OnPragmaRestoreAfterDisable`, `AGSEC002_NoDiagnostic_OnPragmaDisable_ForSqlConcat`) ;
-- 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide).
+- 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide) ;
+- 3 tests du correctif automatique AGSEC005 (`AGSEC005_CodeFix_…`).
 
 ## Comparaison avec le notebook
 
-| Aspect | Notebook (`Vibe-Roslyn-Code-Guardrails-CSharp.ipynb`) | Cette sous-série (`analyzers/`) |
+| Aspect | Notebook (`Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb`) | Cette sous-série (`analyzers/`) |
 |--------|------------------------------------------------|--------------------------------|
 | **Forme** | Cellules .NET Interactive, classes définies en cellule | Projet .NET standard, classes en fichiers `.cs` |
 | **Réutilisable** | Non (le notebook est un parcours linéaire) | Oui (NuGet-ready) |

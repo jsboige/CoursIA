@@ -53,13 +53,14 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_28_rules() -> None:
-    # Ancre l'inventaire mesure : une regle ajoutee a l'organe sans recette fait
-    # echouer le test de completude, et ce compte dit laquelle manquait.
-    # 25 au langage v2, plus les deux fish a ailerons du lot 10 (#27533) et le
-    # rectangle vide du lot 11.
-    assert len(_RULES) == 28
-    assert len(set(_RULES)) == 28
+def test_the_organ_declares_31_rules() -> None:
+    # L'AIC suit les trente regles precedentes.
+    assert len(_RULES) == 31
+    assert len(set(_RULES)) == 31
+    assert _RULES[-1] == "aic"
+    assert rl.RECIPES["aic"].motif == ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS")
+    assert "bug_plus_one" in _RULES
+    assert "HYP_UNIQUE" in rl.RECIPES["bug_plus_one"].motif
 
 
 # --- 2. Langage ferme --------------------------------------------------------
@@ -92,7 +93,8 @@ def test_grammar_partitions_the_vocabulary() -> None:
 @pytest.mark.parametrize(
     "symbol",
     ["U", "XS(2)", "P", "CARD=1", "CARD[2,3]", "SPOTS<=2", "ALT(3)", "SEES",
-     "HYP_UNIQUE", "RECT(2B)", "IN(spots,L)", "EMPTY(4X)", "ELIM_U"],
+     "HYP_UNIQUE", "RECT(2B)", "IN(spots,L)", "EMPTY(4X)", "ELIM_U",
+     "AIC_PATH(<=9)", "ENDPOINT_CONFLICTS"],
 )
 def test_well_formed_symbols(symbol: str) -> None:
     assert rl.is_well_formed(symbol)

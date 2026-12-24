@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: claude-cloud:hors-flotte
+python_sha: 0efe81c933f00becb1987ae2b2a433b93c4409bb
+csharp_sha: 6b3cb3056d79a618c0bbd9578d39084a00e9c944
+content_python_sha: 3dc7f2a9bb7bcbd0e7d7019d80fde8a4e99b41d2dacc5c1e5329ba95d36fee00
+content_csharp_sha: a4be57bbf1aae0d8b1295b7990c9d30073e10b607f798f3d8b11fcc0c4044c4b
+rust_sha: 535ca9100faa3d7b445fb3cd5871a9e444070505
+content_rust_sha: 2940560dabb9b2b1e11b874d924de4fb5ffa787e038502ebbd30b3b6f8a3082a
+reason: 'Seul le côté C# bouge : appel à Z3NativeLoader.Register, qui trouve la bibliothèque
+  native de Z3 hors Windows ; carnet ré-exécuté sous Linux, sorties identiques. Modèles
+  et énoncés inchangés des deux côtés.'
+audit_kind: manual

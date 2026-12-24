@@ -74,15 +74,20 @@ def test_rapport_reclasse_seulement_les_morts_xdist_verifiees(
             return {"workflow_runs": [run]}
         return commits
 
-    monkeypatch.setattr(mrs.job_deaths, "fetch_run_jobs", lambda run_id: [
-        {"id": 77, "conclusion": "failure"},
-    ])
+    fetch_attempts = []
+
+    def fake_fetch_run_jobs(run_id, *, all_attempts=True):
+        fetch_attempts.append((run_id, all_attempts))
+        return [{"id": 77, "conclusion": "failure"}]
+
+    monkeypatch.setattr(mrs.job_deaths, "fetch_run_jobs", fake_fetch_run_jobs)
     monkeypatch.setattr(mrs.job_deaths, "fetch_job_log", lambda job_id: log_text)
     report = mrs.sentinel_report(
         repo="o/r", workflow="w.yml", branch="main", fetch=fake_fetch,
         guard_names={}, fetch_checks=lambda repo, sha: [],
     )
     assert report["verdict"] == expected
+    assert fetch_attempts == [(7, False)]
 
 
 def test_un_run_annule_ne_prouve_ni_le_rouge_ni_le_vert():

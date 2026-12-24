@@ -33,11 +33,13 @@ name: docs-reference-guard
 # Convention complete : docs/transients/README.md (section "Sens perenne").
 
 on:
-  pull_request:
-    paths:
-      - 'docs/**/*.md'
-      - 'scripts/check_docs_reference_lane.py'
-      - 'scripts/tests/test_check_docs_reference_lane.py'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -104,4 +106,4 @@ jobs:
         # commits PROPRES de la PR (chaine de premiere parents, --no-merges),
         # contre la date de ces commits (survivable au squash, cf. en-tete de
         # ce fichier).
-        run: python scripts/check_docs_reference_lane.py --base origin/${{ github.base_ref }}
+        run: python scripts/check_docs_reference_lane.py --base origin/${{ github.base_ref || 'main' }}

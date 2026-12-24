@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -51,6 +52,16 @@ if str(_COORDINATION_DIR) not in sys.path:
     sys.path.insert(0, str(_COORDINATION_DIR))
 
 import session_hygiene_checks as lib_checks  # noqa: E402
+
+# #33023 : la reconnaissance d'une PASSATION RENDUE (une session qui a rendu
+# la main laisse un processus vivant derriere elle) est elle aussi une
+# decision de FORME, prise dans un module PUR : l'organe mesure les fiches de
+# passation, les transcripts et l'horloge, le module decide si la passation
+# est etablie.
+import session_hygiene_passation as lib_passation  # noqa: E402
+
+# #25510 : meme partage pour l'entretien automatique de git.
+import session_hygiene_entretien as lib_entretien  # noqa: E402
 
 # Les noms extraits restent ACCESSIBLES depuis l'organe : son espace de noms
 # ne change pas, seul le lieu de la DECISION change. Ils sont importes, pas
@@ -173,7 +184,7 @@ def git_rc(*args: str, cwd: Path | None = None) -> tuple[int, str, str]:
     """
     try:
         out = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -351,6 +362,29 @@ def check_stash(root: Path) -> list[Check]:
     return [Check("stash", GREEN, f"{n} entree(s) de stash", data={"count": n})]
 
 
+def check_entretien_git(root: Path, now: float | None = None) -> list[Check]:
+    """L'entretien automatique de git a-t-il encore un effet sur ce depot ?
+
+    L'organe MESURE (le disque, l'horloge), le module pur DECIDE.
+    """
+    rc, chemin, erreur = git_rc("rev-parse", "--git-path", "objects", cwd=root)
+    if rc != 0 or not chemin:
+        return [Check("entretien-git", AMBER,
+                      f"non mesurable : `git rev-parse` a echoue (rc={rc}) {erreur[:120]}",
+                      "rejouer `git rev-parse --git-path objects` dans ce depot")]
+    objets = Path(chemin)
+    if not objets.is_absolute():
+        objets = root / objets
+    verrou = objets / "maintenance.lock"
+    try:
+        age_h = ((time.time() if now is None else now) - verrou.stat().st_mtime) / 3600
+    except OSError:
+        age_h = None
+    packs = sum(1 for _ in (objets / "pack").glob("*.pack"))
+    return lib_entretien.entretien_git_findings(lib_entretien.EntretienGitMesure(
+        packs=packs, verrou=str(verrou), verrou_age_h=age_h))
+
+
 def _launcher_repo(launcher: Path) -> Path | None:
     """Siege (--repo) nomme par le lanceur VBS de la tache, ou None s'il n'en nomme pas.
 
@@ -413,7 +447,7 @@ MANUAL_REMINDERS = [
     ("inbox", 'roosync_messages(action:"inbox", status:"unread")'),
     ("dashboards", 'roosync_dashboard(action:"list") PUIS read section:"all" sur chaque cle pertinente — ENUMERER, jamais une liste apprise'),
     ("memoires", "MEMORY.md + coordinator-handover.md : remplacer ce qui est consomme"),
-    ("ledgers", "scripts/coordination/debt_ledger.py — etat des ledgers partages"),
+    ("ledgers", "scripts/coordination/ledger/debt_ledger.py — etat des ledgers partages"),
 ]
 
 
@@ -781,6 +815,78 @@ def _session_muette(session_id: str, root: Path, maintenant: float) -> tuple[boo
     return (silence > SESSION_MUET_HEURES * 3600.0, silence)
 
 
+def _fiche_passation(root: Path, lane: str) -> list[tuple[str, str, float | None]]:
+    """Les fiches de passation CANDIDATES pour cette lane : (nom, texte, mtime).
+
+    Convention de nom MESUREE sur les fiches ecrites par `/handover` :
+    `memory/handover-<lane>.md`, le `:` de la lane remplace par un `-` (un
+    `:` n'est pas un caractere de nom de fichier sous Windows) --
+    `handover-myia-ai-01-CoursIA-2.md` pour la lane `myia-ai-01:CoursIA-2`.
+
+    Le prefixe est AMBIGU : `myia-po-2026:CoursIA` et `myia-po-2026:CoursIA-3`
+    partagent `handover-myia-po-2026-CoursIA`. La desambiguation se fait donc
+    sur le CONTENU (la fiche nomme la lane ET l'ID de session du verrou) et
+    elle appartient au module pur : l'organe ne filtre rien, il mesure.
+    """
+    slug = lane.replace(":", "-")
+    candidats: list[tuple[str, str, float | None]] = []
+    base = PROJETS_HARNESS
+    if not base.is_dir():
+        return candidats
+    for dossier in sorted(base.iterdir()):
+        if not dossier.is_dir():
+            continue
+        memoire = dossier / "memory"
+        if not memoire.is_dir():
+            continue
+        for fiche in sorted(memoire.glob(f"handover-{slug}*.md")):
+            try:
+                texte = fiche.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                texte = ""
+            candidats.append((fiche.name, texte, _dernierecriture(fiche)))
+    return candidats
+
+
+def _transcript_dernier(session_id: str, root: Path) -> float | None:
+    """Epoch de la DERNIERE ECRITURE du transcript d'une session (None si absent)."""
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    return _dernierecriture(transcript)
+
+
+def _transcript_debut(session_id: str, root: Path) -> float | None:
+    """Epoch du DEBUT d'une session : la creation de son transcript.
+
+    Le harnais ecrit le transcript en APPEND : son `mtime` est la derniere
+    ecriture, pas le debut. `st_ctime` vaut la creation sur Windows (le
+    poste des lanes) et le dernier changement de metadonnees ailleurs -- dans
+    les deux cas une borne inferieure de l'activite de la session, ce qui
+    suffit pour la question posee ici : « le porteur a-t-il ecrit depuis que
+    la session qui reprend a demarre ? ».
+    """
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    try:
+        return transcript.stat().st_ctime
+    except OSError:
+        return None
+
+
+def _prise_verrou(entree: dict) -> float | None:
+    """Epoch de la PRISE du verrou : le champ `debut`, en UTC explicite."""
+    debut = str(entree.get("debut") or "").strip()
+    if not debut:
+        return None
+    try:
+        moment = datetime.strptime(debut, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=timezone.utc).timestamp()
+
+
 def _lire_verrou(path: Path) -> dict:
     """Le verrou lu : dict lane -> entree ; illisible = absent (remplace plus tard)."""
     try:
@@ -849,14 +955,18 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
     defaut `trouver_ancetre_session`), jamais `os.getpid()` : ce script meurt
     a la fin de sa commande, et un PID de script mort a chaque cycle rendait le
     verrou inerte (review 5908186749, #26634). Un PID de session vivant
-    different du mien est un ROUGE nomme ; une session enregistree non vide
-    qui differe de la mienne est dite explicitement dans le detail. Aucun
+    different du mien est un constat **AMBER** nomme `session-double` : une
+    session enregistree non vide qui differe de la mienne est dite
+    explicitement dans le detail. Aucun
     ancetre de session trouve = AMBER « non mesurable », sans ecriture.
 
     Deux sessions d'une meme lane sont indiscernables pour le protocole de
-    claim (#14323), et c'est le doublon qui se supprime -- `CronList` puis
-    `CronDelete` DANS la session qui le porte (regle de flotte : une session
-    par lane). Robuste a un PID mort (reprise silencieuse du verrou) et, sous
+    claim (#14323). Depuis #33188, le doublon VIVANT est une INFORMATION : le
+    verrou est sauvegarde (copie `.bak-<stamp>`), remplace par l'entree de
+    cette session, et la session CONTINUE. Un doute de role ne fait jamais
+    supprimer un cron -- le doublon se traite par coordination (`CronList`
+    dans la session qui le porte), pas par un gel de la production. Robuste a
+    un PID mort (reprise silencieuse du verrou) et, sous
     Windows, a la reutilisation du numero (l'heure de creation ne suit pas le
     numero). Les entrees des AUTRES lanes du depot sont preservees.
 
@@ -906,20 +1016,46 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             muette, silence = _session_muette(sess_autre, root, maintenant or time.time())
             mesure.muette = muette
             mesure.silence_s = silence
+            # #33023 : la PASSATION RENDUE. L'organe MESURE (fiches de
+            # passation, transcripts, prise du verrou), le module pur DECIDE.
+            etablie, raison, fiche = lib_passation.passation_etablie(
+                lib_passation.PassationMesure(
+                    lane=lane,
+                    session_verrou=sess_autre,
+                    fiches=_fiche_passation(root, lane),
+                    prise=_prise_verrou(entree),
+                    transcript_dernier=_transcript_dernier(sess_autre, root),
+                    reprise_debut=_transcript_debut(ma_session, root),
+                ))
+            mesure.passation = etablie
+            mesure.passation_raison = raison
+            mesure.passation_fiche = fiche
     elif isinstance(entree, dict) and autre == mon_pid:
         _, creation = etat_pid(mon_pid)
         mesure.mon_creation = creation
 
     checks, action = lib_checks.lane_lock_findings(mesure)
-    if action == lib_checks.REPRENDRE_RESIDUELLE:
-        # Geste provisoire de la decision c0276 : le verrou est RECUPERE,
-        # pas supprime -- une copie de sauvegarde est ecrite AVANT.
+    if action in (lib_checks.REPRENDRE_RESIDUELLE, lib_checks.REPRENDRE_PASSATION,
+                  lib_checks.REPRENDRE_DOUBLE):
+        # Geste provisoire de la decision c0276 (#33023 pour la passation) :
+        # le verrou est RECUPERE, pas supprime -- une copie de sauvegarde est
+        # ecrite AVANT.
+        # #33188 : le doublon VIVANT passe par le meme geste -- une copie
+        # `.bak-<stamp>` conserve l'entree precedente, l'entree de la lane est
+        # remplacee par celle de cette session, et la session CONTINUE. Aucun
+        # processus n'est arrete, aucun cron n'est supprime.
+        nom_constat = ("session-residuelle" if action == lib_checks.REPRENDRE_RESIDUELLE
+                       else "session-passation" if action == lib_checks.REPRENDRE_PASSATION
+                       else "session-double")
         backup = _reprendre_verrou_residuel(path, verrous, lane, mon_pid,
                                              ma_session, maintenant, etat_pid, mon_nom)
         if backup is None:
             sess_autre = str(entree.get("session") or "").strip()
             heures = (mesure.silence_s or 0.0) / 3600.0
-            return lib_checks.lane_lock_reprise_refusee(lane, autre, sess_autre, heures)
+            return lib_checks.lane_lock_sauvegarde_impossible(lane, autre, sess_autre, heures,
+                                                             nom=nom_constat)
+        for c in checks:
+            c.data["sauvegarde"] = str(backup)
         return checks
     if action == lib_checks.ECRIRE_ENTREE:
         verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
@@ -938,9 +1074,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="ID de session du harnais (defaut : $CLAUDE_SESSION_ID)")
     ap.add_argument("--reprendre-verrou", action="store_true",
                     help="reprise explicite du verrou d'une session RESIDUELLE "
-                         "(porteur vivant mais muet) : le geste provisoire de la "
-                         "decision c0276, qui ne s'applique qu'a ce verdict-la "
-                         "et jamais a un vrai doublon de session")
+                         "(porteur vivant mais muet) ou d'une session qui a RENDU "
+                         "LA MAIN (passation etablie, #33023) : le geste provisoire "
+                         "de la decision c0276. Un doublon VIVANT, lui, est repris "
+                         "sans option (#33188) : le verrou est une information, "
+                         "sauvegarde puis remplace, et la session continue")
     args = ap.parse_args(argv)
 
     root = repo_root()
@@ -956,6 +1094,7 @@ def main(argv: list[str] | None = None) -> int:
     checks += check_organs(root)
     checks += check_untracked_secrets(root)
     checks += check_stash(root)
+    checks += check_entretien_git(root)
     checks += check_scheduled_organs()
 
     reds = [c for c in checks if c.level == RED]

@@ -28,8 +28,8 @@
 # maximaux de l'ordre de 1e-13 (body de la PR).
 - name: "ML 2.3c Regression en grande dimension (OLS, ridge, PCR, PLS)"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension-Rust.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb
   measures:
     # --- plan du dispositif : independant du tirage, egalite stricte --------
     - id: formes

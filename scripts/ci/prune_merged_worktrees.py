@@ -433,7 +433,7 @@ SOURCE_EXTENSIONS = (
 def run_git(cwd: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     """Lance une commande git avec capture stricte. cwd doit être un worktree."""
     return subprocess.run(
-        ["git", "-C", cwd, *args],
+        ["git", "-c", "core.quotePath=false", "-C", cwd, *args],
         capture_output=True,
         text=True,
         check=check,
@@ -2081,7 +2081,15 @@ def get_worktree_info(wt_path: str, current_path: str) -> dict:
     # on considere 0 unpushed et on laisse le verdict PR trancher. Un ref
     # homonyme stale en retard sur-counte (echec vers le refus), jamais
     # l'inverse.
+    #
+    # #28755 defaut A : quand NI le homonyme NI un @{u} utile n'existe,
+    # `ahead_count` reste 0 PAR DEFAUT -- ce n'est pas une mesure, c'est
+    # l'absence de ref de comparaison. Le diagnostic doit le savoir :
+    # `no_remote_counterpart` porte ce fait, et le predicat 1bis de
+    # `diagnose_worktree` refuse alors (HEAD non ancetre de origin/main)
+    # au lieu de laisser le predicat 4 retirer sur le seul nom de branche.
     ahead_count = 0
+    no_remote_counterpart = False
     if branch:
         base_ref = None
         homonym_proc = run_git(
@@ -2099,6 +2107,7 @@ def get_worktree_info(wt_path: str, current_path: str) -> dict:
                 upstream = upstream_proc.stdout.strip()
                 if upstream and not upstream.endswith("/main"):
                     base_ref = "@{u}"
+        no_remote_counterpart = base_ref is None
         if base_ref:
             ahead_proc = run_git(
                 wt_path, "rev-list", "--count", f"{base_ref}..HEAD", check=False
@@ -2178,6 +2187,7 @@ def get_worktree_info(wt_path: str, current_path: str) -> dict:
     return {
         "branch": branch,
         "ahead_count": ahead_count,
+        "no_remote_counterpart": no_remote_counterpart,
         "untracked": parsed["untracked"],
         "blocking_untracked": blocking_untracked,
         "tracked_modified": parsed["tracked_modified"],

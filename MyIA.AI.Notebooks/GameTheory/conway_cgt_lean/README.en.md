@@ -77,7 +77,7 @@ The file imports the upstream modules and exhibits their key results:
 ## Build
 
 ```bash
-# From this directory (WSL required)
+# From this directory (on Windows: inside WSL)
 lake build CGTTour
 # Depends on Mathlib4 + CombinatorialGames (two git deps) — first build is heavy
 ```
