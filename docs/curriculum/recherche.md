@@ -764,24 +764,24 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [PyMC-1 : Configuration et Premier Modèle](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb) | BETA | Oui |
-| 2 | [PyMC-2 : Distributions Gaussiennes et Mélanges](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb) | BETA | Oui |
+| 1 | [PyMC-1 : Configuration et Premier Modèle](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb) | BETA | Oui |
+| 2 | [PyMC-2 : Distributions Gaussiennes et Mélanges](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb) | BETA | Oui |
 | 3 | [PyMC-02b-Debugging-Python : Troubleshooting et Bonnes…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb) | BETA | Oui |
-| 4 | [PyMC-3 : Graphes de Facteurs et Inference Discrete](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb) | BETA | Oui |
-| 5 | [PyMC-4 : Réseaux Bayesiens](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb) | BETA | Oui |
-| 6 | [PyMC-05-Causal-Inference : Inference Causale et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb) | BETA | Oui |
-| 7 | [PyMC-6 : Modèles de Competences (IRT et DINA)](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb) | BETA | Oui |
-| 8 | [PyMC-7 : TrueSkill - Classement et Apprentissage en…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb) | BETA | Oui |
-| 9 | [PyMC-8 : Classification Bayesienne et Tests A/B](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb) | BETA | Oui |
-| 10 | [PyMC-09 : Sélection de Modèles et Comparaison…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb) | BETA | Oui |
-| 11 | [PyMC-10 : Modèles de Sujets (Topic Models) et LDA](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb) | BETA | Oui |
-| 12 | [11. Modèles Hiérarchiques Bayesiens -- Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb) | BETA | Oui |
-| 13 | [PyMC-12 : Crowdsourcing - Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb) | BETA | Oui |
+| 4 | [PyMC-3 : Graphes de Facteurs et Inference Discrete](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb) | BETA | Oui |
+| 5 | [PyMC-4 : Réseaux Bayesiens](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) | BETA | Oui |
+| 6 | [PyMC-05-Causal-Inference-Python : Inference Causale et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb) | BETA | Oui |
+| 7 | [PyMC-6 : Modèles de Competences (IRT et DINA)](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT-Python.ipynb) | BETA | Oui |
+| 8 | [PyMC-7 : TrueSkill - Classement et Apprentissage en…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill-Python.ipynb) | BETA | Oui |
+| 9 | [PyMC-8 : Classification Bayesienne et Tests A/B](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification-Python.ipynb) | BETA | Oui |
+| 10 | [PyMC-09 : Sélection de Modèles et Comparaison…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection-Python.ipynb) | BETA | Oui |
+| 11 | [PyMC-10 : Modèles de Sujets (Topic Models) et LDA](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models-Python.ipynb) | BETA | Oui |
+| 12 | [11. Modèles Hiérarchiques Bayesiens -- Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | BETA | Oui |
+| 13 | [PyMC-12 : Crowdsourcing - Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing-Python.ipynb) | BETA | Oui |
 | 14 | [PyMC-13 — Modèles de Sequences et Chaînes de Markov…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb) | BETA | Oui |
 | 15 | [PyMC-14-Recommenders : Systèmes de Recommandation…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb) | BETA | Oui |
 | 16 | [PyMC-15 : Processus Gaussiens et frontières non…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb) | BETA | Oui |
 | 17 | [PyMC-15 : Processus Gaussiens et frontières non…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) | BETA | Oui |
-| 18 | [16. Filtre de Kalman : systèmes dynamiques lineaires…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb) | BETA | Oui |
+| 18 | [16. Filtre de Kalman : systèmes dynamiques lineaires…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter-Python.ipynb) | BETA | Oui |
 | 19 | [Modèles bayésiens dynamiques : états cachés et…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) | BETA | Oui |
-| 20 | [17. Detection de Rupture (Change-Point) : inferer le…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb) | BETA | Oui |
-| 21 | [18. Analyse de survie / fiabilite bayesienne : inferer…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb) | BETA | Oui |
+| 20 | [17. Detection de Rupture (Change-Point) : inferer le…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point-Python.ipynb) | BETA | Oui |
+| 21 | [18. Analyse de survie / fiabilite bayesienne : inferer…](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb) | BETA | Oui |

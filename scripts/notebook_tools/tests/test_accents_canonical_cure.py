@@ -261,7 +261,7 @@ class TestCureLine:
         assert "modèle" in cured
 
     def test_libelle_qui_nomme_le_fichier_intact(self):
-        line = "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)"
+        line = "[PyMC-09-Model-Selection-Python](PyMC-09-Model-Selection-Python.ipynb)"
         cured, n = acc._cure_line(line, False)
         assert cured == line
         assert n == 0

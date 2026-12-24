@@ -354,7 +354,7 @@ def notebook_kernel(notebook: Path) -> str | None:
 def notion_key(path: str, dirs: tuple) -> str | None:
     """Cle de notion = nom du fichier sans le prefixe de famille.
 
-    `Infer-01-Setup.ipynb` et `PyMC-01-Setup.ipynb` partagent la cle
+    `Infer-01-Setup.ipynb` et `PyMC-01-Setup-Python.ipynb` partagent la cle
     `01-Setup` ; `DecInfer-01-Utility-Foundations-CSharp` et
     `DecPyMC-01-Utility-Foundations-Python` partagent `01-Utility-Foundations`.
 

@@ -16,7 +16,7 @@ Les gates W1-W7 ferment exactement cet angle mort pour ``quasi_experimental``.
 Les gates W8-W12 font de meme pour ``pymc_enumerate``, cable sur
 ``pymc_causal_organs`` (PR #14133) par la tranche 4 de #14051 : jusque-la, ce
 second pont detenait encore des reproductions byte-identiques des cellules 5
-et 20 de ``PyMC-05-Causal-Inference.ipynb``.
+et 20 de ``PyMC-05-Causal-Inference-Python.ipynb``.
 
 Note de conception -- pourquoi l'IDENTITE et non un ``monkeypatch``
 -------------------------------------------------------------------

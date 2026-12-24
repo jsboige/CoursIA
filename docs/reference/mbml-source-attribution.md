@@ -41,25 +41,25 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | Infer/Infer-16-Kalman-Filter.ipynb | 20 (12+8) | Kalman canonique (1960), pas MBML Chap.15 spécifiquement |
 | Infer/Infer-17-Change-Point.ipynb | 23 (14+9) | Change-point pur, hors-scope MBML |
 | Infer/Infer-18-Survival-Analysis.ipynb | 27 (17+10) | Survie / Weibull / Gamma — MBML Chap.17 (Survival Analysis) hors-cité |
-| PyMC/PyMC-01-Setup.ipynb | 26 (15+11) | « Equivalent Infer.NET : Infer-01-Setup » — attribution interne CoursIA (parité #4956), pas source canonique externe. Couvre le setup PyMC sans pedigree MBML |
-| PyMC/PyMC-02-Gaussian-Mixtures.ipynb | 23 (13+10) | Cycliste / Gaussian mixt — sources canoniques = Bishop PRML §9.2 + §9.2.2 + §10.7 (jumeau PyMC d'Infer-2) ; MBML ne couvre pas ce modèle (Ch.6 = Asthma, Ch.8 = How to Read a Model) |
-| PyMC/PyMC-03-Factor-Graphs.ipynb | 18 (10+8) | « Implémenter le problème Murder Mystery (**MBML Ch.1**) » @ cell 0 (intro Objectifs). **Variante assumée** : 3 suspects Clue/Cluedo (Scarlet/Mustard/Peacock) au lieu de 2 (Auburn/Grey MBML original) — adaptation pédagogique justifiée par l'explaining away |
-| PyMC/PyMC-04-Bayesian-Networks.ipynb | 26 (15+11) | WetGrass/Sprinkler (111 hits) ; « Lauritzen & Spiegelhalter (1988) » — Springer canonique |
-| PyMC/PyMC-05-Causal-Inference.ipynb | 30 (16+14) | Pearl + `pm.do` — do-calculus (MBML Chap.7) non attribué |
+| PyMC/PyMC-01-Setup-Python.ipynb | 26 (15+11) | « Equivalent Infer.NET : Infer-01-Setup » — attribution interne CoursIA (parité #4956), pas source canonique externe. Couvre le setup PyMC sans pedigree MBML |
+| PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb | 23 (13+10) | Cycliste / Gaussian mixt — sources canoniques = Bishop PRML §9.2 + §9.2.2 + §10.7 (jumeau PyMC d'Infer-2) ; MBML ne couvre pas ce modèle (Ch.6 = Asthma, Ch.8 = How to Read a Model) |
+| PyMC/PyMC-03-Factor-Graphs-Python.ipynb | 18 (10+8) | « Implémenter le problème Murder Mystery (**MBML Ch.1**) » @ cell 0 (intro Objectifs). **Variante assumée** : 3 suspects Clue/Cluedo (Scarlet/Mustard/Peacock) au lieu de 2 (Auburn/Grey MBML original) — adaptation pédagogique justifiée par l'explaining away |
+| PyMC/PyMC-04-Bayesian-Networks-Python.ipynb | 26 (15+11) | WetGrass/Sprinkler (111 hits) ; « Lauritzen & Spiegelhalter (1988) » — Springer canonique |
+| PyMC/PyMC-05-Causal-Inference-Python.ipynb | 30 (16+14) | Pearl + `pm.do` — do-calculus (MBML Chap.7) non attribué |
 | PyMC/PyMC-02b-Debugging-Python.ipynb | 43 (30+13) | Debugging pur MCMC |
-| PyMC/PyMC-06-Skills-IRT.ipynb | 33 (19+14) | IRT (33 hits) ; « Origine de la méthode : Rasch (1960) + Birnbaum (1968) + Lord (1980) + Junker-Sijtsma DINA » — pedigree académique explicite **complet**, mais **0 mention MBML** (mesuré). L'asymétrie notée au c.803 s'est **inversée** depuis #8530 : c'est désormais le jumeau PyMC qui ne relie pas au chapitre MBML Ch.2, pendant qu'Infer-6 le cite |
-| **PyMC/PyMC-07-TrueSkill.ipynb** | 30 (17+13) | **Section 7 bis reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
-| PyMC/PyMC-08-Classification.ipynb | 22 (12+10) | « Herbrich » 2 hits (MBML Chap.4 BPM) sans mention explicite |
-| PyMC/PyMC-09-Model-Selection.ipynb | 35 (19+16) | WAIC/LOO (Vehtari) ; ARD générique |
-| PyMC/PyMC-10-Topic-Models.ipynb | 34 (19+15) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — source canonique |
-| PyMC/PyMC-11-Modeles-Hierarchiques.ipynb | 23 (14+9) | Pooling partiel — attribution au jumeau Infer-11 uniquement |
-| **PyMC/PyMC-12-Crowdsourcing.ipynb** | 43 (27+16) | Worker models Honest/Biased/Community (jumeau PyMC d'Infer-12) — source canonique = Dawid & Skene (1979), **citée** (53 mentions mesurées) ; Raykar / Karger / MBML Ch.7 non mentionnés, contrairement au jumeau Infer-12 |
+| PyMC/PyMC-06-Skills-IRT-Python.ipynb | 33 (19+14) | IRT (33 hits) ; « Origine de la méthode : Rasch (1960) + Birnbaum (1968) + Lord (1980) + Junker-Sijtsma DINA » — pedigree académique explicite **complet**, mais **0 mention MBML** (mesuré). L'asymétrie notée au c.803 s'est **inversée** depuis #8530 : c'est désormais le jumeau PyMC qui ne relie pas au chapitre MBML Ch.2, pendant qu'Infer-6 le cite |
+| **PyMC/PyMC-07-TrueSkill-Python.ipynb** | 30 (17+13) | **Section 7 bis reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
+| PyMC/PyMC-08-Classification-Python.ipynb | 22 (12+10) | « Herbrich » 2 hits (MBML Chap.4 BPM) sans mention explicite |
+| PyMC/PyMC-09-Model-Selection-Python.ipynb | 35 (19+16) | WAIC/LOO (Vehtari) ; ARD générique |
+| PyMC/PyMC-10-Topic-Models-Python.ipynb | 34 (19+15) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — source canonique |
+| PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb | 23 (14+9) | Pooling partiel — attribution au jumeau Infer-11 uniquement |
+| **PyMC/PyMC-12-Crowdsourcing-Python.ipynb** | 43 (27+16) | Worker models Honest/Biased/Community (jumeau PyMC d'Infer-12) — source canonique = Dawid & Skene (1979), **citée** (53 mentions mesurées) ; Raykar / Karger / MBML Ch.7 non mentionnés, contrairement au jumeau Infer-12 |
 | PyMC/PyMC-13-Sequences.ipynb | 39 (22+17) | HMM forward-backward échantillonné — pas d'attribution |
 | PyMC/PyMC-14-Recommenders.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
 | PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb | 27 (16+11) | GP sparse — attribution au jumeau Infer-15 uniquement |
-| PyMC/PyMC-16-Kalman-Filter.ipynb | 20 (12+8) | Kalman — attribution au jumeau Infer-16 uniquement |
-| PyMC/PyMC-17-Change-Point.ipynb | 21 (13+8) | Change-point — attribution au jumeau Infer-17 uniquement |
-| PyMC/PyMC-18-Survival-Analysis.ipynb | 21 (13+8) | Survie — attribution au jumeau Infer-18 uniquement |
+| PyMC/PyMC-16-Kalman-Filter-Python.ipynb | 20 (12+8) | Kalman — attribution au jumeau Infer-16 uniquement |
+| PyMC/PyMC-17-Change-Point-Python.ipynb | 21 (13+8) | Change-point — attribution au jumeau Infer-17 uniquement |
+| PyMC/PyMC-18-Survival-Analysis-Python.ipynb | 21 (13+8) | Survie — attribution au jumeau Infer-18 uniquement |
 | Infer-101.ipynb (legacy, hors-scope) | 71 (43+28) | Standalone C#/Python avant-portail — à archiver (sub-issue dédiée) |
 | Pyro_RSA_Hyperbole.ipynb (Pyro, hors-scope) | 41 (25+16) | Pyro / RSA linguistique pragmatique ; cite Kao 2014, Kao & Goodman 2015 |
 
