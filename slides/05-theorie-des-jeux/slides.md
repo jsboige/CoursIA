@@ -80,11 +80,11 @@ layout: image-overlay
 
 # Morra : que garantit une stratégie ?
 
-Chaque joueur montre un ou deux doigts ; E veut un total pair, O un total impair. Si l'adversaire connaît d'avance votre choix, il prend le total qui lui convient (a, b).
+Chaque joueur choisit « one » ou « two » doigts. E reçoit 2 si les deux montrent un doigt, 4 si les deux montrent deux doigts, et -3 si les choix diffèrent ; O reçoit le gain opposé.
 
-<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
+<img src="./images/img_001.png" alt="Matrice des gains de Morra et gains espérés de E selon la probabilité p de choisir one ; l'intersection marque p = 7/12 et U(E) = -1/12" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
 
-**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent. Contre `one`, $E$ attend $2p-3(1-p)$ ; contre `two`, $-3p+4(1-p)$ ; l'égalité donne $p = 7/12$ sur « one », et $U(E) = -1/12$ (e, f). [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent. Contre `one`, $E$ attend $2p-3(1-p)$ ; contre `two`, $-3p+4(1-p)$ ; l'égalité donne $p = 7/12$ sur « one », et $U(E) = -1/12$. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
 
 ---
 layout: default
@@ -1309,6 +1309,18 @@ layout: dense
 <div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>La loterie maximale utilise les marges de majorité : stratégie mixte d’équilibre du jeu entre options. Un vainqueur strict de Condorcet reçoit toute la probabilité. Comparer des loteries exige de préciser comment chaque électeur les classe : la notion de vote sincère et de manipulation dépend de cette extension des préférences. La loterie maximale satisfait le critère de Condorcet, sans garantir à elle seule l’absence de manipulation.</p></div></div>
 
 *Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire). Scrutins stochastiques : pas de notebook dedie.*
+
+---
+layout: default
+---
+
+# La dictature aléatoire
+
+> **Énoncé (Hylland).** Avec au moins trois issues, une règle qui associe une loterie aux utilités déclarées par les votants — chacun déclare une fonction d’utilité de von Neumann-Morgenstern, et les loteries sont comparées par leur espérance d’utilité — qui donne toute la probabilité à l’issue préférée de tous quand il y en a une (unanimité), et où aucun votant ne peut augmenter son espérance d’utilité en déclarant de fausses utilités, est une dictature aléatoire : un votant est tiré selon des poids fixés d’avance, et son issue préférée est retenue.
+
+<div class="gt-projection-step"><div><h2>Deux familles de scrutins aléatoires</h2><p>Le support de référence range les scrutins stochastiques en deux entrées : le scrutin stochastique, où l’option préférée est tirée au sort, et la méthode de Condorcet randomisé, qui pondère le peloton de tête selon un équilibre de Nash — l’exemple du shifumi, qui satisfait le critère de Condorcet. Le théorème d’Hylland borne l’ensemble : tirer un bulletin au hasard est la seule façon d’être unanime et non manipulable ; la loterie maximale gagne le critère de Condorcet et perd cette garantie — sur trois issues et cinq votants, la loterie maximale {⅓, ⅓, ⅓} devient {⅗, ⅕, ⅕} dès qu’un votant ment sur ses préférences.</p></div></div>
+
+*Sources : Dutta, Peters et Sen, « Strategy-proof Cardinal Decision Schemes » (version de travail, janvier 2005) — le théorème est dû à Hylland, resté non publié ; Aziz, Brandl, Brandt et Brill, « On the Tradeoff between Efficiency and Strategyproofness » (2018) pour le contre-exemple. Copies archivées au gisement GDrive *Bibliographie IA* (hors dépôt). Support de référence du cours, page 19 (`slides/05-theorie-des-jeux/pptx-reference/slide-19.png`).*
 
 ---
 layout: default

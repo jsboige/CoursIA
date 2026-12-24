@@ -34,14 +34,20 @@ name: Paragraph Length Advisory
 # paragraphs. The 2000 threshold itself is unchanged.
 
 on:
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    paths:
-      - '**/*.md'
-      # Self-cover (#8822): a paths-filtered label-poser must list its own file,
-      # else it cannot re-run (so cannot remove its own label) once the matching
-      # paths leave the PR diff.
-      - '.github/workflows/paragraph-length-advisory.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 64) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche64.yaml`.
+  # DELTA DECLARE : le LABEL `paragraph-length` n'est plus pose ni retire par
+  # la voie rapide (elle ne pose pas de label) ; le signal est le CORPS DU
+  # CHECK-RUN, qui porte le payload JSON de l'organe (meme precedent que la
+  # tranche 27 pour les advisories de label).
+  # Reste ici : le declencheur `workflow_dispatch`. La condition `if:` du job
+  # exige un contexte `pull_request`, donc cette leg etait deja inerte avant
+  # l'absorption (meme etat que les advisories de label des tranches 27 et
+  # 61) -- l'absorption ne retire aucune capacite.
   workflow_dispatch:
 
 permissions:

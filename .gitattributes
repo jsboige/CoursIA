@@ -265,3 +265,15 @@ MyIA.AI.Notebooks/**/datasets/*.txt text eol=lf
 #     1 136 lignes du manifeste.
 docs/captures/22286/README.md text eol=lf
 docs/captures/22286/manifest.json -text
+
+# Image d'apprentissage (#32215) : trois fichiers dont l'empreinte est
+# MESUREE par le garde-fou du verrou (R5). Sans regle, un checkout Windows
+# (`core.autocrlf=true`) rend le fichier CRLF : l'empreinte mesuree sur le
+# disque differe de celle du blob versionne, et le garde-fou verrait une
+# derive de FORME sur chaque poste Windows -- une derive qui n'existe pas
+# dans le depot. Meme motif que `MyIA.AI.Notebooks/**/datasets/*.txt`
+# ci-dessus : `text eol=lf` force le working tree a LF, donc les octets lus
+# sont ceux du blob -- sur Linux comme sur Windows.
+docs/curriculum/manifeste-dependances.json text eol=lf
+docker-configurations/notebook-runner/requirements-learning.txt text eol=lf
+docker-configurations/notebook-runner/requirements-learning.lock.txt text eol=lf

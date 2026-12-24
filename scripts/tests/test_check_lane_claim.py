@@ -382,7 +382,7 @@ def test_parse_non_ascii_decorated_delivered_closes():
     # lane must register as a close (this is what po-2026's line should have
     # done before po-2027 delivered the same notebook).
     ev = clc.parse_claim_event(comment(
-        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed.ipynb",
+        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed-Python.ipynb",
         "2026-08-23T03:36:33Z",
     ))
     assert ev is not None
@@ -3593,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob
@@ -6135,7 +6135,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     # SCENARIO EXACT de l'incident fondateur (2026-08-22T14:41Z) :
     # 4 marqueurs epic-wide historiques (4 lanes distinctes) + 4 claims
     # actifs scopés disjoints. Le caller declare --paths sur
-    # 10_LocalLlama*.ipynb. Le verdict FINAL est CLEAR (tous les claims
+    # Texte-10-LocalLlama-Python*.ipynb. Le verdict FINAL est CLEAR (tous les claims
     # scopés disjoints) -- AUCUN marqueur epic-wide historique ne doit
     # etre rapporte comme `il bloque`, et le verdict reste CLEAR.
     # Le mock tracked aligne les globs sur des fichiers qui matchent dans
@@ -6181,7 +6181,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     ]
     events = _events_for(*bodies_and_dates)
     p = payload(*[comment(b, d) for b, d in bodies_and_dates], number=11112)
-    # Caller is po-2024:CoursIA, declares --paths on 10_LocalLlama (none of
+    # Caller is po-2024:CoursIA, declares --paths on Texte-10-LocalLlama-Python (none of
     # the 4 scoped claims intersect). Sortie attendue : CLEAR (exit 0) et
     # AUCUN marqueur epic-wide historique ne dit `il bloque` -- tous sont
     # soit SUPERSEDED (meme lane a re-poste un scoped) soit SANS effet
@@ -6193,11 +6193,11 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
         p,
         "myia-po-2024:CoursIA",
         my_paths=[
-            "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama*.ipynb",
+            "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python*.ipynb",
         ],
     )
     assert rc == 0, (
-        f"verdict CLEAR attendu (4 claims scopés disjoints du path 10_LocalLlama), "
+        f"verdict CLEAR attendu (4 claims scopés disjoints du path Texte-10-LocalLlama-Python), "
         f"got rc={rc}"
     )
     err = capsys.readouterr().err
@@ -7368,7 +7368,9 @@ def _fake_gh(monkeypatch, responses):
 
 def test_13336_fetch_queries_live_field_model(monkeypatch):
     """Critere 1 : la requete interroge `state,mergedAt` (pas le `merged`
-    disparu), et `mergedAt` non-null verrouille meme si `state` est race."""
+    disparu), et `mergedAt` non-null verrouille meme si `state` est race.
+    #24883 : `body` est demande dans la MEME requete (le verrou depend de la
+    reference de fermeture du body) -- `merged` reste absent, `mergedAt` cle."""
     calls = _fake_gh(monkeypatch, {
         13230: _FakeProc(0, '{"state":"OPEN","mergedAt":null}', ""),
         13144: _FakeProc(0, '{"state":"OPEN","mergedAt":"2026-08-28T05:00:00Z"}', ""),
@@ -7378,8 +7380,9 @@ def test_13336_fetch_queries_live_field_model(monkeypatch):
     assert clc._fetch_pr_state(13144) == ("MERGED", None)  # mergedAt seul verrouille
     assert clc._fetch_pr_state(9977) == ("CLOSED", None)
     fields = [c[c.index("--json") + 1] for c in calls]
-    assert all(f == "state,mergedAt" for f in fields)
-    assert "merged" not in fields  # le champ mort n'est plus interroge
+    assert all(f == "state,mergedAt,body" for f in fields)
+    assert all("mergedAt" in f for f in fields)
+    assert not any("merged," in f or f.endswith(",merged") for f in fields)
 
 
 def test_13336_schema_break_blocks_delivered_claim(monkeypatch, capsys):

@@ -60,6 +60,9 @@ import session_hygiene_checks as lib_checks  # noqa: E402
 # est etablie.
 import session_hygiene_passation as lib_passation  # noqa: E402
 
+# #25510 : meme partage pour l'entretien automatique de git.
+import session_hygiene_entretien as lib_entretien  # noqa: E402
+
 # Les noms extraits restent ACCESSIBLES depuis l'organe : son espace de noms
 # ne change pas, seul le lieu de la DECISION change. Ils sont importes, pas
 # recopies : une seule implementation, une seule verite.
@@ -359,6 +362,29 @@ def check_stash(root: Path) -> list[Check]:
     return [Check("stash", GREEN, f"{n} entree(s) de stash", data={"count": n})]
 
 
+def check_entretien_git(root: Path, now: float | None = None) -> list[Check]:
+    """L'entretien automatique de git a-t-il encore un effet sur ce depot ?
+
+    L'organe MESURE (le disque, l'horloge), le module pur DECIDE.
+    """
+    rc, chemin, erreur = git_rc("rev-parse", "--git-path", "objects", cwd=root)
+    if rc != 0 or not chemin:
+        return [Check("entretien-git", AMBER,
+                      f"non mesurable : `git rev-parse` a echoue (rc={rc}) {erreur[:120]}",
+                      "rejouer `git rev-parse --git-path objects` dans ce depot")]
+    objets = Path(chemin)
+    if not objets.is_absolute():
+        objets = root / objets
+    verrou = objets / "maintenance.lock"
+    try:
+        age_h = ((time.time() if now is None else now) - verrou.stat().st_mtime) / 3600
+    except OSError:
+        age_h = None
+    packs = sum(1 for _ in (objets / "pack").glob("*.pack"))
+    return lib_entretien.entretien_git_findings(lib_entretien.EntretienGitMesure(
+        packs=packs, verrou=str(verrou), verrou_age_h=age_h))
+
+
 def _launcher_repo(launcher: Path) -> Path | None:
     """Siege (--repo) nomme par le lanceur VBS de la tache, ou None s'il n'en nomme pas.
 
@@ -421,7 +447,7 @@ MANUAL_REMINDERS = [
     ("inbox", 'roosync_messages(action:"inbox", status:"unread")'),
     ("dashboards", 'roosync_dashboard(action:"list") PUIS read section:"all" sur chaque cle pertinente — ENUMERER, jamais une liste apprise'),
     ("memoires", "MEMORY.md + coordinator-handover.md : remplacer ce qui est consomme"),
-    ("ledgers", "scripts/coordination/debt_ledger.py — etat des ledgers partages"),
+    ("ledgers", "scripts/coordination/ledger/debt_ledger.py — etat des ledgers partages"),
 ]
 
 
@@ -1068,6 +1094,7 @@ def main(argv: list[str] | None = None) -> int:
     checks += check_organs(root)
     checks += check_untracked_secrets(root)
     checks += check_stash(root)
+    checks += check_entretien_git(root)
     checks += check_scheduled_organs()
 
     reds = [c for c in checks if c.level == RED]

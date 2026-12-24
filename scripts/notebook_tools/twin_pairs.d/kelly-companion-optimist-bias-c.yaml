@@ -2,6 +2,8 @@
   family: QuantConnect/kelly_lean
   python: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb
   csharp: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de Kelly_companion-Optimist-Bias-Python.ipynb. Execution reelle sur kernel .net-csharp : 5 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-23 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Kelly-02-Companion-Optimist-Bias-Rust.ipynb, 15 cellules dont 5 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 12). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 7 mesure(s) dans rust_conformance.d/kelly-02-companion-optimist-bias.yaml. écarts et cellules non mesurées : c12: figure côté Python, aucune ligne chiffrée à comparer"

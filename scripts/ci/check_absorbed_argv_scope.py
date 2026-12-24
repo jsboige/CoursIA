@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -73,7 +74,16 @@ SCOPE_FLAGS = frozenset({
     "--diff-files", "--diff-base", "--diff", "--pr-diff",
     "--base", "--base-ref", "--paths",
 })
-SCOPE_PLACEHOLDERS = frozenset({"{changed_paths}", "{base_ref}"})
+# `{merge_base}` est l'ancre du delta lui-meme : le point de branchement de la
+# PR, calcule par le moteur (`git merge-base <base_ref> <tete>`). Un garde qui
+# compare cette ancre a la tete ne peut imputer a la PR que ce que la PR a
+# ajoute -- c'est ce que le workflow d'origine calculait lui-meme
+# (`MERGE_BASE=$(git merge-base origin/main HEAD)`). Il n'etait pas compte
+# parce que les gardes qui l'utilisaient portaient aussi `--base` (le JETON
+# suffisait) ; un organe dont la CLI n'a pas de `--base` (`--compare-base`
+# chez `check_notebook_link_render.py`) n'avait aucun moyen de le dire, et sa
+# declaration `diff_bounded=True` aurait ete traitee comme non corroboree.
+SCOPE_PLACEHOLDERS = frozenset({"{changed_paths}", "{base_ref}", "{merge_base}"})
 
 # Marqueurs de bornage dans une commande de workflow. `--diff ` et `--base `
 # sont ecrits avec leur espace : le jeton exact ne matcherait pas
@@ -98,8 +108,10 @@ def scope_tokens(argv: list[str]) -> list[str]:
 
     * un jeton explicite (`--diff-base`, `--diff-files`, `--base`, ...) ;
     * un placeholder seul : `{changed_paths}` (le garde est execute par
-      fichier) ou `{base_ref}` en position (le checker compare la base a la
-      tete -- les cliquets « base vs PR » du depot le prennent en position).
+      fichier), `{base_ref}` en position (le checker compare la base a la
+      tete -- les cliquets « base vs PR » du depot le prennent en position) ou
+      `{merge_base}` (l'ancre du delta : le point de branchement, compare a la
+      tete -- l'ancre elle-meme, pas une valeur de comparaison).
 
     Apres un jeton explicite, le placeholder n'est que sa VALEUR : il n'est
     pas compte une seconde fois.
@@ -173,7 +185,7 @@ def run_commands(data: dict) -> list[str]:
     return commands
 
 
-def _git_show(base: str, path: str) -> str | None:
+def _git_show_single(base: str, path: str) -> str | None:
     """Contenu d'un fichier sur la branche de base (None = illisible/absent)."""
     result = subprocess.run(
         ["git", "show", f"{base}:{path}"],
@@ -181,6 +193,107 @@ def _git_show(base: str, path: str) -> str | None:
         encoding="utf-8", errors="replace",
     )
     return result.stdout if result.returncode == 0 else None
+
+
+def _read_workflow_sources(
+    base: str, paths: set[str]
+) -> dict[str, str | None] | None:
+    """Lit en lot les workflows demandes sur `base`.
+
+    Un clone partiel (`blob:none`) declenche un fetch promisor par appel a
+    `git show`, et chaque sous-processus git a un cout fixe eleve. Les sources
+    sont donc lues en quatre commandes au plus : arbre, controle des blobs,
+    fetch groupe des blobs manquants, puis `git cat-file --batch`. Rend None
+    si le lot echoue afin que l'appelant retombe sur `_git_show_single`, sans
+    changer le verdict.
+    """
+    if not paths:
+        return {}
+    listing = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", base, "--", WORKFLOW_PREFIX.rstrip("/")],
+        cwd=ROOT, capture_output=True,
+    )
+    if listing.returncode != 0:
+        return None
+    by_path: dict[str, str] = {}
+    for record in listing.stdout.split(b"\0"):
+        if not record:
+            continue
+        try:
+            meta, raw_path = record.split(b"\t", 1)
+            _mode, kind, oid = meta.decode("ascii").split()
+        except (UnicodeDecodeError, ValueError):
+            return None
+        if kind == "blob":
+            by_path[raw_path.decode("utf-8", "replace")] = oid
+
+    requested = [(path, by_path[path]) for path in sorted(paths) if path in by_path]
+    if not requested:
+        return {path: None for path in paths}
+
+    stdin = ("\n".join(oid for _, oid in requested) + "\n").encode("ascii")
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+    check = subprocess.run(
+        ["git", "cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)"],
+        cwd=ROOT, input=stdin, capture_output=True, env=env,
+    )
+    if check.returncode != 0:
+        return None
+    lines = check.stdout.decode("ascii", "replace").splitlines()
+    if len(lines) != len(requested):
+        return None
+    missing: list[str] = []
+    for (_path, oid), line in zip(requested, lines):
+        fields = line.split()
+        if len(fields) == 2 and fields[0] == oid and fields[1] == "missing":
+            missing.append(oid)
+        elif not (len(fields) == 3 and fields[0] == oid and fields[1] == "blob"):
+            return None
+
+    if missing:
+        fetch = subprocess.run(
+            ["git", "fetch", "--no-tags", "--no-write-fetch-head", "origin", *missing],
+            cwd=ROOT, capture_output=True,
+        )
+        if fetch.returncode != 0:
+            return None
+
+    batch = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        cwd=ROOT, input=stdin, capture_output=True,
+    )
+    if batch.returncode != 0:
+        return None
+    contents: dict[str, str | None] = {path: None for path in paths}
+    offset = 0
+    raw = batch.stdout
+    for path, oid in requested:
+        end = raw.find(b"\n", offset)
+        if end < 0:
+            return None
+        header = raw[offset:end].decode("ascii", "replace").split()
+        if len(header) < 2 or header[0] != oid:
+            return None
+        if header[1] == "missing":
+            return None
+        if len(header) != 3 or header[1] != "blob":
+            return None
+        try:
+            size = int(header[2])
+        except ValueError:
+            return None
+        start = end + 1
+        data = raw[start:start + size]
+        if len(data) != size:
+            return None
+        contents[path] = data.decode("utf-8", "replace")
+        offset = start + size + 1
+    return contents
+
+
+# Point d'injection des tests : `_simuler` remplace `_git_show`. La lecture en
+# lot n'est employee que lorsque ce point n'a pas ete remplace.
+_git_show = _git_show_single
 
 
 def _delta_guard(guard: Guard) -> bool:
@@ -213,7 +326,17 @@ def findings(base: str) -> tuple[list[str], list[str], dict, list[dict]]:
     checked = 0
     evidence: list[dict] = []
 
-    for guard in all_guards():
+    guards = list(all_guards())
+    sources: dict[str, str | None] | None = None
+    if _git_show is _git_show_single:
+        sources = _read_workflow_sources(base, {
+            WORKFLOW_PREFIX + guard.source
+            for guard in guards
+            if guard.source != FAST_LANE_NATIVE and guard.source
+            and guard.source.endswith(".yml") and guard.absorbed
+        })
+
+    for guard in guards:
         if guard.source == FAST_LANE_NATIVE or not guard.source:
             continue
         if not guard.source.endswith(".yml"):
@@ -224,7 +347,10 @@ def findings(base: str) -> tuple[list[str], list[str], dict, list[dict]]:
             continue
 
         rel = WORKFLOW_PREFIX + guard.source
-        text = _git_show(base, rel)
+        if sources is not None:
+            text = sources.get(rel)
+        else:
+            text = _git_show(base, rel)
         if text is None:
             problems.append(
                 f"{guard.name!r}: {rel} illisible sur {base} -- bornage non "

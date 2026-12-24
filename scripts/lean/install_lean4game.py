@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -69,6 +70,10 @@ PROBE_LEVEL = "1"
 
 DEFAULT_ROOT = Path.home() / ".cache" / "lean4game"
 
+# Journal du client (vite) : c'est la seule source du port qu'il prend reellement.
+CLIENT_LOG_NAME = "lean4game-local.log"
+MOTIF_PORT_CLIENT = re.compile(r"Local:\s+https?://(?:localhost|127\.0\.0\.1):(\d+)/")
+
 
 def log(message: str) -> None:
     """Affiche un message d'avancement sur stdout."""
@@ -81,33 +86,46 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def tool_path(name: str) -> str | None:
-    """Retourne le chemin d'un executable, elan etant ajoute au PATH sous Windows."""
-    found = shutil.which(name)
-    if found:
-        return found
-    if os.name == "nt":
-        elan = Path.home() / ".elan" / "bin" / f"{name}.exe"
-        if elan.exists():
-            return str(elan)
-    return None
+def add_elan_to_path() -> None:
+    """Ajoute le dossier d'elan au PATH de ce processus et de ses enfants.
+
+    elan peut etre installe sans etre dans le PATH du shell courant ; `lake`
+    est alors introuvable, ici comme dans les commandes lancees ensuite.
+    """
+    elan_home = os.environ.get("ELAN_HOME") or Path.home() / ".elan"
+    elan_bin = Path(elan_home) / "bin"
+    if elan_bin.is_dir():
+        os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + str(elan_bin)
 
 
 def require_tools() -> None:
     """Verifie que la toolchain necessaire est presente, et donne la recette si absente."""
-    missing = [name for name in ("git", "node", "npm") if not tool_path(name)]
+    missing = [name for name in ("git", "node", "npm") if not shutil.which(name)]
     if missing:
         fail(
             "executable(s) absent(s) : "
             + ", ".join(missing)
             + " — installer Node.js (>= 22) et Git, puis relancer"
         )
-    if not tool_path("lake"):
+    if not shutil.which("lake"):
         fail(
             "elan/lake absent : installer Lean 4 via elan "
             "(https://leanprover-community.github.io/get_started.html), "
             "puis relancer"
         )
+
+
+def resolve_executable(command: list[str]) -> list[str]:
+    """Resout un nom nu par le chemin que le systeme trouve (npm -> npm.CMD sous Windows).
+
+    ``CreateProcess`` ne cherche pas les extensions au-dela de ``.exe`` : lancer
+    ``npm`` en nom nu depuis Python echoue en ``WinError 2`` alors que
+    ``shutil.which("npm")`` le trouve. Le nom resolu passe par le PATH.
+    """
+    found = shutil.which(command[0])
+    if found:
+        return [found, *command[1:]]
+    return list(command)
 
 
 def run(
@@ -120,7 +138,7 @@ def run(
     log("$ " + " ".join(command))
     merged = {**os.environ, **(env or {})}
     completed = subprocess.run(
-        command,
+        resolve_executable(command),
         cwd=str(cwd) if cwd else None,
         env=merged,
         check=False,
@@ -175,7 +193,7 @@ def install_server(server_dir: Path) -> None:
 
 def launch(server_dir: Path, port: int, client_port: int) -> None:
     """Demarre la pile (serveur + client) en mode developpement, en arriere-plan."""
-    log_file = server_dir / "lean4game-local.log"
+    log_file = server_dir / CLIENT_LOG_NAME
     env = {
         "NODE_ENV": "development",
         "PORT": str(port),
@@ -184,13 +202,36 @@ def launch(server_dir: Path, port: int, client_port: int) -> None:
     log(f"demarrage de la pile (mode developpement), journal : {log_file}")
     with log_file.open("w", encoding="utf-8") as handle:
         subprocess.Popen(
-            ["npm", "start"],
+            resolve_executable(["npm", "start"]),
             cwd=str(server_dir),
             env={**os.environ, **env},
             stdout=handle,
             stderr=subprocess.STDOUT,
             start_new_session=(os.name != "nt"),
         )
+
+
+def client_port_from_log(server_dir: Path, default: int, timeout: float = 90.0) -> int:
+    """Lit le port que le client annonce ; ``default`` si le journal ne le dit pas a temps.
+
+    Quand le port demande est occupe, vite en prend un autre sans prevenir le
+    serveur : le port reel ne se lit que dans la ligne ``Local:`` du journal.
+    """
+    log_file = server_dir / CLIENT_LOG_NAME
+    deadline = time.time() + timeout
+    while True:
+        try:
+            texte = log_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            texte = ""
+        # Les couleurs du terminal coupent l'URL : "localhost:<echap>3001<echap>/".
+        sans_couleur = re.sub(r"\x1b\[[0-9;]*m", "", texte)
+        found = MOTIF_PORT_CLIENT.search(sans_couleur)
+        if found:
+            return int(found.group(1))
+        if time.time() >= deadline:
+            return default
+        time.sleep(2.0)
 
 
 def http_get_json(url: str, timeout: float = 10.0) -> object:
@@ -311,6 +352,7 @@ def main(argv: list[str]) -> int:
         log("verification : OK")
         return 0
 
+    add_elan_to_path()
     require_tools()
     root = args.root.expanduser()
     server_dir = root / SERVER_DIRNAME
@@ -328,7 +370,12 @@ def main(argv: list[str]) -> int:
     launch(server_dir, args.port, args.client_port)
     wait_for_api(args.port)
     verify(args.port, game_id)
-    log(f"jeu jouable : http://localhost:{args.client_port}/local/{game_id}")
+    client_port = client_port_from_log(server_dir, args.client_port)
+    if client_port != args.client_port:
+        log(
+            f"le port {args.client_port} est occupe : le client a pris le port {client_port}"
+        )
+    log(f"jeu jouable : http://localhost:{client_port}/local/{game_id}")
     log("verification : OK")
     return 0
 

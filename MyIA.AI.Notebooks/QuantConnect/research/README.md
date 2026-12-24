@@ -13,7 +13,7 @@ Ce laboratoire réunit des recherches quantitatives en Python : simulations synt
 
 ## Que reste-t-il du signal après le test ?
 
-Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le [premier carnet](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
+Sur une séance de marché fictive, vous avez introduit vous-même une oscillation de trente minutes. Allez-vous la retrouver dans le bruit ? Dans le premier carnet, en [Python](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) ou en [Rust](QCResearch-01-Intraday-Volume-Periodicity-Rust.ipynb), à l'amplitude 0,25, cette fréquence arrive en tête onze fois sur vingt. Vous savez pourtant qu'elle est présente à chaque essai. Retirez-la et rejouez les mêmes tirages de bruit. Elle n'arrive plus jamais en tête. Le [script de simulation](intraday_volume_periodicity.py) permet de refaire ce contrôle sans ouvrir le carnet.
 
 Sur les cours historiques, vous perdez ce privilège. Même quand une régularité apparaît, il reste à établir qu'on aurait pu la reconnaître à temps, puis qu'elle aurait justifié les transactions nécessaires. C'est le trajet du laboratoire, des effets de calendrier aux décisions d'un agent qui apprend à répartir un portefeuille.
 
@@ -29,15 +29,15 @@ Suivez [votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-
 
 ## Parcours principal — Licence
 
-Les carnets sont en Python. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
+Les carnets sont en Python ; le premier existe aussi en Rust. La dernière colonne indique la provenance des données ou le calcul à examiner de près. Le [guide d'exécution](#données-et-environnement) précise ce qu'il faut réunir pour reproduire une expérience.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
+| 01 | [Le volume au fil de la séance](QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb) · [jumeau Rust](QCResearch-01-Intraday-Volume-Periodicity-Rust.ipynb) | Retrouver la période injectée par transformée de Fourier, puis retirer le signal pour compter les fausses détections. | Initiation | Simulation sur CPU |
 | 02 | [Le jour de la semaine](QCResearch-02-Day-Of-Week-Python.ipynb) | Choisir le jour sur le passé et comparer la règle à la détention continue après frais. | Initiation | [Le coût des allers-retours](#le-prix-dune-régularité) |
 | 03 | [Le mois de l'année](QCResearch-03-Month-Of-Year-Python.ipynb) | Déplacer la fenêtre d'apprentissage et voir le meilleur mois changer. | Initiation | Données téléchargées |
 | 04 | [Le changement de mois](QCResearch-04-Turn-Of-Month-Python.ipynb) | Délimiter les séances de fin et de début de mois, puis chiffrer le coût des entrées et sorties. | Licence | Données téléchargées |
-| 05 | [Le sommet des 52 dernières semaines](QCResearch-05-Fifty-Two-Week-High-Python.ipynb) | Classer des titres selon leur distance au sommet. Un échec de téléchargement réduit déjà l'univers étudié. | Licence | Comparaison entre titres |
+| 05 | [Le sommet des 52 dernières semaines](QCResearch-05-Fifty-Two-Week-High-Python.ipynb) | Classer des titres selon leur distance au sommet. Les titres sont une liste fixe, choisie aujourd'hui. | Licence | Comparaison entre titres |
 | 06 | [La volatilité propre à chaque actif](QCResearch-06-Idio-Vol-Anomaly-Python.ipynb) | Retirer la composante de marché et comparer les groupes extrêmes à des portefeuilles tirés au hasard. | Licence | [Test par permutation](#le-prix-dune-régularité) |
 | 07 | [Qualité et faible volatilité](QCResearch-07-Quality-Lowvol-Python.ipynb) | Demander si le classement mensuel justifie de s'écarter d'une répartition à parts égales. | Licence | Panier local |
 | 08 | [Répartir le risque](QCResearch-08-Risk-Parity-Python.ipynb) | Pondérer selon l'inverse de la volatilité et identifier ce qui manque pour égaliser les contributions au risque. | Licence | Rôle des corrélations |
@@ -111,7 +111,7 @@ Dans [QC-Py-33](../Python/QC-Py-33-RL-PPO-Trading-Python.ipynb), la correction [
 
 Le carnet **27** reprend de Münnix et al., *Identifying States of a Financial Market* (2012), le regroupement des matrices de corrélation par k-means : il confronte ensuite les états à un modèle de Markov caché (HMM), puis utilise la covariance conditionnée pour une allocation à contributions au risque égales (ERC). L'indice de Rand ajusté entre les partitions vaut +0,0069 pour le HMM à deux états et −0,0018 pour celui à trois états : leur accord est proche de zéro, sans que cela démontre leur indépendance.
 
-Les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation conditionnée par l'état atteint 0,8094, contre 0,8187 à parts égales.
+Les corrélations entre secteurs changent autour de certaines crises. Le [module de calcul](correlation_states.py) permet de retrouver ces périodes dans des groupes de matrices construits sur l'échantillon entier. Une alerte en temps réel demanderait de former les groupes avec le seul passé. Pour utiliser les groupes, il faut encore améliorer la prévision de la covariance, puis transformer cette prévision en poids de portefeuille. Ici, le test sur les erreurs de prévision reste indécis (p = 0,416). Après frais, le ratio de Sharpe de l'allocation conditionnée par l'état atteint 0,7799, contre 0,7841 à parts égales, et l'intervalle de confiance de l'écart contient zéro : aucune des deux n'est démontrée meilleure.
 
 Pour prolonger l'enquête, reprenez les mélanges de **09** (FamaFrench + AllWeather) et **10** (Momentum + régime). Plusieurs initialisations produisent des résultats identiques et la colonne `Edge` affiche `nan`. Quelle information gagnerait-on en déplaçant la date de départ ? La [validité des simulations historiques](../Python/QC-Py-12b-Backtest-Validity-Python.ipynb) donne un autre moyen d'étudier l'effet de la sélection du meilleur résultat.
 

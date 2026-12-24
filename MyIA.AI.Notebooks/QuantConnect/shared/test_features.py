@@ -17,16 +17,10 @@ feature_importance), séries hand-computable, assertions pin la formule
 (pas valeur hardcoded). Edge cases (RSI flat, ternary zero-return, lags,
 modèle sans feature_importances_) exercent les guards et la sémantique.
 
-G.9 honnêteté : bug-hunt firsthand AVANT tests (leçon c.534). 0 bug
-fonctionnel forçable sur 5 fonctions. **1 limitation de design documentée**
-sur `walk_forward_split(n_splits>1)` : la formule expanding-window donne
-`train_end(i=1) = train_initial + test_size = total`, donc le 2e fold de
-test démarre à `total` (vide) -> le code `break` tronque TOUJOURS à
-exactement 1 split quel que soit `n_splits` (vérifié firsthand pour
-train_size in {0.5,0.6,0.7,0.8}). Le path multi-split est effectivement
-dead. Pinné tel quel dans `test_walk_forward_multi_split_truncates_to_one`
-(caractérisation honnête, pas un fix source : la correction = décision de
-design rolling vs expanding-with-overlap, signalée à ai-01 pour PR séparée).
+`walk_forward_split(n_splits>1)` rendait toujours une seule fenêtre : la
+deuxième commençait à la fin des données et la boucle s'arrêtait. Ce fichier
+figeait ce résultat en « limitation de design » ; la fonction est corrigée
+(#33817) et les tests vérifient maintenant le nombre de fenêtres demandé.
 """
 from __future__ import annotations
 
@@ -197,8 +191,7 @@ class TestCreateLabels:
 
 
 class TestWalkForwardSplit:
-    """Split time-aware train/test. Requiert DatetimeIndex. **Limitation
-    n_splits>1 documentée** (caractérisation honnête, cf module docstring)."""
+    """Split time-aware train/test, à fenêtre d'entraînement croissante."""
 
     def _ts(self, n=100):
         return pd.DataFrame(
@@ -222,23 +215,48 @@ class TestWalkForwardSplit:
         with pytest.raises(ValueError, match="DatetimeIndex"):
             ft.walk_forward_split(bad)
 
-    def test_multi_split_truncates_to_one(self):
-        """G.9 honnêteté : limitation de design. La formule expanding-window
-        donne train_end(i=1) = train_initial + test_size = total_size, donc le
-        2e fold de test démarre à total_size (vide) -> break -> toujours 1
-        split. Vérifié firsthand pour train_size in {0.5,0.6,0.7,0.8}. Le path
-        n_splits>1 est effectivement dead. Pinné tel quel (caractérisation) ;
-        le fix (rolling vs expanding-with-overlap) = décision de design à
-        trancher par ai-01 dans une PR séparée, pas un fix source ici."""
-        for ts_param in [0.5, 0.6, 0.7, 0.8]:
-            for ns in [2, 3, 5]:
-                splits = ft.walk_forward_split(
-                    self._ts(200), train_size=ts_param, n_splits=ns
-                )
-                assert len(splits) == 1, (
-                    f"expected 1 split (design limitation) for "
-                    f"train_size={ts_param} n_splits={ns}, got {len(splits)}"
-                )
+    @pytest.mark.parametrize("n_rows", [97, 200, 1000])
+    @pytest.mark.parametrize("train_size", [0.5, 0.6, 0.7, 0.8, 0.9])
+    @pytest.mark.parametrize("n_splits", [1, 2, 3, 5])
+    def test_multi_split_covers_everything_after_the_first_train(
+        self, n_rows, train_size, n_splits
+    ):
+        """Autant de fenêtres que demandé, contiguës, jusqu'à la dernière ligne."""
+        df = self._ts(n_rows)
+        splits = ft.walk_forward_split(df, train_size=train_size, n_splits=n_splits)
+        assert len(splits) == n_splits
+
+        debut = int(n_rows * train_size)
+        tests = pd.concat([test for _, test in splits])
+        pd.testing.assert_frame_equal(tests, df.iloc[debut:], check_freq=False)
+
+        tailles = [len(test) for _, test in splits]
+        assert max(tailles) - min(tailles) <= 1
+        for train, test in splits:
+            # Le train est tout ce qui précède le test, rien de plus.
+            assert len(train) == df.index.get_loc(test.index[0])
+            assert train.index[0] == df.index[0]
+            assert train.index[-1] < test.index[0]
+
+    def test_multi_split_hand_computed(self):
+        splits = ft.walk_forward_split(self._ts(100), train_size=0.7, n_splits=3)
+        assert [(len(tr), len(te)) for tr, te in splits] == [
+            (70, 10), (80, 10), (90, 10)
+        ]
+
+    @pytest.mark.parametrize(
+        "kwargs, message",
+        [
+            ({"train_size": 0.0}, "train_size"),
+            ({"train_size": 1.0}, "train_size"),
+            ({"n_splits": 0}, "n_splits"),
+            ({"train_size": 0.9, "n_splits": 11}, "not enough"),
+        ],
+    )
+    def test_impossible_requests_raise(self, kwargs, message):
+        """Une demande impossible lève une erreur au lieu de rendre moins de fenêtres."""
+        with pytest.raises(ValueError, match=message):
+            ft.walk_forward_split(self._ts(100), **kwargs)
 
     def test_split_proportions_train_size_half(self):
         splits = ft.walk_forward_split(self._ts(100), train_size=0.5)

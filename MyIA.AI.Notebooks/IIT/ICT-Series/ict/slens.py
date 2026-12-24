@@ -54,6 +54,7 @@ __all__ = [
     "copy_success_by_position",
     "shuffle_control_scores",
     "location_causal_verdict",
+    "localisation_floor",
     "promotion_verdict",
     "load_run",
     "run_metrics",
@@ -572,21 +573,43 @@ def location_causal_verdict(
     min_follow: float = 0.5,
     min_gap: float = 0.25,
     max_off_target: float = 0.10,
+    sham_identity: float | None = None,
+    pivot_identical: float | None = None,
 ) -> dict[str, Any]:
     """Verdict causal du panneau de patching, canaux séparés (#15475).
 
-    ``follow_donor`` : taux auquel la sortie patchée suit la reference du
-    donneur apparié ; ``sham`` (auto-echange, doit rester au niveau baseline) et
-    ``random_target`` (échange non apparié) sont les deux planchers. Le verdict
-    exige que l'effet apparié depasse le sham d'au moins ``min_gap`` ET que le
-    dommage hors cible reste sous ``max_off_target`` — la selectivité et
-    l'effet sont DEUX conditions, jamais une seule.
+    Les trois taux se lisent dans le même sens : « la sortie donne-t-elle la
+    réponse du donneur ? ».
+
+    * ``follow_donor`` : après échange avec le donneur apparié (l'effet) ;
+    * ``sham`` : après auto-échange, taux auquel le témoin suit le donneur
+      (premier plancher) ;
+    * ``random_target`` : après échange avec un donneur non apparié, taux auquel
+      la sortie donne la réponse de CE donneur (second plancher).
+
+    Le verdict ``causal`` exige que l'effet apparié dépasse les deux planchers
+    d'au moins ``min_gap`` ET que le dommage hors cible reste sous
+    ``max_off_target`` — la sélectivité et l'effet sont DEUX conditions.
+
+    ``sham_identity`` est un contrôle de validité distinct des planchers : le
+    taux auquel l'auto-échange rend la même prédiction que le modèle intact.
+    Fourni et inférieur à 1, il rend le verdict ``invalid_control`` : le chemin
+    d'intervention modifie le modèle par lui-même, rien n'est interprétable.
+
+    ``pivot_identical`` est la part des paires où le résidu échangé est le même
+    chez l'hôte et le donneur apparié. À 1, l'échange est l'identité par
+    construction : le verdict est ``not_tested``, qui n'est ni un effet ni une
+    absence d'effet.
     """
     effect = float(follow_donor)
     gap = effect - max(float(sham), float(random_target))
     off = float(damage.get("off_target_rel", float("inf")))
     selective = off <= max_off_target
-    if selective and effect >= min_follow and gap >= min_gap:
+    if sham_identity is not None and float(sham_identity) < 1.0:
+        verdict = "invalid_control"
+    elif pivot_identical is not None and float(pivot_identical) >= 1.0:
+        verdict = "not_tested"
+    elif selective and effect >= min_follow and gap >= min_gap:
         verdict = "causal"
     elif effect < min_follow:
         # Aucun effet apparie mesure. Le dommage eventuel reste reporte comme
@@ -599,12 +622,15 @@ def location_causal_verdict(
     elif not selective:
         verdict = "global_damage"
     else:
-        verdict = "undiscriminated"      # effet present mais sham non separe
+        verdict = "undiscriminated"      # effet present, non separe des planchers
     return {
         "verdict": verdict,
         "follow_donor": effect,
         "sham": float(sham),
+        "sham_identity": None if sham_identity is None else float(sham_identity),
         "random_target": float(random_target),
+        "pivot_identical": (None if pivot_identical is None
+                            else float(pivot_identical)),
         "gap_vs_controls": float(gap),
         "off_target_rel": off,
         "selectivity_ok": bool(selective),
@@ -630,14 +656,29 @@ class PromotionEvidence:
     seeds_stable: bool = True
     reference_arch: str = ""       # regime de position sur lequel le gate est juge
     notes: list[str] = field(default_factory=list)
+    # meme sonde sur le meme modele avant tout entrainement (nan : non mesure)
+    position_exact_untrained: float = float("nan")
+    second_task_untrained: float = float("nan")
+
+
+def localisation_floor(shuffle: float, untrained: float = float("nan")) -> float:
+    """Plancher d'une localisation : le plus haut des deux temoins mesures.
+
+    Temoins : etiquettes melangees, et meme modele non entraine. Une sonde ne
+    dit quelque chose de l'apprentissage que si elle depasse les deux.
+    """
+    if np.isfinite(untrained):
+        return float(max(shuffle, untrained))
+    return float(shuffle)
 
 
 def promotion_verdict(ev: PromotionEvidence, *, margin: float = 0.15) -> str:
     """`PROMOTE / SPECIALIZED_ONLY / INCONCLUSIVE` — criteres explicites.
 
     * ``INCONCLUSIVE`` : l'effet n'est pas stable multi-seeds, OU la
-      localisation ne se detache pas du shuffle (pas de signal a interpreter).
-    * ``PROMOTE`` : localisation au-dessus du shuffle sur les DEUX bancs,
+      localisation ne se detache pas de son plancher (pas de signal a
+      interpreter).
+    * ``PROMOTE`` : localisation au-dessus du plancher sur les DEUX bancs,
       verdict causal ``causal`` sur le banc primaire, second banc testé.
     * ``SPECIALIZED_ONLY`` : signal sur le banc primaire uniquement (ou sans
       jambe causale hors banc primaire) — demonstrateur spécialisé, aucune
@@ -645,10 +686,12 @@ def promotion_verdict(ev: PromotionEvidence, *, margin: float = 0.15) -> str:
     """
     if not ev.seeds_stable:
         return "INCONCLUSIVE"
-    primary_gain = ev.position_exact - ev.position_exact_shuffle
+    primary_gain = ev.position_exact - localisation_floor(
+        ev.position_exact_shuffle, ev.position_exact_untrained)
     if primary_gain < margin:
         return "INCONCLUSIVE"
-    second = ev.second_task_position_exact - ev.second_task_shuffle
+    second = ev.second_task_position_exact - localisation_floor(
+        ev.second_task_shuffle, ev.second_task_untrained)
     if ev.causal_verdict != "causal":
         return "SPECIALIZED_ONLY"
     if not np.isfinite(ev.second_task_position_exact):
@@ -682,10 +725,12 @@ def load_run(path: str | "Path") -> dict[str, Any]:
 
 def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
                 rng: np.random.Generator | None = None) -> dict[str, Any]:
-    """Metriques d'un run : self-location par tete, shuffle, readout, causal.
+    """Metriques d'un run : self-location par tete, temoins, readout, causal.
 
     Renvoie la meilleure unite (position), le meilleur readout de valeur, les
-    planchers shuffle correspondants et le verdict causal du patching.
+    planchers shuffle correspondants, la meme localisation sur le modele non
+    entraine (``nan`` si le run ne l'a pas enregistree) et le verdict causal
+    du patching.
     """
     if rng is None:
         rng = np.random.default_rng(int(run["meta"].get("seed", 0)))
@@ -694,7 +739,8 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
     values = arrays["target_value"]
     n_pos = int(max(positions.max() + 1, arrays["tokens"].shape[1]))
     head_keys = [k for k in arrays if k.startswith("L") and "H" in k and k.endswith("_q")]
-    layer_keys = [k for k in arrays if k.startswith("L") and "H" not in k and k.endswith("_q")]
+    layer_keys = [k for k in arrays if k.endswith("_q")
+                  and (k == "post_stack_q" or k.startswith("L") and "H" not in k)]
     # ``_q`` marque "capture a la position de requete" : c'est une convention de
     # stockage, pas une propriete de l'unite. Les rapports lisent ``L0H0``.
     units = {k.removesuffix("_q"): arrays[k] for k in sorted(head_keys + layer_keys)}
@@ -705,6 +751,15 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
     best_val = max(table, key=lambda r: r.get("value_exact", -1.0))
     shuffle = shuffle_control_scores(
         units[best_pos["unit"]], positions, values, rng=rng, alpha=alpha)
+    # temoin non entraine : memes unites, meme choix de la meilleure
+    untrained = {k: arrays[f"init_{k}_q"] for k in units if f"init_{k}_q" in arrays}
+    best_untrained = None
+    if untrained:
+        if set(untrained) != set(units):
+            raise ValueError("temoin non entraine : unites differentes du run")
+        best_untrained = max(
+            self_location_table(untrained, positions, alpha=alpha, n_labels=n_pos),
+            key=lambda r: r["position_exact"])
     stats = dict(arrays["patch_stats"])
     damage = {
         "off_target_rel": stats["off_target_rel"],
@@ -712,7 +767,9 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
         "selectivity_ratio": stats["selectivity_ratio"],
     }
     causal = location_causal_verdict(
-        stats["follow_donor"], stats["sham"], stats["random_target"], damage)
+        stats["follow_donor"], stats["sham"], stats["random_target"], damage,
+        sham_identity=stats.get("sham_identity"),
+        pivot_identical=stats.get("pivot_identical"))
     return {
         "task": run["meta"]["task"],
         "arch": run["meta"]["arch"],
@@ -721,6 +778,10 @@ def run_metrics(run: Mapping[str, Any], *, alpha: float = 1e-2,
         "best_unit": best_pos["unit"],
         "position_exact": float(best_pos["position_exact"]),
         "position_exact_shuffle": float(shuffle["position_exact"]),
+        "position_exact_untrained": (float("nan") if best_untrained is None
+                                     else float(best_untrained["position_exact"])),
+        "best_unit_untrained": (None if best_untrained is None
+                                else best_untrained["unit"]),
         "value_exact": float(best_val.get("value_exact", float("nan"))),
         "value_exact_shuffle": float(shuffle["value_exact"]),
         "copy_accuracy": float(arrays["predictions_accuracy"]),
@@ -745,7 +806,8 @@ def evidence_from_runs(
     du gate.
 
     La stabilite multi-graines reste exigeante : l'ecart de localisation
-    au-dessus du shuffle doit rester positif pour CHAQUE graine, et l'amplitude
+    au-dessus du plancher (:func:`localisation_floor`) doit rester positif pour
+    CHAQUE graine, et l'amplitude
     des ecarts ne doit pas trahir une moyenne portee par une seule graine.
     """
     rows = [run_metrics(r) for r in runs]
@@ -761,7 +823,11 @@ def evidence_from_runs(
         )
     ablation = [r for r in primary if r["arch"] != reference_arch]
 
-    gains = [r["position_exact"] - r["position_exact_shuffle"] for r in reference]
+    def floor(row: Mapping[str, Any]) -> float:
+        return localisation_floor(row["position_exact_shuffle"],
+                                  row.get("position_exact_untrained", float("nan")))
+
+    gains = [r["position_exact"] - floor(r) for r in reference]
     seeds_stable = all(g > 0 for g in gains) and (
         max(gains) - min(gains) <= stability_tol * max(1.0, max(gains))
     )
@@ -774,6 +840,13 @@ def evidence_from_runs(
         causal_mode = "undiscriminated"
 
     notes: list[str] = []
+    n_flat = sum(g <= 0 for g in gains)
+    if n_flat:
+        notes.append(
+            f"banc {task!r} : {n_flat} graine(s) {reference_arch!r} sur "
+            f"{len(gains)} ne depassent pas leur plancher (etiquettes "
+            "melangees ou modele non entraine)"
+        )
     if ablation:
         notes.append(
             f"stabilite multi-graines mesuree sur {reference_arch!r} seul "
@@ -787,13 +860,14 @@ def evidence_from_runs(
     sec_ref = [r for r in secondary if r["arch"] == reference_arch]
     if sec_ref:
         sec_best = max(sec_ref, key=lambda r: r["position_exact"])
-        sec_gain = sec_best["position_exact"] - sec_best["position_exact_shuffle"]
+        sec_gain = sec_best["position_exact"] - floor(sec_best)
         sec_causal = max(
             [r["causal"]["verdict"] for r in sec_ref],
             key=[r["causal"]["verdict"] for r in sec_ref].count,
         )
         sec_pos = float(sec_best["position_exact"])
         sec_shuf = float(sec_best["position_exact_shuffle"])
+        sec_init = float(sec_best.get("position_exact_untrained", float("nan")))
         peers = [r for r in secondary if r["arch"] != reference_arch]
         if peers and max(r["position_exact"] for r in peers) > sec_pos:
             top = max(peers, key=lambda r: r["position_exact"])
@@ -805,7 +879,7 @@ def evidence_from_runs(
                 "l'encodage positionnel"
             )
     else:
-        sec_pos = sec_shuf = float("nan")
+        sec_pos = sec_shuf = sec_init = float("nan")
         sec_causal = ""
         sec_gain = float("nan")
         notes.append("banc secondaire absent : gate de promotion non evaluable")
@@ -822,12 +896,22 @@ def evidence_from_runs(
         seeds_stable=bool(seeds_stable),
         reference_arch=reference_arch,
         notes=notes,
+        position_exact_untrained=float(
+            best_primary.get("position_exact_untrained", float("nan"))),
+        second_task_untrained=sec_init,
     )
+    for bench, mode in ((task, causal_mode), (second_task, sec_causal)):
+        if mode == "not_tested":
+            notes.append(
+                f"jambe causale non testee sur {bench!r} : le residuel echange "
+                "est identique chez l'hote et le donneur (echange identite par "
+                "construction), ce n'est pas un resultat negatif"
+            )
     if not np.isfinite(sec_gain):
         pass
     elif sec_gain <= 0:
         notes.append(
-            "le second banc ne se detache pas de son plancher shuffle : "
+            "le second banc ne se detache pas de son plancher shuffle ou non entraine : "
             "le S-Lens reste un demonstrateur specialise"
         )
     return ev, rows

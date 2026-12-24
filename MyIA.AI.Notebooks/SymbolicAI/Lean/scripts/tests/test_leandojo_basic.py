@@ -12,12 +12,18 @@ IMPORTANT: On Windows, run with if __name__ == '__main__' guard
 due to multiprocessing requirements.
 
 Usage:
-    python test_leandojo_basic.py
+    python test_leandojo_basic.py              # rapport en quatre etapes
+    python -m pytest test_leandojo_basic.py    # memes controles sous pytest
+
+Sous pytest, les controles sont sautes quand le paquet lean-dojo est absent.
 """
+import importlib.util
 import os
 import sys
 from pathlib import Path
 from multiprocessing import freeze_support
+
+import pytest
 
 
 def load_github_token():
@@ -65,7 +71,7 @@ def load_github_token():
     return "GITHUB_ACCESS_TOKEN" in os.environ
 
 
-def test_imports():
+def check_imports():
     """Test LeanDojo module imports."""
     print("\n[1/4] Testing imports...")
 
@@ -93,7 +99,7 @@ def test_imports():
     return True
 
 
-def test_repo_creation():
+def check_repo_creation():
     """Test LeanGitRepo creation without tracing."""
     print("\n[2/4] Testing LeanGitRepo creation...")
 
@@ -114,7 +120,7 @@ def test_repo_creation():
         return None
 
 
-def test_cache_status(repo):
+def check_cache_status(repo):
     """Test cache status check."""
     print("\n[3/4] Testing cache status...")
 
@@ -135,7 +141,7 @@ def test_cache_status(repo):
         return False
 
 
-def test_github_api():
+def check_github_api():
     """Test GitHub API access (used internally by LeanDojo)."""
     print("\n[4/4] Testing GitHub API access...")
 
@@ -153,6 +159,42 @@ def test_github_api():
         return False
 
 
+def require_lean_dojo():
+    """Saute si lean-dojo est absent ; une installation cassee, elle, echoue."""
+    if importlib.util.find_spec("lean_dojo") is None:
+        pytest.skip("paquet lean-dojo non installe")
+    # Le jeton n'est lu que si le paquet est la : lean_dojo le lit a l'import.
+    load_github_token()
+    import lean_dojo  # noqa: F401  (une dependance manquante doit se voir)
+
+
+@pytest.fixture(scope="module")
+def repo():
+    """Depot d'exemple, cree une seule fois ; saute si lean-dojo est absent."""
+    require_lean_dojo()
+    created = check_repo_creation()
+    assert created is not None
+    return created
+
+
+def test_imports():
+    require_lean_dojo()
+    assert check_imports()
+
+
+def test_repo_creation(repo):
+    assert repo.commit
+
+
+def test_cache_status(repo):
+    assert check_cache_status(repo)
+
+
+def test_github_api():
+    require_lean_dojo()
+    assert check_github_api()
+
+
 def main():
     """Run all basic tests."""
     print("=" * 60)
@@ -161,8 +203,7 @@ def main():
 
     # Load GitHub token
     if load_github_token():
-        token = os.environ.get("GITHUB_ACCESS_TOKEN", "")
-        print(f"GitHub token: OK ({token[:10]}...)")
+        print("GitHub token: OK")
     else:
         print("WARNING: No GitHub token found")
         print("Set GITHUB_ACCESS_TOKEN in .env or use 'gh auth login'")
@@ -172,20 +213,20 @@ def main():
     # Run tests
     results = {}
 
-    results["imports"] = test_imports()
+    results["imports"] = check_imports()
     if not results["imports"]:
         print("\nERROR: Import test failed, cannot continue")
         sys.exit(1)
 
-    repo = test_repo_creation()
+    repo = check_repo_creation()
     results["repo_creation"] = repo is not None
 
     if repo:
-        results["cache_status"] = test_cache_status(repo)
+        results["cache_status"] = check_cache_status(repo)
     else:
         results["cache_status"] = False
 
-    results["github_api"] = test_github_api()
+    results["github_api"] = check_github_api()
 
     # Summary
     print("\n" + "=" * 60)

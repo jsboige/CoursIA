@@ -162,6 +162,24 @@ _CALL = (
     r"""\s*,?\s*\)"""
 )
 _PY_CALL = re.compile(_CALL)
+# Chemin absolu par segments ancre a la racine (#31335) : la base est un nom
+# non litteral (RACINE, REPO_ROOT, Path.cwd(), cwd, repo...), les segments
+# cites suivent entre guillemets et le premier doit etre une entree de
+# premier niveau du depot. La grammaire _CALL n'accepte que des composants
+# litteraux : une base nommee n'y matche pas, d'ou cette seconde grammaire.
+ROOT_ANCHOR_SEGMENTS = (
+    "MyIA.AI.Notebooks", "docs", "scripts", "slides", ".github",
+    ".claude", "dotnet", "docker-configurations", "tests",
+)
+_RACINE_BASE = (
+    r"""[A-Za-z_][\w]*(?:\.[A-Za-z_]\w*)*(?:\s*\([^()]*\))?"""
+)
+_CALL_RACINE_CS = (
+    rf"""(?<![\w.])(?:System\.IO\.)?Path\.Combine\s*\(\s*"""
+    rf"""(?P<racine_base>{_RACINE_BASE})\s*,\s*"""
+    rf"""(?P<racine_args>{_QUOTED_COMPONENT}(?:\s*,\s*{_QUOTED_COMPONENT})+)"""
+    r"""\s*,?\s*\)"""
+)
 _CS_TOKENS = re.compile(
     # Sauter commentaires et chaines avant de chercher un nom d'appel, y
     # compris les exemples multilignes et les chaines verbatim de C#.
@@ -169,7 +187,7 @@ _CS_TOKENS = re.compile(
     r"""|(?P<delimiter>"{3,}|'{3})[\s\S]*?(?:(?P=delimiter)|\Z)"""
     r'''|@"(?:[^"]|"")*(?:"|\Z)|"(?:[^"\\]|\\[\s\S])*(?:"|\Z)'''
     r"""|'(?:[^'\\]|\\[\s\S])*(?:'|\Z)"""
-    + "|" + _CALL
+    + "|" + _CALL + "|" + _CALL_RACINE_CS
 )
 
 
@@ -210,6 +228,75 @@ def _appels_litteraux(source: str, lignes: list[str], debuts: list[int], langue:
             yield appel
 
 
+def _chemins_racine(source: str, lignes: list[str], debuts: list[int],
+                    langue: str):
+    """Chemins ancrés à la racine construits par segments (#31335).
+
+    Rend ``(debut, cible)`` : le jeton reconstruit à partir de la base
+    non-littérale suivie de segments littéraux dont le premier est une
+    entrée de premier niveau du dépôt. La cible est un jeton racine
+    (``resout`` ne la résout qu'à la racine), ce qui est exactement le
+    verdict voulu : une série déplacée rend la citation morte sans que
+    l'ancrage d'ancêtres puisse la sauver. Les appelants doivent encore
+    passer le jeton dans ``CITED_PATH_PATTERN`` (extension connue).
+    """
+    if langue in ("", "python", "python3"):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                arbre = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            return
+        # Les BinOp de division imbriqués à gauche sont des sous-chaînes
+        # d'une chaîne plus longue : seuls les plus externes se rendent.
+        internes = set()
+        for noeud in ast.walk(arbre):
+            if isinstance(noeud, ast.BinOp) and isinstance(noeud.op, ast.Div) \
+                    and isinstance(noeud.left, ast.BinOp) \
+                    and isinstance(noeud.left.op, ast.Div):
+                internes.add(id(noeud.left))
+        for noeud in ast.walk(arbre):
+            cible = None
+            if isinstance(noeud, ast.BinOp) and isinstance(noeud.op, ast.Div) \
+                    and id(noeud) not in internes:
+                base, ops = noeud, []
+                while isinstance(base, ast.BinOp) and isinstance(base.op, ast.Div):
+                    ops.append(base.right)
+                    base = base.left
+                ops.reverse()
+                if not isinstance(base, ast.Constant) and len(ops) >= 2 \
+                        and all(isinstance(op, ast.Constant)
+                                and isinstance(op.value, str) for op in ops) \
+                        and ops[0].value in ROOT_ANCHOR_SEGMENTS:
+                    cible = "/".join(op.value for op in ops)
+            elif isinstance(noeud, ast.Call):
+                est_path = (isinstance(noeud.func, ast.Name)
+                            and noeud.func.id == "Path") or (
+                    isinstance(noeud.func, ast.Attribute)
+                    and noeud.func.attr == "Path"
+                    and isinstance(noeud.func.value, ast.Name)
+                    and noeud.func.value.id == "pathlib")
+                if est_path and len(noeud.args) >= 3 \
+                        and not isinstance(noeud.args[0], ast.Constant) \
+                        and all(isinstance(arg, ast.Constant)
+                                and isinstance(arg.value, str)
+                                for arg in noeud.args[1:]) \
+                        and noeud.args[1].value in ROOT_ANCHOR_SEGMENTS:
+                    cible = "/".join(arg.value for arg in noeud.args[1:])
+            if cible is not None:
+                no = noeud.lineno - 1
+                prefixe = lignes[no].encode("utf-8")[:noeud.col_offset].decode("utf-8")
+                yield debuts[no] + len(prefixe), cible
+        return
+    if langue in ("c#", "csharp"):
+        for appel in _CS_TOKENS.finditer(source):
+            if appel["racine_args"]:
+                cible = "/".join(part.strip()[1:-1]
+                                 for part in appel["racine_args"].split(","))
+                if cible.split("/")[0] in ROOT_ANCHOR_SEGMENTS:
+                    yield appel.start(), cible
+
+
 def citations_cellule_code(source: str, motif: re.Pattern,
                           langue: str = "") -> list[list[tuple[str, str]]]:
     """Citations par ligne (prefixe, cible), chemin entier ou appel litteral.
@@ -222,7 +309,8 @@ def citations_cellule_code(source: str, motif: re.Pattern,
     """
     lignes = source.splitlines(True)
     citations = [_citations_ligne(ligne, motif) for ligne in lignes]
-    if ("Path" not in source or source.lstrip().startswith("%%")
+    if (("Path" not in source and "/" not in source)
+            or source.lstrip().startswith("%%")
             or langue not in ("", "python", "python3", "c#", "csharp")):
         return citations
     debuts = [0]
@@ -240,6 +328,13 @@ def citations_cellule_code(source: str, motif: re.Pattern,
         if EXPLICIT_CITED_PATH_PATTERN.fullmatch(cible):
             no = bisect_right(debuts, appel.start()) - 1
             citations[no].append((source[debuts[no]:appel.start()], cible))
+    for debut, cible in _chemins_racine(source, lignes, debuts, langue):
+        if not CITED_PATH_PATTERN.fullmatch(cible):
+            continue
+        no = bisect_right(debuts, debut) - 1
+        if any(citation[1] == cible for citation in citations[no]):
+            continue
+        citations[no].append((source[debuts[no]:debut], cible))
     for par_ligne in citations:
         if len(par_ligne) > 1:
             par_ligne.sort(key=lambda citation: len(citation[0]))
@@ -395,6 +490,8 @@ class ScanResult:
     non_resolus: list[CitedToken] = field(default_factory=list)
     excuses: dict[str, int] = field(default_factory=dict)
     fichiers: int = 0
+    # Mode --base : noms retires par le diff, et la voie qui les a cherches.
+    preselection: dict[str, int] = field(default_factory=dict)
 
     def par_surface(self) -> dict[str, int]:
         """Compte des jetons non resolus par surface."""
@@ -765,6 +862,7 @@ def main(argv: list[str] | None = None) -> int:
             "nouveaux": len(nouveaux),
             "par_surface": resultat.par_surface(),
             "excusations": resultat.excuses,
+            "preselection": resultat.preselection,
             "jetons": [{"source": j.source, "line": j.line, "surface": j.surface,
                         "target": j.target} for j in nouveaux],
         }, indent=2, ensure_ascii=False))

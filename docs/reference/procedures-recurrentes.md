@@ -1,6 +1,6 @@
 # Procédures récurrentes — CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Détail des workflows référencés dans [CLAUDE.md](../../CLAUDE.md) section "PROCEDURES RECURRENTES".
 
@@ -145,7 +145,7 @@ Une PR « doc-honesty » / « alignement output » / « reconcile stale » (titr
 - **Citer `#8364` en label sans `## Diagnostic dérive`** dans le body = violation §D.5, reviewer DOIT poster `CHANGES_REQUESTED` (incident fondateur #8479, MusicGen 02-3 RTF `0.5-2x`→`0.21-0.24x` aligné sur run non-optimisé alors qu'une re-exec Stop-&-Repair était déjà due — verdict COSMETIC + CHANGES_REQUESTED obligatoire).
 - **Aligner un nombre de perf/timing/accuracy/coût sans re-exec** alors que le notebook est re-exécutable localement (kernel Python/.NET dispo, règle F) = enshrine une valeur qui changera au prochain passage kernel. C'est la dérive même que C.4 interdit.
 - **Fold l'alignement dans une PR markdown séparée** alors qu'une re-exec Stop-&-Repair est **déjà due** sur ce notebook (leak cellule cassée, cause classifiée **(a)** env) = malhonnête. Fold dans la re-exec, **pas** de PR markdown isolée.
-- **`CAUSE_DOCUMENTED_ONLY` sur une cause réparable par la flotte** (environnement, dépendance, clé, machine), même avec issue fille = COSMETIC caché, CHANGES_REQUESTED (cf §D.5).
+- **Verdict `CAUSE_INTRINSIC` sans la preuve que l'outil n'existe pas, n'est pas public ou n'est pas installable/invocable** (condition d'entrée vérifiée à la source, URL + date) = COSMETIC caché, CHANGES_REQUESTED (cf §D.5). Le verdict `CAUSE_DOCUMENTED_ONLY` a été retiré de la grille C.4 (#21424 T7).
 - **Hand-editer la sortie de cellule** au lieu de re-exécuter (Stop & Repair, L948 ★★, règle secrets-hygiene #6) = **BANNISSEMENT** (`CHANGES_REQUESTED` §D + §H sota-not-workaround). Seules exceptions tolérées : quantbooks QC (non-exécutables via MCP) + `metadata.papermill.input/output_path` au `basename` + `probeAddresses` banner strip post-re-exec .NET.
 
 ### Vérification post-fix (avant `[DONE]`)
@@ -199,6 +199,8 @@ Quand un processus long tourne (training GPU, backtest QC, build Lean, docker pu
 
 Incident 2026-05-11 ai-01 (Lean prover iter 6 BG) : ~35 events monitor consommés à regarder BUILD-FAIL répétés, zéro autre track avancée pendant ce temps. User signal explicite "fais en sorte que les autres agents trainers ou prouveurs fassent pareil".
 
+**Projection écrite avant lancement (E3, adopté le 2026-12-23 — #20428)** : avant de lancer, écrire la projection (durée attendue, unité de progrès réel et où elle s'accumule, rythme attendu) avec sa provenance en une ligne ; le suivi surveille cette unité, pas le log. Source BootLoops `timing-discipline`, verbatim : « Projection written down with one-line provenance before launch. » et « Real-progress unit defined, with where it accumulates and the expected rate; monitoring watches it, not the log. » Analyse : [bootloops-protocols-crossread.md](../harness/bootloops-protocols-crossread.md).
+
 ## Validation pré-commit notebook H.3 (regle HARD)
 
 ```bash
@@ -224,7 +226,7 @@ Toute PR touchant `COURSE_CATALOG.generated.json` rend les autres PRs catalog-to
 
 ### Trap "APPROVED"
 
-`reviewDecision=APPROVED` provient du bot **requis** `clusterManager-Myia` (Hermes/NanoClaw, même compte, distingués par préfixe body `[Hermes]`/`[NanoClaw]`). Mon `gh pr review --request-changes` en `myia-ai-01` **ne flippe PAS** le flag aggregate. Lever un hold = soit `--approve` documenté par evidence, soit admin-merge via `gh auth switch -u jsboige`. Toujours lire body + tous comments + diff (pas le seul flag).
+`reviewDecision=APPROVED` provient du bot **requis** `clusterManager-Myia` (Hermes/NanoClaw, même compte, distingués par préfixe body `[Hermes]`/`[NanoClaw]`). Mon `gh pr review --request-changes` en `myia-ai-01` **ne flippe PAS** le flag aggregate. Lever un hold = soit `--approve` documenté par evidence, soit admin-merge via `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash` (jeton épinglé par commande, jamais `gh auth switch`). Toujours lire body + tous comments + diff (pas le seul flag).
 
 ### Qualité enrichissement
 

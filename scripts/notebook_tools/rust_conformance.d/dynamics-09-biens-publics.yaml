@@ -1,8 +1,12 @@
 # Triplet Dynamics-09 : jumeau Python + portage Rust (issue #27659, spec Rust portage).
-# Les trois carnets ont exactement la meme structure 24 cellules (meme indices) :
-# les cotes se correspondent par index. Cote Rust = evcxr + ndarray 0.17.2 + plotters 0.3.
+# Cote Rust = evcxr + ndarray 0.17.2 + plotters 0.3.
+# Les deux cotes compares ici n'ont PAS la meme structure : le Rust a 24 cellules dont 9 de
+# code (1, 4, 7, 9, 11, 14, 16, 19, 21), le Python 28 dont 10 de code (2, 5, 8, 10, 12, 15, 17,
+# 20, 22, 24) -- ses index bruts sont decales d'une unite depuis la vignette (#27750). La
+# correspondance est donc ecrite cellule par cellule dans chaque grandeur.
 # Le cote C# EXISTE (Dynamics-09-Biens-Publics-N-Personnes-CSharp.ipynb, 24 cellules,
-# 9 de code aux memes rangs) : il est declare dans `twin_pairs.d/dynamics-09-biens-publics.yaml`.
+# 9 de code aux memes rangs que le Rust) : il est declare dans
+# `twin_pairs.d/dynamics-09-biens-publics.yaml`.
 # Ce registre differentiel-ci ne compare que Python et Rust ; les valeurs C# ne sont pas
 # mesurees ici (defaut de la redaction d'origine, corrige le 2026-11-27, PR #28661).
 # Les figures (E2b scatter, E3 bifurcation) sont QUALITATIVES : hors registre,
@@ -20,7 +24,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Formes normales distinctes : (\\d+) jeux"
           transform: int
         rust:
@@ -33,7 +37,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "PD : +(\\d+) \\("
           transform: int
         rust:
@@ -46,7 +50,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "SH : +(\\d+) \\("
           transform: int
         rust:
@@ -59,7 +63,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "SD : +(\\d+) \\("
           transform: int
         rust:
@@ -72,7 +76,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "H : +(\\d+) \\("
           transform: int
         rust:
@@ -85,7 +89,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "Other : +(\\d+) \\("
           transform: int
         rust:
@@ -98,7 +102,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *3 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -111,7 +115,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *10 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -124,7 +128,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "N= *100 [^\\n]*err_rel=([0-9.]+)"
           transform: float
         rust:
@@ -137,7 +141,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "coexistence : +(\\d+) \\("
           transform: int
         rust:
@@ -150,7 +154,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "bistable +: +(\\d+) \\("
           transform: int
         rust:
@@ -163,7 +167,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "defection +: +(\\d+) \\("
           transform: int
         rust:
@@ -176,7 +180,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "coexistence : +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -189,7 +193,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "bistable +: +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -202,7 +206,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "defection +: +\\d+ \\(([0-9.]+) %\\)"
           transform: float
         rust:
@@ -215,7 +219,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "c/b in \\[([0-9.]+),"
           transform: float
         rust:
@@ -228,7 +232,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "c/b in \\[[0-9.]+, ([0-9.]+)\\]"
           transform: float
         rust:
@@ -241,7 +245,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "Ecart max : \\+([0-9.]+) a c/b"
           transform: float
         rust:
@@ -254,7 +258,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "0.100  ([0-9.]+)"
           transform: float
         rust:
@@ -267,7 +271,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "eq\\.9\\) : ([0-9.]+)"
           transform: float
         rust:
@@ -280,7 +284,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "eq\\.9\\) : [0-9.]+  -> erreur = [0-9.]+  \\[(\\w+)\\]"
           transform: text
         rust:

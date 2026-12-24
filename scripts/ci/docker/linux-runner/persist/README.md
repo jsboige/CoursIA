@@ -22,7 +22,7 @@ n'a pas ete remplacee. Un `git pull` ne deploie pas `persist/`.
 | `coursia-lean-start.sh` | **po-2024** | `/usr/local/bin/coursia-lean-start.sh` | reference |
 | `coursia-waiters.service` | ai-01 (execute telle quelle par po-2024, qui la dimensionne par son propre drop-in) | `/etc/systemd/system/coursia-waiters.service` | **reference partagee** -- 12 slots, prefixe par defaut de `supervise.sh`. NE PAS confondre avec `ai-01/coursia-waiters.service` (famille B, deposee le 2026-10-28) : les deux portent le meme nom vivant, sur deux sieges differents |
 | `coursia-waiters-start.sh` | **ai-01** | `/usr/local/bin/coursia-waiters-start.sh` | **deploye et vivant** (2026-10-28, arbitrage `ai01-c2721-23037-budget` point 3) -- le wrapper est **PINLE hors arbre de travail** : l'unite vivante l'appelle desormais par `/usr/local/bin`, et non plus par le clone de travail partage `/mnt/d/CoursIA/scripts/ci/docker/linux-runner/persist/coursia-waiters-start.sh`. Un checkout de branche dans `D:\CoursIA` ne change donc plus le code du pool au prochain redemarrage. Les deux copies portent la purge de sentinelle #15163. **Ce que le pin ne couvre pas** : le wrapper est un lanceur mince, il fait `cd $REPO_DIR` puis `exec $SUPERVISE_SH` -- le code du SUPERVISEUR reste lu dans l'arbre de travail partage (le chemin est devenu explicite et surchargeable par `COURSIA_SUPERVISE_SH`) |
-| `coursia-ci.slice` | **ai-01** | `/etc/systemd/system/coursia-ci.slice` | **deploye et vivant** -- 7235 octets, documente, et il etait **en avance sur le depot** : c'est le depot qui a ete synchronise depuis le vivant, pas l'inverse (cf. correction 6) |
+| `coursia-ci.slice` | **ai-01** | `/etc/systemd/system/coursia-ci.slice` | **deploye et vivant** -- 7235 octets, documente, et il etait **en avance sur le depot** : c'est le depot qui a ete synchronise depuis le vivant, pas l'inverse (cf. correction 6). **Ses bornes de mémoire ne sont plus celles qui agissent** : trois valeurs posées par `systemctl set-property` passent devant, cf. « La mémoire de la slice d'ai-01 » en fin de fichier |
 | `daemon.json` | **ai-01** | `/etc/docker/daemon.json` | **deploye et vivant** -- 155 octets, **byte-identique** a la copie du depot (`sha256:1ef80038e470...`, mesure le 2026-09-08). **Ne se recopie PAS sur un autre daemon** : il ne sert que le daemon `systemd` -- cf. « Le nom plat de `cgroup-parent` » ci-dessous |
 | `ai-01/coursia-runner.service` | **ai-01** | `/etc/systemd/system/coursia-runner.service` | **a deployer** (corrige, cf. correction 3) -- **jamais seul**, cf. correction 4 |
 | `ai-01/coursia-runner.service.d/10-sizing.conf` | **ai-01** | `/etc/systemd/system/coursia-runner.service.d/10-sizing.conf` | **deploye et vivant** -- necessaire mais **pas suffisant** : il borne la memoire et laisse le CPU au defaut (cf. corrections 4 et 5) |
@@ -1057,3 +1057,48 @@ systemctl show coursia-runner.service -p Environment --value | tr ' ' '\n' | gre
 bash /mnt/d/CoursIA/scripts/ci/docker/linux-runner/persist/ai-01/dryrun-sizing-control.sh \
      --slots 14 --cpus 2 --ack-one-slot
 ```
+
+## La mémoire de la slice d'ai-01 : les valeurs qui agissent (2026-12-23)
+
+Sur ai-01, trois bornes de `coursia-ci.slice` ne se lisent dans aucun fichier de
+ce répertoire : celles de mémoire. Elles ont été posées par `systemctl set-property`, qui écrit sous
+`/etc/systemd/system.control/coursia-ci.slice.d/` et passe devant l'unité.
+
+| Borne | Valeur qui agit | Posée le | Unité installée | Copie du dépôt (`coursia-ci.slice`) |
+|---|---|---|---|---|
+| `MemoryHigh` | 20G | 2026-12-23 | 40G | 12G |
+| `MemoryMax` | 40G | 2026-12-22 | 48G | 16G |
+| `MemorySwapMax` | 8G | 2026-12-22 | 16G | 16G |
+| `CPUQuota` | 3200 % | 2026-10-14 | 2400 % | 800 % |
+
+La copie du dépôt a donc pris du retard sur la machine, et les surcharges
+masquent l'écart : sans elles, cette copie ne laisserait au pool qu'un quart de
+son processeur. Elle sert aussi de profil par défaut à `scripts/ci/assert_memory_budget.py`, qui n'a pas de profil
+propre à ai-01 ; c'est pourquoi elle n'est pas modifiée ici.
+
+Le quota de processeur vient d'un drop-in du siège,
+`/etc/systemd/system/coursia-ci.slice.d/40-scale-14.conf`. Ce drop-in porte
+aussi `MemoryHigh=56G` et `MemoryMax=66G`, qui n'agissent plus.
+
+**Pourquoi 20G.** Avant le geste, la slice montait jusqu'à sa borne d'alors :
+`memory.peak` vaut 34 367 774 720 octets, soit 32 Gio. C'était surtout du cache
+de fichiers. Après, avec les 23 conteneurs en marche dont les trois slots
+réservés à `main` en plein test, elle occupe 12,7 Gio, dont 6,6 de mémoire
+anonyme. Aucun conteneur n'a été tué (`oom_kill 0`).
+
+**Ce que cette borne ne règle pas.** Chaque slot garde son propre plafond de
+4 Gio, et c'est là que la pression apparaît : le slot `myia-ai-01-linux-main-1` a
+touché le sien 228 836 fois (`max` de `memory.events`).
+
+**Relire et revenir en arrière.**
+
+```bash
+systemctl show coursia-ci.slice -p MemoryHigh -p MemoryMax -p MemorySwapMax \
+     -p CPUQuotaPerSecUSec -p DropInPaths
+cat /sys/fs/cgroup/coursia.slice/coursia-ci.slice/memory.{current,peak,events}
+# retour à la valeur précédente de MemoryHigh :
+systemctl set-property coursia-ci.slice MemoryHigh=32G
+```
+
+Un drop-in posé à la main ne change ces trois bornes que si son nom vient après
+`50-` dans l'ordre alphabétique : le plus simple reste `set-property`.

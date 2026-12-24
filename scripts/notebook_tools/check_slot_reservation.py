@@ -129,7 +129,7 @@ Ce que le smoke test a corrige
 Une cible qui porte le nom EXACT d'un fichier deja ecrit par une PR ouverte
 etait exemptee comme « rendu alternatif du meme item » (`same_item` compare le
 nom delangue, et un chemin identique est evidemment egal a lui-meme). Mesure :
-`--target MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb` rendait
+`--target MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` rendait
 `taken_on_base` en passant sous silence #15610 et #15085, qui ecrivent
 precisement ce fichier. L'exemption de sibling ne vaut desormais que si le NOM
 DIFFERE : un chemin identique est la reservation la plus forte qui soit, jamais
@@ -875,7 +875,7 @@ def self_test():
                               "a/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"],
                              SOURCE_BASE)), set(), ["free"]),
         ("FAUX POSITIF  prefixe de serie pose sur un carnet : meme position",
-         ["a/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"],
+         ["a/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb"],
          merge(group_by_slot(["a/02-2-XTTS-Voice-Cloning.ipynb"], SOURCE_BASE)),
          {"a/02-2-XTTS-Voice-Cloning.ipynb"}, ["free"]),
         ("FAUX POSITIF  jumeau i18n d'un carnet a index a deux niveaux",

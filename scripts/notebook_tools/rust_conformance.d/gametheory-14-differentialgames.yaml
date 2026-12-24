@@ -2,28 +2,31 @@
 #
 # Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties exécutées
 # des deux carnets (le carnet Rust est commité avec ses sorties dans la même PR) :
-# correspondance par index de cellule (le portage garde la structure de cellules du
-# jumeau Python, 53 cellules dont 19 de code), tolérance 0 sur les 88 mesures.
+# correspondance par index de cellule : le portage gardait la structure du jumeau
+# Python (53 cellules, 19 de code) ; depuis la vignette, le Python en compte 54 et
+# ses index bruts sont décalés de +1 — PR #33150, recalage 22c26871b7a40 —
+# tolérance 0 sur les 92 mesures (88 de la version d'avant #33281, +4).
 #
-# Classes des 88 mesures (chiffrées sur ce fichier par la lane) :
-#   - 65 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
+# Classes des 92 mesures (chiffrées sur ce fichier par la lane) :
+#   - 67 mesures Python <-> Rust : égalités de texte (ligne entière, blancs ramenés à
 #     \s+, groupe capturant unique) ;
-#   - 11 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE
+#   - 12 témoins négatifs _ref : la ligne Python de référence est déclarée ABSENTE
 #     côté Rust (générateurs StdRng distincts en 21/23/28, figures SVG plotters au
 #     lieu de PNG matplotlib en 07/17, optimiseur gradient projeté au lieu de SLSQP
 #     en 32) ; une ligne Rust égale à la référence signale une sortie recopiée ;
-#   - 12 lignes propres au Rust en reference: rust : c07_r01 et c17_r02 (figure SVG
-#     plotters), c17_r01 (ligne de simulation 5 jeux x0), c21_r01..r02, c23_r01..r04
+#   - 13 lignes propres au Rust en reference: rust : c07_r01 et c17_r02 (figure SVG
+#     plotters), c17_r01 (ligne de simulation 5 jeux x0), c21_r01..r03, c23_r01..r04
 #     et c28_r01..r02 (valeurs propres au tirage StdRng), c32_r01 (ligne de
 #     l'optimiseur gradient projeté).
 # Côté C# : non déclaré dans cette entrée (le jumeau C# a une structure de cellules
 # différente — 31 cellules, 12 de code — et n'est pas comparé ligne à ligne ici ;
 # la paire Python/C# reste attestée par twin_pairs.d/gametheory-14-differentialgames.yaml).
 #
-# Cellule non comparée : c38 (aucun flux texte des deux côtés — figure seule, SVG
-# plotters côté Rust contre PNG matplotlib côté Python).
+# Cellule non comparée : c38 (index brut 39 côté Python depuis la vignette, #33150 ;
+# aucun flux texte des deux côtés — figure seule, SVG plotters côté Rust contre PNG
+# matplotlib côté Python).
 # Page de spécification : issue #33074 (station 3b), qui porte le registre complet.
-- name: "GameTheory-14 DifferentialGames"
+- name: GameTheory-14 DifferentialGames
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb
@@ -333,13 +336,13 @@
       sides:
         python:
           cell: 21
-          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+:\s+11/12)'
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+11/12)'
         rust:
           cell: 21
           absent: >-
-            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 sorties du voisinage 0.3 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c21_l03_ref
-      description: "Cellule 21, ligne 3 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
+      description: "Cellule 21, ligne 5 : sortie divergente cote Rust (generateur ou figure propres au portage), temoin negatif"
       tolerance: 0
       reference: python
       sides:
@@ -349,15 +352,15 @@
         rust:
           cell: 21
           absent: >-
-            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 sorties du voisinage 0.3 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les distances mesurees different par le tirage (12/12 hors du voisinage 0.3 a t=6000 ici contre 11/12 cote Python, liste finale propre). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c21_r01
-      description: "Cellule 21 : sorties du voisinage propres au generateur StdRng du portage"
+      description: "Cellule 21 : sorties du voisinage (distance finale) propres au generateur StdRng du portage"
       tolerance: 0
       reference: rust
       sides:
         rust:
           cell: 21
-          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+:\s+12/12)'
+          pattern: '(hors\s+du\s+voisinage\s+0\.3\s+a\s+t=6000\s+\(distance\s+finale\)\s+:\s+12/12)'
     - id: c21_r02
       description: "Cellule 21 : distances finales propres au generateur StdRng du portage"
       tolerance: 0
@@ -707,15 +710,16 @@
           cell: 34
           pattern: '(Gauche\s+:\s+le\s+ramp\-up\s+est\s+NON\-constant\s+\(preuve\s+que\s+le\s+dynamique\s+n''est\s+plus\s+decoratif\)\.)'
     - id: c34_l02
+      description: "Cellule 34 : t90 croit avec delta jusqu'a 0.30 ; a delta=0.50 le seuil de 90% n'est pas atteint (les deux cotes)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 34
-          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+10\.0\)\s+\-\-\s+theorie\s+du\s+capital\.)'
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
         rust:
           cell: 34
-          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+10\.0\)\s+\-\-\s+theorie\s+du\s+capital\.)'
+          pattern: '(Droite\s+:\s+t90\s+croit\s+avec\s+delta\s+\(6\.2\s+\->\s+8\.4\)\s+jusqu''a\s+delta=0\.30\s+;\s+a\s+delta=0\.50\s+le\s+seuil\s+de\s+90%\s+n''est\s+pas\s+atteint\s+sur\s+\[0,\s*T\]\s+\-\-\s+theorie\s+du\s+capital\.)'
     - id: c37_l01
       tolerance: 0
       reference: python
@@ -906,3 +910,45 @@
         rust:
           cell: 49
           pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
+    - id: c21_l04
+      description: "Cellule 21, ligne 3 : sorties du voisinage au moins une fois, egales des deux cotes (12/12)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+        rust:
+          cell: 21
+          pattern: '(sorties\s+du\s+voisinage\s+0\.3\s+au\s+moins\s+une\s+fois\s+:\s+12/12)'
+    - id: c21_l05_ref
+      description: "Cellule 21, ligne 4 : retours sous 0.3 apres une sortie, divergents par le tirage, temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+8/12)'
+        rust:
+          cell: 21
+          absent: >-
+            tirage des 12 points initiaux : numpy (default_rng(0)) chez le jumeau Python, StdRng (graine 0) chez le portage Rust ; les retours sous 0.3 dependent du tirage (12/12 retours ici contre 8/12 cote Python). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+    - id: c21_r03
+      description: "Cellule 21 : retours sous 0.3 apres une sortie, propres au generateur StdRng du portage"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 21
+          pattern: '(retours\s+sous\s+0\.3\s+apres\s+une\s+sortie\s+:\s+12/12)'
+    - id: c34_l03
+      description: "Cellule 34 : a delta=0.50 le seuil de 90% depasse le maximum de la trajectoire (les deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'
+        rust:
+          cell: 34
+          pattern: '(delta=0\.50\s+:\s+seuil\s+43\.57\s+>\s+max\s+u_d\s+43\.28,\s+90%\s+non\s+atteint\s+sur\s+\[0,\s*T\])'

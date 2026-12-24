@@ -1,6 +1,6 @@
 # Scripts GameTheory
 
-Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 `lean4-wsl` (dans WSL sous Windows, natif sous Linux et macOS) pour les notebooks Lean natifs (`-2b`, `-8b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
+Ce répertoire contient les scripts de configuration et de validation des kernels utilisés par la série GameTheory : kernel Python WSL pour les notebooks OpenSpiel/CFR (`GameTheory-13`, `GameTheory-17`), et kernel Lean 4 `lean4-wsl` (dans WSL sous Windows, natif sous Linux et macOS) pour les notebooks Lean natifs (`-02b`, `-04b`, `-05b`, `-08b`, `-11b`, `-15b`, `SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean`).
 
 ## Scripts disponibles
 
@@ -8,23 +8,23 @@ Ce répertoire contient les scripts de configuration et de validation des kernel
 
 | Script | Description | Usage |
 |--------|-------------|-------|
-| `setup_wsl_lean4.sh` | Installation canonique Lean, toolchain épinglée, REPL et kernel Lean `lean4-wsl` sous Linux/macOS natif ou WSL | `bash scripts/setup_wsl_lean4.sh` |
+| `setup_wsl_lean4.sh` | Installation canonique : elan, un REPL pour les lakes, un second pour les notebooks de `SymbolicAI/Lean` sans lake, et le kernel `lean4-wsl`, sous Linux/macOS natif ou WSL | `bash scripts/setup_wsl_lean4.sh` |
 | `setup_lean4_native.sh` | Façade de compatibilité vers l'installation canonique native | `bash scripts/setup_lean4_native.sh` |
-| `setup_lean4_native.sh --check` | Vérifie sans modifier l'installation, dont `language=lean4` et le wrapper du kernelspec `lean4-wsl` | `bash scripts/setup_lean4_native.sh --check` |
+| `setup_lean4_native.sh --check` | Vérifie sans modifier l'installation, dont les deux REPL, `language=lean4` et le wrapper du kernelspec `lean4-wsl` | `bash scripts/setup_lean4_native.sh --check` |
 
 ### Configuration Lean 4 — WSL (Windows)
 
 | Script | Description | Usage |
 |--------|-------------|-------|
-| `setup_wsl_lean4.sh` | Configure Lean 4, elan, REPL et lean4_jupyter dans WSL | `bash scripts/setup_wsl_lean4.sh` (dans WSL) |
+| `setup_wsl_lean4.sh` | Configure elan, Lean 4, les deux REPL et lean4_jupyter dans WSL | `bash scripts/setup_wsl_lean4.sh` (dans WSL) |
 | `setup_lean4_kernel.ps1` | Crée le kernel Jupyter "Lean 4 (WSL)" sur Windows | `.\scripts\setup_lean4_kernel.ps1` (PowerShell) |
 
 ### Configuration OpenSpiel (WSL)
 
 | Script | Description | Usage |
 |--------|-------------|-------|
-| `setup_wsl_openspiel.sh` | Configure OpenSpiel dans WSL pour les notebooks CFR | `bash scripts/setup_wsl_openspiel.sh` (dans WSL) |
-| `setup_wsl_kernel.ps1` | Crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
+| `setup_wsl_openspiel.sh` | Configure OpenSpiel pour les notebooks CFR, sous Linux, macOS ou WSL ; hors WSL, enregistre aussi le kernel `gametheory-wsl` | `bash scripts/setup_wsl_openspiel.sh` |
+| `setup_wsl_kernel.ps1` | Sous Windows, crée le kernel Python (GameTheory WSL) | `.\scripts\setup_wsl_kernel.ps1` (PowerShell) |
 
 ### Validation
 
@@ -64,6 +64,8 @@ Les scripts acceptent `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAP
 
 ### Étape 1a-wsl : Configuration WSL OpenSpiel (GT-13, GT-17) — Windows uniquement
 
+Sous Linux et macOS, lancez seulement `bash setup_wsl_openspiel.sh` depuis ce répertoire : le script enregistre lui-même le kernel `gametheory-wsl`. Les deux blocs ci-dessous concernent Windows.
+
 ```bash
 # Dans WSL Ubuntu
 cd /mnt/d/CoursIA/MyIA.AI.Notebooks/GameTheory/scripts
@@ -93,7 +95,7 @@ cd D:\CoursIA\MyIA.AI.Notebooks\GameTheory\scripts
 ### Étape 2 : Validation
 
 ```bash
-# Windows
+# Windows, ou Linux/macOS natif (la validation suit la plateforme)
 python scripts/validate_lean_setup.py
 
 # WSL
@@ -114,10 +116,11 @@ Dans ce tableau, « Windows » et « WSL » décrivent un poste Windows. Sous Li
 |----------|--------|-------------|
 | `GameTheory-1` à `GameTheory-12`, `-14`, `-16` | Python (Windows) | Notebooks Python classiques (Nashpy, sympy, networkx) |
 | `GameTheory-02b-Lean-Definitions-Lean` | **Lean 4 (WSL)** | Définitions formelles, cellules Lean natives |
-| `GameTheory-04b-Lean-NashExistence-Lean` | Python (WSL) | Lecture guidée, orchestration via `lean_runner.py` |
+| `GameTheory-04b-Lean-NashExistence-Lean` | **Lean 4 (WSL)** | Existence d'un équilibre de Nash, cellules Lean natives |
 | `GameTheory-04c-NashExistence-Python` | Python (Windows) | Miroir numérique (sympy, scipy) |
 | `GameTheory-08b-Lean-CombinatorialGames-Lean` | **Lean 4 (WSL)** | PGame mathlib, cellules Lean natives |
 | `GameTheory-08c-CombinatorialGames-Python` | Python (Windows) | Miroir Sprague-Grundy en Python |
+| `GameTheory-11b-Lean-BayesianGamesExt-Lean` | **Lean 4 (WSL)** | Jeux bayésiens, enchère de Vickrey, valeur de l'information |
 | `GameTheory-13-ImperfectInfo-CFR-Python` | Python (WSL) | OpenSpiel CFR (WSL requis : pas de wheel Windows) |
 | `GameTheory-15-CooperativeGames-Python` | Python (Windows) | Solutions coopératives (Shapley, core, nucleolus) |
 | `GameTheory-15b-Lean-CooperativeGames-Lean` | **Lean 4 (WSL)** | Formalisation Shapley (Lean 4) |
@@ -134,22 +137,32 @@ Dans ce tableau, « Windows » et « WSL » décrivent un poste Windows. Sous Li
 wsl -d Ubuntu -- cat ~/.lean4-wrapper.log
 ```
 
-### REPL non trouvé
+### Le kernel Lean s'arrête au démarrage
 
-```bash
-# Recompiler le REPL (sous Windows : dans WSL)
-cd ~/repl
-lake build
-cp .lake/build/bin/repl ~/.elan/bin/
-```
+Jupyter affiche seulement `Kernel died before replying to kernel_info`. La cause est écrite dans la sortie d'erreur du kernel et dans `~/.lean4-wrapper.log`. Deux messages reviennent :
+
+- **`REPL/toolchain divergence`** : le REPL installé n'a pas la version de Lean du notebook. Relancer `setup_wsl_lean4.sh`, qui en installe deux, ou compiler la version nommée par le message, depuis la racine du dépôt :
+
+  ```bash
+  python scripts/lean/setup_native_lean4_import.py build-repl v4.35.0
+  ```
+
+- **`no lean-toolchain found from execution directory`** : le notebook est rangé dans un dossier où rien n'indique la version de Lean. Les notebooks `b` de ce dossier qui n'importent aucun lake (`02b`, `04b`, `08b`, `11b`, `15b`) s'exécutent depuis le lake `lean_game_defs`, qui n'a aucune dépendance à télécharger :
+
+  ```bash
+  python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb --cwd MyIA.AI.Notebooks/GameTheory/lean_game_defs
+  ```
+
+  `05b` importe le lake `minimax_lean`, qui dépend de Mathlib : compiler ce lake d'abord (`lake exe cache get`, puis `lake build`) et le passer à `--cwd`. La [table des notebooks et des lakes](../../../docs/reference/lean-notebook-lake-map.md) donne le lake de chaque notebook.
 
 ### lean4_jupyter non installé
 
 ```bash
-# Sous Windows : dans WSL
-source ~/.lean4-venv/bin/activate
-pip install lean4_jupyter
+# Dans WSL, ou directement sous Linux/macOS
+bash scripts/setup_wsl_lean4.sh
 ```
+
+Le paquet `lean4_jupyter` publié sur PyPI ne fonctionne pas avec ces notebooks : le script installe la version corrigée que le dépôt épingle.
 
 ### Connection file manquant
 
@@ -162,9 +175,9 @@ Ceci peut arriver si VSCode passe des chemins Windows malformés. Le wrapper gè
 ## Dépendances
 
 ### Lean 4 (via elan)
-- Lean 4.27.0+ (stable)
-- Lake (build system)
-- REPL (pour lean4_jupyter)
+- Lean 4, aux versions des fichiers `lean-toolchain` du dépôt (elan les télécharge à la demande)
+- Lake (fourni avec Lean)
+- Un REPL par version de Lean utilisée (pour lean4_jupyter)
 
 ### Python (dans WSL)
 - lean4_jupyter
