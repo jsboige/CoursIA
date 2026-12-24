@@ -34,7 +34,16 @@ var repoRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), ".
 // surcharge à 2 arguments de AddConnectionString interprète le second comme
 // un NOM de variable d'environnement, pas comme la valeur.
 builder.Configuration["ConnectionStrings:comfyui"] = "http://127.0.0.1:8188";
-builder.Configuration["ConnectionStrings:vllm"] = "http://192.168.0.47:5002";
+// Endpoint vLLM lu dans l'environnement de l'AppHost (VLLM_BASE_URL, rendue
+// depuis master.env) : jamais d'adresse privee codee en dur. La valeur de
+// configuration porte deja le suffixe /v1 ; on ramene a la racine, comme
+// dans le notebook.
+var vllmBaseUrl = Environment.GetEnvironmentVariable("VLLM_BASE_URL")
+    ?? throw new InvalidOperationException("VLLM_BASE_URL absente de l'environnement de l'AppHost : aucune adresse de repli n'est codee en dur.");
+vllmBaseUrl = vllmBaseUrl.TrimEnd('/');
+if (vllmBaseUrl.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+    vllmBaseUrl = vllmBaseUrl[..^3];
+builder.Configuration["ConnectionStrings:vllm"] = vllmBaseUrl;
 builder.AddConnectionString("comfyui");
 builder.AddConnectionString("vllm");
 
