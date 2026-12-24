@@ -1,0 +1,492 @@
+- name: "GameTheory-04c NashExistence"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Rust.ipynb
+  known_differences:
+    - "Asymétrie de couverture, antérieure au portage Rust : le jumeau C# a ses propres sections (pourquoi Brouwer implique Nash, point fixe en dimension 1, dynamique de meilleure réponse, trajectoire en ASCII, exercices Chicken, Battle of the Sexes et Dilemme du prisonnier), là où le Python et le Rust portent les illustrations de Brouwer, la lecture guidée math-xmum/Brouwer, les contre-exemples et d'autres exercices. Les mesures C# se limitent aux trajectoires à 50 itérations."
+    - "Le Rust suit le Python section pour section et exercice pour exercice, à ces écarts près (check_twin_alignment, 2026-12-24) : le résumé final « Resume / Points cles » du Python est porté côté Rust par « À retenir » ; le Rust ajoute une lecture séparée de la première figure, « Vérifiez votre compréhension » et « Pour aller plus loin »."
+    - "Correction assumée côté Rust : le Python conclut « seul point fixe » pour (0.5, 0.5), or perturbed_br(sigma, U1) confronte la stratégie à elle-même et laisse aussi fixes les profils purs. Le Rust affiche « point fixe » et ajoute le profil [1. 0.]."
+  measures:
+    - id: statut_configuration
+      description: "Configuration : statut affiché"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(Configuration OK)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(Configuration OK)"
+          transform: "text"
+    - id: version_numpy
+      description: "Configuration : version de NumPy, sans objet côté Rust (bibliothèque standard seule)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "NumPy version: ([0-9][0-9.]*)"
+          transform: "text"
+        rust:
+          cell: 2
+          absent: "NumPy version"
+    - id: point_fixe_1d
+      description: "Point fixe de f(x) = (x + 1/x) / 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Point fixe trouve: ([0-9.]+)"
+          transform: "float"
+        rust:
+          cell: 5
+          pattern: "Point fixe trouvé : ([0-9.]+)"
+          transform: "float"
+    - id: verification_1d
+      description: "Image du point fixe 1D"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Verification: f\\(1\\.000000\\) = ([0-9.]+)"
+          transform: "float"
+        rust:
+          cell: 5
+          pattern: "Vérification : f\\(1\\.000000\\) = ([0-9.]+)"
+          transform: "float"
+    - id: iterations_1d
+      description: "Longueur de la suite d'itérés 1D"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Iterations: (\\d+)"
+          transform: "int"
+        rust:
+          cell: 5
+          pattern: "Itérations : (\\d+)"
+          transform: "int"
+    - id: figure_1d
+      description: "Figure du point fixe 1D : valeurs tracées imprimées côté Rust, image seule côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 8
+          absent: "Extrémités de la courbe"
+        rust:
+          cell: 7
+          pattern: "Extrémités de la courbe : f\\(0\\.1\\) = 5\\.05, f\\(3\\.0\\) = ([0-9.]+)"
+          transform: "float"
+    - id: point_fixe_2d_x
+      description: "Point fixe 2D, première composante"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Point fixe 2D: \\[(0\\.\\d+) "
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Point fixe 2D : \\[(0\\.\\d+) "
+          transform: "float"
+    - id: point_fixe_2d_y
+      description: "Point fixe 2D, seconde composante"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Point fixe 2D: \\[0\\.\\d+ (0\\.\\d+)\\]"
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Point fixe 2D : \\[0\\.\\d+ (0\\.\\d+)\\]"
+          transform: "float"
+    - id: somme_2d
+      description: "Somme des composantes du point fixe 2D"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Somme: ([0-9.]+)"
+          transform: "float"
+        rust:
+          cell: 10
+          pattern: "Somme : ([0-9.]+)"
+          transform: "float"
+    - id: applications_2d
+      description: "Nombre d'applications de la carte 2D, imprimé côté Rust seulement"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          absent: "Applications de la carte"
+        rust:
+          cell: 10
+          pattern: "Applications de la carte : (\\d+)"
+          transform: "int"
+    - id: pennies_regret_hors_equilibre
+      description: "Matching Pennies (1) : première composante du regret"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(1\\).*?Regret\\s+= \\[(\\d+\\.\\d*)"
+          transform: "float"
+        rust:
+          cell: 13
+          pattern: "\\(1\\).*?Regret\\s+= \\[(\\d+\\.\\d*)"
+          transform: "float"
+    - id: pennies_image_hors_equilibre_face
+      description: "Matching Pennies (1) : première composante de perturbed_br"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(1\\).*?perturbed_br\\(sigma\\)\\s+= \\[(\\d\\.\\d+) "
+          transform: "float"
+        rust:
+          cell: 13
+          pattern: "\\(1\\).*?perturbed_br\\(sigma\\)\\s+= \\[(\\d\\.\\d+) "
+          transform: "float"
+    - id: pennies_image_hors_equilibre_pile
+      description: "Matching Pennies (1) : seconde composante de perturbed_br"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(1\\).*?perturbed_br\\(sigma\\)\\s+= \\[\\d\\.\\d+ (\\d\\.\\d+)\\]"
+          transform: "float"
+        rust:
+          cell: 13
+          pattern: "\\(1\\).*?perturbed_br\\(sigma\\)\\s+= \\[\\d\\.\\d+ (\\d\\.\\d+)\\]"
+          transform: "float"
+    - id: pennies_verdict_hors_equilibre
+      description: "Matching Pennies (1) : le profil hors équilibre est-il fixe ?"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(1\\).*?Est un point fixe \\?\\s+(True|False)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "\\(1\\).*?Est un point fixe \\?\\s+(True|False)"
+          transform: "text"
+    - id: pennies_verdict_nash
+      description: "Matching Pennies (2) : l'équilibre mixte est-il fixe ?"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(2\\).*?Est un point fixe \\?\\s+(True|False)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "\\(2\\).*?Est un point fixe \\?\\s+(True|False)"
+          transform: "text"
+    - id: pennies_unicite_affirmee
+      description: "Matching Pennies (2) : la source affirme l'unicité du point fixe, ce qui est faux (les profils purs sont aussi fixes) ; le jumeau Rust ne la reprend pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\(2\\).*?True\\s+-> (seul point fixe)"
+          transform: "text"
+        rust:
+          cell: 13
+          absent: "-> seul point fixe"
+    - id: pennies_profil_pur
+      description: "Matching Pennies (3) : profil pur examiné côté Rust seulement"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 13
+          absent: "Profil pur"
+        rust:
+          cell: 13
+          pattern: "\\(3\\) Profil pur.*?Est un point fixe \\?\\s+(True|False)"
+          transform: "text"
+    - id: dynamique_depart_09_it50
+      description: "Dynamique moyenne depuis [0.9 0.1], 50 itérations : valeurs imprimées en Rust et C#, figure seule en Python"
+      tolerance: 0.00005
+      reference: rust
+      sides:
+        python:
+          cell: 15
+          absent: "0.52325368"
+        csharp:
+          cell: 11
+          pattern: "\\[0,9000, 0,1000\\] \\| \\[[^\\]]*\\] \\| \\[[^\\]]*\\] \\| \\[(0,\\d+),"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "Départ : \\[0\\.9 0\\.1\\].*?itération 50 : \\[(0\\.\\d+) "
+          transform: "float"
+    - id: dynamique_depart_01_it50
+      description: "Dynamique moyenne depuis [0.1 0.9], 50 itérations"
+      tolerance: 0.00005
+      reference: rust
+      sides:
+        python:
+          cell: 15
+          absent: "0.47674632"
+        csharp:
+          cell: 11
+          pattern: "\\[0,1000, 0,9000\\] \\| \\[[^\\]]*\\] \\| \\[[^\\]]*\\] \\| \\[(0,\\d+),"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "Départ : \\[0\\.1 0\\.9\\].*?itération 50 : \\[(0\\.\\d+) "
+          transform: "float"
+    - id: dynamique_depart_07_it50
+      description: "Dynamique moyenne depuis [0.7 0.3], 50 itérations"
+      tolerance: 0.00005
+      reference: rust
+      sides:
+        python:
+          cell: 15
+          absent: "0.52201138"
+        csharp:
+          cell: 11
+          pattern: "\\[0,7000, 0,3000\\] \\| \\[[^\\]]*\\] \\| \\[[^\\]]*\\] \\| \\[(0,\\d+),"
+          transform: "float"
+        rust:
+          cell: 15
+          pattern: "Départ : \\[0\\.7 0\\.3\\].*?itération 50 : \\[(0\\.\\d+) "
+          transform: "float"
+    - id: depot_tailles_citees
+      description: "Tailles citées des fichiers du dépôt math-xmum/Brouwer (donnée reprise, non recalculée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(\\| Simplex\\.lean.*?Nash\\.lean\\s*\\|\\s*~\\d+)"
+          transform: "digits"
+        rust:
+          cell: 18
+          pattern: "(\\| Simplex\\.lean.*?Nash\\.lean\\s*\\|\\s*~\\d+)"
+          transform: "digits"
+    - id: definitions_lean
+      description: "Définitions Lean citées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(-- Structure de jeu.*deviate sigma i sigma'_i\\))"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(-- Structure de jeu.*deviate sigma i sigma'_i\\))"
+          transform: "text_lf"
+    - id: theoremes_lean
+      description: "Énoncés Lean du théorème de Brouwer cités"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(-- Enonce simplifie.*\\n  sorry)"
+          transform: "text_lf"
+        rust:
+          cell: 22
+          pattern: "(-- Enonce simplifie.*\\n  sorry)"
+          transform: "text_lf"
+    - id: contre_exemple_1
+      description: "Domaine non compact : contradiction obtenue"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "x \\+ 1 = x\\s+=>\\s+(1 = 0)"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "x \\+ 1 = x\\s+=>\\s+(1 = 0)"
+          transform: "text"
+    - id: contre_exemple_1_grille
+      description: "Domaine non compact : écart f(x) - x sur la grille, imprimé côté Rust seulement"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 24
+          absent: "min = 1.000000"
+        rust:
+          cell: 25
+          pattern: "min = ([0-9.]+), max"
+          transform: "float"
+    - id: contre_exemple_2_palier_haut
+      description: "Fonction discontinue : valeur à gauche du saut"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "f\\(x\\) = (0\\.\\d+)\\s+si x <= 0\\.5"
+          transform: "float"
+        rust:
+          cell: 27
+          pattern: "f\\(x\\) = (0\\.\\d+)\\s+si x <= 0\\.5"
+          transform: "float"
+    - id: contre_exemple_2_palier_bas
+      description: "Fonction discontinue : valeur à droite du saut"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "= (0\\.\\d+)\\s+si x > 0\\.5"
+          transform: "float"
+        rust:
+          cell: 27
+          pattern: "= (0\\.\\d+)\\s+si x > 0\\.5"
+          transform: "float"
+    - id: contre_exemple_2_grille
+      description: "Fonction discontinue : plus petit |f(x) - x| sur la grille, imprimé côté Rust seulement"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 26
+          absent: "Plus petit |f(x) - x|"
+        rust:
+          cell: 27
+          pattern: "Plus petit \\|f\\(x\\) - x\\| sur la grille de \\[0, 1\\] : ([0-9.]+)"
+          transform: "float"
+    - id: contre_exemple_3_rotation
+      description: "Domaine non convexe : angle de la rotation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "rotation de (\\d+) degres"
+          transform: "int"
+        rust:
+          cell: 29
+          pattern: "rotation de (\\d+) degrés"
+          transform: "int"
+    - id: contre_exemple_3_distance
+      description: "Domaine non convexe : plus petite distance point-image, imprimée côté Rust seulement"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 28
+          absent: "Distance point-image"
+        rust:
+          cell: 29
+          pattern: "Distance point-image la plus petite sur 100 angles : ([0-9.]+)"
+          transform: "float"
+    - id: exercice_1_gains_j1
+      description: "Exercice 1 : matrice des gains du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "Gains J1 \\(A\\) :\\s*(\\[\\[.*?\\]\\])"
+          transform: "text_lf"
+        rust:
+          cell: 32
+          pattern: "Gains J1 \\(A\\) :\\s*(\\[\\[.*?\\]\\])"
+          transform: "text_lf"
+    - id: exercice_1_gains_j2
+      description: "Exercice 1 : matrice des gains du joueur 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "Gains J2 \\(B\\) :\\s*(\\[\\[.*?\\]\\])"
+          transform: "text_lf"
+        rust:
+          cell: 32
+          pattern: "Gains J2 \\(B\\) :\\s*(\\[\\[.*?\\]\\])"
+          transform: "text_lf"
+    - id: exercice_1_souche
+      description: "Exercice 1 : sortie de la souche non complétée (nombre d'équilibres purs)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "Nombre d'equilibres de Nash purs : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 32
+          pattern: "Nombre d'équilibres de Nash purs : (\\d+)"
+          transform: "int"
+    - id: exercice_2_souche
+      description: "Exercice 2 : la souche signale un exercice à compléter"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "Exercice a completer : (Dynamique)"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "Exercice à compléter : (Dynamique)"
+          transform: "text"
+    - id: exercice_3_test_1
+      description: "Exercice 3 : dictionnaire renvoyé par la souche, test 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Test 1 \\(segment, x\\^2\\) : (\\{.*?\\})"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Test 1 \\(segment, x\\^2\\) : (\\{.*?\\})"
+          transform: "text"
+    - id: exercice_3_test_2
+      description: "Exercice 3 : dictionnaire renvoyé par la souche, test 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Test 2 \\(cercle, rotation\\) : (\\{.*?\\})"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Test 2 \\(cercle, rotation\\) : (\\{.*?\\})"
+          transform: "text"
+    - id: exercice_3_test_3
+      description: "Exercice 3 : dictionnaire renvoyé par la souche, test 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "Test 3 \\(discontinue\\) : (\\{.*?\\})"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "Test 3 \\(discontinue\\) : (\\{.*?\\})"
+          transform: "text"

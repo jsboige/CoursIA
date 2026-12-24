@@ -1,0 +1,3819 @@
+- name: "Search-03 Informed"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Rust.ipynb
+  measures:
+    - id: c01_l01
+      description: "Environnement pret pour la recherche informee."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m)^Environnement\\ pret\\ pour\\ la\\ recherche\\ informee\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(?m)^Environnement\\ pret\\ pour\\ la\\ recherche\\ informee\\.\\s*$"
+          transform: "text"
+    - id: c04_l01
+      description: "Framework de recherche informee pret."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m)^Framework\\ de\\ recherche\\ informee\\ pret\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(?m)^Framework\\ de\\ recherche\\ informee\\ pret\\.\\s*$"
+          transform: "text"
+    - id: c06_l01
+      description: "Graphe des villes francaises charge."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^Graphe\\ des\\ villes\\ francaises\\ charge\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^Graphe\\ des\\ villes\\ francaises\\ charge\\.\\s*$"
+          transform: "text"
+    - id: c06_l02
+      description: "12 villes, 18 routes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\ \\ 12\\ villes,\\ 18\\ routes\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\ \\ 12\\ villes,\\ 18\\ routes\\s*$"
+          transform: "text"
+    - id: c06_l03
+      description: "Probleme de reference : Bordeaux -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\ \\ Probleme\\ de\\ reference\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\ \\ Probleme\\ de\\ reference\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c08_l01
+      description: "Heuristique h(n) = distance a vol d'oiseau vers Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^Heuristique\\ h\\(n\\)\\ =\\ distance\\ a\\ vol\\ d'oiseau\\ vers\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^Heuristique\\ h\\(n\\)\\ =\\ distance\\ a\\ vol\\ d'oiseau\\ vers\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c08_l02
+      description: "======================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^=======================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^=======================================================\\s*$"
+          transform: "text"
+    - id: c08_l03
+      description: "Bordeaux     h(n)=   784 km  (cout reel: N/A)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^\\ \\ Bordeaux\\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 784\\ km\\ \\ \\(cout\\ reel:\\ N/A\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^\\ \\ Bordeaux\\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 784\\ km\\ \\ \\(cout\\ reel:\\ N/A\\)\\s*$"
+          transform: "text"
+    - id: c08_l04
+      description: "Paris        h(n)=   433 km  (cout reel: 490)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^\\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 433\\ km\\ \\ \\(cout\\ reel:\\ 490\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^\\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 433\\ km\\ \\ \\(cout\\ reel:\\ 490\\)\\s*$"
+          transform: "text"
+    - id: c08_l05
+      description: "Lyon         h(n)=   390 km  (cout reel: 490)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^\\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 390\\ km\\ \\ \\(cout\\ reel:\\ 490\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^\\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 390\\ km\\ \\ \\(cout\\ reel:\\ 490\\)\\s*$"
+          transform: "text"
+    - id: c08_l06
+      description: "Nice         h(n)=   542 km  (cout reel: N/A)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^\\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 542\\ km\\ \\ \\(cout\\ reel:\\ N/A\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^\\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ h\\(n\\)=\\ \\ \\ 542\\ km\\ \\ \\(cout\\ reel:\\ N/A\\)\\s*$"
+          transform: "text"
+    - id: c08_l07
+      description: "Note : h(n) <= cout reel dans tous les cas -> heuristique admissible !"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m)^Note\\ :\\ h\\(n\\)\\ <=\\ cout\\ reel\\ dans\\ tous\\ les\\ cas\\ \\->\\ heuristique\\ admissible\\ !\\s*$"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?m)^Note\\ :\\ h\\(n\\)\\ <=\\ cout\\ reel\\ dans\\ tous\\ les\\ cas\\ \\->\\ heuristique\\ admissible\\ !\\s*$"
+          transform: "text"
+    - id: c10_l01
+      description: "Paires (ville, but) verifiees : 132"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m)^Paires\\ \\(ville,\\ but\\)\\ verifiees\\ :\\ 132\\s*$"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?m)^Paires\\ \\(ville,\\ but\\)\\ verifiees\\ :\\ 132\\s*$"
+          transform: "text"
+    - id: c10_l02
+      description: "Admissible sur TOUS les paires : h(n) <= cout reel universellement."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m)^Admissible\\ sur\\ TOUS\\ les\\ paires\\ :\\ h\\(n\\)\\ <=\\ cout\\ reel\\ universellement\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?m)^Admissible\\ sur\\ TOUS\\ les\\ paires\\ :\\ h\\(n\\)\\ <=\\ cout\\ reel\\ universellement\\.\\s*$"
+          transform: "text"
+    - id: c10_l03
+      description: "Arcs (u, v) x buts verifiés pour la consistance : 432"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m)^Arcs\\ \\(u,\\ v\\)\\ x\\ buts\\ verifiés\\ pour\\ la\\ consistance\\ :\\ 432\\s*$"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?m)^Arcs\\ \\(u,\\ v\\)\\ x\\ buts\\ verifiés\\ pour\\ la\\ consistance\\ :\\ 432\\s*$"
+          transform: "text"
+    - id: c10_l04
+      description: "Consistante sur TOUS les arcs x buts : h(u) <= w(u,v) + h(v) universellement."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m)^Consistante\\ sur\\ TOUS\\ les\\ arcs\\ x\\ buts\\ :\\ h\\(u\\)\\ <=\\ w\\(u,v\\)\\ \\+\\ h\\(v\\)\\ universellement\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?m)^Consistante\\ sur\\ TOUS\\ les\\ arcs\\ x\\ buts\\ :\\ h\\(u\\)\\ <=\\ w\\(u,v\\)\\ \\+\\ h\\(v\\)\\ universellement\\.\\s*$"
+          transform: "text"
+    - id: c10_l05
+      description: "-> l'optimalite de la variante section 4 (ensemble explored, sans reouverture) est garantie."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m)^\\->\\ l'optimalite\\ de\\ la\\ variante\\ section\\ 4\\ \\(ensemble\\ explored,\\ sans\\ reouverture\\)\\ est\\ garantie\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(?m)^\\->\\ l'optimalite\\ de\\ la\\ variante\\ section\\ 4\\ \\(ensemble\\ explored,\\ sans\\ reouverture\\)\\ est\\ garantie\\.\\s*$"
+          transform: "text"
+    - id: c13_l01
+      description: "1. Ecart des coordonnees saisies aux centroides de reference (km)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^1\\.\\ Ecart\\ des\\ coordonnees\\ saisies\\ aux\\ centroides\\ de\\ reference\\ \\(km\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^1\\.\\ Ecart\\ des\\ coordonnees\\ saisies\\ aux\\ centroides\\ de\\ reference\\ \\(km\\)\\s*$"
+          transform: "text"
+    - id: c13_l02
+      description: "ville        code INSEE  ecart km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ ville\\ \\ \\ \\ \\ \\ \\ \\ code\\ INSEE\\ \\ ecart\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ ville\\ \\ \\ \\ \\ \\ \\ \\ code\\ INSEE\\ \\ ecart\\ km\\s*$"
+          transform: "text"
+    - id: c13_l03
+      description: "Bordeaux          33063      2.75"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33063\\ \\ \\ \\ \\ \\ 2\\.75\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33063\\ \\ \\ \\ \\ \\ 2\\.75\\s*$"
+          transform: "text"
+    - id: c13_l04
+      description: "Grenoble          38185      0.74"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Grenoble\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 38185\\ \\ \\ \\ \\ \\ 0\\.74\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Grenoble\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 38185\\ \\ \\ \\ \\ \\ 0\\.74\\s*$"
+          transform: "text"
+    - id: c13_l05
+      description: "Lille             59350      0.94"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 59350\\ \\ \\ \\ \\ \\ 0\\.94\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 59350\\ \\ \\ \\ \\ \\ 0\\.94\\s*$"
+          transform: "text"
+    - id: c13_l06
+      description: "Lyon              69123      0.45"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 69123\\ \\ \\ \\ \\ \\ 0\\.45\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 69123\\ \\ \\ \\ \\ \\ 0\\.45\\s*$"
+          transform: "text"
+    - id: c13_l07
+      description: "Marseille         13055      2.35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ \\ 13055\\ \\ \\ \\ \\ \\ 2\\.35\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ \\ 13055\\ \\ \\ \\ \\ \\ 2\\.35\\s*$"
+          transform: "text"
+    - id: c13_l08
+      description: "Montpellier       34172      0.47"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Montpellier\\ \\ \\ \\ \\ \\ \\ 34172\\ \\ \\ \\ \\ \\ 0\\.47\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Montpellier\\ \\ \\ \\ \\ \\ \\ 34172\\ \\ \\ \\ \\ \\ 0\\.47\\s*$"
+          transform: "text"
+    - id: c13_l09
+      description: "Nantes            44109      2.17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 44109\\ \\ \\ \\ \\ \\ 2\\.17\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 44109\\ \\ \\ \\ \\ \\ 2\\.17\\s*$"
+          transform: "text"
+    - id: c13_l10
+      description: "Nice              06088      0.68"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 06088\\ \\ \\ \\ \\ \\ 0\\.68\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 06088\\ \\ \\ \\ \\ \\ 0\\.68\\s*$"
+          transform: "text"
+    - id: c13_l11
+      description: "Paris             75056      0.25"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 75056\\ \\ \\ \\ \\ \\ 0\\.25\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 75056\\ \\ \\ \\ \\ \\ 0\\.25\\s*$"
+          transform: "text"
+    - id: c13_l12
+      description: "Rennes            35238      0.91"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 35238\\ \\ \\ \\ \\ \\ 0\\.91\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 35238\\ \\ \\ \\ \\ \\ 0\\.91\\s*$"
+          transform: "text"
+    - id: c13_l13
+      description: "Strasbourg        67482      0.90"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ 67482\\ \\ \\ \\ \\ \\ 0\\.90\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ 67482\\ \\ \\ \\ \\ \\ 0\\.90\\s*$"
+          transform: "text"
+    - id: c13_l14
+      description: "Toulouse          31555      0.58"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 31555\\ \\ \\ \\ \\ \\ 0\\.58\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 31555\\ \\ \\ \\ \\ \\ 0\\.58\\s*$"
+          transform: "text"
+    - id: c13_l15
+      description: "-> max 2.75 km, moyenne 1.10 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ max\\ 2\\.75\\ km,\\ moyenne\\ 1\\.10\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ max\\ 2\\.75\\ km,\\ moyenne\\ 1\\.10\\ km\\s*$"
+          transform: "text"
+    - id: c13_l16
+      description: "2. Kilometres par degre de longitude : 111,32 x cos(latitude)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^2\\.\\ Kilometres\\ par\\ degre\\ de\\ longitude\\ :\\ 111,32\\ x\\ cos\\(latitude\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^2\\.\\ Kilometres\\ par\\ degre\\ de\\ longitude\\ :\\ 111,32\\ x\\ cos\\(latitude\\)\\s*$"
+          transform: "text"
+    - id: c13_l17
+      description: "ville         latitude  km/deg exact  retenu"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ ville\\ \\ \\ \\ \\ \\ \\ \\ \\ latitude\\ \\ km/deg\\ exact\\ \\ retenu\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ ville\\ \\ \\ \\ \\ \\ \\ \\ \\ latitude\\ \\ km/deg\\ exact\\ \\ retenu\\s*$"
+          transform: "text"
+    - id: c13_l18
+      description: "Bordeaux         44.86         78.90    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ \\ 44\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ 78\\.90\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ \\ 44\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ 78\\.90\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l19
+      description: "Grenoble         45.18         78.46    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Grenoble\\ \\ \\ \\ \\ \\ \\ \\ \\ 45\\.18\\ \\ \\ \\ \\ \\ \\ \\ \\ 78\\.46\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Grenoble\\ \\ \\ \\ \\ \\ \\ \\ \\ 45\\.18\\ \\ \\ \\ \\ \\ \\ \\ \\ 78\\.46\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l20
+      description: "Lille            50.63         70.61    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 50\\.63\\ \\ \\ \\ \\ \\ \\ \\ \\ 70\\.61\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 50\\.63\\ \\ \\ \\ \\ \\ \\ \\ \\ 70\\.61\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l21
+      description: "Lyon             45.76         77.67    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 45\\.76\\ \\ \\ \\ \\ \\ \\ \\ \\ 77\\.67\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 45\\.76\\ \\ \\ \\ \\ \\ \\ \\ \\ 77\\.67\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l22
+      description: "Marseille        43.28         81.04    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 43\\.28\\ \\ \\ \\ \\ \\ \\ \\ \\ 81\\.04\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 43\\.28\\ \\ \\ \\ \\ \\ \\ \\ \\ 81\\.04\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l23
+      description: "Montpellier      43.61         80.60    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Montpellier\\ \\ \\ \\ \\ \\ 43\\.61\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.60\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Montpellier\\ \\ \\ \\ \\ \\ 43\\.61\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.60\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l24
+      description: "Nantes           47.24         75.58    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 47\\.24\\ \\ \\ \\ \\ \\ \\ \\ \\ 75\\.58\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 47\\.24\\ \\ \\ \\ \\ \\ \\ \\ \\ 75\\.58\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l25
+      description: "Nice             43.70         80.48    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.70\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.48\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.70\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.48\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l26
+      description: "Paris            48.86         73.24    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ 73\\.24\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ 73\\.24\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l27
+      description: "Rennes           48.12         74.32    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.12\\ \\ \\ \\ \\ \\ \\ \\ \\ 74\\.32\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.12\\ \\ \\ \\ \\ \\ \\ \\ \\ 74\\.32\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l28
+      description: "Strasbourg       48.57         73.66    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 48\\.57\\ \\ \\ \\ \\ \\ \\ \\ \\ 73\\.66\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 48\\.57\\ \\ \\ \\ \\ \\ \\ \\ \\ 73\\.66\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l29
+      description: "Toulouse         43.60         80.61    80.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.60\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.61\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.60\\ \\ \\ \\ \\ \\ \\ \\ \\ 80\\.61\\ \\ \\ \\ 80\\.0\\s*$"
+          transform: "text"
+    - id: c13_l30
+      description: "-> exact de 70.61 (Lille, la plus au nord) a 81.04 (Marseille, la plus au sud), moyenne 77.10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ exact\\ de\\ 70\\.61\\ \\(Lille,\\ la\\ plus\\ au\\ nord\\)\\ a\\ 81\\.04\\ \\(Marseille,\\ la\\ plus\\ au\\ sud\\),\\ moyenne\\ 77\\.10\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ exact\\ de\\ 70\\.61\\ \\(Lille,\\ la\\ plus\\ au\\ nord\\)\\ a\\ 81\\.04\\ \\(Marseille,\\ la\\ plus\\ au\\ sud\\),\\ moyenne\\ 77\\.10\\s*$"
+          transform: "text"
+    - id: c13_l31
+      description: "-> le facteur retenu la sous-estime de 1.3 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ le\\ facteur\\ retenu\\ la\\ sous\\-estime\\ de\\ 1\\.3\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ le\\ facteur\\ retenu\\ la\\ sous\\-estime\\ de\\ 1\\.3\\ %\\s*$"
+          transform: "text"
+    - id: c13_l32
+      description: "-> le facteur retenu surestime la moyenne de 3.8 % et le nord de 13.3 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ le\\ facteur\\ retenu\\ surestime\\ la\\ moyenne\\ de\\ 3\\.8\\ %\\ et\\ le\\ nord\\ de\\ 13\\.3\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ le\\ facteur\\ retenu\\ surestime\\ la\\ moyenne\\ de\\ 3\\.8\\ %\\ et\\ le\\ nord\\ de\\ 13\\.3\\ %\\s*$"
+          transform: "text"
+    - id: c13_l33
+      description: "3. h(lon_scale=80) contre la distance exacte, sur les 66 paires non ordonnees (reference)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^3\\.\\ h\\(lon_scale=80\\)\\ contre\\ la\\ distance\\ exacte,\\ sur\\ les\\ 66\\ paires\\ non\\ ordonnees\\ \\(reference\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^3\\.\\ h\\(lon_scale=80\\)\\ contre\\ la\\ distance\\ exacte,\\ sur\\ les\\ 66\\ paires\\ non\\ ordonnees\\ \\(reference\\)\\s*$"
+          transform: "text"
+    - id: c13_l34
+      description: "paire                       exact km  ecart km  ecart %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ paire\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ exact\\ km\\ \\ ecart\\ km\\ \\ ecart\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ paire\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ exact\\ km\\ \\ ecart\\ km\\ \\ ecart\\ %\\s*$"
+          transform: "text"
+    - id: c13_l35
+      description: "Rennes -> Strasbourg           699.8     +57.9     +8.3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 699\\.8\\ \\ \\ \\ \\ \\+57\\.9\\ \\ \\ \\ \\ \\+8\\.3\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Rennes\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 699\\.8\\ \\ \\ \\ \\ \\+57\\.9\\ \\ \\ \\ \\ \\+8\\.3\\s*$"
+          transform: "text"
+    - id: c13_l36
+      description: "Nantes -> Strasbourg           710.0     +50.3     +7.1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 710\\.0\\ \\ \\ \\ \\ \\+50\\.3\\ \\ \\ \\ \\ \\+7\\.1\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Nantes\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 710\\.0\\ \\ \\ \\ \\ \\+50\\.3\\ \\ \\ \\ \\ \\+7\\.1\\s*$"
+          transform: "text"
+    - id: c13_l37
+      description: "Paris -> Strasbourg            398.5     +35.9     +9.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 398\\.5\\ \\ \\ \\ \\ \\+35\\.9\\ \\ \\ \\ \\ \\+9\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 398\\.5\\ \\ \\ \\ \\ \\+35\\.9\\ \\ \\ \\ \\ \\+9\\.0\\s*$"
+          transform: "text"
+    - id: c13_l38
+      description: "Lille -> Strasbourg            409.8     +31.4     +7.7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 409\\.8\\ \\ \\ \\ \\ \\+31\\.4\\ \\ \\ \\ \\ \\+7\\.7\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 409\\.8\\ \\ \\ \\ \\ \\+31\\.4\\ \\ \\ \\ \\ \\+7\\.7\\s*$"
+          transform: "text"
+    - id: c13_l39
+      description: "Lille -> Rennes                442.3     +28.3     +6.4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 442\\.3\\ \\ \\ \\ \\ \\+28\\.3\\ \\ \\ \\ \\ \\+6\\.4\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ Lille\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 442\\.3\\ \\ \\ \\ \\ \\+28\\.3\\ \\ \\ \\ \\ \\+6\\.4\\s*$"
+          transform: "text"
+    - id: c13_l40
+      description: "-> ecart absolu moyen 8.9 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ absolu\\ moyen\\ 8\\.9\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ absolu\\ moyen\\ 8\\.9\\ km\\s*$"
+          transform: "text"
+    - id: c13_l41
+      description: "-> paire la plus sous-estimee : Marseille -> Toulouse -2.87 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ paire\\ la\\ plus\\ sous\\-estimee\\ :\\ Marseille\\ \\->\\ Toulouse\\ \\-2\\.87\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ paire\\ la\\ plus\\ sous\\-estimee\\ :\\ Marseille\\ \\->\\ Toulouse\\ \\-2\\.87\\ km\\s*$"
+          transform: "text"
+    - id: c13_l42
+      description: "-> ecart des coordonnees a la reference, rapporte a la plus courte arete du graphe (110 km Nantes-Rennes) : 2."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ des\\ coordonnees\\ a\\ la\\ reference,\\ rapporte\\ a\\ la\\ plus\\ courte\\ arete\\ du\\ graphe\\ \\(110\\ km\\ Nantes\\-Rennes\\)\\ :\\ 2\\.5\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ des\\ coordonnees\\ a\\ la\\ reference,\\ rapporte\\ a\\ la\\ plus\\ courte\\ arete\\ du\\ graphe\\ \\(110\\ km\\ Nantes\\-Rennes\\)\\ :\\ 2\\.5\\ %\\s*$"
+          transform: "text"
+    - id: c13_l43
+      description: "-> ecart relatif median 0.8 %, max 9.0 % (Paris -> Strasbourg)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ relatif\\ median\\ 0\\.8\\ %,\\ max\\ 9\\.0\\ %\\ \\(Paris\\ \\->\\ Strasbourg\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ \\->\\ ecart\\ relatif\\ median\\ 0\\.8\\ %,\\ max\\ 9\\.0\\ %\\ \\(Paris\\ \\->\\ Strasbourg\\)\\s*$"
+          transform: "text"
+    - id: c13_l44
+      description: "4. Admissibilite h <= plus court chemin routier, sous trois jeux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^4\\.\\ Admissibilite\\ h\\ <=\\ plus\\ court\\ chemin\\ routier,\\ sous\\ trois\\ jeux\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^4\\.\\ Admissibilite\\ h\\ <=\\ plus\\ court\\ chemin\\ routier,\\ sous\\ trois\\ jeux\\s*$"
+          transform: "text"
+    - id: c13_l45
+      description: "jeu                       paires  violations   marge mini     paire la plus serree"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ jeu\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ paires\\ \\ violations\\ \\ \\ marge\\ mini\\ \\ \\ \\ \\ paire\\ la\\ plus\\ serree\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ jeu\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ paires\\ \\ violations\\ \\ \\ marge\\ mini\\ \\ \\ \\ \\ paire\\ la\\ plus\\ serree\\s*$"
+          transform: "text"
+    - id: c13_l46
+      description: "coordonnees saisies          132           0        -10.7         Rennes -> Nantes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ coordonnees\\ saisies\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-10\\.7\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ coordonnees\\ saisies\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-10\\.7\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+    - id: c13_l47
+      description: "reference, lon=80            132           0        -12.0         Rennes -> Nantes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ reference,\\ lon=80\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-12\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ reference,\\ lon=80\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-12\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+    - id: c13_l48
+      description: "reference, haversine         132           0        -11.9         Rennes -> Nantes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ reference,\\ haversine\\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-11\\.9\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?m)^\\ \\ \\ reference,\\ haversine\\ \\ \\ \\ \\ \\ \\ \\ \\ 132\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\-11\\.9\\ \\ \\ \\ \\ \\ \\ \\ \\ Rennes\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+    - id: c16_l01
+      description: "Algorithme Greedy Best-First implemente."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^Algorithme\\ Greedy\\ Best\\-First\\ implemente\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^Algorithme\\ Greedy\\ Best\\-First\\ implemente\\.\\s*$"
+          transform: "text"
+    - id: c18_l01
+      description: "Greedy Best-First : Bordeaux -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^Greedy\\ Best\\-First\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^Greedy\\ Best\\-First\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c18_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+    - id: c18_l03
+      description: "Explore: Bordeaux        h=   784 | Frontiere: 0 noeuds"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Explore:\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ h=\\ \\ \\ 784\\ \\|\\ Frontiere:\\ 0\\ noeuds\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Explore:\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ h=\\ \\ \\ 784\\ \\|\\ Frontiere:\\ 0\\ noeuds\\s*$"
+          transform: "text"
+    - id: c18_l04
+      description: "Explore: Paris           h=   433 | Frontiere: 2 noeuds"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Explore:\\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ h=\\ \\ \\ 433\\ \\|\\ Frontiere:\\ 2\\ noeuds\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Explore:\\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ h=\\ \\ \\ 433\\ \\|\\ Frontiere:\\ 2\\ noeuds\\s*$"
+          transform: "text"
+    - id: c18_l05
+      description: "--- Greedy [h] ---"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\-\\-\\-\\ Greedy\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\-\\-\\-\\ Greedy\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c18_l06
+      description: "Chemin     : Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c18_l07
+      description: "Cout total : 1075"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+    - id: c18_l08
+      description: "Longueur   : 2 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+    - id: c18_l09
+      description: "Noeuds explores  : 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 2\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 2\\s*$"
+          transform: "text"
+    - id: c18_l10
+      description: "Noeuds generes   : 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 8\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 8\\s*$"
+          transform: "text"
+    - id: c18_l11
+      description: "Frontiere max    : 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^\\ \\ Frontiere\\ max\\ \\ \\ \\ :\\ 5\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^\\ \\ Frontiere\\ max\\ \\ \\ \\ :\\ 5\\s*$"
+          transform: "text"
+    - id: c22_l01
+      description: "Algorithme A* implemente."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m)^Algorithme\\ A\\*\\ implemente\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?m)^Algorithme\\ A\\*\\ implemente\\.\\s*$"
+          transform: "text"
+    - id: c24_l01
+      description: "A* : Bordeaux -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^A\\*\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^A\\*\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c24_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+    - id: c24_l03
+      description: "Explore: Bordeaux        g=     0 h=   784 f=    784 | Frontiere: 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ \\ \\ 0\\ h=\\ \\ \\ 784\\ f=\\ \\ \\ \\ 784\\ \\|\\ Frontiere:\\ 0\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ \\ \\ 0\\ h=\\ \\ \\ 784\\ f=\\ \\ \\ \\ 784\\ \\|\\ Frontiere:\\ 0\\s*$"
+          transform: "text"
+    - id: c24_l04
+      description: "Explore: Toulouse        g=   245 h=   748 f=    993 | Frontiere: 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ 245\\ h=\\ \\ \\ 748\\ f=\\ \\ \\ \\ 993\\ \\|\\ Frontiere:\\ 2\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Toulouse\\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ 245\\ h=\\ \\ \\ 748\\ f=\\ \\ \\ \\ 993\\ \\|\\ Frontiere:\\ 2\\s*$"
+          transform: "text"
+    - id: c24_l05
+      description: "Explore: Paris           g=   585 h=   433 f=   1018 | Frontiere: 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ 585\\ h=\\ \\ \\ 433\\ f=\\ \\ \\ 1018\\ \\|\\ Frontiere:\\ 3\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Explore:\\ Paris\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ g=\\ \\ \\ 585\\ h=\\ \\ \\ 433\\ f=\\ \\ \\ 1018\\ \\|\\ Frontiere:\\ 3\\s*$"
+          transform: "text"
+    - id: c24_l06
+      description: "--- A* [h] ---"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\-\\-\\-\\ A\\*\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\-\\-\\-\\ A\\*\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c24_l07
+      description: "Chemin     : Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c24_l08
+      description: "Cout total : 1075"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+    - id: c24_l09
+      description: "Longueur   : 2 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+    - id: c24_l10
+      description: "Noeuds explores  : 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 3\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 3\\s*$"
+          transform: "text"
+    - id: c24_l11
+      description: "Noeuds generes   : 11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 11\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 11\\s*$"
+          transform: "text"
+    - id: c24_l12
+      description: "Frontiere max    : 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^\\ \\ Frontiere\\ max\\ \\ \\ \\ :\\ 6\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^\\ \\ Frontiere\\ max\\ \\ \\ \\ :\\ 6\\s*$"
+          transform: "text"
+    - id: c28_l01
+      description: "Comparaison : Greedy vs A*"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^Comparaison\\ :\\ Greedy\\ vs\\ A\\*\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Comparaison\\ :\\ Greedy\\ vs\\ A\\*\\s*$"
+          transform: "text"
+    - id: c28_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c28_l03
+      description: "Greedy Bordeaux -> Paris -> Strasbourg       1075         2                2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c28_l04
+      description: "A* Bordeaux -> Paris -> Strasbourg       1075         2                3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c28_l05
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c28_l06
+      description: "NOTE : sur ce trajet, Greedy egale A* -- mais rien ne le garantit."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^NOTE\\ :\\ sur\\ ce\\ trajet,\\ Greedy\\ egale\\ A\\*\\ \\-\\-\\ mais\\ rien\\ ne\\ le\\ garantit\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^NOTE\\ :\\ sur\\ ce\\ trajet,\\ Greedy\\ egale\\ A\\*\\ \\-\\-\\ mais\\ rien\\ ne\\ le\\ garantit\\.\\s*$"
+          transform: "text"
+    - id: c28_l07
+      description: "Voir le trajet Nice -> Bordeaux ci-dessous, ou Greedy se fait piéger."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^Voir\\ le\\ trajet\\ Nice\\ \\->\\ Bordeaux\\ ci\\-dessous,\\ ou\\ Greedy\\ se\\ fait\\ piéger\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Voir\\ le\\ trajet\\ Nice\\ \\->\\ Bordeaux\\ ci\\-dessous,\\ ou\\ Greedy\\ se\\ fait\\ piéger\\.\\s*$"
+          transform: "text"
+    - id: c30_l01
+      description: "Comparaison : Greedy vs A* sur Nice -> Bordeaux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^Comparaison\\ :\\ Greedy\\ vs\\ A\\*\\ sur\\ Nice\\ \\->\\ Bordeaux\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^Comparaison\\ :\\ Greedy\\ vs\\ A\\*\\ sur\\ Nice\\ \\->\\ Bordeaux\\s*$"
+          transform: "text"
+    - id: c30_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c30_l03
+      description: "Greedy Nice -> Grenoble -> Lyon -> Paris -> Bordeaux       1490         4                4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Nice\\ \\->\\ Grenoble\\ \\->\\ Lyon\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ 1490\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Nice\\ \\->\\ Grenoble\\ \\->\\ Lyon\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ 1490\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c30_l04
+      description: "A*     Nice -> Marseille -> Toulouse -> Bordeaux        850         3                5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ \\ \\ \\ \\ Nice\\ \\->\\ Marseille\\ \\->\\ Toulouse\\ \\->\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ 850\\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ \\ \\ \\ \\ Nice\\ \\->\\ Marseille\\ \\->\\ Toulouse\\ \\->\\ Bordeaux\\ \\ \\ \\ \\ \\ \\ \\ 850\\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c30_l05
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c30_l06
+      description: "Greedy a trouve un chemin 640 km plus long (75.3% de plus)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^Greedy\\ a\\ trouve\\ un\\ chemin\\ 640\\ km\\ plus\\ long\\ \\(75\\.3%\\ de\\ plus\\)\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^Greedy\\ a\\ trouve\\ un\\ chemin\\ 640\\ km\\ plus\\ long\\ \\(75\\.3%\\ de\\ plus\\)\\.\\s*$"
+          transform: "text"
+    - id: c30_l07
+      description: "A* garantit l'optimalite ; Greedy, non : il a suivi l'heuristique vers"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^A\\*\\ garantit\\ l'optimalite\\ ;\\ Greedy,\\ non\\ :\\ il\\ a\\ suivi\\ l'heuristique\\ vers\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^A\\*\\ garantit\\ l'optimalite\\ ;\\ Greedy,\\ non\\ :\\ il\\ a\\ suivi\\ l'heuristique\\ vers\\s*$"
+          transform: "text"
+    - id: c30_l08
+      description: "l'interieur des terres (Grenoble, Lyon) au lieu de longer la cote."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m)^l'interieur\\ des\\ terres\\ \\(Grenoble,\\ Lyon\\)\\ au\\ lieu\\ de\\ longer\\ la\\ cote\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 30
+          pattern: "(?m)^l'interieur\\ des\\ terres\\ \\(Grenoble,\\ Lyon\\)\\ au\\ lieu\\ de\\ longer\\ la\\ cote\\.\\s*$"
+          transform: "text"
+    - id: c33_l01
+      description: "Heuristiques pour le 8-puzzle :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^Heuristiques\\ pour\\ le\\ 8\\-puzzle\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^Heuristiques\\ pour\\ le\\ 8\\-puzzle\\ :\\s*$"
+          transform: "text"
+    - id: c33_l02
+      description: "=================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^==================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^==================================================\\s*$"
+          transform: "text"
+    - id: c33_l03
+      description: "Facile: h_misplaced=1, h_manhattan=1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^Facile:\\ h_misplaced=1,\\ h_manhattan=1\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^Facile:\\ h_misplaced=1,\\ h_manhattan=1\\s*$"
+          transform: "text"
+    - id: c33_l04
+      description: "Moyen: h_misplaced=6, h_manhattan=10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^Moyen:\\ h_misplaced=6,\\ h_manhattan=10\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^Moyen:\\ h_misplaced=6,\\ h_manhattan=10\\s*$"
+          transform: "text"
+    - id: c33_l05
+      description: "Difficile: h_misplaced=7, h_manhattan=21"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^Difficile:\\ h_misplaced=7,\\ h_manhattan=21\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^Difficile:\\ h_misplaced=7,\\ h_manhattan=21\\s*$"
+          transform: "text"
+    - id: c33_l06
+      description: "Note : h_manhattan >= h_misplaced (dominance)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^Note\\ :\\ h_manhattan\\ >=\\ h_misplaced\\ \\(dominance\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^Note\\ :\\ h_manhattan\\ >=\\ h_misplaced\\ \\(dominance\\)\\s*$"
+          transform: "text"
+    - id: c34_l01
+      description: "Comparaison des heuristiques sur le 8-puzzle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Comparaison\\ des\\ heuristiques\\ sur\\ le\\ 8\\-puzzle\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Comparaison\\ des\\ heuristiques\\ sur\\ le\\ 8\\-puzzle\\s*$"
+          transform: "text"
+    - id: c34_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c34_l03
+      description: "Probleme : Facile"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Facile\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Facile\\s*$"
+          transform: "text"
+    - id: c34_l04
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l05
+      description: "Etat initial : (1, 2, 3, 4, 5, 0, 7, 8, 6)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 0,\\ 7,\\ 8,\\ 6\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 0,\\ 7,\\ 8,\\ 6\\)\\s*$"
+          transform: "text"
+    - id: c34_l06
+      description: "Etat but     : (1, 2, 3, 4, 5, 6, 7, 8, 0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+    - id: c34_l07
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l08
+      description: "Tuiles mal placees            1        1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l09
+      description: "Distance Manhattan            1        1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l10
+      description: "Reduction des noeuds explores : 0.0%"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 0\\.0%\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 0\\.0%\\s*$"
+          transform: "text"
+    - id: c34_l11
+      description: "Probleme : Moyen"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Moyen\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Moyen\\s*$"
+          transform: "text"
+    - id: c34_l12
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l13
+      description: "Etat initial : (1, 3, 4, 8, 0, 2, 7, 5, 6)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(1,\\ 3,\\ 4,\\ 8,\\ 0,\\ 2,\\ 7,\\ 5,\\ 6\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(1,\\ 3,\\ 4,\\ 8,\\ 0,\\ 2,\\ 7,\\ 5,\\ 6\\)\\s*$"
+          transform: "text"
+    - id: c34_l14
+      description: "Etat but     : (1, 2, 3, 4, 5, 6, 7, 8, 0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+    - id: c34_l15
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l16
+      description: "Tuiles mal placees          770       16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 770\\ \\ \\ \\ \\ \\ \\ 16)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 770\\ \\ \\ \\ \\ \\ \\ 16)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l17
+      description: "Distance Manhattan          220       16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 220\\ \\ \\ \\ \\ \\ \\ 16)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 220\\ \\ \\ \\ \\ \\ \\ 16)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l18
+      description: "Reduction des noeuds explores : 71.4%"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 71\\.4%\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 71\\.4%\\s*$"
+          transform: "text"
+    - id: c34_l19
+      description: "Probleme : Difficile"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Difficile\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Probleme\\ :\\ Difficile\\s*$"
+          transform: "text"
+    - id: c34_l20
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l21
+      description: "Etat initial : (8, 6, 7, 2, 5, 4, 3, 0, 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(8,\\ 6,\\ 7,\\ 2,\\ 5,\\ 4,\\ 3,\\ 0,\\ 1\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ initial\\ :\\ \\(8,\\ 6,\\ 7,\\ 2,\\ 5,\\ 4,\\ 3,\\ 0,\\ 1\\)\\s*$"
+          transform: "text"
+    - id: c34_l22
+      description: "Etat but     : (1, 2, 3, 4, 5, 6, 7, 8, 0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Etat\\ but\\ \\ \\ \\ \\ :\\ \\(1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8,\\ 0\\)\\s*$"
+          transform: "text"
+    - id: c34_l23
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c34_l24
+      description: "Tuiles mal placees       143839       31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ 143839\\ \\ \\ \\ \\ \\ \\ 31)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Tuiles\\ mal\\ placees\\ \\ \\ \\ \\ \\ \\ 143839\\ \\ \\ \\ \\ \\ \\ 31)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l25
+      description: "Distance Manhattan        20290       31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ 20290\\ \\ \\ \\ \\ \\ \\ 31)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^(Distance\\ Manhattan\\ \\ \\ \\ \\ \\ \\ \\ 20290\\ \\ \\ \\ \\ \\ \\ 31)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c34_l26
+      description: "Reduction des noeuds explores : 85.9%"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 85\\.9%\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^Reduction\\ des\\ noeuds\\ explores\\ :\\ 85\\.9%\\s*$"
+          transform: "text"
+    - id: c41_l01
+      description: "Exercice a completer : prix d'une heuristique vide, Nice -> Nantes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m)^Exercice\\ a\\ completer\\ :\\ prix\\ d'une\\ heuristique\\ vide,\\ Nice\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+        rust:
+          cell: 41
+          pattern: "(?m)^Exercice\\ a\\ completer\\ :\\ prix\\ d'une\\ heuristique\\ vide,\\ Nice\\ \\->\\ Nantes\\s*$"
+          transform: "text"
+    - id: c46_l01
+      description: "Algorithme IDA* implemente."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "(?m)^Algorithme\\ IDA\\*\\ implemente\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: "(?m)^Algorithme\\ IDA\\*\\ implemente\\.\\s*$"
+          transform: "text"
+    - id: c48_l01
+      description: "IDA* : Bordeaux -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^IDA\\*\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^IDA\\*\\ :\\ Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c48_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+    - id: c48_l03
+      description: "Iteration 1: bound = 784"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 1:\\ bound\\ =\\ 784\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 1:\\ bound\\ =\\ 784\\s*$"
+          transform: "text"
+    - id: c48_l04
+      description: "Iteration 2: bound = 993"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 2:\\ bound\\ =\\ 993\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 2:\\ bound\\ =\\ 993\\s*$"
+          transform: "text"
+    - id: c48_l05
+      description: "Iteration 3: bound = 1018"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 3:\\ bound\\ =\\ 1018\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 3:\\ bound\\ =\\ 1018\\s*$"
+          transform: "text"
+    - id: c48_l06
+      description: "Iteration 4: bound = 1075"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 4:\\ bound\\ =\\ 1075\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iteration\\ 4:\\ bound\\ =\\ 1075\\s*$"
+          transform: "text"
+    - id: c48_l07
+      description: "--- IDA* [h] ---"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\-\\-\\-\\ IDA\\*\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\-\\-\\-\\ IDA\\*\\ \\[h\\]\\ \\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c48_l08
+      description: "Chemin     : Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Chemin\\ \\ \\ \\ \\ :\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c48_l09
+      description: "Cout total : 1075"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Cout\\ total\\ :\\ 1075\\s*$"
+          transform: "text"
+    - id: c48_l10
+      description: "Longueur   : 2 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Longueur\\ \\ \\ :\\ 2\\ etapes\\s*$"
+          transform: "text"
+    - id: c48_l11
+      description: "Noeuds explores  : 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 8\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Noeuds\\ explores\\ \\ :\\ 8\\s*$"
+          transform: "text"
+    - id: c48_l12
+      description: "Noeuds generes   : 24"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 24\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Noeuds\\ generes\\ \\ \\ :\\ 24\\s*$"
+          transform: "text"
+    - id: c48_l13
+      description: "Profondeur de pile max : 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Profondeur\\ de\\ pile\\ max\\ :\\ 3\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Profondeur\\ de\\ pile\\ max\\ :\\ 3\\s*$"
+          transform: "text"
+    - id: c48_l14
+      description: "Iterations             : 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iterations\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 4\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^\\ \\ Iterations\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 4\\s*$"
+          transform: "text"
+    - id: c56_l01
+      description: "Exercice a completer : comparaison Nantes -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 56
+          pattern: "(?m)^Exercice\\ a\\ completer\\ :\\ comparaison\\ Nantes\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 56
+          pattern: "(?m)^Exercice\\ a\\ completer\\ :\\ comparaison\\ Nantes\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c58_l01
+      description: "Comparaison des algorithmes informes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Comparaison\\ des\\ algorithmes\\ informes\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Comparaison\\ des\\ algorithmes\\ informes\\s*$"
+          transform: "text"
+    - id: c58_l02
+      description: "=========================================================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^==========================================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^==========================================================================================\\s*$"
+          transform: "text"
+    - id: c58_l03
+      description: "Bordeaux -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Bordeaux\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c58_l04
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l05
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l06
+      description: "Greedy         1075          2          8 Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c58_l07
+      description: "A*             1075          3         11 Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c58_l08
+      description: "IDA*           1075          8         24 Bordeaux -> Paris -> Strasbourg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\ Bordeaux\\ \\->\\ Paris\\ \\->\\ Strasbourg\\s*$"
+          transform: "text"
+    - id: c58_l09
+      description: "Rennes -> Nice"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Rennes\\ \\->\\ Nice\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Rennes\\ \\->\\ Nice\\s*$"
+          transform: "text"
+    - id: c58_l10
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l11
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l12
+      description: "Greedy         1300          5         15 Rennes -> Nantes -> Bordeaux -> Tou..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l13
+      description: "A*             1300          9         28 Rennes -> Nantes -> Bordeaux -> Tou..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 28\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 28\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l14
+      description: "IDA*           1300         86        247 Rennes -> Nantes -> Bordeaux -> Tou..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ 86\\ \\ \\ \\ \\ \\ \\ \\ 247\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ \\ 86\\ \\ \\ \\ \\ \\ \\ \\ 247\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Tou\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l15
+      description: "Lille -> Toulouse"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Lille\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Lille\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+    - id: c58_l16
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l17
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l18
+      description: "Greedy         1295          4         11 Lille -> Rennes -> Nantes -> Bordea..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1295\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ Lille\\ \\->\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordea\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ 1295\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ Lille\\ \\->\\ Rennes\\ \\->\\ Nantes\\ \\->\\ Bordea\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l19
+      description: "A*             1055          4         15 Lille -> Paris -> Bordeaux -> Toulouse"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1055\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\ Lille\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1055\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\ Lille\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+    - id: c58_l20
+      description: "IDA*           1055         14         49 Lille -> Paris -> Bordeaux -> Toulouse"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1055\\ \\ \\ \\ \\ \\ \\ \\ \\ 14\\ \\ \\ \\ \\ \\ \\ \\ \\ 49\\ Lille\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1055\\ \\ \\ \\ \\ \\ \\ \\ \\ 14\\ \\ \\ \\ \\ \\ \\ \\ \\ 49\\ Lille\\ \\->\\ Paris\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\s*$"
+          transform: "text"
+    - id: c58_l21
+      description: "Nantes -> Marseille"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Nantes\\ \\->\\ Marseille\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Nantes\\ \\->\\ Marseille\\s*$"
+          transform: "text"
+    - id: c58_l22
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l23
+      description: "------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c58_l24
+      description: "Greedy          990          3          9 Nantes -> Bordeaux -> Toulouse -> M..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^Greedy\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l25
+      description: "A*              990          5         13 Nantes -> Bordeaux -> Toulouse -> M..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c58_l26
+      description: "IDA*            990         24         63 Nantes -> Bordeaux -> Toulouse -> M..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ 63\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^IDA\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 990\\ \\ \\ \\ \\ \\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ 63\\ Nantes\\ \\->\\ Bordeaux\\ \\->\\ Toulouse\\ \\->\\ M\\.\\.\\.\\s*$"
+          transform: "text"
+    - id: c61_l01
+      description: "Plafond naif du taquin 8 -- enumeration exhaustive"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "(?m)^Plafond\\ naif\\ du\\ taquin\\ 8\\ \\-\\-\\ enumeration\\ exhaustive\\s*$"
+          transform: "text"
+        rust:
+          cell: 61
+          pattern: "(?m)^Plafond\\ naif\\ du\\ taquin\\ 8\\ \\-\\-\\ enumeration\\ exhaustive\\s*$"
+          transform: "text"
+    - id: c61_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 61
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+    - id: c61_l03
+      description: "Etats atteignables         : 181440"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "(?m)^Etats\\ atteignables\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 181440\\s*$"
+          transform: "text"
+        rust:
+          cell: 61
+          pattern: "(?m)^Etats\\ atteignables\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 181440\\s*$"
+          transform: "text"
+    - id: c61_l04
+      description: "Pic de la file du BFS      : 24054"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "(?m)^Pic\\ de\\ la\\ file\\ du\\ BFS\\ \\ \\ \\ \\ \\ :\\ 24054\\s*$"
+          transform: "text"
+        rust:
+          cell: 61
+          pattern: "(?m)^Pic\\ de\\ la\\ file\\ du\\ BFS\\ \\ \\ \\ \\ \\ :\\ 24054\\s*$"
+          transform: "text"
+    - id: c63_l01
+      description: "Ce que la recherche retient, face au plafond naif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Ce\\ que\\ la\\ recherche\\ retient,\\ face\\ au\\ plafond\\ naif\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Ce\\ que\\ la\\ recherche\\ retient,\\ face\\ au\\ plafond\\ naif\\s*$"
+          transform: "text"
+    - id: c63_l02
+      description: "========================================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^========================================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^========================================================================================\\s*$"
+          transform: "text"
+    - id: c63_l03
+      description: "Instance    Cout  Front. A*  Retenu A*  Pile IDA*  Exp. IDA* Retenu A* / plafond"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Instance\\ \\ \\ \\ Cout\\ \\ Front\\.\\ A\\*\\ \\ Retenu\\ A\\*\\ \\ Pile\\ IDA\\*\\ \\ Exp\\.\\ IDA\\*\\ Retenu\\ A\\*\\ /\\ plafond\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Instance\\ \\ \\ \\ Cout\\ \\ Front\\.\\ A\\*\\ \\ Retenu\\ A\\*\\ \\ Pile\\ IDA\\*\\ \\ Exp\\.\\ IDA\\*\\ Retenu\\ A\\*\\ /\\ plafond\\s*$"
+          transform: "text"
+    - id: c63_l04
+      description: "----------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c63_l05
+      description: "Facile         1          3          2          2          1                0.0 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Facile\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Facile\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0\\ %\\s*$"
+          transform: "text"
+    - id: c63_l06
+      description: "Moyen         16        146        221         17       7367                0.1 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Moyen\\ \\ \\ \\ \\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ \\ \\ 146\\ \\ \\ \\ \\ \\ \\ \\ 221\\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\ \\ \\ \\ \\ \\ \\ 7367\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.1\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Moyen\\ \\ \\ \\ \\ \\ \\ \\ \\ 16\\ \\ \\ \\ \\ \\ \\ \\ 146\\ \\ \\ \\ \\ \\ \\ \\ 221\\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\ \\ \\ \\ \\ \\ \\ 7367\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.1\\ %\\s*$"
+          transform: "text"
+    - id: c63_l07
+      description: "Difficile     31       9310      20291         32     302526               11.2 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Difficile\\ \\ \\ \\ \\ 31\\ \\ \\ \\ \\ \\ \\ 9310\\ \\ \\ \\ \\ \\ 20291\\ \\ \\ \\ \\ \\ \\ \\ \\ 32\\ \\ \\ \\ \\ 302526\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.2\\ %\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Difficile\\ \\ \\ \\ \\ 31\\ \\ \\ \\ \\ \\ \\ 9310\\ \\ \\ \\ \\ \\ 20291\\ \\ \\ \\ \\ \\ \\ \\ \\ 32\\ \\ \\ \\ \\ 302526\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.2\\ %\\s*$"
+          transform: "text"
+    - id: c63_l08
+      description: "----------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\s*$"
+          transform: "text"
+    - id: c63_l09
+      description: "Plafond naif (etats atteignables) : 181440"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Plafond\\ naif\\ \\(etats\\ atteignables\\)\\ :\\ 181440\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Plafond\\ naif\\ \\(etats\\ atteignables\\)\\ :\\ 181440\\s*$"
+          transform: "text"
+    - id: c63_l10
+      description: "Couts A* et IDA* identiques sur les trois instances :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^Couts\\ A\\*\\ et\\ IDA\\*\\ identiques\\ sur\\ les\\ trois\\ instances\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^Couts\\ A\\*\\ et\\ IDA\\*\\ identiques\\ sur\\ les\\ trois\\ instances\\ :\\s*$"
+          transform: "text"
+    - id: c63_l11
+      description: "l'optimalite d'IDA* est verifiee avant toute comparaison de memoire."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^l'optimalite\\ d'IDA\\*\\ est\\ verifiee\\ avant\\ toute\\ comparaison\\ de\\ memoire\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^l'optimalite\\ d'IDA\\*\\ est\\ verifiee\\ avant\\ toute\\ comparaison\\ de\\ memoire\\.\\s*$"
+          transform: "text"
+    - id: c65_l01
+      description: "Plafond naif du taquin 15 -- chiffrage par extrapolation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^Plafond\\ naif\\ du\\ taquin\\ 15\\ \\-\\-\\ chiffrage\\ par\\ extrapolation\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^Plafond\\ naif\\ du\\ taquin\\ 15\\ \\-\\-\\ chiffrage\\ par\\ extrapolation\\s*$"
+          transform: "text"
+    - id: c65_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^============================================================\\s*$"
+          transform: "text"
+    - id: c65_l03
+      description: "Etats atteignables (formule)   : 10461394944000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^Etats\\ atteignables\\ \\(formule\\)\\ \\ \\ :\\ 10461394944000\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^Etats\\ atteignables\\ \\(formule\\)\\ \\ \\ :\\ 10461394944000\\s*$"
+          transform: "text"
+    - id: c65_l04
+      description: "Rapport au taquin 8            : 57657600 fois"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^Rapport\\ au\\ taquin\\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 57657600\\ fois\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^Rapport\\ au\\ taquin\\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 57657600\\ fois\\s*$"
+          transform: "text"
+    - id: c65_l05
+      description: "Lecture : sur le taquin 15, ce n'est pas le temps qui ferme la porte,"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^Lecture\\ :\\ sur\\ le\\ taquin\\ 15,\\ ce\\ n'est\\ pas\\ le\\ temps\\ qui\\ ferme\\ la\\ porte,\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^Lecture\\ :\\ sur\\ le\\ taquin\\ 15,\\ ce\\ n'est\\ pas\\ le\\ temps\\ qui\\ ferme\\ la\\ porte,\\s*$"
+          transform: "text"
+    - id: c65_l06
+      description: "c'est la memoire."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^c'est\\ la\\ memoire\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^c'est\\ la\\ memoire\\.\\s*$"
+          transform: "text"
+    - id: c71_l01
+      description: "admissible partout ? True   {'S': (3.5, 3.5), 'B': (2.5, 2.5), 'A': (0.0, 2.0), 'G': (0.0, 0.0)}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
+          pattern: "(?m)^admissible\\ partout\\ \\?\\ True\\ \\ \\ \\{'S':\\ \\(3\\.5,\\ 3\\.5\\),\\ 'B':\\ \\(2\\.5,\\ 2\\.5\\),\\ 'A':\\ \\(0\\.0,\\ 2\\.0\\),\\ 'G':\\ \\(0\\.0,\\ 0\\.0\\)\\}\\s*$"
+          transform: "text"
+        rust:
+          cell: 71
+          pattern: "(?m)^admissible\\ partout\\ \\?\\ True\\ \\ \\ \\{'S':\\ \\(3\\.5,\\ 3\\.5\\),\\ 'B':\\ \\(2\\.5,\\ 2\\.5\\),\\ 'A':\\ \\(0\\.0,\\ 2\\.0\\),\\ 'G':\\ \\(0\\.0,\\ 0\\.0\\)\\}\\s*$"
+          transform: "text"
+    - id: c71_l02
+      description: "arcs violant la consistance : [('S', 'A', 'c=2.0', 'h(S)=3.5 > 2.0'), ('B', 'A', 'c=0.5', 'h(B)=2.5 > 0.5')]"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
+          pattern: "(?m)^arcs\\ violant\\ la\\ consistance\\ :\\ \\[\\('S',\\ 'A',\\ 'c=2\\.0',\\ 'h\\(S\\)=3\\.5\\ >\\ 2\\.0'\\),\\ \\('B',\\ 'A',\\ 'c=0\\.5',\\ 'h\\(B\\)=2\\.5\\ >\\ 0\\.5'\\)\\]\\s*$"
+          transform: "text"
+        rust:
+          cell: 71
+          pattern: "(?m)^arcs\\ violant\\ la\\ consistance\\ :\\ \\[\\('S',\\ 'A',\\ 'c=2\\.0',\\ 'h\\(S\\)=3\\.5\\ >\\ 2\\.0'\\),\\ \\('B',\\ 'A',\\ 'c=0\\.5',\\ 'h\\(B\\)=2\\.5\\ >\\ 0\\.5'\\)\\]\\s*$"
+          transform: "text"
+    - id: c71_l03
+      description: "A* du notebook          -> S -> A -> G 4.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
+          pattern: "(?m)^A\\*\\ du\\ notebook\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ S\\ \\->\\ A\\ \\->\\ G\\ 4\\.0\\s*$"
+          transform: "text"
+        rust:
+          cell: 71
+          pattern: "(?m)^A\\*\\ du\\ notebook\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ S\\ \\->\\ A\\ \\->\\ G\\ 4\\.0\\s*$"
+          transform: "text"
+    - id: c71_l04
+      description: "Optimum (Dijkstra/UCS)  -> S -> B -> A -> G 3.5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
+          pattern: "(?m)^Optimum\\ \\(Dijkstra/UCS\\)\\ \\ \\->\\ S\\ \\->\\ B\\ \\->\\ A\\ \\->\\ G\\ 3\\.5\\s*$"
+          transform: "text"
+        rust:
+          cell: 71
+          pattern: "(?m)^Optimum\\ \\(Dijkstra/UCS\\)\\ \\ \\->\\ S\\ \\->\\ B\\ \\->\\ A\\ \\->\\ G\\ 3\\.5\\s*$"
+          transform: "text"
+    - id: c71_l05
+      description: "Ecart : A* rend 4.0 pour un optimum de 3.5 (14% de trop)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
+          pattern: "(?m)^Ecart\\ :\\ A\\*\\ rend\\ 4\\.0\\ pour\\ un\\ optimum\\ de\\ 3\\.5\\ \\(14%\\ de\\ trop\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 71
+          pattern: "(?m)^Ecart\\ :\\ A\\*\\ rend\\ 4\\.0\\ pour\\ un\\ optimum\\ de\\ 3\\.5\\ \\(14%\\ de\\ trop\\)\\s*$"
+          transform: "text"
+    - id: c75_l01
+      description: "Tableau recapitulatif : Algorithmes de recherche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^Tableau\\ recapitulatif\\ :\\ Algorithmes\\ de\\ recherche\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^Tableau\\ recapitulatif\\ :\\ Algorithmes\\ de\\ recherche\\s*$"
+          transform: "text"
+    - id: c75_l02
+      description: "================================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^================================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^================================================================================\\s*$"
+          transform: "text"
+    - id: c75_l03
+      description: "BFS               Oui                Non 1075                2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ BFS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ BFS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c75_l04
+      description: "UCS               Oui                Oui 1075               10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ UCS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ UCS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c75_l05
+      description: "Greedy Oui (graphe fini)                Non 1075                2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Oui\\ \\(graphe\\ fini\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ Greedy\\ Oui\\ \\(graphe\\ fini\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c75_l06
+      description: "A*               Oui Oui (h admissible) 1075                3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ Oui\\ \\(h\\ admissible\\)\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^(\\ \\ \\ \\ \\ \\ \\ \\ A\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui\\ Oui\\ \\(h\\ admissible\\)\\ 1075\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c75_l07
+      description: "Note : Greedy est execute ici en variante graph-search (ensemble ferme),"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^Note\\ :\\ Greedy\\ est\\ execute\\ ici\\ en\\ variante\\ graph\\-search\\ \\(ensemble\\ ferme\\),\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^Note\\ :\\ Greedy\\ est\\ execute\\ ici\\ en\\ variante\\ graph\\-search\\ \\(ensemble\\ ferme\\),\\s*$"
+          transform: "text"
+    - id: c75_l08
+      description: "donc complet sur graphe fini a successeurs finis. La variante tree-search"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^donc\\ complet\\ sur\\ graphe\\ fini\\ a\\ successeurs\\ finis\\.\\ La\\ variante\\ tree\\-search\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^donc\\ complet\\ sur\\ graphe\\ fini\\ a\\ successeurs\\ finis\\.\\ La\\ variante\\ tree\\-search\\s*$"
+          transform: "text"
+    - id: c75_l09
+      description: "(sans detection de cycles) n'est pas complete. Greedy n'est optimal dans"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^\\(sans\\ detection\\ de\\ cycles\\)\\ n'est\\ pas\\ complete\\.\\ Greedy\\ n'est\\ optimal\\ dans\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^\\(sans\\ detection\\ de\\ cycles\\)\\ n'est\\ pas\\ complete\\.\\ Greedy\\ n'est\\ optimal\\ dans\\s*$"
+          transform: "text"
+    - id: c75_l10
+      description: "aucune des deux variantes."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 75
+          pattern: "(?m)^aucune\\ des\\ deux\\ variantes\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 75
+          pattern: "(?m)^aucune\\ des\\ deux\\ variantes\\.\\s*$"
+          transform: "text"
+    - id: c78_l01
+      description: "144 paires controlees ; 0 violation(s)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 78
+          pattern: "(?m)^144\\ paires\\ controlees\\ ;\\ 0\\ violation\\(s\\)\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 78
+          pattern: "(?m)^144\\ paires\\ controlees\\ ;\\ 0\\ violation\\(s\\)\\.\\s*$"
+          transform: "text"
+    - id: c80_l01
+      description: "Exercice 1 : implementez les TODO ci-dessus."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 80
+          pattern: "(?m)^Exercice\\ 1\\ :\\ implementez\\ les\\ TODO\\ ci\\-dessus\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 80
+          pattern: "(?m)^Exercice\\ 1\\ :\\ implementez\\ les\\ TODO\\ ci\\-dessus\\.\\s*$"
+          transform: "text"
+    - id: c82_l01
+      description: "A* avec heuristique admissible vs non admissible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^A\\*\\ avec\\ heuristique\\ admissible\\ vs\\ non\\ admissible\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^A\\*\\ avec\\ heuristique\\ admissible\\ vs\\ non\\ admissible\\s*$"
+          transform: "text"
+    - id: c82_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c82_l03
+      description: "Admissible   : coût=1075 km, nœuds=3, chemin=['Bordeaux', 'Paris', 'Strasbourg']"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^Admissible\\ \\ \\ :\\ coût=1075\\ km,\\ nœuds=3,\\ chemin=\\['Bordeaux',\\ 'Paris',\\ 'Strasbourg'\\]\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^Admissible\\ \\ \\ :\\ coût=1075\\ km,\\ nœuds=3,\\ chemin=\\['Bordeaux',\\ 'Paris',\\ 'Strasbourg'\\]\\s*$"
+          transform: "text"
+    - id: c82_l04
+      description: "Non admissible (×2) : coût=1075 km, nœuds=2, chemin=['Bordeaux', 'Paris', 'Strasbourg']"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^Non\\ admissible\\ \\(×2\\)\\ :\\ coût=1075\\ km,\\ nœuds=2,\\ chemin=\\['Bordeaux',\\ 'Paris',\\ 'Strasbourg'\\]\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^Non\\ admissible\\ \\(×2\\)\\ :\\ coût=1075\\ km,\\ nœuds=2,\\ chemin=\\['Bordeaux',\\ 'Paris',\\ 'Strasbourg'\\]\\s*$"
+          transform: "text"
+    - id: c82_l05
+      description: "Coût optimal (A* admissible) : 1075 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^Coût\\ optimal\\ \\(A\\*\\ admissible\\)\\ :\\ 1075\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^Coût\\ optimal\\ \\(A\\*\\ admissible\\)\\ :\\ 1075\\ km\\s*$"
+          transform: "text"
+    - id: c82_l06
+      description: "→ Par chance, la solution non admissible est ici optimale."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^→\\ Par\\ chance,\\ la\\ solution\\ non\\ admissible\\ est\\ ici\\ optimale\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^→\\ Par\\ chance,\\ la\\ solution\\ non\\ admissible\\ est\\ ici\\ optimale\\.\\s*$"
+          transform: "text"
+    - id: c82_l07
+      description: "Analyse :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^Analyse\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^Analyse\\ :\\s*$"
+          transform: "text"
+    - id: c82_l08
+      description: "Une heuristique non admissible pousse A* à explorer moins de nœuds"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^\\ \\ Une\\ heuristique\\ non\\ admissible\\ pousse\\ A\\*\\ à\\ explorer\\ moins\\ de\\ nœuds\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^\\ \\ Une\\ heuristique\\ non\\ admissible\\ pousse\\ A\\*\\ à\\ explorer\\ moins\\ de\\ nœuds\\s*$"
+          transform: "text"
+    - id: c82_l09
+      description: "(car elle semble estimer des coûts élevés et coupe plus tôt la frontière),"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^\\ \\ \\(car\\ elle\\ semble\\ estimer\\ des\\ coûts\\ élevés\\ et\\ coupe\\ plus\\ tôt\\ la\\ frontière\\),\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^\\ \\ \\(car\\ elle\\ semble\\ estimer\\ des\\ coûts\\ élevés\\ et\\ coupe\\ plus\\ tôt\\ la\\ frontière\\),\\s*$"
+          transform: "text"
+    - id: c82_l10
+      description: "mais au prix de l'optimalité : A* peut rater le chemin le plus court."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
+          pattern: "(?m)^\\ \\ mais\\ au\\ prix\\ de\\ l'optimalité\\ :\\ A\\*\\ peut\\ rater\\ le\\ chemin\\ le\\ plus\\ court\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 82
+          pattern: "(?m)^\\ \\ mais\\ au\\ prix\\ de\\ l'optimalité\\ :\\ A\\*\\ peut\\ rater\\ le\\ chemin\\ le\\ plus\\ court\\.\\s*$"
+          transform: "text"
+    - id: c84_l01
+      description: "Balayage des 132 trajets du graphe :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^Balayage\\ des\\ 132\\ trajets\\ du\\ graphe\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^Balayage\\ des\\ 132\\ trajets\\ du\\ graphe\\ :\\s*$"
+          transform: "text"
+    - id: c84_l02
+      description: "A* (admissible)      : cout total = 91850 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ A\\*\\ \\(admissible\\)\\ \\ \\ \\ \\ \\ :\\ cout\\ total\\ =\\ 91850\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ A\\*\\ \\(admissible\\)\\ \\ \\ \\ \\ \\ :\\ cout\\ total\\ =\\ 91850\\ km\\s*$"
+          transform: "text"
+    - id: c84_l03
+      description: "A* (h x2)            : cout total = 92475 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ A\\*\\ \\(h\\ x2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ cout\\ total\\ =\\ 92475\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ A\\*\\ \\(h\\ x2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ cout\\ total\\ =\\ 92475\\ km\\s*$"
+          transform: "text"
+    - id: c84_l04
+      description: "Surcout global       : +625 km (0.68%)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Surcout\\ global\\ \\ \\ \\ \\ \\ \\ :\\ \\+625\\ km\\ \\(0\\.68%\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Surcout\\ global\\ \\ \\ \\ \\ \\ \\ :\\ \\+625\\ km\\ \\(0\\.68%\\)\\s*$"
+          transform: "text"
+    - id: c84_l05
+      description: "Trajets deviants     : 5 / 132"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Trajets\\ deviants\\ \\ \\ \\ \\ :\\ 5\\ /\\ 132\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Trajets\\ deviants\\ \\ \\ \\ \\ :\\ 5\\ /\\ 132\\s*$"
+          transform: "text"
+    - id: c84_l06
+      description: "Detail des trajets ou h x2 fait deriver A* (tries par surcout %) :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^Detail\\ des\\ trajets\\ ou\\ h\\ x2\\ fait\\ deriver\\ A\\*\\ \\(tries\\ par\\ surcout\\ %\\)\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^Detail\\ des\\ trajets\\ ou\\ h\\ x2\\ fait\\ deriver\\ A\\*\\ \\(tries\\ par\\ surcout\\ %\\)\\ :\\s*$"
+          transform: "text"
+    - id: c84_l07
+      description: "src          -> dst            admissible        h x2     +km      +%"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ src\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ dst\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ admissible\\ \\ \\ \\ \\ \\ \\ \\ h\\ x2\\ \\ \\ \\ \\ \\+km\\ \\ \\ \\ \\ \\ \\+%\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ src\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ dst\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ admissible\\ \\ \\ \\ \\ \\ \\ \\ h\\ x2\\ \\ \\ \\ \\ \\+km\\ \\ \\ \\ \\ \\ \\+%\\s*$"
+          transform: "text"
+    - id: c84_l08
+      description: "Grenoble     -> Marseille             425         530    +105   +24.7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Grenoble\\ \\ \\ \\ \\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 425\\ \\ \\ \\ \\ \\ \\ \\ \\ 530\\ \\ \\ \\ \\+105\\ \\ \\ \\+24\\.7\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Grenoble\\ \\ \\ \\ \\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 425\\ \\ \\ \\ \\ \\ \\ \\ \\ 530\\ \\ \\ \\ \\+105\\ \\ \\ \\+24\\.7\\s*$"
+          transform: "text"
+    - id: c84_l09
+      description: "Lille        -> Nantes                610         710    +100   +16.4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\->\\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 610\\ \\ \\ \\ \\ \\ \\ \\ \\ 710\\ \\ \\ \\ \\+100\\ \\ \\ \\+16\\.4\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Lille\\ \\ \\ \\ \\ \\ \\ \\ \\->\\ Nantes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 610\\ \\ \\ \\ \\ \\ \\ \\ \\ 710\\ \\ \\ \\ \\+100\\ \\ \\ \\+16\\.4\\s*$"
+          transform: "text"
+    - id: c84_l10
+      description: "Marseille    -> Rennes               1100        1275    +175   +15.9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Marseille\\ \\ \\ \\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1100\\ \\ \\ \\ \\ \\ \\ \\ 1275\\ \\ \\ \\ \\+175\\ \\ \\ \\+15\\.9\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Marseille\\ \\ \\ \\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1100\\ \\ \\ \\ \\ \\ \\ \\ 1275\\ \\ \\ \\ \\+175\\ \\ \\ \\+15\\.9\\s*$"
+          transform: "text"
+    - id: c84_l11
+      description: "Rennes       -> Strasbourg            985        1130    +145   +14.7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 985\\ \\ \\ \\ \\ \\ \\ \\ 1130\\ \\ \\ \\ \\+145\\ \\ \\ \\+14\\.7\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Rennes\\ \\ \\ \\ \\ \\ \\ \\->\\ Strasbourg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 985\\ \\ \\ \\ \\ \\ \\ \\ 1130\\ \\ \\ \\ \\+145\\ \\ \\ \\+14\\.7\\s*$"
+          transform: "text"
+    - id: c84_l12
+      description: "Nice         -> Rennes               1300        1400    +100    +7.7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ 1400\\ \\ \\ \\ \\+100\\ \\ \\ \\ \\+7\\.7\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Nice\\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1300\\ \\ \\ \\ \\ \\ \\ \\ 1400\\ \\ \\ \\ \\+100\\ \\ \\ \\ \\+7\\.7\\s*$"
+          transform: "text"
+    - id: c84_l13
+      description: "Contre-exemple le plus net : Grenoble -> Marseille"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^Contre\\-exemple\\ le\\ plus\\ net\\ :\\ Grenoble\\ \\->\\ Marseille\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^Contre\\-exemple\\ le\\ plus\\ net\\ :\\ Grenoble\\ \\->\\ Marseille\\s*$"
+          transform: "text"
+    - id: c84_l14
+      description: "Cout admissible : 425 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Cout\\ admissible\\ :\\ 425\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Cout\\ admissible\\ :\\ 425\\ km\\s*$"
+          transform: "text"
+    - id: c84_l15
+      description: "Cout h x2       : 530 km  (+105 km, +24.7%)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 84
+          pattern: "(?m)^\\ \\ Cout\\ h\\ x2\\ \\ \\ \\ \\ \\ \\ :\\ 530\\ km\\ \\ \\(\\+105\\ km,\\ \\+24\\.7%\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 84
+          pattern: "(?m)^\\ \\ Cout\\ h\\ x2\\ \\ \\ \\ \\ \\ \\ :\\ 530\\ km\\ \\ \\(\\+105\\ km,\\ \\+24\\.7%\\)\\s*$"
+          transform: "text"
+    - id: c85_l01
+      description: "Contre-exemple : Grenoble -> Marseille (admissible vs non admissible)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Contre\\-exemple\\ :\\ Grenoble\\ \\->\\ Marseille\\ \\(admissible\\ vs\\ non\\ admissible\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Contre\\-exemple\\ :\\ Grenoble\\ \\->\\ Marseille\\ \\(admissible\\ vs\\ non\\ admissible\\)\\s*$"
+          transform: "text"
+    - id: c85_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c85_l03
+      description: "Heuristique                        Chemin  Cout (km)  Noeuds explores"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Chemin\\ \\ Cout\\ \\(km\\)\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Chemin\\ \\ Cout\\ \\(km\\)\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+    - id: c85_l04
+      description: "h (admissible) Grenoble -> Lyon -> Marseille        425                2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ h\\ \\(admissible\\)\\ Grenoble\\ \\->\\ Lyon\\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 425\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ h\\ \\(admissible\\)\\ Grenoble\\ \\->\\ Lyon\\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 425\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\s*$"
+          transform: "text"
+    - id: c85_l05
+      description: "h x2 (non admissible) Grenoble -> Nice -> Marseille        530                2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^h\\ x2\\ \\(non\\ admissible\\)\\ Grenoble\\ \\->\\ Nice\\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 530\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^h\\ x2\\ \\(non\\ admissible\\)\\ Grenoble\\ \\->\\ Nice\\ \\->\\ Marseille\\ \\ \\ \\ \\ \\ \\ \\ 530\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\s*$"
+          transform: "text"
+    - id: c85_l06
+      description: "Cout optimal (A* admissible) : 425 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Cout\\ optimal\\ \\(A\\*\\ admissible\\)\\ :\\ 425\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Cout\\ optimal\\ \\(A\\*\\ admissible\\)\\ :\\ 425\\ km\\s*$"
+          transform: "text"
+    - id: c85_l07
+      description: "A* NON admissible : SOUS-OPTIMAL de 105 km (24.7% de plus)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^A\\*\\ NON\\ admissible\\ :\\ SOUS\\-OPTIMAL\\ de\\ 105\\ km\\ \\(24\\.7%\\ de\\ plus\\)\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^A\\*\\ NON\\ admissible\\ :\\ SOUS\\-OPTIMAL\\ de\\ 105\\ km\\ \\(24\\.7%\\ de\\ plus\\)\\.\\s*$"
+          transform: "text"
+    - id: c85_l08
+      description: "Mecanisme : le classement de f bascule quand h est doublee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^\\ Mecanisme\\ :\\ le\\ classement\\ de\\ f\\ bascule\\ quand\\ h\\ est\\ doublee\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^\\ Mecanisme\\ :\\ le\\ classement\\ de\\ f\\ bascule\\ quand\\ h\\ est\\ doublee\\s*$"
+          transform: "text"
+    - id: c85_l09
+      description: "Successeur  f = g + h   (h honnete)  f = g + 2h  (h x2)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Successeur\\ \\ f\\ =\\ g\\ \\+\\ h\\ \\ \\ \\(h\\ honnete\\)\\ \\ f\\ =\\ g\\ \\+\\ 2h\\ \\ \\(h\\ x2\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Successeur\\ \\ f\\ =\\ g\\ \\+\\ h\\ \\ \\ \\(h\\ honnete\\)\\ \\ f\\ =\\ g\\ \\+\\ 2h\\ \\ \\(h\\ x2\\)\\s*$"
+          transform: "text"
+    - id: c85_l10
+      description: "Lyon  (route 110 km, h=276)                      386                 663"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Lyon\\ \\ \\(route\\ 110\\ km,\\ h=276\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 386\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 663\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Lyon\\ \\ \\(route\\ 110\\ km,\\ h=276\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 386\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 663\\s*$"
+          transform: "text"
+    - id: c85_l11
+      description: "Nice  (route 330 km, h=158)                      488                 645"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Nice\\ \\ \\(route\\ 330\\ km,\\ h=158\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 488\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 645\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Nice\\ \\ \\(route\\ 330\\ km,\\ h=158\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 488\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 645\\s*$"
+          transform: "text"
+    - id: c85_l12
+      description: "Avec h honnete, Lyon gagne (f plus petit) -> A* part par Lyon et trouve 425 km."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Avec\\ h\\ honnete,\\ Lyon\\ gagne\\ \\(f\\ plus\\ petit\\)\\ \\->\\ A\\*\\ part\\ par\\ Lyon\\ et\\ trouve\\ 425\\ km\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Avec\\ h\\ honnete,\\ Lyon\\ gagne\\ \\(f\\ plus\\ petit\\)\\ \\->\\ A\\*\\ part\\ par\\ Lyon\\ et\\ trouve\\ 425\\ km\\.\\s*$"
+          transform: "text"
+    - id: c85_l13
+      description: "Avec h x2, le classement S'INVERSE : l'avantage vol d'oiseau de Nice, double,"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^Avec\\ h\\ x2,\\ le\\ classement\\ S'INVERSE\\ :\\ l'avantage\\ vol\\ d'oiseau\\ de\\ Nice,\\ double,\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^Avec\\ h\\ x2,\\ le\\ classement\\ S'INVERSE\\ :\\ l'avantage\\ vol\\ d'oiseau\\ de\\ Nice,\\ double,\\s*$"
+          transform: "text"
+    - id: c85_l14
+      description: "ecrase les 220 km de route supplementaires -> A* s'engage par Nice : 530 km."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "(?m)^ecrase\\ les\\ 220\\ km\\ de\\ route\\ supplementaires\\ \\->\\ A\\*\\ s'engage\\ par\\ Nice\\ :\\ 530\\ km\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 85
+          pattern: "(?m)^ecrase\\ les\\ 220\\ km\\ de\\ route\\ supplementaires\\ \\->\\ A\\*\\ s'engage\\ par\\ Nice\\ :\\ 530\\ km\\.\\s*$"
+          transform: "text"
+    - id: c87_l01
+      description: "Second temoin : Marseille -> Rennes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^Second\\ temoin\\ :\\ Marseille\\ \\->\\ Rennes\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^Second\\ temoin\\ :\\ Marseille\\ \\->\\ Rennes\\s*$"
+          transform: "text"
+    - id: c87_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^======================================================================\\s*$"
+          transform: "text"
+    - id: c87_l03
+      description: "Heuristique                                                Chemin  Cout (km)  Noeuds explores"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Chemin\\ \\ Cout\\ \\(km\\)\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Chemin\\ \\ Cout\\ \\(km\\)\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+    - id: c87_l04
+      description: "h (admissible) Marseille -> Toulouse -> Bordeaux -> Nantes -> Rennes       1100                8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ h\\ \\(admissible\\)\\ Marseille\\ \\->\\ Toulouse\\ \\->\\ Bordeaux\\ \\->\\ Nantes\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ 1100\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ h\\ \\(admissible\\)\\ Marseille\\ \\->\\ Toulouse\\ \\->\\ Bordeaux\\ \\->\\ Nantes\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ 1100\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\s*$"
+          transform: "text"
+    - id: c87_l05
+      description: "h x2 (non admissible)        Marseille -> Lyon -> Paris -> Nantes -> Rennes       1275                4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^h\\ x2\\ \\(non\\ admissible\\)\\ \\ \\ \\ \\ \\ \\ \\ Marseille\\ \\->\\ Lyon\\ \\->\\ Paris\\ \\->\\ Nantes\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ 1275\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^h\\ x2\\ \\(non\\ admissible\\)\\ \\ \\ \\ \\ \\ \\ \\ Marseille\\ \\->\\ Lyon\\ \\->\\ Paris\\ \\->\\ Nantes\\ \\->\\ Rennes\\ \\ \\ \\ \\ \\ \\ 1275\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\s*$"
+          transform: "text"
+    - id: c87_l06
+      description: "Sous-optimal de 175 km (+15.9%), avec 8 -> 4 noeuds explores."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "(?m)^Sous\\-optimal\\ de\\ 175\\ km\\ \\(\\+15\\.9%\\),\\ avec\\ 8\\ \\->\\ 4\\ noeuds\\ explores\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 87
+          pattern: "(?m)^Sous\\-optimal\\ de\\ 175\\ km\\ \\(\\+15\\.9%\\),\\ avec\\ 8\\ \\->\\ 4\\ noeuds\\ explores\\.\\s*$"
+          transform: "text"
+    - id: c90_l01
+      description: "Heuristique MST pour le TSP (sur le graphe des villes françaises)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^Heuristique\\ MST\\ pour\\ le\\ TSP\\ \\(sur\\ le\\ graphe\\ des\\ villes\\ françaises\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^Heuristique\\ MST\\ pour\\ le\\ TSP\\ \\(sur\\ le\\ graphe\\ des\\ villes\\ françaises\\)\\s*$"
+          transform: "text"
+    - id: c90_l02
+      description: "================================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^=================================================================\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^=================================================================\\s*$"
+          transform: "text"
+    - id: c90_l03
+      description: "current=Bordeaux     unvisited={'Lyon', 'Paris', 'Marseille'}                → h=1224 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Bordeaux\\ \\ \\ \\ \\ unvisited=\\{'Lyon',\\ 'Paris',\\ 'Marseille'\\}\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ →\\ h=1224\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Bordeaux\\ \\ \\ \\ \\ unvisited=\\{'Lyon',\\ 'Paris',\\ 'Marseille'\\}\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ →\\ h=1224\\ km\\s*$"
+          transform: "text"
+    - id: c90_l04
+      description: "current=Paris        unvisited={'Lyon', 'Toulouse', 'Marseille', 'Nantes'}   → h=1527 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Paris\\ \\ \\ \\ \\ \\ \\ \\ unvisited=\\{'Lyon',\\ 'Toulouse',\\ 'Marseille',\\ 'Nantes'\\}\\ \\ \\ →\\ h=1527\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Paris\\ \\ \\ \\ \\ \\ \\ \\ unvisited=\\{'Lyon',\\ 'Toulouse',\\ 'Marseille',\\ 'Nantes'\\}\\ \\ \\ →\\ h=1527\\ km\\s*$"
+          transform: "text"
+    - id: c90_l05
+      description: "current=Lyon         unvisited={'Nice', 'Grenoble'}                          → h=410 km"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ unvisited=\\{'Nice',\\ 'Grenoble'\\}\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ →\\ h=410\\ km\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ current=Lyon\\ \\ \\ \\ \\ \\ \\ \\ \\ unvisited=\\{'Nice',\\ 'Grenoble'\\}\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ →\\ h=410\\ km\\s*$"
+          transform: "text"
+    - id: c90_l06
+      description: "Propriétés :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^Propriétés\\ :\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^Propriétés\\ :\\s*$"
+          transform: "text"
+    - id: c90_l07
+      description: "✓ Admissible : le MST est une borne inférieure sur tout tour restant"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Admissible\\ :\\ le\\ MST\\ est\\ une\\ borne\\ inférieure\\ sur\\ tout\\ tour\\ restant\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Admissible\\ :\\ le\\ MST\\ est\\ une\\ borne\\ inférieure\\ sur\\ tout\\ tour\\ restant\\s*$"
+          transform: "text"
+    - id: c90_l08
+      description: "✓ Consistante : l'ajout d'une arête ne diminue pas le MST de plus que son poids"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Consistante\\ :\\ l'ajout\\ d'une\\ arête\\ ne\\ diminue\\ pas\\ le\\ MST\\ de\\ plus\\ que\\ son\\ poids\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Consistante\\ :\\ l'ajout\\ d'une\\ arête\\ ne\\ diminue\\ pas\\ le\\ MST\\ de\\ plus\\ que\\ son\\ poids\\s*$"
+          transform: "text"
+    - id: c90_l09
+      description: "✓ Calculable en O(n²) avec Prim (ou O(n² log n) avec Kruskal)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Calculable\\ en\\ O\\(n²\\)\\ avec\\ Prim\\ \\(ou\\ O\\(n²\\ log\\ n\\)\\ avec\\ Kruskal\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 90
+          pattern: "(?m)^\\ \\ ✓\\ Calculable\\ en\\ O\\(n²\\)\\ avec\\ Prim\\ \\(ou\\ O\\(n²\\ log\\ n\\)\\ avec\\ Kruskal\\)\\s*$"
+          transform: "text"
+    - id: c92_l01
+      description: "Problème de pathfinding sur une grille 6×8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Problème\\ de\\ pathfinding\\ sur\\ une\\ grille\\ 6×8\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Problème\\ de\\ pathfinding\\ sur\\ une\\ grille\\ 6×8\\s*$"
+          transform: "text"
+    - id: c92_l02
+      description: "Départ : (0, 0), Arrivée : (5, 7)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Départ\\ :\\ \\(0,\\ 0\\),\\ Arrivée\\ :\\ \\(5,\\ 7\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Départ\\ :\\ \\(0,\\ 0\\),\\ Arrivée\\ :\\ \\(5,\\ 7\\)\\s*$"
+          transform: "text"
+    - id: c92_l03
+      description: "Solution trouvée : True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Solution\\ trouvée\\ :\\ True\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Solution\\ trouvée\\ :\\ True\\s*$"
+          transform: "text"
+    - id: c92_l04
+      description: "Longueur du chemin : 12 étapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Longueur\\ du\\ chemin\\ :\\ 12\\ étapes\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Longueur\\ du\\ chemin\\ :\\ 12\\ étapes\\s*$"
+          transform: "text"
+    - id: c92_l05
+      description: "Nœuds explorés    : 19"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Nœuds\\ explorés\\ \\ \\ \\ :\\ 19\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Nœuds\\ explorés\\ \\ \\ \\ :\\ 19\\s*$"
+          transform: "text"
+    - id: c92_l06
+      description: "Chemin : [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5), (5, 6), (5, "
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^Chemin\\ :\\ \\[\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(3,\\ 0\\),\\ \\(4,\\ 0\\),\\ \\(5,\\ 0\\),\\ \\(5,\\ 1\\),\\ \\(5,\\ 2\\),\\ \\(5,\\ 3\\),\\ \\(5,\\ 4\\),\\ \\(5,\\ 5\\),\\ \\(5,\\ 6\\),\\ \\(5,\\ 7\\)\\]\\s*$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^Chemin\\ :\\ \\[\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(3,\\ 0\\),\\ \\(4,\\ 0\\),\\ \\(5,\\ 0\\),\\ \\(5,\\ 1\\),\\ \\(5,\\ 2\\),\\ \\(5,\\ 3\\),\\ \\(5,\\ 4\\),\\ \\(5,\\ 5\\),\\ \\(5,\\ 6\\),\\ \\(5,\\ 7\\)\\]\\s*$"
+          transform: "text"
+    - id: c94_l01
+      description: "Heuristique  Cout  Noeuds explores"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 94
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ Cout\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+        rust:
+          cell: 94
+          pattern: "(?m)^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Heuristique\\ \\ Cout\\ \\ Noeuds\\ explores\\s*$"
+          transform: "text"
+    - id: c94_l02
+      description: "0  Manhattan ponderee    24               28"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 94
+          pattern: "(?m)^0\\ \\ Manhattan\\ ponderee\\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 28\\s*$"
+          transform: "text"
+        rust:
+          cell: 94
+          pattern: "(?m)^0\\ \\ Manhattan\\ ponderee\\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 28\\s*$"
+          transform: "text"
+    - id: c94_l03
+      description: "1      Manhattan pure    24               40"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 94
+          pattern: "(?m)^1\\ \\ \\ \\ \\ \\ Manhattan\\ pure\\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\s*$"
+          transform: "text"
+        rust:
+          cell: 94
+          pattern: "(?m)^1\\ \\ \\ \\ \\ \\ Manhattan\\ pure\\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\s*$"
+          transform: "text"
+    - id: c97_l01
+      description: "Exercice 5 : implementez les TODO ci-dessus."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 97
+          pattern: "(?m)^Exercice\\ 5\\ :\\ implementez\\ les\\ TODO\\ ci\\-dessus\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 97
+          pattern: "(?m)^Exercice\\ 5\\ :\\ implementez\\ les\\ TODO\\ ci\\-dessus\\.\\s*$"
+          transform: "text"
+    - id: c38_optimal_dijkstra
+      description: "Optimum Dijkstra 1005 km : ligne de controles cote Rust, ligne du tableau cote Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m)^0\\s+Vol d'oiseau\\s+(\\d+)\\s+\\d+"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "(?m)^Controles : optimum \\(Dijkstra\\) = (\\d+) km"
+          transform: "text"
+    - id: c38_vol_oiseau
+      description: "Cout 1005 km pour l'heuristique a vol d'oiseau ; 4 noeuds et chemin verifies cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m)^0\\s+Vol d'oiseau\\s+(\\d+)\\s+\\d+"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "(?m)^0\\s+Vol d'oiseau\\s+(\\d+)\\s+4\\s+Marseille -> Lyon -> Paris -> Lille"
+          transform: "text"
+    - id: c38_vol_oiseau_demi
+      description: "Cout 1005 km pour l'heuristique reduite de moitie ; 8 noeuds et chemin verifies cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m)^1\\s+Vol d'oiseau / 2\\s+(\\d+)\\s+\\d+"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "(?m)^1\\s+Vol d'oiseau / 2\\s+(\\d+)\\s+8\\s+Marseille -> Lyon -> Paris -> Lille"
+          transform: "text"
+    - id: c38_controles
+      description: "Ligne de controles explicites : optimum atteint par les deux heuristiques, dominance h1 >= h2, 4 <= 8 noeuds"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "La source Python ne porte pas de ligne de controles : elle execute des asserts muets (assert df['Cout (km)'].min() == optimal). Le Rust les rend visibles."
+        rust:
+          cell: 38
+          pattern: "(?m)^(Controles : optimum \\(Dijkstra\\).*)$"
+          transform: "text"
+    - id: c53_cout_reference
+      description: "Cout de reference 1300 km : ligne de controles cote Rust, cout IDA* cote Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "(?m)^2\\s+IDA\\*\\s+(\\d+)\\s+\\d+"
+          transform: "text"
+        rust:
+          cell: 53
+          pattern: "(?m)^Controles : cout de reference \\(A\\* sans heuristique\\) = (\\d+) km"
+          transform: "text"
+    - id: c53_greedy
+      description: "Greedy : cout 1300 km, 5 noeuds explores, solution optimale ; chemin complet cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "(?m)^0\\s+Greedy\\s+(\\d+)\\s+5\\s+\\d+[.,]\\d+\\s+True"
+          transform: "text"
+        rust:
+          cell: 53
+          pattern: "(?m)^0\\s+Greedy\\s+(\\d+)\\s+5\\s+\\d+[.,]\\d+\\s+True\\s+(Rennes.*)$"
+          transform: "text"
+    - id: c53_astar
+      description: "A* : cout 1300 km, 9 noeuds explores, solution optimale ; chemin complet cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "(?m)^1\\s+A\\*\\s+(\\d+)\\s+9\\s+\\d+[.,]\\d+\\s+True"
+          transform: "text"
+        rust:
+          cell: 53
+          pattern: "(?m)^1\\s+A\\*\\s+(\\d+)\\s+9\\s+\\d+[.,]\\d+\\s+True\\s+(Rennes.*)$"
+          transform: "text"
+    - id: c53_idastar
+      description: "IDA* : cout 1300 km, 86 noeuds explores, solution optimale ; chemin complet cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "(?m)^2\\s+IDA\\*\\s+(\\d+)\\s+86\\s+\\d+[.,]\\d+\\s+True"
+          transform: "text"
+        rust:
+          cell: 53
+          pattern: "(?m)^2\\s+IDA\\*\\s+(\\d+)\\s+86\\s+\\d+[.,]\\d+\\s+True\\s+(Rennes.*)$"
+          transform: "text"
+    - id: c53_controles
+      description: "Ligne de controles explicites : reference UCS, trois solutions trouvees, couts identiques a la reference"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "La source Python ne porte pas de ligne de controles : elle execute des asserts muets. Le Rust les rend visibles."
+        rust:
+          cell: 53
+          pattern: "(?m)^(Controles : cout de reference \\(A\\* sans heuristique\\).*)$"
+          transform: "text"
+    - id: c43_etape1
+      description: "Figure de progression d'A* : premiere etape, etat et annotations g/h/f"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Figure matplotlib raster : les valeurs de la figure ne sont pas imprimees dans la sortie texte du cote Python ; le Rust les imprime a cote du SVG inline."
+        rust:
+          cell: 43
+          pattern: "(?m)^(Etape 1 : etat .*g=0 h=2 f=2)$"
+          transform: "text"
+    - id: c43_etape6
+      description: "Figure de progression d'A* : sixieme etape (but), etat et annotations g/h/f"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Figure matplotlib raster : les valeurs de la figure ne sont pas imprimees dans la sortie texte du cote Python ; le Rust les imprime a cote du SVG inline."
+        rust:
+          cell: 43
+          pattern: "(?m)^(Etape 6 : etat .*g=2 h=2 f=4)$"
+          transform: "text"
+    - id: c92_chemin_grille
+      description: "Figure du chemin sur grille 6x8 : chemin complet, 12 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "(?m)^(Chemin : \\[\\(0, 0\\).*\\(5, 7\\)\\])$"
+          transform: "text"
+        rust:
+          cell: 92
+          pattern: "(?m)^(Chemin : \\[\\(0, 0\\).*\\(5, 7\\)\\])$"
+          transform: "text"
