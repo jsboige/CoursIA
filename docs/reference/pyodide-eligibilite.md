@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1732** carnets Python, **721** eligibles, **1011** refuses.
+Census : **1733** carnets Python, **721** eligibles, **1012** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -70,7 +70,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 00-GenAI-Environment | 10 | 2 | 8 | 1 | 4 | 7 | 1 | 7 |
 | 3D | 12 | 3 | 9 | 9 | 0 | 1 | 1 | 2 |
-| AgentFramework | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 1 |
+| AgentFramework | 2 | 0 | 2 | 0 | 1 | 1 | 2 | 2 |
 | AgentSystems | 6 | 4 | 2 | 0 | 0 | 2 | 0 | 2 |
 | Applications | 13 | 11 | 2 | 2 | 0 | 0 | 2 | 0 |
 | ApprentissageParRenforcement | 42 | 11 | 31 | 23 | 1 | 0 | 4 | 22 |
@@ -906,7 +906,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 |---|---|---|
 | 00-GenAI-Environment | cle, gpu, import_absent, reseau, suffisance | psutil (1) |
 | 3D | gpu, import_absent, reseau, suffisance | lpips (1) |
-| AgentFramework | cle, import_absent, reseau, suffisance | agent_framework (1), agent_framework.openai (1), agent_framework.orchestrations (1) |
+| AgentFramework | cle, import_absent, reseau, suffisance | agent_framework (2), agent_framework.openai (1), agent_framework.orchestrations (1) |
 | AgentSystems | reseau, suffisance | - |
 | Applications | gpu, import_absent | botorch (1), botorch.acquisition.analytic (1), botorch.fit (1), botorch.models (1), gpytorch (1), gpytorch.mlls (1) |
 | ApprentissageParRenforcement | cle, gpu, import_absent, suffisance | kernel_gateway (2), tokenizers (2) |

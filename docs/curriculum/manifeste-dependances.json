@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "9898bcab7ba8fde1ea39aaff29e966d537ae173b",
+  "generated_from": "a7181331744c4f2ea98d941839db6a5a0c232db9",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26402,
-    "notebooks": 2965,
+    "tracked_files": 26406,
+    "notebooks": 2966,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
@@ -1404,15 +1404,17 @@
       "series": "GenAI",
       "subseries": "AgentFramework",
       "kernel_families": [
+        "autre",
         ".NET",
         "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
+        "coursia-maf": 1,
         "python3": 1
       },
-      "notebook_count": 2,
+      "notebook_count": 3,
       "dependency_files": [],
       "package_count": 80,
       "requires_python": "",
