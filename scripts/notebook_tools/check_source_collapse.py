@@ -91,7 +91,7 @@ are the ones that survive measurement (see "criterion 1" below):
 Criterion 1 of the issue ("the number of source items without a trailing
 newline, last excluded, INCREASES") is REFUTED BY MEASUREMENT and is NOT
 implemented as a count. That count is a property of the SERIALIZATION
-GRANULARITY, not of correctness: ``GenAI/Texte/21_LoRA_FineTuning.ipynb``
+GRANULARITY, not of correctness: ``GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb``
 cell ``69b296cb`` on ``main`` is serialized CHARACTER BY CHARACTER
 (``['#', ' ', 'P', ...]``, 820 items), reports 802 unterminated items,
 and is perfectly healthy -- ``ast.parse`` yields 10 statements and its
@@ -121,7 +121,7 @@ count, with a floor (UNTERMINATED_DELTA_FLOOR = 4) calibrated against
 the ``main`` sweep: no healthy code cell carries more than 1
 unterminated item, so a delta >= 4 is the smallest value that excludes
 the legitimate single-line tail. The per-character serializer's 803
-unterminated items on base AND head (``GenAI/Texte/21_LoRA_FineTuning.ipynb``
+unterminated items on base AND head (``GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb``
 cell ``69b296cb`` -- 820 lines, 803 unterminated, verified by first-hand
 ``python -c "..."`` measurement on ``main``) yield a delta of 0 and
 stay silent. The founding shape (0 -> N) yields a delta of N and fires
@@ -429,7 +429,7 @@ def self_test(cwd=None):
 
     # 15. criterion 1 of #16110 REFUTED: an unterminated-item count is a
     #     serialization granularity, not a defect. A cell whose source is
-    #     split CHARACTER BY CHARACTER (as `21_LoRA_FineTuning.ipynb` cell
+    #     split CHARACTER BY CHARACTER (as `Texte-21-LoRA_FineTuning-Python.ipynb` cell
     #     `69b296cb` is on `main`) reports one unterminated item per
     #     character, parses to a full module, and must stay silent.
     perchar = list(big)
@@ -685,7 +685,7 @@ def main(argv=None):
                   " volume) and to STRUCTURE (a non-Python kernel never"
                   " reaches the AST pass). The discriminant is the DELTA, not"
                   " the count: a per-character serializer (`main`'s"
-                  " 21_LoRA_FineTuning cell `69b296cb` carries 803"
+                  " Texte-21-LoRA_FineTuning-Python cell `69b296cb` carries 803"
                   " unterminated items and stays healthy) sees base == head"
                   " and stays silent. If the items moved to another cell or"
                   " were a per-character rewrite, the organ exempts it"

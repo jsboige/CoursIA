@@ -16,6 +16,9 @@ codes de sortie) et ce qui se DECIDE :
     basename) et l'aiguille qui les cherche ;
   * les MENTIONS GENERIQUES d'une queue partagee -- neutralisees occurrence
     par occurrence (jeton exact, forme exacte), le fichier restant vivant ;
+  * les REFERENCES D'HISTORIQUE de #33709 -- les valeurs `exposes_ancien` du
+    contrat de capacite et `reason` des audits de parite append-only, masquees
+    du texte avant le scan -- le reste du fichier restant vivant ;
   * les REGISTRES D'HISTORIQUE -- un rename-ledger, un plan de reallocation, un
     artefact de resultat DATE -- qui ne sont pas des consommateurs vivants ;
   * les ARTEFACTS DERIVES -- regeneres par l'automatisation au merge ;
@@ -135,6 +138,23 @@ EXCLUDED_FILES = frozenset({
     # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
     # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    # Le docstring d'un test qui cite, comme mesure HISTORIQUE datee
+    # (2026-08-31), un chemin que le renommage SemanticKernel (#31806, PR
+    # #32265) deplace : `Créateur de mail personnalisé.ipynb` en forme `tail`.
+    # La citation est la preuve du test (48 orphelins -> 47), pas un lien
+    # vivant : meme classe que `test_rename_notebooks.py` ci-dessus.
+    "scripts/notebook_tools/tests/test_pedagogy_density_orphans.py",
+    # Script one-shot ARCHIVE (son en-tete dit `main()` abandonne), pas un
+    # consommateur vivant : il nomme `10_LocalLlama.ipynb`, renomme par la
+    # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
+    # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
+    "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
+    # Deux TRACES d'une passe du prouveur du 2026-12-02 : le journal et le
+    # resultat JSON nomment le lac et le module tels qu'ils etaient ce jour-la.
+    # Les reecrire apres le deplacement du lac (#24183) fausserait la mesure.
+    # Chemins exacts : une trace future reste un consommateur vivant.
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_panel_local.log",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_result.json",
     # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
     # et le plan de reallocation) : le registre d'exemptions de cette garde,
     # dont les commentaires nomment les chemins des faux positifs MESURES (la
@@ -206,6 +226,16 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
                  "readme/MANIFEST.md")},
     "scripts/notebook_tools/README.md": {
         "tail": ("assets/readme/MANIFEST.md",)},
+    # #31804 (PR #32085, renommage au canon de la serie GenAI/Texte) :
+    # `MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb`
+    # est le nom canonique. Le self-test du garde d'index duplique cite l'ANCIEN nom comme un
+    # carnet JOUET : le scenario epingle la FORME a index nu (`22`), forme que
+    # le nom canonique ne peut pas porter (l'INDEX_RE exige un chiffre en
+    # tete). La citation ne designe donc pas le fichier deplace -- elle est
+    # neutralisee au jeton exact, le fichier reste un consommateur vivant et
+    # les autres formes restent signalees.
+    "scripts/notebook_tools/check_duplicate_notebook_index.py": {
+        "tail": ("g/Texte/22_Evaluating_Generated_Text.ipynb",)},
     # #17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement
     # retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue
     # `gateway/...` est aussi portee par des mentions generiques :
@@ -258,6 +288,72 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
     return frozenset(GENERIC_MENTIONS.get(consumer, {}).get(form, ()))
 
 
+# Deux REFERENCES D'HISTORIQUE mesurees sur la tete 3325c6e87c de #33709
+# (37 renommages Search/Part4-Metaheuristics) : deux faux positifs que la
+# branche ne peut pas lever en reecrivant les valeurs, qui sont son objet.
+#
+# - `exposes_ancien` garde l'ancien chemin du carnet dans le CONTRAT DE
+#   CAPACITE, pour rattacher le catalogue AVANT sa regeneration au merge
+#   (decision de revue #33709 ; `exposes` porte le chemin vivant) ;
+# - `reason` d'un audit de parite append-only enregistre le motif mesure a la
+#   date de l'audit. La convention d'ecriture de check_twin_parity est
+#   `twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml` ; le tri du prefixe
+#   sequentiel est l'ordre d'append (#14911).
+#
+# Le masquage porte sur le TEXTE, avant le scan, et seulement sur ces deux
+# valeurs : `exposes`, les autres champs et le YAML de TETE de paire restent
+# dans le texte scanne. Le jeton n'est PAS neutralise pour tout le fichier :
+# si `exposes` ou un autre champ porte le meme ancien chemin que la valeur
+# historique, cette occurrence vivante reste signalee (bascule oubliee).
+# Un JSON illisible ou d'une forme inattendue rend le blob inchange.
+CAPABILITY_CONTRACTS = "docs/notebook-metadata/capability-contracts.json"
+
+TWIN_AUDIT_PATH_RE = re.compile(
+    r"^scripts/notebook_tools/twin_pairs\.d/[^/]+/"
+    r"\d{4}-[^/]+\.yaml$")
+TWIN_AUDIT_REASON_RE = re.compile(
+    r"(?m)^reason:[ \t]*(?P<quote>['\"]?)(?P<value>.*?)(?P=quote)[ \t]*$"
+    r"(?:\n(?P<continuation>(?:[ \t]+[^\r\n]*(?:\n|$))*))?")
+
+
+def is_twin_parity_audit(path: str) -> bool:
+    """Vrai pour un audit append-only `<paire>/<NNNN>-*.yaml` (profondeur 2).
+
+    La forme canonique de `check_twin_parity._audit_filename` commence par
+    quatre chiffres ; le YAML de TETE `<paire>.yaml` ne remplit jamais cette
+    condition et reste un consommateur vivant.
+    """
+    return TWIN_AUDIT_PATH_RE.match(path) is not None
+
+
+def strip_historical_values(consumer: str, blob: str) -> str:
+    """Texte de `consumer` prive des seules valeurs historiques de #33709.
+
+    Contrat de capacite : `exposes_ancien` est retire de chaque contrat, sans
+    toucher a `exposes` ni aux autres champs ; le document est reserialise en
+    JSON lisible. JSON illisible ou forme inattendue : blob inchange.
+
+    Audit append-only : la ligne `reason` et sa continuation YAML indentee
+    sont retirees ; les autres champs restent dans le texte scanne. Tout autre
+    fichier (dont le YAML de TETE) rend son blob inchange.
+    """
+    if consumer == CAPABILITY_CONTRACTS:
+        try:
+            document = json.loads(blob)
+        except (json.JSONDecodeError, ValueError):
+            return blob
+        contrats = document.get("contracts") if isinstance(document, dict) else None
+        if not isinstance(contrats, list):
+            return blob
+        for contrat in contrats:
+            if isinstance(contrat, dict):
+                contrat.pop("exposes_ancien", None)
+        return json.dumps(document, indent=1, ensure_ascii=False)
+    if is_twin_parity_audit(consumer):
+        return TWIN_AUDIT_REASON_RE.sub("", blob)
+    return blob
+
+
 # Deux classes de registres d'historique mesurees sur la tranche Geometry de
 # #29533 (tete 9019c037e03 de #30518), 13 constats que la branche ne pouvait
 # pas lever honnetement :
@@ -288,6 +384,11 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
 REALLOCATION_PLANS = frozenset({
     "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
     "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+    # Rapport d'audit GELE de la tranche 4 du canon GenAI (#32085) : il cite
+    # deux carnets deplaces par la tranche (`03d_JEPA`, `13_Agentic`). Meme
+    # classe que le rapport ci-dessus -- chemin exact, on ne reecrit pas un
+    # document date pour apaiser un linter.
+    "docs/transients/2026-12-07-18220-couverture-independante.md",
 })
 
 

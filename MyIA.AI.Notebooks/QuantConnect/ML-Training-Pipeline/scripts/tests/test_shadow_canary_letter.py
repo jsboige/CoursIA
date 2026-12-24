@@ -218,6 +218,7 @@ def test_missing_lines_and_bad_parameters_raise():
 def test_a_pass_downloads_no_waiting_line():
     assert scr.WAITING not in scl.symbols()
     assert scl.symbols() == scl.POCKETS + scl.CANARY + scl.BONDS
+    assert scl.symbols(bonds=["IBGM.AS"], top=1, fee=0.001) == scl.POCKETS + scl.CANARY + ["IBGM.AS"]
 
 
 def test_entry_point_meets_the_shadow_contract(monkeypatch, capsys):

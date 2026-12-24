@@ -12,7 +12,7 @@ import json
 import subprocess
 import sys
 import threading
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -254,6 +254,77 @@ def test_sync_repo_fast_forward_sur_main(tmp_path, monkeypatch):
     assert ok
     assert any("fetch" in c for c in calls)
     assert any("--ff-only" in c for c in calls)
+
+
+def _no_sleep(_s):
+    pass
+
+
+def test_sync_repo_verrou_puis_succes(tmp_path, monkeypatch):
+    # Un verrou de ref suivi d'un succes : le tour est accepte.
+    lock = _Res(rc=1, err="cannot lock ref 'refs/remotes/origin/main': is at aaa but expected bbb")
+    fake, calls = _scripted([("rev-parse", _Res(out="main")), ("fetch", lock)])
+    real_fake = fake
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        calls.append(cmd)
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            if count[0] == 1:
+                return lock
+            return _Res()
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, _ = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert ok
+    assert count[0] == 2
+
+
+def test_sync_repo_trois_verrous_refuse(tmp_path, monkeypatch):
+    # Trois verrous consecutifs : refus avec le nombre de tentatives.
+    lock = _Res(rc=1, err="cannot lock ref 'refs/remotes/origin/main'")
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            return lock
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, msg = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert not ok
+    assert "3 tentatives" in msg
+    assert count[0] == 3
+
+
+def test_sync_repo_erreur_reseau_refuse_au_premier_essai(tmp_path, monkeypatch):
+    # Une erreur reseau (pas un verrou) : refus immediat, une seule tentative.
+    net = _Res(rc=1, err="Could not resolve host: github.com")
+    count = [0]
+
+    def adaptive(cmd, **kw):
+        for key, res in [("rev-parse", _Res(out="main"))]:
+            if key in cmd:
+                return res
+        if "fetch" in cmd:
+            count[0] += 1
+            return net
+        return _Res()
+
+    monkeypatch.setattr(imod, "_run", adaptive)
+    ok, msg = imod.sync_repo(tmp_path, _sleep=_no_sleep)
+    assert not ok
+    assert "Could not resolve" in msg
+    assert count[0] == 1
 
 
 def test_tache_lance_l_installateur_du_depot_cible(tmp_path):
@@ -523,4 +594,32 @@ def test_le_rapport_de_duree_signale_un_organe_absent(tmp_path):
         rc = imod.append_pass_timing(tmp_path, tmp_path / "journal.jsonl", fh)
     assert rc == "absent"
     assert "organe de duree absent" in log.read_text(encoding="utf-8")
+
+
+def test_le_siege_par_defaut_est_le_scratch_du_clone_principal():
+    """Le siege par defaut est un scratch du clone principal (#34120).
+
+    Il ne doit JAMAIS etre a la racine d'un disque : depuis le 23/12, la
+    racine des disques des machines est tenue propre. L'ancien siege
+    (`D:\\CoursIA-wt-merge-ready`) n'est plus vise par defaut -- la tache
+    planifiee doit etre reinstallee pour viser le nouveau.
+    """
+    # `PureWindowsPath` : le siege est un chemin Windows, le test tourne aussi
+    # sous Linux, ou `Path` ne decoupe pas les antislashs.
+    siege = PureWindowsPath(str(imod.DEFAULT_REPO))
+    assert siege.name == "wt-merge-ready"
+    assert siege.parent.name == ".tmp"
+    clone = siege.parent.parent
+    assert clone != PureWindowsPath(clone.anchor)  # pas la racine du disque
+    assert siege != PureWindowsPath(r"D:\CoursIA-wt-merge-ready")
+
+
+def test_le_dry_run_par_defaut_vise_le_siege_du_scratch(capsys):
+    """La commande imprimee vise le siege par defaut -- l'ancien chemin ne
+    doit plus apparaitre nulle part."""
+    rc = imod.main(["--dry-run"])
+    assert rc == 0
+    sortie = capsys.readouterr().out
+    assert str(imod.DEFAULT_REPO) in sortie
+    assert "CoursIA-wt-merge-ready" not in sortie
 

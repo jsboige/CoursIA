@@ -19,10 +19,10 @@
 #     et le Rust par `total enumeration : 3`.
 #
 # Ecarts de FOND declares :
-#   - la Bataille des Sexes du C# a les gains (2,1)/(1,2), celle des jumeaux
-#     Python et Rust (3,2)/(2,3) : le mixte vaut 2/3 d'un cote et 0,6 de
-#     l'autre. Le nombre d'equilibres (3) est le meme, la probabilite mixte
-#     n'est pas la meme grandeur : cote C# declare ABSENT pour cette mesure ;
+#   - la Bataille des Sexes est alignee sur les gains (3,2)/(2,3) des jumeaux
+#     Python et Rust (le C# a ete porte de (2,1)/(1,2) a la reference par
+#     #32692) : le mixte vaut 0,6 des trois cotes, cote C# mesure en cellule
+#     13 (« J1 joue Opera a 0.600 ») ;
 #   - le C# n'a ni Chasse au Cerf, ni gain espere de Pierre-Feuille-Ciseaux,
 #     et nomme ses actions en anglais (Coop/Defect) : cotes declares ABSENTS,
 #     avec motif.
@@ -202,10 +202,9 @@
           pattern: 'Bataille des Sexes:.*?mixte : Ligne \[([0-9.]+)'
           transform: float
         csharp:
-          absent: >-
-            La Bataille des Sexes du carnet C# a les gains (2,1)/(1,2) (cellule
-            6), pas (3,2)/(2,3) : son mixte vaut 2/3 (cellules 14 et 21). Ce
-            n'est pas la meme grandeur. Cote declare ABSENT.
+          cell: 13
+          pattern: 'Bataille des Sexes : J1 joue Opera.*?([0-9.]+)'
+          transform: float
         rust:
           cell: 34
           pattern: 'Bataille des Sexes:.*?mixte : Ligne \[([0-9.]+)'

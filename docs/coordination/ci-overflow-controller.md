@@ -1,6 +1,6 @@
 # Controleur de debordement CI (phase B) — `CI_OVERFLOW_LOCAL`
 
-> REFERENCE — vivante — dernière révision 2026-12-19
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Volet 1 de [#22937](https://github.com/jsboige/CoursIA/issues/22937) : la **phase B** de la repartition hebergee / local.
 
@@ -246,13 +246,13 @@ ACTIONS_VARIABLES_PAT=$(gh auth token --user jsboige) \
 
 ### Ou cette commande tourne (point 2 de la review ai-01 du 2026-10-27)
 
-Sur le **siege du coordinateur, `D:\CoursIA-wt-merge-ready`** : un worktree detache, ramene sur `origin/main` avant chaque tour. Le checkout interactif `D:\CoursIA` est souvent sur une branche de travail et ne doit pas executer un organe de branche.
+Sur le **siege du coordinateur, `D:\CoursIA\.tmp\wt-merge-ready`** : un worktree detache, ramene sur `origin/main` avant chaque tour. Le checkout interactif `D:\CoursIA` est souvent sur une branche de travail et ne doit pas executer un organe de branche. Le siege est un scratch : il vit sous le clone principal, pas a la racine du disque (le 24/12, #34120 ; l'ancien chemin `D:\CoursIA-wt-merge-ready` n'est plus vise par defaut).
 
 Le porteur est **la tache planifiee qui porte deja `merge_ready`** : `CoursIA\merge_ready`, toutes les 20 minutes (mesure du 2026-10-27 : tics a `:16`, `:36`, `:56`), lanceur masque `%LOCALAPPDATA%\CoursIA\merge_ready\run_hidden.vbs`, journal `%LOCALAPPDATA%\CoursIA\merge_ready\logs\merge_ready_AAAAMMJJ.log`. Forme PowerShell pour ce siege Windows, la variable ne vivant que le temps de la commande :
 
 ```powershell
 $env:ACTIONS_VARIABLES_PAT = (gh auth token --user jsboige)
-python D:\CoursIA-wt-merge-ready\scripts\ci\ci_overflow_controller.py --repo jsboige/CoursIA --apply --json
+python D:\CoursIA\.tmp\wt-merge-ready\scripts\ci\ci_overflow_controller.py --repo jsboige/CoursIA --apply --json
 Remove-Item Env:\ACTIONS_VARIABLES_PAT
 ```
 
