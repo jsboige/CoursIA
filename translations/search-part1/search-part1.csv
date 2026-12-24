@@ -61665,11 +61665,11 @@ complet des briques reste dans [`discrepancy_lean`](../discrepancy_lean/README.m
 première moitié du lake (Beck–Fiala) dans
 [Search-09d](../Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb).
 ",,,,,,,,097733695a4af419,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-000,markdown,fr,b027f1a6bfd9fe5c,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-000,markdown,fr,6067140e2ac396f4,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
 
 **Navigation** : [Version Python](Search-09f-ConvexOptimisation-Python.ipynb) | [<< Search-09e (Komlós, branche discrépance)](Search-09e-Komlos-Lean.ipynb) | [↑ Série Search](../README.md) | [Search-10 (Automates) >>](Search-10-SymbolicAutomata-CSharp.ipynb)
 
-> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire, et sa dualité §5)](Search-09-LinearProgramming-CSharp.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb).
+> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire, et sa dualité §4)](Search-09-LinearProgramming-CSharp.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb).
 
 **Question centrale.** Le prérequis Search-09 a résolu des programmes **linéaires** — objectif et contraintes tous linéaires. C'est un cas particulier d'une famille plus large, l'**optimisation convexe**, dont chaque étage ajoute une forme d'expression : le programme **quadratique** (QP), le programme **conique du second ordre** (SOCP). Ce carnet nomme ce cadre, le démontre étage par étage sur des instances déjà présentes dans la série, et mesure ce que le solveur exact apporte — et n'apporte pas — face aux métaheuristiques.
 
@@ -61678,7 +61678,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 2. **Re-situer** le LP de Search-09 comme cas dégénéré (objectif linéaire = quadratique à matrice nulle).
 3. **Résoudre** le portefeuille de Markowitz de App-10 en QP exacte et **mesurer** l'écart avec un échantillonnage aléatoire.
 4. **Reconnaître** une contrainte SOCP (norme euclidienne) et savoir quand le convexe bat la métaheuristique — et quand il ne s'applique plus.
-",,,,,,,,b027f1a6bfd9fe5c,,,,,,,,,,,,,,,
+",,,,,,,,6067140e2ac396f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-001,code,fr,2c93c581eecc28ed,"// Imports et verification de l'environnement
 using System;
 using System.Collections.Generic;
@@ -74174,7 +74174,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 
 **Navigation** : [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md)
 ",,,,,,,,7e8c091d206dc02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,05c86e1c9aab3680,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,c31fae27389d1bd4,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
 
 **Navigation** : [<< Search-05d TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | [Index](../README.md) | [Search-06 Adversarial Search >>](Search-06-AdversarialSearch-Python.ipynb)
 
@@ -74198,13 +74198,15 @@ Une fois ce pont construit, un second bras entre dans la boucle : au lieu de mut
 - [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) — le socle : sélection, crossover, mutation, le vocabulaire de la boucle génétique.
 - [Search-05c — Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) — l'initiation à `deap`, l'API que ce carnet réutilise.
 - La grammaire `deap.gp` des expressions alpha est **enseignée sur place**, dans ce carnet (§2).
+- Python 3.10+, numpy, pandas, matplotlib ; `deap` est installé par la cellule de mise en place si besoin. Aucun GPU.
+- Les notions de Sharpe, de poids long/short et de frais de transaction sont introduites au fil du carnet.
 
 ### Durée estimée : 1 h 30 en lecture guidée ; l'exécution complète prend quelques minutes, la grille du bras LLM étant rejouée depuis un jeu de réponses figé (section 3)
 
 **Version C#** : [Pont finance et bras LLM en C#](Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) — même pont, même comparaison, grille complète pour le bras LLM.
 
 *Provenance* : pont finance issues [#23998](https://github.com/jsboige/CoursIA/issues/23998) et [#24004](https://github.com/jsboige/CoursIA/issues/24004) ; bras LLM [#25365](https://github.com/jsboige/CoursIA/issues/25365) et [#25696](https://github.com/jsboige/CoursIA/issues/25696) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).
-",,,,,,,,05c86e1c9aab3680,,,,,,,,,,,,,,,
+",,,,,,,,c31fae27389d1bd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-mise-en-place,markdown,fr,3de0ae0511a9ef4e,"## 1. Mise en place
 
 Tout tourne sur CPU. Les données sont gelées dans le dépôt (`data/equity_panel_daily.csv`, lu relativement au répertoire de ce carnet) : l'évolution ne touche jamais le réseau, et chaque graine rejoue le même résultat sur un même environnement. Seule la dernière partie appelle un service d'inférence — et relit d'abord un cache hors dépôt.
