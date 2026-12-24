@@ -1,6 +1,6 @@
 """Travers complet d'un contrat de capacite : decouverte -> invocation -> verification (#30992).
 
-Livraison 3 (pilote) de #30992. Le carnet MGS-07-TSP est deja expose par un
+Livraison 3 (pilote) de #30992. Le carnet MGS-07-TSP-CSharp est deja expose par un
 bridge (``// POST /search/tsp``) ; il est ici invoque par une CLI qui REUTILISE
 le meme coeur (``mgs_tsp_gateway_driver.py`` -> ``mgs_tsp_core.run``) au lieu de
 dupliquer la logique. Ce script demontre le travers complet, publie AVEC SON
@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capability_contract import contracts_for_entry  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MGS_NOTEBOOK = "Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+MGS_NOTEBOOK = "Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"
 CLI_REL = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_gateway_driver.py"
 
 # Cas de SUCCES : 6 villes, GA de petite taille (rapide, deterministic par seed).
@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Travers complet decouverte -> invocation -> verification d'un contrat de capacite.",
     )
     parser.add_argument("--notebook", default=MGS_NOTEBOOK,
-                        help="carnet du catalogue a traverser (defaut : le pilote MGS-07-TSP)")
+                        help="carnet du catalogue a traverser (defaut : le pilote MGS-07-TSP-CSharp)")
     args = parser.parse_args(argv)
     return run_crossing(args.notebook)
 

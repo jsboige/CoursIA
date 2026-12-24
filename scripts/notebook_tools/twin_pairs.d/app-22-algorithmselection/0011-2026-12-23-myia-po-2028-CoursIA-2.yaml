@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: dae5e8f160503a50e3f443ab07b37be8ece3e519
+csharp_sha: 1bab6091e86d82be4abdb673f2fab6e1253af7bc
+content_python_sha: 1b4afaa40ed920aba6f9b97097f0ce2b138d852bec2b0b3a1ab3c869e8910430
+content_csharp_sha: b91cec246da31cdfc2e1f690b9ca5b125a71be93b1e78fb17ecc12babe83b1bd
+rust_sha: ebd0e40133644815eaa9067b0c4370af12e7bfeb
+content_rust_sha: a9ca6b5dace24cfd6e8b4378a1cebe1bb1c7643e7c8a76c0cf28816ce1b7a4c9
+reason: 'Re-scellement apres fusion origin/main (PR #33709) : liens MGS realignes
+  sur les noms de main'
+audit_kind: manual
