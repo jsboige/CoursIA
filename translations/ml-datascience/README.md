@@ -37,21 +37,7 @@ Le CSV commité est en retard sur l'arborescence de la série.
 | entrées du CSV dont la cellule n'existe plus dans son carnet (`ORPHAN_ROW`) | 69 |
 | entrées dont le hash pivot ne correspond pas à leur texte (`PIVOT_HASH_MISMATCH`) | 1 |
 
-Les 13 carnets absents du CSV sont :
-
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-06-Statistiques_Descriptives-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb`
-- `MyIA.AI.Notebooks/ML/DataScienceWithAgents/05-Wavelet-Scattering/WS-00d-Scattering-1D-from-scratch-Python.ipynb`
+La liste des carnets absents du CSV s'obtient par la troisième commande de la section « Comptage ». Elle n'est pas recopiée ici : les noms de carnets changent.
 
 Le compte des trois verdicts de dérive vient de l'organe T2 (voir plus bas). Il bouge à chaque modification d'un carnet de la série : c'est un état, pas une constante.
 
