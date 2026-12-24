@@ -280,7 +280,7 @@ def test_orphan_rows_skip_the_render(hub, tmp_path):
 
 def test_contributor_templates_are_emitted_at_repo_root(hub, tmp_path):
     # Fille 7 de #29530 : un depot de langue porte les instructions qui disent
-    # ou va une correction (prose ici, code au pivot, nouveau carnet au hub).
+    # ou va une correction (prose et code traduit ici, correction de fond au pivot, nouveau carnet au hub).
     out = tmp_path / "CoursIA-en"
     report = g.generate(hub, "en", out=out)
     assert report.templates == list(g.EMITTED_TEMPLATES)
