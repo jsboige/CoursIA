@@ -88,15 +88,22 @@ EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
 # passer par une decision de changer le calcul, jamais par un accident.
 # Re-epinglee le 2026-12-20 : la copie conforme au contrat (#33193).
 # Re-epinglee le 2026-12-22 : la copie porte l'exclusion de `PR gate` (#33777).
-EMPREINTE_FIGEE = "892bfb84bb2c9566c262a140ee0e34705c5159c1cbc7c37a96bcfc34501f249b"
+# Re-epinglee le 2026-12-23 : la copie porte l'OCCURRENCE des runs lents
+# (#34131). Le SEUIL est inchange -- seule la charge utile de la preuve
+# change : l'instance lente conserve desormais le run, le job et la fenetre
+# de debut/fin, pour que la preuve publiee soit localisable et que deux
+# occurrences distinctes ne s'affichent pas au meme horodatage.
+EMPREINTE_FIGEE = "c0ea65e0ca9721fd9c421b7caaf49385cc95abbe379eb770ceba7c4a9d550f72"
 
 # --- COPIE FIGEE DU CALCUL DE REFERENCE (0f245c44dd, re-elevee #33193, -----
-# --- puis #33777) -----------------------------------------------------------
+# --- puis #33777, puis #34131) ----------------------------------------------
 # Ce bloc est l'IMPLEMENTATION DE REFERENCE : il ne doit plus changer. Il est
 # ecrit tel quel, extrait de l'organe avant la migration du log -- puis
 # re-eleve le 2026-12-20 pour compter les instances par cle de job, comme
 # l'arbitrage c.5916600342 (point 4) l'ecrit ; puis re-eleve le 2026-12-22
-# pour exclure du comparatif la cle `PR gate :: PR gate` (#33777).
+# pour exclure du comparatif la cle `PR gate :: PR gate` (#33777) ; puis
+# re-eleve le 2026-12-23 pour que l'instance lente porte l'OCCURRENCE du run
+# (#34131) -- le calcul du seuil, lui, ne bouge pas.
 # >>> DEBUT COPIE FIGEE
 def _duration_minutes(job: dict) -> float | None:
     started = job.get("started_at")
@@ -163,6 +170,13 @@ def find_slow_instances(
                     "pool_median_minutes": round(median, 2),
                     "ratio": round(minutes / median, 2),
                     "conclusion": job.get("conclusion"),
+                    # RE-ELEVEE 2026-12-23 (#34131) : l'instance porte l'OCCURRENCE
+                    # du run lent (run, job, debut, fin). Le calcul du seuil est
+                    # INCHANGE : seuls les champs de preuve changent.
+                    "run_id": run.get("id"),
+                    "job_id": job.get("id"),
+                    "started_at": job.get("started_at"),
+                    "completed_at": job.get("completed_at"),
                 })
     return slow
 

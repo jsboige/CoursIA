@@ -99,14 +99,17 @@ def plan_pass(
 ) -> dict:
     """Plan ordonne du passage de `pass_date` : locals gratuites d'abord, QC espacees ensuite.
 
-    Refuse (ValueError) un registre/CSV invalide, une liste de candidates retirees invalide
-    et un espacement dont le debit depasserait le budget de la flotte. Ne lit que le registre,
-    le CSV et la liste des retirees ; n'ecrit rien.
+    Refuse (ValueError) un registre absent, un registre/CSV invalide, une liste de candidates
+    retirees invalide et un espacement dont le debit depasserait le budget de la flotte. Ne lit
+    que le registre, le CSV et la liste des retirees ; n'ecrit rien.
 
     Les candidates retirees (`shadow/retired.json`, a cote du registre par defaut) sont
     exclues du plan et nommees a part, avec leur motif : elles restent au registre, mais
     aucun passage ne peut aboutir, les planifier couterait des appels MCP pour rien (#32179).
     """
+    if not registry_path.exists():
+        # `load_registry` rend une liste vide : sans ce refus, le plan dirait « 0 candidate due ».
+        raise ValueError(f"registre absent : {registry_path} (chemin relatif au dossier courant)")
     candidates = load_registry(registry_path)
     rows = load_rows(csv_path)
     retired_path = retired_path or registry_path.parent / "retired.json"

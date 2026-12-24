@@ -1,0 +1,122 @@
+# TRANCHE 64 -- trois advisories de LABEL absorbés dans la voie rapide (#22209).
+#
+# L'inventaire de la tranche 62 (`scripts/ci/fast_lane_gap_inventory.py`, PR
+# #33943) mesurait, sur `main` au 23/12/2026, **71 charges autonomes** : des
+# jobs de workflow qui réagissent encore a un `pull_request` ou a un `push`.
+# La tranche 63 en a absorbé deux (deux organes Python en lecture). Cette
+# tranche en absorbe **trois de plus** -- les trois advisories de LABEL dont
+# l'organe est deja un script Python du depot, donc rejouable tel quel par la
+# voie rapide :
+#
+#   - `paragraph-length-advisory.yml`  : paragraphes > 2000 caracteres ;
+#   - `twin-alignment-advisory.yml`    : alignement des carnets jumeaux ;
+#   - `notebook-link-render-check.yml` : liens des README de serie.
+#
+# Precedent : la tranche 27 a deja absorbe trois advisories de label
+# (`consecutive-code-cells-advisory.yml`, `mermaid-fill-color-advisory.yml`,
+# `markdown-table-guard.yml`) avec le meme geste et le meme delta declare.
+#
+# DELTA DE COMPORTEMENT DECLARE (le meme que la tranche 27) :
+# - le LABEL n'est plus pose ni retire par la voie rapide (elle ne sait pas
+#   poser de label) : le signal est le CORPS DU CHECK-RUN, qui porte le
+#   payload JSON de l'organe ;
+# - pour `twin-alignment-advisory.yml`, le `schedule:` (census du matin)
+#   RESTE dans le workflow : il mesure le corpus entier, la voie rapide ne
+#   couvre que les PR ;
+# - `paragraph-length` : l'organe est execute UNE FOIS PAR fichier modifie
+#   (la voie rapide itere sur les chemins actifs) au lieu d'une liste d'un
+#   bloc ; le verdict est le meme, la forme du payload change (un JSON par
+#   fichier) ;
+# - `notebook-link-render` : le workflow d'origine calculait le delta signe
+#   (PR moins main) dans le shell et le portait par un label ; la voie rapide
+#   publie le JSON brut de l'organe, qui contient les deux termes
+#   (`head_brut`, `base_brut`) -- le delta s'en deduit.
+#
+# Regles suivies garde par garde (memes principes que les tranches 61 et 63) :
+# - `name` est le nom de check-run du job d'origine, a l'octet pres : c'est la
+#   cle du portail (`scripts/pr_gate.py`) et des organes qui lisent les noms de
+#   checks ;
+# - `blocking` reproduit l'effet du job d'origine, jamais plus souple : les
+#   trois sont des advisories non bloquantes (`continue-on-error` / label) ;
+# - `paths` reproduit le declencheur retire, plus l'organe, le moteur et ce
+#   fichier : une PR qui change l'`argv` ou le `blocking` d'une garde la rejoue ;
+# - le declencheur `pull_request` du workflow d'origine est **retire** : la voie
+#   rapide REMPLACE le workflow, elle ne s'y ajoute pas.
+group: TRANCHE64
+guards:
+  -
+    # Longueur des paragraphes d'un `.md` : l'organe segmente le texte et
+    # signale les paragraphes > 2000 caracteres. Il est execute UNE FOIS PAR
+    # fichier modifie (`{changed_paths}` est substitue chemin a chemin) : le
+    # workflow d'origine passait la liste entiere en un appel.
+    # Le verdict porte sur les fichiers de la PR : c'est un DELTA borne au
+    # diff, et le placeholder `{changed_paths}` en est la preuve.
+    # L'organe sort toujours 0 (le workflow d'origine ne passait pas
+    # `--fail-on-findings`). Le moteur n'itere que sur les fichiers ACTIFS
+    # (les suppressions sont sautees, comme dans les workflows iteratifs
+    # d'origine) : aucun fichier supprime n'arrive a l'organe.
+    name: "Paragraph length > 2000 chars advisory (label, non-blocking)"
+    argv: ["python", "scripts/notebook_tools/detect_paragraph_length.py", "--json", "{changed_paths}"]
+    source: "paragraph-length-advisory.yml"
+    paths: ["**/*.md", "scripts/notebook_tools/detect_paragraph_length.py", ".github/workflows/paragraph-length-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche64.yaml"]
+    blocking: false
+    iterates_paths: true
+    diff_bounded: true
+    absorbed: true
+    iterate_paths: ["**/*.md"]
+    # Pre-controle : l'organe a son propre temoin (`--self-test`, qui tire un
+    # paragraphe de 3286 caracteres et exige qu'il soit signale). Un rc non
+    # nul est le verdict du garde, et le scan n'est pas execute -- un
+    # detecteur qui ne prouve pas qu'il tire ne doit pas rendre vert.
+    pre_argv: ["python", "scripts/notebook_tools/detect_paragraph_length.py", "--self-test"]
+  -
+    # Alignement des carnets jumeaux (FR/EN d'une meme serie) : l'organe
+    # compare le registre des jumeaux sur le DIFF de la PR (`--diff
+    # base...head`) et sort 0 quand il a mesure.
+    # rc 2 = l'organe n'a PU mesurer (incident, ou `--diff` mal forme) :
+    # conformity ni affirmee ni niee. La voie rapide le traite en `warn_rc`
+    # (rc 2 replie en neutre, jamais en echec), comme le workflow d'origine
+    # qui posait alors le label `twin-alignment-non-mesure` et sortait 0.
+    # Le `schedule:` du matin (census du corpus entier) RESTE dans le
+    # workflow : la voie rapide ne couvre que les PR.
+    name: "Twin alignment advisory (label, non-blocking)"
+    argv: ["python", "scripts/notebook_tools/check_twin_alignment.py", "--diff", "{base_ref}...HEAD", "--json"]
+    source: "twin-alignment-advisory.yml"
+    paths: ["scripts/notebook_tools/check_twin_alignment.py", "scripts/notebook_tools/rust_conformance.d/**", ".github/workflows/twin-alignment-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche64.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        2
+  -
+    # Liens des README de serie : l'organe classe chaque lien RENDU / BRUT /
+    # MANQUE sur les deux revisions comparees (`--compare-base` /
+    # `--compare-head`) et publie un JSON qui porte les DEUX termes -- le
+    # delta s'en deduit (le workflow d'origine le calculait dans le shell et
+    # le portait par un label signe).
+    # La base est l'ANCRE DU DELTA (`{merge_base}`, le point de branchement
+    # calcule par le moteur) et non la tete de `main` : l'organe fait un
+    # `git diff <base> <tete>` a DEUX points, donc la tete de `main` y
+    # imputerait a la PR l'avance de `main` elle-meme (le workflow d'origine
+    # calculait son `MERGE_BASE` pour exactement cela).
+    # La TETE est la tete de la PR (`{head_sha}`) et non `HEAD` : le job hote
+    # extrait la REF DE FUSION, ou `HEAD` contient aussi ce que `main` a recu
+    # depuis la naissance de la branche -- les carnets que `main` a recus
+    # seraient alors comptes CONTRE LA PR (revue du coordinateur sur #34043).
+    # La forme canonique est celle de `tranche61.yaml` : `{merge_base}` et
+    # `{head_sha}`, jamais `HEAD`.
+    # rc 2 = comparaison Git impossible : l'instrument n'a pas mesure, donc
+    # neutre (`warn_rc`), jamais un echec.
+    name: "check_notebook_link_render.py (advisory)"
+    argv: ["python", "scripts/notebook_tools/check_notebook_link_render.py", "--compare-base", "{merge_base}", "--compare-head", "{head_sha}"]
+    source: "notebook-link-render-check.yml"
+    paths: ["MyIA.AI.Notebooks/**/README.md", "scripts/notebook_tools/check_notebook_link_render.py", ".github/workflows/notebook-link-render-check.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche64.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        2
