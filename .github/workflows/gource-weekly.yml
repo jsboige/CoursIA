@@ -1,0 +1,107 @@
+name: Gource Weekly Film (scheduled)
+
+# Purpose
+# -------
+# Weekly regeneration of the Gource film of CoursIA's real Git history,
+# as requested by the maintainer (01/12 Concern: "Prevoir egalement de
+# notre cote une regeneration hebdomadaire par notre CI"; 24/12 coordinator
+# review: no workflow cites Gource, the film does not update itself).
+#
+# The film is NOT committed: ~290 MB per render. The render lands in
+# $RUNNER_TEMP and is published as a GitHub Actions artifact (90 days
+# retention) -- outside the repository, per the 12/12 mandate. The weekly
+# reading of the final frame (which branches bend, which stayed flat)
+# is tracked on #31751 and reads the artifact of the latest run.
+#
+# Input is guaranteed, not the byte: render-film.sh captures the log at
+# the checkout HEAD (full clone, fetch-depth 0) and renders headless
+# (xvfb + Mesa llvmpipe) with the shipped v5 settings (--dir-name-time
+# 0.3). The frozen-revision fingerprint check of render-film.sh does not
+# apply to a moving HEAD, so --allow-log-mismatch is passed knowingly:
+# the log is captured fresh in the same run, its hash is printed by the
+# script and archived with the film.
+#
+# permissions: contents: read only -- nothing is pushed, no branch is
+# created, no GITHUB_TOKEN event is emitted.
+
+on:
+  schedule:
+    # Mondays 05:07 UTC (off :00/:30, jitter discipline).
+    - cron: '07 05 * * 1'
+  workflow_dispatch:
+    inputs:
+      dir_name_time:
+        description: 'Seconds a directory name stays on screen (v5 shipped: 0.3)'
+        required: false
+        default: '0.3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gource-weekly-film
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DNT: ${{ inputs.dir_name_time || '0.3' }}
+    steps:
+      - name: Checkout (full history -- Gource needs every commit)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build and render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config curl \
+            libgl1-mesa-dev libglu1-mesa-dev libfreetype6-dev \
+            libpcre2-dev libglew-dev libglm-dev \
+            libboost-filesystem-dev libboost-system-dev \
+            libpng-dev libsdl2-dev libsdl2-image-dev \
+            xvfb ffmpeg
+
+      - name: Build patched Gource 0.53
+        run: |
+          bash MyIA.AI.Notebooks/GenAI/Vibe-Coding/assets/gource/build-gource.sh "$HOME/gource-0.53-labels"
+          echo "GOURCE_BIN=$HOME/gource-0.53-labels/bin/gource" >> "$GITHUB_ENV"
+
+      - name: Capture and render the weekly film
+        run: |
+          stamp=$(date -u +%Y-%m-%d)
+          mkdir -p "$RUNNER_TEMP/gource-weekly"
+          # render-film.sh must run inside the clone (have_repo + worktree
+          # capture); outputs go to $RUNNER_TEMP via absolute paths.
+          cd "$GITHUB_WORKSPACE"
+          bash "$GITHUB_WORKSPACE/MyIA.AI.Notebooks/GenAI/Vibe-Coding/assets/gource/render-film.sh" \
+            --all --headless \
+            --rev "$(git rev-parse HEAD)" \
+            --log "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.log" \
+            --out "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.mp4" \
+            --boxes "$RUNNER_TEMP/gource-weekly/boxes-weekly-${stamp}.tsv" \
+            --dir-name-time "$DNT" \
+            --gource "$GOURCE_BIN" \
+            --allow-log-mismatch
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          # Final frame: the weekly reading (#31751) starts from it.
+          ffmpeg -y -v error -sseof -1 -i "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.mp4" \
+            -frames:v 1 "$RUNNER_TEMP/gource-weekly/last-frame-${stamp}.png"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=nb_read_frames,width,height \
+            -show_entries format=duration,size -of default=nw=1 \
+            "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.mp4"
+
+      - name: Publish film, log, boxes and final frame (outside the repo)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gource-weekly-${{ env.STAMP }}
+          path: |
+            ${{ runner.temp }}/gource-weekly/gource-weekly-${{ env.STAMP }}.mp4
+            ${{ runner.temp }}/gource-weekly/gource-weekly-${{ env.STAMP }}.log
+            ${{ runner.temp }}/gource-weekly/boxes-weekly-${{ env.STAMP }}.tsv
+            ${{ runner.temp }}/gource-weekly/last-frame-${{ env.STAMP }}.png
+          retention-days: 90
