@@ -134,3 +134,82 @@ def test_orphan_closing_tag_does_not_open_a_block():
     cleaned = clean_response(reply)
     assert "DSML" not in cleaned
     assert cleaned == "Lemmes enregistres.\nPuis la preuve."
+
+
+def test_erreurs_fournisseur_sont_des_echecs_et_non_des_reponses():
+    """Une erreur textuelle du proxy ne doit pas contaminer l'historique."""
+    import asyncio
+    from types import SimpleNamespace
+
+    import pytest
+
+    from lean09_sk.orchestration import ProofAgentGroupChat
+    from lean09_sk.state import ProofState
+
+    error = "[Error: The model returned an empty response (finish_reason: stop). Please retry.]"
+    histories = []
+
+    class Agent:
+        async def invoke(self, history):
+            histories.append([str(message) for message in history.messages])
+            yield SimpleNamespace(content=error)
+
+    state = ProofState(max_iterations=2)
+    chat = ProofAgentGroupChat(
+        agents={"SearchAgent": Agent(), "TacticAgent": Agent()}, state=state
+    )
+    with pytest.raises(RuntimeError, match="aucun tour"):
+        asyncio.run(chat._run_sk("Prouver une egalite", verbose=False))
+    assert state.iteration_count == 2
+    assert all(error not in str(history) for history in histories)
+
+
+def test_reponse_suivante_conservee_apres_erreur_fournisseur():
+    """Une erreur isolée ne doit pas masquer la réponse du tour suivant."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from lean09_sk.orchestration import ProofAgentGroupChat
+    from lean09_sk.state import ProofState
+
+    error = "[Error: The model returned an empty response (finish_reason: stop).]"
+    histories = []
+
+    class Agent:
+        def __init__(self, response):
+            self.response = response
+
+        async def invoke(self, history):
+            histories.append([str(message) for message in history.messages])
+            yield SimpleNamespace(content=self.response)
+
+    state = ProofState(max_iterations=2)
+    chat = ProofAgentGroupChat(
+        agents={"SearchAgent": Agent(error), "TacticAgent": Agent("Analyse en cours.")},
+        state=state,
+    )
+    assert asyncio.run(chat._run_sk("But", verbose=False)) == "Preuve non trouvee"
+    assert state.iteration_count == 2
+    assert error not in str(histories[1])
+    assert chat.history[-1]["response"] == "Analyse en cours."
+
+
+def test_erreur_execution_non_rejouee_par_run(monkeypatch):
+    """Une erreur de session n'est pas une erreur de boucle asyncio."""
+    import pytest
+
+    from lean09_sk.orchestration import ProofAgentGroupChat
+    from lean09_sk.state import ProofState
+
+    chat = ProofAgentGroupChat(agents={}, state=ProofState())
+    chat.use_sk = True
+    calls = []
+
+    async def fail(*args, **kwargs):
+        calls.append(1)
+        raise RuntimeError("erreur fournisseur")
+
+    monkeypatch.setattr(chat, "_run_sk", fail)
+    with pytest.raises(RuntimeError, match="erreur fournisseur"):
+        chat.run("but", verbose=False)
+    assert len(calls) == 1
