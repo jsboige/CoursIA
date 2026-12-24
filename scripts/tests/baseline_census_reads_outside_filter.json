@@ -1202,6 +1202,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_lane_claim_locked_requires_closing_ref.py",
+      "path": "docs/reference/kernels-runtime.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_lean_cache_key_manifest.py",
       "path": ".github/actions/lean-build/action.yml",
       "resolution": "racine"
