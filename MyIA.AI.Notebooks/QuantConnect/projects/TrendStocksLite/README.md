@@ -38,7 +38,7 @@ Le protocole #21594 a été écrit avant le premier backtest, sur le modèle de 
 | Codée, 2015-01-02 → 2024-12-31 | 2516 | 1,217 | 0,786 | 0,802 | 0,0276 / 0,0575 | **INCONCLUSIVE** |
 | Hors échantillon, 2025-01-02 → 2026-07-22 | 388 | −0,120 | 1,063 | 1,180 | 0,71 / 0,71 | **NO BEATS** |
 
-La règle annoncée exige une avance significative face **aux deux témoins**, avec une valeur de p corrigée inférieure à 0,05 au test de Ledoit-Wolf. Sur la première période, le premier seuil est franchi et le second manqué de peu. Le résultat reste donc indécis. Sur la période suivante, le Sharpe de la stratégie passe sous celui de SPY. C’est le critère de `NO BEATS`. Aucun écart n’y est significatif. La demande allait jusqu’au 20 octobre 2026, mais le service limitait l’historique aux données antérieures d’environ 90 jours. Les 388 séances disponibles réduisent la puissance du test.
+La règle annoncée exige une avance significative face **aux deux témoins**, avec une valeur de p corrigée inférieure à 0,05 au test de Ledoit-Wolf. Sur la première période, le premier seuil est franchi et le second manqué de peu. Le résultat reste donc indécis. Sur la période suivante, le Sharpe de la stratégie passe sous celui de SPY. C’est le critère de `NO BEATS`. Aucun écart n’y est significatif. La demande allait jusqu’au 20 octobre 2026, mais le service limitait l’historique aux données antérieures d’environ 90 jours. Les 388 séances disponibles réduisent la puissance du test. Aucun paramètre n’a été réglé sur cette période hors échantillon.
 
 ### Que reste-t-il de l’avance sans les filtres ?
 
