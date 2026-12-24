@@ -16871,9 +16871,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb,df1e8110,c
 // relancer FP. La convergence tient-elle ? ( conjecture : oui pour somme nulle 2-j ).
 object exo3Result = null;  // TODO etudiant : string/bool verdict attendu
 Console.WriteLine(exo3Result == null ? ""Exercice a completer"" : exo3Result);",,,,,,,,55727ef26722298e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,a0288283c72fda00,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,65ab9b665cb3e346,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
 
-**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Piste 17b >>](GameTheory-17-MultiAgent-RL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) | [Capstone 03c >>](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
+**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Piste 17b >>](MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) | [Capstone 03c >>](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
 
 ## Self-Play, NFSP et PSRO
 
@@ -16892,7 +16892,7 @@ Ce notebook explore l'intersection entre la théorie des jeux et l'apprentissage
 
 ### Duree estimee : 55 minutes
 
-***",,,,,,,,a0288283c72fda00,,,,,,,,,,,,,,,
+***",,,,,,,,65ab9b665cb3e346,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,eb2cd592,markdown,fr,96a148a55e98c514,"## 1. Defis du Multi-Agent RL
 
 ### 1.1 Pourquoi le MARL est difficile
@@ -149293,7 +149293,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb,f2399fa7,markdown,fr,b16ef8fcb20d9ba0,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb,f2399fa7,markdown,fr,8d0414b39799df06,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -149340,8 +149340,8 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.i
 **Carnets voisins.**
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
-- [GameTheory-17b — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,b16ef8fcb20d9ba0,,,,,,,,,,,,,,,
+- [MultiAgentRL-01 — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,8d0414b39799df06,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,d0b57ac9,markdown,fr,668884058bce44a6,"# GameTheory 16j — Screening et loyer d'information
 
 **Objectifs** : calculer les contrats, vérifier l’auto-sélection et décomposer le coût du screening.
@@ -149619,7 +149619,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,f2399fa7,markdown,fr,b16ef8fcb20d9ba0,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb,f2399fa7,markdown,fr,8d0414b39799df06,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -149666,8 +149666,8 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.i
 **Carnets voisins.**
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
-- [GameTheory-17b — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,b16ef8fcb20d9ba0,,,,,,,,,,,,,,,
+- [MultiAgentRL-01 — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,8d0414b39799df06,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-00,markdown,fr,badf9b20d4d4fa70,"# GameTheory 16j — Screening et loyer d'information
 
 **Série** : GameTheory — jumeau Rust du carnet Python
@@ -150023,7 +150023,7 @@ C'est le fondement des mécanismes de §16 (conception de mécanismes) : tout co
 - **Le coût croît de façon concave** avec l'écart de type : de `0.042` pour `θ_H = 1.25` à `0.100` pour `θ_H = 3.00`.
 
 **Réserve de portée.** Les valeurs sont calculées sous les paramètres posés au §1 (production linéaire `V = θa`, coût d'effort `a²/(2θ)`, `p_H = 0.5`) : le partage loyer/distorsion en est une **conséquence**, pas une loi générale. La réponse à l'exercice 3 — le seuil où loyer et distorsion s'égalisent — est précisément l'endroit où ce partage bouge.",,,,,,,,f9d91f07a91d4f0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-23,markdown,fr,b16ef8fcb20d9ba0,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,cell-23,markdown,fr,8d0414b39799df06,"## Vérifiez votre compréhension
 
 1. Qui paie et qui reçoit le loyer d'information ?
 
@@ -150070,8 +150070,8 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipy
 **Carnets voisins.**
 
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : conception de mécanismes, principe de révélation, et les bornes que le théorème d'impossibilité pose à toute promesse d'incitation.
-- [GameTheory-17b — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
-- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,b16ef8fcb20d9ba0,,,,,,,,,,,,,,,
+- [MultiAgentRL-01 — Asymmetric Information](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) -- la famille voisine qui traite l'asymétrie d'information hors du cadre des mécanismes.
+- [GameTheory-16l — Capstone Choix social](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) -- le capstone qui assemble les pièces du choix social.",,,,,,,,8d0414b39799df06,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb,5a807a6b,markdown,fr,8c7d561f7ab7d1d9,"# GameTheory 16k — Théorie des enchères : le prix mesuré de l'information
 
 **Objectifs** : analyser la vérité, les revenus et la réserve optimale ; comparer deux formats.
@@ -155260,17 +155260,17 @@ Ces trois références ne sont pas incluses dans le dépôt (droits d'édition) 
 sont citées, et la formulation du programme linéaire est une reconstitution
 classique, pas une copie de code.
 ",,,,,,,,31eebafad4a49094,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-Python.ipynb,40ea382a,markdown,fr,0b40c57727e8673a,"## Navigation
+MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-Python.ipynb,40ea382a,markdown,fr,c8affdac5d8fb65f,"## Navigation
 
 - Suivant dans le bloc 18-22 : [Carnet 22 — Jeux stochastiques (Shapley)](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb)
-- Version C# (parité) : [GameTheory-17e — Persuasion bayésienne (C#)](MultiAgentRL-04-Bayesian-Persuasion-CSharp.ipynb)",,,,,,,,0b40c57727e8673a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-CSharp.ipynb,cell-000,markdown,fr,b8099acc4565fc7e,"# Du marché au bilan : le pont théorie des jeux ↔ théorie de la décision
+- Version C# (parité) : [MultiAgentRL-04 — Persuasion bayésienne (C#)](MultiAgentRL-04-Bayesian-Persuasion-CSharp.ipynb)",,,,,,,,c8affdac5d8fb65f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-CSharp.ipynb,cell-000,markdown,fr,2e9dcadc83bc2e65,"# Du marché au bilan : le pont théorie des jeux ↔ théorie de la décision
 
 > **Navigation** : [GameTheory-17](GameTheory-17-MultiAgent-RL-Python.ipynb) · | [jumeau Python](MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb)
-> [GameTheory-17b](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) (prérequis direct) ·
+> [MultiAgentRL-01](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) (prérequis direct) ·
 > ce carnet est la **face assureur** de 17b.
 
-[GameTheory-17b](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) a établi la **vue
+[MultiAgentRL-01](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) a établi la **vue
 marché** de l'information asymétrique : qui contracte avec qui, à quel prix
 d'équilibre — point fixe d'Akerlof, signal de Spence, menu séparateur de
 Rothschild–Stiglitz, anticipation de Wilson/Miyazaki. Ce carnet relit **les
@@ -155291,7 +155291,7 @@ tranche de la série actuarielle *DecisionTheory* (prime, crédibilité, ruine,
 valeur d'information — carnets DecPyMC référencés par concept).
 
 **Prérequis** : 17b (contrats, types, menus) ; notions de Poisson et
-d'espérance conditionnelle.",,,,,,,,b8099acc4565fc7e,,,,,,,,,,,,,,,
+d'espérance conditionnelle.",,,,,,,,2e9dcadc83bc2e65,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-CSharp.ipynb,cell-001,code,fr,3515a0e68a5c15d7,"using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -155791,13 +155791,13 @@ une perte stricte et sûre.
 ### Parité numérique
 
 Les assertions des sections contrat, chargement, crédibilité et information comparent les calculs aux références, avec les tolérances déclarées dans le code ; leurs écarts maximaux sont conservés dans `ecarts`. Les écarts de simulation sont affichés dans la section ruine : les trajectoires .NET ne sont pas les tirages NumPy et ne constituent donc pas une reproduction de ceux-ci.",,,,,,,,2eba36fdf07df5c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb,4989af98,markdown,fr,1612c2bbe5ba8149,"# Du marché au bilan : le pont théorie des jeux ↔ théorie de la décision
+MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb,4989af98,markdown,fr,fda7738be15a44ff,"# Du marché au bilan : le pont théorie des jeux ↔ théorie de la décision
 
 > **Navigation** : [GameTheory-17](GameTheory-17-MultiAgent-RL-Python.ipynb) · | [jumeau C#](MultiAgentRL-05-Market-to-Balance-Sheet-CSharp.ipynb)
-> [GameTheory-17b](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) (prérequis direct) ·
+> [MultiAgentRL-01](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) (prérequis direct) ·
 > ce carnet est la **face assureur** de 17b.
 
-[GameTheory-17b](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) a établi la **vue
+[MultiAgentRL-01](MultiAgentRL-01-Asymmetric-Information-Python.ipynb) a établi la **vue
 marché** de l'information asymétrique : qui contracte avec qui, à quel prix
 d'équilibre — point fixe d'Akerlof, signal de Spence, menu séparateur de
 Rothschild–Stiglitz, anticipation de Wilson/Miyazaki. Ce carnet relit **les
@@ -155818,7 +155818,7 @@ tranche de la série actuarielle *DecisionTheory* (prime, crédibilité, ruine,
 valeur d'information — carnets DecPyMC référencés par concept).
 
 **Prérequis** : 17b (contrats, types, menus) ; notions de Poisson et
-d'espérance conditionnelle.",,,,,,,,1612c2bbe5ba8149,,,,,,,,,,,,,,,
+d'espérance conditionnelle.",,,,,,,,fda7738be15a44ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb,c4875dda,code,fr,03e70f8ed19b3a46,"from __future__ import annotations
 
 from dataclasses import dataclass

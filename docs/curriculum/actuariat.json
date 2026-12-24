@@ -52,7 +52,7 @@
       "notebooks": [
         "GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
         "GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb",
-        "GameTheory/GameTheory-17-MultiAgent-RL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb"
+        "GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb"
       ]
     }
   ],
