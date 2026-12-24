@@ -296,7 +296,7 @@ def scan_broken_nav(notebooks) -> list:
     """Scanne tous les notebooks du set et rapporte les 404 de nav.
 
     Les liens casses du Z3-08 sweep d'origine (un seul exemple fondateur :
-    `Z3-01b-Style-Declaratif-Linq` pointe depuis Z3-08 sans exister dans la
+    `Z3-01b-Style-Declaratif-Linq-Python` pointe depuis Z3-08 sans exister dans la
     serie Python) etaient ajustes par un organe dedie Z3-only -- doublon
     structurel de check_notebook_navlinks.py, qui couvrait deja le 404
     universel sans discrimination nav. La discrimination nav est ce qui
@@ -429,7 +429,7 @@ def is_artifact(nb_path: Path) -> bool:
 
     La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
     mesure du 2026-11-29) : motif de NOM etroit, jamais une liste de noms.
-    `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+    `Texte-03-Structured_Outputs-Python` (carnet de cours) n'est PAS un artefact.
     """
     return ARTIFACT_RE.search(nb_path.stem) is not None
 

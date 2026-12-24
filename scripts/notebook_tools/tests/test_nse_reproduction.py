@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from nse_reproduction import (
     EXPECTED_AXIOM_DECLARATIONS,
     PERMITTED_AXIOMS,
+    WslReader,
     axiom_evidence_verified,
     parse_axiom_declarations,
     parse_axioms,
@@ -277,3 +282,33 @@ class TestComparatorRecord:
         assert result["ended_utc"] == "2026-09-13T00:00:13Z"
         assert result["stdout_sha256"] == "b" * 64
         assert result["stderr_sha256"] == "c" * 64
+
+
+def _lecture(systeme, sortie):
+    with mock.patch("platform.system", return_value=systeme), \
+         mock.patch("subprocess.run", **sortie) as run:
+        return WslReader().run("true"), run.call_args.args[0]
+
+
+class TestShellSelonPlateforme:
+    @pytest.mark.parametrize("systeme,commande", [
+        ("Linux", ["bash", "-lc", "true"]),
+        ("Darwin", ["bash", "-lc", "true"]),
+        ("Windows", ["wsl", "-e", "bash", "-lc", "true"]),
+    ])
+    def test_commande(self, systeme, commande):
+        sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout="ok", stderr="")
+        assert _lecture(systeme, {"return_value": sortie}) == ("ok", commande)
+
+    def test_shell_natif_absent_ne_cherche_pas_wsl(self):
+        def sans_wsl(args, **kwargs):
+            raise FileNotFoundError(args[0])
+
+        with pytest.raises(FileNotFoundError, match="bash"):
+            _lecture("Linux", {"side_effect": sans_wsl})
+
+    def test_code_retour_non_nul_nomme_ce_qui_manque(self):
+        sortie = subprocess.CompletedProcess(
+            args=[], returncode=128, stdout="", stderr="cannot change to 'nse-15400'")
+        with pytest.raises(RuntimeError, match=r"bash .*rc=128.*nse-15400"):
+            _lecture("Linux", {"return_value": sortie})

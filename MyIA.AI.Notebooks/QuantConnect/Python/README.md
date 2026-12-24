@@ -25,6 +25,20 @@ Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://githu
 
 Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis cinq expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-46).
 
+### Reconstituer une journée de la stratégie
+
+Pour apprendre l’API de LEAN, choisissez une date et un titre. Suivez ce titre depuis la constitution de l’univers jusqu’au relevé des transactions. Vous rencontrerez plusieurs dates que le tableau final du backtest tend à confondre.
+
+| Moment | Question à poser au programme | Carnet à ouvrir |
+|---|---|---|
+| Constitution de l’univers | Le titre était-il admissible avec les informations publiées ce jour-là ? | [Filtrage des actifs](QC-Py-05-Universe-Selection-Python.ipynb) |
+| Calcul du signal | Quelles barres étaient terminées ? Sur quelle fenêtre l’indicateur était-il prêt ? | [Indicateurs](QC-Py-11-Technical-Indicators-Python.ipynb) |
+| Construction de la position | Le signal modifie-t-il la direction, le poids du titre ou la couverture d’un risque déjà pris ? | [Allocation](QC-Py-10-Risk-Portfolio-Management-Python.ipynb) et [couverture](QC-Py-08b-Hedging-All-Weather-Python.ipynb) |
+| Transmission et exécution | Que se passe-t-il entre l’envoi de l’ordre et la mise à jour des positions si le cours limite n’est pas atteint ? | [Types d’ordres](QC-Py-09-Order-Types-Python.ipynb) |
+| Évaluation | Quels frais, quelles pertes et quel temps d’exposition le résultat agrège-t-il ? | [Analyse](QC-Py-12-Backtesting-Analysis-Python.ipynb) et [validité du test](QC-Py-12b-Backtest-Validity-Python.ipynb) |
+
+Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dépêche peut décrire un événement antérieur à sa publication. Une étiquette construite avec le rendement du lendemain ne devient disponible que le lendemain. Lors du découpage en fenêtres, vérifiez la date de disponibilité de la **dernière étiquette d’entraînement** autant que celle de la première prédiction.
+
 ## Parcours principal — lecture guidée et prérequis
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
@@ -129,6 +143,27 @@ L'organ LLM des carnets (`gpt-5.6-luna`) est jugé contre un **étalon indépend
 
 Le témoin négatif porte le sens de la mesure : le même modèle, question nue, s'effondre de 92,1 % à 25,0 % (46 réponses sur 50 sans nombre). L'étalon mesure donc la compétence du pipeline — rôle, contexte, format — et non la question seule. À protocole identique, `luna` (92,1 %) est deux fois plus efficace que `sonnet` (47,7 %) sur l'extraction numérique de 10-K. Tolérance relative de 1 %, déclarée et non implicite.
 
+### Retrouver les étapes d’une stratégie dans les carnets spécialisés
+
+Si vous reprenez un ancien support, le suffixe `-Python` précise souvent simplement la langue. En revanche, la couverture, la gestion du risque et les applications des modèles prédictifs ont été réparties pour que l’on puisse s’arrêter à chaque décision.
+
+- **Allouer puis couvrir.** Le [08](QC-Py-08-Multi-Asset-Strategies-Python.ipynb) s’arrête aux corrélations et à l’allocation. Le [08b](QC-Py-08b-Hedging-All-Weather-Python.ipynb) examine la protection par option de vente, le tunnel, les contrats à terme et le portefeuille All Weather. Pour comparer les protections, faites apparaître leur coût pendant les périodes où le marché monte.
+- **De la position au portefeuille.** Le [10](QC-Py-10-Risk-Portfolio-Management-Python.ipynb) dimensionne une position et ses ordres de protection. Dans [10b](QC-Py-10b-Portfolio-Risk-Controls-Python.ipynb), plusieurs positions raisonnables prises isolément peuvent engager le portefeuille sur le même risque. Examinez les plafonds d’exposition, la baisse depuis le dernier maximum et l’ajustement à la volatilité. [10c](QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb) assemble les contrôles avec les modèles de risque de LEAN.
+- **D’une prévision à l’ordre.** Le [20](QC-Py-20-ML-Regression-Prediction-Python.ipynb) évalue des régressions. Les deux détours suivants traduisent la prévision en signal et mettent les modèles à l’épreuve sur des signaux connus. [21](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) travaille les poids, de Markowitz à la parité hiérarchique des risques. [21b](QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) montre comment les fournir au moteur. L’intégration du calcul ne suffit pas à valider la stratégie.
+- **Changer d’horizon.** Après DLinear en [22](QC-Py-22-Deep-Learning-LSTM-Python.ipynb), [22b](QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) traite TimeMixer, sa comparaison et son intégration. Pour PatchTST et iTransformer, allez directement au [23b](QC-Py-23b-PatchTST-iTransformer-Python.ipynb).
+
+### Refaire l’expérience de prévision dans QuantBook
+
+Les [carnets de recherche associés au cours](research/README.md) prolongent les chapitres 19 et 22. En [classification](research/QC-Py-Research-01-Classification-Python.ipynb), retrouvez dans l’historique SPY le dernier cours utilisé pour construire chaque indicateur et le premier cours employé pour juger la prévision. Avec le [réseau LSTM](research/QC-Py-Research-02-LSTM-Python.ipynb), refaites le contrôle sur des séquences entières. Où s’arrête la fenêtre qui a servi à ajuster la normalisation ? Avant de confier le modèle à une stratégie, gardez une entrée témoin pour vérifier que sa prédiction est identique après sauvegarde et rechargement.
+
+Pour travailler sans QuantBook, consultez les [recherches autonomes](../research/README.md). Elles indiquent leurs propres sources de données. Le statut d’un calcul local et celui d’un backtest cloud se lisent séparément.
+
+### Du signal simulé au test sur les marchés
+
+La [régression de signaux](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) apprend à traduire une prévision numérique en décision. Le [banc de comparaison](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) permet un détour essentiel. On choisit soi-même si les données contiennent une relation exploitable. Sur une marche aléatoire, quel mécanisme ferait apparaître une victoire de temps en temps ? Lorsque l’on injecte un signal, à quelle intensité chaque modèle le retrouve-t-il ?
+
+Suivez les fenêtres successives, les graines et le test de Diebold-Mariano. Dans le cas simulé à signal fort, la forêt passe les conditions conjointes retenues et le réseau échoue. Pour comprendre cet écart, comparez les erreurs fenêtre par fenêtre avant d’examiner la performance cumulée. Les [recherches sur données de marché](../research/README.md) enlèvent précisément ce confort expérimental. On ignore désormais si le signal est présent.
+
 ## Sous-série — stratégies Cloud (QC-Py-Cloud-*)
 
 Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : ils documentent des stratégies complètes, souvent issues de projets étudiants anonymisés, dont le backtest vit sur la plateforme et non dans le carnet. Chacun indique dans son en-tête s'il est un document de backtest (markdown seul) ou un carnet exécutable.
@@ -139,17 +174,17 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 02 | [Classification ML](QC-Py-Cloud-02-ML-Classification-Python.ipynb) | Classification de texte et sentiment |
 | 03 | [Parité de risque](QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | Risk parity |
 | 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) | Risk parity composite |
-| 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) | Mean reversion |
+| 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-04-MeanReversion-Rust.ipynb) | Mean reversion |
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
 | 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | Statistical arbitrage par composantes principales |
 | 07 | [CNN temporel](QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | Prédiction de direction (livre, ch. 6) |
-| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) | Sélection multi-facteurs fondamentaux |
-| 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) | Le paradoxe du taux de réussite élevé |
+| 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-08-ValueFactor-ZScore-Rust.ipynb) | Sélection multi-facteurs fondamentaux |
+| 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-09-OptionWheel-Rust.ipynb) | Le paradoxe du taux de réussite élevé |
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
 | 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
 | 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | Rotation sectorielle et momentum multi-actifs |
-| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) | Volatility targeting |
-| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) | Dual momentum |
+| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | Volatility targeting |
+| 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | Dual momentum |
 
 ## État d'exécution — audit daté
 
@@ -264,9 +299,9 @@ Chaque figure est extraite des sorties réelles d'un carnet et replacée au plus
 
 <p align="center"><a href="QC-Py-19-ML-Supervised-Classification-Python.ipynb"><img src="assets/readme/quantpy19-walkforward.png" width="540" alt="Validation walk-forward d'un classifieur supervisé : deux sous-graphiques empilés sur 14 mois (2023-03 → 2024-05). Haut — accuracy par fold (bar chart bleu, axe Y = 0.0 → 1.0, axe X = 1 → 14) avec des lignes horizontales de référence : Mean Accuracy = 0.874 (rouge pointillés, performance moyenne élevée) et Random Baseline = 0.5 (gris pointillés, baseline 50/50). Distribution hétérogène : folds 5/6/10/11 ≈ 1.0 (excellents), folds 7 ≈ 0.50 (le plus mauvais, à peine au-dessus du random), folds 3/9 ≈ 0.65 (sous-performances ponctuelles). Bas — accuracy cumulée au fil du temps (courbe bleue pleine, aire bleu clair sous la courbe), démarrant à 1.0 puis convergeant vers ~0.87 sur 14 mois malgré les folds médiocres. Démontre la stabilité OOS du modèle (accuracy cumulée reste > 0.85)."></a></p>
 
-**[32 — L'agent qui apprend à trader.](QC-Py-32-RL-DQN-Trading-Python.ipynb)** Le deep reinforcement learning entraîne un agent par essais et erreurs : chaque épisode ajuste sa politique pour maximiser la récompense cumulée. La courbe des récompenses par épisode montre la transition de l'exploration vers l'exploitation — le moment où l'agent cesse de tâtonner et commence à exploiter ce qu'il a appris.
+**[32 — L'agent qui apprend à trader.](QC-Py-32-RL-DQN-Trading-Python.ipynb)** Le deep reinforcement learning entraîne un agent par essais et erreurs : chaque épisode ajuste sa politique pour maximiser la récompense cumulée. La courbe des récompenses par épisode montre la transition de l'exploration vers l'exploitation — le moment où l'agent cesse de tâtonner et commence à exploiter ce qu'il a appris. Elle ne suffit pas à juger l'agent : dans cette exécution, la récompense d'entraînement décolle après l'épisode 110, alors que le ratio de Sharpe sur les données de validation s'effondre. C'est la validation qui choisit le modèle, et elle garde celui de l'épisode 80.
 
-<p align="center"><a href="QC-Py-32-RL-DQN-Trading-Python.ipynb"><img src="assets/readme/quantpy32-dqn-training.png" width="560" alt="Entraînement DQN (Deep Q-Network) sur trading : quatre sous-graphiques en grille 2×2 sur 200 épisodes. Haut-gauche — reward par épisode (axe Y = -75 à +150), courbe bleue brute très volatile + moyenne mobile MA-10 rouge qui passe de -65 (épisodes 0-100) à ~+50 (épisodes 175-190) — convergence finale vers reward positif. Haut-droite — loss Huber (axe Y = 0.00 à 0.06), courbe brute + moyenne mobile MA-50 rouge en cloche centrée sur l'épisode 175 (explosion temporaire de la loss = transition de phase exploration → exploitation). Bas-gauche — Sharpe Ratio sur 10 évaluations (axe Y = -7 à +1), chute à -6.8 vers l'évaluation 3, remonte progressivement vers 0.05 à l'évaluation 9 ; ligne horizontale pointillée verte Target 0.7 en haut. Bas-droite — résumé textuel « Resume Meilleur Modele » : Meilleur Épisode = 40, Val Sharpe = 0.683, Val Return = +50.1 %, Epsilon final = 0.050, Buffer size = 100 000, Total steps = 1 113 615. Démontre l'apprentissage par renforcement profond appliqué au trading : convergence tardive (épisode 175+), drawdown intermédiaire sévère (Sharpe -6.8), compromis exploration/exploitation (epsilon final 0.05)."></a></p>
+<p align="center"><a href="QC-Py-32-RL-DQN-Trading-Python.ipynb"><img src="assets/readme/quantpy32-dqn-training.png" width="560" alt="Entraînement d'un agent DQN (Deep Q-Network) sur 200 épisodes, en quatre graphiques. Haut-gauche — récompense par épisode : la moyenne mobile sur 10 épisodes (rouge) reste vers -68 jusqu'à l'épisode 110, puis monte et oscille entre -28 et +107. Haut-droite — perte de Huber : la moyenne mobile sur 50 épisodes culmine vers 0,0195 autour de l'épisode 70, puis redescend sous 0,009. Bas-gauche — ratio de Sharpe sur les données de validation, dix évaluations : environ +0,4 pour les quatre premières, puis une chute entre -1,3 et -4,6, et +0,43 à la dernière ; la cible de 0,7 annoncée en légende n'est jamais atteinte. Bas-droite — résumé du meilleur modèle : épisode 80, Sharpe de validation 0,457, rendement de validation +19,7 %, epsilon final 0,050. La récompense d'entraînement monte au moment où le Sharpe de validation s'effondre : le meilleur modèle est celui d'avant la montée."></a></p>
 
 ## Installation — pratique, tous niveaux
 

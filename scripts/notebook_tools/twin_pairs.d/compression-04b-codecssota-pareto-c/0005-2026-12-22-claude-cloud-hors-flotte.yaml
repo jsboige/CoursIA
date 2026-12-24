@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 04bcdd9bf8e96d37d3dc9dc0eb91cdebc5da1e66
+csharp_sha: 48d5bc91e648051aec9fc87308dc4516c53d67f0
+content_python_sha: 6027682db79f0dbaa8f7e408cc7b3afdef32ade4e3a903f3ea70494ad785d40e
+content_csharp_sha: fc61a1fb6b168c9d7fc07391d5ab8b988074e4f949e1388783effcf87cd1e7b9
+reason: Moteur zstd du côté C# remplacé par un portage géré, taux et empreintes du
+  texte égaux à ceux du carnet Python
+audit_kind: manual

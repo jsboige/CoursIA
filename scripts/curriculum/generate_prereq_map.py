@@ -117,12 +117,29 @@ CHAPTERS = (
 
 
 def chapter_of(repo_path: str) -> str:
-    """Plage d'un carnet, d'après le numéro qui préfixe son nom de fichier."""
+    """Plage d'un carnet, d'après le numéro qui identifie son rang dans la série.
+
+    Deux formes de nom coexistent : l'ancienne, où le rang préfixe le nom
+    (`01_Linq2Z3_Intro.ipynb`), et celle du canon #16231, où le préfixe de
+    série précède le rang (`Linq2Z3-01-Intro-CSharp.ipynb`). Le rang est donc
+    cherché comme le PREMIER jeton entier du nom, quel que soit le séparateur :
+    lire le début du nom ne reconnaît plus qu'un jeton entier (le nom canonique
+    commence par le préfixe de série), et les carnets renommés disparaissaient
+    alors de la carte -- ils n'étaient ni dans une plage ni dans un nœud.
+    Règle valable pour le seul pilote z3-linq2z3 : tout autre pilote doit
+    re-vérifier CHAPTERS, car le premier jeton entier d'une série à
+    sous-numérotation (Audio-02-01-…) n'est pas le rang dans la sous-série.
+    """
     base = nb_base(repo_path)
-    head = base.split("_", 1)[0]
-    if not head.isdigit():
+    if base.endswith(".ipynb"):
+        base = base[: -len(".ipynb")]
+    number = 0
+    for token in base.replace("-", "_").split("_"):
+        if token.isdigit():
+            number = int(token)
+            break
+    if not number:
         return ""
-    number = int(head)
     for key, _label, upper in CHAPTERS:
         if number <= upper:
             return key

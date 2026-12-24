@@ -63,7 +63,7 @@ Cette section regroupe les notebooks pratiques énumérés ci-dessous (Qdrant en
 | 09 | [RAG-09-KernelMemory-Multimodal-Python.ipynb](RAG-09-KernelMemory-Multimodal-Python.ipynb) | **Python** — La frontière modale du service KM OSS, mesurée : corpus polarisé par modalité (PDF réel, textes, schéma PNG) — le PNG est accepté (202) mais son pipeline **stand silencieusement** à l'extraction (zéro record), plafond documenté ; puis le pont vision : un modèle de vision décrit l'image, la description est ingérée, et la mesure avant/après montre les termes propres à l'image (`capteur impairfaux`) passant de miss à hit avec citations | Recherche | [04 - Incidents et leçons](docs/04-Incidents-et-Lecons.md) |
 | 10 | [RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb](RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb) | **Python** — Le RAG visuel **sans OCR ni description intermédiaire** : les 446 pages des decks de slides du dépôt embeddées par SigLIP multilingue dans un espace joint image-texte, interrogées en français, recall@k et MRR mesurés par classe de requête contre une baseline couche-texte — l'écart des requêtes visuelles rendu visible | Recherche | [11 - Alignement cross-modal](RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb) |
 | 11 | [RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb](RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb) | **Python** — Sur 72 paires synthétiques image-légende, comparer voisins mutuels de SigLIP et CKA entre encodeurs, avec contrôle brouillé et plafond lié au contenu des légendes ; la pente de convergence attendue ne se manifeste pas sur ce corpus hors distribution | Recherche | [10 - RAG visuel, embedding joint](RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb) |
-| 12 | [RAG-12-Redaction-Rapport-STORM-Python.ipynb](RAG-12-Redaction-Rapport-STORM-Python.ipynb) | **Python** — Le pipeline [STORM](https://arxiv.org/abs/2402.14207) parcouru en classes : perspectives, conversation simulée, plan et article poli lus dans leurs artéfacts ; le même runner rejoué sur la documentation de la série via `VectorRM` ; le coût du run mesuré (tokens, recherches, durée) et Co-STORM cité par code | Recherche | [5_RAG_Modern - RAG côté application](../Texte/05_RAG_Modern.ipynb) |
+| 12 | [RAG-12-Redaction-Rapport-STORM-Python.ipynb](RAG-12-Redaction-Rapport-STORM-Python.ipynb) | **Python** — Le pipeline [STORM](https://arxiv.org/abs/2402.14207) parcouru en classes : perspectives, conversation simulée, plan et article poli lus dans leurs artéfacts ; le même runner rejoué sur la documentation de la série via `VectorRM` ; le coût du run mesuré (tokens, recherches, durée) et Co-STORM cité par code | Recherche | [5_RAG_Modern - RAG côté application](../Texte/Texte-05-RAG_Modern-Python.ipynb) |
 
 ## Approfondissements (Découverte)
 
@@ -197,8 +197,8 @@ RAG-et-Memoire-Semantique/
 
 Cette section documente l'**infrastructure** de mémoire sémantique : le backend Qdrant qui ancre des agents. Pour le versant **applicatif** du RAG (*Retrieval-Augmented Generation*) sur des documents texte, deux notebooks de la section [Texte](../Texte/) sont complémentaires :
 
-- [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) — construire un pipeline RAG moderne (découpage, embeddings, recherche, génération augmentée) : le pendant « application » de l'infrastructure décrite ici.
-- [`14_Persistent_Memory.ipynb`](../Texte/14_Persistent_Memory.ipynb) — donner une mémoire persistante à un agent conversationnel : le même besoin de mémoire long-terme, vu côté application plutôt que côté infrastructure.
+- [`5_RAG_Modern.ipynb`](../Texte/Texte-05-RAG_Modern-Python.ipynb) — construire un pipeline RAG moderne (découpage, embeddings, recherche, génération augmentée) : le pendant « application » de l'infrastructure décrite ici.
+- [`Texte-14-Persistent_Memory-Python.ipynb`](../Texte/Texte-14-Persistent_Memory-Python.ipynb) — donner une mémoire persistante à un agent conversationnel : le même besoin de mémoire long-terme, vu côté application plutôt que côté infrastructure.
 
 Le notebook pratique de cette section, [`RAG-01-Hands-On-Grounding-Python.ipynb`](RAG-01-Hands-On-Grounding-Python.ipynb), fait le pont : il manipule Qdrant directement (embeddings → upsert → recherche → index de payload) sur une base **en mémoire**, sans aucune dépendance externe.
 
@@ -211,7 +211,7 @@ Le notebook pratique de cette section, [`RAG-01-Hands-On-Grounding-Python.ipynb`
 ## FAQ
 
 **Q : Cette section parle-t-elle de RAG ?**
-R : Oui, mais du **côté backend** (base vectorielle, embeddings, indexation). Le côté *application* (pipeline RAG complet : découper, indexer, rechercher, générer) est traité dans la section [Texte](../Texte/) via [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb).
+R : Oui, mais du **côté backend** (base vectorielle, embeddings, indexation). Le côté *application* (pipeline RAG complet : découper, indexer, rechercher, générer) est traité dans la section [Texte](../Texte/) via [`5_RAG_Modern.ipynb`](../Texte/Texte-05-RAG_Modern-Python.ipynb).
 
 **Q : Faut-il Docker pour suivre le notebook ?**
 R : Non. Le notebook `RAG-01-Hands-On-Grounding-Python.ipynb` utilise Qdrant **en mémoire** (client Python Qdrant), zéro dépendance externe. Docker n'est requis que pour reproduire l'infrastructure de production décrite dans le document 02.
@@ -235,7 +235,7 @@ R : La mémoire sémantique est *indexée par le sens* (embeddings + recherche v
 - **Brancher un agent.** Le document [03 - Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md) montre comment relier Claude Code ou Roo Code à Qdrant via MCP.
 - **Rédiger un rapport sourcé.** Le [carnet 12](RAG-12-Redaction-Rapport-STORM-Python.ipynb) parcourt le pipeline [STORM](https://arxiv.org/abs/2402.14207) étage par étage — perspectives, conversation simulée, plan, article poli et table de références — puis rejoue le même runner sur la documentation de cette série via `VectorRM`, et mesure le coût du run (tokens, recherches, durée).
 
-Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`5_RAG_Modern.ipynb`](../Texte/05_RAG_Modern.ipynb) et [`14_Persistent_Memory.ipynb`](../Texte/14_Persistent_Memory.ipynb) de la section Texte.
+Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`5_RAG_Modern.ipynb`](../Texte/Texte-05-RAG_Modern-Python.ipynb) et [`Texte-14-Persistent_Memory-Python.ipynb`](../Texte/Texte-14-Persistent_Memory-Python.ipynb) de la section Texte.
 
 ## Annexes
 
@@ -260,7 +260,7 @@ Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`
 - [Utilisation et indexation](docs/03-Utilisation-MCP-Indexation.md)
 - [Incidents et leçons](docs/04-Incidents-et-Lecons.md)
 - [Documentation Qdrant officielle](https://qdrant.tech/documentation/)
-- RAG appliqué au texte : [5_RAG_Modern](../Texte/05_RAG_Modern.ipynb) · [14_Persistent_Memory](../Texte/14_Persistent_Memory.ipynb)
+- RAG appliqué au texte : [5_RAG_Modern](../Texte/Texte-05-RAG_Modern-Python.ipynb) · [Texte-14-Persistent_Memory-Python](../Texte/Texte-14-Persistent_Memory-Python.ipynb)
 - [GenAI (parent)](../README.md)
 - [Vibe-Coding — front-ends agents (Claude Code, Roo Code, Claw Systems)](../Vibe-Coding/README.md)
 
@@ -290,44 +290,31 @@ Pour le versant *application* du RAG (pas infrastructure), voir les notebooks [`
 
 ### Compagnon C# des tokenisateurs comparés
 
-Le [carnet C# 04b](RAG-04b-Tokenisateurs-Compares-CSharp.ipynb) reprend les algorithmes pédagogiques, les exercices et les mesures du [carnet Python](RAG-04b-Tokenisateurs-Compares-Python.ipynb). La BCL réalise les jouets ; `Microsoft.ML.Tokenizers` 3.0.0 calcule Qwen, tandis que Python.NET 3.0.5 appelle les vrais entraîneurs Rust et le pipeline DistilBERT. Le SDK BERT .NET et la référence diffèrent pour certains caractères (par exemple `🙂`).
+Le [carnet C# 04b](RAG-04b-Tokenisateurs-Compares-CSharp.ipynb) reprend les algorithmes pédagogiques, les exercices et les mesures du [carnet Python](RAG-04b-Tokenisateurs-Compares-Python.ipynb). La BCL réalise les jouets ; `Microsoft.ML.Tokenizers` 3.0.0 calcule Qwen, tandis que Python.NET 3.1.0 appelle les vrais entraîneurs Rust et le pipeline DistilBERT. Le SDK BERT .NET et la référence diffèrent pour certains caractères (par exemple `🙂`).
 
-Préparer sous Linux un Python partagé 3.13 et un environnement isolé, puis **lancer Jupyter depuis le même terminal** après avoir positionné les variables suivantes :
+Les deux paquets Python s'installent dans un environnement virtuel ; Jupyter se lance ensuite **depuis le même terminal**. Sous Linux et macOS :
 
 ```bash
-python3.13 -m venv .venv-tokenizers
-.venv-tokenizers/bin/pip install tokenizers==0.23.3 huggingface-hub==2.4.0
-TOKEN_VENV="$PWD/.venv-tokenizers"
-TOKEN_BASE="$("$TOKEN_VENV/bin/python" -c 'import sys; print(sys.base_prefix)')"
-TOKEN_PYDLL="$("$TOKEN_VENV/bin/python" - <<'PYLIB'
-import sys
-import sysconfig
-from pathlib import Path
-
-library = sysconfig.get_config_var("LDLIBRARY")
-if not library or not sysconfig.get_config_var("Py_ENABLE_SHARED"):
-    raise SystemExit("Une distribution CPython 3.13 partagée est requise.")
-base_lib = Path(sys.base_prefix) / "lib"
-folders = [base_lib, Path(sysconfig.get_config_var("LIBDIR") or base_lib)]
-if sysconfig.get_config_var("MULTIARCH"):
-    folders.append(base_lib / sysconfig.get_config_var("MULTIARCH"))
-for folder in folders:
-    candidate = folder / library
-    if candidate.is_file():
-        print(candidate.resolve())
-        break
-else:
-    raise SystemExit("libpython introuvable dans les chemins de cette installation.")
-PYLIB
-)" || exit 1
-TOKEN_SITE="$("$TOKEN_VENV/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-export PYTHONHOME="$TOKEN_BASE"
-export PYTHONNET_PYDLL="$TOKEN_PYDLL"
-export PYTHONPATH="$TOKEN_SITE"
+python3 -m venv .venv-tokenizers
+source .venv-tokenizers/bin/activate
+pip install tokenizers==0.23.3 huggingface-hub==2.4.0
 # Lancer ici Jupyter avec le noyau .NET Interactive.
 ```
 
-La bibliothèque `libpython` doit exister au chemin calculé ; installer une distribution Python partagée si nécessaire. Les paquets NuGet sont restaurés par le carnet. Au premier lancement, Hugging Face télécharge les petits fichiers de tokenisation publics (sans poids de modèle ni clé) ; les révisions sont épinglées et leurs empreintes vérifiées. Ensuite le cache peut être réutilisé. Aucun service GenAI ni GPU n'est requis.
+Sous Windows, dans PowerShell :
+
+```powershell
+py -m venv .venv-tokenizers
+.venv-tokenizers\Scripts\Activate.ps1
+pip install tokenizers==0.23.3 huggingface-hub==2.4.0
+```
+
+Il n'y a pas de variable à positionner : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe `tokenizers`. Pour en imposer un autre, définir `PYTHONNET_PYDLL`, qui reste prioritaire. Deux précautions :
+
+- sous Debian et Ubuntu, la bibliothèque partagée de Python vient d'un paquet à part : `sudo apt install libpython3.12`, avec le numéro que donne `python3 --version` ;
+- rester sous `tokenizers` 1.0 : cette version n'a plus de module `trainers`, et l'encodage y passe par `Tokenizer.compile()`. Le carnet appelle l'ancienne interface.
+
+Les paquets NuGet sont restaurés par le carnet. Au premier lancement, Hugging Face télécharge les petits fichiers de tokenisation publics (sans poids de modèle ni clé) ; les révisions sont épinglées et leurs empreintes vérifiées. Ensuite le cache peut être réutilisé. Aucun service GenAI ni GPU n'est requis.
 
 ---
 

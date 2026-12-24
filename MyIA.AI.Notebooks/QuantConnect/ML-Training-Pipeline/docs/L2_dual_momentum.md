@@ -1,55 +1,72 @@
-# L2 — Cross-Sectional + Dual Momentum (Panier Anti-Biais 25 Symboles)
+# L2 — Momentum cross-sectionnel et dual momentum (panier anti-biais, 25 symboles)
 
-## Verdict: NO BEATS
+[English](L2_dual_momentum.en.md)
 
-Both cross-sectional and dual momentum strategies fail to beat equal-weight buy-and-hold
-on the 25-symbol anti-bias panier. However, they massively outperform L1 TSMOM.
+## Verdict : NO BEATS
 
-## Method
+Aucune des deux stratégies ne bat le buy-and-hold équipondéré sur le panier anti-biais de
+25 symboles. Leur Sharpe net dépasse celui de L1 TSMOM, mais les deux mesures ne sont pas
+faites dans les mêmes conditions (voir plus bas).
 
-- **Cross-sectional momentum**: rank assets by past return, long top-5, monthly rebalancing
-- **Dual momentum (Antonacci)**: same as cross-sectional + absolute momentum filter (cash if negative)
-- Cash proxy: SHY (short-term Treasury)
-- Vol-unscaled (equal weight within selected assets)
-- Walk-forward expanding 5-fold, gap=21d, 4 seeds (0/1/7/42)
-- Transaction costs: 5bps equity, 10bps crypto
+## Méthode
 
-## Results
+- **Momentum cross-sectionnel** : les actifs sont classés par rendement passé ; on achète les
+  5 premiers, avec un rééquilibrage mensuel.
+- **Dual momentum (Antonacci)** : la même chose, avec un filtre absolu. La part d'un actif dont
+  le rendement passé est négatif va en liquidités.
+- Liquidités : SHY (bons du Trésor à court terme).
+- Parts égales entre les actifs retenus, sans ajustement à la volatilité.
+- Jours de bourse américains seulement (`calendar="trading"`).
+- Le VIX, un indice qui ne s'achète pas, est exclu.
+- Rien n'est appris : toutes les dates qui suivent les 252 jours de chauffe des signaux sont
+  jugées, en 5 fenêtres qui se suivent (janvier 2016 au 30 avril 2026, 2595 jours). 4 seeds
+  (0, 1, 7 et 42).
+- Coûts : à chaque rééquilibrage qui modifie au moins une ligne, un coût unitaire est retiré une
+  fois, sur tout le portefeuille. C'est la moyenne des coûts des lignes modifiées : 5 bps de
+  frais pour les actions et ETF, 10 bps pour les cryptos, plus l'impact de marché.
 
-| Strategy | Lookback | Gross Sharpe | Net Sharpe | B&H Sharpe | Delta | Trades | Verdict |
-|----------|----------|-------------|-----------|-----------|-------|--------|---------|
-| Cross-sectional | 63d | 0.681 | 0.662 | 1.150 | -0.488 | 205 | NO BEATS |
-| Cross-sectional | 126d | 0.952 | 0.935 | 1.150 | -0.216 | 161 | NO BEATS |
-| Cross-sectional | 252d | 1.019 | 0.997 | 1.150 | -0.153 | 143 | NO BEATS |
-| Dual momentum | 63d | 0.713 | 0.679 | 1.150 | -0.471 | 174 | NO BEATS |
-| Dual momentum | 126d | 0.648 | 0.618 | 1.150 | -0.533 | 138 | NO BEATS |
-| Dual momentum | 252d | 0.668 | 0.628 | 1.150 | -0.522 | 120 | NO BEATS |
+## Résultats
 
-## Comparison vs L1 TSMOM
+Exécution du 2026-12-22, `python scripts/L2_dual_momentum.py`. Données : panier anti-biais sans
+le VIX (25 symboles), construit du 2015-01-01 au 2026-05-04 et aligné sur les jours de bourse
+américains (2015-01-02 au 2026-05-01).
 
-| Metric | L1 TSMOM (best) | L2 CS (best) | L2 DM (best) |
-|--------|----------------|-------------|-------------|
-| Net Sharpe | -2.26 (126d) | 0.997 (252d) | 0.679 (63d) |
-| Delta vs B&H | -3.41 | -0.153 | -0.471 |
-| Trades | 5519 | 143 | 174 |
+| Stratégie | Horizon | Sharpe brut | Sharpe net | Buy-and-hold | Écart | Lignes modifiées | Verdict |
+|-----------|---------|-------------|------------|--------------|-------|------------------|---------|
+| Cross-sectionnel | 63 j | 0,807 | 0,779 | 1,142 | -0,363 | 543 | NO BEATS |
+| Cross-sectionnel | 126 j | 0,769 | 0,746 | 1,142 | -0,396 | 405 | NO BEATS |
+| Cross-sectionnel | 252 j | 0,848 | 0,828 | 1,142 | -0,314 | 275 | NO BEATS |
+| Dual momentum | 63 j | 0,784 | 0,756 | 1,142 | -0,386 | 542 | NO BEATS |
+| Dual momentum | 126 j | 0,765 | 0,742 | 1,142 | -0,400 | 400 | NO BEATS |
+| Dual momentum | 252 j | 0,835 | 0,814 | 1,142 | -0,328 | 285 | NO BEATS |
 
-L2 cross-sectional improves by +3.26 Sharpe over L1 TSMOM. Monthly rebalancing
-(143 trades vs 5519) dramatically reduces cost drag.
+## Comparaison avec L1 TSMOM
 
-## Key Findings
+| | L1 TSMOM (252 j) | L2 cross-sectionnel (252 j) |
+|---|---|---|
+| Sharpe net | 0,38 | 0,83 |
+| Buy-and-hold de la même exécution | 1,13 | 1,14 |
+| Positions | achat ou vente, ajustées à la volatilité | achat seul, 5 actifs à parts égales |
+| Rééquilibrage | quotidien | mensuel |
+| Coûts | montant réellement échangé | un coût unitaire sur tout le portefeuille par rééquilibrage |
+| Seeds | sous-panier et décalage tirés au hasard | 4 calculs identiques, rien n'est tiré |
 
-1. **Cross-sectional > dual momentum**. The absolute filter (go to cash when negative)
-   removes winning positions during bull markets, reducing Sharpe.
+On ne peut pas attribuer l'écart entre les deux Sharpe nets à la fréquence de rééquilibrage :
+presque tout diffère. Les « lignes modifiées » comptent des ordres, pas des montants échangés.
 
-2. **Longer lookbacks help cross-sectional** (252d: 0.997 vs 63d: 0.662). Momentum
-   is stronger at longer horizons.
+## Ce qu'on en retient
 
-3. **B&H remains unbeatable** in this period (2015-2025). The bull market makes active
-   strategies face a high hurdle.
-
-4. **Monthly rebalancing is crucial**. L1 daily rebalancing generated 5519 trades
-   vs L2's 143. Cost drag per trade matters more than signal quality.
+1. **Le filtre absolu ne change presque rien ici** : à horizon égal, le dual momentum reste
+   0,004 à 0,023 de Sharpe sous le cross-sectionnel.
+2. **Les horizons ne se départagent pas** : 0,78 à 63 jours, 0,75 à 126 jours, 0,83 à 252 jours.
+   Les 4 seeds donnent le même calcul, donc aucune dispersion ne dit si ces écarts de quelques
+   centièmes veulent dire quelque chose.
+3. **Le buy-and-hold n'est pas battu** (1,14) : les six variantes du tableau restent au
+   moins 0,31 en dessous.
+4. **L'effet de la fréquence de rééquilibrage n'est pas mesuré ici.** Il faudrait faire varier la
+   seule fréquence, toutes choses égales par ailleurs.
 
 ## Script
 
-`scripts/L2_dual_momentum.py` — outputs to `checkpoints/l2_dual_momentum/L2_dual_momentum_results.json`
+`scripts/L2_dual_momentum.py`, qui écrit
+`checkpoints/l2_dual_momentum/L2_dual_momentum_results.json`.

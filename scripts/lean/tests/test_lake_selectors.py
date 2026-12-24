@@ -5,9 +5,30 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lake_selectors import LakefileError, _without_comments, lake_selectors, selected
+from lake_selectors import LakefileError, _without_comments, lake_libs, lake_selectors, selected
 from check_i18n_siblings import check_en_built
 from check_lean_orphans import main as orphan_main
+
+
+def test_lake_libs_porte_le_srcdir_de_chaque_lib(tmp_path):
+    (tmp_path / "lakefile.lean").write_text(
+        'lean_lib Amont where\n  srcDir := ".lake/upstream/src"\n  roots := #[`Boot]\n'
+        'lean_lib Temoin where\n', encoding="utf-8")
+    libs = lake_libs(tmp_path)
+    assert [(lib.name, lib.src_dir) for lib in libs] == [
+        ("Amont", ".lake/upstream/src"), ("Temoin", None)]
+    # La vue plate des selecteurs ne change pas.
+    assert lake_selectors(tmp_path) == [("one", "Boot"), ("one", "Temoin")]
+
+
+def test_toml_srcdir_est_lu(tmp_path):
+    (tmp_path / "lakefile.toml").write_text(
+        '[[lean_lib]]\nname = "A"\nsrcDir = "src"\n', encoding="utf-8")
+    assert lake_libs(tmp_path)[0].src_dir == "src"
+    (tmp_path / "lakefile.toml").write_text(
+        '[[lean_lib]]\nname = "A"\nsrcDir = 3\n', encoding="utf-8")
+    with pytest.raises(LakefileError, match="srcDir"):
+        lake_libs(tmp_path)
 
 
 def test_toml_defaults_and_roots(tmp_path):

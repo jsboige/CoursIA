@@ -88,7 +88,7 @@ La [progression](https://github.com/jsboige/CoursIA/issues/27081) place avant ce
 
 Le fil théorique des automates et des langages, chaque carnet avec son jumeau C#. [Automata-01 — Automates finis : reconnaître, déterminiser, minimiser](Automata/Automata-01-AutomatesFinis-Python.ipynb) construit les automates déterministes et non déterministes, élimine par la construction des sous-ensembles les epsilon-transitions — celles qui ne lisent aucun symbole — et minimise par l'algorithme de Hopcroft, le tout vérifié exhaustivement sur des milliers de mots. [Automata-02 — Expressions régulières : le théorème de Kleene, dans les deux sens](Automata/Automata-02-ExpressionsRegulieres-Python.ipynb) mène de l'expression à l'automate par la construction de Thompson et de l'automate à l'expression par l'élimination d'états, vérifie l'aller-retour mot par mot contre le moteur d'expressions régulières du langage, et mesure le coût de chaque conversion plutôt que de le réciter : la déterminisation qui double le nombre d'états à chaque cran d'une famille paramétrée, l'ordre d'élimination qui fait croître l'expression linéairement dans un sens et la double à peu près à chaque pas dans l'autre.
 
-La [progression](https://github.com/jsboige/CoursIA/issues/27158) esquisse la suite : automates à pile et langages algébriques ; machines de Turing et décidabilité, où la série rejoint [Complexity-01](Complexity/Complexity-01-StepCounting-Python.ipynb) ; transducteurs finis pondérés ; automates d'arbres ; une synthèse sur les automates symboliques, les diagrammes de décision binaire et l'apprentissage actif d'automates. D'autres séries du dépôt manipulent déjà des automates : [Search-10 — Automates symboliques avec Z3](../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb), [SL-10 — Apprentissage actif d'automates](../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb), [Z3-04 — Chaînes de caractères et expressions régulières](../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) et [Lean-14 — Dérivées de Brzozowski et finitude des langages réguliers](../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb).
+La [progression](https://github.com/jsboige/CoursIA/issues/27158) esquisse la suite : automates à pile et langages algébriques ; machines de Turing et décidabilité, où la série rejoint [Complexity-01](Complexity/Complexity-01-StepCounting-Python.ipynb) ; transducteurs finis pondérés ; automates d'arbres ; une synthèse sur les automates symboliques, les diagrammes de décision binaire et l'apprentissage actif d'automates. D'autres séries du dépôt manipulent déjà des automates : [Search-10 — Automates symboliques avec Z3](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb), [SL-10 — Apprentissage actif d'automates](../../ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb), [Z3-04 — Chaînes de caractères et expressions régulières](../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) et [Lean-14 — Dérivées de Brzozowski et finitude des langages réguliers](../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb).
 
 ### Algorithmique — à venir
 
@@ -138,6 +138,14 @@ Chaque série dit dans son README ce que ses carnets supposent ; les noyaux empl
 - **C# / .NET** : noyau .NET Interactive (`.net-csharp`) et .NET 9, pour Cryptography et les jumeaux C# des autres séries.
 - **Rust** : noyau `rust` pour les jumeaux Rust de Complexity.
 - **Lean 4** : noyau `lean4-wsl` et la chaîne Lean du lac [Compression_lean](Compression/Compression_lean/README.md), pour ses carnets compagnons.
+
+Les paquets des carnets Python sont listés dans [requirements.txt](requirements.txt). Depuis la racine du dépôt :
+
+```bash
+python -m pip install -r MyIA.AI.Notebooks/SciencesCalcul/Informatique/requirements.txt
+```
+
+Compression-05 et Complexity-02d demandent en plus PyTorch : `python -m pip install "torch>=2.8"`. Le CPU suffit.
 
 Versions, chemins et environnements : [noyaux et environnements d'exécution](../../../docs/reference/kernels-runtime.md) et [commandes de référence](../../../docs/reference/common-commands.md).
 

@@ -12,7 +12,7 @@ S'applique a **toute review humaine ou bot sur depots etudiants** : `jsboigeECE/
 
 ## Regle HARD — review bienveillante (mandat 2026-05-20)
 
-Review **breve et bienveillante**, points forts uniquement. NE PAS appliquer les criteres CHANGES_REQUESTED A-G de [pr-review-discipline.md](../../rules/pr-review-discipline.md) (ils visent les contributeurs internes) ; CHANGES_REQUESTED reserve aux VRAIS problemes (code qui ne tourne pas du tout, TP hors-sujet, fichier essentiel manquant). Template vide + CI rouges = OK. Merge admin via `gh auth switch -u jsboige`.
+Review **breve et bienveillante**, points forts uniquement. NE PAS appliquer les criteres CHANGES_REQUESTED A-G de [pr-review-discipline.md](../../rules/pr-review-discipline.md) (ils visent les contributeurs internes) ; CHANGES_REQUESTED reserve aux VRAIS problemes (code qui ne tourne pas du tout, TP hors-sujet, fichier essentiel manquant). Template vide + CI rouges = OK. Merge admin : jeton **épinglé par commande** (jamais `gh auth switch`, qui mute un etat global au process `gh`) — `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --repo <owner>/<repo> --admin --squash` ; l'identite est prise par commande (prefixe d'id dans la commande), jamais epinglee par machine (cf [submodule-maintenance.md](../../rules/submodule-maintenance.md), Règle HARD 5).
 
 Après l'évaluation, lorsqu'une correction étudiante est distillée dans CoursIA, appliquer [exercise-example-labeling.md](../../rules/exercise-example-labeling.md) : solution convertie en **Exemple guidé crédité** et nouvel exercice non résolu ajouté à la place. Ne jamais effectuer ou annoncer cette distillation avant l'épreuve si elle révèle une solution ou donne un avantage indu.
 

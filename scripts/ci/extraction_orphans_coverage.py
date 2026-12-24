@@ -135,6 +135,17 @@ EXCLUDED_FILES = frozenset({
     # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
     # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    # Le docstring d'un test qui cite, comme mesure HISTORIQUE datee
+    # (2026-08-31), un chemin que le renommage SemanticKernel (#31806, PR
+    # #32265) deplace : `Créateur de mail personnalisé.ipynb` en forme `tail`.
+    # La citation est la preuve du test (48 orphelins -> 47), pas un lien
+    # vivant : meme classe que `test_rename_notebooks.py` ci-dessus.
+    "scripts/notebook_tools/tests/test_pedagogy_density_orphans.py",
+    # Script one-shot ARCHIVE (son en-tete dit `main()` abandonne), pas un
+    # consommateur vivant : il nomme `10_LocalLlama.ipynb`, renomme par la
+    # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
+    # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
+    "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
     # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
     # et le plan de reallocation) : le registre d'exemptions de cette garde,
     # dont les commentaires nomment les chemins des faux positifs MESURES (la
@@ -206,6 +217,16 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
                  "readme/MANIFEST.md")},
     "scripts/notebook_tools/README.md": {
         "tail": ("assets/readme/MANIFEST.md",)},
+    # #31804 (PR #32085, renommage au canon de la serie GenAI/Texte) :
+    # `MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb`
+    # est le nom canonique. Le self-test du garde d'index duplique cite l'ANCIEN nom comme un
+    # carnet JOUET : le scenario epingle la FORME a index nu (`22`), forme que
+    # le nom canonique ne peut pas porter (l'INDEX_RE exige un chiffre en
+    # tete). La citation ne designe donc pas le fichier deplace -- elle est
+    # neutralisee au jeton exact, le fichier reste un consommateur vivant et
+    # les autres formes restent signalees.
+    "scripts/notebook_tools/check_duplicate_notebook_index.py": {
+        "tail": ("g/Texte/22_Evaluating_Generated_Text.ipynb",)},
     # #17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement
     # retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue
     # `gateway/...` est aussi portee par des mentions generiques :
@@ -241,6 +262,9 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
     # Le fichier de temoins de la regle : ses fixtures citent la queue.
     "scripts/tests/test_extraction_orphans_mentions.py": {
         "tail": ("/assets/readme/MANIFEST.md", "assets/readme/MANIFEST.md")},
+    # Citation mot pour mot de la review de #13935 : elle garde l'ancien nom.
+    "scripts/tests/test_check_unaddressed_nits.py": {
+        "tail": ("_research/e2e_quant_validation.ipynb",)},
 }
 
 
@@ -285,6 +309,11 @@ def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
 REALLOCATION_PLANS = frozenset({
     "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
     "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+    # Rapport d'audit GELE de la tranche 4 du canon GenAI (#32085) : il cite
+    # deux carnets deplaces par la tranche (`03d_JEPA`, `13_Agentic`). Meme
+    # classe que le rapport ci-dessus -- chemin exact, on ne reecrit pas un
+    # document date pour apaiser un linter.
+    "docs/transients/2026-12-07-18220-couverture-independante.md",
 })
 
 
