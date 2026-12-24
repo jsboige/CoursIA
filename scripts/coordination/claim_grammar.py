@@ -48,6 +48,13 @@ from lift_grammar import est_levee_b0  # noqa: E402
 # module pur (`claim_lint.py`) -- l'organe garde les EFFETS : il marche
 # l'arbre suivi, mesure le monde, et emet les lignes decidees sur stderr.
 from claim_lint import plan_claim_lint  # noqa: E402
+# #24883 -- la regle du verrou d'une livraison MERGEE (un merge n'est une
+# resolution que si le body porte une reference de FERMETURE) vit dans un
+# module partage : l'organe et ce module pur doivent partager le MEME cache
+# de bodies lus, sinon ils divergent sur le meme lot (#26364). L'import passe
+# par le paquet `coordination` -- c'est ainsi que l'organe le charge, et
+# c'est ce chemin qui garantit un seul objet en memoire.
+from coordination import lane_claim_closing_ref  # noqa: E402
 
 
 # #26364 tranche T7 : la LECTURE de la clause `paths:` sort dans un module
@@ -687,6 +694,8 @@ def _claim_scope_effectively_epic_wide(ev: ClaimEvent) -> bool:
 def compute_active_claims(
     events: list[ClaimEvent],
     pr_states: dict[int, str] | None = None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> tuple[dict, list[ClaimEvent]]:
     """Reduce a chronologically-ordered event list to active claims per lane.
 
@@ -759,7 +768,7 @@ def compute_active_claims(
             # `locked: True` on the MERGED branch is the cross-check the
             # #10223 `[OVERRIDE]` machinery can read to refuse a plain
             # re-claim (the override branch in `_run_check` honours it).
-            v2_action = _resolve_delivered_v2(ev, pr_states)
+            v2_action = _resolve_delivered_v2(ev, pr_states, pr_bodies, issue_number)
             if v2_action == "open":
                 state[ev.lane] = ev
             elif v2_action == "open_locked":
@@ -767,6 +776,9 @@ def compute_active_claims(
                 state[ev.lane] = ev
             else:  # "close" -- legacy v1 behaviour preserved on this branch
                 state.pop(ev.lane, None)
+            if v2_action != "open_locked" and ev.get("pr_body_read") is False:
+                # #24883 -- body illisible : pas l'etat « non resolu » #13336.
+                ev.pop("pr_state_error", None)
         else:
             state.pop(ev.lane, None)
     return state, unattributed
@@ -824,6 +836,8 @@ def _is_transient_error(err: str | None) -> bool:
 def _resolve_delivered_v2(
     ev: ClaimEvent,
     pr_states: dict[int, str] | None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> str:
     """Compute the effective action for a `[DELIVERED]` event under the v2 semantics.
 
@@ -872,7 +886,12 @@ def _resolve_delivered_v2(
     if st == "OPEN":
         return "open"
     if st == "MERGED":
-        return "open_locked"
+        # #24883 -- MERGE = RESOLUTION seulement si le body ferme l'issue ;
+        # un `See #N` (tranche partielle) libere, un body illisible verrouille.
+        # La regle est celle de l'organe (module partage) : les deux doivent
+        # rendre le meme verdict sur le meme lot (#26364).
+        return lane_claim_closing_ref.resolve_merged_delivery(
+            ev, pr_ref, issue_number, pr_bodies)
     if (st is None and pr_states is None
             and err is not None and not _is_transient_error(err)):
         # #13336 -- PERMANENT lookup failure (gh schema break, non-JSON

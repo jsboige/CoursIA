@@ -15,20 +15,40 @@ Fixtures synthetiques sous ``tmp_path``. Aucun lake, aucun reseau.
 """
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import attest_local_build as organ  # noqa: E402
 from attest_local_build import (  # noqa: E402
-    REPO_ROOT,
     build_cache_dir,
     build_cache_root,
     preserve_project_build,
     restore_project_build,
     seed_project_build_from_pivot,
 )
+
+
+def _ignore_par_git(chemin: Path) -> bool:
+    """Vrai si git IGNORE ce chemin (donc s'il ne peut pas etre commite)."""
+    proc = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(organ.main_clone_root()),
+            "check-ignore",
+            "-q",
+            str(chemin),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return proc.returncode == 0
 
 
 def _make_lake(root: Path, toolchain: str = "leanprover/lean4:v4.33.0",
@@ -47,20 +67,26 @@ def _fake_build(lake: Path) -> Path:
     return build
 
 
-def test_le_cache_vit_hors_du_depot(tmp_path):
+def test_le_cache_vit_sous_le_scratch_du_clone_principal(tmp_path, monkeypatch):
+    """Le cache est sous `<clone principal>/.tmp/cache` (#34120).
+
+    Meme volume que les worktrees (deplacer le cache y reste un renommage),
+    et jamais a la racine d'un disque. Le dossier est IGNORE par git : un
+    cache n'est jamais commite.
+    """
     root = build_cache_root(tmp_path / "cache")
     assert root == tmp_path / "cache"
-    # Le defaut est a cote du depot (meme volume que les worktrees), jamais
-    # dedans : un cache n'est jamais commite.
+    # Les emplacements ANCIENS sont neutralises : sur une machine qui en
+    # porte encore un (peuple), c'est lui qui sert par construction.
+    monkeypatch.setattr(organ, "_anciennes_racines", lambda nom: [])
     default = build_cache_root()
-    assert default.name == "attest-lean-cache"
-    # L'invariant est « HORS de l'arbre du depot », pas « aucun composant ne
-    # porte le nom du depot » : sur un runner CI, le checkout vit dans
-    # `/home/runner/work/CoursIA/CoursIA`, dont le parent se nomme deja
-    # `CoursIA` -- l'assertion par sous-chaine y echouait a tort.
-    assert default.parent == REPO_ROOT.parent
-    assert default != REPO_ROOT
-    assert REPO_ROOT not in default.parents
+    assert default == organ.scratch_root() / organ.CACHE_DIRNAME
+    assert default.name == organ.CACHE_DIRNAME
+    # Le cache est dans le scratch du clone PRINCIPAL : un worktree lie y
+    # aboutit aussi (c'est le depot commun qui fait foi).
+    assert default.parent == organ.main_clone_root() / organ.SCRATCH_DIRNAME
+    # Un cache n'est jamais commite : le chemin est ignore par git.
+    assert _ignore_par_git(default)
 
 
 def test_le_repertoire_du_cache_est_par_pr_et_par_lake(tmp_path):
