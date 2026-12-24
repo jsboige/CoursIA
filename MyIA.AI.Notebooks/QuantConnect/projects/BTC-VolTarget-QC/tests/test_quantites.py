@@ -4,7 +4,7 @@ Les trois méthodes de dimensionnement sont extraites de `main.py` par AST et
 compilées seules : aucun import de Lean, aucune copie du code testé. Le courtier
 simulé remplit chaque ordre aussitôt, au cours courant et sans frais.
 
-Lancer : python -I test_quantites.py -v
+Lancer : python -I tests/test_quantites.py -v
 Contrôle négatif : BVT_MAIN=<copie de main.py d'avant le correctif> doit faire
 échouer les tests du bitcoin et laisser passer celui des parts entières.
 (`-I` ignore les variables PYTHON*, pas BVT_MAIN.)
@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-MAIN = Path(os.environ.get("BVT_MAIN", Path(__file__).resolve().parent / "main.py"))
+MAIN = Path(os.environ.get("BVT_MAIN", Path(__file__).resolve().parents[1] / "main.py"))
 METHODES = {"_round_down", "_buy_sized_to_cash", "_trim_to_target"}
 
 
