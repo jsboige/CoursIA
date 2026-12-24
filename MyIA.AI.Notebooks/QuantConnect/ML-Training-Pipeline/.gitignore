@@ -4,9 +4,14 @@ outputs/
 
 # Results descended from QuantConnect/.gitignore (#34244) : les agrégats JSON
 # commités restent visibles, les séries brutes restent ignorées (type 2).
-results/*
-scripts/results/*
+# Forme ** + ré-inclusion des dossiers : `results/*` exclut les sous-dossiers
+# et git n'y descend plus, `!results/**/*.json` ne peut alors rien rouvrir
+# (review ai-01, PR #34363). Le triplet ci-dessous laisse git descendre.
+results/**
+!results/**/
 !results/**/*.json
+scripts/results/**
+!scripts/results/**/
 !scripts/results/**/*.json
 
 # Le *.csv nu de QuantConnect/.gitignore, reposé ici pour shadow/ uniquement (#34244).
