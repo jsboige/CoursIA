@@ -66,8 +66,48 @@ def test_document_delta_can_be_scoped() -> None:
     assert qir.force_full_for_rows(rows) is None
 
 
-def test_unknown_non_document_path_forces_full() -> None:
-    assert qir.force_full_for_rows([("M", "data/new.csv")])
+def test_non_document_path_does_not_force_full() -> None:
+    # quarto_sync_resources.py copies added/modified non-render files into
+    # the cached site after a scoped render (#31958 reserve).
+    assert qir.force_full_for_rows([("M", "data/new.csv")]) is None
+    assert qir.force_full_for_rows([("A", "data/new.csv")]) is None
+
+
+@pytest.mark.parametrize("path", [
+    "MyIA.AI.Notebooks/Config/Settings.cs",
+    "MyIA.AI.Notebooks/Probas/Infer/FactorGraphHelper.cs",
+    "MyIA.AI.Notebooks/GenAI/Audio/helper.py",
+    "MyIA.AI.Notebooks/Physics/Model.rs",
+    "MyIA.AI.Notebooks/SymbolicAI/Proof.lean",
+    "MyIA.AI.Notebooks/Config/pyproject.toml",
+    ".gitignore",
+    ".gitattributes",
+    ".gitleaks.toml",
+])
+def test_source_helper_and_tooling_dotfile_does_not_force_full(path: str) -> None:
+    # Execution is disabled and no rendered document inlines source files, so
+    # these edits cannot change any page (#31958, 25-run measurement).
+    assert qir.force_full_for_rows([("M", path)]) is None
+    assert qir.force_full_for_rows([("A", path)]) is None
+
+
+def test_quarto_ignore_stays_fail_closed() -> None:
+    # Quarto honours .quarto-ignore: it must not join the safe dotfiles.
+    assert qir.force_full_for_rows([("M", ".quarto-ignore")]) is not None
+
+
+def test_deleted_source_helper_still_forces_full() -> None:
+    # Deletions stay fail-closed, whatever the extension.
+    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/Config/Settings.cs")]) is not None
+
+
+def test_asset_extensions_do_not_force_full() -> None:
+    # Assets are copied into the cached site by quarto_sync_resources.py
+    # after a scoped render (#31958 reserve); deletions stay fail-closed.
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/figure.png")]) is None
+    assert qir.force_full_for_rows([("A", "MyIA.AI.Notebooks/X/figure.png")]) is None
+    assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/data.csv")]) is None
+    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/X/figure.png")]) is not None
 
 
 def test_choose_scope_falls_back_when_qrs_identifies_global_trigger(monkeypatch) -> None:
