@@ -66,7 +66,7 @@ class FilteredPairsAlphaModel(PearsonCorrelationPairsTradingAlphaModel):
         for etf1, etf2 in self.pairs:
             # Jour de dividende : la tranche porte le dividende mais pas la
             # barre. `symbol in data` est vrai alors, `data[symbol].Close`
-            # vaut None et la lecture arrete l'algorithne (#34139) : on
+            # vaut None et la lecture arrete l'algorithme (#34139) : on
             # exige la barre.
             if not data.bars.contains_key(etf1) or not data.bars.contains_key(etf2):
                 log_messages.append(f"Data not available for pair {etf1}-{etf2}.")
