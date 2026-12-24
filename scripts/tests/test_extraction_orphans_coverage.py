@@ -453,6 +453,92 @@ def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     assert not cov.is_historical_record(chemin, AUJOURDHUI)
 
 
+# --- 6 ter. les REFERENCES D'HISTORIQUE voulues de #33709 --------------------
+
+
+CONTRAT = "docs/notebook-metadata/capability-contracts.json"
+ANCIEN = "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+AUDIT = ("scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/"
+         "0006-2026-12-22-myia-ai-01-vllm.yaml")
+TETE_PAIRE = ("scripts/notebook_tools/twin_pairs.d/"
+              "mgs-20-langage-de-composition.yaml")
+
+
+def _signale(texte, chemin, racine):
+    """Vrai si le chemin ne resout pas dans `texte` (occurrence vivante)."""
+    return cov.occurrence_uncovered(texte, chemin, racine, set())
+
+
+def test_exposes_ancien_est_masque_mais_exposes_reste_scanne():
+    """POSITIF/NEGATIF : `exposes_ancien` retire du texte ; le MEME ancien
+    chemin sous `exposes` reste dans le texte scanne et est signale."""
+    seul = json.dumps({"contracts": [{
+        "exposes": ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"],
+        "exposes_ancien": [ANCIEN],
+    }]})
+    rendu = cov.strip_historical_values(CONTRAT, seul)
+    assert ANCIEN not in rendu
+    assert not _signale(rendu, ANCIEN, "docs/notebook-metadata")
+    bascule = json.dumps({"contracts": [
+        {"exposes": [ANCIEN], "exposes_ancien": [ANCIEN]}]})
+    rendu = cov.strip_historical_values(CONTRAT, bascule)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "docs/notebook-metadata")
+
+
+def test_un_autre_champ_du_contrat_reste_scanne():
+    """Un autre champ n'est pas masque ; un fichier hors contrat inchange."""
+    autre = json.dumps({"contracts": [{"note": ANCIEN}]})
+    assert _signale(cov.strip_historical_values(CONTRAT, autre),
+                    ANCIEN, "docs/notebook-metadata")
+    assert cov.strip_historical_values("docs/autre.json", autre) == autre
+
+
+def test_reason_d_un_audit_append_only_est_masque():
+    """CONTROLE POSITIF : la ligne `reason` et sa continuation sont retirees ;
+    le meme chemin dans le meme `reason` ne rougit plus."""
+    audit = ("date: '2026-12-22'\n"
+             f"reason: 'renommage de {ANCIEN}\n"
+             "  dans le jumeau ; contenu identique.'\n"
+             "audit_kind: measured\n")
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN not in rendu
+    assert "audit_kind: measured" in rendu
+    assert not _signale(rendu, ANCIEN, "scripts/notebook_tools/twin_pairs.d/paire")
+
+
+def test_meme_chemin_dans_reason_et_autre_champ_d_audit_reste_signale():
+    """CONTROLE NEGATIF (bascule oubliee) : si `note` porte aussi l'ancien
+    chemin, il reste dans le texte scanne et l'audit est signale."""
+    audit = (f"reason: 'ancien jumeau {ANCIEN}\n"
+             "  conserve pour la mesure.'\n"
+             f"note: {ANCIEN}\n")
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "scripts")
+
+
+def test_yaml_de_tete_et_audit_hors_format_restent_inchanges():
+    """CONTROLES NEGATIFS : la TETE `<paire>.yaml` et un nom hors NNNN ne
+    recoivent aucun masquage."""
+    tete = f"python: {ANCIEN}\n"
+    assert not cov.is_twin_parity_audit(TETE_PAIRE)
+    assert cov.strip_historical_values(TETE_PAIRE, tete) == tete
+    assert _signale(tete, ANCIEN, "scripts")
+    assert cov.is_twin_parity_audit(AUDIT)
+    non_canonique = AUDIT.replace("0006-", "6-")
+    assert not cov.is_twin_parity_audit(non_canonique)
+    audit = f"reason: {ANCIEN}\n"
+    assert cov.strip_historical_values(non_canonique, audit) == audit
+
+
+def test_un_contrat_illisible_reste_inchange():
+    """Fail-closed : un JSON illisible rendu tel quel, donc encore signale."""
+    texte = '{"contracts": [{"exposes_ancien": ["' + ANCIEN + '"}'
+    assert cov.strip_historical_values(CONTRAT, texte) == texte
+    assert _signale(texte, ANCIEN, "docs/notebook-metadata")
+
+
 # --- 6 bis. les MENTIONS GENERIQUES d'une queue partagee (revue #32518) -----
 
 

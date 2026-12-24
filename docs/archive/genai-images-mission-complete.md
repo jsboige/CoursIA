@@ -91,9 +91,9 @@ MyIA.AI.Notebooks/GenAI/
 **Objectif** : Notebooks production-ready pour cas d'usage réels
 
 **Résultat** :
-- ✅ `04-1-Educational-Content-Generation` : Supports cours automatisés
-- ✅ `04-2-Creative-Workflows` : Workflows créatifs end-to-end
-- ✅ `04-3-Production-Integration` : Infrastructure production (job queue, cost tracker, QA)
+- ✅ `Image-04-1-Educational-Content-Generation-Python` : Supports cours automatisés
+- ✅ `Image-04-2-Creative-Workflows-Python` : Workflows créatifs end-to-end
+- ✅ `Image-04-3-Production-Integration-Python` : Infrastructure production (job queue, cost tracker, QA)
 - ✅ 4 exemples sectoriels (Sciences, Histoire, Littérature, Maths)
 
 **Cas d'Usage Validés** :
@@ -258,7 +258,7 @@ MyIA.AI.Notebooks/GenAI/
 
 **Notebooks Implémentés** :
 
-#### 1. `01-1-Generation-Image-Texte-API.ipynb` ✅
+#### 1. `Image-01-1-Generation-Image-Texte-API-Python.ipynb` ✅
 **Fonctionnalités** :
 - Génération images simple & batch
 - Prompt engineering patterns
@@ -306,7 +306,7 @@ response = client.chat.completions.create(
 
 ---
 
-#### 3. `01-3-Basic-Image-Operations.ipynb` ✅
+#### 3. `Image-01-3-Basic-Image-Operations-Python.ipynb` ✅
 **Fonctionnalités** :
 - Manipulation PIL/OpenCV
 - Redimensionnement intelligent
@@ -332,7 +332,7 @@ response = client.chat.completions.create(
 
 **Notebooks Production** :
 
-#### 1. `04-1-Educational-Content-Generation.ipynb` ✅
+#### 1. `Image-04-1-Educational-Content-Generation-Python.ipynb` ✅
 
 **Cas d'Usage Implémentés** :
 1. **Génération Supports Cours Automatisés**
@@ -360,7 +360,7 @@ response = client.chat.completions.create(
 
 ---
 
-#### 2. `04-2-Creative-Workflows.ipynb` ✅
+#### 2. `Image-04-2-Creative-Workflows-Python.ipynb` ✅
 
 **Workflows Implémentés** :
 1. **Story-boarding Présentations**
@@ -388,7 +388,7 @@ response = client.chat.completions.create(
 
 ---
 
-#### 3. `04-3-Production-Integration.ipynb` ✅
+#### 3. `Image-04-3-Production-Integration-Python.ipynb` ✅
 
 **Infrastructure Production** :
 1. **Job Queue Asynchrone**
@@ -495,18 +495,18 @@ response = client.chat.completions.create(
 
 **Exemples Sectoriels Créés** :
 
-#### 1. [`science-diagrams.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/science-diagrams.ipynb) ✅
+#### 1. [`Image-science-diagrams-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb) ✅
 - Biologie : Cellules, photosynthèse, anatomie
 - Chimie : Molécules, réactions, tableaux périodiques
 - Physique : Forces, circuits, ondes
 
-#### 2. [`history-geography.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/history-geography.ipynb) ✅
+#### 2. [`Image-history-geography-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb) ✅
 - Reconstitutions événements historiques
 - Cartes annotées
 - Portraits personnages
 - Évolution paysages
 
-#### 3. [`literature-visual.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/literature-visual.ipynb) ✅
+#### 3. [`Image-literature-visual-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb) ✅
 - Illustrations scènes littéraires
 - Portraits personnages
 - Ambiances atmosphériques

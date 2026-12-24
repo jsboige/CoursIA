@@ -49,14 +49,14 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 | F0 | Portail et revue mathématique | [PhysiqueML-00 — Révision mathématique](PhysiqueML-00-Revue-Mathematique-Python.ipynb) | [#32268](https://github.com/jsboige/CoursIA/issues/32268) |
 | F1 | Identification parcimonieuse (SINDy) : Lotka–Volterra sert de référence indépendante ; le carnet sépare ajustement, choix du seuil et test, puis compare le champ et les trajectoires avec et sans interaction. | [PhysiqueML-03 — SINDy](PhysiqueML-03-SINDy-Python.ipynb) | [#33121](https://github.com/jsboige/CoursIA/issues/33121) |
 | F2 | PINN sur Burgers | — | [#32269](https://github.com/jsboige/CoursIA/issues/32269) |
-| F3 | Neural ODE et UDE | — | [#33835](https://github.com/jsboige/CoursIA/issues/33835) |
-| F4 | Opérateurs neuronaux (FNO, DeepONet, PINO) | — | [#33836](https://github.com/jsboige/CoursIA/issues/33836) |
-| F5 | MeshGraphNet sur maillage | — | [#33837](https://github.com/jsboige/CoursIA/issues/33837) |
-| F6 | Réseaux hamiltoniens | — | [#33838](https://github.com/jsboige/CoursIA/issues/33838) |
-| F7 | Régression symbolique et PDE-FIND | — | [#33839](https://github.com/jsboige/CoursIA/issues/33839) |
+| F3 | Neural ODE et UDE | — | [#34427](https://github.com/jsboige/CoursIA/issues/34427) |
+| F4 | Opérateurs neuronaux (FNO, DeepONet, PINO) | — | [#34428](https://github.com/jsboige/CoursIA/issues/34428) |
+| F5 | MeshGraphNet sur maillage | — | [#34429](https://github.com/jsboige/CoursIA/issues/34429) |
+| F6 | Réseaux hamiltoniens : symétrie, équivariance et conservation — invariance d'un amas de Lennard-Jones, forces tirées de l'énergie, équivariance par translation, puis pendule avec réseau hamiltonien comparé à un témoin non contraint. | [PhysiqueML-18 — Symétrie et réseau hamiltonien](PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb) | [#34430](https://github.com/jsboige/CoursIA/issues/34430) |
+| F7 | Régression symbolique et PDE-FIND | — | [#34431](https://github.com/jsboige/CoursIA/issues/34431) |
 | F8 | Assimilation de données (EKF et EnKF) | — | [#32578](https://github.com/jsboige/CoursIA/issues/32578) |
-| F9 | FFT, analyse spectrale et vibrations | — | [#33840](https://github.com/jsboige/CoursIA/issues/33840) |
-| F10 | Modèles génératifs | — | [#33841](https://github.com/jsboige/CoursIA/issues/33841) |
+| F9 | FFT, analyse spectrale et vibrations : alias et repliement, fuite et fenêtres, résolution contre zéro-remplissage, densité spectrale (périodogramme et Welch), puis chaîne à trois masses avec essai au marteau comparé à une formule fermée. | [PhysiqueML-19 — FFT et vibrations](PhysiqueML-19-FFT-Vibrations-Python.ipynb) | [#34432](https://github.com/jsboige/CoursIA/issues/34432) |
+| F10 | Modèles génératifs | — | [#34433](https://github.com/jsboige/CoursIA/issues/34433) |
 
 Le suivi des familles se fait dans ces issues filles ; leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
 

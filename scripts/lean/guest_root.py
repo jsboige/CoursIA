@@ -173,6 +173,101 @@ def guest_lake_key(root: str) -> str:
     return normalize_guest_root(root)
 
 
+def guest_lake_root(base: str, lake: dict) -> str:
+    """Racine invite du lac sous une base commune ``--guest-base``.
+
+    Le ``project-path`` du manifeste reste intact sous la base : deux lacs
+    d'une meme PR recoivent donc deux racines, deux epinglages et deux
+    caches distincts. La normalisation preserve les refus de forme POSIX
+    (une remontee ``..`` du ``project-path`` est refusee comme celle de la
+    base).
+    """
+    project_path = str(lake["project-path"]).replace("\\", "/").strip("/")
+    return normalize_guest_root(
+        normalize_guest_root(base) + "/" + project_path)
+
+
+def check_guest_roots(roots: dict[str, str], limit: int) -> dict:
+    """Sonde et mesure chaque racine ; un manque n'est ni partage ni masque.
+
+    Rend `cache_check` (une entree par lac), `guest_write_paths` (une
+    mesure par lac), et le verdict `ok`/`reason` sur l'ENSEMBLE : une seule
+    racine absente ou trop longue suffit a refuser.
+    """
+    checks = []
+    measures = []
+    mauvais = []
+    for name, root in roots.items():
+        probe = probe_guest_root(root)
+        measure = measure_guest_write_path(root)
+        checks.append({
+            "lake": name, "ok": bool(probe.get("ok")),
+            "reason": probe.get("reason", ""),
+            "checks": ["invite:racine", "invite:lakefile",
+                       "invite:lean-toolchain", "invite:packages"],
+            "pivot": None, "guest_root": root,
+            "toolchain": probe.get("toolchain_version", ""),
+        })
+        measures.append({"lake": name, "guest_root": root, **measure})
+        if not probe.get("ok"):
+            mauvais.append("{} ({})".format(name, probe.get("reason", "")))
+        elif not measure.get("within_limit"):
+            mauvais.append("{} (chemin d'ecriture mesure {} caracteres, "
+                           "plafond {})".format(
+                               name, measure.get("longest"), limit))
+    return {
+        "cache_check": checks,
+        "guest_write_paths": measures,
+        "ok": not mauvais,
+        "reason": (
+            "racines invitees pretes, chemins d'ecriture sous le plafond "
+            "de {} caracteres".format(limit) if not mauvais
+            else "racine invite inutilisable : " + ", ".join(mauvais)),
+    }
+
+
+def _mesure(mesure: dict) -> dict:
+    """Une mesure de chemin d'ecriture, sous les memes cles partout."""
+    return {
+        "lake": mesure.get("lake", ""),
+        "guest_root": mesure.get("guest_root") or mesure.get("root", ""),
+        "longest": int(mesure.get("longest") or 0),
+        "path": mesure.get("longest_path") or mesure.get("path", ""),
+        "limit": LEAN_WRITE_MAX_PATH,
+        "headroom": int(mesure.get("headroom", LEAN_WRITE_MAX_PATH)),
+        "within_limit": bool(mesure.get("within_limit")),
+    }
+
+
+def guest_measurements(payload: dict) -> list[dict]:
+    """Les mesures de chemin d'ecriture **par lac** d'une charge d'attestation.
+
+    Deux formes de charge : le dry-run porte `guest_write_paths` (une mesure
+    par lac, avant tout build) ; le run reel porte la mesure dans chaque
+    build. Les deux sont rendues de la meme facon : une entree par lac.
+    """
+    mesures: list[dict] = []
+    for mesure in payload.get("guest_write_paths") or []:
+        mesures.append(_mesure(mesure))
+    for build in payload.get("builds") or []:
+        mesure = build.get("guest_write_path") or {}
+        if not mesure:
+            continue
+        mesures.append(_mesure({**mesure,
+                                "lake": build.get("lake"),
+                                "guest_root": build.get("guest_root")}))
+    return mesures
+
+
+def render_guest_measure(mesure: dict) -> str:
+    """Une ligne de mesure, nommant le lac et sa racine invite."""
+    return ("[ATTEST] mesure lac {} : racine invite `{}` -- chemin "
+            "d'ecriture le plus long {} caracteres (plafond {}, marge {})".format(
+                mesure.get("lake", "?"), mesure.get("guest_root", ""),
+                mesure.get("longest", 0), mesure.get("limit", LEAN_WRITE_MAX_PATH),
+                mesure.get("headroom", 0)))
+
+
 def guest_shell(script: str, *, timeout: float = 120.0) -> tuple[int, str, str]:
     """Execute un script dans l'invite et rend (rc, stdout, stderr).
 
