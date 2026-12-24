@@ -237,21 +237,21 @@
         csharp:
           absent: "La cellule C# 22 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c22_debit
-      description: "« Débit : » de la cellule 22, même valeur sur les trois côtés"
+      description: "« Débit par destinataire : » de la cellule 22, même valeur sur les trois côtés (libellé de #33996)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 22
-          pattern: "(?m:^Débit\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^Débit par destinataire\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 22
-          pattern: "(?m:^Débit\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^Débit par destinataire\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 22
-          pattern: "(?m:^Débit\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^Débit par destinataire\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c25_text
       description: "Sortie de la cellule 25, texte identique au jumeau Python"

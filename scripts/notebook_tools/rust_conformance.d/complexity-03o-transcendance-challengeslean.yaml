@@ -1,0 +1,139 @@
+# Conformité différentielle de Complexity-03o-Transcendance-ChallengesLean (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c3_text : valeur non comparée, déclarée par la spec (#34084, Tolerances, cellule 3) : écart déclaré : `Imports OK : json, re (bibliotheque standard, aucune dependance externe)` côté Python, `Rust, bibliothèque standard seule` côté Rust -- 2 morceaux mesurés
+- name: "Complexity-03o-Transcendance-ChallengesLean"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03o-Transcendance-ChallengesLean-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03o-Transcendance-ChallengesLean-Rust.ipynb
+  measures:
+    - id: c3_text_l2
+      description: "Sortie de la cellule 3, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Imports OK : json, re (bibliotheque standard, aucune dependance externe)` côté Python, `Rust, bibliothèque standard seule` côté Rust » (#34084, Tolerances, cellule 3))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^(Depot\\ openai/math\\ fige\\ au\\ commit\\ d8a83e95f2784780115951f4e26343f0de305676\\ \\(2026\\-12\\-15T07:46:08Z\\)\\ \\-\\-\\ toutes\\ les\\ mesures\\ du\\ carnet\\ viennent\\ de\\ cet\\ instantane\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^(Depot\\ openai/math\\ fige\\ au\\ commit\\ d8a83e95f2784780115951f4e26343f0de305676\\ \\(2026\\-12\\-15T07:46:08Z\\)\\ \\-\\-\\ toutes\\ les\\ mesures\\ du\\ carnet\\ viennent\\ de\\ cet\\ instantane\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c3_text_structure
+      description: "Sortie de la cellule 3 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : `Imports OK : json, re (bibliotheque standard, aucune dependance externe)` côté Python, `Rust, bibliothèque standard seule` côté Rust » (#34084, Tolerances, cellule 3) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*\\s*(?:(?:Rust,\\ bibliothèque\\ standard\\ seule|Imports\\ OK\\ :\\ json,\\ re\\ \\(bibliotheque\\ standard,\\ aucune\\ dependance\\ externe\\)))[ \\t]*\\r?\\n[ \\t]*(Depot)[ \\t\\f\\v]+openai/math[ \\t\\f\\v]+fige[ \\t\\f\\v]+au[ \\t\\f\\v]+commit[ \\t\\f\\v]+d8a83e95f2784780115951f4e26343f0de305676[ \\t\\f\\v]+\\(2026\\-12\\-15T07:46:08Z\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+toutes[ \\t\\f\\v]+les[ \\t\\f\\v]+mesures[ \\t\\f\\v]+du[ \\t\\f\\v]+carnet[ \\t\\f\\v]+viennent[ \\t\\f\\v]+de[ \\t\\f\\v]+cet[ \\t\\f\\v]+instantane\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*\\s*(?:(?:Rust,\\ bibliothèque\\ standard\\ seule|Imports\\ OK\\ :\\ json,\\ re\\ \\(bibliotheque\\ standard,\\ aucune\\ dependance\\ externe\\)))[ \\t]*\\r?\\n[ \\t]*(Depot)[ \\t\\f\\v]+openai/math[ \\t\\f\\v]+fige[ \\t\\f\\v]+au[ \\t\\f\\v]+commit[ \\t\\f\\v]+d8a83e95f2784780115951f4e26343f0de305676[ \\t\\f\\v]+\\(2026\\-12\\-15T07:46:08Z\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+toutes[ \\t\\f\\v]+les[ \\t\\f\\v]+mesures[ \\t\\f\\v]+du[ \\t\\f\\v]+carnet[ \\t\\f\\v]+viennent[ \\t\\f\\v]+de[ \\t\\f\\v]+cet[ \\t\\f\\v]+instantane\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
