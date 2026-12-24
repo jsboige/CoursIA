@@ -13,6 +13,15 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Rust.ipynb
+  known_differences:
+    - >-
+      Le jumeau Python importe le module local `limit_sets` ; le portage Rust le réécrit dans
+      le carnet et porte donc des sections que le Python n'a pas : « Objectifs
+      d'apprentissage », « La mécanique, portée à la main », « Le détecteur de régime »,
+      « Outils d'affichage, paramètres et contrôle sanitaire » et « Contrôles du cadre : les
+      centres sont-ils des points fixes ? ». Il porte aussi des lectures de résultat
+      supplémentaires (confirmation des valeurs propres du jacobien, portée du seuil de
+      bisection).
   measures:
     - id: sanite_rk4_sommes
       description: Erreur maximale de conservation des sommes par le RK4.
@@ -64,144 +73,144 @@
       reference: python
       sides:
         python: {cell: 10, pattern: 'verdict : (\w+)'}
-        rust: {cell: 13, pattern: 'verdict : (\w+)'}
+        rust: {cell: 14, pattern: 'verdict : (\w+)'}
     - id: mp_conservation_invariant
       description: Conservation relative de l'invariant x(1-x)y(1-y).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 10, pattern: 'x\(1-x\)y\(1-y\) : (\S+)'}
-        rust: {cell: 13, pattern: 'x\(1-x\)y\(1-y\) : (\S+)'}
+        rust: {cell: 14, pattern: 'x\(1-x\)y\(1-y\) : (\S+)'}
     - id: mp_premier_retour
       description: Premier retour dans la boule de retour (instant et distance).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 10, pattern: 'premier retour : (\{[^}]*\})'}
-        rust: {cell: 13, pattern: 'premier retour : (\{[^}]*\})'}
+        rust: {cell: 14, pattern: 'premier retour : (\{[^}]*\})'}
     - id: periode_amplitude_001
       description: Période mesurée à l'amplitude 0.01.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 12, pattern: '\s0\.01\s+([0-9.]+)\s+6\.283'}
-        rust: {cell: 15, pattern: '\s0\.01\s+([0-9.]+)\s+6\.283'}
+        rust: {cell: 16, pattern: '\s0\.01\s+([0-9.]+)\s+6\.283'}
     - id: periode_amplitude_005
       description: Période mesurée à l'amplitude 0.05.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 12, pattern: '\s0\.05\s+([0-9.]+)\s+6\.283'}
-        rust: {cell: 15, pattern: '\s0\.05\s+([0-9.]+)\s+6\.283'}
+        rust: {cell: 16, pattern: '\s0\.05\s+([0-9.]+)\s+6\.283'}
     - id: periode_amplitude_015
       description: Période mesurée à l'amplitude 0.15.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 12, pattern: '\s0\.15\s+([0-9.]+)\s+6\.283'}
-        rust: {cell: 15, pattern: '\s0\.15\s+([0-9.]+)\s+6\.283'}
+        rust: {cell: 16, pattern: '\s0\.15\s+([0-9.]+)\s+6\.283'}
     - id: periode_amplitude_035
       description: Période mesurée à l'amplitude 0.35.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 12, pattern: '\s0\.35\s+([0-9.]+)\s+6\.283'}
-        rust: {cell: 15, pattern: '\s0\.35\s+([0-9.]+)\s+6\.283'}
+        rust: {cell: 16, pattern: '\s0\.35\s+([0-9.]+)\s+6\.283'}
     - id: rps_verdict
       description: Verdict du détecteur sur Rock-Paper-Scissors avec w < l.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 15, pattern: 'verdict : (\w+)'}
-        rust: {cell: 18, pattern: 'verdict : (\w+)'}
+        rust: {cell: 19, pattern: 'verdict : (\w+)'}
     - id: rps_temps_de_sejour
       description: Suite des temps de séjour par sommet dominant.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 15, pattern: 'sommet dominant :\s*\n([ 0-9.]+)'}
-        rust: {cell: 18, pattern: 'sommet dominant :\s*\n([ 0-9.]+)'}
+        rust: {cell: 19, pattern: 'sommet dominant :\s*\n([ 0-9.]+)'}
     - id: rps_rapport_sejours
       description: Rapport du dernier séjour à la médiane des précédents.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 15, pattern: 'mediane des precedents : (\S+)'}
-        rust: {cell: 18, pattern: 'mediane des precedents : (\S+)'}
+        rust: {cell: 19, pattern: 'mediane des precedents : (\S+)'}
     - id: rps_coordonnee_minimale
       description: Coordonnée minimale de la fenêtre terminale.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 15, pattern: 'fenetre terminale\s+: (\S+)'}
-        rust: {cell: 18, pattern: 'fenetre terminale\s+: (\S+)'}
+        rust: {cell: 19, pattern: 'fenetre terminale\s+: (\S+)'}
     - id: jacobien_w2_l1
       description: Valeur propre tangente au barycentre pour (w, l) = (2, 1).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 18, pattern: '(2\.0 +1\.0 +\S+ +\S+)'}
-        rust: {cell: 21, pattern: '(2\.0 +1\.0 +\S+ +\S+)'}
+        rust: {cell: 22, pattern: '(2\.0 +1\.0 +\S+ +\S+)'}
     - id: jacobien_mur
       description: Valeur propre tangente au barycentre pour (w, l) = (1.5, 1.5).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 18, pattern: '(1\.5 +1\.5 +\S+ +\S+)'}
-        rust: {cell: 21, pattern: '(1\.5 +1\.5 +\S+ +\S+)'}
+        rust: {cell: 22, pattern: '(1\.5 +1\.5 +\S+ +\S+)'}
     - id: jacobien_w1_l2
       description: Valeur propre tangente au barycentre pour (w, l) = (1, 2).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 18, pattern: '(1\.0 +2\.0 +\S+ +\S+)'}
-        rust: {cell: 21, pattern: '(1\.0 +2\.0 +\S+ +\S+)'}
+        rust: {cell: 22, pattern: '(1\.0 +2\.0 +\S+ +\S+)'}
     - id: regime_w25_l05
       description: Régime mesuré pour (w, l) = (2.5, 0.5).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: '(2\.5 +0\.5 +\S+ +\w+)'}
-        rust: {cell: 23, pattern: '(2\.5 +0\.5 +\S+ +\w+)'}
+        rust: {cell: 24, pattern: '(2\.5 +0\.5 +\S+ +\w+)'}
     - id: regime_w2_l1
       description: Régime mesuré pour (w, l) = (2, 1).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: '(2\.0 +1\.0 +\S+ +\w+)'}
-        rust: {cell: 23, pattern: '(2\.0 +1\.0 +\S+ +\w+)'}
+        rust: {cell: 24, pattern: '(2\.0 +1\.0 +\S+ +\w+)'}
     - id: regime_mur
       description: Régime mesuré pour (w, l) = (1.5, 1.5).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: '(1\.5 +1\.5 +\S+ +\w+)'}
-        rust: {cell: 23, pattern: '(1\.5 +1\.5 +\S+ +\w+)'}
+        rust: {cell: 24, pattern: '(1\.5 +1\.5 +\S+ +\w+)'}
     - id: regime_w1_l2
       description: Régime mesuré pour (w, l) = (1, 2).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: '(1\.0 +2\.0 +\S+ +\w+)'}
-        rust: {cell: 23, pattern: '(1\.0 +2\.0 +\S+ +\w+)'}
+        rust: {cell: 24, pattern: '(1\.0 +2\.0 +\S+ +\w+)'}
     - id: regime_w05_l25
       description: Régime mesuré pour (w, l) = (0.5, 2.5).
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: '(0\.5 +2\.5 +\S+ +\w+)'}
-        rust: {cell: 23, pattern: '(0\.5 +2\.5 +\S+ +\w+)'}
+        rust: {cell: 24, pattern: '(0\.5 +2\.5 +\S+ +\w+)'}
     - id: bisection_seuil
       description: Encadrement du seuil de classification à horizon fini.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: 't_max = 120\) : (\[[^\]]*\] ; largeur \S+)'}
-        rust: {cell: 25, pattern: 't_max = 120\) : (\[[^\]]*\] ; largeur \S+)'}
+        rust: {cell: 26, pattern: 't_max = 120\) : (\[[^\]]*\] ; largeur \S+)'}
     - id: bisection_ecart_au_mur
       description: Écart du milieu de l'encadrement au mur analytique w = 2.
       tolerance: 0
       reference: python
       sides:
         python: {cell: 19, pattern: 'ecart du milieu (\S+)'}
-        rust: {cell: 25, pattern: 'ecart du milieu (\S+)'}
+        rust: {cell: 26, pattern: 'ecart du milieu (\S+)'}
