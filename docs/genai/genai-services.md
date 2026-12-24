@@ -527,6 +527,43 @@ wake chosen over reverse-proxy / always-on / native-sleep).
 
 **Routage par la passerelle `tts-multi`** : le service est aussi joignable sous la route `/zonos3/*` de la passerelle TTS (port 8196). La passerelle joint `host.docker.internal:1919` — le port publié sur la boucle locale de l'hôte — et non le réseau `zonos3-network` du service : y faire adhérer le service lierait sa résurrection au projet compose `tts-multi`, ce qui ne va pas avec un service `restart: "no"` démarré à la demande. La route présente le jeton `ZONOS3_ACCESS_TOKEN` à la place de la clé de la passerelle (le serveur rend `403` sur toute route dès que ce jeton est armé) et rend au client l'en-tête `X-Seed`, qui porte la graine réellement utilisée. Mesuré depuis le conteneur de la passerelle (2026-11-30) : `GET /v2/health` → 200, `GET /v2/speakers` → 27 voix. Détail : [`docker-configurations/services/tts-multi/README.md`](../../docker-configurations/services/tts-multi/README.md).
 
+## vLLM de la flotte : un seul moteur de raisonnement, quatre noms
+
+Depuis le 21/12/2026, tous les noms d'alias vLLM de la flotte désignent le même
+moteur de raisonnement, **Muse Glimmer 1.5 30B** (mesuré sur `GET /v1/models`
+le 24/12/2026, 12:57Z : `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b` et
+`muse-glimmer-15-30b` rendent tous un contexte de 262 144 ; le champ `root` de
+`/v1/models` porte le nom du dépôt réellement servi). L'API continue de
+re-échaper le champ `model` demandé : un nom dans la prose n'identifie donc
+plus le moteur. Conséquence pour les carnets : ne pas présenter un alias
+(`swift-1.5-27b`, `qwen3.6-35b-a3b`…) comme le modèle servi, et ne pas
+attribuer un résultat à un poids que le catalogue n'a pas prouvé (issue
+#34457, T1 : les carnets ré-exécutés depuis le 21/12 sont re-lus à ce titre ;
+les sorties antérieures au 21/12 restent correctes, ne pas les re-exécuter
+pour ce seul motif).
+
+Le moteur compte le raisonnement dans `max_tokens` : un petit budget renvoie
+`content` vide (`finish_reason: "length"`), ce qui ressemble à une panne et
+n'en est pas une. Mesuré le 24/12/2026, 12:56Z : 16 tokens (défaut ou
+`reasoning_effort: low`) → 16 produits, vide ; 64 par défaut → 64, vide ;
+64 avec `reasoning_effort: low` → 63, réponse ; 256 par défaut → 190,
+réponse ; 256 avec `reasoning_effort: low` → 63, réponse. `enable_thinking:
+false` n'a **aucun** effet ; `reasoning_effort: none` est refusé (HTTP 400) —
+les valeurs admises sont `low`, `medium`, `high`, `xhigh`.
+
+**Recette (T3, à appliquer à la prochaine ré-exécution qui touche un budget)** :
+
+```python
+extra_body={"chat_template_kwargs": {"reasoning_effort": "low"}}
+max_tokens >= 512  # même pour une réponse d'un mot
+```
+
+- Lever sur `content` vide (avec `finish_reason` et `max_tokens` dans le
+  message) : jamais de chaîne vide, jamais de trace de raisonnement rendue
+  comme réponse.
+- Signaler le moteur servi par le champ `root` de `/v1/models` (nom de dépôt
+  uniquement, pas d'adresse ni de clé).
+
 ## Configuration generale
 
 - **API keys** : `MyIA.AI.Notebooks/GenAI/.env` (template : `.env.example`)
