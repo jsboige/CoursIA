@@ -1314,6 +1314,18 @@ layout: dense
 layout: default
 ---
 
+# La dictature aléatoire
+
+> **Énoncé.** Avec au moins trois issues possibles, une règle de décision aléatoire qui préserve l’unanimité et n’est pas manipulable est nécessairement une dictature aléatoire : on tire un votant selon une probabilité fixée, et l’on retient son issue préférée.
+
+<div class="gt-projection-step"><div><h2>Deux familles de scrutins aléatoires</h2><p>Le support de référence range les scrutins stochastiques en deux entrées : le scrutin stochastique, où l’option préférée est tirée au sort, et la méthode de Condorcet randomisé, qui pondère le peloton de tête selon un équilibre de Nash — l’exemple du shifumi, qui satisfait le critère de Condorcet et n’est pas stratégique. Le théorème d’Hylland borne l’ensemble : la dictature aléatoire est la seule méthode stochastique dont le critère d’unanimité n’est pas stratégique. Un tirage aléatoire préserve donc l’unanimité sans ouvrir de manipulation possible, là où la loterie maximale ne garantit l’absence de manipulation que sous une extension donnée des préférences.</p></div></div>
+
+*Source : support de référence du cours, page 19 (`slides/05-theorie-des-jeux/pptx-reference/slide-19.png`).*
+
+---
+layout: default
+---
+
 # Allocation par la négociation
 
 <div class="gt-projection-step">
