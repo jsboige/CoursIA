@@ -1,5 +1,5 @@
 /-
-  Linear.Polynomes — marche 3 (chapitre 4 d'Axler)
+  Linear.Polynomes — marche 4 (chapitre 4 d'Axler)
   ==================================================
 
   Source : Sheldon Axler, *Linear Algebra Done Right*, 4e éd., Springer 2024,
@@ -30,7 +30,7 @@ Le sens réciproque et la division algorithmique sont les prochaines étapes de
 cette marche ; ils ne sont pas affirmés ici.
 -/
 
-/-- **Axler 4.6, sens direct** : si `X - C a` divise `p`, alors `a` est un
+/-- **Axler 4.6, sens « facteur ⇒ zéro »** : si `X - C a` divise `p`, alors `a` est un
 zéro de `p`. Forme factorisée, portée par les lois natives d'évaluation. -/
 theorem racine_si_facteur (a : K) (q : Polynomial K) :
     eval a ((X - C a) * q) = 0 := by
