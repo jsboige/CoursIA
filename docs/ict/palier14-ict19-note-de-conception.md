@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 ## Note de conception — palier 14 « Enjeu » (ICT-19 + ICT-19b) — phase 2
 
