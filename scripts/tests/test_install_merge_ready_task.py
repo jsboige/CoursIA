@@ -12,7 +12,7 @@ import json
 import subprocess
 import sys
 import threading
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -533,12 +533,14 @@ def test_le_siege_par_defaut_est_le_scratch_du_clone_principal():
     (`D:\\CoursIA-wt-merge-ready`) n'est plus vise par defaut -- la tache
     planifiee doit etre reinstallee pour viser le nouveau.
     """
-    siege = imod.DEFAULT_REPO
+    # `PureWindowsPath` : le siege est un chemin Windows, le test tourne aussi
+    # sous Linux, ou `Path` ne decoupe pas les antislashs.
+    siege = PureWindowsPath(str(imod.DEFAULT_REPO))
     assert siege.name == "wt-merge-ready"
     assert siege.parent.name == ".tmp"
     clone = siege.parent.parent
-    assert clone != Path(clone.anchor)  # le clone n'est pas la racine du disque
-    assert imod.DEFAULT_REPO != Path(r"D:\CoursIA-wt-merge-ready")
+    assert clone != PureWindowsPath(clone.anchor)  # pas la racine du disque
+    assert siege != PureWindowsPath(r"D:\CoursIA-wt-merge-ready")
 
 
 def test_le_dry_run_par_defaut_vise_le_siege_du_scratch(capsys):

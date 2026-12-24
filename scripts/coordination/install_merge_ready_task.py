@@ -88,13 +88,7 @@ WSH_PATH = (
 # (git la refuse a un second worktree tant que le checkout principal la
 # tient) : il est en HEAD DETACHE, ramene sur origin/main avant chaque tour
 # (voir sync_repo). Les autres machines passent --repo explicitement.
-#
-# Le siege est un SCRATCH : depuis le 23/12, la racine des disques des
-# machines est tenue propre, et le scratch d'une lane vit sous le clone
-# principal (`D:\CoursIA\.tmp`). L'ancien siege (`D:\CoursIA-wt-merge-ready`,
-# a la racine du disque) n'est pas supprime : la tache planifiee le vise
-# encore jusqu'a sa reinstallation, et `session_hygiene.py` reconnait les DEUX
-# emplacements pendant la transition.
+# Il vit sous le clone principal, jamais a la racine d'un disque (#34120).
 DEFAULT_REPO = Path(r"D:\CoursIA\.tmp\wt-merge-ready")
 INTERVAL_MINUTES = 20
 

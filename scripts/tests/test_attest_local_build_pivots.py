@@ -584,9 +584,7 @@ def test_le_plan_de_prechauffage_cible_la_racine_des_pivots(monkeypatch, tmp_pat
 # Mesure du 20/11 sur ai-01, lac `formal_logic` (toolchain `v4.33.1`) :
 # `axiom-audit` (`.git`, `AxiomAudit.lean`, `Main.lean`) et `doc-gen4`
 # (`.git`, `.lake`, `DocGen4/`) etient materialises ET resolus dans le pivot
-# `D:/coursia-lean-pivots/formal_logic` (chemin de cette date : la racine
-# des pivots est depuis le 24/12 `<clone principal>/.tmp/pivots`, #34120).
-# Instance : PR #25236.
+# `D:/coursia-lean-pivots/formal_logic`. Instance : PR #25236.
 #
 # Ces tests sont les temoins : ils rougissent sur le code casse (comparaison
 # sans normalisation) et restent verts sur le code corrige.
@@ -659,9 +657,7 @@ def test_le_nom_du_repertoire_est_le_nom_nu():
 # Mesure du 22/11 sur ai-01, lac `busybeaver_lean` : le manifeste declare
 # `Foundation` en `type: path`, `dir: .lake/packages/pa196/PA196/vendor/Foundation`
 # (paquet herite du `git` `pa196`). Le repertoire EXISTE dans le pivot
-# prechauffe `D:/coursia-lean-pivots/busybeaver` (chemin de cette date : la
-# racine des pivots est depuis le 24/12 `<clone principal>/.tmp/pivots`,
-# #34120), mais la sonde rendait
+# prechauffe `D:/coursia-lean-pivots/busybeaver`, mais la sonde rendait
 # `(False, 'packages incomplets : Foundation absent')`. Instance : #27923.
 
 
