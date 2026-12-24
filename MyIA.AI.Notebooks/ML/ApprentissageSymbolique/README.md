@@ -270,7 +270,7 @@ La convention booléenne, écrite une seule fois ; les caractères de Walsh et l
 
 ### 12c — Reproduire Pavlov
 
-Le carnet mène la reproduction en deux phases et conclut sur le gain mesuré du routage par Sinkhorn ; ses cellules de mesure se suivent sans titre intermédiaire, ce qui explique le petit nombre de sections.
+La convention et la transformée de Walsh, contrôlées sur toutes les fonctions ; la phase 1, des masques ternaires appris directement ; la phase 2, un routeur de Sinkhorn avec signes dont le gradient est vérifié ; la séparation des seize opérations entre huit accessibles et huit hors de portée ; la relecture de la table publiée ; l'élargissement de la représentation ; le verdict, affirmation par affirmation.
 
 ### 13 et 13b — Structure TPR, deux lectures des états cachés
 
@@ -309,7 +309,7 @@ Niveau Licence (compagnon du carnet 01).
 Niveau Recherche.
 
 - [12b — Synthèse logique spectrale : Fourier booléen et poids ternaires](SL-12b-SpectralLogicSynthesis-Python.ipynb) · [jumeau C#](SL-12b-SpectralLogicSynthesis-CSharp.ipynb) : au lieu d'apprendre des portes, représenter une fonction booléenne par ses caractères de Walsh et en sélectionner les coefficients — poids ternaires, polynômes à seuil ternaire, routage par Sinkhorn, recherche discrète (balayage glouton, énumération exhaustive).
-- [12c — Pavlov DLS : reproduction](SL-12c-PavlovDLS-Reproduction-Python.ipynb) : la reproduction du papier de Pavlov sur CPU, linéaire signé contre Sinkhorn contraint, qui ne confirme pas le gain mesuré pour Sinkhorn (voir [Questions de recherche ouvertes](#questions-de-recherche-ouvertes)) ; [exécution conservée](SL-12c-PavlovDLS-Reproduction-output-Python.ipynb) du même carnet, aux cellules identiques.
+- [12c — Pavlov DLS : reproduction](SL-12c-PavlovDLS-Reproduction-Python.ipynb) : la reproduction sur CPU des deux premières phases du papier de Pavlov : les masques ternaires et la composition par routage signé se retrouvent, le rôle du départ identité et la liste des opérations hors de portée sont corrigés (voir [Questions de recherche ouvertes](#questions-de-recherche-ouvertes)) ; [exécution conservée](SL-12c-PavlovDLS-Reproduction-output-Python.ipynb) du même carnet, aux cellules identiques.
 
 ### Autour de 13 — Dictionnaire creux et exécutions conservées
 
@@ -354,7 +354,7 @@ Les dépendances sont listées dans [requirements.txt](requirements.txt) ; par c
 - carnets 09 et 11 : `openai` et `python-dotenv` ;
 - carnet 10 : `matplotlib` ;
 - carnets 12, 13 et 13b : `numpy`, `torch` et `matplotlib` ; le carnet 12 ajoute `difflogic` et `torchvision`, le carnet 13b le paquet `ict` ;
-- carnets 12b et 12c : `numpy`, et `matplotlib` pour le 12b ;
+- carnets 12b et 12c : `numpy` et `matplotlib` ;
 - carnet 14 : le paquet `aifeynman` n'est plus installable tel quel avec NumPy 2 (son `setup.py` importe `numpy.distutils`, retiré de cette version) : le carnet s'exécute dans le conteneur construit par [`assets/Dockerfile.aifeynman-py313`](assets/Dockerfile.aifeynman-py313), qui rend l'environnement fidèle au paquet figé en 2021 ;
 - carnet 15 : `numpy`, `ortools` et `scikit-learn` ;
 - carnet 16 : `numpy`, `matplotlib`, `networkx` et le paquet `ict` de la série [IIT/ICT-Series](../../IIT/ICT-Series/README.md), installé en mode éditable depuis la racine du dépôt (`pip install -e MyIA.AI.Notebooks/IIT/ICT-Series`) ; le pas du carnet s'appuie sur son organe `wolfram_step` ;
@@ -396,7 +396,7 @@ Hormis les carnets, le dossier porte :
 
 ### Questions de recherche ouvertes
 
-- **Le gain de Sinkhorn ne se reproduit pas sur CPU** (carnet 12c) : la reproduction ne mesure aucun gain, sans pour autant invalider le papier — le gradient proxy peut être insuffisant, le gain peut n'apparaître qu'au-delà de deux variables ou avec une autre initialisation, ou le claim peut être partiellement surévalué. L'écart est rapporté, pas moyenné.
+- **Le routage signé atteint huit opérations sur seize, et le départ identité contient la réponse** (carnet 12c) : la composition publiée se retrouve sur dix graines, mais des routes figées font aussi bien, et le départ identité échoue dès qu'on mélange les cibles. Le papier compte 3 graines réussies sur 10 pour un départ aléatoire ; le carnet en compte de 10 à 0 selon l'amplitude du bruit, que le papier ne donne pas. Six des huit opérations qu'il classe hors de portée sont accessibles une fois leur formule évaluée.
 - **Structure TPR approximative, pas produit tensoriel exact** (carnets 13 et 13b) : la structure se lit dans les états cachés, mais rien ne montre qu'un GRU calcule un produit tensoriel, et le dépôt officiel de DISCOVER n'est pas exécuté ici. Le passage à des architectures de production (transformers profonds, grands vocabulaires, longues séquences) est hors de portée du dispositif.
 - **Le mécanisme se transporte, le geste de réparation non** (carnet 15) : sur la couverture d'ensemble, retirer une contrainte fausse gagne et ajouter une nécessité oubliée coûte, là où la coloration de graphe réagit autrement — la boucle générateur/oracle n'est pas un remède universel.
 - **La découverte d'équations reste bornée à son budget** (carnet 14) : la recherche est plafonnée, `tanh` n'est pas dans la base d'opérations, et les résultats valent pour les fonctions du jeu de test, pas pour l'ensemble du benchmark du papier.
@@ -420,7 +420,7 @@ Les valeurs ci-dessous sont des sorties committées des carnets, recopiées tell
 - **11** : l'extraction rend `19 triplets`, avec `Rappel : 19/19 = 1.00` et `Precision : 19/19 = 1.00` ; un exercice rejoue le poison (un fait faux accepté par l'oracle) et le bloque par une contrainte de cardinalité sur le nombre de parents.
 - **12** : le réseau discrétisé atteint `Accuracy test : 0.826 (8261/10000)` ; la compilation en circuit C échoue dans l'environnement du carnet (`CompiledLogicNet indisponible`, code de sortie 1), ce que le carnet documente au lieu de le masquer.
 - **12b** : la recherche exhaustive `Exhaustive 3^11 = 177147 vecteurs en 0.13 s` trouve `92` optimums globaux à `E = 0`, tandis que le balayage glouton parti de `w_q` reste à `E final = 2/16` (minimum local) ; le jumeau C# compare les transformées de Walsh (`n=12 : naïf 0.155689s ; papillon 0.000249s ; ratio 625.3`).
-- **12c** : sur 27 opérations de la phase 1, le linéaire signé passe et Sinkhorn régresse (`Linéaire suffit, Sinkhorn régresse : 27 opérations`, `Sinkhorn aide (Δsk-lin > 1pp) : 0 opérations`) ; l'exemple `AND` tombe de `acc ternaire = 100%` en linéaire à `25%` en Sinkhorn.
+- **12c** : le masque appris est le signe des coefficients exacts pour les seize opérations (`160/160 apprentissages`) ; le routeur signé atteint exactement ce que l'énumération prédit (`Accessibles par énumération : 8/16 ; trouvées par au moins une graine : 8/16 ; mêmes opérations : True`) ; en départ aléatoire, le bruit décide (`bruit 0.10 : 8.0 opérations sur 8, 10/10 graines parfaites`, `bruit 0.50 : 6.8 opérations sur 8, 3/10 graines parfaites`).
 - **13** : remplacer l'état caché par son approximation TPR ne coûte rien (`Δacc (TPR) = 0.000`), là où la même substitution par un contrôle atomique coûte `Δacc (atomic) = 0.695`.
 - **13b** : sur la tâche copy, le GRU atteint `val_acc=0.817 (hasard = 0.091)` ; le dictionnaire creux se reconstruit avec `FVU SAE : train = 0.0747 | val = 0.1023` ; les huit atomes dédiés ont tous un effet causal positif (`atomes dedies avec effet > 0 : 8/8`) contre `128/160` pour le contrôle apparié, et leur sélectivité corrèle avec cet effet (`rho = +0.551`).
 - **14** : le front de Pareto tient `36 candidates, 0.0 a 163.5 bits` ; la séparabilité multiplicative de E(m, v) = g(m)·h(v) est détectée (`S[log|E|] = 0.0051`, seuil 0.1) et la séparabilité additive rejetée (`S[E] = 0.8857`) ; MEDL retrouve mieux les exposants que MSE (`MEDL : a = 0.562, b = 1.204` contre `MSE  : a = 0.466, b = 0.787`, pour des vrais paramètres a = b = 1).

@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -72,8 +72,10 @@ eval "$($HOME/miniforge3/bin/conda shell.bash hook)"
 # Création d'un env dédié (équivalent de coursia-ml-training sur ai-01)
 conda create -n coursia python=3.11 -y
 conda activate coursia
-pip install numpy scipy pandas scikit-learn matplotlib papermill
+pip install jupyter ipykernel papermill numpy scipy pandas scikit-learn matplotlib
 ```
+
+Dans cet environnement, le noyau s'appelle `python3`. Si un carnet en demande un autre (`NoSuchKernel`), voir [kernels-runtime.md](kernels-runtime.md#le-carnet-demande-un-noyau-que-vous-navez-pas-nosuchkernel).
 
 Sur Mac, préférer **Miniforge** à Miniconda : les wheels conda-forge sont natives Apple Silicon (`arm64`), évitant les traductions Rosetta.
 
@@ -164,7 +166,9 @@ Les variables `ELAN_HOME`, `LEAN4_VENV`, `LEAN4_REPL_DIR` et `LEAN4_WRAPPER_PATH
 python scripts/notebook_tools/notebook_tools.py execute <notebook.ipynb> --cwd <lake>
 ```
 
-Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake (n'importe quel lake convenant alors comme racine) et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
+Le lake à passer à `--cwd` se lit dans [lean-notebook-lake-map.md](lean-notebook-lake-map.md) : une table générée par `scripts/lean/notebook_lake_map.py`, notebook par notebook, depuis les kernelspecs et les lakefiles suivis. Elle signale aussi les notebooks qui n'importent aucun module d'un lake et ceux qui, à kernel non Lean, appellent un lake depuis leur code.
+
+Les notebooks qui n'importent aucun module d'un lake se répartissent en deux cas. Ceux de `SymbolicAI/Lean` démarrent depuis leur propre dossier, sans `--cwd`. Ceux de `GameTheory` et de `Probas` (par exemple `GameTheory-02b` ou `DecInfer-07b`) n'ont aucun fichier `lean-toolchain` au-dessus d'eux et le kernel refuse de démarrer : passer `--cwd MyIA.AI.Notebooks/GameTheory/lean_game_defs`. Ce lake n'a aucune dépendance, le notebook s'exécute en une dizaine de secondes, alors qu'un lake Mathlib commencerait par télécharger Mathlib et dépasserait le délai de démarrage du kernel.
 
 Les carnets `Lean-07`, `Lean-07b`, `Lean-08`, `Lean-10-LeanDojo`, `SL-04` et `SL-06` (versions Python) déclarent le noyau `python3-wsl`, qui porte ce nom aussi hors de Windows. Sous Linux et macOS, le script ci-dessous prépare le venv `~/.python3-wsl-venv` et enregistre ce noyau sans toucher au noyau `python3` ; il n'installe pas les outils que certains de ces carnets demandent en plus : `lean-interact` (Lean-07, 07b, 08 et 10), `lean-dojo` (Lean-10), SWI-Prolog et les moteurs ILP (SL-04 et SL-06), ni les clés API.
 
