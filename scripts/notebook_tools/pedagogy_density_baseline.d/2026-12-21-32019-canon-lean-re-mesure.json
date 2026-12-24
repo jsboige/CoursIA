@@ -1,0 +1,9 @@
+{
+  "_comment": "Valeurs re-mesurees des 4 carnets modifies par le canon SymbolicAI/Lean (#31803, PR #32019) ; le fichier gele ne porte que le deplacement de cle (#30822).",
+  "notebooks": {
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb": 2025.333,
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb": 2860.368,
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb": 2354.176,
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb": 1568.889
+  }
+}

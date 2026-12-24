@@ -1,0 +1,20 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 938cd88173f0e1412998c57a2a5d67d3639454b7
+csharp_sha: cf83d9f1c89e63e0e027f4233760ab6f9f3f6028
+content_python_sha: a654a43eca59d813de02fae32c40ac54d3d880d01ff440e7f4be958f762c5b4f
+content_csharp_sha: 22c43fe71d152799aea932c398fdb3455e1d5019e2f4649137399d276fed6708
+rust_sha: 6e05c5ade9ab486acd79ea8884f513c8f4e2875e
+content_rust_sha: 0e6b5581749d8940a71553ace0a10e2660f59971f304b63949e4fd1bf8d5233a
+reason: 'Commit c1f773b46f de feature/31803-canon (PR #32019), apres la fusion de
+  origin/main bd7dbfef73 : une seule ligne de markdown change dans le cote Rust depuis
+  l''attestation 0006 (cellule 27, renvoi GOL-08 rejoue vers le nom canonique GOL-08-Loi-II-Translateur-Life-Python.ipynb
+  ; la ligne ecrite par main portait l''ancien nom). Variation mesuree asymetrique
+  : Rust non-structurel (blob 072ebe44 -> 6e05c5ade9, contenu 3703318ac4b6 -> 0e6b5581749d),
+  Python et C# inchanges. Audit firsthand sur le contenu commite : entre 42ecff7239
+  et c1f773b46f le cote Rust (28 cellules : 10 code, 18 markdown) ne differe que par
+  la source de cette cellule markdown ; sources des cellules code, sorties et execution_count
+  byte-identiques, 0 erreur, 0 execution_count nul. Python (blob 938cd881) et C# (blob
+  cf83d9f1) sont ceux de 0006. Aucune cellule de code ne change depuis l''attestation
+  0006.'
+audit_kind: manual
