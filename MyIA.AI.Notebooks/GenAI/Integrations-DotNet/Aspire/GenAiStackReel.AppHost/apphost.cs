@@ -27,7 +27,20 @@ using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var repoRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "../../../../"));
+// Remontee depuis le cwd : compter des ".." fixes depuis GenAiStackReel.AppHost
+// (4 niveaux = MyIA.AI.Notebooks, pas la racine) a deja fait monter des
+// bind mounts vides (ModuleNotFoundError: lazy_model, #34402). La racine
+// porte BOTH MyIA.AI.Notebooks et docker-configurations.
+string FindRepoRoot()
+{
+    var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+    while (dir != null
+           && !(Directory.Exists(Path.Combine(dir.FullName, "MyIA.AI.Notebooks"))
+                && Directory.Exists(Path.Combine(dir.FullName, "docker-configurations"))))
+        dir = dir.Parent;
+    return dir?.FullName ?? throw new DirectoryNotFoundException("racine du depot introuvable");
+}
+var repoRoot = FindRepoRoot();
 
 // ── 1. Endpoints externes de la pile (référencés, pas recréés) ──────────
 // La valeur passe par la configuration (ConnectionStrings:{nom}) : la
@@ -35,11 +48,35 @@ var repoRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), ".
 // un NOM de variable d'environnement, pas comme la valeur.
 builder.Configuration["ConnectionStrings:comfyui"] = "http://127.0.0.1:8188";
 // Endpoint vLLM lu dans l'environnement de l'AppHost (VLLM_BASE_URL, rendue
-// depuis master.env) : jamais d'adresse privee codee en dur. La valeur de
-// configuration porte deja le suffixe /v1 ; on ramene a la racine, comme
-// dans le notebook.
+// depuis master.env), avec repli sur le .env GenAI du depot : le processus
+// `aspire run` ne l'herite pas toujours (cas constate sur #34402 : AppHost
+// refuse de demarrer, "VLLM_BASE_URL absente"). Jamais d'adresse privee codee
+// en dur. La valeur de configuration porte deja le suffixe /v1 ; on ramene a
+// la racine, comme dans le notebook.
+string? VllmBaseUrlFromGenAiEnv()
+{
+    // Remontee depuis le cwd (le repertoire d'execution de l'AppHost n'est pas
+    // garanti : compter des ".." fixes a deja rendu un .env introuvable) :
+    // on cherche le premier .env GenAI au-dessus du point de depart.
+    var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+    while (dir != null)
+    {
+        var envPath = Path.Combine(dir.FullName, "MyIA.AI.Notebooks", "GenAI", ".env");
+        if (File.Exists(envPath))
+        {
+            const string prefixe = "VLLM_BASE_URL=";
+            return File.ReadLines(envPath)
+                .Select(l => l.Trim())
+                .FirstOrDefault(l => l.StartsWith(prefixe))
+                ?[prefixe.Length..]?.Trim().Trim('"');
+        }
+        dir = dir.Parent;
+    }
+    return null;
+}
 var vllmBaseUrl = Environment.GetEnvironmentVariable("VLLM_BASE_URL")
-    ?? throw new InvalidOperationException("VLLM_BASE_URL absente de l'environnement de l'AppHost : aucune adresse de repli n'est codee en dur.");
+    ?? VllmBaseUrlFromGenAiEnv()
+    ?? throw new InvalidOperationException("VLLM_BASE_URL absente de l'environnement de l'AppHost et du .env GenAI : aucune adresse de repli n'est codee en dur.");
 vllmBaseUrl = vllmBaseUrl.TrimEnd('/');
 if (vllmBaseUrl.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
     vllmBaseUrl = vllmBaseUrl[..^3];
