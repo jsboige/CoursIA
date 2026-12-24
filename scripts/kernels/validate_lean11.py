@@ -5,6 +5,19 @@ Script de validation pour Lean-11-TorchLean-Lean.ipynb
 
 import json
 import re
+from urllib.parse import urlsplit
+
+
+def contient_lien_github(texte: str) -> bool:
+    """Reconnait un lien dont l'hote est github.com, pas une simple sous-chaine."""
+    for candidat in re.findall(r'https?://[^\s)>\]"\']+', texte):
+        try:
+            hote = urlsplit(candidat).hostname
+        except ValueError:
+            continue
+        if hote is not None and hote.lower() == 'github.com':
+            return True
+    return False
 
 def validate_notebook():
     with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb', 'r', encoding='utf-8') as f:
@@ -272,7 +285,7 @@ def validate_notebook():
         print('✗ Conclusion manquante')
 
     # Ressources externes
-    resources = any('Ressource' in ''.join(c.get('source', [])) or 'github.com' in ''.join(c.get('source', [])) for c in md_cells)
+    resources = any('Ressource' in ''.join(c.get('source', [])) or contient_lien_github(''.join(c.get('source', []))) for c in md_cells)
     if resources:
         print('✓ Ressources externes référencées')
         content_score += 2
