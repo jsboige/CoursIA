@@ -112,7 +112,7 @@ Le compte de **notebooks** reste superieur au compte de **slots** (twins C#/Pyth
 
 ## 7. La descente en sous-serie et la doctrine du cheminement (2026-11-15)
 
-Le §4ter de la regle porte trois conventions. Le mainteneur les a acceptees le 2026-11-15 (« OK pour les 3 », question Q191 du registre), sur la serie ICT (#20298, arbitrage c.6902930137). Elles completent une decision plus ancienne, du 2026-09-25 (Q57) : une sous-serie qui descend en dossier laisse dans la serie mere un escalier, idealement un capstone a la racine qui la presente.
+Le §4ter de la regle porte trois conventions. Le mainteneur les a acceptees le 2026-11-15 (« OK pour les 3 », question Q191 du registre), sur la serie ICT (#20298, arbitrage c.6902930137). Elles completent une decision plus ancienne, du 2026-09-25 (Q57) : une sous-serie qui descend en dossier laisse dans la serie mere un escalier, idealement un capstone a la racine qui la presente. Les conventions 1 et 2 ont depuis ete amendees sur la forme du dossier et de ses membres (§9) ; le capstone au numero nu du palier est inchange.
 
 **Pourquoi la decision de septembre ne suffisait pas.** La descente ANALYSE de la serie Lean (#18015) a ete mergee sans capstone. Lean-20 a disparu de la racine, et le trou n'a ete vu qu'en preparant une presentation ; il a fallu le reparer apres coup (#18409). Aucune garde ne voit un carnet qui aurait du etre dans le diff. En novembre, ICT a montre le meme defaut a plus grande echelle :
 - des sous-series sont descendues sans capstone ;
@@ -155,3 +155,23 @@ Le §4ter decrit la descente en sous-serie sans dire quelle place son escalier o
 3. Un capstone en queue de numerotation n'est donc un defaut que pour un sous-domaine.
 4. **La naissance passe avant la forme.** Une sous-serie nee d'une descente garde le palier dont les carnets sont descendus : son capstone reste a ce numero, quelle que soit sa forme. C'est la convention 1 du §4ter, et l'instance citee en est l'exemple : le capstone de Dynamics, descendu du palier 06, avait ete pose en 19 ; il est revenu au 06l (#30389). Les deux formes ne decident de la place de l'escalier que pour une sous-serie nee ex nihilo.
 5. La forme d'une sous-serie se lit dans ses carnets — public annonce, prerequis reels, besoin du parcours principal — et non dans une declaration de principe. L'analyse par sous-serie et la mise en conformite de la presentation des series sont portees par #29933 ; la facon dont l'organe de recensement de #29557 lit la forme d'une sous-serie est decidee dans la PR de cet organe.
+
+## 9. La forme de la descente se lit dans la serie (2026-12-14)
+
+Les conventions 1 et 2 du §4ter prescrivaient une forme unique : un dossier portant le numero de son palier (`ICT-07-<Sujet>/`), dont les membres gardent leur nom. Le modele venait d'ICT ; applique une seule fois hors de cette serie, il a produit `GameTheory/GameTheory-17-MultiAgent-RL/`, seule sous-serie de GameTheory a porter un numero dans son dossier et le prefixe de la serie mere. Le mainteneur a demande sa correction, puis tranche la regle. Les deux messages valent mandat sur le fond ; ils sont cites ici pour que la regle ne s'en separe pas. Dossier de l'instance : #33166.
+
+**La demande** (2026-12-08, session interactive de myia-po-2027:CoursIA) :
+
+> « https://github.com/jsboige/CoursIA/tree/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL n'a pas le format canonique des autres sous-séries, tu peux corriger? »
+
+**La reponse** (2026-12-14, relayee le 2026-12-15 par myia-ai-01:CoursIA) :
+
+> « Pas d'exception dans la série, le modèle nous venait d'ICT, mais même là-bas, je crois que tu a initié un autre geste. L'absence de numéro dans le nom de répertoire n'empêche pas la nécessité d'un notebook escalier depuis la série principale »
+
+**Ce qu'ils changent dans la lecture du §4ter.**
+
+1. La forme du dossier et de ses membres ne se prescrit plus : une descente prend la forme des sous-series de sa serie. Dans GameTheory, ce sont des dossiers thematiques sans numero, dont les carnets portent un prefixe et une numerotation propres ; le palier de la descente reste l'escalier.
+2. Le capstone au numero nu du palier reste l'obligation invariante : l'absence de numero dans le nom du repertoire ne dispense pas de l'escalier depuis la serie principale. Le reste de la convention 1 et la lecture du §8 (une sous-serie nee d'une descente reste au palier d'ou elle descend) sont inchanges.
+3. Une regle qui prescrit la forme a corriger se corrige ; elle ne devient pas une question d'arbitrage. Le corps de #33166 rapporte que la demande du 2026-12-08 a ete transformee en question au registre pour ce motif, puis que la reponse du 2026-12-14 a ete lue a contresens ; le mandat du mainteneur tient lieu de sign-off de la correction de la regle.
+
+**Mesure** (2026-12-24, `main` au commit `1964e56e9d7`) : 54 dossiers de profondeur 1 portent des carnets sous `MyIA.AI.Notebooks/<Serie>/`. Huit portent un numero dans leur nom : les cinq parties de `Search`, `GenAI/3D/`, `GenAI/00-GenAI-Environment/` et `GameTheory/GameTheory-17-MultiAgent-RL/`. Dans deux d'entre eux les membres gardent le prefixe de la serie mere — `Search/Part1-Foundations/` (`Search-01-StateSpace-Python.ipynb`) et le dossier que corrige #33166 ; dans les six autres ils portent un prefixe propre (`CSP-01-Fundamentals-Python.ipynb`, `Gen3D-01-NeRF-Depuis-Zero-Python.ipynb`). Dans GameTheory, les quatre sous-series soeurs vont toutes dans le meme sens : dossier thematique sans numero, prefixe propre, numerotation propre des 01 (`Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb`, `ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb`).
