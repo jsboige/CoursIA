@@ -49,6 +49,11 @@ La version 4 distingue les chaines de candidats individuels et l'incompatibilite
 d'une cible avec leurs deux extremites : voir deux cases ne suffit pas lorsque
 deux candidats partagent une meme case.
 
+La version 5 ajoute deux symboles pour les ensembles presque verrouilles :
+l'ensemble lui-meme (`ALS`) et le candidat commun restreint de deux ensembles
+(`RESTRICTED_COMMON`). La recette d'ALS-XZ est courte parce que l'ensemble est
+emballe dans un terminal, quelle que soit sa taille.
+
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
@@ -78,7 +83,7 @@ from dataclasses import dataclass
 from typing import Final, Iterable, Mapping
 
 # --------------------------------------------------------------------------- #
-# 1. Le langage : vocabulaire ferme (v4, fige avant la mesure)
+# 1. Le langage : vocabulaire ferme (v5, fige avant la mesure)
 # --------------------------------------------------------------------------- #
 
 #: Loci et quantifications.
@@ -127,6 +132,9 @@ LINKS: Final[Mapping[str, str]] = {
     "OPPOSITE_CONFLICTS": "le candidat cible contredit les deux couleurs",
     "AIC_PATH": "chaine simple bornee de candidats, alternant liens forts et faibles, forte aux deux bouts",
     "ENDPOINT_CONFLICTS": "le candidat cible est incompatible avec chacune des deux extremites",
+    "ALS": "ensemble presque verrouille : k cases d'une meme unite portant k+1 valeurs",
+    "RESTRICTED_COMMON": "un candidat commun dont toutes les places d'un ensemble "
+                         "voient toutes celles de l'autre",
 }
 
 #: Guards et hypotheses.
@@ -173,6 +181,7 @@ _NO_SUFFIX: Final[frozenset[str]] = frozenset(
     {"U", "L", "C", "B", "X", "P", "K", "V", "ONLY", "SEES", "NOSEES", "DIAG",
      "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE",
      "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "ENDPOINT_CONFLICTS",
+     "ALS", "RESTRICTED_COMMON",
      "PLACE", "ELIM", "ELIM_U"}
 )
 
@@ -282,7 +291,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 30 regles de l'organe, transcrites depuis
+#: Recettes des 32 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
@@ -368,6 +377,9 @@ RECIPES: Final[Mapping[str, Recipe]] = {
                "ELIM", "inference_trace.py:1854-1927"),
         Recipe("aic", ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS"), "ELIM",
                "inference_trace.py:1929-1990"),
+        Recipe("als_xz",
+               ("ALS", "ALS", "RESTRICTED_COMMON", "SEES", "SEES"),
+               "ELIM", "inference_trace.py:1992-2062"),
     )
 }
 
