@@ -142,6 +142,53 @@ La garde 3 ci-dessus exige la réservation **avant** le lancement. L'organe l'ap
 
 La décision est dans `scripts/coordination/ledger/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, l'identité du device, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` : les deux témoins d'organe (annonce tardive sur un **autre device**, renouvellement d'une fenêtre **non publiée**) **échouent sur l'organe d'avant le correctif** — l'enveloppe y était acceptée, sortie 0 — et passent après.
 
+## La preuve des trois etages, et le registre produit par l'organe
+
+Les trois etages sont **codés** dans le lanceur (`scripts/ci/run_guarded.py`,
+option `--gpu-entity`) : le gate `check_pending` est consulté, l'observation
+`held` est ecrite **avant** le premier appel CUDA, l'observation `released`
+est ecrite au teardown. Ce que le mecanisme ne prouveait pas, c'est qu'un run
+donne **est passe par les trois etages, dans cet ordre** : un run lance par un
+script a la main (le cas mesure : la campagne #15293 du 2026-12-23) occupe le
+device sans que le registre le dise.
+
+**Le controle negatif, mesure.** Pendant que la campagne #15293 occupait la
+carte 2 (run lance le 2026-12-23T17:46:09Z), le ledger annonçait encore
+`released` du 2026-12-22T18:19:03Z pour `myia-ai-01#gpu2` : l'etat du device
+etait publie, l'occupation ne l'etait pas. Un registre qui n'est pas adosse
+au parcours du run ne prouve donc rien sur le run.
+
+**L'organe de preuve** (`scripts/ci/gpu_stage_proof.py`) lit le **journal** du
+lanceur et rend la preuve, etage par etage :
+
+| Etage | Marqueur dans le journal | Ce qu'il prouve |
+|---|---|---|
+| 1 -- gate d'admission | `admission GPU : verdict <V> pour <entite>` | le ledger a ete consulte **avant** le lancement |
+| 2 -- reservation pre-run | `gpu-reservation : held ecrit pour <entite>` | la reservation existe **avant** le premier appel CUDA |
+| 3 -- liberation | `gpu-reservation : released ecrit pour <entite>` | la fenetre de reservation est fermee |
+
+L'**ordre** est etabli par la **position des lignes** du journal, pas par les
+horodatages : `_say` y ecrit `[%H:%M:%S]` en heure **locale** et sans date, donc
+deux lignes a cheval sur minuit se lisaient de facon trompeuse.
+
+```bash
+python scripts/ci/gpu_stage_proof.py --journal run.log --registre registre.md
+```
+
+Sortie 0 quand les trois etages sont presents **et** dans l'ordre (et que le
+registre est coherent) ; sortie 1 sinon, avec la raison nommee. Le temoin est
+`scripts/tests/test_gpu_stage_proof.py` : journal complet, etage manquant,
+etages hors ordre, refus du lanceur, registre incoherent.
+
+**Le registre, produit et non saisi.** Option `--gpu-register <fichier>` du
+lanceur : au teardown, le registre est **rendu** par l'organe de mesure
+(`scripts/ci/gpu_register.py`) a partir de la paire mesuree (charge de commit
+de l'hote, VRAM du device demande). Un registre qui ne peut pas etre rendu
+n'interrompt pas le run -- le travail a deja eu lieu -- et l'absence est
+signalee dans le journal. Le fichier produit se controle par
+`python scripts/ci/gpu_register.py --check <fichier>` : exit 0 quand le
+pourcentage se deduit du couple publie et que la marge en est le complement.
+
 ## Périmètre du tenancier
 
 Le tenancier (`myia-ai-01:CoursIA-2`) :

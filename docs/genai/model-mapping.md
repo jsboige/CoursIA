@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Inventaire et table de correspondance — modèles GenAI/OpenAI (issue #14755, tranche 1)
 
@@ -26,7 +26,7 @@ Le body initial de #14755 (rédigé 2026-09-05) annonçait 657 occurrences ; l'�
 | **TTS** | `/v1/audio/speech` | `gpt-4o-mini-tts` (12), `gpt-4o-mini-tts-2025-03-20`, `gpt-4o-mini-tts-2025-12-15` |
 | **Realtime** | `/v1/realtime` | `gpt-4o-realtime-preview` (10) |
 | **Codex / code** | `/v1/chat/completions` (mode code) | `gpt-5.3-codex` (3), `gpt-5.1-codex-mini` (1), `gpt-5.1-codex-max` (1), `gpt-5.1-codex` (1), `gpt-5.2-codex` (1) |
-| **OpenRouter (passerelle)** | `https://openrouter.ai/api/v1` | `openai/gpt-5.5-pro`, `openai/gpt-5.4-pro`, `openai/gpt-5.4-image-2`, `openai/gpt-5.3-codex`, `openai/gpt-5.2-codex`, etc. (~26 modèles `gpt-5*` listés dans `01-2-Generation-Image-API.ipynb`) |
+| **OpenRouter (passerelle)** | `https://openrouter.ai/api/v1` | `openai/gpt-5.5-pro`, `openai/gpt-5.4-pro`, `openai/gpt-5.4-image-2`, `openai/gpt-5.3-codex`, `openai/gpt-5.2-codex`, etc. (~26 modèles `gpt-5*` listés dans `Image-01-2-Generation-Image-API-Python.ipynb`) |
 
 > **Note sur la nomenclature OpenRouter** : OpenRouter préfixe chaque identifiant par `openai/` et expose parfois des **variantes non-officielles** (sous-numérotation `.5`, `.5.5`, suffixes `codex-max`, `image-2`). Le paysage officiel OpenAI n'expose pas toutes ces variantes ; une vérification contre `GET https://api.openai.com/v1/models` est indispensable avant toute substitution.
 
@@ -89,7 +89,7 @@ Le body initial de #14755 (rédigé 2026-09-05) annonçait 657 occurrences ; l'�
 
 Modèles à conserver **délibérément** même après substitution automatique, parce qu'ils enseignent une époque :
 
-- `gpt-3.5-turbo` dans `MyIA.AI.Notebooks/GenAI/Texte/02-*` (chapitres sur l'évolution historique des LLM)
+- `gpt-3.5-turbo` dans `MyIA.AI.Notebooks/GenAI/Texte/Texte-02-*` (chapitres sur l'évolution historique des LLM)
 - `gpt-4-turbo` dans les notebooks de comparaison `gpt-4-turbo` vs `gpt-4o` (étude de la transition 2024)
 - `dall-e-3` (DALL-E retiré, remplacé par `gpt-image-1`) — citations historiques uniquement
 
@@ -116,7 +116,7 @@ Liste à finaliser en tranche 2 par lecture cellule par cellule.
 - Découpage proposé : `GenAI/Texte + SemanticKernel` (tranche 2), `GenAI/Audio` (tranche 3), `ML + SymbolicAI` (tranche 4), `Config + scripts + QC` (tranche 5)
 - PRs connexes observées :
   - #14851 MERGED 2026-09-06 : `fix(genai,#14838): prepare_for_api garantit max_size_kb` — gel des substitutions de modèle tant que la table canonique n'est pas publiée.
-  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/10_LocalLlama.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
+  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
 
 ## 8. Validation API — tranche 2, 2026-09-09 (gel levé)
 
@@ -139,7 +139,7 @@ Tous les `CUR-OFF*` de la section 3 sont **confirmés présents** sur l'API offi
 
 ### 8.3 Correction de la table tranche 1 — deux lignes résolues
 
-- **`gpt-5o-mini` (5 hits) = coquille confirmée** : toutes les occurrences sont `"openai/gpt-5o-mini"` dans `GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb` (et son `_output`) ; aucun `gpt-5o*` n'existe ni côté OpenAI ni côté OpenRouter. Correction : `openai/gpt-5-mini`. **Hors tranche 2** (famille Image) — à corriger dans la tranche qui couvre Image.
+- **`gpt-5o-mini` (5 hits) = coquille confirmée** : toutes les occurrences sont `"openai/gpt-5o-mini"` dans `GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb` (et son `_output`) ; aucun `gpt-5o*` n'existe ni côté OpenAI ni côté OpenRouter. Correction : `openai/gpt-5-mini`. **Hors tranche 2** (famille Image) — à corriger dans la tranche qui couvre Image.
 - **`gpt-image-1.` (2 hits) = FAUX POSITIF de la mesure tranche 1** : les deux occurrences sont le **point final d'une phrase française** en prose (« … l'exécution réelle utilisant gpt-image-1. ») — pas un identifiant. La ligne est retirée du périmètre ; aucun identifiant `gpt-image-1.` n'existe dans le dépôt.
 
 ### 8.4 Nuance d'honnêteté sur « OBS »
@@ -160,12 +160,12 @@ Compte strict des identifiants OBS (hors conservations §4) par fichier, `origin
 | `SemanticKernel/SemanticKernel-03-Agents-Python.ipynb` | 4 |
 | `SemanticKernel/SemanticKernel-01-Intro-Python.ipynb` | 4 |
 | `Texte/6_PDF_Web_Search.ipynb` | 3 |
-| `Texte/19_OWUI_Orchestration.ipynb` | 2 |
+| `Texte/Texte-19-OWUI_Orchestration-Python.ipynb` | 2 |
 | `SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb` | 2 |
-| `Texte/22_Evaluating_Generated_Text.ipynb` | 1 |
+| `Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb` | 1 |
 | `Texte/1_OpenAI_Intro.ipynb` | 1 |
 
-Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/10_LocalLlama.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
+Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-LocalLlama-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
 
 ### 8.6 Substitution d'endpoint exécutée — SK/04 §6 (issue #15431)
 

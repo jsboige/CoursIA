@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
 """
-Script de validation pour Lean-11-TorchLean.ipynb
+Script de validation pour Lean-11-TorchLean-Lean.ipynb
 """
 
 import json
 import re
+from urllib.parse import urlsplit
+
+
+def contient_lien_github(texte: str) -> bool:
+    """Reconnait un lien dont l'hote est github.com, pas une simple sous-chaine."""
+    for candidat in re.findall(r'https?://[^\s)>\]"\']+', texte):
+        try:
+            hote = urlsplit(candidat).hostname
+        except ValueError:
+            continue
+        if hote is not None and hote.lower() == 'github.com':
+            return True
+    return False
 
 def validate_notebook():
-    with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb', 'r', encoding='utf-8') as f:
+    with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb', 'r', encoding='utf-8') as f:
         nb = json.load(f)
 
     cells = nb.get('cells', [])
@@ -15,7 +28,7 @@ def validate_notebook():
     md_cells = [c for c in cells if c.get('cell_type') == 'markdown']
 
     print('=' * 70)
-    print(' RAPPORT DE VALIDATION - Lean-11-TorchLean.ipynb')
+    print(' RAPPORT DE VALIDATION - Lean-11-TorchLean-Lean.ipynb')
     print('=' * 70)
     print()
 
@@ -26,7 +39,7 @@ def validate_notebook():
 
     # Format JSON
     try:
-        with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb', 'r') as f:
+        with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb', 'r') as f:
             json.load(f)
         print('✓ Format JSON valide')
         structure_score += 3
@@ -272,7 +285,7 @@ def validate_notebook():
         print('✗ Conclusion manquante')
 
     # Ressources externes
-    resources = any('Ressource' in ''.join(c.get('source', [])) or 'github.com' in ''.join(c.get('source', [])) for c in md_cells)
+    resources = any('Ressource' in ''.join(c.get('source', [])) or contient_lien_github(''.join(c.get('source', []))) for c in md_cells)
     if resources:
         print('✓ Ressources externes référencées')
         content_score += 2

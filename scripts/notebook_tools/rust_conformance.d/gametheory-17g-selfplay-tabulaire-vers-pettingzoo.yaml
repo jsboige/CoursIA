@@ -1,0 +1,187 @@
+- name: "GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo"
+  family: "GameTheory/GameTheory-17-MultiAgent-RL"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Rust.ipynb
+  measures:
+    - id: gains_ligne_C
+      description: "Table des gains, ligne j1 = C : les deux couples (3,3) et (0,5)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "j1=C\\s+(\\(\\d,\\d\\)\\s+\\(\\d,\\d\\))"
+          transform: "digits"
+        rust:
+          cell: 2
+          pattern: "j1=C\\s+(\\(\\d,\\d\\)\\s+\\(\\d,\\d\\))"
+          transform: "digits"
+    - id: gains_ligne_D
+      description: "Table des gains, ligne j1 = D : les deux couples (5,0) et (1,1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "j1=D\\s+(\\(\\d,\\d\\)\\s+\\(\\d,\\d\\))"
+          transform: "digits"
+        rust:
+          cell: 2
+          pattern: "j1=D\\s+(\\(\\d,\\d\\)\\s+\\(\\d,\\d\\))"
+          transform: "digits"
+    - id: pdd_debut
+      description: "Self-play sur le jeu brut, graine 0 : P(D,D) au premier épisode. Même générateur des deux côtés, donc tolérance nulle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "P\\(D,D\\) au debut : (\\d\\.\\d{3})"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "P\\(D,D\\) au début : (\\d\\.\\d{3})"
+          transform: "float"
+    - id: pdd_fin
+      description: "Self-play sur le jeu brut, graine 0 : P(D,D) au dernier épisode"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "a la fin : (\\d\\.\\d{3})"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "à la fin : (\\d\\.\\d{3})"
+          transform: "float"
+    - id: demo_agents
+      description: "Démonstration de l'environnement : liste des agents après reset"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "agents\\s+: (\\['p1', 'p2'\\])"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "agents\\s+: (\\['p1', 'p2'\\])"
+          transform: "text"
+    - id: demo_espace_action
+      description: "Démonstration : espace d'action de p1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "action_space\\(p1\\)\\s+: (Discrete\\(\\d+\\))"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "action_space\\(p1\\)\\s+: (Discrete\\(\\d+\\))"
+          transform: "text"
+    - id: demo_espace_observation
+      description: "Démonstration : espace d'observation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "observation_space\\s+: (Discrete\\(\\d+\\))"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "observation_space\\s+: (Discrete\\(\\d+\\))"
+          transform: "text"
+    - id: demo_recompenses
+      description: "Démonstration : récompenses rendues pour (D, D)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "rew\\s+\\(D, D\\)\\s+: (\\{[^}]*\\})"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "rew\\s+\\(D, D\\)\\s+: (\\{[^}]*\\})"
+          transform: "text"
+    - id: demo_fin
+      description: "Démonstration : drapeaux de terminaison et de troncature après un pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "term / trunc\\s+: (\\{[^}]*\\} \\{[^}]*\\})"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "term / trunc\\s+: (\\{[^}]*\\} \\{[^}]*\\})"
+          transform: "text"
+    - id: pont_brut
+      description: "Équivalence : P(D,D) finale sur le jeu brut"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "jeu brut\\s+: (\\d\\.\\d{4})"
+          transform: "float"
+        rust:
+          cell: 33
+          pattern: "jeu brut\\s+: (\\d\\.\\d{4})"
+          transform: "float"
+    - id: pont_environnement
+      description: "Équivalence : P(D,D) finale à travers l'environnement (PettingZoo en Python, trait ParallelEnv en Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "PettingZoo\\s+: (\\d\\.\\d{4})"
+          transform: "float"
+        rust:
+          cell: 33
+          pattern: "contrat\\s+: (\\d\\.\\d{4})"
+          transform: "float"
+    - id: pont_ecart_max
+      description: "Équivalence : plus grand écart entre les deux courbes, imprimé à quatre décimales"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\|brut - PettingZoo\\| = (\\d\\.\\d{4})"
+          transform: "float"
+        rust:
+          cell: 33
+          pattern: "\\|brut - contrat\\|\\s+= (\\d\\.\\d{4})"
+          transform: "float"
+    - id: temoin_apprenant
+      description: "Contrôle négatif, graine 0 : P(D,D) finale de l'apprenant"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "apprenant\\s+: P\\(D,D\\) finale = (\\d\\.\\d{3})"
+          transform: "float"
+        rust:
+          cell: 36
+          pattern: "apprenant\\s+: P\\(D,D\\) finale = (\\d\\.\\d{3})"
+          transform: "float"
+    - id: temoin_politique_figee
+      description: "Contrôle négatif, graine 0 : P(D,D) finale sous récompense constante (valeur propre à cette graine, voir la distribution du carnet Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "politique CC: P\\(D,D\\) finale = (\\d\\.\\d{3})"
+          transform: "float"
+        rust:
+          cell: 36
+          pattern: "politique CC: P\\(D,D\\) finale = (\\d\\.\\d{3})"
+          transform: "float"

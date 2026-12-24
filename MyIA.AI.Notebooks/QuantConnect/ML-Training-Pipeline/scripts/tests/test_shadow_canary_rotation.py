@@ -184,6 +184,11 @@ def test_missing_canary_and_bad_parameters_raise():
         scr.replay(closes, "2026-06-03", "2026-09-01", canary=[])
 
 
+def test_a_pass_downloads_the_declared_lines():
+    assert scr.symbols(top=2) == scr.POCKETS + [scr.WAITING] + list(scr.CANARY)
+    assert scr.symbols(canary=["AGG"])[-1:] == ["AGG"]
+
+
 def test_entry_point_meets_the_shadow_contract(monkeypatch, capsys):
     closes = _closes(noise=0.01)
 

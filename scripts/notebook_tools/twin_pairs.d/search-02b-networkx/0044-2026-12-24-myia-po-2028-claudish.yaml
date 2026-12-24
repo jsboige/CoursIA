@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: d93b63eb9dc380d22759a37cce585b9e413ab27d
+csharp_sha: e3bed3d501d6e3f5613b303690e982495566d429
+content_python_sha: ff6426c3a8649731192b812885753564b969af20e9fc88530e637a3cddd2d283
+content_csharp_sha: 289623e50881264f3f18b66841fbc2025036f65529adfb6e4670c0da6e49a841
+rust_sha: 085461fca7c53a0669581211754805cf29bd91b4
+content_rust_sha: 57c39afb9664e2995d632ed6f51bf7ad94f453273a076a8d6a3a07cd04a6695b
+reason: '#27130 : attestation apres re-execution complete des carnets Rust (fusion
+  de main). Sorties textuelles identiques, hormis un rapport de chronometrage sur
+  un micro-banc ; cotes Python et C# inchanges.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 55e8c3a9d75ec4a91d73b2bcabf02f8f28c30dad
+csharp_sha: 3467f17c816fbc6d28584b0bcca67fd51780bcc5
+content_python_sha: 6dfc58bbfa6f11ca27ea1f4069b188009cc6517378a5b893168bc50793fdcabc
+content_csharp_sha: 36ffe0d62b6ca1e8d2cd5d44821c8421d13cbc332a986629b7d91d3fe07771ba
+rust_sha: 13f7e1cdbaba3fb469428489777644d1b5d913fe
+content_rust_sha: 5bb9fc7bfd092e12a6f604cf159f792a3a9d676160454b8d0e6d21f95392c432
+reason: 'Rescellage apres merge de origin/main dans #33903 : #33932 (Compression-02
+  Python) est arrive sur main apres notre attestation 0016 ; notre ligne markdown
+  de renvoi README est conservee, le blob HEAD resulte de la fusion des deux. Rescellage
+  en derniere operation ; ce geste ne touche aucune cellule code ni sortie.'
+audit_kind: manual
