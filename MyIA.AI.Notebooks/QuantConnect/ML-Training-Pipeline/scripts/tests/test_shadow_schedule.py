@@ -130,6 +130,12 @@ def test_plan_refuses_an_invalid_state(tmp_path):
         ss.plan_pass(reg, _csv(tmp_path), "2026-11-02", START)
 
 
+def test_plan_refuses_a_missing_registry(tmp_path):
+    # Commande lancee d'un autre dossier : le plan ne doit pas dire « 0 candidate due ».
+    with pytest.raises(ValueError, match="registre absent"):
+        ss.plan_pass(tmp_path / "absent.json", _csv(tmp_path), "2026-11-02", START)
+
+
 def test_plan_refuses_a_spacing_over_budget(tmp_path):
     reg = _registry(tmp_path, [("qcA", "qc", "2026-10-05")])
     with pytest.raises(ValueError, match="budget"):

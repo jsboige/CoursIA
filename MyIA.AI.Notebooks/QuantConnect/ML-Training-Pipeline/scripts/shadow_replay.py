@@ -1095,6 +1095,11 @@ def main(argv: list[str] | None = None) -> int:
                         "backtest.json, benchmark.json), lancee avant elle")
 
     a = ap.parse_args(argv)
+    # Seul un premier gel part d'un registre absent. Partout ailleurs, un registre introuvable
+    # (commande lancee d'un autre dossier) se lirait comme un registre vide : rien de du, code 0.
+    if a.cmd != "freeze" and not a.registry.exists():
+        print(f"INVALID registre absent : {a.registry} (chemin relatif au dossier courant)")
+        return 1
     candidates = load_registry(a.registry)
     rows = load_rows(a.csv)
     retired_path = a.retired or a.registry.parent / "retired.json"
@@ -1205,14 +1210,24 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{c['id']} {c['kind']} frozen_on={c['frozen_on']} sha={c['sha'][:10]}")
         return 0
 
+    failed = []
     for c in (c for c in todo if c["kind"] == "local"):
-        row = replay_local(a.repo, c, a.pass_date, a.series_dir)
+        # Une candidate en echec (donnees du fournisseur, code gele) n'ecrit aucune ligne et
+        # n'empeche pas les suivantes ; elle reste due, donc rejouable plus tard dans le mois.
+        try:
+            row = replay_local(a.repo, c, a.pass_date, a.series_dir)
+        except (RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            print(exc, file=sys.stderr)
+            cause = (str(exc).strip().splitlines() or [type(exc).__name__])[-1]
+            print(f"FAILED {c['id']}: {cause}")
+            failed.append(c["id"])
+            continue
         append_row(a.csv, row)
         print(json.dumps(row, ensure_ascii=False))
     skipped = [c["id"] for c in todo if c["kind"] != "local"]
     if skipped:
         print(f"SKIPPED (qc candidates, replay with plan-qc then ingest-qc): {' '.join(skipped)}")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
