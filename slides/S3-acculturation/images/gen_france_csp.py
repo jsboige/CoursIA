@@ -18,7 +18,10 @@ Le script rend :
   - la figure : la carte coloree (deux villes voisines ne partagent jamais la
     meme couleur) avec, en surimpression, l'ordre MRV de chaque ville ;
   - les controles : 3 couleurs suffisent (solution propre verifiee arete par
-    arete) et 2 couleurs ne suffisent pas (un cycle impair est trouve).
+    arete) et 2 couleurs ne suffisent pas (un cycle impair est trouve) ;
+  - le benchmark backjumping / symetrie de valeur : un solveur de recherche
+    sans forward checking, en quatre configurations, mesure le gain en
+    noeuds et en retours chronologiques evites (voir SolveurRecherche).
 
 Usage : ``python slides/S3-acculturation/images/gen_france_csp.py``
 """
@@ -158,6 +161,133 @@ class EchecDomaine(Exception):
 
 
 # ---------------------------------------------------------------------------
+# Benchmark : backtracking chronologique vs backjumping, symetrie de valeur.
+# ---------------------------------------------------------------------------
+
+
+class SolveurRecherche:
+    """Recherche sans forward checking, en quatre configurations mesurées.
+
+    Le domaine d'une ville est calculé à la volée : les couleurs moins
+    celles de ses voisines déjà affectées. Sans AC3, l'échec d'une ville
+    (domaine vide) ne se détecte qu'au moment de la tentative ; les
+    responsables du conflit sont alors exactement ses voisines affectées.
+
+    Deux techniques sont mesurées, isolément puis ensemble :
+
+    - **symétrie de valeur** : la première ville choisie est fixée à
+      ``COULEURS[0]``. Les ``3! = 6`` permutations de couleurs décrivent
+      la même coloration ; on ne les explore qu'une fois.
+    - **backjumping** : quand un descendant échoue avec un ensemble de
+      conflit qui ne contient pas la variable courante, l'échec est
+      indépendant de sa valeur : on remonte directement à la plus
+      profonde des variables du conflit, sans réessayer les autres
+      valeurs de la variable courante (``sauts``), au lieu de revenir
+      chronologiquement à la variable précédente (``backtracks``).
+
+    Sur la coloration à 3 couleurs, le MRV résout le graphe en une
+    passe (20 nœuds, 0 backtrack) : les deux techniques n'y ont rien
+    à gagner. Le gain se mesure donc sur l'instance insatisfiable à
+    2 couleurs, où la recherche doit épuiser l'arbre pour prouver
+    qu'aucune coloration n'existe.
+    """
+
+    def __init__(self, *, backjumping: bool, brise_symetrie: bool,
+                 nb_couleurs: int = 3) -> None:
+        self.graphe = gfm.construire_graphe()
+        self.villes = sorted(self.graphe.nodes)
+        self.couleurs = COULEURS[:nb_couleurs]
+        self.affectation: dict[str, str] = {}
+        self.backjumping = backjumping
+        self.brise_symetrie = brise_symetrie
+        self.noeuds = 0
+        self.backtracks = 0
+        self.sauts = 0
+        self.profondeur_max = 0
+
+    def voisins(self, ville: str) -> list[str]:
+        return sorted(self.graphe.neighbors(ville))
+
+    def domaine_courant(self, ville: str) -> set[str]:
+        prises = {self.affectation[v] for v in self.voisins(ville) if v in self.affectation}
+        return set(self.couleurs) - prises
+
+    def mrv(self) -> str | None:
+        candidates = [v for v in self.villes if v not in self.affectation]
+        if not candidates:
+            return None
+        return min(
+            candidates,
+            key=lambda v: (len(self.domaine_courant(v)), -self.graphe.degree(v), v),
+        )
+
+    def _recherche(self) -> tuple[bool, set[str]]:
+        ville = self.mrv()
+        if ville is None:
+            return True, set()
+        domaine = self.domaine_courant(ville)
+        if not domaine:
+            # Echec immediat : les voisines affectees portent le conflit.
+            return False, {v for v in self.voisins(ville) if v in self.affectation}
+        if self.brise_symetrie and not self.affectation:
+            valeurs = [self.couleurs[0]]
+        else:
+            valeurs = [c for c in self.couleurs if c in domaine]
+        conflit_cumule: set[str] = set()
+        for couleur in valeurs:
+            self.affectation[ville] = couleur
+            self.noeuds += 1
+            self.profondeur_max = max(self.profondeur_max, len(self.affectation))
+            ok, conflit = self._recherche()
+            if ok:
+                return True, set()
+            del self.affectation[ville]
+            if self.backjumping and ville not in conflit:
+                # Le conflit ne depend pas de cette variable : aucune
+                # autre valeur ne changera l'issue, on saute au-dessus.
+                self.sauts += 1
+                return False, conflit
+            conflit_cumule |= conflit
+        self.backtracks += 1
+        return False, (conflit_cumule - {ville}) or {ville}
+
+    def resoudre(self) -> dict[str, str]:
+        ok, _conflit = self._recherche()
+        return dict(self.affectation) if ok else {}
+
+
+def benchmark_recherche() -> None:
+    """Mesure les gains du backjumping et du bris de symétrie de valeur.
+
+    Quatre configurations du même graphe, sans forward checking et avec
+    l'ordre des valeurs fixe : seul le mécanisme de retour arrière et la
+    première valeur varient. Chaque solution est vérifiée arête par arête.
+    """
+    configurations = [
+        ("backtracking chronologique", dict(backjumping=False, brise_symetrie=False)),
+        ("+ bris de symétrie de valeur", dict(backjumping=False, brise_symetrie=True)),
+        ("+ backjumping", dict(backjumping=True, brise_symetrie=False)),
+        ("backjumping + symétrie", dict(backjumping=True, brise_symetrie=True)),
+    ]
+    print("benchmark recherche (sans forward checking, ordre des valeurs fixe) :")
+    base_noeuds: int | None = None
+    for nom, options in configurations:
+        solveur = SolveurRecherche(**options)
+        solution = solveur.resoudre()
+        defauts = verifier_solution(solveur.graphe, solution)
+        if defauts:
+            raise SystemExit(f"benchmark {nom} : colouration mal formee : {defauts}")
+        if base_noeuds is None:
+            base_noeuds = solveur.noeuds
+        gain = "" if base_noeuds == solveur.noeuds else f" ; gain {base_noeuds - solveur.noeuds} noeud(s)"
+        print(
+            f"  {nom} : {solveur.noeuds} noeud(s){gain}, "
+            f"{solveur.backtracks} backtrack(s) chronologique(s), "
+            f"{solveur.sauts} saut(s), profondeur max {solveur.profondeur_max}"
+        )
+
+
+# ---------------------------------------------------------------------------
 # Controles mathematiques du graphe.
 # ---------------------------------------------------------------------------
 
@@ -191,6 +321,37 @@ def verifier_solution(graphe, solution: dict[str, str]) -> list[str]:
         if solution.get(a) == solution.get(b):
             defauts.append(f"{a}=={b}={solution[a]}")
     return defauts
+
+
+def benchmark_insatisfiable_2_couleurs() -> None:
+    """Mesure le gain sur l'instance insatisfiable à 2 couleurs.
+
+    Aucune coloration n'existe (cycle impair Paris-Reims-Lille) : la
+    recherche doit épuiser l'arbre. Le backjumping et le bris de
+    symétrie de valeur y mesurent un gain réel en nœuds explorés,
+    là où la coloration à 3 couleurs se résout en une passe.
+    """
+    configurations = [
+        ("backtracking chronologique", dict(backjumping=False, brise_symetrie=False)),
+        ("+ bris de symétrie de valeur", dict(backjumping=False, brise_symetrie=True)),
+        ("+ backjumping", dict(backjumping=True, brise_symetrie=False)),
+        ("backjumping + symétrie", dict(backjumping=True, brise_symetrie=True)),
+    ]
+    print("benchmark insatisfiable, 2 couleurs (sans forward checking) :")
+    base_noeuds: int | None = None
+    for nom, options in configurations:
+        solveur = SolveurRecherche(nb_couleurs=2, **options)
+        solution = solveur.resoudre()
+        if solution:
+            raise SystemExit(f"benchmark 2 couleurs {nom} : solution inattendue")
+        if base_noeuds is None:
+            base_noeuds = solveur.noeuds
+        gain = "" if base_noeuds == solveur.noeuds else f" ; gain {base_noeuds - solveur.noeuds} noeud(s)"
+        print(
+            f"  {nom} : {solveur.noeuds} noeud(s){gain}, "
+            f"{solveur.backtracks} backtrack(s) chronologique(s), "
+            f"{solveur.sauts} saut(s), profondeur max {solveur.profondeur_max}"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -282,6 +443,8 @@ def main() -> None:
     print(f"AC3 : {solveur.filtrages} filtrages de domaine ; backtracks : {solveur.backtracks}")
     for ligne in solveur.trace:
         print("  " + ligne)
+    benchmark_recherche()
+    benchmark_insatisfiable_2_couleurs()
     chemin = pathlib.Path(__file__).with_name("france_csp_ours.png")
     dessiner(solution, ordre, str(chemin))
 

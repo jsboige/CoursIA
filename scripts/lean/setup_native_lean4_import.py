@@ -75,6 +75,7 @@ REPL_TOOLCHAIN_TAGS = {
     "v4.35.0-rc4": "repl-4.35.0-rc4",
     "v4.35.0": "repl-4.35.0",
     "v4.36.0-rc1": "repl-4.36.0-rc1",
+    "v4.37.0": "repl-4.37.0",
 }
 # Durable fork of utensil/lean4_jupyter baking the direct-launch patch directly into
 # repl.py (survives a clean ``pip install``/reinstall, closing the durability gap of the
@@ -210,7 +211,8 @@ REPL_PY_PATCH = '''    @staticmethod
                    'v4.35.0-rc3': 'repl-4.35.0-rc3',
                    'v4.35.0-rc4': 'repl-4.35.0-rc4',
                    'v4.35.0': 'repl-4.35.0',
-                   'v4.36.0-rc1': 'repl-4.36.0-rc1'}
+                   'v4.36.0-rc1': 'repl-4.36.0-rc1',
+                   'v4.37.0': 'repl-4.37.0'}
         try:
             tc_file = os.path.join(lake_root, 'lean-toolchain')
             tc = open(tc_file).read().strip() if os.path.isfile(tc_file) else ''

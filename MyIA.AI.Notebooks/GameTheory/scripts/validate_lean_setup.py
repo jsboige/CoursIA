@@ -3,15 +3,17 @@
 Script de validation de l'environnement Lean pour GameTheory
 Adapte de la serie Lean existante
 
-Usage:
-    python scripts/validate_lean_setup.py
+Usage (depuis MyIA.AI.Notebooks/GameTheory/):
+    python scripts/validate_lean_setup.py        # Windows, ou Linux/macOS natif
     python scripts/validate_lean_setup.py --wsl  # Test dans WSL
 """
 
+import json
+import os
+import platform
+import shutil
 import subprocess
 import sys
-import os
-import shutil
 from pathlib import Path
 import argparse
 
@@ -56,8 +58,6 @@ def check_python():
 
 def check_command(cmd, name, version_flag="--version"):
     """Verifie si une commande existe et retourne sa version"""
-    import platform
-
     # Sur Linux/WSL, sourcer .elan/env pour elan/lean/lake
     if platform.system() == "Linux" and cmd in ["elan", "lean", "lake", "repl"]:
         try:
@@ -111,24 +111,42 @@ def check_python_package(pkg_name, import_name=None):
         return False
 
 
+def list_kernel_specs() -> dict:
+    """Noyaux Jupyter vus par CET interpreteur : {nom: spec}.
+
+    La commande `jupyter` n'est pas forcement dans le PATH (environnement non
+    active) : on interroge `jupyter_client`, sinon `python -m jupyter`.
+    """
+    try:
+        from jupyter_client.kernelspec import KernelSpecManager
+    except ImportError:
+        result = subprocess.run(
+            [sys.executable, "-m", "jupyter", "kernelspec", "list", "--json"],
+            capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+            timeout=30
+        )
+        if result.returncode != 0:
+            raise RuntimeError("Jupyter absent de cet interpreteur "
+                               f"({sys.executable}) : pip install jupyter")
+        specs = json.loads(result.stdout)["kernelspecs"]
+    else:
+        specs = KernelSpecManager().get_all_specs()
+    return {name: info.get("spec", {}) for name, info in specs.items()}
+
+
 def check_jupyter_kernel(kernel_name):
     """Verifie si un kernel Jupyter est enregistre"""
     try:
-        result = subprocess.run(
-            ["jupyter", "kernelspec", "list"],
-            capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-            timeout=10
-        )
-        if kernel_name.lower() in result.stdout.lower():
-            print_ok(f"Kernel Jupyter: {kernel_name}")
-            return True
-        else:
-            print_error(f"Kernel Jupyter: {kernel_name} non trouve")
-            return False
+        names = list_kernel_specs()
     except Exception as e:
         print_error(f"Kernel Jupyter: Erreur verification ({e})")
         return False
+    if any(kernel_name.lower() in name.lower() for name in names):
+        print_ok(f"Kernel Jupyter: {kernel_name}")
+        return True
+    print_error(f"Kernel Jupyter: {kernel_name} non trouve")
+    return False
 
 
 def _load_inspect_kernel_wrapper():
@@ -214,8 +232,155 @@ def check_lean_runner():
         return False
 
 
+def native_system():
+    """Rend "Linux" ou "macOS" hors de Windows et de WSL, sinon None.
+
+    Un conteneur Docker lance sous un noyau WSL lit "microsoft" dans
+    /proc/version sans etre dans WSL : /.dockerenv le distingue.
+    """
+    system = platform.system()
+    if system == "Darwin":
+        return "macOS"
+    if system != "Linux":
+        return None
+    if Path("/.dockerenv").exists():
+        return "Linux"
+    try:
+        kernel = Path("/proc/version").read_text(errors="replace").lower()
+    except OSError:
+        kernel = ""
+    return None if "microsoft" in kernel or "wsl" in kernel else "Linux"
+
+
+def check_native_command(cmd, name, elan_home):
+    """Comme check_command, en cherchant d'abord dans $ELAN_HOME/bin.
+
+    Sous Linux et macOS natifs, elan, lean et repl ne sont pas forcement sur
+    le PATH du processus qui lance ce validateur.
+    """
+    path = elan_home / "bin" / cmd
+    if not (path.is_file() and os.access(path, os.X_OK)):
+        path = shutil.which(cmd)
+    if not path:
+        print_error(f"{name}: Non trouve")
+        return False
+    try:
+        result = subprocess.run(
+            [str(path), "--version"],
+            capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+            stdin=subprocess.DEVNULL,  # repl lit son entree standard
+            env={**os.environ, "ELAN_HOME": str(elan_home)},
+            timeout=30
+        )
+    except Exception as e:
+        print_warning(f"{name}: Trouve mais erreur version ({e})")
+        return True
+    if result.returncode != 0:
+        print_error(f"{name}: {path} echoue (code {result.returncode})")
+        return False
+    version = result.stdout.strip().split('\n')[0]
+    print_ok(f"{name}: {version or path}")
+    return True
+
+
+def check_venv_et_wrapper(venv_path, wrapper_path):
+    """Verifie le venv Lean, le wrapper du kernel et les paquets du venv."""
+    checks = []
+
+    # Venv Python du kernel Lean
+    if venv_path.exists():
+        print_ok(f"Venv Lean4: {venv_path}")
+        checks.append(True)
+    else:
+        print_error(f"Venv Lean4: Manquant ({venv_path})")
+        checks.append(False)
+
+    # Wrapper
+    if wrapper_path.exists():
+        print_ok(f"Kernel wrapper: {wrapper_path}")
+        checks.append(True)
+    else:
+        print_error(f"Kernel wrapper: Manquant ({wrapper_path})")
+        checks.append(False)
+
+    # Packages dans venv
+    venv_python = venv_path / "bin" / "python3"
+    if venv_python.exists():
+        for pkg in ["lean4_jupyter", "ipykernel"]:
+            try:
+                result = subprocess.run(
+                    [str(venv_python), "-c", f"import {pkg.replace('-', '_')}"],
+                    capture_output=True,
+                    timeout=5
+                )
+                if result.returncode == 0:
+                    print_ok(f"{pkg} (venv)")
+                    checks.append(True)
+                else:
+                    print_error(f"{pkg} (venv): Non installe")
+                    checks.append(False)
+            except Exception as e:
+                print_error(f"{pkg} (venv): Erreur ({e})")
+                checks.append(False)
+
+    return checks
+
+
+def validate_native(system):
+    """Validation pour Linux ou macOS natif (ni Windows, ni WSL).
+
+    Memes variables que setup_wsl_lean4.sh : ELAN_HOME, LEAN4_VENV et
+    LEAN4_WRAPPER_PATH.
+    """
+    print_section(f"VALIDATION ENVIRONNEMENT {system.upper()}")
+
+    home = Path.home()
+    elan_home = Path(os.environ.get("ELAN_HOME") or home / ".elan")
+    venv_path = Path(os.environ.get("LEAN4_VENV") or home / ".lean4-venv")
+    wrapper_path = Path(
+        os.environ.get("LEAN4_WRAPPER_PATH") or home / ".lean4-kernel-wrapper.py"
+    )
+
+    checks = [check_python()]
+    checks.append(check_native_command("elan", "elan", elan_home))
+    checks.append(check_native_command("lean", "Lean 4", elan_home))
+    checks.append(check_native_command("repl", "REPL", elan_home))
+    checks.extend(check_venv_et_wrapper(venv_path, wrapper_path))
+
+    # Kernel Jupyter
+    checks.append(check_jupyter_kernel("lean4-wsl"))
+    checks.append(check_kernel_wrapper("lean4-wsl"))
+
+    # Paquets Python des carnets et projets Lean, comme sous Windows
+    for package in ("nashpy", "numpy", "sympy"):
+        checks.append(check_python_package(package))
+    checks.append(check_social_choice_lean())
+    checks.append(check_lean_runner())
+
+    # Resultat
+    total = len(checks)
+    success = sum(checks)
+
+    print_section(f"RESULTAT {system.upper()}")
+
+    if success == total:
+        print_ok(f"Tous les composants {system} OK ({success}/{total})")
+        return True
+    else:
+        print_warning(f"Composants {system} OK: {success}/{total}")
+        print("\nPour installer les composants manquants:")
+        print("  bash scripts/setup_lean4_native.sh")
+        print("  python3 -m pip install -r requirements.txt")
+        return False
+
+
 def validate_windows():
-    """Validation pour environnement Windows"""
+    """Validation par defaut : Windows, ou Linux/macOS natif."""
+    native = native_system()
+    if native:
+        return validate_native(native)
+
     print_section("VALIDATION ENVIRONNEMENT GAMETHEORY LEAN")
 
     checks = []
@@ -271,43 +436,9 @@ def validate_wsl():
     checks.append(check_command("lean", "Lean 4"))
     checks.append(check_command("repl", "REPL"))
 
-    # Venv Python WSL
-    venv_path = Path.home() / ".lean4-venv"
-    if venv_path.exists():
-        print_ok(f"Venv Lean4: {venv_path}")
-        checks.append(True)
-    else:
-        print_error(f"Venv Lean4: Manquant ({venv_path})")
-        checks.append(False)
-
-    # Wrapper
-    wrapper_path = Path.home() / ".lean4-kernel-wrapper.py"
-    if wrapper_path.exists():
-        print_ok(f"Kernel wrapper: {wrapper_path}")
-        checks.append(True)
-    else:
-        print_error(f"Kernel wrapper: Manquant ({wrapper_path})")
-        checks.append(False)
-
-    # Packages dans venv
-    venv_python = venv_path / "bin" / "python3"
-    if venv_python.exists():
-        for pkg in ["lean4_jupyter", "ipykernel"]:
-            try:
-                result = subprocess.run(
-                    [str(venv_python), "-c", f"import {pkg.replace('-', '_')}"],
-                    capture_output=True,
-                    timeout=5
-                )
-                if result.returncode == 0:
-                    print_ok(f"{pkg} (venv)")
-                    checks.append(True)
-                else:
-                    print_error(f"{pkg} (venv): Non installe")
-                    checks.append(False)
-            except Exception as e:
-                print_error(f"{pkg} (venv): Erreur ({e})")
-                checks.append(False)
+    checks.extend(check_venv_et_wrapper(
+        Path.home() / ".lean4-venv", Path.home() / ".lean4-kernel-wrapper.py"
+    ))
 
     # Resultat
     total = len(checks)

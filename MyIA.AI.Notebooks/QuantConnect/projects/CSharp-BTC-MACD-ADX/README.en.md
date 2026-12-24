@@ -18,7 +18,7 @@ Momentum strategy combining MACD (trend) and ADX (strength) indicators for BTCUS
 |------|-------------|
 | `Main.cs` | Strategy implementation (C#) |
 | `Research.ipynb` | Primary research notebook |
-| `research_robustness.ipynb` | Robustness analysis notebook |
+| `QCProjet-01-Research-Robustness-Python.ipynb` | Robustness analysis notebook |
 | `RESEARCH_FINDINGS.md` | Research conclusions |
 | `RESEARCH_SUMMARY.md` | Executive summary |
 

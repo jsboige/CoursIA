@@ -9,26 +9,26 @@
   "exercise"
  ],
  "notebooks": [
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
   "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
-  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
+  "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
  ],
  "notebook_tree": [
   {
@@ -44,7 +44,7 @@
    "decimal_path": "1.1",
    "depth": 1,
    "label_fr": "Introduction à Linq2Z3",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -52,7 +52,7 @@
    "decimal_path": "1.2",
    "depth": 1,
    "label_fr": "Sudoku : théorème explicite contre tableau implicite",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -60,7 +60,7 @@
    "decimal_path": "1.3",
    "depth": 1,
    "label_fr": "Sudoku : comparaison des modes de collection",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -68,7 +68,7 @@
    "decimal_path": "1.4",
    "depth": 1,
    "label_fr": "Théorie des tableaux Z3",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -76,7 +76,7 @@
    "decimal_path": "1.5",
    "depth": 1,
    "label_fr": "Tableaux imbriqués et grilles 2D",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -84,7 +84,7 @@
    "decimal_path": "1.6",
    "depth": 1,
    "label_fr": "Planificateur de repas : modélisation",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -100,7 +100,7 @@
    "decimal_path": "1.8",
    "depth": 1,
    "label_fr": "Planificateur de repas : capstone patient",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -108,7 +108,7 @@
    "decimal_path": "1.9",
    "depth": 1,
    "label_fr": "Planificateur de repas : convergence à l'échelle",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -116,7 +116,7 @@
    "decimal_path": "1.10",
    "depth": 1,
    "label_fr": "Génération de témoins et automates",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -124,7 +124,7 @@
    "decimal_path": "1.11",
    "depth": 1,
    "label_fr": "Ordonnancement d'atelier (job shop)",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -132,7 +132,7 @@
    "decimal_path": "1.12",
    "depth": 1,
    "label_fr": "Coloration de graphe (Petersen)",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -140,7 +140,7 @@
    "decimal_path": "1.13",
    "depth": 1,
    "label_fr": "Cryptarithmes",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -148,7 +148,7 @@
    "decimal_path": "1.14",
    "depth": 1,
    "label_fr": "Optimisation et MaxSAT",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -156,7 +156,7 @@
    "decimal_path": "1.15",
    "depth": 1,
    "label_fr": "Bit-vectors et débordements",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -164,7 +164,7 @@
    "decimal_path": "1.16",
    "depth": 1,
    "label_fr": "Arithmétique des réels",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -172,7 +172,7 @@
    "decimal_path": "1.17",
    "depth": 1,
    "label_fr": "Cores UNSAT",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -180,7 +180,7 @@
    "decimal_path": "1.18",
    "depth": 1,
    "label_fr": "Énigme d'Einstein",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -188,7 +188,7 @@
    "decimal_path": "1.19",
    "depth": 1,
    "label_fr": "Choix du solveur et tactiques",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb"
   },
   {
    "level": "notebook",
@@ -196,7 +196,7 @@
    "decimal_path": "1.20",
    "depth": 1,
    "label_fr": "Rewriters de théorèmes",
-   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
+   "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
   }
  ],
  "concepts": [
@@ -211,15 +211,15 @@
    "definition_en": "State the what (constraints) rather than the how (algorithm) and let an SMT solver such as Z3 search for solutions; SAT and UNSAT as the solver's founding verdicts.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "bf6b6393"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "aa11516a"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "9c55885b"
     }
    ],
@@ -236,15 +236,15 @@
    "definition_en": "The Theorem<T> pattern of Z3.Linq: write constraints in C# (lambdas, closures, positional records) and have them translated to Z3, from the explicit property-by-property theorem to the implicit model.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "aa11516a"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "f6a7b8c9"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "e1f2a3b4"
     }
    ],
@@ -263,7 +263,7 @@
    "definition_en": "Express with Z3Methods.ForAll / Exists a constraint over every cell or the existence of a value: two C# and SMT spellings, one same unrolling.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "b8-quant-intro"
     }
    ],
@@ -282,15 +282,15 @@
    "definition_en": "Two encodings of the same grid — one Z3 array (array theory) or one constant per cell — converging to the same solution: the encoding does not change the problem's semantics.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "1d0c2f52"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "ed64899c"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "6e8f3582"
     }
    ],
@@ -309,19 +309,19 @@
    "definition_en": "Select and Store as read and immutable write governed by McCarthy's axioms; switching by double Store and permutation checking as applications.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "d4e5f6a3"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "e5f6a7b4"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "b8c9d0e7"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "e1f2a3ba"
     }
    ],
@@ -340,15 +340,15 @@
    "definition_en": "The declarative Theorem<Grid> API for 2D grids — Latin squares, Sudoku, magic squares — against the raw Microsoft.Z3 API and its nested Stores.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "a225c9d1"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "27d52ec0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "b3580f97"
     }
    ],
@@ -367,19 +367,19 @@
    "definition_en": "The hierarchical int[][] theorem: boolean dish selection, per-day nutritional window, weekly variety — and why greedy blocks where the solver succeeds.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "56283978"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "4c704316"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "67325b68"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "173fe76b"
     }
    ],
@@ -429,15 +429,15 @@
    "definition_en": "The four-level hierarchy on a real corpus: structural int[][] skeleton, curation of a tractable subset, a patient's restrictions posed as constraints and verified by the solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "63d594d6"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "d0e2d48c"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "78ce72f9"
     }
    ],
@@ -457,15 +457,15 @@
    "definition_en": "Three encodings of the same theorem — naive disjunction, array theory, pseudo-boolean one-hot — three behaviors: the encoding decides tractability; compactness does not make solvability.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "ea3a8f3b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9fe99f47"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9888188f"
     }
    ],
@@ -484,19 +484,19 @@
    "definition_en": "Recognizing is not enough, one must produce: the CharSetSolver algebra (BDD over the alphabet), the A & ~B pattern by intersection and complement, the witness engine, and the re.inter SMT-LIB formula solved by Z3.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "13e003ad"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0839c0fe"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "d4128fa0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "35c6807d"
     }
    ],
@@ -515,15 +515,15 @@
    "definition_en": "Model disjunctive shared-machine constraints: greedy FIFO heuristic against optimal Cmax search, first by dichotomy then with direct .Optimize(Minimize) optimization.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "f4109dfc"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "ac236277"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "8ae54a47"
     }
    ],
@@ -542,19 +542,19 @@
    "definition_en": "The Petersen graph as a test bench: first-fit greedy against the solver, chromatic number proven by UNSAT below it, symmetry breaking to count colorings.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "9face6d8"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "e7ee28a5"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "a0401663"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "324d754c"
     }
    ],
@@ -573,15 +573,15 @@
    "definition_en": "Translate a cryptarithm's base-10 positional arithmetic (implicit carries) into linear constraints over integers with the Theorem<T> pattern and the Distinct constraint; what propagation does better than the naive approach.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "5083685c"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "639b1cbd"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "3a329ad6"
     }
    ],
@@ -600,15 +600,15 @@
    "definition_en": "From .Solve() to .Optimize(): maximized 0/1 knapsack, SoftWhere soft constraints and the MaxSAT paradigm — maximize satisfied preferences under hard constraints, sum via Z3Methods.Sum.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "e852f5d9"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "08cc6997"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "b3-intro-sum"
     }
    ],
@@ -627,15 +627,15 @@
    "definition_en": "The bit-vector theory (BV8/BV16/BV32/BV64) through the raw Microsoft.Z3 API: bounded integers, modular arithmetic, overflow detection and proof by refutation (UNSAT).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "0f8570b5"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "0e36ec43"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "ae5a9b17"
     }
    ],
@@ -654,19 +654,19 @@
    "definition_en": "RealSort and algebraic roots (root-obj): reason exactly about irrationals, find √2, prove the absence of a real root via UNSAT and quantifier elimination.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "629a0d75"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "d9925641"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "35782d2b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "87d8e8fd"
     }
    ],
@@ -685,15 +685,15 @@
    "definition_en": "Beyond the UNSAT verdict, which constraints precisely conflict: core extraction via Check(assumptions) / UnsatCore, core minimality — irrelevant constraints set aside.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "9e82d5d8"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "fce99c54"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "48b992d2"
     }
    ],
@@ -712,15 +712,15 @@
    "definition_en": "The Zebra puzzle's positional encoding: for each (attribute, value) pair an integer variable encodes the house where it appears, relational clues becoming linear constraints and disjunctions.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "dc7a6d82"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "9e5313fd"
     }
    ],
@@ -739,11 +739,11 @@
    "definition_en": "The three solvers the binding can build (Default, Simple, Logic) and the tactic chain replacing them: the solver is a context configuration decision; recognize when a configuration refuses where the default succeeds.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0001"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0008"
     }
    ],
@@ -762,19 +762,19 @@
    "definition_en": "TheoremPredicateRewriter and TheoremGlobalRewriter: adapt the Z3.Linq translator to a domain vocabulary without modifying the library — per-predicate rewriting, global rewriting, measured loop guards.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m01"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m02"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m15"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m11"
     }
    ],
@@ -793,7 +793,7 @@
    "definition_en": "An equation where each letter stands for a distinct digit, the archetype of a problem where declarative modelling beats brute-force enumeration of assignments.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "5083685c"
     }
    ],
@@ -812,7 +812,7 @@
    "definition_en": "Eight distinct letters drawn from ten digits give P(10,8) = 1,814,400 candidates, which brute force tests one by one, checking the equation for each.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "3a329ad6"
     }
    ],
@@ -831,7 +831,7 @@
    "definition_en": "Require the eight cryptarithm letters to take pairwise distinct values with a single Z3Methods.Distinct call, replacing the enumeration of pairwise inequalities.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "639b1cbd"
     }
    ],
@@ -850,7 +850,7 @@
    "definition_en": "Forbid the value zero for a number's leading letter, which would spoil positional notation by making a non-significant zero appear.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "639b1cbd"
     }
    ],
@@ -869,7 +869,7 @@
    "definition_en": "Translate each number into a weighted sum of its digits, then state the equality of both sides as a linear constraint over integer variables.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "639b1cbd"
     }
    ],
@@ -888,7 +888,7 @@
    "definition_en": "Propagate all constraints at once instead of column by column: `SEND + MORE < 20000` forces `M = 1` and shrinks the domain without any trial.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "974557f8"
     }
    ],
@@ -907,7 +907,7 @@
    "definition_en": "On an eight-letter cryptarithm both strategies find the same unique solution and the speed gap stays modest: the solver's gain is not raw speed but modelling, propagation and scale.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "5fff754d"
     }
    ],
@@ -926,11 +926,11 @@
    "definition_en": "A longer cryptarithm, with nine shared letters, is modelled with the same skeleton — domain, Distinct, non-zero heads, equation — without adding any search code.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "b1f41954"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "7bf3d4d7"
     }
    ],
@@ -949,7 +949,7 @@
    "definition_en": "Count all solutions by calling Solve(), then adding the negation of the found model on at least one letter and iterating until UNSAT.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "4d2a9983"
     }
    ],
@@ -968,7 +968,7 @@
    "definition_en": "Extend the schema to a multiplication whose multiplier is a constant, where the units digit and the leading digit constrain each other, and prove uniqueness by blocking the model.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb",
      "cell_id": "58622724"
     }
    ],
@@ -987,7 +987,7 @@
    "definition_en": "The chain that translates a LINQ constraint to Z3: the ExpressionVisitor walks the C# AST and converts each node into its Z3 equivalent, before the solver returns a model and the binding rebuilds a .NET object.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "a1b2c3d4"
     }
    ],
@@ -1006,7 +1006,7 @@
    "definition_en": "The unsatisfiability verdict is not a missing result: the solver has proved that no assignment satisfies the constraints, which establishes for instance that a schedule is infeasible.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "9c55885b"
     }
    ],
@@ -1025,7 +1025,7 @@
    "definition_en": "Code a river crossing with per-step state variables and transition constraints: even steps remove 1 to SizeBoat people from the departure bank, odd steps bring some back.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "ddea3043"
     }
    ],
@@ -1044,7 +1044,7 @@
    "definition_en": "The safety rule is written as a disjunction per bank and per step: no missionary on the bank, or at least as many missionaries as cannibals; the solver maintains it along the whole trajectory.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "ddea3043"
     }
    ],
@@ -1063,7 +1063,7 @@
    "definition_en": "Optimize(Optimization.Minimize, ...) searches for the solution with the smallest value of an objective, here the path length, where Solve() only returns a satisfiable solution without any optimality guarantee.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "1763a6b4"
     }
    ],
@@ -1082,7 +1082,7 @@
    "definition_en": "Optimization costs more computation time than a plain model search, because the solver must explore the search space to prove that no shorter solution exists.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "1763a6b4"
     }
    ],
@@ -1101,7 +1101,7 @@
    "definition_en": "The type T passed to NewTheorem<T> may be a C# positional record rather than a mutable class: the reconstruction of the solution goes through the primary constructor, which evaluates each parameter from the Z3 model.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "af7cac81"
     }
    ],
@@ -1120,7 +1120,7 @@
    "definition_en": "The added value of the DSL is the reconstruction routing: detection of the environment type (mutable class with setter, positional record or anonymous type) and invocation of the right binding branch.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "4ab72a78"
     }
    ],
@@ -1139,7 +1139,7 @@
    "definition_en": "Code a chessboard with one integer variable per row holding the queen's column: the columns must all differ, and the absence of diagonals is written as |Qi - Qj| != |i - j|.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "b81a1e52"
     }
    ],
@@ -1158,7 +1158,7 @@
    "definition_en": "Provide a realistic upper bound on the number of steps: without it, the solver's search space grows combinatorially and the resolution time becomes unmanageable on large instances.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
      "cell_id": "2142ea44"
     }
    ],
@@ -1177,7 +1177,7 @@
    "definition_en": "Model a grid with one named property per cell (Cell11, Cell12, ..., Cell99), each constrained individually: the writing is verbose but pedagogically clear about what Z3 decides.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "f6a7b8c9"
     }
    ],
@@ -1196,7 +1196,7 @@
    "definition_en": "Hand enumeration is verbose, prone to omissions and not generalizable: adding a hint requires knowing the exact property name, and moving to a 16x16 Sudoku forces a complete rewrite.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "d0e1f2a3"
     }
    ],
@@ -1215,7 +1215,7 @@
    "definition_en": "Replace the named properties by a single List<int> of 81 elements whose indexers are translated into SMT terms: constraints are generated by loops and the model generalizes to any size.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "e1f2a3b4"
     }
    ],
@@ -1234,7 +1234,7 @@
    "definition_en": "In a loop that generates constraints, the local copy of the index (var i1 = i;) is mandatory: without it every lambda would share the same variable, which holds its final value after the loop.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "e1f2a3b4"
     }
    ],
@@ -1253,7 +1253,7 @@
    "definition_en": "Row, column and box constraints rest on the same primitive, AllDifferent, which states that all values of a set are pairwise distinct; Z3Methods.Distinct exposes it in a single call.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "1bc6039a"
     }
    ],
@@ -1272,7 +1272,7 @@
    "definition_en": "AllDifferent canonically decomposes into pairwise inequalities, that is 36 binary clauses for 9 variables: an O(n²) growth that justifies the global primitive and its specialized propagation.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "1bc6039a"
     }
    ],
@@ -1291,7 +1291,7 @@
    "definition_en": "Z3Methods.ForAll and Exists take an IEnumerable domain evaluated on the host and a predicate unrolled into a conjunction (MkAnd) or a disjunction (MkOr): these are finite quantifiers, not unbounded SMT quantifiers.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "b8-quant-intro"
     }
    ],
@@ -1311,7 +1311,7 @@
    "definition_en": "A ForAll over an empty domain is true and an Exists over an empty domain is false: these classical vacuity conventions must be handled by hand in the raw writing, the DSL applies them by default.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "b8-quant-lecture"
     }
    ],
@@ -1331,7 +1331,7 @@
    "definition_en": "The List<int> Cells property remains a C# collection on the model side, but the default SMT encoding makes it a real array, a single (Array Int Int) symbol built by MkArrayConst and queried by select.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "223a2311"
     }
    ],
@@ -1350,7 +1350,7 @@
    "definition_en": "Fixing the prefilled cells of the puzzle means walking the grid and posting one constraint per non-zero cell, whereas the explicit model would require writing each constraint while knowing the property name.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
      "cell_id": "f8a9b0c1"
     }
    ],
@@ -1369,7 +1369,7 @@
    "definition_en": "Declare a grid as an int[][] with each row initialized, then impose by loops a per-cell domain and Distinct constraints on rows and columns: the same theorem serves both collection modes.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "a3cec73d"
     }
    ],
@@ -1388,7 +1388,7 @@
    "definition_en": "A 4x4 grid without block constraints is handled as a Latin square: the per-cell domain and the Distinct constraints on each row and each column make up the whole CSP.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "a3cec73d"
     }
    ],
@@ -1407,7 +1407,7 @@
    "definition_en": "The default mode models the collection as a single Z3 ArrayExpr, one dimension per nesting level, and access Cells[i][j] translates into Select(Select(arr, i), j): this is the mode for symbolic indices.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "1d0c2f52"
     }
    ],
@@ -1426,7 +1426,7 @@
    "definition_en": "The Constants mode represents the collection with one Z3 constant per element (Cells_0_0, Cells_0_1, ..., 16 symbols), created lazily on first use: the \"one symbol = one unknown\" model, readable in the solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "ed64899c"
     }
    ],
@@ -1445,7 +1445,7 @@
    "definition_en": "The same theorem-building code is reused in both modes: only the DefaultCollectionHandling setting of the Z3Context changes, which proves the mode is an encoding parameter, not part of the model.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "ed64899c"
     }
    ],
@@ -1464,7 +1464,7 @@
    "definition_en": "Both modes solve the same theorem without optimization objective, and the solver's deterministic exploration makes them exhibit the same first solution: CollectionHandling changes the internal representation, not the CSP.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "6782ae48"
     }
    ],
@@ -1483,7 +1483,7 @@
    "definition_en": "The collection-mode enumeration, historically dead code defined but never wired, has become functional end to end: the Constants mode really solves the CSP through separate symbols, without reproducing the Array mode.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "6782ae48"
     }
    ],
@@ -1502,7 +1502,7 @@
    "definition_en": "Check the solved grid by sorting every row then every column and comparing them with the expected set: the verification does not depend on the chosen Z3 encoding, it only looks at the solved grid.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "09a6e45a"
     }
    ],
@@ -1521,7 +1521,7 @@
    "definition_en": "The Array mode suits compact models and symbolic indices; the Constants mode suits fixed small collections whose named symbols one wants to inspect in the model, or teaching the notion of unknown.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
      "cell_id": "e382c909"
     }
    ],
@@ -1540,7 +1540,7 @@
    "definition_en": "Select(a, i) reads the element at index i, Store(a, i, v) returns a new array where that index holds v without modifying a: the write is functional, the source array stays intact.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "d4e5f6a3"
     }
    ],
@@ -1559,7 +1559,7 @@
    "definition_en": "A Store at index i changes only the value at that index: reading at index i returns the written value (axiom 1), and at any other position j it returns the old array's value (axiom 2).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "4d2d05a2"
     }
    ],
@@ -1578,7 +1578,7 @@
    "definition_en": "To show that a property of arrays always holds, negate it with MkNot and submit it to the solver: an UNSAT answer proves the formula is a tautology, the standard proof method in SMT.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "d0e1f2a9"
     }
    ],
@@ -1597,7 +1597,7 @@
    "definition_en": "The const(v) constructor designates the array whose every position holds the value v (MkConstArray in C#): the natural tool for a uniform initial state, such as an empty grid or a cleared register.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "6ca8f9e8"
     }
    ],
@@ -1616,7 +1616,7 @@
    "definition_en": "Two arrays are equal if and only if they coincide at every index: this axiom makes equality between arrays decidable and justifies a dedicated theory rather than an encoding by uninterpreted function.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "6ca8f9e8"
     }
    ],
@@ -1635,7 +1635,7 @@
    "definition_en": "The permutation of two elements is written store(store(a, i, select(a, j)), j, select(a, i)): both values are read from the original array before any store, and the second write corrects the intermediate state.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "e1f2a3ba"
     }
    ],
@@ -1654,7 +1654,7 @@
    "definition_en": "After the first store, the two swapped positions momentarily hold the same value; the second store closes that duplication and yields the final permutation, the untouched indices staying unchanged.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "a3b4c5dc"
     }
    ],
@@ -1673,7 +1673,7 @@
    "definition_en": "A sequence of successive swaps performs a sort of a concrete array, and Z3 formally checks that the final result is sorted by negating the inequality between consecutive elements.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "a9b0c1d2"
     }
    ],
@@ -1692,7 +1692,7 @@
    "definition_en": "Model a sequence of states with a single array updated by store rather than one array per step: each transition becomes a transformation of the previous state, at the cost of the low-level API.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "b4c5d6ed"
     }
    ],
@@ -1711,7 +1711,7 @@
    "definition_en": "Checking that an array b is a permutation of an array a rests on three families of constraints: shared bounds, pairwise distinct elements (injectivity), and conservation of the same elements, here through an equal sum.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "b0c1d2e3"
     }
    ],
@@ -1730,7 +1730,7 @@
    "definition_en": "An int[][] field carrying a whole problem trajectory is compiled by CollectionHandling.Array into a single Z3 array variable indexed by Select: array theory is derived from the DSL, without manual MkSelect.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
      "cell_id": "3535e541"
     }
    ],
@@ -1749,7 +1749,7 @@
    "definition_en": "A 2D grid has two encodings: flat in a single (Array Int Int) by linearizing (i, j) into i*W + j, or nested as an array of rows (Array Int (Array Int Int)). The choice shows in how select and store are written and in the C# type (int[] or int[][]).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "816df432"
     }
    ],
@@ -1768,11 +1768,11 @@
    "definition_en": "In a nested array of type (Array Int (Array Int Int)), cell (i, j) is read by two successive selects, select(select(grid, i), j): row i is extracted first, then cell j. The LINQ binding translates g.Cells[i][j] into this Select chain automatically.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "816df432"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "b3580f97"
     }
    ],
@@ -1791,11 +1791,11 @@
    "definition_en": "The binding rebuilds the solution by reading the Z3 model for each cell already allocated in the starting instance. The grid type must therefore pre-allocate its int[N][] array — each row new int[N] — in its default constructor, otherwise the returned solution is empty.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "7f2f5cf0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "06fe93b4"
     }
    ],
@@ -1814,7 +1814,7 @@
    "definition_en": "An NxN grid in which every integer from 1 to N appears exactly once per row and once per column. Under Theorem<Grid>, the whole grid is a symbolic variable and the requirement becomes lambdas: bounds on each cell, then Z3Methods.Distinct per row and per column.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "27d52ec0"
     }
    ],
@@ -1833,11 +1833,11 @@
    "definition_en": "A lambda constraint added inside a loop only sees the right values of i and j if those indices are frozen beforehand: the local copy var (r, c) = (i, j) captures them in the closure. This is the classic lambda-in-loop pitfall when adding the .Where() calls one by one.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "27d52ec0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "349c8005"
     }
    ],
@@ -1856,11 +1856,11 @@
    "definition_en": "Sudoku adds a per-block constraint to the Latin square: each block of the grid must contain distinct values. With Theorem<Grid>, a block is coded by a single Z3Methods.Distinct lambda listing its cells, where the raw API would need a double loop.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "e7518785"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "82dd425f"
     }
    ],
@@ -1879,11 +1879,11 @@
    "definition_en": "A magic square of odd order N is a grid whose every row, column and diagonal sums to the same value S = N(N²+1)/2. The sums are expressed by accumulating Cells[i][j], the cells are declared pairwise distinct, and the centre of a 3x3 square is fixed to the median 5.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "0abbaf32"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "cebf5ed0"
     }
    ],
@@ -1902,11 +1902,11 @@
    "definition_en": "For the same grid, Theorem<Grid> avoids casts, translates Distinct instead of a MkNot(MkEq) loop and reads the model cell by cell. The declarative API suits educational prototypes and grids up to 9x9; the raw API suits large grids and tactics.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "17c4efb8"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "82dd425f"
     }
    ],
@@ -1925,11 +1925,11 @@
    "definition_en": "Writing v into cell (i, j) is done in the raw API with two nested Stores, store(grid, i, store(select(grid, i), j, v)): row i is updated, then the modified row is reinserted. Only the targeted cell is modified (McCarthy's read-over-write axiom).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "e67edd46"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "cfb5c945"
     }
    ],
@@ -1948,11 +1948,11 @@
    "definition_en": "A theorem is a relational specification, not a sequential program: it describes a solution grid through its constraints and does not modify it step by step. This is why writing a cell (Store) has no declarative equivalent and remains a raw-API operation.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "cfb5c945"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "e67edd46"
     }
    ],
@@ -1971,7 +1971,7 @@
    "definition_en": "When no grid can satisfy the constraints, the solver proves it: adding both diagonals to a Latin square of order 3 makes the problem unsatisfiable and Solve() returns null. No diagonal Latin square of order 3 exists; the smallest is of order 4.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
      "cell_id": "e3513758"
     }
    ],
@@ -1990,11 +1990,11 @@
    "definition_en": "A generalization of flat Symbols variables: a parent object (Meal) references child objects (Course), each level carries its own constraints — overall meal budget, minimum protein of the main course — and the solver solves the complete system consistently.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "56283978"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "4c704316"
     }
    ],
@@ -2013,11 +2013,11 @@
    "definition_en": "The nutritional total sums, for each food, a MkITE(sel, value, 0): its contribution — calories, protein, cost — is counted only if its boolean is true. Through this conditional aggregation, an external nutrition table is injected into the solver's constraints.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "0bf4d442"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "56283978"
     }
    ],
@@ -2036,11 +2036,11 @@
    "definition_en": "A plain solve returns a feasible solution, not the cheapest one. The minimum is searched by dichotomy: set a cost bound, test whether a menu fits it, lower the bound if one exists, raise it otherwise, until the minimum; Push()/Pop() avoids rebuilding the solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "352a219e"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "a8eb812f"
     }
    ],
@@ -2059,11 +2059,11 @@
    "definition_en": "To plan several meals, the theorem bears on an int[][]: one row per day, one column per slot, each cell being the index of a food in a database grouped by category. Per-slot index bounds, computed from the database, force the right category.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "4c704316"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "90bea1fd"
     }
    ],
@@ -2082,11 +2082,11 @@
    "definition_en": "To aggregate a day's calories, the index grid gives way to a matrix Sel[j][i] ∈ {0, 1}, one variable per (day, dish) pair: indexing a C# array by a Z3 variable makes no sense at solving time; boolean × constant, summed, is a linear expression.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "71828abe"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "5aa2eb95"
     }
    ],
@@ -2105,11 +2105,11 @@
    "definition_en": "Requiring one and only one dish per category: in the raw API, a MkOr over the category's booleans (at least one) paired with pairwise mutual exclusion MkImplies(v1, Not(v2)) (at most one); on the LINQ matrix, the inline sum of the category's selections equals 1.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "5aa2eb95"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "bb3b480c"
     }
    ],
@@ -2128,11 +2128,11 @@
    "definition_en": "No dish is served twice in the week: for each dish, the sum of its selections over all days is at most 1. This is the matrix counterpart of Distinct on a plan column, projected onto each dish across the days.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "49bcce19"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "afa255f7"
     }
    ],
@@ -2151,11 +2151,11 @@
    "definition_en": "For each day, the sum of the calories of the chosen dishes must fall within an interval [min, max], written as a linear sum of terms Sel[j][i] × kcal[i]. These coupled windows, sharing the same pool of dishes through variety, are what makes the greedy approach fail.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "67325b68"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "7765fb80"
     }
    ],
@@ -2174,11 +2174,11 @@
    "definition_en": "Filling the days one after another with the first trio in the window, never reconsidering a past choice, leaves a day impossible to complete. The solver's value appears as soon as several constraints share one pool of resources across several dimensions.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "24b03809"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "173fe76b"
     }
    ],
@@ -2197,11 +2197,11 @@
    "definition_en": "The modeling choice depends on the nature of the constraints: bearing on the indexes (category bounds, strict order), they stay linear in pure LINQ over int[][]; weighting by a dish attribute requires a lookup by symbolic index, hence booleans and MkITE.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "56bdbe18"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "71828abe"
     }
    ],
@@ -2220,11 +2220,11 @@
    "definition_en": "The same LINQ code solves a CSP with two modelings of a collection, chosen through the Z3Context: Array mode, an ArrayExpr read by Select, compact and open to symbolic indexes; Constants mode, one named constant per element, readable in the model but of fixed size.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "46e98e84"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
      "cell_id": "800c9569"
     }
    ],
@@ -2456,7 +2456,7 @@
    "definition_en": "The weekly plan is modeled as a jagged int[][] array: Plan[j][c] holds the index, in the sorted list of dishes, of the dish served on day j at slot c.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "b7dffde0"
     }
    ],
@@ -2475,11 +2475,11 @@
    "definition_en": "Sorting the dishes by slot gives each role a contiguous index range in the catalog: the role constraint is then expressed by simple bounds on every cell of the plan, like the category bounds of the toy corpus.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "cbef5234"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "c1360b79"
     }
    ],
@@ -2498,11 +2498,11 @@
    "definition_en": "Imposing Plan[j][c] < Plan[j+1][c] forces, for each slot, a strictly increasing index sequence over the seven days: the selection is ordered and without repetition, rising in range day after day.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "e145377e"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "4540f3b2"
     }
    ],
@@ -2521,11 +2521,11 @@
    "definition_en": "Z3Methods.Distinct applied to the cross-row accesses of an int[][] produces a single global SMT constraint per slot, not the pairwise inequalities that enumerating the pairs of days would require.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "f945ba3b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "f9db8d5c"
     }
    ],
@@ -2544,7 +2544,7 @@
    "definition_en": "The CollectionHandling.Array mode, set explicitly, tells Z3.Linq to reify the array as an SMT array: cross-row accesses become addressable by Distinct and the array moves from data to decision variable.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "f945ba3b"
     }
    ],
@@ -2563,11 +2563,11 @@
    "definition_en": "Composition linking generates one assertion per menu, slot, recipe and constituent: at full scale the instance blows up, forcing the corpus to be reduced before any resolution.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "a19e7e62"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "0c508613"
     }
    ],
@@ -2586,7 +2586,7 @@
    "definition_en": "The problem is reduced to two menus, three slots, five candidates per slot and three key constituents: only the dimensions change, the structure of the theorem stays faithful and becomes solvable.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "0c508613"
     }
    ],
@@ -2605,11 +2605,11 @@
    "definition_en": "A C# array cannot be indexed by a Z3 variable: the composition is carried by an auxiliary Comp variable, bound to the chosen dish by the disjunction PlatId different from the candidate or Comp equal to the candidate content.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "0af45f83"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "cf93b03d"
     }
    ],
@@ -2628,11 +2628,11 @@
    "definition_en": "The nutrition of a menu is the sum of its dishes' compositions: the MenuNut[m][k] variable is constrained equal to the sum of the compositions of the menu's slots, a sum that the patient's restrictions then bound.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "0af45f83"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "63d594d6"
     }
    ],
@@ -2651,11 +2651,11 @@
    "definition_en": "Each patient restriction carries a Min and a Max per constituent, -1 meaning no bound; the inequalities are strict, the port faithfully reproducing the strict bounds of the source.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "78ce72f9"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "12060328"
     }
    ],
@@ -2674,11 +2674,11 @@
    "definition_en": "A solver guarantees its constraints by construction, yet the plan is recomputed outside Z3 from the dish pool, independently of the solver variables: that is the difference between believing the solver and proving the result.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "9f874047"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
      "cell_id": "369a86be"
     }
    ],
@@ -2697,7 +2697,7 @@
    "definition_en": "More recipes means more possible solutions, not more constraints: each extra recipe widens the model space, and it is the encoding that decides whether that space remains explorable.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "a6f26a1c"
     }
    ],
@@ -2716,11 +2716,11 @@
    "definition_en": "The naive encoding posts, for every recipe, the disjunction slot different from r or nutrition equal to row r: the number of assertions grows with menus times slots times recipes times constituents, until it explodes.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "ea3a8f3b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "ed45a410"
     }
    ],
@@ -2739,11 +2739,11 @@
    "definition_en": "The array theory encodes a constituent as a chain of Store over the R values, read with Select: the number of constraints becomes independent of R, but Z3 answers unknown on these long symbolic chains.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "2193688c"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "4ad56a35"
     }
    ],
@@ -2762,11 +2762,11 @@
    "definition_en": "The boolean indicator sel[m][p][r] says whether recipe r occupies slot p of menu m; the pseudo-boolean constraint MkPBEq at 1 requires exactly one recipe to be selected for each slot.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9fe99f47"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "178d2e41"
     }
    ],
@@ -2785,11 +2785,11 @@
    "definition_en": "The MkPBLe at 1 constraint, applied to the column of indicators of the same recipe across all menus and slots, requires it to be served at most once over the week: variety replaces Distinct.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9fe99f47"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "178d2e41"
     }
    ],
@@ -2808,11 +2808,11 @@
    "definition_en": "The nutritional window becomes a weighted sum of indicators, each recipe's coefficient being its content: MkPBGe and MkPBLe hand that sum to the pseudo-boolean solver, not to linear arithmetic.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9fe99f47"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "f2a65bc2"
     }
    ],
@@ -2831,11 +2831,11 @@
    "definition_en": "The Z3.Linq binding exposes the cardinality patterns as magic methods, ExactlyOne, AtMostOne and AtLeastOne: the expression visitor intercepts them and translates them into native pseudo-boolean constraints, never into an arithmetic expansion.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "9888188f"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "90bf8b7b"
     }
    ],
@@ -2854,11 +2854,11 @@
    "definition_en": "Translating the same constraint as a MkIte and MkAdd expansion routed to arithmetic makes Z3 lose its pseudo-boolean propagation: the measurement opposes 0.17 s native to 83.73 s expanded on a single slot.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "r09c15"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "f2a65bc2"
     }
    ],
@@ -2877,11 +2877,11 @@
    "definition_en": "WeightedAtLeast, WeightedAtMost and WeightedExactly extend the DSL surface to weighted bounds, translated into native pseudo-boolean constraints; at full scale, the arithmetic expansion no longer answers.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "bcd495ad"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "r09c17"
     }
    ],
@@ -2900,11 +2900,11 @@
    "definition_en": "Assigning a pool of recipes per slot, the starter drawing only from starters and the dessert from desserts, divides the number of booleans and imposes the menu structure by construction.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "02b0fd5b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "fb3cfd17"
     }
    ],
@@ -2923,11 +2923,11 @@
    "definition_en": "A dietary or allergy restriction excludes recipes through a unary MkNot clause on each concerned indicator: it narrows the solution space without changing the encoding size.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "86b7989c"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
      "cell_id": "90c3a545"
     }
    ],
@@ -2946,11 +2946,11 @@
    "definition_en": "A regex engine asks \"does this string belong to the language?\": that is recognition. Witness generation asks the converse, \"give me a string of the language\"; RexEngine fills that slot, which RE# leaves empty.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "13e003ad"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "bbc5abdb"
     }
    ],
@@ -2969,7 +2969,7 @@
    "definition_en": "A regular language is an automaton whose transitions are labelled by character sets, stored as BDDs. CharSetSolver(BitWidth.BV7), over 7 bits (128 ASCII characters), is the algebra shared by the pipeline: convert a regex, intersect, complement, test.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0839c0fe"
     }
    ],
@@ -2988,11 +2988,11 @@
    "definition_en": "The fork adds the `&` operator to the surface of regular expressions: `A&B` is parsed as the intersection of the two languages and wired to Automaton.Intersect, with no manual handling of automata. Example: `^[ab]$ & ^[bc]` has the singleton {b} as intersection.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "3d989aa5"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "82374f96"
     }
    ],
@@ -3011,11 +3011,11 @@
    "definition_en": "Regular languages are closed under union, intersection and complement (Kleene's theorem): they form a Boolean algebra. This foundation guarantees that `A & ~B` remains a regular language, hence representable by a finite automaton.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "0c3818be"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "e5f6a7b8"
     }
    ],
@@ -3034,11 +3034,11 @@
    "definition_en": "The `~` operator complements a language: `~A` is everything not in A. Combined with `&`, it forms the pattern `A & ~B`, \"in A, but not in B\": for example `^[a-z]$ & ~[aeiou]`, a lowercase letter that is not a vowel, i.e. a consonant.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4dabb355"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "a541f2e0"
     }
    ],
@@ -3057,11 +3057,11 @@
    "definition_en": "The `~` operator binds to the atom that immediately follows it (a class, an anchor, a group). To complement a sequence, it must be parenthesized: `~(.*motif.*)` and not `~.*motif.*`, which complements only the `.` and lets the pattern through.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4dabb355"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "ba38e2c5"
     }
    ],
@@ -3080,11 +3080,11 @@
    "definition_en": "RexEngine.GenerateMember(automaton) performs a random walk on the deterministic automaton and returns an accepted word. GenerateMemberUniformly, which requires a finite automaton, throws an exception on an infinite or looping language; each witness is rechecked with Accepts(aut, w).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "d4128fa0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "11e49691"
     }
    ],
@@ -3103,11 +3103,11 @@
    "definition_en": "An automaton built with one CharSetSolver and then handed to a RexEngine that owns another makes generation fail: their BDDs share no terminal identity. The fork turns this into a clear ArgumentException; the right path builds the automaton from the engine itself.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "f4ed7a37"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "4590ac3f"
     }
    ],
@@ -3126,11 +3126,11 @@
    "definition_en": "The RegexToSMTConverter converter translates a surface regex into an expression of the SMT-LIB theory of strings: `&` becomes re.inter and `~` becomes re.comp. It is the bridge between the fork's regex syntax and the SMT constraint consumed by a solver such as Z3.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "35c6807d"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "527386f5"
     }
    ],
@@ -3149,11 +3149,11 @@
    "definition_en": "An SMT-LIB formula has value only once a solver resolves it: it is injected into Z3 through ParseSMTLIB2String with the request (str.in_re w R), \"find a complete word w of the language R\", and the model returns the witness. Like the fork, Z3 has no historical cap of ~21 characters.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "9666d8f0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "c5a84be8"
     }
    ],
@@ -3172,7 +3172,7 @@
    "definition_en": "A formula with several variables is monadically decomposable if it is equivalent to a Boolean combination of single-variable predicates. One then replaces the product re.inter, which saturates as soon as the constraints overlap, with a conjunction of tests (str.contains).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
      "cell_id": "veanes-z3-monadic"
     }
    ],
@@ -3191,11 +3191,11 @@
    "definition_en": "A job shop is given by jobs and machines: each job follows a fixed route, machine after machine, with a duration per operation. The reference instance has 3 jobs on 2 machines — J0 and J2 go through A then B, J1 through B then A — with durations from 2 to 4 hours.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "1aa6185b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "57678a5d"
     }
    ],
@@ -3214,11 +3214,11 @@
    "definition_en": "The total duration of a shop cannot fall below the load of its busiest machine: the sum of the operation durations on each machine is a lower bound on the makespan. Here machine A totals 9 hours (3 + 4 + 2) and machine B 7 hours, hence Cmax ≥ 9h.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "1aa6185b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "57678a5d"
     }
    ],
@@ -3237,11 +3237,11 @@
    "definition_en": "The greedy heuristic processes the jobs in their natural order and starts each operation as soon as its machine is free. With no look-ahead, it does not exploit overlaps between machines: on the 3×2 instance, it yields a makespan of 16 hours against 9 for the solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "98e388ca"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "bae1c09f"
     }
    ],
@@ -3260,11 +3260,11 @@
    "definition_en": "The schedule is encoded as integer variables: one start time S{job}{machine} per operation (S00 to S21 here) and a Cmax variable, the makespan to minimize. The C# class holding these fields is the theorem's type, populated by the solution.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "f7e22e86"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "9fc23825"
     }
    ],
@@ -3283,7 +3283,7 @@
    "definition_en": "A job's fixed route becomes a precedence constraint: the second operation starts only once the first is finished, i.e. S_next ≥ S_previous + duration. For J0, which goes through A (3h) then B, this reads S01 ≥ S00 + 3.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "9bef8d02"
     }
    ],
@@ -3302,11 +3302,11 @@
    "definition_en": "Two jobs sharing a machine cannot overlap: one must finish before the other starts. Since the order is not known in advance, the constraint is a disjunction — S00 ≥ S10 + 4 or S10 ≥ S00 + 3 — stated for every pair of jobs on each machine.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "f7e22e86"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "9bef8d02"
     }
    ],
@@ -3325,7 +3325,7 @@
    "definition_en": "The makespan is the completion time of the last operation: Cmax must dominate every operation's end, S + duration, hence one inequality per operation. Adding Cmax ≤ T then bounds the total duration and turns minimization into a satisfiability question.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "9bef8d02"
     }
    ],
@@ -3344,11 +3344,11 @@
    "definition_en": "An SMT solver answers \"does a solution exist?\", not \"which one is best?\". Cmax is therefore minimized by enumerating bounds T from the lower bound: while Cmax ≤ T is UNSAT, T is incremented, and the first satisfiable T is the optimal makespan.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "ac236277"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "9bef8d02"
     }
    ],
@@ -3367,11 +3367,11 @@
    "definition_en": "Enumerating bounds T to minimize Cmax costs one Check() per value: it does by hand what Z3 can do natively. The Optimize object (MkOptimize + MkMinimize + Check) finds the optimum in a single call, which the binding exposes through .OrderBy(t => t.Cmax).",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "8ae54a47"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "8dd0154b"
     }
    ],
@@ -3390,11 +3390,11 @@
    "definition_en": "The same optimum, Cmax = 9h, is obtained by two writings: the raw API (MkOptimize + MkMinimize + Check, an explicit Z3 term) or the DSL (.OrderBy(t => t.Cmax), chainable with the .Where calls). The DSL for readability; the raw API to mix several objectives or inspect the model.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "8dd0154b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "8ae54a47"
     }
    ],
@@ -3413,11 +3413,11 @@
    "definition_en": "The basic `.Solve()` discards the Z3 model after populating the result object. `Solve(inspect)` brings it out through a callback: `w.Eval(x => x.S0 + d0)` reads, under the same model, a derived quantity absent from the type; on UNSAT, the callback is not invoked.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "b5-witness-intro"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
      "cell_id": "b5-witness-lecture"
     }
    ],
@@ -3436,7 +3436,7 @@
    "definition_en": "Assign a color to each vertex such that two vertices joined by an edge differ, while minimizing the number of colors: an NP-hard problem that models exam timetabling (vertex = exam, color = time slot) or register allocation.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "fe129563"
     }
    ],
@@ -3455,11 +3455,11 @@
    "definition_en": "The Petersen graph is built in three steps: an outer pentagon (vertices 0 to 4 in a cycle), an inner pentagram (5 to 9 in a star) and five spokes joining each outer vertex i to the inner vertex i+5 — 10 vertices and 15 edges in total.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "9face6d8"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "d92c4e88"
     }
    ],
@@ -3478,11 +3478,11 @@
    "definition_en": "First-fit scans the vertices in a given order and gives each the smallest color absent from its colored neighbors. Short-sighted, with no backtracking, it yields a valid coloring whose minimality is not guaranteed: 3 colors in the natural order, 4 in an unfavorable order.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "a0401663"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "d71aa7f7"
     }
    ],
@@ -3501,11 +3501,11 @@
    "definition_en": "The model declares a class with one integer variable per vertex (C0 to C9), representing its color. For a fixed number of colors k, each Ci is bounded to [0, k) and each edge (i, j) imposes Ci ≠ Cj; the smallest satisfiable k gives the chromatic number.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "fd7581de"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "57333767"
     }
    ],
@@ -3524,11 +3524,11 @@
    "definition_en": "The inequality between the two ends of an edge is written without a difference operator, in disjunctive form: Ci < Cj || Ci > Cj. This form uses only operators of the Z3.Linq binding already proven, and is repeated by one .Where clause for each edge of the graph.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "fd7581de"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "3483cd8b"
     }
    ],
@@ -3547,11 +3547,11 @@
    "definition_en": "Since color names are arbitrary, C0 can be fixed to 0: this symmetry breaking discards the colorings that differ only by a permutation of the color names and speeds up the search. Optional, it is omitted to count all the colorings.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "fd7581de"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "3483cd8b"
     }
    ],
@@ -3570,11 +3570,11 @@
    "definition_en": "The chromatic number χ(G), the smallest number of colors needed, is obtained by growing k: for each k, a theorem bounds the colors to [0, k) and forbids equality on each edge. The first satisfiable value of k gives χ(G) and a witness coloring.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "e7ee28a5"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "3483cd8b"
     }
    ],
@@ -3593,11 +3593,11 @@
    "definition_en": "A proven result, not an estimate: the solver returns UNSAT for k = 2, demonstrating that no assignment satisfies every edge (the graph contains odd cycles), and SAT for k = 3, exhibiting a witness coloring.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "0f6d3988"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "f5bb3769"
     }
    ],
@@ -3616,11 +3616,11 @@
    "definition_en": "The choice of instance makes the demonstration: Petersen has no clique of size 4, yet first-fit can waste one extra color on it depending on the order. A degenerate problem (bipartite graph, favorable order) would not distinguish the greedy heuristic from the solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "c9588fb0"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "a6e72692"
     }
    ],
@@ -3639,7 +3639,7 @@
    "definition_en": "Colorings are counted by enumerating solutions: after each model found, a constraint excludes that exact assignment (at least one variable differs), until UNSAT. Without symmetry breaking, each one is counted 3! = 6 times, as many as there are permutations of the colors.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "324d754c"
     }
    ],
@@ -3658,11 +3658,11 @@
    "definition_en": "Reifying a condition into a 0/1 indicator, `cu == cv ? 1 : 0`, makes it possible to count it instead of forbidding it: one moves from a hard \"no monochrome edge\" to a soft \"at most k monochrome edges\". The C# ternary is translated into MkITE; it is the base block of MaxSAT penalties.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "b2-ite-intro"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
      "cell_id": "b2-ite-lecture"
     }
    ],
@@ -3681,11 +3681,11 @@
    "definition_en": "`.Solve()` asks whether an assignment satisfying every constraint exists, and returns an arbitrary solution (T?, nothing on UNSAT); `.Optimize()` asks for the best one according to a criterion and returns the global optimum (T), without stopping at the first feasible solution.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "3608bd6b"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "e852f5d9"
     }
    ],
@@ -3704,7 +3704,7 @@
    "definition_en": "The canonical paradigm of combinatorial optimization: n items with a weight w_i and a value v_i, a maximum capacity W; choose the subset that maximizes the total value without exceeding the capacity. NP-hard, but solved instantly on a small instance.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "2416b75e"
     }
    ],
@@ -3723,11 +3723,11 @@
    "definition_en": "Each item receives an integer variable restricted to {0,1} (1 = taken, 0 = left behind); the capacity becomes a linear constraint on the total weight and the total value the objective passed to `.Optimize(Optimization.Maximize, …)`. The problem is described, the solver finds the optimum.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "2416b75e"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "2eb45950"
     }
    ],
@@ -3746,7 +3746,7 @@
    "definition_en": "Z3 explores the 2^5 = 32 subsets of items and finds the optimum, as a dynamic program would, but without writing the algorithm. On this toy instance, exhaustive enumeration is just as fast: the interest is pedagogical, and the gain lies in the soft constraints.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "08986c1e"
     }
    ],
@@ -3765,11 +3765,11 @@
    "definition_en": "A multicriteria problem mixes hard constraints, to be satisfied imperatively, and soft preferences, which can be violated at the cost of a penalty. In the code, the distinction is structural: hard ones go into `.Where(...)`, soft ones into the `.Optimize(...)` objective.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "3835d62e"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "763fbd54"
     }
    ],
@@ -3788,11 +3788,11 @@
    "definition_en": "The canonical ground of MaxSAT: assigning shifts under hard constraints (coverage, no double shift) while honoring preferences as best as possible. With 3 nurses for 3 shifts, where A and B want G1 and C wants G2, the conflict over G1 makes it impossible to satisfy everyone.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "3835d62e"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "757c819a"
     }
    ],
@@ -3811,7 +3811,7 @@
    "definition_en": "On the 0/1 assignment variables (A_Gi = 1 if nurse A takes shift Gi), two families of hard constraints frame the roster: coverage, exactly one nurse per shift (A_G1 + B_G1 + C_G1 == 1), and capacity, at most one shift per nurse.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "757c819a"
     }
    ],
@@ -3830,11 +3830,11 @@
    "definition_en": "The optimum is 2 preferences out of 3, and that is the best possible: the solver gives G1 to A or B, satisfies C on G2 and assigns G3 to the third. A greedy \"give everyone their preference\" fails at the first step; the optimization solver, for its part, guarantees the optimum.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "763fbd54"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "757c819a"
     }
    ],
@@ -3853,7 +3853,7 @@
    "definition_en": "When some preferences count more than others, it suffices to weight the objective: `t => 3*t.A_G1 + 1*t.B_G1 + 2*t.C_G2` gives A's preference weight 3, B's weight 1 and C's weight 2. This is weighted MaxSAT, without changing the model's structure.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "763fbd54"
     }
    ],
@@ -3872,11 +3872,11 @@
    "definition_en": "`SoftWhere` declares each preference as an independent soft constraint, with its weight and an optional group, instead of hiding the weights inside an objective expression. It routes to `Optimize`, which carries the softs via `AssertSoft`; a `Solver` ignores them.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "08cc6997"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "a04cb495"
     }
    ],
@@ -3895,11 +3895,11 @@
    "definition_en": "Writing out `4*t.x0 + 5*t.x1 + …` becomes unreadable at 20 or 50 items, and the visitor only knows the binary `+`. `Z3Methods.Sum` takes a `params T[]` (a literal or `Select(...).ToArray()`) and translates into a single `MkAdd`: the bridge between a C# collection and an SMT term.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "b3-intro-sum"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb",
      "cell_id": "b3-lecture-sum"
     }
    ],
@@ -3918,7 +3918,7 @@
    "definition_en": "A bit-vector is a sequence of n bits read as an integer modulo 2ⁿ; Z3 turns it into a complete decision theory, where addition, multiplication, comparisons and bitwise operations are defined modulo 2ⁿ.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "0e36ec43"
     }
    ],
@@ -3937,7 +3937,7 @@
    "definition_en": "The same bit pattern reads two ways: unsigned with UGE/ULT, signed in two's complement with SGE/SLT. This duality makes overflow bugs subtle, a computation being correct in one reading and overflowing in the other.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "0e36ec43"
     }
    ],
@@ -3956,7 +3956,7 @@
    "definition_en": "BV32 addition is carried out modulo 2³²: the machine value differs from the mathematical sum, and the gap is exactly 2³². This is the wraparound, the phenomenon created by the fixed width that Z3 is then asked to detect.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "38f18b97"
     }
    ],
@@ -3975,7 +3975,7 @@
    "definition_en": "After an unsigned addition sum = a + b, a sum smaller than a proves the overflow, since without wraparound the sum always stays at least a because b ≥ 0. This test is enough to have Z3 certify the overflow.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "2cf1612a"
     }
    ],
@@ -3994,7 +3994,7 @@
    "definition_en": "Proving a universal property in SMT by negating it: assert the preconditions and the negation of the conclusion, and an UNSAT verdict certifies the theorem, whereas a SAT exhibits a counter-example.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "ae5a9b17"
     }
    ],
@@ -4013,11 +4013,11 @@
    "definition_en": "The inevitability theorem uses the threshold 2³¹ and not 2³⁰: two operands at least 2³¹ reach the 2³² bound, whereas 2³⁰ + 2³⁰ = 2³¹ does not overflow. The precision of the bound is itself a modelling lesson.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "ae5a9b17"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "c0nc15fe"
     }
    ],
@@ -4036,7 +4036,7 @@
    "definition_en": "The same mechanism proves an addition safe under a precondition: negate “p, q < 1000 and overflow” and get UNSAT. This is the real use case of static analyzers on machine integers.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "5b4bb470"
     }
    ],
@@ -4055,7 +4055,7 @@
    "definition_en": "Bit-vectors are not just modular arithmetic: Z3 also reasons about AND, OR, XOR, shifts and the extraction of subfields with MkExtract, the building block of protocol and binary-format analyzers.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "de259997"
     }
    ],
@@ -4074,11 +4074,11 @@
    "definition_en": "On the DSL side, an integer's width is declared by the C# attribute [BitVecWidth(n)] set on a property: the binding routes +, -, * to the modular operators and comparisons to unsigned order, and overflow follows without any hand-written Z3 call.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "b4-bitvecwidth-intro"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "b4-bitvecwidth-lecture"
     }
    ],
@@ -4097,7 +4097,7 @@
    "definition_en": "The predicate a + b < a with b ≥ 1 is SAT on 4-bit bit-vectors, where the sum wraps around, and UNSAT on unbounded integers, where a sum with a positive addend never decreases: the fixed width creates the overflow.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb",
      "cell_id": "b4-bitvecwidth-lecture"
     }
    ],
@@ -4116,7 +4116,7 @@
    "definition_en": "A Z3 real is not a machine double: rationals are stored as a (numerator, denominator) pair, so 1/3 stays 1/3 and never becomes 0.333… . This exact representation is what makes proof possible.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "d9925641"
     }
    ],
@@ -4135,7 +4135,7 @@
    "definition_en": "Algebraic irrationals such as √2 are represented by a root object (root-obj), the k-th root of a polynomial with rational coefficients. No p/q pair represents them, yet Z3 can compare and combine them.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "d9925641"
     }
    ],
@@ -4154,11 +4154,11 @@
    "definition_en": "On a linear system such as x + y = 1 and x − y = 3, Z3 answers like a simplex but with exact values: the model x = 2, y = −1 can be checked by hand, with no floating-point rounding error.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "d3f670cb"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "840940cb"
     }
    ],
@@ -4177,7 +4177,7 @@
    "definition_en": "Ask for a real whose square is 2: a floating-point solver would answer 1.4142135… and stop, whereas Z3 returns the first root of the polynomial x² − 2, an exact algebraic object it can manipulate.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "35782d2b"
     }
    ],
@@ -4196,7 +4196,7 @@
    "definition_en": "Over the reals, xn² + 1 = 0 has no solution whereas the complex numbers have two: asserting the existence of a root makes the system UNSAT, and Z3 thereby certifies the absence by quantifier elimination over real closed fields.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "87d8e8fd"
     }
    ],
@@ -4215,7 +4215,7 @@
    "definition_en": "Three lengths form a triangle if each side is shorter than the sum of the other two. It is the example of geometric reasoning that the theory of reals settles exactly: 3-4-5 is satisfiable, 1-2-5 is UNSAT.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "d9272d9b"
     }
    ],
@@ -4234,7 +4234,7 @@
    "definition_en": "Non-linear arithmetic is undecidable over the integers (Hilbert's tenth problem) but decidable over the reals: the theory of real closed fields admits quantifier elimination (Tarski). No other theory in the notebook shares it.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "629a0d75"
     }
    ],
@@ -4253,7 +4253,7 @@
    "definition_en": "The Z3.Linq binding offers Rational.Of(num, den): the exact fraction is carried as is through the expression tree, whereas a bare double goes through a lossy path. On the same predicate x == 1/3 and 3x == 1, only the exact form stays SAT.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "b7-rational-intro"
     }
    ],
@@ -4272,7 +4272,7 @@
    "definition_en": "A C# literal 1.0 / 3.0 is a double: once stringified it becomes 3333333333333333/10^16, a terminating approximation that makes 3 * x == 1 unsatisfiable. The same predicate changes verdict with the spelling of the constant.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb",
      "cell_id": "b7-rational-lecture"
     }
    ],
@@ -4291,7 +4291,7 @@
    "definition_en": "To get an explanation, constraints are not hard-asserted but passed as assumptions to Check(assumptions). If the system is unsatisfiable, Z3 returns the core, the subset of assumptions sufficient to prove unsatisfiability.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "6f927439"
     }
    ],
@@ -4310,7 +4310,7 @@
    "definition_en": "On three constraints x ≥ 3, x ≤ 5 and x = 10, the core isolates the minimal conflicting subset: the upper bound and the imposed value suffice to make the system unsatisfiable, without the lower bound.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "fce99c54"
     }
    ],
@@ -4329,7 +4329,7 @@
    "definition_en": "The core identifies exactly the constraints taking part in the conflict and ignores the compatible ones, even when present in the system: removing x ≥ 3 changes nothing in the verdict. Out of a hundred constraints, the core may contain only two.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "48b992d2"
     }
    ],
@@ -4348,7 +4348,7 @@
    "definition_en": "A meeting planner states five constraints on the hour h and gets UNSAT. The core names the culprits, h ≠ 12 against h = 12, and ignores the compatible or redundant constraints: one knows which to relax without testing combinations by hand.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "bdadc12e"
     }
    ],
@@ -4367,7 +4367,7 @@
    "definition_en": "Computing a core is an algorithmic service distinct from the mere SAT/UNSAT decision: it relies on resolution, the learned clauses, and the extraction of the subset of assumptions involved in deriving the empty clause.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "9e82d5d8"
     }
    ],
@@ -4386,7 +4386,7 @@
    "definition_en": "The Z3.Linq DSL exposes a parallel, non-breaking diagnostic surface, Theorem<T>.Explain(), which returns an Explanation with the minimal core of the hard Where clauses; Solve() is unchanged and used to reduce every failure to null.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "b6-explain-intro"
     }
    ],
@@ -4405,7 +4405,7 @@
    "definition_en": "The raw API does not tell Unknown from Unsat through Solve(), which conflates “unsatisfiable” and “the solver could not decide”. Explain() explicitly distinguishes the three statuses, making the reason of a failure readable.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "b6-explain-lecture"
     }
    ],
@@ -4424,7 +4424,7 @@
    "definition_en": "The core returned by the DSL is a list of ConstraintRef where each culprit carries its position and the source expression of the Where that produced it: one knows not only that there is a conflict, but which .Where lines carry it.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "b6-explain-lecture"
     }
    ],
@@ -4443,7 +4443,7 @@
    "definition_en": "An SMT solver operates at three levels that are as many distinct services: find a witness (SAT), certify the impossibility (UNSAT), and explain which constraints cause unsatisfiability (the core). Mastering Z3 is asking for the right one.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
      "cell_id": "03bd550c"
     }
    ],
@@ -4462,7 +4462,7 @@
    "definition_en": "Reverse the viewpoint: instead of asking which colour house k has, define for each attribute value an integer variable equal to the house number (0..4) where it appears. The puzzle becomes a CSP over 25 integers.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4481,7 +4481,7 @@
    "definition_en": "Each position variable is bounded to the interval of valid house numbers, {0..4}. It is the first of the three constraint families of the encoding, along with the permutation and the clues.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4500,7 +4500,7 @@
    "definition_en": "Within each attribute, the five values occupy pairwise distinct positions: one Z3Methods.Distinct per group requires each nationality, colour, drink, cigarette brand and animal to be in a different house.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4519,7 +4519,7 @@
    "definition_en": "An identity clue between two attributes translates into a plain equality of position between their variables: “the Brit lives in the red house” is coded Brit == Red, a linear constraint the solver propagates.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4538,7 +4538,7 @@
    "definition_en": "A relative placement clue is coded by an arithmetic offset between two positions: “the green house is immediately left of the white one” becomes Green == White - 1. The order of houses becomes a linear relation.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4557,7 +4557,7 @@
    "definition_en": "Adjacency (“next to”) is coded |X - Y| == 1, that is the disjunction (X - Y == 1) || (Y - X == 1). This linear disjunction makes the clue directly exploitable by the solver, where enumeration would test every pair.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "f5973ca6"
     }
    ],
@@ -4576,7 +4576,7 @@
    "definition_en": "Five attributes with 5! permutations each give (5!)^5 = 120^5, that is 24,883,200,000 combinations, each to be tested against the fifteen clues. This space puts exhaustive enumeration out of reach.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "9e5313fd"
     }
    ],
@@ -4595,7 +4595,7 @@
    "definition_en": "Human solving advances through successive deductions while filling a table; the solver propagates the fifteen clues simultaneously. Two anchors, Norwegian == 0 and Milk == 2, suffice to shrink the domains in cascade down to the unique solution.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "fb8fa6c4"
     }
    ],
@@ -4614,7 +4614,7 @@
    "definition_en": "Uniqueness of the solution is obtained by a second call: add a constraint denying the found solution, at least one attribute different, and solve again. An UNSAT verdict proves that no other arrangement satisfies the clues.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "9e5313fd"
     }
    ],
@@ -4633,11 +4633,11 @@
    "definition_en": "To count all solutions, loop: solve, add the constraint “at least one attribute differs from the current solution”, solve again, until UNSAT. On the full riddle, the count is one.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "1e73780f"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
      "cell_id": "8e1ce164"
     }
    ],
@@ -4656,7 +4656,7 @@
    "definition_en": "The solver choice is configured on the context: the DSL exposes a context property, the raw API equivalent factory calls, and both spellings are exercised on the same instance.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0002"
     }
    ],
@@ -4675,7 +4675,7 @@
    "definition_en": "The binding builds four configurations: the default solver, the incremental solver (Simple), the solver specialized by an SMT-LIB logic (QF_LIA) and a tactic chain that replaces the other three.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0016"
     }
    ],
@@ -4694,7 +4694,7 @@
    "definition_en": "A solver configuration may fail to solve where the default solver succeeds: the solver choice is not only a performance question, it is a question of the right to answer.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0008"
     }
    ],
@@ -4713,7 +4713,7 @@
    "definition_en": "A solver specialized by an SMT-LIB logic without a logic name is refused with an InvalidOperationException: the guard is local, it applies to the configuration and not to the formula, which stays valid.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0011"
     }
    ],
@@ -4732,7 +4732,7 @@
    "definition_en": "An unknown tactic name fails the resolution with a Z3Exception raised by the Z3 kernel, not by the binding: the kernel checks tactic names at resolution time, and a valid chain solves the same statement.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0011"
     }
    ],
@@ -4751,7 +4751,7 @@
    "definition_en": "Requesting a logic solver and a tactic chain does not yield a logic solver: the chain takes precedence, the configuration guard no longer fires, and the binding builds the chain's solver first.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0011"
     }
    ],
@@ -4770,7 +4770,7 @@
    "definition_en": "A solver specialized by a logic accepts formulas outside its fragment: the logic tells Z3 which decision strategy to use, it neither types nor refuses the problem.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0015"
     }
    ],
@@ -4789,7 +4789,7 @@
    "definition_en": "The only configuration that fails is the one whose fragment does not match the statement's sorts: the failure comes from the binding's model reconstruction, which cannot read the value returned by that solver.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0015"
     }
    ],
@@ -4808,11 +4808,11 @@
    "definition_en": "The measurement covers the full path cost — problem construction included, the cost actually paid by the caller — with a warm-up outside the measurement, a fixed number of repetitions and a median comparing the configurations.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0016"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
      "cell_id": "b10c0003"
     }
    ],
@@ -4831,11 +4831,11 @@
    "definition_en": "The translator covers a closed set of expression nodes and magic methods: any unknown call raises a NotSupportedException. A rewriter is not a C# macro-expansion, it translates a domain vocabulary into the translator's grammar.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m05"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m14"
     }
    ],
@@ -4854,7 +4854,7 @@
    "definition_en": "The TheoremPredicateRewriter attribute is placed on a predicate method: the rewriter receives the method call and returns the call to translate in its place, making the domain vocabulary usable directly in a constraint.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m02"
     }
    ],
@@ -4873,7 +4873,7 @@
    "definition_en": "The TheoremGlobalRewriter attribute is placed on the theorem's environment type: the rewriter receives all the accumulated constraints and returns the list of constraints to assert in their place.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m02"
     }
    ],
@@ -4892,7 +4892,7 @@
    "definition_en": "The rewriter is instantiated through a public parameterless constructor, returns a MethodCallExpression, and its result must differ from the input: the library immediately refuses a rewrite that does not advance.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m06"
     }
    ],
@@ -4911,11 +4911,11 @@
    "definition_en": "A rewriter that returns the received call without rewriting it is rejected with an InvalidOperationException whose message names the non-rewrite: the library guarantees termination of the rewriting.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20c12"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m06"
     }
    ],
@@ -4934,11 +4934,11 @@
    "definition_en": "The global rewriter runs once per resolution over the whole constraint set and what it returns is the problem given to the solver: it can add, remove or replace constraints — a removed constraint turns an UNSAT system into a SAT one.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m17"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20c16"
     }
    ],
@@ -4957,11 +4957,11 @@
    "definition_en": "The resolution path and Explain share the same rewritten constraints: the unsatisfiable core therefore cites the constraint injected by the global rewriter, which the caller never wrote.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20c19"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "c20m20"
     }
    ],
@@ -4980,7 +4980,7 @@
    "definition_en": "On a 138-constraint Sudoku, a rule added by the global rewriter takes index 138; the core names index 108, which fixes cell 0 to 5, and rule 138 which forbids it, leaving the other index 5 aside: the core is minimal.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "sec7-lecture-mesure"
     }
    ],
@@ -4999,7 +4999,7 @@
    "definition_en": "The binding reads the rewriting attribute on typeof(T): one environment type per configuration, each declaring its own property, an inherited property failing with « Unknown parameter encountered: Cells. ».",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "sec7-lecture-types"
     }
    ],
@@ -5018,11 +5018,11 @@
    "definition_en": "An attribute whose typeof(...) designates a type not implementing the expected interface is refused, on the predicate side as on the global side; the check precedes instantiation, so a malformed rewriter never runs.",
    "citations": [
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "sec8-lecture-gardes"
     },
     {
-     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb",
+     "notebook": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb",
      "cell_id": "sec8-garde-formation"
     }
    ],

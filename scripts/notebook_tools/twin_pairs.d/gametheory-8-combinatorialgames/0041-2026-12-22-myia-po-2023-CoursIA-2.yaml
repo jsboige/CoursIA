@@ -1,0 +1,22 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: f1103fe114cfbd55474c488670677468211a36fe
+csharp_sha: 96f79a813826f38924980c0bdc1935a7f7af60bb
+content_python_sha: 6de78b665b2b83f635ff8179fc0dc166ffdd0436ad4a8bc098b4e50dd696f039
+content_csharp_sha: 4c665b45e82fa5527b963b9ecba6d775bb444f3592a478d83ea37b3c07d4dbb8
+reason: '2026-12-22 (myia-po-2023:CoursIA-2, #33473 tranche palier) : cote Python
+  seul edite -- ajout d''une FIGURE COMMITTEE a la premiere apparition de la notion
+  neuve P-position/N-position (section 1 du carnet, jeu 1-2-3) : la cellule de classification
+  (cellule 3) produit desormais une figure matplotlib a deux panneaux (partition P/N
+  des positions 0..16, puis le coup gagnant de chaque N vers une P atteignable), et
+  la cellule de lecture (cellule 4) explique la figure. Re-execution END-TO-END kernel
+  python3 (13/13 cellules de code, 0 erreur) ; les 12 autres cellules de code ont
+  des sorties byte-identiques a origin/main et des execution_count inchanges ; seule
+  la cellule 3 gagne une sortie image/png (29 628 caracteres). La contrepartie C#
+  est INCHANGEE (0 fichier touche) : elle est en BCL .NET pur 0 NuGet, donc sans matplotlib,
+  et l''asymetrie ''le Python porte la visualisation, le C# reste en sortie console/ASCII''
+  est deja declaree dans known_differences de la paire. La parite semantic n''est
+  PAS affectee : la figure rend visible une notion deja commune aux deux cotes (positions
+  P/N, classification du jeu 1-2-3). Attestation emise sur le tree committe, en derniere
+  operation (cf #8957).'
+audit_kind: manual

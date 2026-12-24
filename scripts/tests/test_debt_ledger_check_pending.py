@@ -30,14 +30,14 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger  # noqa: E402
 import debt_ledger_check_pending as check_pending  # noqa: E402
 import debt_ledger_gate as gate  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-COORDINATION = HERE.parent / "coordination"
+COORDINATION = HERE.parent / "coordination" / "ledger"
 MODULE_PATH = COORDINATION / "debt_ledger_check_pending.py"
 ORGANE_PATH = COORDINATION / "debt_ledger.py"
 

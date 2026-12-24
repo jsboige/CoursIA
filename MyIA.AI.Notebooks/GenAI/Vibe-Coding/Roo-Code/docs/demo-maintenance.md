@@ -24,9 +24,10 @@ demo-roo-code/
 ├── README.md                     # Documentation principale
 ├── README-integration.md         # Guide d'intégration
 ├── CONTRIBUTING.md               # Guide de contribution
-├── install-demo.ps1              # Script d'installation unifié
-├── prepare-workspaces.ps1        # Script de préparation des workspaces
-├── clean-workspaces.ps1          # Script de nettoyage des workspaces
+├── Scripts/                      # Scripts : .ps1 (Windows) et .sh (Linux / macOS)
+│   ├── install-demo.ps1          # Script d'installation unifié (PowerShell seul)
+│   ├── prepare-workspaces.ps1 / .sh   # Préparation des workspaces
+│   └── clean-workspaces.ps1 / .sh     # Nettoyage des workspaces
 ├── .env.example                  # Modèle de configuration
 ├── docs/                         # Documentation
 │   └── demo-maintenance.md       # Ce guide de maintenance
@@ -195,17 +196,18 @@ Le projet utilise un système de versionnement sémantique (MAJEUR.MINEUR.CORREC
 
 #### Erreurs de permission sur les scripts bash
 ```bash
-chmod +x *.sh
+chmod +x Scripts/*.sh
 ```
 
 #### Problèmes de fins de ligne
 Si vous obtenez des erreurs du type "bad interpreter", convertissez les fins de ligne:
 ```bash
 # Installation de dos2unix si nécessaire
-sudo apt-get install dos2unix
+sudo apt-get install dos2unix    # Debian / Ubuntu
+brew install dos2unix            # macOS
 
 # Conversion des fins de ligne
-dos2unix *.sh
+dos2unix Scripts/*.sh
 ```
 
 ### Problèmes liés à l'environnement
@@ -225,7 +227,7 @@ dos2unix *.sh
 - Vérifiez que vous êtes dans le bon répertoire
 - Rafraîchissez l'explorateur de fichiers de VS Code
 
-### Problèmes spécifiques à Windows/Mac
+### Problèmes spécifiques à Windows
 
 #### Exécution des scripts PowerShell
 Si vous ne pouvez pas exécuter les scripts PowerShell en raison de restrictions de sécurité:

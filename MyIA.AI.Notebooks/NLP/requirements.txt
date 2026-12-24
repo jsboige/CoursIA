@@ -10,7 +10,7 @@ pandas>=2.0
 matplotlib>=3.7
 
 # Linguistique
-spacy>=3.7.0                 # pipeline francais (01)
+spacy>=3.7.0,<4              # pipeline francais (01) ; <4 : pas de modele fr pour la 4.0.0.dev
 nltk>=3.9                    # n-grammes, grammaires, WordNet (02, 03, 04, 12)
 hmmlearn>=0.3                # temoin HMM (03)
 

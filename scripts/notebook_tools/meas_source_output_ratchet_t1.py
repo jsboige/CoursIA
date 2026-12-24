@@ -71,7 +71,7 @@ def _run_ratchet(base_ref):
     garde stderr comme diagnostics si l'organe sort sans bloc.
     """
     proc = _run_stderr_capture(
-        ["python", "scripts/notebook_tools/check_source_output_ratchet.py",
+        [sys.executable, "scripts/notebook_tools/check_source_output_ratchet.py",
          base_ref, "--json"],
         cwd=REPO_ROOT,
     )

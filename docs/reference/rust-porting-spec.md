@@ -1,6 +1,6 @@
 # Gabarit de spécification de portage Rust — un seul format, deux producteurs
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-22
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 3** [#27098](https://github.com/jsboige/CoursIA/issues/27098), points 3 (« la crate pédagogique partagée ») et 4 (« le gabarit de spécification de portage »). Le pli 1 a livré la table de correspondance : [rust-ecosystem-map.md](rust-ecosystem-map.md). Le pli 0 a livré la chaîne d'outils : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -118,9 +118,10 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
   - **variables** : `ORTOOLS_PREFIX=/opt/ortools` — **au pluriel**, c'est le nom que lit le
     `build.rs` du crate (le commentaire de `lib.rs` écrit `ORTOOL_PREFIX` et est **erroné**) —
     puis `RUSTFLAGS='-Clink-arg=-lprotobuf'` ;
-  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il se
-    construit depuis GitHub (`cargo install --git https://github.com/evcxr/evcxr
-    evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
+  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il
+    s'installe depuis crates.io, à la version épinglée dans
+    [kernels-runtime.md](kernels-runtime.md#rust-notebooks-rust-via-evcxr)
+    (`cargo install --locked evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
     binaire `evcxr` à invoquer. `evcxr_jupyter` **écrase le kernelspec `rust`** à chaque
     démarrage : l'environnement est à réappliquer après chaque démarrage ;
   - **sortie parasite** : evcxr évalue la valeur de la dernière expression — une cellule code
@@ -159,7 +160,8 @@ Les champs `:dep` et pont s'écrivent « sans objet » quand le carnet n'en a pa
 - Sortie fabriquée ou hand-editée : chaque cellule code est exécutée sous le kernelspec `rust`, sorties réelles committées (C.2)
 - Carnet committé sans exécution complète ; aucun `execution_count` null
 - `:dep` hors de la tête de carnet ; pont `pyo3` sans verdict écrit dans la page
-- Aucun appel réseau, aucune clé d'API, aucun GPU
+- Aucun appel réseau, aucune clé d'API. Aucune **dépendance du carnet à un GPU** : le carnet se valide
+  sur CPU sur tout siège doté de la toolchain ; l'exécution GPU est **complémentaire** (voir « Livraison »)
 
 ## Livraison
 
@@ -169,6 +171,14 @@ Les champs `:dep` et pont s'écrivent « sans objet » quand le carnet n'en a pa
 - Citer les durées des blocs committés dans le body de PR, jamais une durée murale locale
 - CI = validation structurelle seule ; l'exécution réelle est **locale** (règle F), sur le siège
   qui a la toolchain Rust épinglée
+- **Exécution GPU complémentaire.** Le rédacteur livre les sorties CPU. Une **lane autorisée par la
+  carte device** du ledger ([gpu-reservation.md § Cartes device mesurées](../coordination/gpu-reservation.md#cartes-device-mesurées))
+  ré-exécute le même carnet sur
+  GPU, joint la parité CPU↔GPU à la PR et pose sa ligne `[OBS]` au ledger `gpu-reservation`
+  (`held` **publié avant** le lancement, `released` après). Une lane sans GPU ne s'exempte pas de
+  cette étape : elle la **confie** par le ledger.
+  Champ d'application : tout carnet dont la source s'exécute sur GPU ou utilise `torch`. Hors champ :
+  les carnets « Rust std » et les carnets sklearn sans noyau GPU.
 - **Si le crate lie le solveur Z3** (`z3`) : la feature à déclarer dépend du toolchain de l'hôte —
   elle se choisit avant d'écrire la page (§ 3 ter)
 ```

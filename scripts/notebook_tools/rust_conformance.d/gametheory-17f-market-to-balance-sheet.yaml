@@ -1,3 +1,9 @@
+# Conformite differentielle de GameTheory-17f-Market-to-Balance-Sheet (portage Rust).
+#
+# Les index de cellules de ce fichier sont ceux du cote Python APRES insertion
+# de la vignette (cellule raw en tete, PR #33150) : les 43 cotes Python du fichier
+# pointent donc la cellule de code de rang +1 par rapport a la generation
+# initiale ; le cote Rust (27 cellules) est inchange.
 - name: "GameTheory-17f-Market-to-Balance-Sheet C#"
   family: "GameTheory/GameTheory-17-MultiAgent-RL"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb
@@ -9,7 +15,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "L \\(risque faible\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -22,7 +28,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -35,7 +41,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -48,7 +54,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "L \\(risque faible\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -61,7 +67,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "L \\(risque faible\\)[\\s\\S]*?\\n0[ \\t]+(--?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -74,7 +80,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "H \\(risque fort\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -87,7 +93,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -100,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -113,7 +119,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "H \\(risque fort\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -126,7 +132,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "H \\(risque fort\\)[\\s\\S]*?\\n1[ \\t]+(--?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -139,7 +145,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "L \\(θ=0\\.01\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -152,7 +158,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -165,7 +171,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -178,7 +184,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "L \\(θ=0\\.01\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -191,7 +197,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "H \\(θ=0\\.04\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -204,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -217,7 +223,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){2}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -230,7 +236,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "H \\(θ=0\\.04\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){3}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -265,7 +271,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n0[ \\t]+1[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -278,7 +284,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n0[ \\t]+1[ \\t]+0.010[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
           transform: "text"
         rust:
@@ -291,7 +297,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n1[ \\t]+3[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -304,7 +310,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n1[ \\t]+3[ \\t]+0.029[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
           transform: "text"
         rust:
@@ -317,7 +323,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n2[ \\t]+5[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -330,7 +336,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n2[ \\t]+5[ \\t]+0.047[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
           transform: "text"
         rust:
@@ -343,7 +349,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n3[ \\t]+10[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -356,7 +362,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n3[ \\t]+10[ \\t]+0.090[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
           transform: "text"
         rust:
@@ -369,7 +375,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n4[ \\t]+30[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -382,7 +388,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\n4[ \\t]+30[ \\t]+0.230[ \\t]+([^\\s][^\\n]*?)[ \\t]*(?:\\n|\\Z)"
           transform: "text"
         rust:
@@ -417,7 +423,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "A pooling écrémé \\(étape 3\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -430,7 +436,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "A pooling écrémé \\(étape 3\\)(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -443,7 +449,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "A pooling écrémé \\(étape 3\\)[\\s\\S]*?\\n0[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -456,7 +462,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\n0[ \\t]+1\\.000[ \\t]+(NaN)"
           transform: "text"
         rust:
@@ -469,7 +475,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "B séparateur \\+ η=30%[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -482,7 +488,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "B séparateur \\+ η=30%(?:[ \\t]+\\|?[ \\t]*-?\\d+(?:\\.\\d+)?){1}[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -495,7 +501,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "B séparateur \\+ η=30%[\\s\\S]*?\\n1[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -508,7 +514,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\n1[ \\t]+0\\.077[ \\t]+(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -521,7 +527,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "prime concurrentielle β = θ̄[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -534,7 +540,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "coût espéré du segment \\+ \\(λ₊\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -547,7 +553,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "coût espéré du segment − \\(λ₋\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -560,7 +566,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "profit sans test \\(accepter tout\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -573,7 +579,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "EVSI du questionnaire[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -586,7 +592,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "EVPI \\(test parfait, plafond\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
@@ -599,7 +605,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "rendement du test \\(EVSI/EVPI\\)[ \\t]+\\|?[ \\t]*(-?\\d+(?:\\.\\d+)?)"
           transform: "float"
         rust:
