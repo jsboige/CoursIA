@@ -42,6 +42,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/ci/tests/test_flat_dirs_census_workflow.py",
       "path": "docs/reference/canon-fichiers-plats.json",
       "resolution": "racine"
@@ -184,6 +189,11 @@
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -604,6 +614,16 @@
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
       "path": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb",
       "resolution": "racine"
     },
     {
@@ -1183,6 +1203,11 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands-CSharp.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
       "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
       "resolution": "racine"
     },
@@ -1317,6 +1342,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Config/Settings.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/FactorGraphHelper.cs",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_quarto_render_scope.py",
       "path": "MyIA.AI.Notebooks/Search/README.md",
       "resolution": "racine"
@@ -1434,11 +1469,6 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/ci/tests/test_check_cited_paths.py",
-      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]

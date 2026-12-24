@@ -1,6 +1,6 @@
 """Driver ligne-de-commande du coeur TSP pour la cellule Kernel Gateway C#.
 
-Pli 0 v2 (#27218) : le carnet MGS-07-TSP tourne sous kernel C# (.NET Interactive)
+Pli 0 v2 (#27218) : le carnet MGS-07-TSP-CSharp tourne sous kernel C# (.NET Interactive)
 et consomme directement le sous-module MetaGeneticSharp. Le coeur d'optimisation
 du service web est Python (`mgs_tsp_core`). La cellule d'endpoint `# POST /search/tsp`
 du carnet invoque ce driver en sous-processus (stdin = corps JSON, stdout =
@@ -111,7 +111,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Optimisation du voyageur de commerce (TSP) par metaheuristiques : "
             "frontend ligne-de-commande du coeur mgs_tsp_core, le meme que le "
             "service FastAPI mgs_tsp_service.py et que la cellule d'endpoint du "
-            "carnet MGS-07-TSP."
+            "carnet MGS-07-TSP-CSharp."
         ),
         epilog=(
             "Codes de sortie : 0 ok, 2 entree invalide, 3 echec de l'optimisation. "

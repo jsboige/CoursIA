@@ -56,8 +56,8 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | 3 | 0 | declare | couverte | ok (1) | - | 2026-10-22 |
 | `MyIA.AI.Notebooks/GameTheory/conway_cgt_lean` | 2 | 1 | declare | sans gate | ok (1) | - | 2026-06-05 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-20 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-12-22 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | 2 | 1 | declare | couverte | non consomme | - | 2026-10-07 |
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters` | 0 | 0 | declare | vendu | non consomme | - | 2026-10-05 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream` | 0 | 0 | hors CI | vendu | non consomme | - | 2026-05-16 |
