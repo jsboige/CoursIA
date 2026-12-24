@@ -1,9 +1,10 @@
 date: '2026-12-24'
 by: myia-ai-01:CoursIA
-python_sha: 296581fcc44f6741cf8d5df3f783d573a59ea6bc
-csharp_sha: 2b5ed1f5724216685f5fe12ba1b9ae7dc7af21aa
-content_python_sha: 235cac42def8e18ad7bbc4a13322b46125f6ac0d16dcd34c6f70c6f7cda25664
-content_csharp_sha: bb5ab87f949af6a7a96f6509bdb0798465d7439024a2e378cc132298e791da26
-reason: Rebase sur main ; cellule 0 des deux faces relue, prerequis, duree et corrections
-  de prose conserves ; code et sorties inchanges.
+python_sha: 43017b924893668b1131c2b0a71070749962fe58
+csharp_sha: e992c65fe2b765882295273853ae2f53a70cc6c3
+content_python_sha: 799fcd0a62d3b51727c11f42e3c57729f963590319a29378cc98c6715e0ad1d8
+content_csharp_sha: fb1decd9b466e7779b34151eaff72a716f75c81d4a8876d870d2897468bc2ca8
+reason: 'Rebase de la PR sur le socle T2a repare : les deux carnets executes sont
+  inchanges, le socle de la cellule 0 et les sorties sont conserves. Attestation de
+  fusion, apres relecture des deux faces.'
 audit_kind: manual
