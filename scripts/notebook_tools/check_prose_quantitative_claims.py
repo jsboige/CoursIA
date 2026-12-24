@@ -499,11 +499,13 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
         motif=re.compile(
-            r"Lean-11-TorchLean Pedagogical Enhancement \(4 cells added"
+            r"Lean-11-TorchLean(?:-Lean)? Pedagogical Enhancement \(4 cells added"
         ),
         raison=(
             "Journal de session du 2026-03-03 : decompte figure des cellules "
-            "ajoutees ce jour-la a Lean-11. Provenance historique."
+            "ajoutees ce jour-la a Lean-11. Provenance historique. Le suffixe "
+            "-Lean optionnel suit le renommage canonique de la serie Lean "
+            "(#16231), qui reecrit le seul nom du carnet."
         ),
     ),
     ArtifactExemption(
