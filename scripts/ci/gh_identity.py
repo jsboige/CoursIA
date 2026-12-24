@@ -485,9 +485,34 @@ def _app_id_fiche(slug: str, key_dir: Path | None = None) -> str | None:
 #: le perdre ne coute que l'identite nominative, pas une capacite.
 COFFRE_LECTURE_S = 10.0
 
+#: Memoire des lectures du coffre partage, par slug :
+#: `(App ID ou None, expiration, muet)`. TTL 300 s, comme le cache d'ECHEC de
+#: `lecture_token` (#30469).
+#:
+#: Sans elle, chaque PROCESSUS de l'arbre de commande repayait l'attente :
+#: mesure du 24/12 sur ai-01 (#28114, I6), le tirage de lane rendait en
+#: **120 s** -- six lectures a 10 s du coffre muet, plus le forge -- au lieu de
+#: la borne de 55 s. La memoire rend la premiere lecture la seule payante.
+_APP_ID_MEMO: dict[str, tuple[str | None, float, bool]] = {}
+
+#: Verdict NEGATIF partage par l'ENVIRONNEMENT : le coffre de ce siege a ete
+#: muet (lecture au-dela du delai), donc l'App de la lane n'est pas exploitable
+#: dans cet arbre de commande. Aucun secret ne transite : c'est un etat, pas
+#: une valeur. Herite par les sous-processus (ils ne rouvrent donc pas le
+#: coffre), et perdu avec l'arbre.
+APP_ABSENT_ENV = "COURSIA_GH_APP_ABSENT"
+
+#: TTL du verdict negatif (secondes) -- meme ordre de grandeur que le cache
+#: d'echec de `lecture_token` (300 s).
+APP_ABSENT_TTL_S = 300.0
+
 
 def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     """L'App ID, lu dans l'entree du coffre partage (`github-app <slug>`).
+
+    La lecture est **memorisee** par slug (TTL 300 s) : un coffre muet est
+    paye UNE fois par processus, pas une fois par appel (#28114 I6, mesure du
+    24/12 : le tirage de lane rendait en 120 s).
 
     La lecture est BORNEE (`timeout`, 10 s par defaut) : elle tourne dans un
     fil, et la fonction rend `None` -- donc l'identite de base -- si le coffre
@@ -503,6 +528,10 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     qui n'ont ni `pykeepass` ni besoin de l'App.
     """
     resultat: dict[str, object] = {}
+
+    memo = _APP_ID_MEMO.get(slug)
+    if memo is not None and memo[1] > time.time():
+        return memo[0]
 
     def _lire() -> None:
         try:
@@ -528,16 +557,32 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     if fil.is_alive():
         print(f"GH-IDENTITY (INFO): coffre muet au-dela de {timeout:.0f} s pour "
               f"l'App {slug} -- identite de base", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, True)
         return None
     erreur = resultat.get("erreur")
     if erreur is not None:
         print(f"GH-IDENTITY (INFO): coffre illisible pour l'App {slug} : "
               f"{type(erreur).__name__}", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
     entree = resultat.get("entree")
     if entree is None:
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
-    return (entree.username or "").strip() or None
+    app_id = (entree.username or "").strip() or None
+    _APP_ID_MEMO[slug] = (app_id, time.time() + APP_ABSENT_TTL_S, False)
+    return app_id
+
+
+def _app_id_muet(slug: str) -> bool:
+    """Le coffre de ce siege a-t-il repondu au-dela du delai (lecture muet) ?
+
+    Verdict **negatif** partage : il autorise a propager l'absence d'App aux
+    sous-processus (marqueur d'environnement), pour qu'ils ne rouvrent pas un
+    coffre deja connu muet.
+    """
+    memo = _APP_ID_MEMO.get(slug)
+    return bool(memo is not None and memo[2])
 
 
 def _forge_depuis_le_coffre(slug: str, app_id: str, repo: str) -> str | None:
@@ -591,6 +636,10 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
     slug = slug or app_slug()
     if not slug:
         return None
+    if os.environ.get(APP_ABSENT_ENV):
+        # Le coffre a ete muet dans l'ARBRE de commande (verdict transmis par
+        # l'environnement) : on ne le rouvre pas, on rend l'identite de base.
+        return None
     memorise = _LECTURE_JETON.get((slug, repo))
     if memorise and memorise[1] > time.time():
         return memorise[0] or None
@@ -618,6 +667,10 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
         app_id = app_id or _app_id_coffre(slug)
         if app_id:
             jeton = _forge_depuis_le_coffre(slug, app_id, repo)
+        if not jeton and _app_id_muet(slug):
+            # Coffre muet : le verdict negatif est pose dans l'ENVIRONNEMENT,
+            # donc les sous-processus ne repayent pas l'attente (#28114 I6).
+            os.environ[APP_ABSENT_ENV] = "1"
     _LECTURE_JETON[(slug, repo)] = (jeton or "", time.time() + (3000 if jeton else 300))
     return jeton
 
@@ -634,6 +687,10 @@ def read_env(base: dict | None = None) -> dict:
         env["GH_TOKEN"] = jeton
     else:
         _annonce_repli_lecture()
+    if os.environ.get(APP_ABSENT_ENV):
+        # Le verdict negatif est recopie dans l'env rendu : le sous-processus
+        # herite du verdict et ne rouvre pas le coffre muet.
+        env[APP_ABSENT_ENV] = "1"
     return env
 
 
