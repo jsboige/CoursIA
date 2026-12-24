@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 8bd1c9129eb46045aeb2af28c4ad44d5106cbf7d
+csharp_sha: 54409f18d883418479b2127a854be98c72491722
+content_python_sha: 7e72965daa4712ab89f93fe991d91287516a1d0338db89912f9e32100082fb4b
+content_csharp_sha: 974db461caa2cee7448ce4cb7e96aeb43b17c695474c37d86170a2d3c154584f
+rust_sha: d1d83c23eb17c7808d003c045e819ade183f6d75
+content_rust_sha: e5f2b983741f46dc7e125779a6e55b58cf19558c03de180764586fd0ba0efc51
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-03g-Trois-Barrieres-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 81cdf2291ca5
+  / contenu a15a03fead9d (attestation scripts/notebook_tools/twin_pairs.d/complexity-03g-trois-barrieres/0006-2026-12-22-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
