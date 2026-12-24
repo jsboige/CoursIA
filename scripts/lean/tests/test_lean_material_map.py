@@ -117,11 +117,13 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     # le lac `differential_poincare_lean` ajoute sur `main` par #29472 et le lac
     # `chaines` ajoute par cette PR, plus le lac `compression_deflate_lean`
     # ajoute par #32465 (pli 03c de la serie Compression, toolchain v4.37.0).
+    # #24183 ajoute le lac `dynamics_lean` (RepeatedGames et ProgramGames sortis
+    # de `game_theory_lean`).
     # Le nombre sort de la page regeneree par
     # `lean_material_map.py --write` apres le commit de fusion, pas d'une
     # addition a la main.
-    assert len(page) == 50, f"la page porte {len(page)} lacs, attendu 50"
-    
+    assert len(page) == 51, f"la page porte {len(page)} lacs, attendu 51"
+
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
     orphelines = sorted(set(epingles) - set(page))
