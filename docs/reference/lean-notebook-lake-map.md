@@ -154,6 +154,8 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb` | `python3` | `SymbolicAI/Lean/Noeuds/knot_lean` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `v4.35.0` |
 | `SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `v4.35.0` |
+| `SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/covering_lean` | `v4.35.0-rc3` |
+| `SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | `python3` | `SciencesCalcul/Informatique/Complexity/covering_lean` | `v4.35.0-rc3` |
 | `SciencesCalcul/Mathematiques/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Galois/galois_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Galois/galois_lean` ; `SymbolicAI/Lean/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
@@ -210,8 +212,6 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb` | `rust` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb` | `python3-lean` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb` | `python3` | `SymbolicAI/Lean/differential_lean` | `v4.33.1` |
-| `SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/covering_lean` | `v4.35.0-rc3` |
-| `SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | `python3` | `SymbolicAI/Lean/covering_lean` | `v4.35.0-rc3` |
 | `SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/mimo_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/mimo_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/mimo_lean` | `v4.33.0` |
@@ -263,6 +263,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `Probas/DecisionTheory/decision_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 3 | 1 |
 | `QuantConnect/kelly_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 2 |
+| `SciencesCalcul/Informatique/Complexity/covering_lean` | `lakefile.lean` | `v4.35.0-rc3` | oui | oui | 0 | 2 |
 | `SciencesCalcul/Informatique/Complexity/nf_bb_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 0 |
 | `SciencesCalcul/Informatique/Compression/Compression_deflate_lean` | `lakefile.lean` | `v4.37.0` | non | oui | 1 | 0 |
 | `SciencesCalcul/Informatique/Compression/Compression_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 0 |
@@ -284,7 +285,6 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `SymbolicAI/Lean/Serre100/serre100_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SymbolicAI/Lean/calibration_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 2 |
 | `SymbolicAI/Lean/combinators_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 0 |
-| `SymbolicAI/Lean/covering_lean` | `lakefile.lean` | `v4.35.0-rc3` | oui | oui | 0 | 2 |
 | `SymbolicAI/Lean/differential_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 1 |
 | `SymbolicAI/Lean/differential_poincare_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 0 |
 | `SymbolicAI/Lean/finiteness_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 0 | 1 |
