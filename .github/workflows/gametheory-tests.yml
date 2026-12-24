@@ -55,11 +55,13 @@ on:
     branches: [main]
     paths:
       - 'MyIA.AI.Notebooks/GameTheory/**'
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/ict/**'
       - '.github/workflows/gametheory-tests.yml'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
       - 'MyIA.AI.Notebooks/GameTheory/**'
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/ict/**'
       - '.github/workflows/gametheory-tests.yml'
   workflow_dispatch:
 
