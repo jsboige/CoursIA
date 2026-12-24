@@ -1,61 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-23T08:51:53.253043Z",
-   "runners": {
-    "myia-po-2026-wsl-1": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
-       "duration_minutes": 21.68,
-       "pool_median_minutes": 7.0,
-       "ratio": 3.1,
-       "conclusion": "success"
-      },
-      {
-       "job": "notebook-link-render-check :: check_notebook_link_render.py (advisory)",
-       "duration_minutes": 4.33,
-       "pool_median_minutes": 1.03,
-       "ratio": 4.19,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-2": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 6.23,
-       "pool_median_minutes": 1.18,
-       "ratio": 5.27,
-       "conclusion": "success"
-      },
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 5.65,
-       "pool_median_minutes": 1.18,
-       "ratio": 4.77,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-3": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "pyodide-census-freshness :: Pyodide census freshness (read-only, advisory)",
-       "duration_minutes": 7.65,
-       "pool_median_minutes": 1.09,
-       "ratio": 7.01,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-23T17:09:28.535921Z",
    "runners": {}
   },
@@ -167,9 +112,28 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-24T10:59:34.285612Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.77,
+       "pool_median_minutes": 0.77,
+       "ratio": 3.61,
+       "conclusion": "success",
+       "run_id": 51569869203,
+       "job_id": 159385644132,
+       "started_at": "2026-12-24T10:54:05Z",
+       "completed_at": "2026-12-24T10:56:51Z"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {
-  "myia-po-2026-wsl-2": 2
- }
+ "signaled": {}
 }
