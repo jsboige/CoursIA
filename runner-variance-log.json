@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-23T01:40:16.256818Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-23T08:51:53.253043Z",
    "runners": {
     "myia-po-2026-wsl-1": {
@@ -130,6 +126,43 @@
        "pool_median_minutes": 0.52,
        "ratio": 3.03,
        "conclusion": "success"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-24T03:41:19.687236Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
+       "duration_minutes": 21.67,
+       "pool_median_minutes": 7.08,
+       "ratio": 3.06,
+       "conclusion": "failure",
+       "run_id": 51498799112,
+       "job_id": 159152063885,
+       "started_at": "2026-12-24T03:17:30Z",
+       "completed_at": "2026-12-24T03:39:10Z"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-2": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 1.78,
+       "pool_median_minutes": 0.54,
+       "ratio": 3.29,
+       "conclusion": "success",
+       "run_id": 51495282879,
+       "job_id": 159140623804,
+       "started_at": "2026-12-24T02:52:22Z",
+       "completed_at": "2026-12-24T02:54:09Z"
       }
      ]
     }
