@@ -552,3 +552,40 @@ class TestApply:
         monkeypatch.setattr(fix, "_iter_notebooks", lambda *a, **k: nbs)
         assert fix.main(["--scan", "--series", "Serie"]) == 0
         assert donor.read_bytes() == before
+
+
+class TestArtifactFilter:
+    """Le plan et la verification apres ecriture partagent le perimetre du
+    controle : les artefacts generes ne sont pas des crans de chaine (#33215).
+
+    Sans le filtre, un artefact dans le dossier gonfle la serie et fait
+    passer une entree unique au seuil de l'organe (deux membres sans
+    arete entrante) : le plan refusait alors des cas que le controle
+    ne signale pas. Le filtre ne doit pas avaler les vraies orphelines.
+    """
+
+    def test_single_entry_with_artifact_is_not_an_orphan(self, tmp_path):
+        """L'entree unique (S01-A -> S02-B) reste seule apres filtrage :
+        l'artefact, sans lien entrant, ne doit pas devenir une deuxieme
+        entree et faire basculer la serie au seuil de l'organe."""
+        nbs = _tree(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [Index](../README.md)"),
+            ("S01-A-output-Python", "**Navigation** : [Index](../README.md)"),
+        ])
+        assert navplan.build_plan(nbs)["orphans"] == []
+        assert fix._verify(nbs)["orphans_after"] == 0
+
+    def test_real_orphans_survive_the_filter(self, tmp_path):
+        """Controle negatif : S03-C, entree reelle sans lien entrant, reste
+        signalee ; seul l'artefact est ecarte du decompte."""
+        nbs = _tree(tmp_path, [
+            ("S01-A", "**Navigation** : [Index](../README.md) | [Suivant >>](S02-B.ipynb)"),
+            ("S02-B", "**Navigation** : [Index](../README.md)"),
+            ("S03-C", "**Navigation** : [Index](../README.md)"),
+            ("S03-C-output-Python", "**Navigation** : [Index](../README.md)"),
+        ])
+        plan = navplan.build_plan(nbs)
+        assert sorted(plan["orphans"]) == [
+            f"{SERIES}/S01-A.ipynb", f"{SERIES}/S03-C.ipynb"]
+        assert fix._verify(nbs)["orphans_after"] == 2

@@ -40,6 +40,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from itertools import combinations
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -53,9 +54,21 @@ RESULTS_DIR = BENCH_DIR / "results"
 sys.path.insert(0, str(SUDOKU_DIR))
 import dlx_certificates as organ  # noqa: E402  (import apres ajustement de sys.path)
 
-#: Meme matrice de reference que ``dlxRef`` dans Search-08 (6 x 4).
-#: Ses couvertures exactes sont {0, 3, 4}, {1, 2} et {2, 4, 5}.
+#: Matrice (3) du papier Dancing Links de Knuth (6 x 7), aussi l'exemple de la
+#: documentation XML de DlxLib ; ``knuthPapier`` dans Search-08.
+#: Une seule couverture exacte : {0, 3, 4}.
 KNUTH_MATRIX = [
+    "0 0 1 0 1 1 0",
+    "1 0 0 1 0 0 1",
+    "0 1 1 0 0 1 0",
+    "1 0 0 1 0 0 0",
+    "0 1 0 0 0 0 1",
+    "0 0 0 1 1 0 1",
+]
+
+#: Matrice d'exemple du README de DlxLib (6 x 4) ; ``readmeDlxLib`` dans
+#: Search-08. Couvertures exactes : {0, 3, 4}, {1, 2} et {2, 4, 5}.
+DLXLIB_README_MATRIX = [
     "1 0 0 0",
     "0 1 1 0",
     "1 0 0 1",
@@ -117,8 +130,14 @@ def build_instances() -> List[Instance]:
             ident="knuth",
             kind="matrix",
             rows=list(KNUTH_MATRIX),
-            label="matrice de reference de Knuth (6x4)",
-        )
+            label="matrice (3) du papier de Knuth (6x7)",
+        ),
+        Instance(
+            ident="readme_dlxlib",
+            kind="matrix",
+            rows=list(DLXLIB_README_MATRIX),
+            label="exemple du README de DlxLib (6x4)",
+        ),
     ]
     for ident, puzzle in PUZZLES_4X4:
         instances.append(
@@ -371,6 +390,18 @@ def placements_4x4(canonical_rows: Sequence[int], n: int) -> Tuple[int, ...]:
     return tuple(sorted((idx // (n * n), idx % n) for idx in canonical_rows))
 
 
+def witness_matrix(rows: Sequence[str]) -> Dict[str, object]:
+    """Temoin d'une matrice : enumeration de tous les sous-ensembles de lignes."""
+    dense = [[int(value) for value in row.split()] for row in rows]
+    covers = [
+        list(indices)
+        for size in range(1, len(dense) + 1)
+        for indices in combinations(range(len(dense)), size)
+        if all(sum(dense[i][c] for i in indices) == 1 for c in range(len(dense[0])))
+    ]
+    return {"brute_force_count": len(covers), "brute_force_covers": covers}
+
+
 def witness_4x4(puzzle: str) -> Dict[str, object]:
     """Temoin 4x4 : encodeur dedie du depot + enumeration par force brute."""
     dlx_solutions, status = organ.solve_4x4_all(puzzle, limit=100000)
@@ -428,7 +459,11 @@ def compare(
         if "brute_force_count" in witness:
             agreement["witness_count"] = witness["brute_force_count"]
             agreement["witness_count_equal"] = dlxlib.count == witness["brute_force_count"]
+        if "agree" in witness:
             agreement["witness_agrees_with_organ"] = bool(witness["agree"])
+        if "brute_force_covers" in witness:
+            covers = {tuple(cover) for cover in witness["brute_force_covers"]}
+            agreement["witness_solutions_equal"] = dlxlib_set == covers
         if "organ_dlx_count_up_to_2" in witness:
             agreement["witness_count"] = witness["organ_dlx_count_up_to_2"]
             agreement["witness_count_equal"] = dlxlib.count == witness["organ_dlx_count_up_to_2"]
@@ -515,7 +550,7 @@ def main() -> int:
         if instance.kind == "sudoku":
             witness = witness_4x4(instance.puzzle) if instance.size == 4 else witness_9x9(instance.puzzle)
         else:
-            witness = None
+            witness = witness_matrix(instance.rows)
         rows.append(compare(instance, dlxlib_result, python_result, witness))
 
     report = {
@@ -545,7 +580,10 @@ def main() -> int:
     failures = [
         row["ident"]
         for row in rows
-        if not row["agreement"]["counts_equal"] or not row["agreement"]["solutions_equal"]
+        if not row["agreement"]["counts_equal"]
+        or not row["agreement"]["solutions_equal"]
+        or not row["agreement"].get("witness_count_equal", True)
+        or not row["agreement"].get("witness_solutions_equal", True)
     ]
     for row in rows:
         print(

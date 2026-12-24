@@ -43,7 +43,10 @@ contient le basename comme suffixe et etait re-signalé a tort. Une queue
 PARTAGEE (`readme/MANIFEST.md`) citee sans designer le fichier deplace --
 glob, etiquette d'un lien, exemple de test -- est neutralisee OCCURRENCE par
 OCCURRENCE (jeton exact, forme exacte) : le fichier reste un consommateur
-vivant (GENERIC_MENTIONS du module pur).
+vivant (GENERIC_MENTIONS du module pur). Les valeurs `exposes_ancien` du
+contrat de capacite et `reason` des audits append-only de parite sont
+masquees du texte avant le scan (#33709) : le champ `exposes`, le YAML de TETE
+d'une paire et les autres champs restent vivants.
 
 Resolution par la RACINE DES CARNETS : deux registres portent des valeurs
 RELATIVES a MyIA.AI.Notebooks/ (le baseline de couverture de navigation,
@@ -645,6 +648,10 @@ def _run(argv: list[str] | None = None) -> int:
             skipped_big += 1
             continue
         blob = raw.decode("utf-8", "replace")
+        # Masquage des valeurs historiques voulues (#33709) AVANT le
+        # pre-filtre par basename : un chemin vivant hors de ces valeurs
+        # (exposes, autre champ, TETE de paire) reste dans le texte scanne.
+        blob = extraction_orphans_coverage.strip_historical_values(path, blob)
         if path.lower().endswith(".ipynb"):
             # Un carnet n'est consommateur que par ce qui s'y REND (source des
             # cellules + sorties riches) ; une sortie `stream` de texte

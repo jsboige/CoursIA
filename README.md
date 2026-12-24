@@ -18,7 +18,7 @@ Les notebooks utilisent Python, C# avec .NET Interactive, Rust avec evcxr et Lea
 
 [![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** (les heures gratuites du plan GitHub personnel, puis facturation) — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
+Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** : un compte GitHub personnel inclut 120 heures-cœur gratuites par mois (soit 60 heures sur la machine à 2 cœurs demandée par ce bouton) et 15 Go de stockage, puis la facturation s'applique — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
 
 ```bash
 docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest
@@ -71,6 +71,7 @@ MyIA.AI.Notebooks/
   CaseStudies/     -> Études de cas interdisciplinaires
   Symmetry/        -> Art génératif sur les groupes de symétrie du plan (frieze, wallpaper, rosettes)
   GenAI/           -> IA générative (Image, Audio, Video, 3D, Texte, Semantic Kernel, Aspire, Vibe Coding) -- l'une des plus vastes séries
+    GenAI/AgentFramework/ -> Portage de Semantic Kernel vers Microsoft Agent Framework
   QuantConnect/    -> Trading algorithmique (notebooks pédagogiques + stratégies backtestées + pipeline ML)
   cross-series/    -> Applications transverses (matching-cv, socle métadonnées, i18n)
 ```
@@ -803,10 +804,16 @@ promis.
 
 - **Corpus de traduction** : [`translations/`](translations/README.md) porte un
   CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
-  français cellule par cellule ; les colonnes cibles restent vides tant que le
-  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  français cellule par cellule. Les colonnes cibles ne sont pas toutes vides :
+  `text_en` est remplie en partie dans plusieurs CSV et `text_ru` dans deux,
+  des tranches livrées avant la suspension du 2026-11-01 ; le moteur de
+  traduction existe mais reste verrouillé. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
-  schéma.
+  schéma. Le moteur est présenté dans
+  [`docs/translation-engine.md`](docs/translation-engine.md).
+- **Crédit** : le moteur de traduction d'Argumentum, développé par jsboige,
+  est la base de la couche de traduction de CoursIA — voir
+  [`docs/translation-engine.md`](docs/translation-engine.md).
 - **Documents déjà bilingues** : des README de sous-série ou de dossier existent
   en anglais à côté de leur version française (`README.en.md`), là où un dossier
   a été traduit — par exemple

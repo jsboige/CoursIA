@@ -608,12 +608,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-3-Production-Integration-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -744,6 +744,16 @@
     {
       "test": "scripts/tests/test_check_double_use_biochem.py",
       "path": "docs/genai/securite-double-usage-inventaire.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
       "resolution": "racine"
     },
     {
@@ -923,7 +933,7 @@
     },
     {
       "test": "scripts/tests/test_chemins_series_perimes.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1068,6 +1078,11 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
       "resolution": "racine"
     },
@@ -1104,6 +1119,11 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/trading.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/notebook-metadata/capability-contracts.json",
       "resolution": "racine"
     },
     {
