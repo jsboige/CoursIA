@@ -121,7 +121,9 @@ def test_proof_outside_the_block_still_extractable():
         + "\n\nVoici la preuve :\n```lean\ntheorem t : n = n := by rfl\n```"
     )
     chat._update_state_from_response("TacticAgent", clean_response(reply))
-    assert state.final_proof == "theorem t : n = n := by rfl"
+    assert chat.proof_candidate == "theorem t : n = n := by rfl"
+    assert state.final_proof is None
+    assert not state.proof_complete
 
 
 def test_orphan_closing_tag_does_not_open_a_block():
