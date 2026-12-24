@@ -14,7 +14,7 @@ layout: cover
 
 <p v-click="1">Panorama de la série <code>GenAI/Audio</code></p>
 
-<p v-click="2"><strong>51 carnets, six sous-séries, de la forme d'onde au podcast</strong></p>
+<p v-click="2"><strong>52 carnets, six sous-séries, de la forme d'onde au podcast</strong></p>
 
 <v-clicks at="3">
 
@@ -71,13 +71,13 @@ layout: cover
 
 ## Durée estimée
 
-**~30 à 40 h** sur les 51 carnets hors `_archive` — une estimation, pas une mesure : la durée réelle dépend de la machine et du téléchargement des modèles.
+**~30 à 40 h** sur les 52 carnets hors `_archive` — une estimation, pas une mesure : la durée réelle dépend de la machine et du téléchargement des modèles.
 
 ## Où trouver le détail
 
 - La **page de série** `MyIA.AI.Notebooks/GenAI/Audio/README.md` fait foi : contenu, VRAM, statut et parcours de chaque carnet
 - Chaque carnet porte **ses propres sorties mesurées** : les chiffres de ce deck en sont issus, pas l'inverse
-- Ce deck donne le **parcours** ; le détail est dans les 51 carnets
+- Ce deck donne le **parcours** ; le détail est dans les 52 carnets
 
 ---
 layout: section
@@ -128,7 +128,7 @@ flowchart LR
 | **Erreur typique** | hallucination sur audio muet | voix plate, prosodie absente |
 | **Contre-mesure** | langue forcée, `condition_on_previous_text=False` | tags prosodiques, choix de moteur |
 
-> **Notebooks** : `Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` (TTS cloud) · `Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` (STT cloud) · `Audio-01-4-Whisper-Local-Python.ipynb` (STT local)
+> **Notebooks** : `Audio-01-1-TTS-Par-API-Intro-Python.ipynb` (TTS cloud) · `Audio-01-2-STT-Par-API-Python.ipynb` (STT cloud) · `Audio-01-4-STT-Local-GPU-Python.ipynb` (STT local)
 
 ---
 layout: section
@@ -150,7 +150,7 @@ layout: section
 - Comment mesurer ce que produit l'API : durée du fichier, fréquence d'échantillonnage
 - Pourquoi une même phrase sonne différemment selon la ponctuation
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` — service `OpenAI API`, VRAM 0
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
 
@@ -164,7 +164,7 @@ layout: section
 
 Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du texte plausible. La parade est en amont (normaliser le volume, couper les silences avec `pydub`, cf. 01-3) et en paramètre (`condition_on_previous_text=False`, réglage du Whisper local présenté en 01-4).
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb` — service `OpenAI API`, VRAM 0
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb` — service `OpenAI API`, VRAM 0
 
 ---
 
@@ -180,7 +180,7 @@ Sur un audio silencieux ou très bruité, Whisper **hallucine** : il invente du 
 - Le débit doit rester stable sur un lot long
 - Le modèle doit être ajusté (fine-tuning) plutôt que prompted
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb` — local GPU, ~6 Go (`large-v3-turbo`)
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb` — local GPU, ~6 Go (`large-v3-turbo`)
 
 ---
 
@@ -260,7 +260,7 @@ Le texte ne suffit pas à décrire une intention : il faut l'associer à une pro
 
 ## Tags et mesure
 
-Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-08 ne rapporte que des grandeurs objectives : durée de synthèse et RTF (Fish S2 Pro quantifié, RTF 8,19 sur 5 échantillons ; Dia TTS local, RTF 3,66 sur 3 échantillons). La qualité perçue des tags est **documentée, pas mesurée**. La mesure de la prosodie fait l'objet du carnet 04-10 — et même là elle porte sur des signaux synthétiques, pas sur une voix générée.
+Un tag ne se « ressent » pas, il se **mesure** — mais pas ici. Le carnet 02-08 ne rapporte que des grandeurs objectives : durée de synthèse et RTF (Fish S2 Pro quantifié, RTF 8,19 sur 5 échantillons ; Dia TTS local, RTF 3,66 sur 3 échantillons). La qualité perçue des tags est **documentée, pas mesurée**. La mesure de la prosodie fait l'objet du carnet 04-10b — et même là elle porte sur des signaux synthétiques, pas sur une voix générée.
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb` — local GPU, 6 à 18 Go
 
@@ -602,14 +602,25 @@ Le pipeline est **ordonné** : chaque étape consomme la précédente. Le carnet
 # 04-10 — Annotation prosodique et mesure
 
 - Produire les **tags prosodiques** que le TTS expressif consommera (FishAudio S2-Pro)
-- Le carnet va plus loin que l'annotation : il **mesure** la prosodie par partition syllabique — notes effectives, fraction des syllabes sur les trois notes les plus fréquentes, motifs de trois notes répétés, avec un seuil d'abstention à 60 syllabes (en dessous, l'instrument s'abstient plutôt que de rendre un zéro qui se lirait « propre »)
-- **Portée de la mesure** : les démonstrations de mesure du carnet tournent sur des **signaux synthétiques au grain syllabique**, construits par l'instrument lui-même. L'effet des annotations sur une voix TTS réelle n'y est pas encore mesuré : c'est une démonstration, pas un instrument appliqué à un signal réel
+- Le carnet va plus loin que l'annotation : il montre la **mesure** de la prosodie par partition syllabique — une note par syllabe, puis le verdict de l'instrument. Le traitement complet (les deux axes de verdict, le seuil d'abstention, les exercices) est dans l'accrétion [04-10b](#04-10b--mesure-syllabique)
+- **Portée de la mesure** : les démonstrations de mesure tournent sur des **signaux synthétiques au grain syllabique**, construits par l'instrument lui-même. L'effet des annotations sur une voix TTS réelle n'y est pas encore mesuré : c'est une démonstration, pas un instrument appliqué à un signal réel
 
 ## Mesurer ce qu'un tag promet
 
 Un tag est une promesse ; la mesure la confronte au signal. C'est la même exigence que pour les métriques de séparation (04-20) et de transcription (04-18).
 
 > **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb` — FishAudio via OpenRouter ou serveur local, `faster-whisper` (CPU)
+
+---
+
+# 04-10b — Mesure syllabique
+
+- Mesurer la prosodie que la voix produit : une **note par syllabe**, puis deux axes de verdict — l'axe **local** (pas moyen entre syllabes, fraction de transitions plates) et l'axe **structurel** (notes effectives, concentration sur les trois notes dominantes, motifs de trois notes répétés)
+- L'axe local seul laisse passer un bourdon qui alterne deux notes voisines : l'axe structurel l'attrape (notes effectives < 7, top-3 ≥ 65 %, motifs ≥ 60 %)
+- L'instrument sait **s'abstenir** : sous 60 syllabes, il rend `INSUFFICIENT` plutôt qu'un feu vert non mérité — la proportion n'a plus de sens sur un échantillon court
+- Trois exercices : robustesse au bruit, ambitus, débit syllabique
+
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb` — `librosa` (CPU), signaux synthétiques, aucun appel réseau
 
 ---
 
@@ -807,7 +818,7 @@ flowchart LR
 - Le carnet l'exécute, en compare les sorties, et en discute les limites
 - Le lien avec 05-1 : même famille d'architecture, pré-entraînée plutôt que réécrite
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb` — local GPU
 
 ---
 
@@ -819,7 +830,7 @@ flowchart LR
 - La décision tient à la donnée, pas à l'architecture : le pré-entraîné a **moins** de paramètres (13,94 M contre 30,76 M) et fait deux fois mieux en MCD
 - En régime établi : 25 ms par inférence (122,3x le temps réel), 0,11 GiB de VRAM
 
-> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb` — local GPU
+> **Notebook** : `MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb` — local GPU
 
 ---
 
@@ -889,7 +900,7 @@ flowchart LR
 
 - La **page de série** `MyIA.AI.Notebooks/GenAI/Audio/README.md` fait foi : contenu, VRAM, statuts, parcours
 - Chaque carnet porte ses propres sorties mesurées : les chiffres de ce deck en sont issus, pas l'inverse
-- Les **diapositives** de ce deck sont un panorama ; le détail est dans les 51 carnets
+- Les **diapositives** de ce deck sont un panorama ; le détail est dans les 52 carnets
 
 ---
 
@@ -902,4 +913,4 @@ flowchart LR
 5. Une chaîne **orchestrée** (STT → LLM → TTS) est l'unité de production réelle — l'audiobook en est la démonstration complète
 6. Réécrire la chaîne à la main (bloc 05) est ce qui rend les modèles pré-entraînés **lisibles**
 
-> **Série complète** : `MyIA.AI.Notebooks/GenAI/Audio/` — 51 carnets, six sous-séries.
+> **Série complète** : `MyIA.AI.Notebooks/GenAI/Audio/` — 52 carnets, six sous-séries.

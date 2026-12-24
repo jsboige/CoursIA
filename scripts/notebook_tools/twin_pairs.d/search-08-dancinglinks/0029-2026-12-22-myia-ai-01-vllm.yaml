@@ -7,7 +7,7 @@ content_csharp_sha: 802ac2e176be615614774538937fddf5c7693b752647984693163c30beee
 rust_sha: bba69f8503fed497225aeb6017bbccbabd05ff66
 content_rust_sha: f3b73885523c9881ef8e3a2c925c140ac1b954c5ab6569bc814d5c46ee582615
 reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
-  de [Search-08-DancingLinks-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb
+  de [Search-08-DancingLinks-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb
   (libellé « jumeau Rust », cellules 0,66,67) ; comparée exactement au blob attesté
   9499541cbf1f / contenu b76884982120 (attestation scripts/notebook_tools/twin_pairs.d/search-08-dancinglinks/0027-2026-12-13-myia-po-2024-CoursIA-2.yaml)
   : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).

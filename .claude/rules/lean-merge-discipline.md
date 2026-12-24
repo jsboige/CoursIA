@@ -12,6 +12,8 @@ Avant CHAQUE merge Lean : `lake build <module>` LOCAL par ai-01. Le claim "lake 
 
 **CI != Lake build local** : la jambe matricielle de `gametheory` build le lake entier depuis #17374, mais le principe tient — CI SUCCESS != `lake build` local vérifié par ai-01 avant merge.
 
+**Précautions de build local** : un `lake build` local a des effets de bord (mémoisation Hashlife, cache `.lake` partagé) — ne pas le lancer contre un `.lake` partagé avec un prover BG en cours ; les lanes cloud sans moyens de build ne prouvent rien localement : elles délèguent le build à po-2026, qui livre le build log complet à ai-01, jamais un lien CI présenté comme preuve locale.
+
 **Incident source** : 2026-05-10 merge #866 sur claim non-verifie → revert #885, 1 cycle perdu.
 
 ## 2. Prover BG systematique post-PR/msg po-2026 (HARD)

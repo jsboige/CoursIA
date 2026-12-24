@@ -317,17 +317,20 @@ BOLD_TITLE_RE = re.compile(r"^\s{0,3}\*\*(.+?)\*\*", re.MULTILINE)
 BOLD_TITLE_WORD_RE = re.compile(r"^(?:exercic|exercise)", re.IGNORECASE)
 
 # The exercise NUMBER a cell references, e.g. ``Exercice 3`` -> ``'3'``,
-# ``Exercice 3b`` -> ``'3b'``, ``Exercise 2`` -> ``'2'``. Used ONLY to gate
-# backward stub/header pairing (see count_exercises_in_notebook): a stub that
-# PRECEDES a header is absorbed into it only when both reference the same
-# number, so a stub belonging to the *previous* exercise in a sequential
-# layout (header N -> stub N -> header N+1) is never wrongly absorbed. The
-# optional trailing letter distinguishes ``3`` from ``3b`` (two distinct
-# exercises). Numberless references (``# Exercice : ...``) return None and are
-# left unpaired -- conservative (may leave a residual double-count, but never
-# under-counts by absorbing a foreign stub).
+# ``Exercice 3b`` -> ``'3b'``, ``Exercise 2`` -> ``'2'``, ``Exercice 1.1``
+# -> ``'1.1'``. Used ONLY to gate backward stub/header pairing (see
+# count_exercises_in_notebook): a stub that PRECEDES a header is absorbed into
+# it only when both reference the same number, so a stub belonging to the
+# *previous* exercise in a sequential layout (header N -> stub N -> header
+# N+1) is never wrongly absorbed. The optional trailing letter distinguishes
+# ``3`` from ``3b`` (two distinct exercises); the optional decimal part keeps
+# compound numbers (``7.1``, ``7.2``) distinct instead of truncating both to
+# ``7`` (#33822). Numberless references (``# Exercice : ...``) return None and
+# are left unpaired -- conservative (may leave a residual double-count, but
+# never under-counts by absorbing a foreign stub).
 EXERCISE_NUMBER_RE = re.compile(
-    r"\b(?:exercic(?:e|es)|exercises?)\s*([-+]?\d+[a-z]?)", re.IGNORECASE
+    r"\b(?:exercic(?:e|es)|exercises?)\s*([-+]?\d+(?:\.\d+)?[a-z]?)",
+    re.IGNORECASE,
 )
 
 
@@ -403,7 +406,7 @@ STUB_PATTERNS = [
     re.compile(r'(?:Console\.WriteLine|display)\(\$?["\']Exercice', re.IGNORECASE),
     # Generic ``<name> = None`` placeholder. Was previously ``result = None``
     # ONLY (the original C.1 idiome), which under-counted 3 notebook audits:
-    # AEV (13b_Agent_Evaluation) ``resultat = None``, Claudish
+    # AEV (Texte-13b-Agent_Evaluation-Python) ``resultat = None``, Claudish
     # ``response_json = None``, OWUI uses ``return -1`` (covered by the next
     # pattern). The assignment ALONE over-fired on demo cells that merely
     # INITIALIZE a variable to None before computing (#15713, Hermes demand 1:
@@ -846,7 +849,45 @@ _NON_LOGIC_LINE_RE = re.compile(
 )
 
 
-def _body_computes_result(source: str) -> bool:
+_FN_HEADER_RE = re.compile(
+    r"^(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:async\s+)?fn\s+\w+"
+    r"(?:<[^<>{}\n]*>)?\s*\("
+)
+_STRING_OR_COMMENT_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|//.*$')
+
+
+def _return_inside_fn_item(code_lines: list[str], pos: int) -> bool:
+    """True when ``code_lines[pos]`` is a ``return`` inside a ``fn`` item.
+
+    An evcxr exercise cell is autonomous and often re-copies the engine,
+    including a utility ``fn`` whose ``return`` hands control back to its
+    caller -- not the cell's result (#33259, GameTheory-11d c33: ``fn
+    tup_hist`` returning ``"()"`` made a ``// TODO etudiant`` stub read as a
+    computed body). The gate must only credit a ``return`` at the cell's own
+    brace depth. Lines are already stripped by ``_effective_code_lines``, so
+    depth is tracked by net braces, string literals and ``//`` tails
+    excluded. A ``fn`` header without ``{`` on its line (multi-line
+    signature) is not pushed -- the depth check then falls back to the
+    previous behaviour (the return is credited). The caller only applies
+    this exclusion when the fired marker is ``// TODO`` (#33259 rework):
+    complete cells -- whose main function is a ``fn`` item -- keep their
+    returns credited, and only the ``// TODO`` write-hole idiom (utility
+    ``fn`` re-copied beside the hole) discounts returns inside ``fn``
+    items.
+    """
+    depth = 0
+    fn_depths: list[int] = []
+    for ln in code_lines[:pos]:
+        if _FN_HEADER_RE.match(ln) and "{" in ln:
+            fn_depths.append(depth)
+        depth += _STRING_OR_COMMENT_RE.sub("", ln).count("{")
+        depth -= _STRING_OR_COMMENT_RE.sub("", ln).count("}")
+        while fn_depths and depth <= fn_depths[-1]:
+            fn_depths.pop()
+    return bool(fn_depths and depth > fn_depths[-1])
+
+
+def _body_computes_result(source: str, *, fn_depth_gate: bool = False) -> bool:
     """True when a cell's body computes a real result (a solution, not a stub).
 
     Gates the comment-marker override in ``is_stub_code``. A cell needs at
@@ -856,7 +897,13 @@ def _body_computes_result(source: str) -> bool:
     (passthrough), a scaffolded skeleton with no computed return, a template
     dict return, or an empty-typed return remains a stub. This keeps the
     scaffolded C#/Lean exercises (which carry ``// TODO``/``-- TODO`` above a
-    partial skeleton with no computed return) counted as stubs.
+    partial skeleton with no computed return) counted as stubs. A ``return``
+    inside a ``fn`` item re-copied in the cell does not count -- but only
+    when ``fn_depth_gate`` is set, i.e. only for the ``// TODO`` case
+    (#33259 rework): every other call credits fn-internal returns, so a
+    complete cell whose main function is a ``fn`` item is not swept into
+    stubs, and the executable-placeholder credit (``return None`` /
+    ``return null`` in a computing body) is untouched.
     """
     code_lines = _effective_code_lines(source)
     if len(code_lines) < 3:
@@ -867,6 +914,8 @@ def _body_computes_result(source: str) -> bool:
     params = _function_param_names(source)
     for pos, ln in enumerate(code_lines):
         if re.match(r"^return\b", ln.strip()):
+            if fn_depth_gate and _return_inside_fn_item(code_lines, pos):
+                continue
             if _return_is_derived(ln, code_lines[:pos], params, code_lines[pos + 1:]):
                 return True
     return False
@@ -1050,7 +1099,7 @@ def _none_assignment_in_signature(source: str) -> bool:
 
     ``STUB_PATTERNS[10]`` is multiline-anchored and ``\\s`` matches the
     newline, so a match can start on the line before its name -- the measured
-    false positive of #15688 (Search-03-Informed c4: a complete 102-line
+    false positive of #15688 (Search-03-Informed-Python c4: a complete 102-line
     ``class Node`` whose only marker hit is ``explored_order=None,
     heuristic_name=""):``, a continued parameter list). A ``= None`` written
     INSIDE an open bracket is an argument default (or a keyword argument in a
@@ -1108,7 +1157,7 @@ def _none_assignment_is_stub(source: str) -> bool:
     ``_body_computes_result`` True from the SIBLING's derived return, so a
     body-computes conjunct would un-count three real exercises. The hole
     conjunct closes the measured false positives instead: a signature
-    default (Search-03-Informed c4) has no hole, and a dead ``best_M =
+    default (Search-03-Informed-Python c4) has no hole, and a dead ``best_M =
     None`` in a complete generator (GameTheory-16b c3) exposes none either.
     """
     return (
@@ -1133,7 +1182,13 @@ def is_stub_code(source: str) -> bool:
             # open stub (#15080 D01: R05 c30/c32/c34). The executable markers
             # (pass / return None / result=None / empty-typed return / "Exercice
             # a completer" print / raise / assert) stay unconditional.
-            if idx in COMMENT_STUB_PATTERN_IDX and _body_computes_result(source):
+            # ``// TODO`` (idx 4) is the only comment case where a return
+            # inside a re-copied ``fn`` item is discounted (#33259): the
+            # write-hole idiom. Other comment markers credit fn-internal
+            # returns, so complete Rust cells keep counting as solutions.
+            if idx in COMMENT_STUB_PATTERN_IDX and _body_computes_result(
+                source, fn_depth_gate=(idx == 4)
+            ):
                 continue
             # ``pass`` / ``return None`` as an incidental FALLBACK of a body
             # that computes a real result is not a stub shape (#18741 PR B,
@@ -1339,7 +1394,7 @@ def _markdown_instance_header_lines(source: str) -> list[str]:
 
 
 def exercise_number(source: str) -> str | None:
-    """Exercise number token a cell references, e.g. ``'3'`` or ``'3b'``.
+    """Exercise number token a cell references, e.g. ``'3'``, ``'3b'`` or ``'1.1'``.
 
     Returns the first ``Exercice <n>`` / ``Exercise <n>`` capture found
     anywhere in ``source`` (markdown header text or code comment), sign-stripped
@@ -1409,6 +1464,12 @@ class ExerciseHit:
     cell_type: str  # 'markdown' or 'code'
     source: str  # full cell source (joined)
     detected_by: str  # 'markdown_header' | 'code_cell_comment' | 'reading_header' | 'external_header'
+    #: Numero de l'enonce porte par CE hit (``'1'``, ``'3b'``, ``'1.1'``), None
+    #: pour une reference sans numero. Sans lui, une cellule d'en-tete groupee
+    #: (``## 6. Exercices`` + Exercice 1/2/3) rendait N hits indiscernables,
+    #: tous pointant sur la meme cellule : la liste de hits n'etait pas une
+    #: suite de numeros exploitable (#33822).
+    number: str | None = None
 
     @property
     def preview(self) -> str:
@@ -1497,6 +1558,9 @@ def decide_exercises(
     #: Numéros des instances nommées par une cellule d'en-tête (``Exercice 1``
     #: ... ``N``). Lus par la passe de revendication des stubs groupés (#20546).
     header_instance_numbers: dict[int, set[str]] = {}
+    #: Numeros des instances dans l'ORDRE des lignes (None si sans numero) :
+    #: associe chaque hit emis en boucle a l'instance qu'il porte (#33822).
+    header_instance_line_numbers: dict[int, list[str | None]] = {}
     #: Niveau ATX le plus haut parmi les titres de la cellule (``## Exercices``
     #: = 2). Il borne le territoire où un en-tête groupé peut revendiquer des
     #: stubs (#20546).
@@ -1514,6 +1578,9 @@ def decide_exercises(
         header_instance_numbers[i] = {
             n for n in (exercise_number(t) for t in instance_lines) if n is not None
         }
+        header_instance_line_numbers[i] = [
+            exercise_number(t) for t in instance_lines
+        ]
         header_title_levels[i] = _shallowest_atx_level(source)
 
     # Pairing pass: a markdown header is a real exercise ONLY if a stub is
@@ -1761,13 +1828,14 @@ def decide_exercises(
                 # inflate unpaired_markdown_instances: their write-space
                 # exists, elsewhere.
                 if reading_scope:
-                    for _ in range(instance_count):
+                    for number in header_instance_line_numbers[idx]:
                         exercises.append(
                             ExerciseHit(
                                 cell_index=idx,
                                 cell_type="markdown",
                                 source=header_source,
                                 detected_by="reading_header",
+                                number=number,
                             )
                         )
                     gated_kind[idx] = "reading_header"
@@ -1775,13 +1843,14 @@ def decide_exercises(
                 if EXTERNAL_CS_PATH_RE.search(header_source) or (
                     EXTERNAL_COMPLETE_MEMBER_RE.search(header_source)
                 ):
-                    for _ in range(instance_count):
+                    for number in header_instance_line_numbers[idx]:
                         exercises.append(
                             ExerciseHit(
                                 cell_index=idx,
                                 cell_type="markdown",
                                 source=header_source,
                                 detected_by="external_header",
+                                number=number,
                             )
                         )
                     gated_kind[idx] = "external_header"
@@ -1791,13 +1860,14 @@ def decide_exercises(
                     unpaired_header_cells.add(idx)
                 continue
             # NUMBERLESS header without a paired stub: counted (conservative).
-        for _ in range(instance_count):
+        for number in header_instance_line_numbers[idx]:
             exercises.append(
                 ExerciseHit(
                     cell_index=idx,
                     cell_type="markdown",
                     source=header_source,
                     detected_by="markdown_header",
+                    number=number,
                 )
             )
 
@@ -1821,13 +1891,14 @@ def decide_exercises(
             # reading/external gate: the deferred members above it are
             # exercises of the same family (Audio 06-3 -- c12/c13 deferred
             # behind their successors, terminal c14 reading-counted).
-            for _ in range(count):
+            for number in header_instance_line_numbers[idx]:
                 exercises.append(
                     ExerciseHit(
                         cell_index=idx,
                         cell_type="markdown",
                         source=header_sources[idx],
                         detected_by=gated_kind[terminal],
+                        number=number,
                     )
                 )
 
@@ -1918,6 +1989,7 @@ def decide_exercises(
                     cell_type="code",
                     source=source,
                     detected_by="code_cell_comment",
+                    number=exercise_number(source),
                 )
             )
 

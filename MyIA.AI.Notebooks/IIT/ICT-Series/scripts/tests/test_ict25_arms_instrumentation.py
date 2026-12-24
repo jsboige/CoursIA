@@ -86,7 +86,10 @@ def test_un_plan_instrumente_choisit_une_sortie_durable_et_serialisee(tmp_path,
     # ecrit des checkpoints, il faut donc qu'elle soit la deja.
     assert Path(sorties["output_dir"]) == racine / "N-signal_s0"
     assert Path(sorties["output_dir"]).is_dir()
-    assert "/tmp" not in sorties["output_dir"]
+    # Ni le dossier par defaut du mode temporaire, ni rien sous le temporaire
+    # simule. Le chemin reel de tmp_path peut, lui, commencer par /tmp.
+    assert sorties["output_dir"] != "/tmp/ict25_N-signal_0_42"
+    assert not Path(sorties["output_dir"]).is_relative_to(probe.tempfile.gettempdir())
 
 
 def test_chaque_graine_a_son_propre_repertoire(tmp_path, monkeypatch):

@@ -80,24 +80,28 @@ analyzers/
 │   └── HardcodedCredentialCodeFixProvider.cs  # Correctif auto pour AGSEC005
 └── AgentSafetyAnalyzer.Tests/            # net8.0, xUnit
     ├── AgentSafetyAnalyzer.Tests.csproj
-    └── AgentSafetyAnalyzerTests.cs       # 23 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 6 AGSEC005)
+    └── AgentSafetyAnalyzerTests.cs       # 26 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 9 AGSEC005)
 ```
 
 ## Build & test (CPU-only, pas d'Aspire requis)
 
 ```bash
+# depuis MyIA.AI.Notebooks/GenAI/Vibe-Coding/
 cd analyzers/AgentSafetyAnalyzer && dotnet build
 cd ../AgentSafetyAnalyzer.Tests && dotnet test
 ```
 
-Résultat attendu : **23 tests verts**, dont
+Le projet de tests cible .NET 8. Si seul un SDK plus récent est installé, lancez `DOTNET_ROLL_FORWARD=Major dotnet test`.
+
+Résultat attendu : **26 tests verts**, dont
 - 6 tests analyzer (3 règles × 2 — discriminant littéral littéral vs variable attaquant-contrôlée) ;
 - 5 tests AGSEC004 (HttpClient no-diagnostic + 4 variants `GetAsync`/`PostAsync`/`SendAsync`/`GetStringAsync`) ;
 - 1 test codefix (`AGSEC002_CodeFix_TransformsConcatToInterpolatedString`) ;
 - 5 tests suppression par pragma (`AGSEC001_NoDiagnostic_OnPragmaDisable_ForSameRule`,
   `…StillDiagnostic_OnPragmaDisable_ForOtherRule`, `…NoDiagnostic_OnBarePragmaDisable`,
   `…Diagnostic_OnPragmaRestoreAfterDisable`, `AGSEC002_NoDiagnostic_OnPragmaDisable_ForSqlConcat`) ;
-- 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide).
+- 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide) ;
+- 3 tests du correctif automatique AGSEC005 (`AGSEC005_CodeFix_…`).
 
 ## Comparaison avec le notebook
 

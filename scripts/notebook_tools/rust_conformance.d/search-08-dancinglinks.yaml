@@ -22,10 +22,10 @@
 #   - c55_seg3: côté Rust déclaré absent -- durees en presence seule (spec #33491, Tolerances, cellule 55) : durées : présence seule — seuls les nombres décimaux sont masqués, libellés et `(solution: True)` / `(solution: False)` restent comparés
 #   - c55_seg4: côté Rust déclaré absent -- durees en presence seule (spec #33491, Tolerances, cellule 55) : durées : présence seule — seuls les nombres décimaux sont masqués, libellés et `(solution: True)` / `(solution: False)` restent comparés
 #   - c57: figure côté Python, aucune ligne chiffrée à comparer
-#   - c58: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Constat : sur les pentominoes, le DLX est en moyenne environ 3.2x plus rapide qu »
+#   - c58: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; le « Constat » et les multiplicateurs ne sont pas comparés (durées variables d'une exécution à l'autre) ; mesuré le 2026-12-23 (myia-ai-01:vllm, #33768) : c58_mat20, c58_mat30, la taille des matrices de pavage
 - name: "Search-08-DancingLinks"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Rust.ipynb
   measures:
@@ -398,6 +398,66 @@
           transform: text
         csharp:
           absent: "La cellule C# 58 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c47_placements
+      description: "Cellule 47, nombre de placements de la grille 2x3 par des triominos : 10 des trois cotes (le compte etait faux avant la correction du 2026-12-23, myia-ai-01:vllm, #33768 : le jumeau C# en comptait 12). Chaque cote porte son propre texte, la valeur comparee est le nombre de placements."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "(?m:^Placements\\ possibles:\\ (10)\\r?$)"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "(?m:^Placements\\ possibles:\\ (10)\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^Matrice\\ :\\ (10)\\ placements)"
+          transform: text
+    - id: c58_mat20
+      description: "Cellule 58, taille de la matrice de pavage des pentominoes sur la grille 4x5 (20 cases) : 98 lignes de placements pour 20 colonnes de contraintes, cote Python comme cote Rust. Valeur figee dans le motif : une regression vers 81 lignes ferait echouer la mesure. C# declare absent (son carnet ne pave pas par pentominoes)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m:^4x5\\ \\(F,L,P,Y\\)\\s+matrice\\ (98x\\s+20)\\ \\|)"
+          transform: text
+        rust:
+          cell: 58
+          pattern: "(?m:^4x5\\ \\(F,L,P,Y\\)\\s+matrice\\ (98x\\s+20)\\ \\|)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de pavage par pentominoes (sa cellule 22 compare DLX et backtracking sur un pavage 3x3, 22 placements) : cote declare absent, mesure a la main le 2026-12-23 ; la comparaison stricte porte sur Python et Rust."
+    - id: c58_mat30
+      description: "Cellule 58, taille de la matrice de pavage des pentominoes sur la grille 5x6 (30 cases) : 198 lignes de placements pour 30 colonnes de contraintes, cote Python comme cote Rust. Valeur figee dans le motif : une regression vers 171 lignes ferait echouer la mesure. C# declare absent."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m:^5x6\\ \\(F,L,P,Y\\)\\s+matrice\\ (198x\\s+30)\\ \\|)"
+          transform: text
+        rust:
+          cell: 58
+          pattern: "(?m:^5x6\\ \\(F,L,P,Y\\)\\s+matrice\\ (198x\\s+30)\\ \\|)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de pavage par pentominoes : cote declare absent, mesure a la main le 2026-12-23 ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_placements
+      description: "Cellule 22 du carnet C#, taille de la matrice de la comparaison DLX / backtracking sur le pavage 3x3 : 22 placements pour 9 contraintes (le compte etait faux avant la correction du 2026-12-23, myia-ai-01:vllm, #33768 : il en comptait 28). Le carnet C# est la seule source de cette comparaison, les cotes Python et Rust sont declarees absentes."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 22
+          pattern: "(?m:^Taille\\ de\\ la\\ matrice\\ :\\ (22)\\ placements)"
+          transform: text
+        python:
+          absent: "Le carnet Python ne pave pas la grille 3x3 par des triominos : sa comparaison porte sur les grilles 3x2, 4x2 et 4x4 (cellule 55) et sur les pentominoes (cellule 58) ; cote declare absent, mesure a la main le 2026-12-23."
+        rust:
+          absent: "Le carnet Rust ne pave pas la grille 3x3 par des triominos : sa comparaison porte sur les grilles 3x2, 4x2 et 4x4 (cellule 55) et sur les pentominoes (cellule 58) ; cote declare absent, mesure a la main le 2026-12-23."
     - id: c63_text
       description: "Sortie de la cellule 63, texte identique au jumeau Python"
       tolerance: 0

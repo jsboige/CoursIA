@@ -9,7 +9,7 @@ L'arc part du déplacement du RLHF (Christiano et al. 2017) : personne ne sait *
 À la fin du parcours, le lecteur sait :
 
 - entraîner un reward model **from scratch** depuis des paires de préférences (Bradley-Terry, sans `trl`), l'évaluer contre le plafond de Bayes et lire sa calibration (RLPT-00) ;
-- injecter des biais de longueur, de position et d'annotateur **à paramètres connus**, mesurer leur dégât contre un juge oracle, et confronter les mitigations usuelles au seuil des deux écarts-types — verdict mesuré : aucune mitigation isolée ne le franchit (+0,021 au mieux) ; leur combinaison swap + annotator embedding le franchit (+0,036) (RLPT-00b) ;
+- injecter des biais de longueur, de position et d'annotateur **à paramètres connus**, mesurer leur dégât contre un juge oracle, et confronter les mitigations usuelles au seuil des deux écarts-types — verdict mesuré : aucune mitigation isolée ne le franchit (+0,028 au mieux), et leur combinaison swap + annotator embedding non plus (+0,035, soit 1,4 écart-type) (RLPT-00b) ;
 - diagnostiquer un reward hacking **qui prend**, par bras de contrôle et normalisation par canal, plutôt que par chirurgie du proxy (RLPT-00c), et un hack **qui ne prend pas**, par la construction du piège et la détection de sa signature (RLPT-03) ;
 - rejouer le même monde, le même juge et les mêmes graines sous `trl.RewardTrainer`, `trl.DPOTrainer` et `trl.GRPOTrainer`, et lire ce que le verdict mesuré dit de chaque pile — y compris son coût fixe (RLPT-00d à 00f) ;
 - aligner un petit modèle de langue par PPO avec pénalité KL contre la politique SFT de référence (RLPT-01), puis par GRPO avec récompense arithmétique vérifiable sur un modèle local (RLPT-02) ;
@@ -62,7 +62,7 @@ Les carnets suivants approfondissent ce palier.
 - **00b** — [RLPT-00b — Biais de dataset](RLPT-00b-Biais-Dataset-Preferences-Python.ipynb)
   - *Ce qu'on y apprend* : Trois biais injectés à paramètres connus, dégât mesuré contre oracle, mitigations confrontées au seuil 2σ.
   - *Noyau* : python3. *Durée annoncée* : non annoncée.
-  - *Mesures dans le carnet* : accord à l'oracle 0,647 ± 0,018 sans biais injecté (plafond 0,699), 0,583 ± 0,017 avec le biais de longueur ; sur la configuration aux trois biais (0,582 ± 0,013), les mitigations valent +0,021 (swap), −0,028 (orthogonalisation de longueur), 0,000 (longueur contrôlée), +0,008 (annotator embedding) et +0,036 (swap + annotator embedding).
+  - *Mesures dans le carnet* : accord à l'oracle 0,648 ± 0,017 sans biais injecté (plafond 0,699), 0,585 ± 0,015 avec le biais de longueur ; sur la configuration aux trois biais (0,576 ± 0,021), les mitigations valent +0,028 (swap), −0,024 (orthogonalisation de longueur), 0,000 (longueur contrôlée), +0,009 (annotator embedding) et +0,035 (swap + annotator embedding).
   - *Prérequis en plus* : le monde de RLPT-00, qu'il reprend à longueurs variables (sa section 1).
 - **00c** — [RLPT-00c — Anatomie d'un reward hacking](RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb)
   - *Ce qu'on y apprend* : Un hack **qui prend** : PPO from scratch sur proxy biaisé, bras de contrôle qui isolent la cause.
@@ -85,7 +85,7 @@ Les carnets suivants approfondissent ce palier.
   - *Mesures dans le carnet* : gain +0,635 ± 0,100 pour la boucle PPO maison contre +0,605 ± 0,074 pour `trl.GRPOTrainer`, soit un écart de −0,030 pour 2σ = 0,200.
   - *Prérequis en plus* : ceux que sa bannière énumère — RLPT-00 (le monde synthétique et le reward model Bradley-Terry, repris verbatim), RLPT-01 (PPO from scratch) et RLPT-00e (le geste SOTA côté offline, même monde).
 - **00g** — [RLPT-00g — PPO avec GAE, troisième bras](RLPT-00g-PPO-TRL-Experimental-Python.ipynb)
-  - *Ce qu'on y apprend* : Le troisième bras de la comparaison en ligne : PPO avec GAE, sur le même monde symbolique que le RLPT-00f. Le carnet mesure que la surface `trl.experimental.ppo` a été retirée du paquet en `trl` 1.13.0, et présente sa boucle PPO comme une copie pédagogique déclarée de l'algorithme de Schulman 2017. Sa conclusion lit un résultat négatif et stable, et en situe la cause dans la value net.
+  - *Ce qu'on y apprend* : Le troisième bras de la comparaison en ligne : PPO avec GAE, sur le même monde symbolique que le RLPT-00f. Le carnet mesure que la surface `trl.experimental.ppo` a été retirée du paquet en `trl` 1.13.0, et présente sa boucle PPO comme une copie pédagogique déclarée de l'algorithme de Schulman 2017. Sa conclusion lit un résultat négatif en moyenne, et en situe la cause dans la value net.
   - *Noyau* : python3. *Durée annoncée* : non annoncée.
   - *Mesures dans le carnet* : scores finaux 0,367 / 0,301 / 0,462 / 0,501 sur quatre graines, moyenne 0,408 ± 0,079, gain −0,078 contre la baseline.
   - *Prérequis en plus* : ceux que sa bannière énumère — RLPT-00 (monde synthétique) et RLPT-00f (comparatif maison vs GRPO, même monde).

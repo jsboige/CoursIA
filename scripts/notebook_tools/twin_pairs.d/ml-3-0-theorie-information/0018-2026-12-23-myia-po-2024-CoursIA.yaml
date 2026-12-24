@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 62eb74077580330f5839287d22894b89462ebf48
+csharp_sha: cc55b67084ec791d5d8000a6450b738598dca848
+content_python_sha: 58fa68c72ccbd7d6861b7a1dce947b5b9415a7d9b7f5c3e3ac285fd7a34dd697
+content_csharp_sha: b683e80b13d1660a8d876d840ed7ba8d8d2d64747d8fd5b569991cfa29d07845
+reason: 'Fusion de origin/main dans PR #33903 : les deux jumeaux sont renommes 3.0-Theorie-Information*.ipynb
+  -> DL-00-Theorie-Information-{Python,CSharp}.ipynb (renommage #31802). La seule
+  difference restante entre origin/main et l''arbre de fusion est la ligne markdown
+  de renvoi a la partie 2 du README de Compression, presente et lue des deux cotes
+  ; aucune cellule de code ni sortie modifiee. Rescellage aux blobs de l''arbre de
+  fusion, dernier geste avant poussage.'
+audit_kind: manual

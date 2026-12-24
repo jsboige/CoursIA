@@ -6946,7 +6946,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-Python.ipynb,759c3da
 - [Google OR-Tools - CP-SAT](https://developers.google.com/optimization/cp/cp_solver) : documentation officielle
 - [Nonogram - Wikipedia](https://en.wikipedia.org/wiki/Nonogram) : théorie et histoire des nonogrammes
 - [Survey of Paint-by-Numbers Puzzle Solvers](https://webpbn.com/survey/) : etat de l'art des solveurs",,,,,,,,546131e090d04114,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,6a1e3f6d-397a-4d21-9131-c59b1ef7a99c,markdown,fr,d6fe3b254c58e728,"# App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,6a1e3f6d-397a-4d21-9131-c59b1ef7a99c,markdown,fr,8d376b283b951c63,"# App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#
 
 > **Twin C#** de [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (Python : brute force, plus-proche-voisin, 2-opt, recuit simulé, GA, ACO, OR-Tools).
 > Suite du marathon **.NET ⇄ Python** (#4956), volet **Search / Applications / Hybrid**.
@@ -6972,8 +6972,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ip
 
 ★ Le twin Python **appelle** OR-Tools ; les autres twins C# appellent **GeneticSharp**. Ce twin **déroule les heuristiques à la main** (2-opt = inversion de segment, recuit simulé = move 2-opt + critère de Metropolis) — la mécanique que les librairies cachent.
 
-**Durée estimée : 45 min.** Prérequis : [`Search-4`](../Part1-Foundations/Search-04-LocalSearch.ipynb) (recherche locale), [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) (recuit simulé).
-",,,,,,,,d6fe3b254c58e728,,,,,,,,,,,,,,,
+**Durée estimée : 45 min.** Prérequis : [`Search-4`](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (recherche locale), [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) (recuit simulé).
+",,,,,,,,8d376b283b951c63,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,stearns-app13-cs,markdown,fr,4acb5d09a34e3c94,"> **Hommage — Stearns et l'analyse de pire cas des heuristiques du voyageur de commerce**
 >
 > Avant de fonder la théorie de la complexité, Richard E. Stearns (1936–2026, prix Turing 1993) a produit la **première analyse systématique de pire cas des heuristiques du TSP**, motivée par des problèmes industriels de General Electric — notamment le **perçage de tôles** (séquence de perçages = tournée minimale). Poser la question « **quelle garantie de pire cas cette heuristique donne-t-elle ?** » — au lieu de mesurer seulement sa performance moyenne sur une instance — est exactement le geste fondateur que ce notebook exerce en comparant nearest-neighbor, 2-opt et le Guided Local Search d'OR-Tools : à qualité d'instance égale, ce qui distingue une heuristique d'une recette, c'est sa **garantie démontrable**.
@@ -7334,7 +7334,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ip
 // Etape 3 : verifier que 2-opt converge vers le perimetre (gap ~0%).
 Show(""Exercice 3 a completer - circularite => 2-opt atteint l'optimum."");
 ",,,,,,,,75bc11a253f2b4a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,b98dcdc8-a03a-454d-94d1-fed637e98c27,markdown,fr,58521fcb50155a1d,"## Conclusion
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb,b98dcdc8-a03a-454d-94d1-fed637e98c27,markdown,fr,ce209ad1bcf30c40,"## Conclusion
 
 Ce twin C# a **déroulé from-scratch** les piliers de la résolution approchée du TSP :
 
@@ -7345,12 +7345,12 @@ Ce twin C# a **déroulé from-scratch** les piliers de la résolution approchée
 
 ★ **Leçon** : le TSP cristallise le basculement exact ↔ approché. Les solveurs industriels (OR-Tools, twin Python ; GeneticSharp, autres twins C#) combinent ces briques à grande échelle ; ce twin les **expose individuellement** pour qu'on saisisse la mécanique de chaque heuristique.
 
-**Lien avec les Foundations** : recherche locale ⇄ [`Search-4`](../Part1-Foundations/Search-04-LocalSearch.ipynb), recuit simulé ⇄ [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb), solveur industriel ⇄ [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (twin Python).
+**Lien avec les Foundations** : recherche locale ⇄ [`Search-4`](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb), recuit simulé ⇄ [`Search-11`](../Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb), solveur industriel ⇄ [`App-13-TSP-Metaheuristics-Python`](App-13-TSP-Metaheuristics-Python.ipynb) (twin Python).
 
 ***
 *Marathon .NET ⇄ Python #4956 — Search/Part3-Cas-pratiques, tranche TSP / voyageur de commerce. See #4956, #3801.*
-",,,,,,,,58521fcb50155a1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,9fc95309,markdown,fr,e5f40c0494772460,"# App-13 : Le Problème du Voyageur de Commerce (TSP)
+",,,,,,,,ce209ad1bcf30c40,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,9fc95309,markdown,fr,d04eb2199bd4ddb8,"# App-13 : Le Problème du Voyageur de Commerce (TSP)
 
 **Navigation** : [<< Portfolio](App-10-Portfolio-Python.ipynb) | [Index](../README.md) | [Foundations >>](../Part1-Foundations/README.md) | [Jumeau C#](App-13-TSP-Metaheuristics-CSharp.ipynb)
 
@@ -7371,7 +7371,7 @@ A la fin de ce notebook, vous saurez :
 
 > **Source** : Adapte du projet etudiant ECE 2026 -- Groupe 03 (MonteiroTour).
 >
-> **Voir aussi** : Le notebook [Search-11-Metaheuristics](../Part1-Foundations/Search-11-Metaheuristics.ipynb) pour une étude approfondie des métaheuristiques.",,,,,,,,e5f40c0494772460,,,,,,,,,,,,,,,
+> **Voir aussi** : Le notebook [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) pour une étude approfondie des métaheuristiques.",,,,,,,,d04eb2199bd4ddb8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb,stearns-app13-py,markdown,fr,4acb5d09a34e3c94,"> **Hommage — Stearns et l'analyse de pire cas des heuristiques du voyageur de commerce**
 >
 > Avant de fonder la théorie de la complexité, Richard E. Stearns (1936–2026, prix Turing 1993) a produit la **première analyse systématique de pire cas des heuristiques du TSP**, motivée par des problèmes industriels de General Electric — notamment le **perçage de tôles** (séquence de perçages = tournée minimale). Poser la question « **quelle garantie de pire cas cette heuristique donne-t-elle ?** » — au lieu de mesurer seulement sa performance moyenne sur une instance — est exactement le geste fondateur que ce notebook exerce en comparant nearest-neighbor, 2-opt et le Guided Local Search d'OR-Tools : à qualité d'instance égale, ce qui distingue une heuristique d'une recette, c'est sa **garantie démontrable**.
@@ -8678,7 +8678,7 @@ L'algorithme génétique seul est le plus faible (1.57x la référence OR-Tools 
 Le TSP illustre le compromis fondamental : les méthodes exactes garantissent l'optimalité mais explosent au-dela de n~10-12 villes, tandis que les métaheuristiques scalent mais sans garantie.
 
 **Navigation** : [<< Portfolio](App-10-Portfolio-Python.ipynb) | [App-14 - Connect Four adversarial](App-14-ConnectFour-Adversarial-Python.ipynb) | [Retour au sommaire](../README.md)",,,,,,,,4f2eccb2f5ca30ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,nav-header,markdown,fr,6bddbb34a71e7603,"# App-14 - Connect Four : Benchmark Adversarial Search
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,nav-header,markdown,fr,a58b2c1ade34eae9,"# App-14 - Connect Four : Benchmark Adversarial Search
 
 **Navigation** : [<< App-12 ConnectFour](App-12-ConnectFour-Python.ipynb) | [Index](../README.md) | [App-26 15-puzzle](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [CSP Applications >>](App-01-NQueens-Python.ipynb) | [Version C#](App-14-ConnectFour-Adversarial-CSharp.ipynb) | [Version Rust](App-14-ConnectFour-Adversarial-Rust.ipynb)
 
@@ -8691,16 +8691,16 @@ A la fin de ce notebook, vous saurez :
 4. **Choisir** l'algorithme adapté selon les contraintes (temps, precision)
 
 ### Prérequis
-- [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb) : Heuristiques
-- [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) : Minimax, Alpha-Beta
-- [Search-07-MCTS-And-Beyond](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) : MCTS (recommande)
+- [Search-03-Informed-Python](../Part1-Foundations/Search-03-Informed-Python.ipynb) : Heuristiques
+- [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) : Minimax, Alpha-Beta
+- [Search-07-MCTS-And-Beyond-Python](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) : MCTS (recommande)
 
 ### Durée estimee : 45 minutes
 
 > **Source** : adapté des projets etudiants JVX (ECE 2026) et EPITA PPC 2025.
 >
 > **Note** : Ce notebook se concentre sur le benchmark des trois algorithmes principaux.
-> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,6bddbb34a71e7603,,,,,,,,,,,,,,,
+> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,a58b2c1ade34eae9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb,hommage-section,markdown,fr,ea28b3b60ba987a5,"## Hommage a des travaux etudiants
 
 Ce notebook synthetise un projet etudiant :
@@ -16954,7 +16954,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb,6
 - Toth, P., & Vigo, D. (2014). *The Vehicle Routing Problem*
 - Cordeau, J. F., et al. (2002). *A guide to vehicle routing heuristics*
 - Russell, S., & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* - Chapitre 10",,,,,,,,2eeec93ccfb9b27b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,47e4092d,markdown,fr,da1a06184f38baee,"# App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau C#
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,47e4092d,markdown,fr,de0a7cb0b05f5a65,"# App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau C#
 
 > **Twin C#** de [`App-18-HyperparameterTuning-Python`](App-18-HyperparameterTuning-Python.ipynb) (Python / scikit-learn + Optuna). Navigation : [<< App-17 VRP](App-17-VRP-Logistics-CSharp.ipynb) | [Index](../README.md) | [App-19 WFC >>](App-19-ProceduralGeneration-WFC-CSharp.ipynb)
 
@@ -16965,12 +16965,12 @@ Le notebook Python App-18 optimise les hyperparamètres d'un **Random Forest** (
 Ce jumeau C# reprend **la même structure pédagogique** en **pur BCL .NET 9 (from-scratch, 0 NuGet)** :
 - le modèle tune est un **k-NN from-scratch** (a la place du RandomForest sklearn) ;
 - l'**objectif** est la precision en validation croisee 5-fold sur un jeu de données synthetique déterministe ;
-- les cinq méthodes d'optimisation sont reimplementees **from-scratch**, avec en vedette la **Bayesian Optimization (GP RBF + Expected Improvement)** - absente de [`Search-11-Metaheuristics`](../Part1-Foundations/Search-11-Metaheuristics.ipynb) qui se concentrait sur PSO/SA/GA pour l'optimisation continue de fonctions-benchmark peu couteuses.
+- les cinq méthodes d'optimisation sont reimplementees **from-scratch**, avec en vedette la **Bayesian Optimization (GP RBF + Expected Improvement)** - absente de [`Search-11-Metaheuristics-Python`](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) qui se concentrait sur PSO/SA/GA pour l'optimisation continue de fonctions-benchmark peu couteuses.
 
 > **Pourquoi Bayesian Optimization ici ?** L'optimisation d'hyperparamètres est un cas canonique d'**optimisation boite-noire couteuse** : chaque évaluation = une CV complete (des milliers de calculs), et le budget d'évaluations est limite. C'est exactement le regime ou un *surrogate* probabiliste (Gaussian Process) + une fonction d'acquisition (EI/UCB) **surpassent** Grid/Random Search. La comparaison des courbes de convergence (section 8) le demontre.
 
 **Parite .NET / Python** (Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956)) : les ancres déterministes (precision des configurations de reference, trajectoires de convergence) sont reproduites a l'identique dans les deux langues par construction (RNG a graine fixee, pas de derive).
-",,,,,,,,da1a06184f38baee,,,,,,,,,,,,,,,
+",,,,,,,,de0a7cb0b05f5a65,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb,87ca09dc,markdown,fr,303c7a63daaa8f26,"## 1. Configuration et jeu de données
 
 Nous generons un jeu de données de **classification binaire 2D** déterministe (deux amas gaussiens chevauchants, pour que la precision du k-NN depende sensiblement des hyperparamètres).
@@ -26188,7 +26188,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
 
 La **même** prudence vaut pour `time_seconds` (un solveur en pur Python vs un binding C++ natif) et pour `solution_quality` (voir §3). Toute normalisation doit donc être **intra-jeu** — jamais inter-jeu, jamais inter-famille de manière naïve.
 ",,,,,,,,19f3394f86c1672e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,5330289a0bbeab42,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,dcabbc7aab68db45,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
 
 Le benchmark empirique répond à **« que s'est-il passé sur ces instances, avec cette machine et ce protocole ? »**. Il ne prouve ni la correction générale d'un solveur ni son optimalité. CoursIA permet de situer précisément ces niveaux :
 
@@ -26196,12 +26196,12 @@ Le benchmark empirique répond à **« que s'est-il passé sur ces instances, av
 |---|---|---|---|
 | **Performance empirique** | Quel solveur réussit, à quel coût observé ? | [Sudoku-18](../../Sudoku/Sudoku-18-Comparison-Python.ipynb), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | Comparaison et incertitude sur un protocole ; aucune preuve universelle. |
 | **Correction / invariants** | Une étape de propagation conserve-t-elle les solutions ? | [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | Formalise des invariants de propagation ; **ne vérifie pas** les implémentations de Théodore. |
-| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Prouve une optimalité sous hypothèses (heuristique admissible, modèle formel) ; ne transforme pas un chrono en théorème. |
+| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Prouve une optimalité sous hypothèses (heuristique admissible, modèle formel) ; ne transforme pas un chrono en théorème. |
 | **Valeur d'un jeu adverse** | Comment relier valeur minimax et stratégie ? | [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb) | Donne les fondations formelles de minimax ; ne certifie ni le moteur Puissance 4 ni ses performances. |
 | **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
 
 Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**. Le prolongement naturel serait un pipeline où une preuve borne l'espace des candidats admissibles, puis où la sélection empirique arbitre entre les candidats certifiés.
-",,,,,,,,5330289a0bbeab42,,,,,,,,,,,,,,,
+",,,,,,,,dcabbc7aab68db45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,57326d35,markdown,fr,583483b4fff59b20,"## Annexe E — Limites honnêtes
 
 Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie de l'apport.
@@ -26218,7 +26218,7 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.
 ",,,,,,,,583483b4fff59b20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,b01e2d06f90e3f01,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,51a4793eecbb4b4f,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
@@ -26233,8 +26233,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
-",,,,,,,,b01e2d06f90e3f01,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
+",,,,,,,,51a4793eecbb4b4f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,3f6f24b3,markdown,fr,4924456429c29a15,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT
 
 > **Navigation** : [Applications Search](../README.md) · [IA symbolique](../../SymbolicAI/README.md) · [SMT / Z3](../../SymbolicAI/SMT/README.md) · [Jumeau C#](App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb)
@@ -26585,7 +26585,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptan
 protocol_steps = []
 print(""Exercice a completer"")",,,,,,,,cccca2e84c3b9637,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,47159330,markdown,fr,5dd9488d3576adc8,"**Point de contrôle.** Additionner les probabilités de plusieurs trails compatibles demande une énumération ou un comptage pondéré : le minimum trouvé ici ne suffit pas. De même, un résultat UNSAT sans certificat vérifiable reste une certification par exécution du solveur, non une preuve indépendante.",,,,,,,,5dd9488d3576adc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,30f47104,markdown,fr,9b24a7b33ea70c07,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,30f47104,markdown,fr,5ce3971ecd89bd72,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
 
 CoursIA possède déjà plusieurs briques complémentaires :
 
@@ -26593,7 +26593,7 @@ CoursIA possède déjà plusieurs briques complémentaires :
 - [`ext_tools/maxsat_solver.py`](../../SymbolicAI/ext_tools/maxsat_solver.py) : optimisation MaxSAT via RC2 ;
 - [`Z3-13-UnsatCores-Python`](../../SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) : explications par cœurs UNSAT ;
 - [`Z3-Python-14-BitVectors-Overflow`](../../SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) : sémantique bit-vector et arithmétique modulaire ;
-- [`14_Optimize_MaxSAT`](../../SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb) : optimisation pondérée en SMT/MaxSAT.
+- [`Linq2Z3-14-Optimize-MaxSAT-CSharp`](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) : optimisation pondérée en SMT/MaxSAT.
 
 Le projet F2 n'établit pas expérimentalement que SAT domine SMT ou CP. SAT est naturel ici parce que la DDT est une relation booléenne finie et que les solveurs CDCL exploitent une CNF compacte. SMT serait pertinent pour garder des bit-vectors plus déclaratifs ; CP/PB pour exposer directement des sommes pondérées. Le choix dépend de la représentation, du niveau d'explication attendu et du certificat recherché.
 
@@ -26613,7 +26613,7 @@ L'étiquette historique `kissat-seq` mêle deux effets : Kissat **et** une borne
 
 Le geste transmis par Théodore Deguest est une chaîne complète de modélisation : partir d'une propriété cryptographique, construire la DDT, compresser sa relation en CNF, puis convertir l'optimisation en questions SAT falsifiables. La reproduction fraîche établit les minima R=1…6 et la frontière R=10 ; elle conserve aussi les limites d'attribution : le seuil R=15 est rapporté, les transitions DDT=4 sont les plus légères, et le résultat calculé concerne le **meilleur trail**, pas la somme d'un cluster.
 
-Le prolongement naturel serait de reproduire le seuil R=15 dans un run borné séparé, d'exporter des certificats DRAT/RUP, ou de formaliser la correction de l'encodage S-box dans un assistant de preuve. Ce seraient de nouvelles contributions CoursIA — pas des propriétés à attribuer rétrospectivement au projet étudiant.",,,,,,,,9b24a7b33ea70c07,,,,,,,,,,,,,,,
+Le prolongement naturel serait de reproduire le seuil R=15 dans un run borné séparé, d'exporter des certificats DRAT/RUP, ou de formaliser la correction de l'encodage S-box dans un assistant de preuve. Ce seraient de nouvelles contributions CoursIA — pas des propriétés à attribuer rétrospectivement au projet étudiant.",,,,,,,,5ce3971ecd89bd72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb,36dc407f,markdown,fr,fab37696e98bbee2,"# App-24 — Sparse index tracking
 ## Une recherche, deux lectures : du modèle vérifiable à l'épreuve QuantConnect
 
@@ -30627,7 +30627,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-CSharp.ipy
 
 *Marathon #4956 — parité .NET ⇄ Python. Voir EPIC #3801 (axe-2 SOTA).*
 ",,,,,,,,018e2c8db980dd61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-header,markdown,fr,310be9cff1b507b1,"# App-4 : Job-Shop Scheduling
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-header,markdown,fr,5c92d60ef6cb1139,"# App-4 : Job-Shop Scheduling
 
 **Navigation** : [<< App-3 NurseScheduling](App-03-NurseScheduling-Python.ipynb) | [Index](../README.md) | [App-5 Timetabling >>](App-05-Timetabling-Python.ipynb)
 
@@ -30647,7 +30647,7 @@ A la fin de ce notebook, vous saurez :
 6. **Etendre** le modèle au multi-objectif (makespan + retard)
 
 ### Prerequis
-- [Search-4 : Local Search](../Part1-Foundations/Search-04-LocalSearch.ipynb) (métaheuristiques)
+- [Search-4 : Local Search](../Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (métaheuristiques)
 - [CSP-3 : Advanced](../Part2-CSP/CSP-03-Advanced-Python.ipynb) (contraintes globales, OR-Tools)
 - Python : numpy, matplotlib
 
@@ -30669,7 +30669,7 @@ Ce qui est *ajoute* dans ce notebook par rapport au projet source :
 3. la **visualisation Gantt** des schedules (Section 5) qui rend lisible la difference entre strategies ;
 4. les **trois exercices** sur les variations realistes du JSSP (flexibility des machines, due dates, multi-objectif).
 
-L'enrichissement preserve l'integrite du modele CP-SAT du projet etudiant : aucun encodage de variable, aucune regle de precedence n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, visualisation, exercices), pas dans le *fond algorithmique*.",,,,,,,,310be9cff1b507b1,,,,,,,,,,,,,,,
+L'enrichissement preserve l'integrite du modele CP-SAT du projet etudiant : aucun encodage de variable, aucune regle de precedence n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, visualisation, exercices), pas dans le *fond algorithmique*.",,,,,,,,5c92d60ef6cb1139,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb,cell-imports-intro,markdown,fr,6bd588cf8e906caf,"***
 
 ## 0. Imports et configuration",,,,,,,,6bd588cf8e906caf,,,,,,,,,,,,,,,
@@ -33141,36 +33141,32 @@ On lit aussi le biais d'ordre dans les affectations : les cours les plus contrai
 3. Sur des instances plus contraintes, le glouton echouerait car il ne revient pas en arriere
 
 > **Conclusion** : pour obtenir une solution de qualité, il faut un solveur capable d'explorer l'espace de recherche et d'optimiser les critères souples.",,,,,,,,7ddc72ac76383737,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-section,markdown,fr,433be170090f4758,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-section,markdown,fr,5d9c45dc80478665,"***
 
 ## 4. Approche 2 : OR-Tools CP-SAT (~15 min)
 
-OR-Tools de Google fournit le solveur **CP-SAT** (Constraint Programming - Satisfiability), un des solveurs de contraintes les plus performants disponibles.
+OR-Tools de Google fournit le solveur **CP-SAT** (Constraint Programming - Satisfiability), un solveur de contraintes et d'optimisation.
 
 ### Modélisation
 
 Pour chaque cours $c$ :
-- **Variable** `course_slot[c]` $\in \{0, 1, \ldots, 19\}$ : creneau horaire
+- **Variable** `course_slot[c]` $\in \{0, 1, \ldots, 19\}$ : créneau horaire
 - **Variable** `course_room[c]` $\in \{0, 1, \ldots, 3\}$ : salle
 
 ### Contraintes dures
 
 | Contrainte | Formulation | Raison |
 |-----------|-------------|--------|
-| Capacité de la salle | Si `course_room[c] = r`, alors `capacity[r] >= students[c]` | Securite |
-| Equipement compatible | Si `course_room[c] = r`, equipement requis disponible | Fonctionnel |
-| Pas de double reservation salle | Si `course_room[c1] == course_room[c2]`, alors `course_slot[c1] != course_slot[c2]` | Physique |
-| Pas de double reservation enseignant | Si `teacher[c1] == teacher[c2]`, alors `course_slot[c1] != course_slot[c2]` | Humain |
+| Capacité de la salle | Si `course_room[c] = r`, alors `capacity[r] >= students[c]` | Sécurité |
+| Équipement compatible | Si `course_room[c] = r`, équipement requis disponible | Fonctionnel |
+| Pas de double réservation salle | Si `course_room[c1] == course_room[c2]`, alors `course_slot[c1] != course_slot[c2]` | Physique |
+| Pas de double réservation enseignant | Si `teacher[c1] == teacher[c2]`, alors `course_slot[c1] != course_slot[c2]` | Humain |
 
-### Contraintes souples (objectif)
+### Objectif effectivement modélisé
 
-On minimise une somme ponderee de penalites :
+Le code minimise **1 par cours placé l'après-midi**, plus **3 par paire de cours d'un même enseignant placée le même jour**. Cette seconde pénalité est une approximation : elle pénalise aussi deux cours consécutifs, même sans trou. Par exemple, deux cours à 8 h et 10 h le même jour coûtent 3, alors que le nombre de créneaux libres entre eux est nul.
 
-$$\text{Minimiser} \quad w_1 \cdot \text{trous\_enseignants} + w_2 \cdot \text{penalite\_apres-midi} + w_3 \cdot \text{desequilibre\_jours}$$
-
-### L'objectif en pratique
-
-Dans le code, les pénalités sont pondérées : **1** par cours d'après-midi, **3** par paire de cours d'un même enseignant le même jour (les trous). Ce choix traduit une préférence : éviter un trou coûte trois fois plus cher qu'éviter un après-midi. Modifier ces poids change la solution optimale sans toucher aux contraintes dures. Notez aussi la restriction de domaine : `course_room[c]` n'accepte que les salles compatibles (`model.add_allowed_assignments`) — la contrainte de capacité est posée dès la déclaration des variables, pas après.",,,,,,,,433be170090f4758,,,,,,,,,,,,,,,
+Ni le nombre exact de trous ni l'équilibre entre journées ne sont directement dans cet objectif ; ils sont mesurés séparément par `evaluate_schedule`. Modifier les poids peut changer la solution optimale sans changer les contraintes dures. Enfin, `course_room[c]` est restreinte aux salles compatibles par `model.add_allowed_assignments`.",,,,,,,,5d9c45dc80478665,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-model,code,fr,3208bf4f6f88aabc,"def solve_timetable_cpsat(time_limit_s=10.0, verbose=True):
     """"""Resout le probleme d'emploi du temps avec OR-Tools CP-SAT.
 
@@ -33345,27 +33341,21 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 
     cpsat_metrics = evaluate_schedule(cpsat_schedule)
     print_metrics(cpsat_metrics, label=""(CP-SAT)"")",,,,,,,,f6f47e8866d51dac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-interpretation,markdown,fr,7cc9f17a35280e60,"### Interpretation : solution CP-SAT
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-cpsat-interpretation,markdown,fr,7fee46f1ca2a0732,"### Interprétation : solution CP-SAT
 
 **Sortie obtenue** : la cellule de résolution affiche `Statut : OPTIMAL` en `41.3 ms` pour un `Objectif : 0.0`, et les métriques ci-dessous indiquent `Trous enseignants (total) : 0`, `Cours le matin : 100%`, `Equilibre des jours (std) : 1.50` et `Cours par jour : [2, 4, 2, 0, 0]` : la solution est répartie sur trois jours, sans trou.
 
 | Aspect | Glouton | CP-SAT | Commentaire |
 |--------|---------|--------|-------------|
-| Faisabilite | Oui | Oui (garanti si solution existe) | CP-SAT est complet |
-| Temps de calcul | 0.28 ms | 41.3 ms | Les deux sont rapides ici |
-| Optimisation souples | Non | Oui | Différence majeure |
-| Equilibre des jours | Mediocre | Bien meilleur | Grace a l'objectif |
-| Trous enseignants | Non minimises | Minimises | Grace aux penalites |
+| Faisabilité | Oui | Oui | Observée pour cette instance |
+| Temps de calcul | 0.28 ms | 41.3 ms | Mesures non moyennées |
+| Objectif | Aucun | 0.0 | Optimalité prouvée pour l'objectif codé |
+| Équilibre des jours | Écart-type 3.20 | Écart-type 1.50 | Mesuré, pas directement optimisé |
+| Trous enseignants | 1 | 0 | Mesurés, pas directement minimisés |
 
-**Points clés** :
-1. CP-SAT **garantit** de trouver une solution si elle existe (completude)
-2. Les contraintes souples sont modelisees comme un **objectif a minimiser**
-3. Le modèle separe clairement la structure (contraintes dures) de la qualité (objectif)
-4. Le temps de resolution reste faible grace aux techniques de propagation et d'elagage internes au solveur
+Le statut `OPTIMAL` certifie l'optimalité pour **l'objectif effectivement codé**, et non pour toutes les métriques. `FEASIBLE` désigne une solution réalisable sans preuve d'optimalité ; avec une limite de temps, le solveur peut aussi ne pas trouver de solution sans prouver l'infaisabilité. Les temps sont propres à cette exécution.
 
-Côté coûts, honnêtement : les temps imprimés (`0.28 ms` glouton, `41.3 ms` CP-SAT) sont machine-dépendants et non moyennés ; la grandeur qui fait foi est la qualité de la solution — objectif `0.0`, `0` trou, `100%` de cours le matin.
-
-> **Note technique** : CP-SAT utilise en interne une combinaison de backtracking, propagation de contraintes, et SAT solving (clause learning). C'est nettement plus sophistique que notre backtracking du CSP-1.",,,,,,,,7cc9f17a35280e60,,,,,,,,,,,,,,,
+> **Note technique** : CP-SAT combine notamment propagation de contraintes et techniques SAT ; le modèle sépare les contraintes dures de l'objectif à minimiser.",,,,,,,,7fee46f1ca2a0732,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-section,markdown,fr,b2c0fae3cb663451,"### Comparaison glouton vs CP-SAT
 
 Comparons les deux approches sur les métriques de qualité calculées par `evaluate_schedule` : trous enseignants, pourcentage de cours le matin, écart-type de la répartition par jour, utilisation des salles et temps de calcul.",,,,,,,,b2c0fae3cb663451,,,,,,,,,,,,,,,
@@ -33438,24 +33428,18 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
     print(f""{'Ecart-type jours':<25} {greedy_metrics['day_balance_std']:>12.2f} {cpsat_metrics['day_balance_std']:>12.2f}"")
     print(f""{'Temps (ms)':<25} {greedy_time:>12.2f} {cpsat_time:>12.1f}"")
     print(""="" * 55)",,,,,,,,439a4aaf09a70145,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-interpretation,markdown,fr,0011ccaeb1346653,"### Interpretation : comparaison des approches
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-comparison-interpretation,markdown,fr,31961b54810449df,"### Interprétation : comparaison des approches
 
 **Sortie obtenue** : le tableau comparatif affiche `Trous enseignants : 1` (glouton) contre `0` (CP-SAT), `% cours le matin : 75%` contre `100%`, `Ecart-type jours : 3.20` contre `1.50`, et `Temps (ms) : 0.28` contre `41.3`.
 
-| Critere | Glouton | CP-SAT | Gagnant |
-|---------|---------|--------|--------|
-| Rapidite | Quasi-instantane | Quelques ms | Glouton (leger) |
-| Optimalité | Non garantie | Optimale (ou prouvee proche) | CP-SAT |
-| Completude | Non (peut echouer) | Oui (trouve une solution si possible) | CP-SAT |
-| Facilite de modélisation | Simple (code iteratif) | Plus complexe (variables, contraintes) | Glouton |
-| Flexibilite | Difficile a adapter | Ajout de contraintes facile | CP-SAT |
+| Critère | Glouton | CP-SAT |
+|---------|---------|--------|
+| Temps observé | 0.28 ms | 41.3 ms |
+| Optimalité | Non garantie | Prouvée ici pour l'objectif codé |
+| Recherche | Peut échouer sans retour arrière | Avec une limite de temps, le statut indique ce qui a été établi |
+| Modélisation | Code itératif simple | Variables et contraintes explicites |
 
-**Points clés** :
-1. Le glouton est utile comme **baseline** ou pour obtenir une solution initiale rapide
-2. CP-SAT excelle des que l'on a des **contraintes souples** a optimiser
-3. Sur des instances plus grandes (50+ cours), le glouton echouerait tandis que CP-SAT resterait performant
-
-Le temps de calcul (`0.28 ms` contre `41.3 ms`) plaide pour le glouton : c'est le prix de l'optimalité — quelques dizaines de millisecondes de plus pour une solution sans trou et répartie sur trois jours. Les temps sont machine-dépendants, non moyennés.",,,,,,,,0011ccaeb1346653,,,,,,,,,,,,,,,
+Le glouton fournit une **baseline** rapide, tandis que CP-SAT permet d'exprimer un objectif. Ici, les trous et la répartition des jours sont des métriques d'évaluation : leur amélioration observée n'est pas une preuve qu'ils sont directement minimisés. Les temps sont machine-dépendants et non moyennés ; cette seule instance ne permet pas de prédire les performances sur une instance plus grande.",,,,,,,,31961b54810449df,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-minizinc-section,markdown,fr,f8277d838bc7281e,"***
 
 ## 5. Introduction a MiniZinc (optionnel) (~10 min)
@@ -33765,9 +33749,9 @@ if cpsat_schedule:
     visualize_room_utilization(cpsat_schedule,
                               title=""Occupation des salles (CP-SAT)"")
     plt.show()",,,,,,,,7c300c85288dd6a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-analysis-interpretation,markdown,fr,17d55dc5da4029a0,"### Interpretation : analyse de la solution
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-analysis-interpretation,markdown,fr,49e66707f9b05790,"### Interprétation : analyse de la solution
 
-**Vue enseignants** : chaque enseignant a un emploi du temps sans conflit. On verifie visuellement qu'aucun enseignant n'a deux cours au même creneau.
+**Vue enseignants** : chaque enseignant a un emploi du temps sans conflit. On vérifie visuellement qu'aucun enseignant n'a deux cours au même créneau.
 
 **Vue salles** : la heatmap montre le taux d'occupation de chaque salle, récapitulé par les métriques : `Amphi_A` 4 cours (20 %), `Salle_B` 1 cours (5 %), `Labo_C` 1 cours (5 %), `Labo_D` 2 cours (10 %).
 
@@ -33779,11 +33763,11 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 | Labo_D | 60 | Réseaux, Web | 2 cours (10 %) | Seul labo compatible pour Réseaux et Web |
 
 **Points clés** :
-1. Les contraintes d'equipement créent un **goulot d'etranglement** sur Labo_D (Réseaux et Web ne peuvent aller qu'a Labo_D, 2 cours pour 1 salle)
-2. Amphi_A est sous-utilise en proportion mais indispensable pour les gros effectifs
-3. L'equilibre des jours depend directement de l'objectif d'optimisation
+1. Les contraintes d'équipement créent un **goulot d'étranglement** sur Labo_D (Réseaux et Web ne peuvent aller qu'à Labo_D).
+2. Amphi_A est sous-utilisé en proportion mais indispensable pour les gros effectifs.
+3. L'équilibre des jours est mesuré sur la solution obtenue ; il n'est pas directement inclus dans l'objectif.
 
-La heatmap visualise la même matrice d'occupation : une case bleue par couple (salle, créneau) occupé, avec le taux d'utilisation rappelé à droite de chaque ligne.",,,,,,,,17d55dc5da4029a0,,,,,,,,,,,,,,,
+La heatmap visualise la même matrice d'occupation : une case bleue par couple (salle, créneau) occupé, avec le taux d'utilisation rappelé à droite de chaque ligne.",,,,,,,,49e66707f9b05790,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-exercises-section,markdown,fr,04aff7db702ea478,"***
 
 ## 7. Exercices
@@ -34057,7 +34041,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 #         model.add(course_slot[c1] != course_slot[c2])
 
 print(""Exercice 3 : a completer"")",,,,,,,,fba8014f198dbda5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-conclusion,markdown,fr,0a5643f7b40ca8a2,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cell-conclusion,markdown,fr,90541033bf796cff,"***
 
 ## Recapitulatif
 
@@ -34066,14 +34050,14 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 | Approche | Principe | Forces | Faiblesses |
 |----------|----------|--------|------------|
 | **Heuristique gloutonne** | Tri par contrainte + premier disponible | Rapide, simple a implementer | Pas d'optimalité, peut echouer |
-| **CP-SAT (OR-Tools)** | Variables + contraintes + objectif | Complet, optimal, flexible | Modélisation plus complexe |
+| **CP-SAT (OR-Tools)** | Variables + contraintes + objectif | Flexible, peut prouver l'optimalité | Modélisation plus complexe ; résultat dépendant du statut et du temps |
 | **MiniZinc** | Modélisation declarative | Concis, lisible, multi-solveurs | Necessite installation externe |
 
 ### Lecons clés
 
 1. **Separation dur/souple** : les contraintes dures definissent la faisabilite, les souples la qualité
 2. **Modélisation > algorithme** : bien modéliser le problème est souvent plus important que le choix de l'algorithme
-3. **Solveurs industriels** : CP-SAT peut traiter des instances avec des centaines de cours en quelques secondes
+3. **Statut et échelle** : la preuve d'optimalité porte sur l'objectif modélisé ; les performances sur une grande instance restent à mesurer
 4. **Declaratif vs imperatif** : MiniZinc permet de prototyper rapidement, CP-SAT s'integre mieux dans une application
 
 ### Applications reelles
@@ -34096,7 +34080,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-Python.ipynb,cel
 - Lewis, R. *A Guide to Graph Colouring: Algorithms and Applications*, Springer, 2021
 - Schaerf, A. *A Survey of Automated Timetabling*, Artificial Intelligence Review, 1999
 - Google OR-Tools : https://developers.google.com/optimization
-- MiniZinc : https://www.minizinc.org/",,,,,,,,0a5643f7b40ca8a2,,,,,,,,,,,,,,,
+- MiniZinc : https://www.minizinc.org/",,,,,,,,90541033bf796cff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-CSharp.ipynb,f9b04a05,markdown,fr,f336c995df8f3fa1,"# App-6 - Demineur (C#) : CSP, probabilites et NP-completude
 
 > **Jumeau C#** du notebook [App-06-Minesweeper-Python.ipynb](App-06-Minesweeper-Python.ipynb).
@@ -34910,53 +34894,7 @@ CSP devient-il plus déterminant sur les grands plateaux ?
 - Twin Python : [App-06-Minesweeper-Python.ipynb](App-06-Minesweeper-Python.ipynb).
 - Marathon parité : #4956.
 ",,,,,,,,405d732b8dfb4a7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,deb2baa1,code,fr,d8cfd07b7b0f3965,"# Parameters
-BATCH_MODE = ""true""
-",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-00,markdown,fr,5049fc0bc24dc6a0,"# App-6 - Demineur : CSP, Probabilites et NP-completude
-
-**Navigation** : [<< App-5 Timetabling](App-5-Timetabling.ipynb) | [Index](../README.md) | [App-7 Wordle >>](App-7-Wordle.ipynb)
-
-## Objectifs d'apprentissage
-
-A la fin de ce notebook, vous saurez :
-1. **Modeliser** le Demineur comme un problème de satisfaction de contraintes (CSP)
-2. **Implementer** un solveur par règles simples pour les cas non ambigus
-3. **Construire** un solveur CSP qui enumere les solutions et deduit les cellules sures/minees
-4. **Etendre** le solveur avec un raisonnement probabiliste pour les cas ambigus
-5. **Comparer** les trois approches en termes de taux de victoire et de performance
-
-### Prerequis
-- Python 3.10+, numpy, matplotlib
-- `python-constraint` (CSP)
-- Notions de CSP (CSP-1 et CSP-2)
-
-### Duree estimee : 50 minutes
-
-## Hommage a un travail etudiant
-
-Ce notebook distille le projet **RDER-minesweeper** (groupe informel) du cours EPITA SCIA *Programmation par Contraintes* 2025, realise par **Erwin Rodrigues** ([ErwinGoneMad](https://github.com/ErwinGoneMad)) et **Dane De Bastos** (**Dane De Bastos** (login GitHub non disponible)) : [repertoire source](https://github.com/jsboigeEpita/2025-Epita-Programmation-par-Contraintes/tree/main/RDER-minesweeper), commit `b1a275d`, licence non specifiee (utilisee avec attribution, conformement a la confirmation user 2026-09-15).
-
-Le projet etudiant couvre deja l'essentiel de ce que ce notebook reprend :
-
-- la **preuve NP-completude du Demineur** par reduction depuis 3-SAT (leur `Presentation.pptx` developpe le schema classique case = variable, regles locales = clauses) ;
-- le **solveur CSP** (`csp_solver.py`) qui enumere les configurations coherentes pour chaque case donnee ;
-- le **generateur de grilles** (`generate_minesweeper.py`, `generate_grid.py`) qui produit des instances parametrees.
-
-A noter qu'il existe aussi dans le meme depot parent deux autres projets sur le meme sujet :
-
-- [groupe87-demineur](https://github.com/jsboigeEpita/2025-Epita-Programmation-par-Contraintes/tree/main/groupe87-demineur) (Rayan Drissi et co-auteurs du **Groupe 87, Sujet 11**) -- variante avec selection de difficulte ;
-- [minesweep-csp](https://github.com/jsboigeEpita/2025-Epita-Programmation-par-Contraintes/tree/main/minesweep-csp) (Armand Blin, fork `aygoun/2025-Epita-Programmation-par-Contraintes`) -- variante avec frontend React et benchmarks.
-
-Ce qui est *ajoute* dans ce notebook par rapport au projet source :
-
-1. la **decomposition pedagogique progressive** : solveur par regles simples (Section 2), puis solveur CSP (Section 3), puis integration probabiliste (Section 4) ;
-2. la **preuve NP-completude detaillee** dans le notebook lui-meme (Section 5), alors que le projet source la delgue a une presentation PowerPoint externe ;
-3. la **comparaison des trois approches** (regles / CSP / probabilites) sur les memes instances (Section 6) ;
-4. les **trois exercices** sur les variations realistes (difficulte variable, prise en compte des drapeaux, solveur multi-strategies).
-
-L'enrichissement preserve l'integrite du solveur CSP du projet etudiant : aucune regle de coherence, aucune formule de generation n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, preuve integree, comparaison), pas dans le *fond algorithmique*.",,,,,,,,5049fc0bc24dc6a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-01,markdown,fr,a8fd74884e0029b1,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-01,markdown,fr,a8fd74884e0029b1,"***
 
 ## 1. Introduction : le Demineur comme problème de contraintes (~5 min)
 
@@ -34995,7 +34933,7 @@ Nous allons construire trois solveurs de complexite croissante :
 | Règles simples | Deductions déterministes locales | Cas triviaux |
 | CSP complet | Enumeration des solutions, cellules forcees | Cas ambigus localement |
 | CSP + Probabilites | Comptage de solutions, choix optimal | Quand aucune cellule n'est forcee |",,,,,,,,a8fd74884e0029b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-02,code,fr,9489018394de513e,"# Imports pour tout le notebook
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-02,code,fr,9489018394de513e,"# Imports pour tout le notebook
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -35021,7 +34959,7 @@ random.seed(42)
 np.random.seed(42)
 
 print(""Imports OK"")",,,,,,,,9489018394de513e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-03,markdown,fr,c35827c6d39b8387,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-03,markdown,fr,c35827c6d39b8387,"***
 
 ## 2. Representation du plateau (~5 min)
 
@@ -35033,7 +34971,7 @@ Avant de resoudre le Demineur, nous devons le representer. Le plateau est une gr
 | Sure (indice 0-8) | Cache / Revelee | Cellule sure avec nombre de mines voisines |
 
 Nous implementons une classe `MinesweeperBoard` qui gere la generation du plateau et la revelation des cellules.",,,,,,,,c35827c6d39b8387,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-04,code,fr,59f112a9742d0e9b,"class MinesweeperBoard:
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-04,code,fr,59f112a9742d0e9b,"class MinesweeperBoard:
     """"""Plateau de Demineur avec generation, revelation et visualisation.
 
     Attributs:
@@ -35161,14 +35099,14 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-04,cod
         return board
 
 print(""Classe MinesweeperBoard definie."")",,,,,,,,59f112a9742d0e9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-05,markdown,fr,25f0c555697cb83f,"### Visualisation du plateau
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-05,markdown,fr,25f0c555697cb83f,"### Visualisation du plateau
 
 La fonction suivante dessine le plateau avec un code couleur clair :
 - Gris : cellule cachee
 - Blanc avec chiffre : cellule revelee
 - Rouge avec drapeau : cellule marquee comme mine
 - Noir (game over) : mine revelee",,,,,,,,25f0c555697cb83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-06,code,fr,d94f49c6b6d8c99d,"# Couleurs pour les chiffres du demineur (convention classique)
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-06,code,fr,d94f49c6b6d8c99d,"# Couleurs pour les chiffres du demineur (convention classique)
 NUMBER_COLORS = {
     0: '#CCCCCC', 1: '#0000FF', 2: '#008000', 3: '#FF0000',
     4: '#000080', 5: '#800000', 6: '#008080', 7: '#000000', 8: '#808080'
@@ -35247,8 +35185,8 @@ def draw_board(board, title=""Demineur"", show_mines=False,
 
 
 print(""Fonction draw_board definie."")",,,,,,,,d94f49c6b6d8c99d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-07,markdown,fr,e9e7d7b2c0e9d5fb,Creons un plateau 8x8 avec 10 mines et simulons un premier clic pour reveler quelques cellules.,,,,,,,,e9e7d7b2c0e9d5fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-08,code,fr,4848248e6feadd5f,"# Creer un plateau avec premier clic garanti sur
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-07,markdown,fr,e9e7d7b2c0e9d5fb,Creons un plateau 8x8 avec 10 mines et simulons un premier clic pour reveler quelques cellules.,,,,,,,,e9e7d7b2c0e9d5fb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-08,code,fr,4848248e6feadd5f,"# Creer un plateau avec premier clic garanti sur
 # Prong B: seed choisie pour que le solveur par regles STALLE et laisse
 # une frontiere non-triviale au CSP (sinon le CSP n'a rien a deduire).
 random.seed(1)
@@ -35268,21 +35206,7 @@ plt.show()
 # Visualiser avec les mines (pour reference)
 fig = draw_board(board, title=""Plateau complet (mines revelees)"", show_mines=True)
 plt.show()",,,,,,,,4848248e6feadd5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-09,markdown,fr,f33548c2a58f7c67,"### Interpretation : representation du plateau
-
-**Sortie obtenue** : deux vues du même plateau -- la vue du joueur (cellules cachees en gris) et la vue complete avec les mines.
-
-| Élément | Signification |
-|---------|---------------|
-| Chiffre colore | Nombre de mines dans les 8 voisines |
-| Gris uni | Cellule non revelee (inconnue) |
-| X (vue complete) | Position d'une mine |
-
-**Points cles** :
-1. Le premier clic avec `safe_cell` garantit que ni la cellule cliquee ni ses voisines ne contiennent de mine -- c'est le comportement standard du jeu
-2. Les cellules affichant 0 declenchent une revelation en cascade de leurs voisines
-3. La frontiere entre cellules revelees et cachees constitue notre zone de travail pour le solveur",,,,,,,,f33548c2a58f7c67,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-10,markdown,fr,25da01bd31f1c6ca,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-10,markdown,fr,25da01bd31f1c6ca,"***
 
 ## 3. Approche 1 : solveur par règles simples (~8 min)
 
@@ -35301,7 +35225,7 @@ Si une cellule revelee affiche $n$ et a déjà $n$ voisines marquees, alors tout
 $$\text{flagged\_count}(i,j) = n_{i,j} \implies \text{reveler toutes les inconnues}$$
 
 Ces deux règles suffisent pour les configurations simples, mais echouent sur les cas ambigus.",,,,,,,,25da01bd31f1c6ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-11,code,fr,fbd571cf32ad37db,"class RuleBasedSolver:
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-11,code,fr,fbd571cf32ad37db,"class RuleBasedSolver:
     """"""Solveur par regles simples (deductions locales).
 
     Applique iterativement les regles 1 et 2 jusqu'a
@@ -35361,8 +35285,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-11,cod
 
 
 print(""Classe RuleBasedSolver definie."")",,,,,,,,fbd571cf32ad37db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-12,markdown,fr,b3961485583bad18,Testons le solveur par règles sur notre plateau d'exemple.,,,,,,,,b3961485583bad18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-13,code,fr,a0043e91fa39d795,"# Copier le plateau pour tester le solveur par regles
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-12,markdown,fr,b3961485583bad18,Testons le solveur par règles sur notre plateau d'exemple.,,,,,,,,b3961485583bad18,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-13,code,fr,a0043e91fa39d795,"# Copier le plateau pour tester le solveur par regles
 board_rules = board.copy()
 solver_rules = RuleBasedSolver(board_rules)
 
@@ -35393,23 +35317,7 @@ fig = draw_board(board_rules,
                  title=f""Apres solveur par regles ({len(solver_rules.moves_log)} coups)"",
                  show_mines=True)
 plt.show()",,,,,,,,a0043e91fa39d795,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-14,markdown,fr,4dc4b417246e2b50,"### Interpretation : solveur par règles
-
-**Sortie obtenue** : le solveur par règles a effectue des deductions locales en quelques itérations.
-
-| Mesure | Valeur | Commentaire |
-|--------|--------|-------------|
-| Itérations | Typiquement 3-8 | Convergence rapide |
-| Cellules resolues | Variable | Depend de la configuration |
-| Cellules restantes | >0 en general | Les cas ambigus ne sont pas resolus |
-
-**Points cles** :
-1. Les règles simples sont **rapides** (temps constant par cellule par itération) et **sures** (pas de risque d'erreur)
-2. Elles se bloquent quand aucune cellule n'est localement determinee -- c'est la **frontiere du raisonnement local**
-3. En pratique, elles resolvent environ 30 a 50% des decisions sur un plateau 8x8 typique
-
-> **Limite fondamentale** : les règles ne combinent pas les contraintes de plusieurs cellules revelees. Le CSP va combler cette lacune.",,,,,,,,4dc4b417246e2b50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-15,markdown,fr,8c1b0309582a41c7,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-15,markdown,fr,8c1b0309582a41c7,"***
 
 ## 4. Approche 2 : solveur CSP (~12 min)
 
@@ -35435,7 +35343,7 @@ Les règles simples ne deduisent rien (chaque `1` a 2 ou 3 voisines inconnues). 
 ### Optimisation : travailler sur la frontiere
 
 Pour eviter d'enumerer les solutions sur toute la grille, nous ne considerons que les cellules inconnues **adjacentes a au moins une cellule revelee**. Les cellules completement isolees ne sont pas contraintes localement.",,,,,,,,8c1b0309582a41c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-16,code,fr,8c692713dd86dda1,"class CSPSolver:
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-16,code,fr,8c692713dd86dda1,"class CSPSolver:
     """"""Solveur CSP pour le Demineur.
 
     Utilise python-constraint pour enumerer les solutions
@@ -35555,8 +35463,8 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-16,cod
 
 
 print(""Classe CSPSolver definie."")",,,,,,,,8c692713dd86dda1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-17,markdown,fr,17df666abe0fc570,Testons le solveur CSP sur le plateau après que le solveur par règles s'est bloque.,,,,,,,,17df666abe0fc570,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-18,code,fr,c46437b7f4a59102,"# Partir du plateau deja partiellement resolu par les regles
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-17,markdown,fr,17df666abe0fc570,Testons le solveur CSP sur le plateau après que le solveur par règles s'est bloque.,,,,,,,,17df666abe0fc570,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-18,code,fr,c46437b7f4a59102,"# Partir du plateau deja partiellement resolu par les regles
 board_csp = board_rules.copy()
 csp_solver = CSPSolver(board_csp)
 
@@ -35590,27 +35498,10 @@ fig = draw_board(board_csp,
                  highlight_safe=safe_cells,
                  highlight_mines=mine_cells)
 plt.show()",,,,,,,,c46437b7f4a59102,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-19,markdown,fr,4e2708d2b66f446a,"### Interpretation : deductions CSP
-
-**Sortie obtenue** : le CSP a enumere toutes les solutions compatibles avec les contraintes visibles et a identifie les cellules determinees.
-
-| Mesure | Valeur | Signification |
-|--------|--------|---------------|
-| Variables | Cellules de la frontiere | Seules les cellules adjacentes aux revelees |
-| Solutions | Variable | Nombre de placements de mines compatibles |
-| Cellules deduites | Forcees dans toutes les solutions | Certitude absolue |
-| Non determinees | Valeur différente selon les solutions | Necessite un choix |
-
-**Points cles** :
-1. Le CSP combine les contraintes de **plusieurs** cellules revelees, ce qui lui permet de deduire des cellules que les règles simples ne voient pas
-2. L'enumeration des solutions est **exacte** : si une cellule est dite sure, elle l'est avec certitude
-3. Le cout est l'enumeration exhaustive, qui peut etre exponentielle dans le pire cas
-
-> **NP-completude en action** : le nombre de solutions peut exploser exponentiellement avec la taille de la frontiere. Sur un plateau 16x16, la frontiere peut contenir 30+ cellules, rendant l'enumeration couteuse.",,,,,,,,4e2708d2b66f446a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-20,markdown,fr,05dec2da1d438fdf,"### Application des deductions CSP
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-20,markdown,fr,05dec2da1d438fdf,"### Application des deductions CSP
 
 Appliquons les deductions du CSP au plateau, puis relançons les règles simples pour propager les consequences.",,,,,,,,05dec2da1d438fdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-21,code,fr,80deb12f8d717e15,"# Appliquer les deductions CSP
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-21,code,fr,80deb12f8d717e15,"# Appliquer les deductions CSP
 for cell in mine_cells:
     board_csp.flag(*cell)
 for cell in safe_cells:
@@ -35634,7 +35525,7 @@ fig = draw_board(board_csp,
                  title=f""Apres CSP + regles ({unknown} inconnues restantes)"",
                  show_mines=True)
 plt.show()",,,,,,,,80deb12f8d717e15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-22,markdown,fr,5f016e0c70b43d5c,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-22,markdown,fr,5f016e0c70b43d5c,"***
 
 ## 5. Approche 3 : extension probabiliste (~10 min)
 
@@ -35653,7 +35544,7 @@ On choisit alors la cellule avec la **plus faible probabilite de mine** pour la 
 Les cellules completement isolees (non adjacentes a une cellule revelee) ne sont pas dans le CSP. Pour elles, la probabilite est calculee a partir du nombre de mines restantes et du nombre de cellules hors frontiere :
 
 $$P(\text{mine}_{\text{isolee}}) = \frac{\text{mines non attribuees}}{\text{cellules hors frontiere}}$$",,,,,,,,5f016e0c70b43d5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-23,code,fr,1d93e8eba898859b,"class ProbabilisticSolver:
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-23,code,fr,1d93e8eba898859b,"class ProbabilisticSolver:
     """"""Solveur combinant regles, CSP et probabilites.
 
     Strategie :
@@ -35754,64 +35645,13 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-23,cod
 
 
 print(""Classe ProbabilisticSolver definie."")",,,,,,,,1d93e8eba898859b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-24,markdown,fr,814fb7f012480c91,"### Simulation d'une partie complete
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-24,markdown,fr,814fb7f012480c91,"### Simulation d'une partie complete
 
 Jouons une partie complete avec le solveur probabiliste et observons les decisions prises.",,,,,,,,814fb7f012480c91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-25,code,fr,2713403fb3f9e1f7,"# Nouvelle partie pour le solveur probabiliste
-random.seed(123)
-np.random.seed(123)
-board_prob = MinesweeperBoard(rows=8, cols=8, n_mines=10, safe_cell=(4, 4))
-board_prob.reveal(4, 4)
-
-solver_prob = ProbabilisticSolver(board_prob)
-
-start = time.time()
-won = solver_prob.play_game(verbose=True)
-elapsed = (time.time() - start) * 1000
-
-print(""\nResultat de la partie"")
-print(""="" * 50)
-print(f""Issue               : {'VICTOIRE' if won else 'DEFAITE'}"")
-print(f""Temps total         : {elapsed:.1f} ms"")
-print(f""Decisions par regles: {solver_prob.decisions['rules']}"")
-print(f""Decisions par CSP   : {solver_prob.decisions['csp']}"")
-print(f""Devinettes (guess)  : {solver_prob.decisions['guess']}"")
-total_decisions = sum(solver_prob.decisions.values())
-if total_decisions > 0:
-    print(f""\nRepartition :"")
-    for method, count in solver_prob.decisions.items():
-        pct = count / total_decisions * 100
-        print(f""  {method:<8}: {count:>3} ({pct:.0f}%)"")
-
-if solver_prob.guesses_log:
-    print(f""\nDevinettes effectuees :"")
-    for cell, prob in solver_prob.guesses_log:
-        result = ""mine !"" if cell in board_prob.mines else ""sure""
-        print(f""  {cell} -> P(mine)={prob:.1%} -> {result}"")
-
-fig = draw_board(board_prob,
-                 title=f""Partie {'GAGNEE' if won else 'PERDUE'}"",
-                 show_mines=True)
-plt.show()",,,,,,,,2713403fb3f9e1f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-26,markdown,fr,11c6299582b70d61,"### Interpretation : partie complete avec solveur probabiliste
-
-**Sortie obtenue** : le solveur a joue une partie complete en combinant les trois niveaux de raisonnement.
-
-| Méthode | Decisions | Rôle |
-|---------|-----------|------|
-| Règles simples | Majorite des decisions | Deductions locales gratuites |
-| CSP | Complement significatif | Deductions globales exactes |
-| Devinettes | Quelques-unes | Choix sous incertitude |
-
-**Points cles** :
-1. La grande majorite des decisions sont prises par les **règles simples**, qui sont instantanees
-2. Le **CSP** intervient quand les règles se bloquent et resout les cas ambigus localement mais determines globalement
-3. Les **devinettes** sont rares mais inevitables (le Demineur est NP-complet, certaines configurations sont intrinsequement ambigues)
-4. Chaque devinette est faite de maniere **optimale** : on choisit la cellule la moins risquee",,,,,,,,11c6299582b70d61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-27,markdown,fr,ceb011d026e7099e,"### Visualisation des probabilites
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-27,markdown,fr,ceb011d026e7099e,"### Visualisation des probabilites
 
 Repartons d'un plateau neuf et regardons les probabilites calculees par le CSP pour les cellules encore indeterminees (lorsqu'il en reste apres les deductions sures).",,,,,,,,ceb011d026e7099e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-28,code,fr,4dcda3999ad86f40,"# Creer un plateau et avancer jusqu'au premier blocage
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-28,code,fr,4dcda3999ad86f40,"# Creer un plateau et avancer jusqu'au premier blocage
 random.seed(77)
 np.random.seed(77)
 board_viz = MinesweeperBoard(rows=8, cols=8, n_mines=10, safe_cell=(3, 3))
@@ -35865,7 +35705,7 @@ else:
     print(""Toutes les cellules ont ete determinees par le CSP."")
     fig = draw_board(board_viz, title=""Plateau entierement resolu par le CSP"")
     plt.show()",,,,,,,,4dcda3999ad86f40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-29,markdown,fr,30a86ab0a4d636d2,"### Interpretation : carte de probabilites
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-29,markdown,fr,30a86ab0a4d636d2,"### Interpretation : carte de probabilites
 
 **Sortie obtenue** : sur ce tirage (graine 77), le CSP a determine toutes les cellules -- le plateau est entierement resolu, aucune carte de probabilites n'est donc a afficher. La grille de lecture ci-dessous reste valable des qu'il reste des cellules indeterminees.
 
@@ -35880,7 +35720,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-29,mar
 1. Les probabilites sont **exactes** (calculees par enumeration complete)
 2. Le solveur choisit toujours la cellule a **0%** si elle existe, puis la plus faible probabilite sinon
 3. Les probabilites dependent des solutions **globales** du CSP, pas seulement des voisins locaux",,,,,,,,30a86ab0a4d636d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-30,markdown,fr,bc3c99e10a5e0838,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-30,markdown,fr,bc3c99e10a5e0838,"***
 
 ## 6. Analyse des performances (~7 min)
 
@@ -35892,7 +35732,7 @@ Comparons les trois approches sur un grand nombre de parties pour mesurer leur t
 - Plateau 8x8 avec 10 mines (difficulte standard ""debutant"")
 - Premier clic garanti sur (4, 4)
 - Même sequence aleatoire pour toutes les approches",,,,,,,,bc3c99e10a5e0838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-31,code,fr,05ad276d83799d6f,"def play_rule_only(board):
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-31,code,fr,05ad276d83799d6f,"def play_rule_only(board):
     """"""Joue une partie avec les regles simples uniquement.
 
     Quand les regles se bloquent, choisit une cellule aleatoire.
@@ -35975,8 +35815,8 @@ def play_probabilistic(board):
 
 
 print(""Fonctions de simulation definies."")",,,,,,,,05ad276d83799d6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,f9cg0uqgn9b,markdown,fr,19add464c8d6c42c,Lançons le benchmark sur 100 parties pour chaque approche. L'exécution peut prendre quelques secondes.,,,,,,,,19add464c8d6c42c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-32,code,fr,fa4df449633de545,"# Benchmark sur 100 parties
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,f9cg0uqgn9b,markdown,fr,19add464c8d6c42c,Lançons le benchmark sur 100 parties pour chaque approche. L'exécution peut prendre quelques secondes.,,,,,,,,19add464c8d6c42c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-32,code,fr,fa4df449633de545,"# Benchmark sur 100 parties
 N_GAMES = 100
 ROWS, COLS, MINES = 8, 8, 10
 
@@ -36028,8 +35868,8 @@ for name, play_func in approaches:
     print(f""  Temps moyen : {avg_time:.1f} ms"")
     print(f""  Decisions : {dict(total_decisions)}"")
     print()",,,,,,,,fa4df449633de545,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-33,markdown,fr,7d35dad8949ddac6,### Tableau comparatif et visualisation,,,,,,,,7d35dad8949ddac6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-34,code,fr,92c821c2c0d507af,"# Tableau comparatif
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-33,markdown,fr,7d35dad8949ddac6,### Tableau comparatif et visualisation,,,,,,,,7d35dad8949ddac6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-34,code,fr,92c821c2c0d507af,"# Tableau comparatif
 print(""Comparaison des approches - Demineur 8x8, 10 mines"")
 print(""="" * 65)
 print(f""{'Approche':<30} {'Victoires':>10} {'Taux':>8} {'Temps (ms)':>12}"")
@@ -36067,31 +35907,10 @@ plt.suptitle(f'Benchmark des solveurs de Demineur ({ROWS}x{COLS}, {MINES} mines,
              fontsize=13, fontweight='bold')
 plt.tight_layout()
 plt.show()",,,,,,,,92c821c2c0d507af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-35,markdown,fr,b184dc1753bb6c0d,"### Interpretation : comparaison des approches
-
-**Sortie obtenue** : le tableau et les graphiques montrent les performances des trois approches.
-
-| Approche | Taux de victoire | Temps moyen | Compromis |
-|----------|-----------------|-------------|----------|
-| Regles + aleatoire | ~75% | runtime *machine-dep* | Simplement des deductions locales |
-| Regles + CSP + aleatoire | ~89% | runtime *machine-dep* | Deductions globales mais choix aleatoire |
-| Regles + CSP + probabilites | ~87% | runtime *machine-dep* | Choix optimal sous incertitude |
-
-> **Note methodologique -- separation structurel / machine-dep** : la colonne **Taux de victoire** est un **invariant algorithmique** (resultat solveur sur echantillon, deterministic sur instance fixee). En revanche, la colonne **Temps moyen** est **machine-dep** (CPU, charge systeme, version Python, GC, taille de l'echantillon) et **ne survit pas** a une re-execution sur une autre machine. Pour observer vos propres timings, executez la cellule de calcul ci-dessous (la cellule de benchmark mesure `time.time()` sur N parties).
-
-**Points cles** :
-1. Le **CSP** apporte un gain significatif par rapport aux regles seules, en deduisant des cellules que le raisonnement local ne voit pas
-2. Sur cet echantillon, le solveur **probabiliste** (87%) ne surperforme pas le choix aleatoire couple au CSP (89%) : sur une grille 8x8/10 mines, l'ecart reste dans le bruit d'echantillonnage, et le gain des probabilites apparait surtout sur des instances plus contraintes
-3. Le **cout** du CSP (enumeration des solutions) est visible dans le temps moyen (runtime *machine-dep* pour les regles + CSP vs runtime *machine-dep* pour les regles seules), mais reste acceptable sur 8x8 (l'ordre de grandeur depend de la machine, mais la superiorite structurelle du CSP est stable)
-4. Meme le meilleur solveur ne gagne pas 100% du temps : certaines configurations du Demineur sont **fondamentalement ambigues** (consequence de la NP-completude)
-
-> **A retenir** : le triplet regles/CSP/probabilites illustre une strategie generale en IA -- commencer par les methodes les moins couteuses, puis monter en puissance si necessaire.
-
-",,,,,,,,b184dc1753bb6c0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-36,markdown,fr,314ffbed843c2c29,"### Replay d'une partie (étape par étape)
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-36,markdown,fr,314ffbed843c2c29,"### Replay d'une partie (étape par étape)
 
 Visualisons les étapes cles d'une partie pour mieux comprendre le comportement du solveur.",,,,,,,,314ffbed843c2c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-37,code,fr,018f6ec2db21e741,"# Replay d'une partie avec snapshots
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-37,code,fr,018f6ec2db21e741,"# Replay d'une partie avec snapshots
 random.seed(42)
 np.random.seed(42)
 board_replay = MinesweeperBoard(8, 8, 10, safe_cell=(4, 4))
@@ -36210,7 +36029,7 @@ plt.show()
 
 print(f""\nIssue : {'VICTOIRE' if board_replay.won else 'DEFAITE'}"")
 print(f""Etapes totales : {len(snapshots)}"")",,,,,,,,018f6ec2db21e741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-38,markdown,fr,2e3dad01b2f14dd4,"### Interpretation : replay de partie
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-38,markdown,fr,2e3dad01b2f14dd4,"### Interpretation : replay de partie
 
 **Sortie obtenue** : la sequence d'étapes montre la progression du solveur.
 
@@ -36221,7 +36040,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-38,mar
 4. Les devinettes sont rares mais chaque erreur est fatale
 
 > **Lien avec la NP-completude** : même avec un solveur parfait, certaines configurations exigent une devinette. La probabilite de succes depend de la densite de mines et de la taille du plateau.",,,,,,,,2e3dad01b2f14dd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-39,markdown,fr,76aeaf1e7ad1af07,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-39,markdown,fr,76aeaf1e7ad1af07,"***
 
 ## 7. Exemple guide
 
@@ -36230,7 +36049,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-39,mar
 **Enonce** : dans le solveur CSP, les contraintes sont posees independamment pour chaque cellule revelee. Cependant, on peut renforcer le modèle en ajoutant une **contrainte globale** : le nombre total de mines dans la grille est connu.
 
 Implementez cette contrainte globale dans `CSPSolver.build_csp()` et mesurez l'impact sur le nombre de solutions et le taux de victoire.",,,,,,,,76aeaf1e7ad1af07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,e6a64f44,code,fr,efa0615853a2ad12,"# Exemple resolu : solveur CSP avec contrainte globale
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,e6a64f44,code,fr,efa0615853a2ad12,"# Exemple resolu : solveur CSP avec contrainte globale
 
 class EnhancedCSPSolver(CSPSolver):
     def build_csp(self):
@@ -36293,7 +36112,7 @@ print(""\nResultats :"")
 print(f""Taux de victoire (Standard) : {wins_std/N_GAMES_EX1:.1%}"")
 print(f""Taux de victoire (Enhanced) : {wins_enhanced/N_GAMES_EX1:.1%}"")
 ",,,,,,,,efa0615853a2ad12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,300af637,markdown,fr,4cb7f64316050550,"### Exercice 1b : comptage total des mines
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,300af637,markdown,fr,4cb7f64316050550,"### Exercice 1b : comptage total des mines
 
 **Enonce** : au lieu d'ajouter une contrainte `ExactSumConstraint` quand toute
 la frontiere est couverte, ajoutez systematiquement une contrainte sur le
@@ -36305,7 +36124,7 @@ hors frontiere), des le premier appel a `build_csp`.
 2. Ajoutez une contrainte `ExactSumConstraint` sur toutes les variables inconnues
 3. Lancez le même benchmark que l'exemple et comparez les taux de victoire
 ",,,,,,,,4cb7f64316050550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,475850e5,code,fr,dc9b3e5c2a7b48b9,"# Exercice 1b : contrainte globale systematique
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,475850e5,code,fr,dc9b3e5c2a7b48b9,"# Exercice 1b : contrainte globale systematique
 
 # TODO: creez la classe GlobalMineCountSolver et lancez le benchmark
 # Indice : ajoutez ExactSumConstraint sur toutes les variables inconnues,
@@ -36314,12 +36133,12 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,475850e5,co
 # Votre code ici
 print(""Exercice a completer"")
 ",,,,,,,,dc9b3e5c2a7b48b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-42,markdown,fr,e77d1eea8f9d01b7,"### Exemple guide 2 : garantie du premier clic
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-42,markdown,fr,e77d1eea8f9d01b7,"### Exemple guide 2 : garantie du premier clic
 
 **Enonce** : dans notre implementation, `safe_cell` empeche de placer des mines sur la cellule cliquee et ses voisines. Mais certains jeux ne generent les mines qu'**après** le premier clic.
 
 Modifiez `MinesweeperBoard` pour supporter une generation differee : le plateau est créé vide, et les mines ne sont placees qu'au premier appel a `reveal()`, en excluant la cellule cliquee et ses voisines.",,,,,,,,e77d1eea8f9d01b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,bfe73ad6,code,fr,501ac348cd6fb8ee,"# Exemple resolu : generation differee des mines
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,bfe73ad6,code,fr,501ac348cd6fb8ee,"# Exemple resolu : generation differee des mines
 
 class LazyMinesweeperBoard(MinesweeperBoard):
     def __init__(self, rows=8, cols=8, n_mines=10):
@@ -36371,7 +36190,7 @@ print(""Apres reveal :"", len(board_lazy.mines), ""mines"")
 draw_board(board_lazy, title=""Generation differee (clic en 0,0)"")
 plt.show()
 ",,,,,,,,501ac348cd6fb8ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,6d9daad3,markdown,fr,b9421559d67b545a,"### Exercice 2b : zone de securite configurable
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,6d9daad3,markdown,fr,b9421559d67b545a,"### Exercice 2b : zone de securite configurable
 
 **Enonce** : modifiez `MinesweeperBoard` pour que la zone de securite lors du
 premier clic soit configurable : au lieu d'exclure les 8 voisins, l'utilisateur
@@ -36384,7 +36203,7 @@ choisit le rayon d'exclusion.
    le rayon donne
 3. Testez avec `safe_radius=2` sur une grille 10x10, 15 mines, premier clic en (5,5)
 ",,,,,,,,b9421559d67b545a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,1001739b,code,fr,1758cbf03ba16f51,"# Exercice 2b : zone de securite configurable
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,1001739b,code,fr,1758cbf03ba16f51,"# Exercice 2b : zone de securite configurable
 
 # TODO: creez la classe ConfigurableSafeBoard avec safe_radius
 # Indice : get_neighbors fonctionne en rayon 1,
@@ -36393,7 +36212,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,1001739b,co
 # Votre code ici
 print(""Exercice a completer"")
 ",,,,,,,,1758cbf03ba16f51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-45,markdown,fr,0d270cc4bba6441d,"### Exemple guide 3 : scalabilite sur 16x16
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-45,markdown,fr,0d270cc4bba6441d,"### Exemple guide 3 : scalabilite sur 16x16
 
 **Enonce** : testez le solveur probabiliste sur un plateau 16x16 avec 40 mines (difficulte ""intermediaire"" standard). Mesurez :
 - Le taux de victoire sur 30 parties
@@ -36401,7 +36220,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-45,mar
 - Le nombre moyen de devinettes
 
 Comparez avec les résultats 8x8 et commentez la scalabilite.",,,,,,,,0d270cc4bba6441d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,89b7fc75,code,fr,c05c5ab36b7e06bf,"# Exemple resolu : benchmark 16x16
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,89b7fc75,code,fr,c05c5ab36b7e06bf,"# Exemple resolu : benchmark 16x16
 
 N_GAMES_16 = 30
 wins_16 = 0
@@ -36426,7 +36245,7 @@ print(f""  Victoires : {wins_16}/{N_GAMES_16}"")
 print(f""  Temps moyen : {total_time_16/N_GAMES_16*1000:.0f} ms"")
 print(f""  Devinettes moyennes : {total_guesses_16/N_GAMES_16:.1f}"")
 ",,,,,,,,c05c5ab36b7e06bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,29df0b0f,markdown,fr,466a9b461a8d9161,"### Exercice 3b : difficulte experte (30x16, 99 mines)
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,29df0b0f,markdown,fr,466a9b461a8d9161,"### Exercice 3b : difficulte experte (30x16, 99 mines)
 
 **Enonce** : testez le solveur sur la difficulte ""experte"" du Demineur
 (grille 30x16 avec 99 mines). Mesurez les mêmes indicateurs.
@@ -36436,7 +36255,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,29df0b0f,ma
 2. Affichez le taux de victoire, le temps moyen et les devinettes moyennes
 3. Comparez avec les résultats 8x8 et 16x16 obtenus plus haut
 ",,,,,,,,466a9b461a8d9161,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,52f0ccbb,code,fr,ace163c9dbc73f4e,"# Exercice 3b : difficulte experte
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,52f0ccbb,code,fr,ace163c9dbc73f4e,"# Exercice 3b : difficulte experte
 
 # TODO: lancez le benchmark 30x16 avec 99 mines
 # Indice : utilisez le meme pattern que l'exemple 16x16
@@ -36445,7 +36264,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,52f0ccbb,co
 # Votre code ici
 print(""Exercice a completer"")
 ",,,,,,,,ace163c9dbc73f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,1UwVQOn1ah1L,markdown,fr,b80b0e5518b4eeff,"### Analyse de la scalabilite : 8x8 vs 16x16
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,1UwVQOn1ah1L,markdown,fr,b80b0e5518b4eeff,"### Analyse de la scalabilite : 8x8 vs 16x16
 
 En comparant les resultats obtenus precedemment, nous pouvons observer l'impact de l'augmentation de la taille du plateau :
 
@@ -36466,7 +36285,7 @@ En comparant les resultats obtenus precedemment, nous pouvons observer l'impact 
 3.  **Limites** : Sur un plateau ""Expert"" (16x30, 99 mines), l'enumeration complete des solutions CSP pourrait devenir trop lente, necessitant des techniques plus avancees comme le decoupage de la frontiere en sous-problemes independants.
 
 ",,,,,,,,b80b0e5518b4eeff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-6-Minesweeper.ipynb,cell-48,markdown,fr,ffe033cffbdb1377,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-48,markdown,fr,ffe033cffbdb1377,"***
 
 ## Recapitulatif
 
@@ -41481,7 +41300,7 @@ L'approche par decomposition en genes permet une evolution fine et progressive d
 Cette demarche pedagogique demontre la puissance des algorithmes evolutionnaires pour resoudre des problemes complexes dans le domaine de la vision par ordinateur.
 
 **Retour au sommaire** : [Index](../README.md)",,,,,,,,6a7c3d98eb67edb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-header,markdown,fr,e23f11350f8f3ef0,"# App-9 : Detection de bords par algorithmes génétiques
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-header,markdown,fr,e6f90aa60358e444,"# App-9 : Detection de bords par algorithmes génétiques
 
 **Navigation** : [<< App-8 MiniZinc](App-08-MiniZinc-Python.ipynb) | [Index](../README.md) | [App-10 Portfolio >>](App-10-Portfolio-Python.ipynb)
 
@@ -41496,12 +41315,12 @@ A la fin de ce notebook, vous saurez :
 
 ### Prerequis
 - Python 3.10+
-- [Search-5 : Algorithmes Génétiques](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) (concepts GA : sélection, crossover, mutation, fitness)
+- [Search-5 : Algorithmes Génétiques](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) (concepts GA : sélection, crossover, mutation, fitness)
 - Notions de base en traitement d'image (convolution)
 
 ### Duree estimee : 40 minutes
 
-> **Side track** : Voir [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) pour la version GeneticSharp en .NET.",,,,,,,,e23f11350f8f3ef0,,,,,,,,,,,,,,,
+> **Side track** : Voir [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) pour la version GeneticSharp en .NET.",,,,,,,,e6f90aa60358e444,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-1-intro,markdown,fr,8ee1e57462fc3194,"## 1. Introduction : detection de bords et filtrès de convolution
 
 ### Pourquoi detecter les bords ?
@@ -42371,7 +42190,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,e
 - **30% (eleve)** : exploration forte mais plus d'instabilite, peut ""détruire"" de bonnes solutions.
 
 **Lecon** : Le taux de mutation contrôle l'équilibre entre **exploration** (decouvrir de nouvelles regions) et **exploitation** (affiner les bonnes solutions). C'est un hyper-paramètre critique des algorithmes génétiques.",,,,,,,,18b99835973969ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-conclusion,markdown,fr,943cf9efd0659c4c,"## Conclusion
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,section-conclusion,markdown,fr,e40b55fd7360389e,"## Conclusion
 
 ### Recapitulatif
 
@@ -42396,7 +42215,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,s
 
 | Notebook | Lien |
 |----------|------|
-| [Search-5 GA](../Part1-Foundations/Search-05-GeneticAlgorithms.ipynb) | Fondements théoriques des algorithmes génétiques |
+| [Search-5 GA](../Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb) | Fondements théoriques des algorithmes génétiques |
 | [App-9 C#](App-09-EdgeDetection-CSharp.ipynb) | Même problème avec GeneticSharp en C# |
 | [App-10 Portfolio](App-10-Portfolio-Python.ipynb) | Autre application des GA : optimisation de portefeuille |
 
@@ -42405,7 +42224,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,s
 - Experimenter avec des noyaux non carres (ex: 3x7 pour detecter les bords horizontaux)
 - Utiliser la programmation génétique (DEAP `gp` module) pour evoluer des *expressions* de filtrès
 - Comparer avec l'apprentissage de filtrès par descente de gradient (CNN)
-- Appliquer le GA sur des images réelles (imagerie medicale, satellite)",,,,,,,,943cf9efd0659c4c,,,,,,,,,,,,,,,
+- Appliquer le GA sur des images réelles (imagerie medicale, satellite)",,,,,,,,e40b55fd7360389e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb,nav-footer,markdown,fr,850a5eff4dda0301,"***
 
 **Navigation** : [<< App-8 MiniZinc](App-08-MiniZinc-Python.ipynb) | [Index](../README.md) | [App-10 Portfolio >>](App-10-Portfolio-Python.ipynb)",,,,,,,,850a5eff4dda0301,,,,,,,,,,,,,,,
@@ -44298,7 +44117,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb,nav
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb,e07392a1,markdown,fr,7b8bdc47a0d29e46,"## Conclusion
 
 Ce notebook a comparé quatre approches d'intelligence artificielle sur le jeu de Puissance 4. Le **joueur aléatoire** sert de baseline nulle, le **joueur glouton** (profondeur 1) détecte les menaces immédiates mais manque de vision stratégique, le **Minimax avec élagage alpha-beta** offre une recherche exhaustive configurable en profondeur, et le **MCTS** (Monte Carlo Tree Search) construit progressivement un arbre de décision par simulations aléatoires sans nécessiter de fonction d'évaluation artisanale. Le tournoi confirme la hiérarchie attendue : Minimax(d=6) domine grâce à sa profondeur de recherche, suivi de Minimax(d=4) et MCTS qui sont compétitifs entre eux. Le framework AIMA (section 8) illustre l'importance de séparer la logique du jeu des algorithmes de recherche, et l'approfondissement itératif transforme alpha-beta en algorithme anytime. Les exercices (Negamax, approfondissement itératif, ordonnancement des coups) permettent de mesurer l'impact de chaque optimisation sur les performances.",,,,,,,,7b8bdc47a0d29e46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e94c4cb,markdown,fr,130b4a3af411e9cb,"# App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes IA (Bonus)
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e94c4cb,markdown,fr,cc4548032df79a01,"# App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes IA (Bonus)
 
 **Navigation** : [<< App-11 Picross](App-11-Picross-Python.ipynb) | [Index](../README.md) | [App-13 TSP](App-13-TSP-Metaheuristics-Python.ipynb) >>
 
@@ -44306,10 +44125,10 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,9e9
 
 **Durée estimee** : ~1h30
 
-**Prérequis** : [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) (Minimax, Alpha-Beta), [Search-07-MCTS](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb), notions de C# / .NET.
+**Prérequis** : [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) (Minimax, Alpha-Beta), [Search-07-MCTS](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb), notions de C# / .NET.
 
 **Pourquoi un jumeau C# ?** Le notebook Python compare 5 intelligences artificielles (aléatoire, Minimax avec elagage alpha-beta, MCTS, glouton, iterative deepening) sur le jeu de Puissance 4, en s'appuyant sur `numpy` et `matplotlib`. Ce jumeau reimplemente les mêmes algorithmes en **C# .NET 9 (BCL seule, 0 NuGet)** : moteur de jeu, heuristique de fenêtre, Minimax alpha-beta, MCTS (UCB1), tournoi round-robin et iterative deepening. Les graphiques `matplotlib` sont remplacés par un rendu **ASCII autonome**. Les deux notebooks derivent les mêmes résultats (echelle de profondeur, tournoi).
-",,,,,,,,130b4a3af411e9cb,,,,,,,,,,,,,,,
+",,,,,,,,cc4548032df79a01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,8e619664,markdown,fr,3828fb87e7c84746,"## 1. Introduction
 
 Le Puissance 4 est un jeu de stratégie combinatoire abstrait a information complete : deux joueurs (Rouge = joueur 1, Jaune = joueur 2) s'affrontent sur un plateau 6x7 en cherchant a aligner 4 jetons. Sa profondeur de jeu limitee (42 coups maximum) et son espace d'états réduit (~4.5 trillions mais très echantillonnable) en font un banc d'essai ideal pour comparer des algorithmes de decision.
@@ -44903,7 +44722,7 @@ public static int CountNodes(Board board, int depth, int player)
 Console.WriteLine(""Exercice 3 a completer : implementez order_moves() et count_nodes."");
 Console.WriteLine(""Attendu : speedup 2-5x avec ordering (moins de noeuds explores pour le meme coup)."");
 ",,,,,,,,72840223d90e497f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,c2811080,markdown,fr,82b65eb8fbfdf4fb,"## Conclusion et resume
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb,c2811080,markdown,fr,fd7fdf149582a1e4,"## Conclusion et resume
 
 Ce jumeau C# a reimplemente, sans aucune librairie externe, le banc d'essai comparatif du notebook Python :
 
@@ -44932,12 +44751,12 @@ Le tournoi revele un résultat contre-intuitif mais **réel et documente** : **M
 
 - [App-13-TSP-Métaheuristiques (C#)](App-13-TSP-Metaheuristics-Python.ipynb) : métaheuristiques sur un autre problème combinatoire.
 - [GameTheory-13-ImperfectInfo-CFR-Python (C#)](../../GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb) : contre-factual regret minimization pour jeux a information incomplete.
-- [Search-07-MCTS-And-Beyond (C#)](../Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) : MCTS en detail (UCT, AlphaGo).
+- [Search-07-MCTS-And-Beyond-Python (C#)](../Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) : MCTS en detail (UCT, AlphaGo).
 
 ***
 
 *Part of #4956 (marathon parite .NET <-> Python).*
-",,,,,,,,82b65eb8fbfdf4fb,,,,,,,,,,,,,,,
+",,,,,,,,fd7fdf149582a1e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-CSharp.ipynb,24479b7c,markdown,fr,11ba443e326c9775,"## Vérifiez votre compréhension
 
 1. Le tableau de benchmark donne **113**, **52** et **51** nœuds explorés à N = 8 : que mesure l'écart entre **113** et **51** ?
@@ -51417,318 +51236,6 @@ Ce qui est *ajoute* dans ce notebook par rapport au projet source :
 4. les **trois exercices** sur les variations realistes (difficulte variable, prise en compte des drapeaux, solveur multi-strategies).
 
 L'enrichissement preserve l'integrite du solveur CSP du projet etudiant : aucune regle de coherence, aucune formule de generation n'a ete modifiee. Les differences sont dans la *forme pedagogique* (progression, preuve integree, comparaison), pas dans le *fond algorithmique*.",,,,,,,,58412f28c3b3e34b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-01,markdown,fr,a8fd74884e0029b1,"***
-
-## 1. Introduction : le Demineur comme problème de contraintes (~5 min)
-
-Le **Demineur** (Minesweeper) est un jeu classique ou le joueur doit reveler toutes les cellules sures d'une grille sans cliquer sur une mine. Chaque cellule revelee affiche un nombre indiquant combien de ses 8 voisines contiennent une mine.
-
-### Pourquoi le Demineur interesse-t-il l'IA ?
-
-Le Demineur est bien plus qu'un jeu : c'est un **problème NP-complet**. Richard Kaye a demontre en 2000 que determiner si une configuration de Demineur est consistante (c'est-a-dire s'il existe un placement de mines compatible avec les indices visibles) est **NP-complet**.
-
-| Propriete | Valeur |
-|-----------|--------|
-| Complexite | NP-complet (Kaye, 2000) |
-| Type de problème | Satisfaction de contraintes |
-| Variables | Cellules inconnues (mine ou sure) |
-| Contraintes | Indices numériques des cellules revelees |
-| Reduction | Reduction depuis SAT / Circuit-SAT |
-
-### Modelisation CSP
-
-Le Demineur se modelise naturellement comme un CSP :
-
-- **Variables** : chaque cellule non revelee $C_{i,j}$ est une variable binaire
-- **Domaines** : $D_{i,j} = \{0, 1\}$ ou $0$ = sure, $1$ = mine
-- **Contraintes** : pour chaque cellule revelee affichant la valeur $n$, la somme des variables voisines doit valoir exactement $n$ :
-
-$$\sum_{(r,c) \in \text{voisins}(i,j)} C_{r,c} = n_{i,j}$$
-
-- **Contrainte globale** : le nombre total de mines est connu
-
-### Plan du notebook
-
-Nous allons construire trois solveurs de complexite croissante :
-
-| Approche | Principe | Quand l'utiliser |
-|----------|----------|------------------|
-| Règles simples | Deductions déterministes locales | Cas triviaux |
-| CSP complet | Enumeration des solutions, cellules forcees | Cas ambigus localement |
-| CSP + Probabilites | Comptage de solutions, choix optimal | Quand aucune cellule n'est forcee |",,,,,,,,a8fd74884e0029b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-02,code,fr,9489018394de513e,"# Imports pour tout le notebook
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-import matplotlib.colors as mcolors
-from collections import defaultdict
-from itertools import product
-import random
-import time
-import sys
-import copy
-
-# python-constraint : solveur CSP (declare dans requirements.txt).
-
-# CSP solver
-from constraint import Problem, ExactSumConstraint
-
-# Helpers partages de la serie Search
-sys.path.insert(0, '..')
-from search_helpers import benchmark_table
-
-# Reproductibilite
-random.seed(42)
-np.random.seed(42)
-
-print(""Imports OK"")",,,,,,,,9489018394de513e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-03,markdown,fr,c35827c6d39b8387,"***
-
-## 2. Representation du plateau (~5 min)
-
-Avant de resoudre le Demineur, nous devons le representer. Le plateau est une grille 2D ou chaque cellule est dans l'un des etats suivants :
-
-| Etat interne | Etat visible par le joueur | Description |
-|--------------|----------------------------|-------------|
-| Mine | Cache / Drapeau | Cellule contenant une mine |
-| Sure (indice 0-8) | Cache / Revelee | Cellule sure avec nombre de mines voisines |
-
-Nous implementons une classe `MinesweeperBoard` qui gere la generation du plateau et la revelation des cellules.",,,,,,,,c35827c6d39b8387,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-04,code,fr,59f112a9742d0e9b,"class MinesweeperBoard:
-    """"""Plateau de Demineur avec generation, revelation et visualisation.
-
-    Attributs:
-        rows, cols: dimensions de la grille
-        n_mines: nombre total de mines
-        mines: ensemble de positions (r, c) contenant une mine
-        numbers: grille des indices (nombre de mines voisines)
-        revealed: ensemble de cellules revelees
-        flagged: ensemble de cellules marquees comme mines
-        game_over: True si une mine a ete revelee
-        won: True si toutes les cellules sures sont revelees
-    """"""
-
-    NEIGHBORS_OFFSETS = [(-1, -1), (-1, 0), (-1, 1),
-                         (0, -1),           (0, 1),
-                         (1, -1),  (1, 0),  (1, 1)]
-
-    def __init__(self, rows=8, cols=8, n_mines=10, safe_cell=None):
-        """"""Genere un plateau aleatoire.
-
-        Args:
-            rows, cols: dimensions
-            n_mines: nombre de mines
-            safe_cell: position (r, c) garantie sans mine (premier clic)
-        """"""
-        self.rows = rows
-        self.cols = cols
-        self.n_mines = n_mines
-        self.revealed = set()
-        self.flagged = set()
-        self.game_over = False
-        self.won = False
-
-        # Generer les mines en evitant safe_cell et ses voisins
-        all_cells = [(r, c) for r in range(rows) for c in range(cols)]
-        excluded = set()
-        if safe_cell is not None:
-            excluded.add(safe_cell)
-            excluded.update(self.get_neighbors(*safe_cell))
-
-        candidates = [cell for cell in all_cells if cell not in excluded]
-        self.mines = set(random.sample(candidates, min(n_mines, len(candidates))))
-
-        # Calculer les indices (nombre de mines voisines pour chaque cellule)
-        self.numbers = np.zeros((rows, cols), dtype=int)
-        for r in range(rows):
-            for c in range(cols):
-                if (r, c) not in self.mines:
-                    self.numbers[r, c] = sum(
-                        1 for nr, nc in self.get_neighbors(r, c)
-                        if (nr, nc) in self.mines
-                    )
-
-    def get_neighbors(self, r, c):
-        """"""Retourne les positions voisines valides de (r, c).""""""
-        neighbors = []
-        for dr, dc in self.NEIGHBORS_OFFSETS:
-            nr, nc = r + dr, c + dc
-            if 0 <= nr < self.rows and 0 <= nc < self.cols:
-                neighbors.append((nr, nc))
-        return neighbors
-
-    def reveal(self, r, c):
-        """"""Revele la cellule (r, c). Retourne True si sure, False si mine.""""""
-        if (r, c) in self.revealed or (r, c) in self.flagged:
-            return True
-
-        if (r, c) in self.mines:
-            self.game_over = True
-            return False
-
-        self.revealed.add((r, c))
-
-        # Si la cellule est un 0, reveler en cascade les voisins
-        if self.numbers[r, c] == 0:
-            for nr, nc in self.get_neighbors(r, c):
-                if (nr, nc) not in self.revealed:
-                    self.reveal(nr, nc)
-
-        # Verifier la victoire
-        safe_cells = self.rows * self.cols - len(self.mines)
-        if len(self.revealed) == safe_cells:
-            self.won = True
-
-        return True
-
-    def flag(self, r, c):
-        """"""Marque/demarque une cellule comme mine.""""""
-        if (r, c) not in self.revealed:
-            if (r, c) in self.flagged:
-                self.flagged.discard((r, c))
-            else:
-                self.flagged.add((r, c))
-
-    def get_unknown_neighbors(self, r, c):
-        """"""Retourne les voisins ni reveles ni marques.""""""
-        return [
-            (nr, nc) for nr, nc in self.get_neighbors(r, c)
-            if (nr, nc) not in self.revealed and (nr, nc) not in self.flagged
-        ]
-
-    def get_flagged_neighbors(self, r, c):
-        """"""Retourne les voisins marques comme mines.""""""
-        return [
-            (nr, nc) for nr, nc in self.get_neighbors(r, c)
-            if (nr, nc) in self.flagged
-        ]
-
-    def remaining_mines(self):
-        """"""Nombre de mines non encore marquees.""""""
-        return self.n_mines - len(self.flagged)
-
-    def copy(self):
-        """"""Retourne une copie profonde du plateau.""""""
-        board = MinesweeperBoard.__new__(MinesweeperBoard)
-        board.rows = self.rows
-        board.cols = self.cols
-        board.n_mines = self.n_mines
-        board.mines = set(self.mines)
-        board.numbers = self.numbers.copy()
-        board.revealed = set(self.revealed)
-        board.flagged = set(self.flagged)
-        board.game_over = self.game_over
-        board.won = self.won
-        return board
-
-print(""Classe MinesweeperBoard definie."")",,,,,,,,59f112a9742d0e9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-05,markdown,fr,25f0c555697cb83f,"### Visualisation du plateau
-
-La fonction suivante dessine le plateau avec un code couleur clair :
-- Gris : cellule cachee
-- Blanc avec chiffre : cellule revelee
-- Rouge avec drapeau : cellule marquee comme mine
-- Noir (game over) : mine revelee",,,,,,,,25f0c555697cb83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-06,code,fr,d94f49c6b6d8c99d,"# Couleurs pour les chiffres du demineur (convention classique)
-NUMBER_COLORS = {
-    0: '#CCCCCC', 1: '#0000FF', 2: '#008000', 3: '#FF0000',
-    4: '#000080', 5: '#800000', 6: '#008080', 7: '#000000', 8: '#808080'
-}
-
-
-def draw_board(board, title=""Demineur"", show_mines=False,
-               highlight_safe=None, highlight_mines=None,
-               probabilities=None, figsize=None):
-    """"""Visualise le plateau de Demineur.
-
-    Args:
-        board: MinesweeperBoard
-        title: titre du graphique
-        show_mines: reveler toutes les mines (fin de partie)
-        highlight_safe: ensemble de cellules a surligner en vert (deduites sures)
-        highlight_mines: ensemble de cellules a surligner en rouge (deduites mines)
-        probabilities: dict (r,c) -> probabilite de mine (pour affichage)
-    """"""
-    if figsize is None:
-        figsize = (max(6, board.cols * 0.7), max(6, board.rows * 0.7))
-
-    fig, ax = plt.subplots(figsize=figsize)
-
-    for r in range(board.rows):
-        for c in range(board.cols):
-            # Determiner la couleur de fond
-            if (r, c) in board.revealed:
-                bg_color = '#E8E8E8'  # Gris clair pour revelee
-            elif (r, c) in board.flagged:
-                bg_color = '#FFB3B3'  # Rouge clair pour drapeau
-            elif highlight_safe and (r, c) in highlight_safe:
-                bg_color = '#B3FFB3'  # Vert clair pour sure deduites
-            elif highlight_mines and (r, c) in highlight_mines:
-                bg_color = '#FF6666'  # Rouge pour mine deduite
-            else:
-                bg_color = '#C0C0C0'  # Gris pour cachee
-
-            rect = plt.Rectangle((c, board.rows - 1 - r), 1, 1,
-                                 facecolor=bg_color, edgecolor='#666666',
-                                 linewidth=1)
-            ax.add_patch(rect)
-
-            # Contenu de la cellule
-            cx, cy = c + 0.5, board.rows - 1 - r + 0.5
-
-            if (r, c) in board.revealed:
-                num = board.numbers[r, c]
-                if num > 0:
-                    ax.text(cx, cy, str(num), ha='center', va='center',
-                            fontsize=14, fontweight='bold',
-                            color=NUMBER_COLORS.get(num, 'black'))
-            elif (r, c) in board.flagged:
-                ax.text(cx, cy, 'F', ha='center', va='center',
-                        fontsize=12, fontweight='bold', color='darkred')
-            elif show_mines and (r, c) in board.mines:
-                ax.text(cx, cy, 'X', ha='center', va='center',
-                        fontsize=14, fontweight='bold', color='black')
-            elif probabilities and (r, c) in probabilities:
-                prob = probabilities[(r, c)]
-                ax.text(cx, cy, f'{prob:.0%}', ha='center', va='center',
-                        fontsize=8, color='#444444')
-
-    ax.set_xlim(0, board.cols)
-    ax.set_ylim(0, board.rows)
-    ax.set_aspect('equal')
-    ax.set_xticks(range(board.cols))
-    ax.set_yticks(range(board.rows))
-    ax.set_xticklabels(range(board.cols))
-    ax.set_yticklabels(range(board.rows - 1, -1, -1))
-    ax.set_xlabel('Colonne')
-    ax.set_ylabel('Ligne')
-    ax.set_title(title, fontsize=13, fontweight='bold')
-    plt.tight_layout()
-    return fig
-
-
-print(""Fonction draw_board definie."")",,,,,,,,d94f49c6b6d8c99d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-07,markdown,fr,e9e7d7b2c0e9d5fb,Creons un plateau 8x8 avec 10 mines et simulons un premier clic pour reveler quelques cellules.,,,,,,,,e9e7d7b2c0e9d5fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-08,code,fr,4848248e6feadd5f,"# Creer un plateau avec premier clic garanti sur
-# Prong B: seed choisie pour que le solveur par regles STALLE et laisse
-# une frontiere non-triviale au CSP (sinon le CSP n'a rien a deduire).
-random.seed(1)
-np.random.seed(1)
-board = MinesweeperBoard(rows=8, cols=8, n_mines=10, safe_cell=(4, 4))
-board.reveal(4, 4)  # Premier clic
-
-print(f""Plateau : {board.rows}x{board.cols}, {board.n_mines} mines"")
-print(f""Cellules revelees apres le premier clic : {len(board.revealed)}"")
-print(f""Cellules restantes (inconnues)           : {board.rows * board.cols - len(board.revealed)}"")
-print(f""Mines a trouver                          : {board.remaining_mines()}"")
-
-# Visualiser l'etat initial
-fig = draw_board(board, title=""Etat initial apres le premier clic"")
-plt.show()
-
-# Visualiser avec les mines (pour reference)
-fig = draw_board(board, title=""Plateau complet (mines revelees)"", show_mines=True)
-plt.show()",,,,,,,,4848248e6feadd5f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-09,markdown,fr,6364527eb1d987b2,"### Interpretation : representation du plateau
 
 **Sortie obtenue** : deux vues du même plateau -- la vue du joueur (cellules cachees en gris) et la vue complete avec les mines.
@@ -51745,117 +51252,6 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cel
 3. La frontiere entre cellules revelees et cachees constitue notre zone de travail pour le solveur
 
 **Le premier clic garanti : une convention de conception.** Le Demineur classique garantit que le premier clic ne tombe jamais sur une mine — sinon la partie serait perdue avant d'avoir commencé. Notre implémentation va plus loin : elle exclut aussi les **8 voisines** du premier clic, ce qui garantit une zone ouverte dès le départ (le premier indice est toujours `0`, déclenchant la cascade). Cette convention n'est pas universelle : certaines variantes du jeu ne protègent que la case cliquée. Le paramètre `safe_cell` de notre constructeur permet de reproduire les deux comportements.",,,,,,,,6364527eb1d987b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-10,markdown,fr,25da01bd31f1c6ca,"***
-
-## 3. Approche 1 : solveur par règles simples (~8 min)
-
-Le solveur le plus basique applique deux règles déterministes en boucle :
-
-### Règle 1 -- Toutes les voisines sont des mines
-
-Si une cellule revelee affiche $n$ et a exactement $n$ voisines inconnues (ni revelees ni marquees), alors **toutes** ces voisines sont des mines.
-
-$$\text{unknown\_count}(i,j) = n_{i,j} - \text{flagged\_count}(i,j) \implies \text{marquer toutes les inconnues}$$
-
-### Règle 2 -- Toutes les voisines sont sures
-
-Si une cellule revelee affiche $n$ et a déjà $n$ voisines marquees, alors toutes les voisines inconnues restantes sont **sures**.
-
-$$\text{flagged\_count}(i,j) = n_{i,j} \implies \text{reveler toutes les inconnues}$$
-
-Ces deux règles suffisent pour les configurations simples, mais echouent sur les cas ambigus.",,,,,,,,25da01bd31f1c6ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-11,code,fr,fbd571cf32ad37db,"class RuleBasedSolver:
-    """"""Solveur par regles simples (deductions locales).
-
-    Applique iterativement les regles 1 et 2 jusqu'a
-    ce qu'aucune nouvelle deduction ne soit possible.
-    """"""
-
-    def __init__(self, board):
-        self.board = board
-        self.moves_log = []  # historique des coups
-
-    def solve_step(self):
-        """"""Applique un tour de regles. Retourne True si des progres ont ete faits.""""""
-        progress = False
-
-        for r in range(self.board.rows):
-            for c in range(self.board.cols):
-                if (r, c) not in self.board.revealed:
-                    continue
-
-                num = self.board.numbers[r, c]
-                if num == 0:
-                    continue
-
-                unknown = self.board.get_unknown_neighbors(r, c)
-                flagged = self.board.get_flagged_neighbors(r, c)
-                remaining_mines = num - len(flagged)
-
-                # Regle 1 : toutes les inconnues sont des mines
-                if remaining_mines == len(unknown) and len(unknown) > 0:
-                    for ur, uc in unknown:
-                        self.board.flag(ur, uc)
-                        self.moves_log.append(('flag', (ur, uc), (r, c)))
-                        progress = True
-
-                # Regle 2 : toutes les inconnues sont sures
-                elif remaining_mines == 0 and len(unknown) > 0:
-                    for ur, uc in unknown:
-                        safe = self.board.reveal(ur, uc)
-                        self.moves_log.append(('reveal', (ur, uc), (r, c)))
-                        if not safe:
-                            return False  # Mine touchee (ne devrait pas arriver)
-                        progress = True
-
-        return progress
-
-    def solve(self, max_iterations=100):
-        """"""Applique les regles jusqu'a convergence.
-
-        Retourne le nombre d'iterations effectuees.
-        """"""
-        for i in range(max_iterations):
-            if self.board.game_over or self.board.won:
-                break
-            if not self.solve_step():
-                break
-        return i + 1
-
-
-print(""Classe RuleBasedSolver definie."")",,,,,,,,fbd571cf32ad37db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-12,markdown,fr,b3961485583bad18,Testons le solveur par règles sur notre plateau d'exemple.,,,,,,,,b3961485583bad18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-13,code,fr,a0043e91fa39d795,"# Copier le plateau pour tester le solveur par regles
-board_rules = board.copy()
-solver_rules = RuleBasedSolver(board_rules)
-
-# Etat avant
-revealed_before = len(board_rules.revealed)
-flagged_before = len(board_rules.flagged)
-
-# Resoudre
-iterations = solver_rules.solve()
-
-# Resultats
-revealed_after = len(board_rules.revealed)
-flagged_after = len(board_rules.flagged)
-total_cells = board_rules.rows * board_rules.cols
-unknown_remaining = total_cells - revealed_after - flagged_after
-
-print(""Solveur par regles simples"")
-print(""="" * 45)
-print(f""Iterations         : {iterations}"")
-print(f""Cellules revelees  : {revealed_before} -> {revealed_after} (+{revealed_after - revealed_before})"")
-print(f""Drapeaux poses     : {flagged_before} -> {flagged_after} (+{flagged_after - flagged_before})"")
-print(f""Cellules inconnues : {unknown_remaining}"")
-print(f""Partie gagnee      : {board_rules.won}"")
-print(f""Coups effectues    : {len(solver_rules.moves_log)}"")
-
-# Visualiser le resultat
-fig = draw_board(board_rules,
-                 title=f""Apres solveur par regles ({len(solver_rules.moves_log)} coups)"",
-                 show_mines=True)
-plt.show()",,,,,,,,a0043e91fa39d795,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-14,markdown,fr,3376cf0ac898a985,"### Interpretation : solveur par règles
 
 **Sortie obtenue** : le solveur par règles a effectue des deductions locales en quelques itérations.
@@ -51874,187 +51270,6 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cel
 **Pourquoi les règles simples sont-elles si rapides ?** Chaque règle ne consulte que les **8 voisines** d'une cellule révélée : c'est une opération en temps **constant**, indépendante de la taille du plateau. Une itération complète du solveur parcourt toutes les cellules révélées, soit un coût linéaire en `O(rows × cols)`. Comme le nombre d'itérations reste faible en pratique (typiquement 3-8), le solveur par règles est quasi-instantané même sur de grandes grilles. C'est pourquoi on l'invoque **toujours en premier** : il est gratuit, sûr, et il réduit la taille du problème avant que le CSP — beaucoup plus coûteux — n'entre en jeu.
 
 > **Limite fondamentale** : les règles ne combinent pas les contraintes de plusieurs cellules revelees. Le CSP va combler cette lacune.",,,,,,,,3376cf0ac898a985,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-15,markdown,fr,8c1b0309582a41c7,"***
-
-## 4. Approche 2 : solveur CSP (~12 min)
-
-Le solveur CSP va plus loin que les règles simples en considerant **simultanement** toutes les contraintes. L'idee est :
-
-1. **Modeliser** les cellules inconnues proches de la frontiere comme des variables binaires
-2. **Poser les contraintes** : chaque cellule revelee impose une somme sur ses voisines inconnues
-3. **Enumerer les solutions** du CSP
-4. **Deduire** : si une variable vaut la même chose (0 ou 1) dans **toutes** les solutions, elle est determinee
-
-### Pourquoi est-ce plus puissant ?
-
-Considerons cette configuration :
-
-```
-1  ?  ?
-1  ?  ?
-1  ?  ?
-```
-
-Les règles simples ne deduisent rien (chaque `1` a 2 ou 3 voisines inconnues). Mais en combinant les trois contraintes, le CSP peut determiner que certaines cellules sont necessairement sures ou minees.
-
-### Optimisation : travailler sur la frontiere
-
-Pour eviter d'enumerer les solutions sur toute la grille, nous ne considerons que les cellules inconnues **adjacentes a au moins une cellule revelee**. Les cellules completement isolees ne sont pas contraintes localement.",,,,,,,,8c1b0309582a41c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-16,code,fr,8c692713dd86dda1,"class CSPSolver:
-    """"""Solveur CSP pour le Demineur.
-
-    Utilise python-constraint pour enumerer les solutions
-    et deduire les cellules determinee.
-    """"""
-
-    def __init__(self, board):
-        self.board = board
-
-    def get_frontier_cells(self):
-        """"""Retourne les cellules inconnues adjacentes a une cellule revelee.""""""
-        frontier = set()
-        for r in range(self.board.rows):
-            for c in range(self.board.cols):
-                if (r, c) in self.board.revealed:
-                    for nr, nc in self.board.get_neighbors(r, c):
-                        if ((nr, nc) not in self.board.revealed and
-                            (nr, nc) not in self.board.flagged):
-                            frontier.add((nr, nc))
-        return frontier
-
-    def get_constraint_cells(self):
-        """"""Retourne les cellules revelees qui contraignent des cellules inconnues.""""""
-        constraint_cells = []
-        for r in range(self.board.rows):
-            for c in range(self.board.cols):
-                if (r, c) not in self.board.revealed:
-                    continue
-                if self.board.numbers[r, c] == 0:
-                    continue
-                unknown = self.board.get_unknown_neighbors(r, c)
-                if len(unknown) > 0:
-                    flagged_count = len(self.board.get_flagged_neighbors(r, c))
-                    remaining = self.board.numbers[r, c] - flagged_count
-                    constraint_cells.append(((r, c), unknown, remaining))
-        return constraint_cells
-
-    def build_csp(self):
-        """"""Construit le probleme CSP avec python-constraint.""""""
-        frontier = self.get_frontier_cells()
-        constraints = self.get_constraint_cells()
-
-        if not frontier:
-            return None, frontier
-
-        problem = Problem()
-
-        # Variables : chaque cellule frontiere est binaire (0=sure, 1=mine)
-        for cell in frontier:
-            problem.addVariable(cell, [0, 1])
-
-        # Contraintes : pour chaque cellule revelee, la somme de ses
-        # voisines inconnues dans la frontiere = mines restantes
-        for (r, c), unknown, remaining in constraints:
-            # Filtrer les inconnues qui sont dans la frontiere
-            vars_in_frontier = [u for u in unknown if u in frontier]
-            if vars_in_frontier:
-                problem.addConstraint(
-                    ExactSumConstraint(remaining),
-                    vars_in_frontier
-                )
-
-        return problem, frontier
-
-    def solve(self):
-        """"""Resout le CSP et retourne les cellules deduites.
-
-        Retourne:
-            safe_cells: ensemble de cellules determinees sures
-            mine_cells: ensemble de cellules determinees mines
-            solutions: liste de toutes les solutions
-        """"""
-        problem, frontier = self.build_csp()
-
-        if problem is None:
-            return set(), set(), []
-
-        solutions = problem.getSolutions()
-
-        if not solutions:
-            return set(), set(), []
-
-        # Determiner les cellules forcees
-        safe_cells = set()
-        mine_cells = set()
-
-        for cell in frontier:
-            values = [sol[cell] for sol in solutions]
-            if all(v == 0 for v in values):
-                safe_cells.add(cell)
-            elif all(v == 1 for v in values):
-                mine_cells.add(cell)
-
-        return safe_cells, mine_cells, solutions
-
-    def get_probabilities(self, solutions):
-        """"""Calcule la probabilite de mine pour chaque cellule frontiere.
-
-        Retourne un dict (r,c) -> probabilite.
-        """"""
-        if not solutions:
-            return {}
-
-        probabilities = {}
-        n_solutions = len(solutions)
-
-        # Collecter toutes les variables presentes dans les solutions
-        all_vars = set()
-        for sol in solutions:
-            all_vars.update(sol.keys())
-
-        for cell in all_vars:
-            mine_count = sum(1 for sol in solutions if sol.get(cell, 0) == 1)
-            probabilities[cell] = mine_count / n_solutions
-
-        return probabilities
-
-
-print(""Classe CSPSolver definie."")",,,,,,,,8c692713dd86dda1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-17,markdown,fr,17df666abe0fc570,Testons le solveur CSP sur le plateau après que le solveur par règles s'est bloque.,,,,,,,,17df666abe0fc570,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-18,code,fr,c46437b7f4a59102,"# Partir du plateau deja partiellement resolu par les regles
-board_csp = board_rules.copy()
-csp_solver = CSPSolver(board_csp)
-
-# Construire et resoudre le CSP
-start = time.time()
-safe_cells, mine_cells, solutions = csp_solver.solve()
-elapsed = (time.time() - start) * 1000
-
-frontier = csp_solver.get_frontier_cells()
-constraints = csp_solver.get_constraint_cells()
-
-print(""Solveur CSP"")
-print(""="" * 50)
-print(f""Variables (frontiere)      : {len(frontier)}"")
-print(f""Contraintes                : {len(constraints)}"")
-print(f""Solutions trouvees         : {len(solutions)}"")
-print(f""Cellules deduites sures    : {len(safe_cells)}"")
-print(f""Cellules deduites mines    : {len(mine_cells)}"")
-print(f""Cellules non determinees   : {len(frontier) - len(safe_cells) - len(mine_cells)}"")
-print(f""Temps                      : {elapsed:.1f} ms"")
-
-if safe_cells:
-    print(f""\nCellules sures : {sorted(safe_cells)}"")
-if mine_cells:
-    print(f""Cellules mines : {sorted(mine_cells)}"")
-
-# Visualiser avec les deductions surlignees
-fig = draw_board(board_csp,
-                 title=f""Deductions CSP ({len(solutions)} solutions, ""
-                       f""{len(safe_cells)} sures, {len(mine_cells)} mines)"",
-                 highlight_safe=safe_cells,
-                 highlight_mines=mine_cells)
-plt.show()",,,,,,,,c46437b7f4a59102,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-19,markdown,fr,cc532b6967d20cf6,"### Interpretation : deductions CSP
 
 **Sortie obtenue** : le CSP a enumere toutes les solutions compatibles avec les contraintes visibles et a identifie les cellules determinees.
@@ -52074,33 +51289,6 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cel
 **Pourquoi la frontière suffit-elle ?** Une cellule inconnue **non adjacente** à une cellule révélée n'apparaît dans **aucune contrainte** : aucun indice visible ne la mentionne. La contraindre reviendrait à ajouter des variables libres au CSP, ce qui multiplierait le nombre de solutions sans apporter la moindre information. En restreignant le CSP à la frontière, on ne perd **rien** : une cellule hors frontière n'est jamais déductible, et sa probabilité se calcule analytiquement (mines restantes / cellules hors frontière), sans enumeration. C'est une **décomposition** du problème : la partie informative (frontière) est traitée exhaustivement, la partie non informative (hors frontière) est traitée en formule close.
 
 > **NP-completude en action** : le nombre de solutions peut exploser exponentiellement avec la taille de la frontiere. Sur un plateau 16x16, la frontiere peut contenir 30+ cellules, rendant l'enumeration couteuse.",,,,,,,,cc532b6967d20cf6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-20,markdown,fr,05dec2da1d438fdf,"### Application des deductions CSP
-
-Appliquons les deductions du CSP au plateau, puis relançons les règles simples pour propager les consequences.",,,,,,,,05dec2da1d438fdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-21,code,fr,80deb12f8d717e15,"# Appliquer les deductions CSP
-for cell in mine_cells:
-    board_csp.flag(*cell)
-for cell in safe_cells:
-    board_csp.reveal(*cell)
-
-# Relancer les regles simples pour propager
-solver_rules_2 = RuleBasedSolver(board_csp)
-iterations_2 = solver_rules_2.solve()
-
-total_cells = board_csp.rows * board_csp.cols
-unknown = total_cells - len(board_csp.revealed) - len(board_csp.flagged)
-
-print(""Apres application des deductions CSP + regles"")
-print(""="" * 50)
-print(f""Cellules revelees  : {len(board_csp.revealed)}"")
-print(f""Drapeaux           : {len(board_csp.flagged)}"")
-print(f""Inconnues restantes: {unknown}"")
-print(f""Partie gagnee      : {board_csp.won}"")
-
-fig = draw_board(board_csp,
-                 title=f""Apres CSP + regles ({unknown} inconnues restantes)"",
-                 show_mines=True)
-plt.show()",,,,,,,,80deb12f8d717e15,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,3ee7fc7d,markdown,fr,66213298c893ad50,"### 4 bis. Le même CSP résolu par OR-Tools CP-SAT
 
 Le CSP de la section précédente est résolu par **énumération complète** : `CSPSolver.solve` appelle `problem.getSolutions()` avec `python-constraint`, puis lit les cellules forcées sur l'ensemble des solutions. Cette approche est lisible et exacte, mais son coût suit le **nombre de solutions** de la frontière, qui croît de façon combinatoire quand la frontière s'élargit.
@@ -52638,129 +51826,6 @@ Sur ces graines bloquées, les tableaux montrent l'accord des ensembles et les d
 
 Dans les sorties enregistrées, les moyennes des deux séries de plateaux réels favorisent ici l’énumération pour la décision. Dans le contrôle synthétique, la décision CP-SAT devient plus rapide dès la ligne `k = 12`, après une ligne `k = 8` favorable à l’énumération. Ce croisement observé ne prédit pas celui d’une vraie partie. Le nombre d’appels CP-SAT croît au plus linéairement avec la taille de la frontière dans cette procédure, mais la durée de chaque appel dépend de la difficulté du modèle ; cela ne garantit pas un temps total linéaire. Reprenez cette question dans l’exercice 3b avec des frontières réelles et le même protocole.
 ",,,,,,,,4b55925cd71bdc68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-22,markdown,fr,5f016e0c70b43d5c,"***
-
-## 5. Approche 3 : extension probabiliste (~10 min)
-
-Quand le CSP ne determine pas toutes les cellules, il faut **choisir** une cellule a reveler. Ce choix est risque : nous pourrions toucher une mine.
-
-### Stratégie probabiliste
-
-L'idee est de **compter les solutions** pour chaque cellule inconnue :
-
-$$P(\text{mine}_{i,j}) = \frac{\text{nombre de solutions ou } C_{i,j} = 1}{\text{nombre total de solutions}}$$
-
-On choisit alors la cellule avec la **plus faible probabilite de mine** pour la reveler.
-
-### Traitement des cellules hors frontiere
-
-Les cellules completement isolees (non adjacentes a une cellule revelee) ne sont pas dans le CSP. Pour elles, la probabilite est calculee a partir du nombre de mines restantes et du nombre de cellules hors frontiere :
-
-$$P(\text{mine}_{\text{isolee}}) = \frac{\text{mines non attribuees}}{\text{cellules hors frontiere}}$$",,,,,,,,5f016e0c70b43d5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-23,code,fr,1d93e8eba898859b,"class ProbabilisticSolver:
-    """"""Solveur combinant regles, CSP et probabilites.
-
-    Strategie :
-    1. Appliquer les regles simples (gratuit et sur)
-    2. Si bloque, resoudre le CSP pour deduire les cellules forcees
-    3. Si toujours bloque, choisir la cellule avec la plus faible P(mine)
-    """"""
-
-    def __init__(self, board):
-        self.board = board
-        self.decisions = {'rules': 0, 'csp': 0, 'guess': 0}
-        self.guesses_log = []  # historique des devinettes avec probabilites
-
-    def play_game(self, verbose=False):
-        """"""Joue une partie complete. Retourne True si gagnee.""""""
-        while not self.board.game_over and not self.board.won:
-            # Etape 1 : regles simples
-            rule_solver = RuleBasedSolver(self.board)
-            rule_solver.solve()
-            if rule_solver.moves_log:
-                self.decisions['rules'] += len(rule_solver.moves_log)
-                continue  # Recommencer le cycle
-
-            if self.board.game_over or self.board.won:
-                break
-
-            # Etape 2 : CSP
-            csp_solver = CSPSolver(self.board)
-            safe_cells, mine_cells, solutions = csp_solver.solve()
-
-            if safe_cells or mine_cells:
-                for cell in mine_cells:
-                    self.board.flag(*cell)
-                for cell in safe_cells:
-                    self.board.reveal(*cell)
-                self.decisions['csp'] += len(safe_cells) + len(mine_cells)
-                continue  # Recommencer le cycle
-
-            if self.board.game_over or self.board.won:
-                break
-
-            # Etape 3 : choix probabiliste
-            best_cell, best_prob = self._choose_best_cell(csp_solver, solutions)
-
-            if best_cell is None:
-                break  # Plus rien a faire
-
-            if verbose:
-                print(f""  Devinette : {best_cell} (P(mine) = {best_prob:.1%})"")
-
-            self.guesses_log.append((best_cell, best_prob))
-            self.decisions['guess'] += 1
-            self.board.reveal(*best_cell)
-
-        return self.board.won
-
-    def _choose_best_cell(self, csp_solver, solutions):
-        """"""Choisit la cellule avec la plus faible probabilite de mine.""""""
-        frontier = csp_solver.get_frontier_cells()
-
-        # Probabilites des cellules frontiere (via CSP)
-        if solutions:
-            probs = csp_solver.get_probabilities(solutions)
-        else:
-            probs = {}
-
-        # Probabilite des cellules hors frontiere
-        all_unknown = set()
-        for r in range(self.board.rows):
-            for c in range(self.board.cols):
-                if ((r, c) not in self.board.revealed and
-                    (r, c) not in self.board.flagged):
-                    all_unknown.add((r, c))
-
-        non_frontier = all_unknown - frontier
-        if non_frontier:
-            # Mines restantes non attribuees a la frontiere
-            mines_in_frontier = sum(
-                probs.get(cell, 0.5) for cell in frontier
-            )
-            remaining_mines = max(0, self.board.remaining_mines() - mines_in_frontier)
-            if len(non_frontier) > 0:
-                non_frontier_prob = remaining_mines / len(non_frontier)
-            else:
-                non_frontier_prob = 0
-
-            for cell in non_frontier:
-                probs[cell] = non_frontier_prob
-
-        if not probs:
-            return None, 1.0
-
-        # Choisir la cellule avec la plus faible probabilite de mine
-        best_cell = min(probs, key=probs.get)
-        best_prob = probs[best_cell]
-
-        return best_cell, best_prob
-
-
-print(""Classe ProbabilisticSolver definie."")",,,,,,,,1d93e8eba898859b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-24,markdown,fr,814fb7f012480c91,"### Simulation d'une partie complete
-
-Jouons une partie complete avec le solveur probabiliste et observons les decisions prises.",,,,,,,,814fb7f012480c91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-25,code,fr,51376e70921a41d2,"# Nouvelle partie pour le solveur probabiliste
 random.seed(123)
 np.random.seed(123)
@@ -52809,265 +51874,6 @@ Une énumération exhaustive permet de déclarer une case sûre ou minée si tou
 
 Pour limiter l'énumération, on peut découper la frontière en composantes qui ne partagent aucune contrainte locale, puis résoudre chacune séparément. Cela évite de former immédiatement le produit de toutes leurs configurations. Attention : une contrainte sur le total de mines peut les coupler ; il faut alors agréger les possibilités de chaque composante par nombre de mines avant de combiner les comptes compatibles avec le total, y compris les cases hors frontière. Le découpage réduit le travail dans certains cas sans garantir un coût faible pour chaque composante.
 ",,,,,,,,6e94c2a444227faf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-27,markdown,fr,ceb011d026e7099e,"### Visualisation des probabilites
-
-Repartons d'un plateau neuf et regardons les probabilites calculees par le CSP pour les cellules encore indeterminees (lorsqu'il en reste apres les deductions sures).",,,,,,,,ceb011d026e7099e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-28,code,fr,4dcda3999ad86f40,"# Creer un plateau et avancer jusqu'au premier blocage
-random.seed(77)
-np.random.seed(77)
-board_viz = MinesweeperBoard(rows=8, cols=8, n_mines=10, safe_cell=(3, 3))
-board_viz.reveal(3, 3)
-
-# Appliquer les regles simples
-rule_solver_viz = RuleBasedSolver(board_viz)
-rule_solver_viz.solve()
-
-# Calculer le CSP et les probabilites
-csp_solver_viz = CSPSolver(board_viz)
-safe, mines, solutions_viz = csp_solver_viz.solve()
-
-# Appliquer les deductions sures
-for cell in mines:
-    board_viz.flag(*cell)
-for cell in safe:
-    board_viz.reveal(*cell)
-
-# Relancer regles + CSP jusqu'au blocage complet
-for _ in range(5):
-    rs = RuleBasedSolver(board_viz)
-    rs.solve()
-    cs = CSPSolver(board_viz)
-    s, m, sols = cs.solve()
-    if not s and not m:
-        break
-    for cell in m:
-        board_viz.flag(*cell)
-    for cell in s:
-        board_viz.reveal(*cell)
-
-# Calculer les probabilites finales
-csp_final = CSPSolver(board_viz)
-_, _, solutions_final = csp_final.solve()
-probs = csp_final.get_probabilities(solutions_final)
-
-if probs:
-    print(""Probabilites de mine pour les cellules non determinees :"")
-    print(""="" * 50)
-    for cell in sorted(probs.keys()):
-        p = probs[cell]
-        if 0 < p < 1:  # Seulement les cellules non determinees
-            print(f""  {cell} : P(mine) = {p:.1%}"")
-
-    fig = draw_board(board_viz,
-                     title=""Probabilites de mine (cellules non determinees)"",
-                     probabilities=probs)
-    plt.show()
-else:
-    print(""Toutes les cellules ont ete determinees par le CSP."")
-    fig = draw_board(board_viz, title=""Plateau entierement resolu par le CSP"")
-    plt.show()",,,,,,,,4dcda3999ad86f40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-29,markdown,fr,30a86ab0a4d636d2,"### Interpretation : carte de probabilites
-
-**Sortie obtenue** : sur ce tirage (graine 77), le CSP a determine toutes les cellules -- le plateau est entierement resolu, aucune carte de probabilites n'est donc a afficher. La grille de lecture ci-dessous reste valable des qu'il reste des cellules indeterminees.
-
-| P(mine) | Interpretation | Action |
-|---------|---------------|--------|
-| 0% | Sure dans toutes les solutions | Reveler sans risque |
-| 100% | Mine dans toutes les solutions | Poser un drapeau |
-| 10-30% | Faible risque | Bon candidat pour une devinette |
-| 40-60% | Incertitude forte | Eviter si possible |
-
-**Points cles** :
-1. Les probabilites sont **exactes** (calculees par enumeration complete)
-2. Le solveur choisit toujours la cellule a **0%** si elle existe, puis la plus faible probabilite sinon
-3. Les probabilites dependent des solutions **globales** du CSP, pas seulement des voisins locaux",,,,,,,,30a86ab0a4d636d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-30,markdown,fr,bc3c99e10a5e0838,"***
-
-## 6. Analyse des performances (~7 min)
-
-Comparons les trois approches sur un grand nombre de parties pour mesurer leur taux de victoire et leur temps d'exécution.
-
-### Protocole experimental
-
-- 100 parties par approche
-- Plateau 8x8 avec 10 mines (difficulte standard ""debutant"")
-- Premier clic garanti sur (4, 4)
-- Même sequence aleatoire pour toutes les approches",,,,,,,,bc3c99e10a5e0838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-31,code,fr,05ad276d83799d6f,"def play_rule_only(board):
-    """"""Joue une partie avec les regles simples uniquement.
-
-    Quand les regles se bloquent, choisit une cellule aleatoire.
-    """"""
-    decisions = {'rules': 0, 'random': 0}
-    while not board.game_over and not board.won:
-        solver = RuleBasedSolver(board)
-        solver.solve()
-        if solver.moves_log:
-            decisions['rules'] += len(solver.moves_log)
-            continue
-
-        if board.game_over or board.won:
-            break
-
-        # Choisir aleatoirement parmi les inconnues
-        unknown = [
-            (r, c) for r in range(board.rows) for c in range(board.cols)
-            if (r, c) not in board.revealed and (r, c) not in board.flagged
-        ]
-        if not unknown:
-            break
-        cell = random.choice(unknown)
-        board.reveal(*cell)
-        decisions['random'] += 1
-
-    return board.won, decisions
-
-
-def play_csp_only(board):
-    """"""Joue une partie avec regles + CSP.
-
-    Quand le CSP se bloque, choisit une cellule aleatoire.
-    """"""
-    decisions = {'rules': 0, 'csp': 0, 'random': 0}
-    while not board.game_over and not board.won:
-        # Regles simples
-        solver = RuleBasedSolver(board)
-        solver.solve()
-        if solver.moves_log:
-            decisions['rules'] += len(solver.moves_log)
-            continue
-
-        if board.game_over or board.won:
-            break
-
-        # CSP
-        csp_solver = CSPSolver(board)
-        safe, mines, _ = csp_solver.solve()
-        if safe or mines:
-            for cell in mines:
-                board.flag(*cell)
-            for cell in safe:
-                board.reveal(*cell)
-            decisions['csp'] += len(safe) + len(mines)
-            continue
-
-        if board.game_over or board.won:
-            break
-
-        # Aleatoire
-        unknown = [
-            (r, c) for r in range(board.rows) for c in range(board.cols)
-            if (r, c) not in board.revealed and (r, c) not in board.flagged
-        ]
-        if not unknown:
-            break
-        cell = random.choice(unknown)
-        board.reveal(*cell)
-        decisions['random'] += 1
-
-    return board.won, decisions
-
-
-def play_probabilistic(board):
-    """"""Joue une partie avec le solveur probabiliste complet.""""""
-    solver = ProbabilisticSolver(board)
-    won = solver.play_game()
-    return won, solver.decisions
-
-
-print(""Fonctions de simulation definies."")",,,,,,,,05ad276d83799d6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,f9cg0uqgn9b,markdown,fr,19add464c8d6c42c,Lançons le benchmark sur 100 parties pour chaque approche. L'exécution peut prendre quelques secondes.,,,,,,,,19add464c8d6c42c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-32,code,fr,fa4df449633de545,"# Benchmark sur 100 parties
-N_GAMES = 100
-ROWS, COLS, MINES = 8, 8, 10
-
-approaches = [
-    (""Regles + aleatoire"", play_rule_only),
-    (""Regles + CSP + aleatoire"", play_csp_only),
-    (""Regles + CSP + probabilites"", play_probabilistic),
-]
-
-results = []
-
-for name, play_func in approaches:
-    wins = 0
-    total_time = 0
-    total_decisions = defaultdict(int)
-
-    for game_id in range(N_GAMES):
-        # Meme graine pour chaque approche
-        random.seed(1000 + game_id)
-        np.random.seed(1000 + game_id)
-
-        board_bench = MinesweeperBoard(ROWS, COLS, MINES, safe_cell=(4, 4))
-        board_bench.reveal(4, 4)
-
-        # Remettre le generateur aleatoire pour le solveur
-        random.seed(2000 + game_id)
-
-        start = time.time()
-        won, decisions = play_func(board_bench)
-        total_time += time.time() - start
-
-        if won:
-            wins += 1
-        for k, v in decisions.items():
-            total_decisions[k] += v
-
-    win_rate = wins / N_GAMES * 100
-    avg_time = total_time / N_GAMES * 1000
-    results.append({
-        'name': name,
-        'wins': wins,
-        'win_rate': win_rate,
-        'avg_time_ms': avg_time,
-        'decisions': dict(total_decisions)
-    })
-
-    print(f""{name}"")
-    print(f""  Victoires : {wins}/{N_GAMES} ({win_rate:.0f}%)"")
-    print(f""  Temps moyen : {avg_time:.1f} ms"")
-    print(f""  Decisions : {dict(total_decisions)}"")
-    print()",,,,,,,,fa4df449633de545,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-33,markdown,fr,7d35dad8949ddac6,### Tableau comparatif et visualisation,,,,,,,,7d35dad8949ddac6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-34,code,fr,92c821c2c0d507af,"# Tableau comparatif
-print(""Comparaison des approches - Demineur 8x8, 10 mines"")
-print(""="" * 65)
-print(f""{'Approche':<30} {'Victoires':>10} {'Taux':>8} {'Temps (ms)':>12}"")
-print(""-"" * 65)
-for r in results:
-    print(f""{r['name']:<30} {r['wins']:>6}/{N_GAMES}  {r['win_rate']:>5.0f}%  {r['avg_time_ms']:>10.1f}"")
-print(""="" * 65)
-
-# Visualisation
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-names = [r['name'] for r in results]
-win_rates = [r['win_rate'] for r in results]
-avg_times = [r['avg_time_ms'] for r in results]
-
-# Taux de victoire
-colors = ['#2196F3', '#4CAF50', '#FF9800']
-bars1 = axes[0].barh(names, win_rates, color=colors)
-axes[0].set_xlabel('Taux de victoire (%)')
-axes[0].set_title('Taux de victoire sur 100 parties', fontweight='bold')
-axes[0].set_xlim(0, 100)
-for bar, val in zip(bars1, win_rates):
-    axes[0].text(val + 1, bar.get_y() + bar.get_height()/2,
-                 f'{val:.0f}%', va='center', fontsize=10)
-
-# Temps moyen
-bars2 = axes[1].barh(names, avg_times, color=colors)
-axes[1].set_xlabel('Temps moyen par partie (ms)')
-axes[1].set_title('Temps moyen d\'execution', fontweight='bold')
-for bar, val in zip(bars2, avg_times):
-    axes[1].text(val + 0.5, bar.get_y() + bar.get_height()/2,
-                 f'{val:.1f}', va='center', fontsize=10)
-
-plt.suptitle(f'Benchmark des solveurs de Demineur ({ROWS}x{COLS}, {MINES} mines, {N_GAMES} parties)',
-             fontsize=13, fontweight='bold')
-plt.tight_layout()
-plt.show()",,,,,,,,92c821c2c0d507af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-35,markdown,fr,5dfcdb85b2c4ba25,"### Interpretation : comparaison des approches
 
 **Sortie obtenue** : le tableau et les graphiques montrent les performances des trois approches.
@@ -53089,419 +51895,6 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cel
 4. Meme le meilleur solveur ne gagne pas 100% du temps : certaines configurations du Demineur sont **fondamentalement ambigues** (consequence de la NP-completude)
 
 > **A retenir** : le triplet regles/CSP/probabilites illustre une strategie generale en IA -- commencer par les methodes les moins couteuses, puis monter en puissance si necessaire.",,,,,,,,5dfcdb85b2c4ba25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-36,markdown,fr,314ffbed843c2c29,"### Replay d'une partie (étape par étape)
-
-Visualisons les étapes cles d'une partie pour mieux comprendre le comportement du solveur.",,,,,,,,314ffbed843c2c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-37,code,fr,018f6ec2db21e741,"# Replay d'une partie avec snapshots
-random.seed(42)
-np.random.seed(42)
-board_replay = MinesweeperBoard(8, 8, 10, safe_cell=(4, 4))
-board_replay.reveal(4, 4)
-
-snapshots = []
-snapshots.append((board_replay.copy(), ""Debut (apres premier clic)""))
-
-step = 0
-while not board_replay.game_over and not board_replay.won and step < 20:
-    # Regles
-    rs = RuleBasedSolver(board_replay)
-    rs.solve()
-    if rs.moves_log:
-        snapshots.append((board_replay.copy(),
-                          f""Etape {step+1} : regles ({len(rs.moves_log)} coups)""))
-        step += 1
-        continue
-
-    if board_replay.game_over or board_replay.won:
-        break
-
-    # CSP
-    cs = CSPSolver(board_replay)
-    safe, mines, sols = cs.solve()
-    if safe or mines:
-        for cell in mines:
-            board_replay.flag(*cell)
-        for cell in safe:
-            board_replay.reveal(*cell)
-        snapshots.append((board_replay.copy(),
-                          f""Etape {step+1} : CSP ({len(safe)} sures, {len(mines)} mines)""))
-        step += 1
-        continue
-
-    if board_replay.game_over or board_replay.won:
-        break
-
-    # Probabilites
-    probs_replay = cs.get_probabilities(sols)
-    if probs_replay:
-        best = min(probs_replay, key=probs_replay.get)
-        p = probs_replay[best]
-        board_replay.reveal(*best)
-        snapshots.append((board_replay.copy(),
-                          f""Etape {step+1} : devinette {best} (P={p:.0%})""))
-    else:
-        # Choix aleatoire
-        unknown = [(r, c) for r in range(8) for c in range(8)
-                   if (r, c) not in board_replay.revealed
-                   and (r, c) not in board_replay.flagged]
-        if unknown:
-            cell = random.choice(unknown)
-            board_replay.reveal(*cell)
-            snapshots.append((board_replay.copy(),
-                              f""Etape {step+1} : aleatoire {cell}""))
-        else:
-            break
-    step += 1
-
-# Afficher les snapshots cles (max 6)
-display_snapshots = snapshots[:6] if len(snapshots) > 6 else snapshots
-n_snap = len(display_snapshots)
-cols_per_row = min(3, n_snap)
-rows_needed = (n_snap + cols_per_row - 1) // cols_per_row
-
-fig, axes = plt.subplots(rows_needed, cols_per_row,
-                         figsize=(5 * cols_per_row, 5 * rows_needed))
-if rows_needed == 1 and cols_per_row == 1:
-    axes = np.array([axes])
-axes = np.atleast_2d(axes)
-
-for idx, (snap_board, snap_title) in enumerate(display_snapshots):
-    row_idx = idx // cols_per_row
-    col_idx = idx % cols_per_row
-    ax = axes[row_idx, col_idx]
-
-    for r in range(snap_board.rows):
-        for c in range(snap_board.cols):
-            if (r, c) in snap_board.revealed:
-                bg = '#E8E8E8'
-            elif (r, c) in snap_board.flagged:
-                bg = '#FFB3B3'
-            else:
-                bg = '#C0C0C0'
-            rect = plt.Rectangle((c, snap_board.rows - 1 - r), 1, 1,
-                                 facecolor=bg, edgecolor='#666', linewidth=0.5)
-            ax.add_patch(rect)
-            cx, cy = c + 0.5, snap_board.rows - 1 - r + 0.5
-            if (r, c) in snap_board.revealed:
-                num = snap_board.numbers[r, c]
-                if num > 0:
-                    ax.text(cx, cy, str(num), ha='center', va='center',
-                            fontsize=10, fontweight='bold',
-                            color=NUMBER_COLORS.get(num, 'black'))
-            elif (r, c) in snap_board.flagged:
-                ax.text(cx, cy, 'F', ha='center', va='center',
-                        fontsize=10, fontweight='bold', color='darkred')
-
-    ax.set_xlim(0, snap_board.cols)
-    ax.set_ylim(0, snap_board.rows)
-    ax.set_aspect('equal')
-    ax.set_title(snap_title, fontsize=9, fontweight='bold')
-    ax.set_xticks([])
-    ax.set_yticks([])
-
-# Masquer les axes vides
-for idx in range(n_snap, rows_needed * cols_per_row):
-    row_idx = idx // cols_per_row
-    col_idx = idx % cols_per_row
-    axes[row_idx, col_idx].set_visible(False)
-
-plt.suptitle('Replay d\'une partie de Demineur', fontsize=13, fontweight='bold')
-plt.tight_layout()
-plt.show()
-
-print(f""\nIssue : {'VICTOIRE' if board_replay.won else 'DEFAITE'}"")
-print(f""Etapes totales : {len(snapshots)}"")",,,,,,,,018f6ec2db21e741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-38,markdown,fr,2e3dad01b2f14dd4,"### Interpretation : replay de partie
-
-**Sortie obtenue** : la sequence d'étapes montre la progression du solveur.
-
-**Points cles** :
-1. Le premier clic ouvre une zone (propagation des zeros)
-2. Les règles simples font des progres rapides dans les premières étapes
-3. Le CSP intervient quand les règles se bloquent, souvent pres des bords de la zone revelee
-4. Les devinettes sont rares mais chaque erreur est fatale
-
-> **Lien avec la NP-completude** : même avec un solveur parfait, certaines configurations exigent une devinette. La probabilite de succes depend de la densite de mines et de la taille du plateau.",,,,,,,,2e3dad01b2f14dd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-39,markdown,fr,76aeaf1e7ad1af07,"***
-
-## 7. Exemple guide
-
-### Exemple guide 1 : contraintes couplees
-
-**Enonce** : dans le solveur CSP, les contraintes sont posees independamment pour chaque cellule revelee. Cependant, on peut renforcer le modèle en ajoutant une **contrainte globale** : le nombre total de mines dans la grille est connu.
-
-Implementez cette contrainte globale dans `CSPSolver.build_csp()` et mesurez l'impact sur le nombre de solutions et le taux de victoire.",,,,,,,,76aeaf1e7ad1af07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,e6a64f44,code,fr,efa0615853a2ad12,"# Exemple resolu : solveur CSP avec contrainte globale
-
-class EnhancedCSPSolver(CSPSolver):
-    def build_csp(self):
-        problem, frontier = super().build_csp()
-        if problem is None:
-            return None, frontier
-
-        # Contrainte globale : si toutes les cases inconnues sont
-        # dans la frontiere, on impose la somme exacte des mines.
-        all_unknown = [
-            (r, c)
-            for r in range(self.board.rows)
-            for c in range(self.board.cols)
-            if (r, c) not in self.board.revealed
-            and (r, c) not in self.board.flagged
-        ]
-
-        if len(all_unknown) == len(frontier) and len(frontier) > 0:
-            problem.addConstraint(
-                ExactSumConstraint(self.board.remaining_mines()),
-                list(frontier),
-            )
-
-        return problem, frontier
-
-
-# Benchmark pour comparer
-N_GAMES_EX1 = 50
-wins_std = 0
-wins_enhanced = 0
-
-print(f""Lancement du benchmark sur {N_GAMES_EX1} parties..."")
-
-for i in range(N_GAMES_EX1):
-    seed = 4000 + i
-
-    # Test Standard
-    random.seed(seed)
-    np.random.seed(seed)
-    b1 = MinesweeperBoard(8, 8, 10, safe_cell=(4, 4))
-    b1.reveal(4, 4)
-    s1 = ProbabilisticSolver(b1)
-    if s1.play_game():
-        wins_std += 1
-
-    # Test Enhanced
-    random.seed(seed)
-    np.random.seed(seed)
-    b2 = MinesweeperBoard(8, 8, 10, safe_cell=(4, 4))
-    b2.reveal(4, 4)
-    original_csp = CSPSolver
-    import __main__
-    __main__.CSPSolver = EnhancedCSPSolver
-    s2 = ProbabilisticSolver(b2)
-    if s2.play_game():
-        wins_enhanced += 1
-    __main__.CSPSolver = original_csp
-
-print(""\nResultats :"")
-print(f""Taux de victoire (Standard) : {wins_std/N_GAMES_EX1:.1%}"")
-print(f""Taux de victoire (Enhanced) : {wins_enhanced/N_GAMES_EX1:.1%}"")
-",,,,,,,,efa0615853a2ad12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,300af637,markdown,fr,4cb7f64316050550,"### Exercice 1b : comptage total des mines
-
-**Enonce** : au lieu d'ajouter une contrainte `ExactSumConstraint` quand toute
-la frontiere est couverte, ajoutez systematiquement une contrainte sur le
-**nombre total de mines** parmi toutes les cellules inconnues (même celles
-hors frontiere), des le premier appel a `build_csp`.
-
-**Consignes** :
-1. Créez une classe `GlobalMineCountSolver(CSPSolver)` qui surcharge `build_csp`
-2. Ajoutez une contrainte `ExactSumConstraint` sur toutes les variables inconnues
-3. Lancez le même benchmark que l'exemple et comparez les taux de victoire
-",,,,,,,,4cb7f64316050550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,475850e5,code,fr,dc9b3e5c2a7b48b9,"# Exercice 1b : contrainte globale systematique
-
-# TODO: creez la classe GlobalMineCountSolver et lancez le benchmark
-# Indice : ajoutez ExactSumConstraint sur toutes les variables inconnues,
-# pas seulement celles de la frontiere
-
-# Votre code ici
-print(""Exercice a completer"")
-",,,,,,,,dc9b3e5c2a7b48b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-42,markdown,fr,e77d1eea8f9d01b7,"### Exemple guide 2 : garantie du premier clic
-
-**Enonce** : dans notre implementation, `safe_cell` empeche de placer des mines sur la cellule cliquee et ses voisines. Mais certains jeux ne generent les mines qu'**après** le premier clic.
-
-Modifiez `MinesweeperBoard` pour supporter une generation differee : le plateau est créé vide, et les mines ne sont placees qu'au premier appel a `reveal()`, en excluant la cellule cliquee et ses voisines.",,,,,,,,e77d1eea8f9d01b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,bfe73ad6,code,fr,501ac348cd6fb8ee,"# Exemple resolu : generation differee des mines
-
-class LazyMinesweeperBoard(MinesweeperBoard):
-    def __init__(self, rows=8, cols=8, n_mines=10):
-        self.rows = rows
-        self.cols = cols
-        self.n_mines = n_mines
-        self.revealed = set()
-        self.flagged = set()
-        self.game_over = False
-        self.won = False
-        self.mines_placed = False
-        self.mines = set()
-        self.numbers = np.zeros((rows, cols), dtype=int)
-
-    def _place_mines(self, safe_cell):
-        all_cells = [(r, c) for r in range(self.rows)
-                     for c in range(self.cols)]
-        excluded = {safe_cell}
-        excluded.update(self.get_neighbors(*safe_cell))
-
-        candidates = [cell for cell in all_cells
-                      if cell not in excluded]
-        self.mines = set(
-            random.sample(candidates, min(self.n_mines, len(candidates)))
-        )
-
-        self.numbers = np.zeros((self.rows, self.cols), dtype=int)
-        for r in range(self.rows):
-            for c in range(self.cols):
-                if (r, c) not in self.mines:
-                    self.numbers[r, c] = sum(
-                        1 for nr, nc in self.get_neighbors(r, c)
-                        if (nr, nc) in self.mines
-                    )
-        self.mines_placed = True
-
-    def reveal(self, r, c):
-        if not self.mines_placed:
-            self._place_mines((r, c))
-        return super().reveal(r, c)
-
-
-# Test de la generation differee
-random.seed(42)
-board_lazy = LazyMinesweeperBoard(8, 8, 10)
-print(""Avant reveal :"", len(board_lazy.mines), ""mines"")
-board_lazy.reveal(0, 0)
-print(""Apres reveal :"", len(board_lazy.mines), ""mines"")
-draw_board(board_lazy, title=""Generation differee (clic en 0,0)"")
-plt.show()
-",,,,,,,,501ac348cd6fb8ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,6d9daad3,markdown,fr,b9421559d67b545a,"### Exercice 2b : zone de securite configurable
-
-**Enonce** : modifiez `MinesweeperBoard` pour que la zone de securite lors du
-premier clic soit configurable : au lieu d'exclure les 8 voisins, l'utilisateur
-choisit le rayon d'exclusion.
-
-**Consignes** :
-1. Créez une classe `ConfigurableSafeBoard(MinesweeperBoard)` avec un paramètre
-   `safe_radius` (par defaut 1 = voisins directs, 0 = seule la case cliquee)
-2. Generez les mines après le premier clic, en excluant toutes les cases dans
-   le rayon donne
-3. Testez avec `safe_radius=2` sur une grille 10x10, 15 mines, premier clic en (5,5)
-",,,,,,,,b9421559d67b545a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,1001739b,code,fr,1758cbf03ba16f51,"# Exercice 2b : zone de securite configurable
-
-# TODO: creez la classe ConfigurableSafeBoard avec safe_radius
-# Indice : get_neighbors fonctionne en rayon 1,
-# pour rayon > 1 il faut iterer les offsets (dr, dc) avec max(|dr|,|dc|) <= radius
-
-# Votre code ici
-print(""Exercice a completer"")
-",,,,,,,,1758cbf03ba16f51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-45,markdown,fr,0d270cc4bba6441d,"### Exemple guide 3 : scalabilite sur 16x16
-
-**Enonce** : testez le solveur probabiliste sur un plateau 16x16 avec 40 mines (difficulte ""intermediaire"" standard). Mesurez :
-- Le taux de victoire sur 30 parties
-- Le temps moyen par partie
-- Le nombre moyen de devinettes
-
-Comparez avec les résultats 8x8 et commentez la scalabilite.",,,,,,,,0d270cc4bba6441d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,89b7fc75,code,fr,c05c5ab36b7e06bf,"# Exemple resolu : benchmark 16x16
-
-N_GAMES_16 = 30
-wins_16 = 0
-total_time_16 = 0
-total_guesses_16 = 0
-
-for game_id in range(N_GAMES_16):
-    random.seed(3000 + game_id)
-    np.random.seed(3000 + game_id)
-    board_16 = MinesweeperBoard(16, 16, 40, safe_cell=(8, 8))
-    board_16.reveal(8, 8)
-    solver_16 = ProbabilisticSolver(board_16)
-    start = time.time()
-    won = solver_16.play_game()
-    total_time_16 += time.time() - start
-    if won:
-        wins_16 += 1
-    total_guesses_16 += solver_16.decisions['guess']
-
-print(""16x16 (40 mines) :"")
-print(f""  Victoires : {wins_16}/{N_GAMES_16}"")
-print(f""  Temps moyen : {total_time_16/N_GAMES_16*1000:.0f} ms"")
-print(f""  Devinettes moyennes : {total_guesses_16/N_GAMES_16:.1f}"")
-",,,,,,,,c05c5ab36b7e06bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,29df0b0f,markdown,fr,466a9b461a8d9161,"### Exercice 3b : difficulte experte (30x16, 99 mines)
-
-**Enonce** : testez le solveur sur la difficulte ""experte"" du Demineur
-(grille 30x16 avec 99 mines). Mesurez les mêmes indicateurs.
-
-**Consignes** :
-1. Lancez 20 parties sur grille 30x16, 99 mines, premier clic au centre
-2. Affichez le taux de victoire, le temps moyen et les devinettes moyennes
-3. Comparez avec les résultats 8x8 et 16x16 obtenus plus haut
-",,,,,,,,466a9b461a8d9161,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,52f0ccbb,code,fr,ace163c9dbc73f4e,"# Exercice 3b : difficulte experte
-
-# TODO: lancez le benchmark 30x16 avec 99 mines
-# Indice : utilisez le meme pattern que l'exemple 16x16
-# avec MinesweeperBoard(30, 16, 99, safe_cell=(15, 8))
-
-# Votre code ici
-print(""Exercice a completer"")
-",,,,,,,,ace163c9dbc73f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,1UwVQOn1ah1L,markdown,fr,b80b0e5518b4eeff,"### Analyse de la scalabilite : 8x8 vs 16x16
-
-En comparant les resultats obtenus precedemment, nous pouvons observer l'impact de l'augmentation de la taille du plateau :
-
-| Parametre | Debutant (8x8, 10 mines) | Intermediaire (16x16, 40 mines) | Facteur d'augmentation |
-| :--- | :--- | :--- | :--- |
-| **Nombre de cases** | 64 | 256 | x4 |
-| **Nombre de mines** | 10 | 40 | x4 |
-| **Temps moyen** | runtime *machine-dep* | runtime *machine-dep* | ordre de grandeur dependant de la machine |
-| **Taux de victoire** | ~87% | ~83% | Legere baisse |
-| **Devinettes moy.** | ~0.6 | ~0.8 | Augmentation moderee |
-
-> **Note methodologique -- separation structurel / machine-dep** : les colonnes **Nombre de cases**, **Nombre de mines**, **Taux de victoire** et **Devinettes moy.** sont des **invariants structurels** (parametres d'instance et resultats solveur sur instance specifique, deterministes sur la graine fixee). En revanche, la ligne **Temps moyen** et la colonne **Facteur d'augmentation** derivee sont **machine-dep** (CPU, charge systeme, version Python, GC) et **ne survivent pas** a une re-execution sur une autre machine. Pour observer vos propres timings, executez la cellule de benchmark ci-dessous.
-
-#### Commentaires sur la scalabilite
-
-1.  **Complexite du CSP** : Le temps d'execution augmente beaucoup plus vite que le nombre de cases. C'est une consequence directe de la **NP-completude** : sur un plateau plus grand, la ""frontiere"" des cellules inconnues est plus longue, ce qui augmente de maniere exponentielle le nombre de combinaisons possibles que le solveur CSP doit enumerer. (Le ratio exact entre les deux runtimes est machine-dep ; la **tendance qualitative super-lineaire** est un invariant structurel du probleme.)
-2.  **Determinisme vs Chance** : Le taux de victoire reste eleve car le solveur utilise toujours les probabilites optimales. Cependant, la probabilite de rencontrer une configuration necessitant une devinette (comme un ""50/50"") augmente avec la taille du plateau, ce qui explique la legere baisse du taux de victoire.
-3.  **Limites** : Sur un plateau ""Expert"" (16x30, 99 mines), l'enumeration complete des solutions CSP pourrait devenir trop lente, necessitant des techniques plus avancees comme le decoupage de la frontiere en sous-problemes independants.
-
-",,,,,,,,b80b0e5518b4eeff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-Python.ipynb,cell-48,markdown,fr,ffe033cffbdb1377,"***
-
-## Recapitulatif
-
-### Resume des approches
-
-| Approche | Principe | Avantage | Limitation |
-|----------|----------|----------|------------|
-| **Règles simples** | Deductions locales (cellule par cellule) | Rapide, sans erreur | Se bloque sur les cas ambigus |
-| **CSP** | Enumeration des solutions globales | Deduit des cellules invisibles aux règles | Cout exponentiel (NP-complet) |
-| **CSP + probabilites** | Choix optimal sous incertitude | Maximise les chances de victoire | Ne garantit pas la victoire |
-
-### Concepts cles
-
-| Concept | Definition | Application au Demineur |
-|---------|------------|------------------------|
-| **NP-completude** | Pas d'algorithme polynomial connu | Le Demineur n'est pas resolvable en temps polynomial (Kaye, 2000) |
-| **CSP** | Variables + domaines + contraintes | Cellules binaires + sommes = indices |
-| **Cellule forcee** | Même valeur dans toutes les solutions | Certitude absolue sans deviner |
-| **Raisonnement probabiliste** | Compter les solutions favorables | Choisir le coup le moins risque |
-| **Frontiere** | Zone entre le connu et l'inconnu | Seules les cellules adjacentes aux revelees sont pertinentes |
-
-### Et ensuite ?
-
-Ce notebook a presente le Demineur comme un CSP avec extension probabiliste. Voici des pistes pour aller plus loin :
-
-- **Approches SAT** : encoder le problème comme une formule booleenne et utiliser un solveur SAT
-- **Apprentissage profond** : entrainer un reseau convolutionnel pour predire les mines
-- **Hybride LLM + CSP** : utiliser un LLM pour guider l'exploration dans les cas ambigus (voir le projet etudiant original)
-- **Plateau hexagonal** : generaliser a d'autres topologies de grille
-
-### References
-
-- Kaye, R. (2000). *Minesweeper is NP-complete*. Mathematical Intelligencer, 22(2), 9-15
-- Becerra, D. J. (2015). *Algorithmic Approaches to Playing Minesweeper*. Harvard University",,,,,,,,ffe033cffbdb1377,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Rust.ipynb,c00,markdown,fr,cd5c44a2d2212fbc,"# App-12 : Puissance 4 — IA de jeu et comparaison d'algorithmes
 
 **Navigation** : [<< App-11 Picross](App-11-Picross-Python.ipynb) | [Index](../README.md) | [App-13 TSP Metaheuristiques >>](App-13-TSP-Metaheuristics-Python.ipynb)
@@ -55484,7 +53877,7 @@ Deux techniques reviennent dans tous les moteurs de jeu reels : l'**ordre des
 coups**, qui fait couper plus tot, et le **budget de temps adaptatif**, qui
 depense le calcul la ou il rapporte. Les exercices proposent de les mesurer
 soi-meme plutot que de les croire sur parole.",,,,,,,,51ee53f0f972ea80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-000,markdown,fr,fe4fabee9b012ec8,"# Search App-14 — Connect Four : le benchmark adversarial en Rust
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-000,markdown,fr,3a2ba7770b19c023,"# Search App-14 — Connect Four : le benchmark adversarial en Rust
 
 **Navigation** : [<< App-12 ConnectFour](App-12-ConnectFour-Python.ipynb) | [Index](../README.md) | [App-26 15-puzzle](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [CSP Applications >>](App-01-NQueens-Python.ipynb) | [Version Python](App-14-ConnectFour-Adversarial-Python.ipynb) | [Version C#](App-14-ConnectFour-Adversarial-CSharp.ipynb)
 
@@ -55497,16 +53890,16 @@ A la fin de ce notebook, vous saurez :
 4. **Choisir** l'algorithme adapté selon les contraintes (temps, precision)
 
 ### Prérequis
-- [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb) : Heuristiques
-- [Search-06-AdversarialSearch](../Part1-Foundations/Search-06-AdversarialSearch.ipynb) : Minimax, Alpha-Beta
-- [Search-07-MCTS-And-Beyond](../Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) : MCTS (recommande)
+- [Search-03-Informed-Python](../Part1-Foundations/Search-03-Informed-Python.ipynb) : Heuristiques
+- [Search-06-AdversarialSearch-Python](../Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) : Minimax, Alpha-Beta
+- [Search-07-MCTS-And-Beyond-Python](../Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) : MCTS (recommande)
 
 ### Durée estimee : 45 minutes
 
 > **Source** : adapté des projets etudiants JVX (ECE 2026) et EPITA PPC 2025.
 >
 > **Note** : Ce notebook se concentre sur le benchmark des trois algorithmes principaux.
-> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,fe4fabee9b012ec8,,,,,,,,,,,,,,,
+> Pour une étude complète — aléatoire, glouton, Minimax α-β, MCTS, framework AIMA de Russell & Norvig, approfondissement itératif et Negamax —, voir [App-12](App-12-ConnectFour-Python.ipynb).",,,,,,,,3a2ba7770b19c023,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb,cell-001,markdown,fr,7aa4d4a9d43651c6,"## Hommage a des travaux etudiants
 
 Ce notebook synthetise un projet etudiant :
@@ -65454,7 +63847,7 @@ Console.WriteLine(""La colonne ne mesure PAS le même travail d'une famille à l
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,114d454a,markdown,fr,19f3394f86c1672e,"**Conséquence immédiate** : il est **mathématiquement invalide** de trier les 14 étiquettes de paradigme sur `nodes_explored`, ou de conclure « le solveur qui explore le moins est le meilleur ». Le notebook de l'étudiant le souligne déjà ; nous le formalisons ici comme un cas d'école du problème de **Rice** : les **attributs** d'une instance ne sont pas homogènes entre **espaces d'algorithmes**.
 
 La **même** prudence vaut pour `time_seconds` (un solveur en pur Python vs un binding C++ natif) et pour `solution_quality` (voir §3). Toute normalisation doit donc être **intra-jeu** — jamais inter-jeu, jamais inter-famille de manière naïve.",,,,,,,,19f3394f86c1672e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,7ccd5b5d,markdown,fr,dfd7efaa44d55470,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,7ccd5b5d,markdown,fr,a2abfe584fc98328,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
 
 Le benchmark empirique répond à **« que s'est-il passé sur ces instances, avec cette machine et ce protocole ? »**. Il ne prouve ni la correction générale d'un solveur ni son optimalité. CoursIA permet de situer précisément ces niveaux :
 
@@ -65462,11 +63855,11 @@ Le benchmark empirique répond à **« que s'est-il passé sur ces instances, av
 |---|---|---|---|
 | **Performance empirique** | Quel solveur réussit, à quel coût observé ? | [Sudoku-18](../../Sudoku/Sudoku-18-Comparison-Python.ipynb), [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | Comparaison et incertitude sur un protocole ; aucune preuve universelle. |
 | **Correction / invariants** | Une étape de propagation conserve-t-elle les solutions ? | [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | Formalise des invariants de propagation ; **ne vérifie pas** les implémentations de Théodore. |
-| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Prouve une optimalité sous hypothèses ; ne transforme pas un chrono en théorème. |
+| **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Prouve une optimalité sous hypothèses ; ne transforme pas un chrono en théorème. |
 | **Valeur d'un jeu adverse** | Comment relier valeur minimax et stratégie ? | [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb) | Donne les fondations formelles de minimax ; ne certifie ni le moteur Puissance 4 ni ses performances. |
 | **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
 
-Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**.",,,,,,,,dfd7efaa44d55470,,,,,,,,,,,,,,,
+Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**.",,,,,,,,a2abfe584fc98328,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,1d239379,markdown,fr,edbf4857358ea81e,"## Annexe E — Limites honnêtes
 
 Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie de l'apport.
@@ -65483,7 +63876,7 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 10. **Écart de bibliothèques assumé (jumeau C#).** Les intervalles bootstrap ne sont pas identiques au carnet Python au chiffre près : le C# utilise son propre générateur déterministe (SplitMix64, graine 2026) là où Python appelle `numpy.default_rng(2026)`. Les **conclusions** (fronts, vainqueurs, points de bascule, directions d'intervalle) sont identiques ; les bornes numériques des IC diffèrent au troisième chiffre. C'est documenté plutôt que masqué.
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.",,,,,,,,edbf4857358ea81e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,b8da488d6fa40eec,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb,eedb669b,markdown,fr,0ef6b6f792fbc45a,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
@@ -65498,7 +63891,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ip
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).",,,,,,,,b8da488d6fa40eec,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality-Lean-Python](../Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).",,,,,,,,0ef6b6f792fbc45a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,b792d569,markdown,fr,b5a28b0c826a2e40,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT (jumeau C#)
 
 > **Navigation** : [Applications Search](../README.md) · [Version Python](App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) · [IA symbolique](../../SymbolicAI/README.md)
@@ -66155,7 +64548,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptan
 var etapesProtocole = new List<string>();
 Console.WriteLine(""Exercice a completer"");",,,,,,,,54df61f674e3d45a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,da6a98b2,markdown,fr,94ce3f206abd4774,"**Point de contrôle.** Additionner les probabilités de plusieurs trails compatibles demande une énumération ou un comptage pondéré : le minimum trouvé ici ne suffit pas. De même, un résultat UNSAT sans certificat vérifiable reste une certification par exécution du solveur, non une preuve indépendante — et le contrôle C# du témoin, qui ne s'exerce que sur un modèle satisfaisant, ne change rien à cette limite.",,,,,,,,94ce3f206abd4774,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,c74005a0,markdown,fr,9b36e5b9224be57e,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,c74005a0,markdown,fr,737533d58eec71b9,"## 8. SAT, MaxSAT, SMT, CP : choisir une représentation
 
 CoursIA possède déjà plusieurs briques complémentaires :
 
@@ -66163,11 +64556,11 @@ CoursIA possède déjà plusieurs briques complémentaires :
 - [`ext_tools/maxsat_solver.py`](../../SymbolicAI/ext_tools/maxsat_solver.py) : optimisation MaxSAT via RC2 ;
 - [`Z3-13-UnsatCores-CSharp`](../../SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb) : explications par cœurs UNSAT, avec le solveur SMT chargé en .NET natif ;
 - [`Z3-14-BitVectors-Overflow-Python`](../../SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) : sémantique bit-vector et arithmétique modulaire ;
-- [`14_Optimize_MaxSAT`](../../SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb) : optimisation pondérée en SMT/MaxSAT.
+- [`Linq2Z3-14-Optimize-MaxSAT-CSharp`](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) : optimisation pondérée en SMT/MaxSAT.
 
 Le projet F2 n'établit pas expérimentalement que SAT domine SMT ou CP, et ce carnet ne l'établit pas davantage : sa comparaison porte sur une formulation de CP-SAT, un budget et une machine. SAT est naturel ici parce que la DDT est une relation booléenne finie et que les solveurs CDCL exploitent une CNF compacte. SMT serait pertinent pour garder des bit-vectors plus déclaratifs ; CP/PB pour exposer directement des sommes pondérées. Le choix dépend de la représentation, du niveau d'explication attendu et du certificat recherché.
 
-Côté .NET, le même choix se traduit par une règle simple : Z3 et OR-Tools ont des liaisons .NET natives et se chargent telles quelles ; python-sat se consomme depuis Python, donc le carnet l'atteint par Python.NET. Le pont ne transporte que des listes d'entiers en JSON — les clauses dans un sens, le verdict et le témoin dans l'autre — et le contrôle du témoin reste en C#.",,,,,,,,9b36e5b9224be57e,,,,,,,,,,,,,,,
+Côté .NET, le même choix se traduit par une règle simple : Z3 et OR-Tools ont des liaisons .NET natives et se chargent telles quelles ; python-sat se consomme depuis Python, donc le carnet l'atteint par Python.NET. Le pont ne transporte que des listes d'entiers en JSON — les clauses dans un sens, le verdict et le témoin dans l'autre — et le contrôle du témoin reste en C#.",,,,,,,,737533d58eec71b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb,9c96c600,markdown,fr,cbe9399884a1e4f1,"## 9. Limites honnêtes
 
 | Résultat | Ce qu'il établit | Ce qu'il n'établit pas |
@@ -69695,11 +68088,11 @@ if (old1 != 9 || old2 != 12 || new1 != 11 || new2 != 12 || Math.Abs(new1-new2) >
     throw new Exception(""Témoin de cohérence inattendu."");
 Console.WriteLine($""Voisins B1 → B2 : ancien C# {old1} → {old2}, corrigé {new1} → {new2} (un coup)."");
 ",,,,,,,,b606f241f269a46a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,5b89c7ae,markdown,fr,09952a9a58660118,"# App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à but égal
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,5b89c7ae,markdown,fr,8fc7e4d5844b9a91,"# App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à but égal
 
 **Navigation** : [<< App-26 15-puzzle admissible](App-26-15Puzzle-Admissible-Astar-Python.ipynb) | [Index](../README.md)
 
-Ce carnet met **deux moteurs** sur le même problème : l'A\* écrit dans le dépôt (Partie 1, [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb)) et **PBeFS**, une bibliothèque C++20 de recherche heuristique dont les liaisons Python sont compilées depuis l'amont. Le but n'est pas de désigner un vainqueur : c'est de **séparer ce qui se compare** (la longueur de la solution) de **ce qui ne se compare pas** (les compteurs d'exploration).
+Ce carnet met **deux moteurs** sur le même problème : l'A\* écrit dans le dépôt (Partie 1, [Search-03-Informed](../Part1-Foundations/Search-03-Informed-Python.ipynb)) et **PBeFS**, une bibliothèque C++20 de recherche heuristique dont les liaisons Python sont compilées depuis l'amont. Le but n'est pas de désigner un vainqueur : c'est de **séparer ce qui se compare** (la longueur de la solution) de **ce qui ne se compare pas** (les compteurs d'exploration).
 
 Le fil conducteur est une **erreur de convention**. Le même départ est résolu en **20 coups** vers le but du dépôt et en **26 coups** vers le but de PBeFS. Comparer les deux moteurs sans aligner les buts n'aurait aucun sens : on comparerait deux problèmes différents.
 
@@ -69727,7 +68120,7 @@ PBeFS **n'est pas publié sur PyPI** : ni distribution, ni version. L'installati
 pip install ""pbefs @ git+https://github.com/dmeoli/PBeFS@fffa2f3d6c3afdea83af341e0f2673a8ee0a2d40""
 ```
 
-La compilation exige une chaîne C++20. Sous Windows, ce commit **ne compile pas** avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée par l'amont) : la voie supportée est Linux ou WSL. C'est une contrainte de l'amont, pas du carnet.",,,,,,,,09952a9a58660118,,,,,,,,,,,,,,,
+La compilation exige une chaîne C++20. Sous Windows, ce commit **ne compile pas** avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée par l'amont) : la voie supportée est Linux ou WSL. C'est une contrainte de l'amont, pas du carnet.",,,,,,,,8fc7e4d5844b9a91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,03ef7d35,code,fr,cf1065cc977d41f0,"""""""Contrôle d'environnement : versions, moteur réellement utilisé.
 
 Ce carnet appelle le **vrai** moteur PBeFS (liaisons Python compilées depuis
@@ -69791,12 +68184,12 @@ print(""Le départ du dépôt et celui de PBeFS coïncident :"", tuple(domaine.t
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7306b14a,markdown,fr,03a916d9afa9d7dc,"**Lecture.** Les deux grilles de but ne diffèrent que par la position de la case vide ; la disposition des huit tuiles est identique. Le but de PBeFS n'est pas paramétrable dans la liaison Python : c'est `korf_goal()`, docstring à l'appui (« the goal of Korf (1985): the blank in the first cell, then 1, 2, … »). Toute comparaison devra donc se faire **vers le but de PBeFS** — c'est-à-dire vers `(0, 1, …, 8)`.
 
 Le départ est le même des deux côtés : la figure 3.28 d'AIMA, celle que l'amont expose sous le nom `pbefs.FIG_3_28`.",,,,,,,,03a916d9afa9d7dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,cf838f2a,markdown,fr,774bb29c2e0f5d89,"## 2. Réutiliser la classe `Search` du dépôt — aucune réimplémentation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,cf838f2a,markdown,fr,2442d603de4f1d14,"## 2. Réutiliser la classe `Search` du dépôt — aucune réimplémentation
 
-L'A\* du dépôt vit dans un carnet, pas dans un module importable : les classes `Node`, `Problem`, `SearchResult`, la fonction `a_star_search` et la classe `EightPuzzleProblem` sont définies dans les cellules de [Search-03-Informed](../Part1-Foundations/Search-03-Informed.ipynb). Plutôt que de recopier ces définitions — ce qui figerait une copie divergente — la cellule ci-dessous **charge le carnet source** et exécute les cellules de définition **telles quelles**, sélectionnées par marqueur de contenu.
+L'A\* du dépôt vit dans un carnet, pas dans un module importable : les classes `Node`, `Problem`, `SearchResult`, la fonction `a_star_search` et la classe `EightPuzzleProblem` sont définies dans les cellules de [Search-03-Informed](../Part1-Foundations/Search-03-Informed-Python.ipynb). Plutôt que de recopier ces définitions — ce qui figerait une copie divergente — la cellule ci-dessous **charge le carnet source** et exécute les cellules de définition **telles quelles**, sélectionnées par marqueur de contenu.
 
-Ce qui reste à faire côté dépôt tient en une constante : le but. Les actions, les transitions et le coût restent ceux de la classe d'origine.",,,,,,,,774bb29c2e0f5d89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,c4651668,code,fr,2fdc00397891a50f,"""""""Charge la classe Search du dépôt (aucune réimplémentation).""""""
+Ce qui reste à faire côté dépôt tient en une constante : le but. Les actions, les transitions et le coût restent ceux de la classe d'origine.",,,,,,,,2442d603de4f1d14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,c4651668,code,fr,da5cc6015a9b3eb4,"""""""Charge la classe Search du dépôt (aucune réimplémentation).""""""
 from __future__ import annotations
 
 import heapq
@@ -69813,14 +68206,14 @@ MARQUEURS = (""class Node:"", ""def a_star_search("", ""class EightPuzzleProblem
 def trouver_racine(depart: Path) -> Path:
     """"""Remonte l'arborescence jusqu'à la racine du dépôt (repérée par un carnet connu).""""""
     for candidat in (depart, *depart.parents):
-        cible = candidat / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed.ipynb""
+        cible = candidat / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed-Python.ipynb""
         if cible.exists():
             return candidat
     raise FileNotFoundError(""racine du dépôt introuvable depuis "" + str(depart))
 
 
 RACINE = trouver_racine(Path.cwd().resolve())
-SOURCE = RACINE / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed.ipynb""
+SOURCE = RACINE / ""MyIA.AI.Notebooks"" / ""Search"" / ""Part1-Foundations"" / ""Search-03-Informed-Python.ipynb""
 
 contenu = json.loads(SOURCE.read_text(encoding=""utf-8""))
 # Un espace de noms unique pour tout le code exécuté : les classes du dépôt
@@ -69845,7 +68238,7 @@ for marqueur in MARQUEURS:
 
 print(""Carnet source   :"", SOURCE.relative_to(RACINE))
 print(""Cellules chargées :"", "", "".join(chargees))
-print(""Symboles disponibles :"", [nom for nom in (""Node"", ""Problem"", ""SearchResult"", ""a_star_search"", ""EightPuzzleProblem"", ""h_misplaced"", ""h_manhattan"") if nom in Espace])",,,,,,,,2fdc00397891a50f,,,,,,,,,,,,,,,
+print(""Symboles disponibles :"", [nom for nom in (""Node"", ""Problem"", ""SearchResult"", ""a_star_search"", ""EightPuzzleProblem"", ""h_misplaced"", ""h_manhattan"") if nom in Espace])",,,,,,,,da5cc6015a9b3eb4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,f0a2a725,markdown,fr,573b92997dc89af4,"**Lecture.** Les trois cellules de définition sont chargées depuis le carnet de la Partie 1 et exécutées sans modification : le moteur A\* mesuré dans les sections suivantes est **celui du dépôt**, pas une copie. La sélection se fait par marqueur de contenu (`class Node:`, `def a_star_search(`, `class EightPuzzleProblem(`) et non par indice de cellule, pour survivre à une réorganisation du carnet source.
 
 Le chemin de recherche du carnet est résolu depuis le répertoire de travail courant : le carnet fonctionne donc qu'il soit exécuté depuis son propre dossier ou depuis la racine du dépôt.",,,,,,,,573b92997dc89af4,,,,,,,,,,,,,,,
@@ -70203,11 +68596,11 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Pytho
     """"""
     print(""Exercice 3 à compléter"")
     return None",,,,,,,,3fe281f11f09078f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7a82b5b6,markdown,fr,44cb6626f709553a,"## En résumé
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb,7a82b5b6,markdown,fr,2554e35b8e59e70b,"## En résumé
 
 **Le but d'abord.** Le dépôt vise la case vide en bas à droite, PBeFS celle de Korf en haut à gauche : sur le même départ, cela vaut **20 coups** contre **26**. Aligner le but n'est pas une formalité, c'est la condition pour que la comparaison ait un sens.
 
-**Le moteur du dépôt est réutilisé, pas recopié.** Les classes `Search` de la Partie 1 sont chargées depuis `Search-03-Informed.ipynb` et exécutées telles quelles ; seule la constante de but change.
+**Le moteur du dépôt est réutilisé, pas recopié.** Les classes `Search` de la Partie 1 sont chargées depuis `Search-03-Informed-Python.ipynb` et exécutées telles quelles ; seule la constante de but change.
 
 **Les coûts se comparent, les compteurs non.** Les deux moteurs rendent **26 coups**, et Dijkstra — sans borne — confirme que 26 est l'optimum. En revanche `nodes_expanded` et `expanded` ne comptent pas les mêmes événements : 3 977 contre 1 489 expansions sur la même instance ne mesurent aucun écart de vitesse.
 
@@ -70215,4 +68608,4 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Pytho
 
 **L'inadmissibilité se mesure.** `h_seq` annonce **69** coups là où il en reste **26** ; l'A\* qui la suit rend **28 coups** au lieu de 26, comme l'A\* pondéré à `w = 1.6`. Un exemple ne généralise pas — il montre un mécanisme.
 
-**Pour aller plus loin** : le score de séquence est un cas particulier d'une famille plus large de minorants combinés, et PBeFS implémente d'autres heuristiques que la liaison Python n'expose pas. Le [#30951](https://github.com/jsboige/CoursIA/issues/30951), qui a ouvert la comparaison, reste la trace de ce fil.",,,,,,,,44cb6626f709553a,,,,,,,,,,,,,,,
+**Pour aller plus loin** : le score de séquence est un cas particulier d'une famille plus large de minorants combinés, et PBeFS implémente d'autres heuristiques que la liaison Python n'expose pas. Le [#30951](https://github.com/jsboige/CoursIA/issues/30951), qui a ouvert la comparaison, reste la trace de ce fil.",,,,,,,,2554e35b8e59e70b,,,,,,,,,,,,,,,
