@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 64589706670a13b9398d39ae6eb6b7b645e383ca
+csharp_sha: f2e1eacad780991177950fbf295642d9c0b521e8
+content_python_sha: 8df5946509362351792cc4bf8cb621aa580ca64882b7bc1a40974ff2594ed9d5
+content_csharp_sha: a45de780335c6c6d903a750991b90085890b50934f5181dbee3195a13c29e417
+reason: 'Relecture des deux carnets et de leurs sorties apres reexecution sur une
+  chaine anvil neuve. Le contrat Bank et le contre-exemple BankNaive ont la meme source
+  Solidity des deux cotes, a l''indentation pres, et les memes montants sortent :
+  caisse et creances a 3, 2.25 puis 1 ETH, 1.25 ETH verse a Alice, puis 0 ETH en caisse
+  pour 3 ETH de creances dans le contre-exemple. Le refus se lit par l''exception
+  propre a chaque bibliotheque. L''ordre des exercices differe entre les carnets,
+  donc le renvoi au coffre-fort vise l''exercice 3 en Python et l''exercice 2 en C#.'
+audit_kind: manual

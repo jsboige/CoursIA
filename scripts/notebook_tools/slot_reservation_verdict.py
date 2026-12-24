@@ -401,7 +401,7 @@ def verdict_for(target, occupants, releases):
         # SEULEMENT si le nom de fichier differe. Un chemin identique n'est pas
         # un sibling, c'est le meme fichier -- etre passe sous silence ici etait
         # le defaut revele par la mesure sur le pool vivant (target
-        # `01_OpenAI_Intro.ipynb` : la PR qui l'ecrit etait exemptee).
+        # `Texte-01-OpenAI_Intro-Python.ipynb` : la PR qui l'ecrit etait exemptee).
         # La regle d'appariement est `_same_item_scan` (tous les suffixes de
         # langue retires + noyau en milieu de nom), pas `same_item` : depuis
         # que les series alphabetiques ont une position (#21959), un jumeau
