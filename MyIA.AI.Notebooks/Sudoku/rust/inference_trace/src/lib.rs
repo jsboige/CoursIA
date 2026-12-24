@@ -969,7 +969,7 @@ impl State {
 pub type Rule = fn(&mut State) -> Option<Step>;
 
 /// Les règles dans l'ordre de balayage de la référence Python.
-pub const RULE_ORDER: [(&str, Rule); 32] = [
+pub const RULE_ORDER: [(&str, Rule); 33] = [
     ("naked_single", State::naked_single),
     ("hidden_single", State::hidden_single),
     ("naked_pair", State::naked_pair),
@@ -1002,4 +1002,5 @@ pub const RULE_ORDER: [(&str, Rule); 32] = [
     ("xor_coloring", State::xor_coloring),
     ("aic", State::aic),
     ("als_xz", State::als_xz),
+    ("sue_de_coq", State::sue_de_coq),
 ];

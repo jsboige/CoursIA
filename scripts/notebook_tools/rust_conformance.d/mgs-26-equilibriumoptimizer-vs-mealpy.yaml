@@ -1,6 +1,6 @@
 - name: "MGS-26 EquilibriumOptimizer vs mealpy (Rust)"
   family: MGS-vs-mealpy
-  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-26-EquilibriumOptimizer-vs-Mealpy-Rust.ipynb
   measures:
     - id: ref_grid_shape
