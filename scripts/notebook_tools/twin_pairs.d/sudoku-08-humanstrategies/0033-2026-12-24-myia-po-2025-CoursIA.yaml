@@ -1,12 +1,10 @@
 date: '2026-12-24'
 by: myia-po-2025:CoursIA
-python_sha: 87359c734f4293167a70285b190b419f576bdc99
+python_sha: 3619e9d82ca22448a0945aaf509d83c49be0d02b
 csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
-content_python_sha: cee97ffa566913f51afcaa23acd0a657b906254483591f18e8512d66d3c07f5a
+content_python_sha: 63691ed6cc0a164347b1104351cc0511cc18ee060cd7d3c096f80791027c746a
 content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
-reason: 'Re-baseline #27533 (regle Sue de Coq) : le Python decrit trente-trois regles
-  dans la section 11 et ajoute un exemple Sue de Coq execute (cellules 64-66), et
-  la prose des cellules 38-39 ne cite plus de facteur de vitesse fixe. Cote C# byte-identique
-  a main : l''organe d''inference verifiable n''y est pas porte. Divergence de contenu
-  declaree, pas une regression ; la paire reste semantic.'
+reason: 'Relu apres fusion avec ALS-XZ : les deux regles sont conservees dans la section
+  11, l''organe compte 33 regles et l''exemple Sue de Coq est execute. Cote C# inchange
+  : divergence de contenu declaree, paire semantic.'
 audit_kind: manual
