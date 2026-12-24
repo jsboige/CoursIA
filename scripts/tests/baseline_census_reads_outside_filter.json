@@ -42,6 +42,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/ci/tests/test_check_cited_paths.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/ci/tests/test_flat_dirs_census_workflow.py",
       "path": "docs/reference/canon-fichiers-plats.json",
       "resolution": "racine"
@@ -188,7 +193,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -608,6 +613,16 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_scan_media_render.py",
       "path": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb",
       "resolution": "racine"
     },
@@ -744,11 +759,6 @@
     {
       "test": "scripts/tests/test_check_double_use_biochem.py",
       "path": "docs/genai/securite-double-usage-inventaire.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_check_extraction_orphans.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
       "resolution": "racine"
     },
     {
@@ -933,6 +943,11 @@
     },
     {
       "test": "scripts/tests/test_chemins_series_perimes.py",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_chemins_series_perimes.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
       "resolution": "racine"
     },
@@ -1078,11 +1093,6 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
       "resolution": "racine"
     },
@@ -1183,7 +1193,7 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
-      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1317,6 +1327,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Config/Settings.cs",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_quarto_incremental_render.py",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/FactorGraphHelper.cs",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_quarto_render_scope.py",
       "path": "MyIA.AI.Notebooks/Search/README.md",
       "resolution": "racine"
@@ -1434,11 +1454,6 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/ci/tests/test_check_cited_paths.py",
-      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
       "resolution": "racine"
     }
   ]

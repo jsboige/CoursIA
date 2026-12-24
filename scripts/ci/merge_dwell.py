@@ -1261,6 +1261,19 @@ def _repair_motif(repo: str, head_sha: "str | None", pr_number: "int | None",
     return md.repair_motif(reds, head_latest)
 
 
+def _generated_delivery_motif(repo: str, pr_number: int, fetch=_gh_json):
+    """#34401 : les fichiers de la livraison sont-ils tous generes ?
+
+    Une lecture en echec ne vaut pas exemption : le plancher s'applique.
+    """
+    try:
+        files = fetch("repos/{}/pulls/{}/files?per_page={}".format(
+            repo, pr_number, md.DELIVERY_MAX_FILES))
+    except DwellError:
+        return None
+    return md.generated_delivery_motif(files)
+
+
 def check(
     repo: str,
     sha: str,
@@ -1281,10 +1294,21 @@ def check(
     #18686 : le label `merge-dwell-waived` ne leve le plancher que si `main`
     est VERIFIE rouge (`_main_red_motif`). Sinon le message le dit
     (« label present, condition non remplie ») et le plancher s'applique.
+
+    #34401 : la livraison generee du catalogue n'attend pas, a condition que
+    CHACUN de ses fichiers soit ecrit par l'automate. Un commit d'auteur sur
+    cette branche rend le plancher a toute la PR.
     """
     if dwell_min <= 0 or pr_number is None:
         return True, "dwell non applicable (hors contexte de PR ou desactive)"
     pr = _pr_payload(repo, pr_number, fetch=fetch)
+    if md.is_delivery_branch(repo, pr):
+        motif = _generated_delivery_motif(repo, pr_number, fetch)
+        if motif:
+            return True, (
+                "dwell non applicable : livraison generee du catalogue "
+                "({}, #34401)".format(motif)
+            )
     waived = _labels_carry_waiver(pr)
     waiver_motif = ""
     unmet_note = ""

@@ -18,7 +18,7 @@ Elle ne touche à aucune autre opération. Elle ne promeut ni ne dégrade le nom
 
 ## Attestation 1 — MGS-21, *Représentation contre algorithme* (empirique)
 
-`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb`
+`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb`
 État mécanique mesuré : **9 cellules code / 9 exécutées / 9 avec sorties / 0 erreur**, kernel `.net-csharp`.
 
 Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocité, GA) × deux représentations (R1 continue + arrondi, R2 permutation + échange) — à **problème, budget et graines identiques** (population 40 × 200 générations, graines {0, 1, 7, 42}, évaluations instrumentées). Le critère de dominance est fixé **avant** l'exécution.
@@ -36,9 +36,9 @@ Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocit
 
 ## Attestation 2 — Sudoku-13, *le Sudoku comme regex symbolique* (empirique)
 
-`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Csharp.ipynb` (**20/20 exécutées, 0 erreur**)
+`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb` (**20/20 exécutées, 0 erreur**)
 `MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb` (**11/11 exécutées, 0 erreur**)
-Companion : `Sudoku-12-Z3-Csharp.ipynb` (**19/19 exécutées, 0 erreur**)
+Companion : `Sudoku-12-Z3-CSharp.ipynb` (**19/19 exécutées, 0 erreur**)
 
 C'est l'attestation la plus littérale de l'énoncé : **une même contrainte** — le Sudoku comme intersection de contraintes régulières — **trois formes d'émission**, **trois destins**, que le notebook tabule lui-même :
 

@@ -241,7 +241,7 @@ _MAGIC_FICHIER = re.compile(r"^[ \t]*[%!](?:run|python)[ \t]+(\S+\.py)\b", re.MU
 #: processus : ils jouent le role de `_CHARGEURS_DIRECTS` dans une cellule
 #: C#/.NET, JavaScript/Node ou Java. Un nom `.py` porte par une telle cellule
 #: est execute par le carnet, pas cite en prose (#29128, mesure sur
-#: `MGS-07-TSP` cellule 29 : `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`
+#: `MGS-07-TSP-CSharp` cellule 29 : `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`
 #: puis `new ProcessStartInfo` / `Process.Start`).
 #:
 #: `File.Exists` et `FileNotFoundException` n'y sont PAS : ce sont des gardes

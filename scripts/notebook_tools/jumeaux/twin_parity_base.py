@@ -74,6 +74,68 @@ def erreurs_cotes(pair: dict) -> list:
     return []
 
 
+#: Les trois valeurs de `implementation_independence:` (#34219), et aucune autre.
+INDEPENDANCES = ("same-engine", "distinct-engines", "independent-rewrite")
+_CHAMPS_MOTEURS = ("engines", "implementation_independence")
+
+
+def erreurs_moteurs(pair: dict) -> list:
+    """Messages de schema de `engines:` / `implementation_independence:` (#34219).
+
+    Une entree ancienne peut n'en porter aucun. Des qu'un des deux est present,
+    les deux doivent etre valides : `engines:` nomme, pour CHAQUE cote declare,
+    le moteur (`engine`) et le point d'entree (`entry`), et la valeur declaree
+    est controlee contre ces noms. `independent-rewrite` ne les contraint pas.
+    """
+    moteurs = pair.get("engines")
+    valeur = pair.get("implementation_independence")
+    if moteurs is None and valeur is None:
+        return []
+    nom = pair.get("name", "?")
+    errs = []
+    if valeur not in INDEPENDANCES:
+        errs.append(f"{nom}: implementation_independence={valeur!r} hors enum "
+                    f"{list(INDEPENDANCES)}")
+    if not isinstance(moteurs, dict):
+        return errs + [f"{nom}: engines doit associer a chaque cote declare "
+                       "un `engine` et un `entry`"]
+
+    declares = [cote for cote in ("python", "csharp", "rust") if pair.get(cote)]
+    errs += [f"{nom}: engines.{cote} nomme un cote que l'entree ne declare pas"
+             for cote in sorted(set(moteurs) - set(declares), key=str)]
+    noms = []
+    for cote in declares:
+        fiche = moteurs.get(cote)
+        textes = [fiche.get(cle) if isinstance(fiche, dict) else None
+                  for cle in ("engine", "entry")]
+        if all(isinstance(t, str) and t.strip() for t in textes):
+            noms.append(textes[0].strip().casefold())
+        else:
+            errs.append(f"{nom}: engines.{cote} requiert `engine` et `entry` "
+                        "non vides")
+
+    if len(noms) == len(declares):
+        if valeur == "same-engine" and len(set(noms)) > 1:
+            errs.append(f"{nom}: same-engine, mais les moteurs declares "
+                        f"different ({', '.join(noms)})")
+        elif valeur == "distinct-engines" and len(set(noms)) == 1:
+            errs.append(f"{nom}: distinct-engines, mais tous les cotes "
+                        f"declarent le meme moteur ({noms[0]})")
+    return errs
+
+
+def erreurs_entree_nouvelle(pair: dict) -> list:
+    """Une entree AJOUTEE au registre porte les deux champs (#34219).
+
+    Leur validite est l'affaire de `erreurs_moteurs` ; ici seule leur presence.
+    """
+    manquants = [f"`{cle}:`" for cle in _CHAMPS_MOTEURS if pair.get(cle) is None]
+    if not manquants:
+        return []
+    return [f"{pair.get('name', '?')}: entree nouvelle sans "
+            f"{' ni '.join(manquants)} (cf _schema.yaml, #34219)"]
+
+
 def est_documentation_registre(nom: str) -> bool:
     """Une entree `_`-prefixee du registre est de la DOCUMENTATION.
 

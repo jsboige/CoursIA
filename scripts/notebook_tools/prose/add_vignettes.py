@@ -122,7 +122,7 @@ def insert_raw_cell(text: str, relpath: str) -> str:
     rest = text[insert_pos:]
     cell_indent = len(rest) - len(rest.lstrip(" "))
     # fixed ID, the repo convention for vignette cells (series Search,
-    # e.g. MGS-04-Islands): deterministic diffs across runs (Hermes R4)
+    # e.g. MGS-04-Islands-CSharp): deterministic diffs across runs (Hermes R4)
     cell_id = "quarto-vignette"
     block = build_raw_cell(relpath, cell_indent, cell_id)
     return text[:insert_pos] + block + text[insert_pos:]
