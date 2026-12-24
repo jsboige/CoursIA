@@ -5,7 +5,7 @@ Classe d'echec couverte
 Quand l'image d'apprentissage est trop grosse, la **plate-forme Codespaces**
 echoue a l'extraction de la couche (`no space left on device`) et ouvre un
 **conteneur de recovery** vide : ni Jupyter, ni noyau, ni .NET. L'apprenant
-voit un Codespace « Available » sans environment (mesure du 2026-12-24 dans
+voit un Codespace « Available » sans environnement (mesure du 2026-12-24 dans
 un Codespace reel, `rapport.md` du dossier de mesure).
 
 Ce garde-fou compare la **taille decompressee** de l'image construite au
@@ -102,55 +102,64 @@ def _lire_json(tar: tarfile.TarFile, nom: str) -> object:
     return json.loads(extrait.read())
 
 
-def _couches_docker_classique(tar: tarfile.TarFile) -> List[Tuple[str, bool]]:
-    """Export docker classique : chaque couche est un `*.tar` NON compresse."""
+MANIFESTES_IMAGE = (
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+)
+INDEX_IMAGES = (
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+)
+MAGIE_GZIP = b"\x1f\x8b"
+MAGIE_ZSTD = b"\x28\xb5\x2f\xfd"
+
+
+def _blob(digest: str) -> str:
+    if not digest.startswith("sha256:"):
+        raise ValueError("digest illisible : %r" % digest)
+    return "blobs/sha256/" + digest.split(":", 1)[1]
+
+
+def _couches_docker_save(tar: tarfile.TarFile) -> List[str]:
+    """Les couches nommees par `manifest.json`, que tout `docker save` ecrit.
+
+    Le nom est celui d'un `*.tar` (stockeur classique) ou d'un blob
+    `blobs/sha256/*` (stockeur containerd) : la compression se lit ensuite
+    dans le contenu, pas dans le nom.
+    """
     manifeste = _lire_json(tar, "manifest.json")
     if not manifeste:
         raise ValueError("manifest.json vide : pas d'image dans l'export")
     couches = manifeste[0].get("Layers") or []
     if not couches:
         raise ValueError("manifest.json sans couche : export illisible")
-    return [(nom, False) for nom in couches]
+    return list(couches)
 
 
-def _couches_oci(tar: tarfile.TarFile) -> List[Tuple[str, bool]]:
-    """Export OCI : les couches sont des blobs, le plus souvent gzippes.
+def _couches_oci(tar: tarfile.TarFile) -> List[str]:
+    """Export OCI pur : index -> (index de plates-formes) -> manifeste -> blobs.
 
-    L'index nomme le manifeste de l'image ; celui-ci porte, par couche, son
-    `digest` (qui donne le chemin du blob) et son `mediaType`, qui dit si la
-    couche est compressee (`+gzip`, `+zstd`) ou non (`.tar`).
+    Une image poussee avec une attestation de provenance est un index a deux
+    entrees : le manifeste de l'image et celui de l'attestation, qui porte la
+    plate-forme `unknown`. Seul le premier decrit des couches a extraire.
     """
-    index = _lire_json(tar, "index.json")
-    entrees = index.get("manifests") or []
-    if not entrees:
-        raise ValueError("index.json sans manifeste")
-    manifeste = None
-    for entree in entrees:
-        if entree.get("mediaType") in (
-                "application/vnd.oci.image.manifest.v1+json",
-                "application/vnd.docker.distribution.manifest.v2+json"):
-            digest = entree.get("digest", "")
-            if digest.startswith("sha256:"):
-                manifeste = _lire_json(tar, "blobs/sha256/" + digest.split(":", 1)[1])
-                break
-    if manifeste is None:
-        raise ValueError("aucun manifeste d'image dans l'index OCI")
-    couches: List[Tuple[str, bool]] = []
-    for couche in manifeste.get("layers") or []:
-        digest = couche.get("digest", "")
-        if not digest.startswith("sha256:"):
-            raise ValueError("digest de couche illisible : %r" % digest)
-        media = couche.get("mediaType", "")
-        compressee = media.endswith("+gzip") or "+zstd" in media
-        if not compressee and not media.endswith(".tar"):
-            raise ValueError("mediaType de couche inconnu : %r" % media)
-        couches.append(("blobs/sha256/" + digest.split(":", 1)[1], compressee))
-    if not couches:
-        raise ValueError("manifeste OCI sans couche")
-    return couches
+    entrees = list(_lire_json(tar, "index.json").get("manifests") or [])
+    while entrees:
+        entree = entrees.pop(0)
+        if (entree.get("platform") or {}).get("os") == "unknown":
+            continue
+        contenu = _lire_json(tar, _blob(entree.get("digest", "")))
+        if entree.get("mediaType") in INDEX_IMAGES:
+            entrees = list(contenu.get("manifests") or []) + entrees
+        elif entree.get("mediaType") in MANIFESTES_IMAGE:
+            couches = [_blob(c.get("digest", "")) for c in contenu.get("layers") or []]
+            if not couches:
+                raise ValueError("manifeste OCI sans couche")
+            return couches
+    raise ValueError("aucun manifeste d'image dans l'index OCI")
 
 
-def _taille_couche(tar: tarfile.TarFile, nom: str, compressee: bool) -> int:
+def _taille_couche(tar: tarfile.TarFile, nom: str) -> int:
     """Taille decompressee d'une couche : en-tetes du tar, donnees ignorees.
 
     Le flux est decompresse au vol (`r|gz` / `r|`) : la memoire ne porte
@@ -158,53 +167,46 @@ def _taille_couche(tar: tarfile.TarFile, nom: str, compressee: bool) -> int:
     sautes par `tarfile` (on itere les membres, on ne les extrait pas). La
     somme des `size` est la taille occupee par les fichiers a l'extraction,
     hors en-tetes du tar (environ 0,5 %) et hors liens durs, comme `du`.
+
+    La compression se lit dans les premiers octets : le `mediaType` d'une
+    couche s'ecrit `+gzip` (OCI) ou `.gzip` (docker), et `manifest.json` ne
+    la dit pas.
     """
     brut = tar.extractfile(nom)
     if brut is None:
         raise ValueError("couche illisible : %s" % nom)
-    mode = "r|gz" if compressee else "r|"
+    debut = brut.read(4)
+    brut.seek(0)
+    if debut == MAGIE_ZSTD:
+        raise ValueError("couche zstd, non lue par cet organe : %s" % nom)
+    mode = "r|gz" if debut[:2] == MAGIE_GZIP else "r|"
     with tarfile.open(fileobj=brut, mode=mode) as couche:
         return sum(m.size for m in couche)
 
 
-def taille_export(archive: Path) -> int:
-    """Somme des donnees de couches NON compressees d'un `docker save`.
-
-    Accepte l'export docker classique (couches `*.tar`) et l'export OCI
-    (couches `blobs/sha256/*`, compressees ou non).
-    """
-    with tarfile.open(archive, "r") as tar:
-        noms = set(tar.getnames())
-        if "oci-layout" in noms and "index.json" in noms:
-            couches = _couches_oci(tar)
-        elif "manifest.json" in noms:
-            couches = _couches_docker_classique(tar)
-        else:
-            raise ValueError("archive sans manifest.json ni index.json : pas un docker save")
-        total = 0
-        for nom, compressee in couches:
-            if nom not in noms:
-                raise ValueError("couche absente de l'export : %s" % nom)
-            total += _taille_couche(tar, nom, compressee)
-        return total
-
-
 def tailles_par_couche(archive: Path) -> List[Tuple[str, int]]:
-    """La taille decompressee de CHAQUE couche (journal de construction).
+    """La taille decompressee de CHAQUE couche, dans l'ordre du manifeste.
 
-    L'ordre est celui du manifeste : la couche qui pese est alors nommee,
-    ce qui sert a reduire l'image au bon endroit.
+    La couche qui pese est ainsi nommee, ce qui sert a reduire l'image au bon
+    endroit. Accepte les deux formats de `docker save` et l'export OCI pur.
     """
     with tarfile.open(archive, "r") as tar:
         noms = set(tar.getnames())
-        if "oci-layout" in noms and "index.json" in noms:
+        if "manifest.json" in noms:
+            couches = _couches_docker_save(tar)
+        elif "index.json" in noms:
             couches = _couches_oci(tar)
-        elif "manifest.json" in noms:
-            couches = _couches_docker_classique(tar)
         else:
             raise ValueError("archive sans manifest.json ni index.json : pas un docker save")
-        return [(nom, _taille_couche(tar, nom, compressee))
-                for nom, compressee in couches]
+        absentes = [nom for nom in couches if nom not in noms]
+        if absentes:
+            raise ValueError("couche absente de l'export : %s" % absentes[0])
+        return [(nom, _taille_couche(tar, nom)) for nom in couches]
+
+
+def taille_export(archive: Path) -> int:
+    """Somme des donnees de couches NON compressees d'un `docker save`."""
+    return sum(taille for _, taille in tailles_par_couche(archive))
 
 
 def taille_image(image: str, timeout: int = 900) -> int:

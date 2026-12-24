@@ -186,3 +186,54 @@ def test_une_couche_absente_de_l_export_est_refusee(tmp_path):
                  json.dumps([{"Layers": ["absent/layer.tar"]}]).encode())
     with pytest.raises(ValueError):
         cis.taille_export(chemin)
+
+
+def _export_containerd_avec_attestation(chemin: Path, couches: list,
+                                        avec_manifest_json: bool) -> Path:
+    """Ce que rend `docker save` d'une image TIREE d'un registre.
+
+    `index.json` pointe un index de plates-formes (image + attestation de
+    provenance), et les couches portent le type docker `.tar.gzip`.
+    """
+    with tarfile.open(chemin, "w") as tar:
+        def poser(donnees: bytes) -> str:
+            digest = hashlib.sha256(donnees).hexdigest()
+            _ajouter(tar, "blobs/sha256/" + digest, donnees)
+            return "sha256:" + digest
+
+        blobs = [poser(gzip.compress(c)) for c in couches]
+        image = poser(json.dumps({"layers": [
+            {"mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip", "digest": d}
+            for d in blobs]}).encode())
+        attestation = poser(json.dumps({"layers": [
+            {"mediaType": "application/vnd.in-toto+json", "digest": blobs[0]}]}).encode())
+        plateformes = poser(json.dumps({"manifests": [
+            {"mediaType": "application/vnd.oci.image.manifest.v1+json",
+             "digest": attestation, "platform": {"os": "unknown", "architecture": "unknown"}},
+            {"mediaType": "application/vnd.oci.image.manifest.v1+json",
+             "digest": image, "platform": {"os": "linux", "architecture": "amd64"}},
+        ]}).encode())
+        _ajouter(tar, "index.json", json.dumps({"manifests": [
+            {"mediaType": "application/vnd.oci.image.index.v1+json",
+             "digest": plateformes}]}).encode())
+        _ajouter(tar, "oci-layout", b'{"imageLayoutVersion":"1.0.0"}')
+        if avec_manifest_json:
+            _ajouter(tar, "manifest.json", json.dumps([{"Layers": [
+                "blobs/sha256/" + d.split(":", 1)[1] for d in blobs]}]).encode())
+    return chemin
+
+
+@pytest.mark.parametrize("avec_manifest_json", [True, False])
+def test_l_image_tiree_du_registre_se_mesure_malgre_l_attestation(tmp_path, avec_manifest_json):
+    """Le job qui publie mesure l'image tiree : index imbrique, type docker."""
+    couches = [_couche({"a.txt": "x" * 1000}), _couche({"b.txt": "y" * 4000})]
+    archive = _export_containerd_avec_attestation(
+        tmp_path / "tiree.tar", couches, avec_manifest_json)
+    assert cis.taille_export(archive) == 5000
+
+
+def test_une_couche_zstd_est_refusee_en_le_disant(tmp_path):
+    """Une couche que l'organe ne sait pas lire ne compte jamais pour zero."""
+    archive = _export_classique(tmp_path / "zstd.tar", [cis.MAGIE_ZSTD + b"0" * 64])
+    with pytest.raises(ValueError, match="zstd"):
+        cis.taille_export(archive)
