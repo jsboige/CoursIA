@@ -1,6 +1,6 @@
 - name: "Search-02 Uninformed"
   family: Search
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb
   # Le cote C# n'est pas mesure ici : son graphe de travail compte 13 villes
@@ -14,11 +14,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 23
           pattern: 'Chemin\s*:\s*([A-Za-z]+(?: -> [A-Za-z]+)*)'
           transform: text
         rust:
-          cell: 17
+          cell: 20
           pattern: 'Chemin\s*:\s*([A-Za-z]+(?: -> [A-Za-z]+)*)'
           transform: text
     - id: bfs_bordeaux_strasbourg_cout
@@ -27,11 +27,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 23
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 17
+          cell: 20
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
     - id: bfs_bordeaux_strasbourg_explores
@@ -40,11 +40,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 23
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 17
+          cell: 20
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
     - id: bfs_bordeaux_strasbourg_generes
@@ -53,11 +53,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 23
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 17
+          cell: 20
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
     - id: dfs_bordeaux_strasbourg_cout
@@ -66,11 +66,11 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 30
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 22
+          cell: 25
           pattern: 'Cout total\s*:\s*(\d+)'
           transform: int
     - id: dfs_bordeaux_strasbourg_explores
@@ -79,11 +79,11 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 30
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 22
+          cell: 25
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
     - id: ucs_bordeaux_strasbourg_explores
@@ -92,11 +92,11 @@
       reference: python
       sides:
         python:
-          cell: 41
+          cell: 44
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 31
+          cell: 34
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
     - id: ucs_bordeaux_strasbourg_generes
@@ -105,11 +105,11 @@
       reference: python
       sides:
         python:
-          cell: 41
+          cell: 44
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 31
+          cell: 34
           pattern: 'Noeuds generes\s*:\s*(\d+)'
           transform: int
     - id: paris_rennes_bfs_cout
@@ -118,11 +118,11 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 46
           pattern: 'BFS\s+Paris -> Lille -> Rennes\s+(\d+)'
           transform: int
         rust:
-          cell: 34
+          cell: 37
           pattern: 'BFS\s+Paris -> Lille -> Rennes\s+(\d+)'
           transform: int
     - id: paris_rennes_ucs_cout
@@ -131,11 +131,11 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 46
           pattern: 'UCS\s+Paris -> Nantes -> Rennes\s+(\d+)'
           transform: int
         rust:
-          cell: 34
+          cell: 37
           pattern: 'UCS\s+Paris -> Nantes -> Rennes\s+(\d+)'
           transform: int
     - id: trajets_ou_bfs_et_ucs_divergent
@@ -144,11 +144,11 @@
       reference: python
       sides:
         python:
-          cell: 47
+          cell: 50
           pattern: '(\d+)\s+trajets \(sur'
           transform: int
         rust:
-          cell: 38
+          cell: 41
           pattern: '(\d+)\s+trajets \(sur'
           transform: int
     - id: iddfs_bordeaux_strasbourg_explores
@@ -157,11 +157,11 @@
       reference: python
       sides:
         python:
-          cell: 53
+          cell: 56
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 40
+          cell: 43
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
     - id: guide_profond_bfs_explores
@@ -170,11 +170,11 @@
       reference: python
       sides:
         python:
-          cell: 74
+          cell: 77
           pattern: 'BFS : (\d+) noeuds'
           transform: int
         rust:
-          cell: 59
+          cell: 62
           pattern: 'BFS : (\d+) noeuds'
           transform: int
     - id: guide_profond_dfs_explores
@@ -183,11 +183,11 @@
       reference: python
       sides:
         python:
-          cell: 74
+          cell: 77
           pattern: 'DFS : (\d+) noeuds'
           transform: int
         rust:
-          cell: 59
+          cell: 62
           pattern: 'DFS : (\d+) noeuds'
           transform: int
     - id: bidirectionnel_explores
@@ -196,11 +196,11 @@
       reference: python
       sides:
         python:
-          cell: 76
+          cell: 79
           pattern: 'noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 62
+          cell: 65
           pattern: 'noeuds explor\S*\s*:\s*(\d+)'
           transform: int
     - id: ids_rennes_nice_explores
@@ -209,10 +209,10 @@
       reference: python
       sides:
         python:
-          cell: 80
+          cell: 83
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int
         rust:
-          cell: 64
+          cell: 67
           pattern: 'Noeuds explor\S*\s*:\s*(\d+)'
           transform: int

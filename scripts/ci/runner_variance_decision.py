@@ -28,6 +28,36 @@ faux positifs mesures sur le log reel le 2026-12-20 (#33193 : #33167 et
 #33168). Le temoin qui porte ce contrat est
 `scripts/tests/test_runner_variance_meme_job.py`.
 
+LES JOBS D'ORCHESTRATION SONT HORS DU COMPARATIF
+--------------------------------------------------
+Un job dont la duree est un TEMPS D'ATTENTE et non un temps de calcul ne
+mesure pas la vitesse d'un runner : il mesure la file. `PR gate :: PR gate`
+est de ceux-la -- le job `gate:` du workflow `pr-gate.yml` attend que les
+jambes constitutives se terminent (`timeout-minutes: 66`), et son auto
+-annulation STARVED (#13510) le termine en CANCELLED apres vingt minutes
+d'attente sans runner (#27768).
+
+Mesure (log glissant du 2026-12-22, branche `data/runner-variance-guard`) :
+la cle `PR gate :: PR gate` est lente sur CINQ runners de DEUX hotes, du
+16,45 min au 33,1 min, toutes en `conclusion: cancelled` ; aucune instance
+ne depasse le budget declare du job. Le signal que la garde produisait
+classait donc des RUNNERS par nombre de tirages, pas par vitesse -- c'est la
+file qui debordait ces deux jours-la (arbitrage du coordinateur sur #33777,
+2026-12-22T19:42Z : « ce signal ne designe pas un runner lent »).
+
+La cle exclue n'entre ni au NUMERATEUR (elle n'est jamais comptee comme
+instance lente) ni au POOL (elle ne tire pas la mediane dont on compare) :
+le pool est etabli PAR CLE DE JOB, si bien qu'une cle laissee au pool
+formerait le sien -- sa mediane, ses instances lentes, et le signal que la
+garde ne doit pas produire, alors qu'il mesure une attente de file et non
+une vitesse de calcul. L'exclusion vaut aussi pour les entrees DEJA
+ecrites dans le log glissant : sans cela la garde continuerait de signaler
+`PR gate` pendant toute la fenetre de 24 h qui suit le deploiement.
+
+La porte reste le seuil lui-meme : 3x, 2 hits, 24 h, pool >= 4, mediane >=
+30 s. L'exclusion porte sur le PERIMETRE du comparatif (quels jobs la garde
+compare entre eux), pas sur le seuil.
+
 CE QUE LE MODULE NE FAIT PAS
 -----------------------------
 Il ne parle a aucune issue : la recherche d'issue par titre et l'ouverture
@@ -47,6 +77,12 @@ DEFAULT_MIN_HITS = 2
 DEFAULT_MIN_POOL = 4
 DEFAULT_MEDIAN_FLOOR_MINUTES = 0.5
 LOG_WINDOW_HOURS = 24.0
+
+# Les cles de job (`workflow :: job`) que la garde NE COMPARE PAS entre elles.
+# Le motif et la mesure sont dans la docstring du module : `PR gate :: PR gate`
+# est un job d'orchestration, sa duree est une attente de file, pas un temps de
+# calcul. La cle exclue n'entre ni au numerateur ni au pool.
+EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
 
 # Le support durable du log glissant : une BRANCHE DE DONNEES, pas une issue.
 # Une branche et un fichier versionne tiennent (durable, lisibles par un
@@ -118,16 +154,23 @@ def find_slow_instances(
     ou trop rapides (mediane < plancher) sont exclus : tripler 8 secondes de
     bruit n'est pas un signal, c'est le moyen de fabriquer un garde rouge
     permanent qu'on apprend a ignorer.
+
+    Les cles de `EXCLUDED_JOB_KEYS` sont hors du comparatif : elles n'entrent
+    ni au numerateur (aucune instance lente comptee) ni au pool (aucune
+    mediane tiree d'elles).
     """
     pools: dict[str, list[tuple[float, dict, dict]]] = {}
     for run in runs:
         for job in run.get("jobs", []):
             if job.get("status") != "completed" or not job.get("runner_name"):
                 continue
+            key = job_key(run, job)
+            if key in EXCLUDED_JOB_KEYS:
+                continue
             minutes = _duration_minutes(job)
             if minutes is None:
                 continue
-            pools.setdefault(job_key(run, job), []).append((minutes, run, job))
+            pools.setdefault(key, []).append((minutes, run, job))
 
     slow: dict[str, list[dict]] = {}
     for key, instances in pools.items():
@@ -145,6 +188,17 @@ def find_slow_instances(
                     "pool_median_minutes": round(median, 2),
                     "ratio": round(minutes / median, 2),
                     "conclusion": job.get("conclusion"),
+                    # L'OCCURRENCE du run lent : sans elle, la preuve publiee
+                    # porte l'heure de la MESURE (le `ts` de l'entree de log)
+                    # et deux occurrences distinctes deviennent deux lignes
+                    # au meme horodatage -- inverifiables et indiscernables.
+                    # Les donnees sont deja collectees par
+                    # `measure_runner_demand._minimal_run` : elles etaient
+                    # simplement abandonnees ici.
+                    "run_id": run.get("id"),
+                    "job_id": job.get("id"),
+                    "started_at": job.get("started_at"),
+                    "completed_at": job.get("completed_at"),
                 })
     return slow
 
@@ -225,6 +279,12 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
     que le MEME job a franchi le seuil -- et non le total des instances du
     runner : un total melangerait des jobs et afficherait « 4 fois » la ou
     le contrat dit « 2 fois sur un meme job ».
+
+    Les cles de `EXCLUDED_JOB_KEYS` sont ecartees ici aussi, et pas
+    seulement a la collecte : les entrees DEJA ecrites dans le log glissant
+    portent les instances de ces cles pendant toute la fenetre de 24 h, et
+    la garde doit cesser de les signaler des le deploiement, pas seulement
+    ne plus en produire.
     """
     per_runner: dict[str, dict] = {}
     for entry in log:
@@ -234,6 +294,8 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
             })
             for instance in payload.get("slow", []):
                 job = str(instance.get("job") or "?")
+                if job in EXCLUDED_JOB_KEYS:
+                    continue
                 record["by_job"].setdefault(job, []).append(
                     {"ts": entry.get("ts"), **instance})
 
@@ -347,12 +409,49 @@ def _hits_par_job(signal: dict) -> dict[str, list[dict]]:
     return par_job
 
 
-def render_issue_body(signal: dict) -> str:
+def _occurrence_label(hit: dict, repo: str | None = None) -> str:
+    """La reference LOCALE de l'occurrence citee par la preuve.
+
+    L'instance lente porte l'occurrence du run (`started_at`,
+    `completed_at`, `run_id`, `job_id`) : c'est elle qui rend la preuve
+    verifiable a la source (le run se trouve dans l'UI Actions) et qui
+    distingue deux occurrences distinctes d'un meme passage de mesure.
+
+    Une entree de log anterieure au deploiement ne porte pas ces champs :
+    le rendu le dit plutot que d'inventer une heure.
+    """
+    started = hit.get("started_at")
+    completed = hit.get("completed_at")
+    if not started and not completed:
+        return "occurrence inconnue (entree de log anterieure au deploiement)"
+    if started and completed:
+        fenetre = f"{started} -> {completed}"
+    else:
+        fenetre = str(started or completed)
+    run_id = hit.get("run_id")
+    job_id = hit.get("job_id")
+    if not run_id:
+        return f"occurrence {fenetre}"
+    if repo:
+        lien = f"https://github.com/{repo}/actions/runs/{run_id}"
+        if job_id:
+            lien += f"/job/{job_id}"
+        return f"occurrence {fenetre} ([run {run_id}]({lien}))"
+    ids = f"run {run_id}" + (f", job {job_id}" if job_id else "")
+    return f"occurrence {fenetre} ({ids})"
+
+
+def render_issue_body(signal: dict, repo: str | None = None) -> str:
     """Rend le corps de l'issue de signal : runner, hote et extrait du log.
 
     L'extrait du log est la liste des instances lentes qui ont franchi le
-    seuil (horodatage, job, duree, mediane du pool, ratio, conclusion), groupe
-    par cle de job : le compte porte sur UN job, le corps le dit.
+    seuil (occurrence, job, duree, mediane du pool, ratio, conclusion),
+    groupe par cle de job : le compte porte sur UN job, le corps le dit.
+
+    Chaque ligne cite l'OCCURRENCE du run lent (fenetre de debut/fin, et le
+    run quand on le sait) ; l'heure du passage de mesure est reprise a part,
+    explicitement etiquettee : sans elle, deux occurrences distinctes
+    s'affichaient au meme horodatage -- inverifiables et indiscernables.
     """
     par_job = _hits_par_job(signal)
     lines = [
@@ -368,10 +467,11 @@ def render_issue_body(signal: dict) -> str:
     for job, hits in sorted(par_job.items()):
         for hit in hits:
             lines.append(
-                f"- {hit.get('ts')} -- {job} : "
+                f"- {_occurrence_label(hit, repo)} -- {job} : "
                 f"{hit.get('duration_minutes')} min vs mediane "
                 f"{hit.get('pool_median_minutes')} min "
-                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')}) "
+                f"-- mesuree a {hit.get('ts')}"
             )
     lines += [
         "",
@@ -384,12 +484,16 @@ def render_issue_body(signal: dict) -> str:
     return "\n".join(lines)
 
 
-def render_comment_body(signal: dict, previous_count: int) -> str:
+def render_comment_body(signal: dict, previous_count: int,
+                        repo: str | None = None) -> str:
     """Rend le commentaire de CROISSANCE : le compte a bouge, l'issue reste.
 
     L'issue de signal porte un TITRE STABLE (le runner et son hote) : la
     croissance du compte se dit DEDANS, en commentaire, pas dans une issue
     neuve -- une issue neuve par croissance remplissait l'urne (#31033).
+
+    Les occurrences citees portent la meme reference que le corps d'issue :
+    l'occurrence du run lent, et l'heure de mesure separee.
     """
     par_job = _hits_par_job(signal)
     lines = [
@@ -405,10 +509,11 @@ def render_comment_body(signal: dict, previous_count: int) -> str:
     for job, hits in sorted(par_job.items()):
         for hit in hits:
             lines.append(
-                f"- {hit.get('ts')} -- {job} : "
+                f"- {_occurrence_label(hit, repo)} -- {job} : "
                 f"{hit.get('duration_minutes')} min vs mediane "
                 f"{hit.get('pool_median_minutes')} min "
-                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')}) "
+                f"-- mesuree a {hit.get('ts')}"
             )
     lines += [
         "",
@@ -431,6 +536,7 @@ def decide(
     median_floor_minutes: float = DEFAULT_MEDIAN_FLOOR_MINUTES,
     min_hits: int = DEFAULT_MIN_HITS,
     window_hours: float = LOG_WINDOW_HOURS,
+    repo: str | None = None,
 ) -> dict:
     """Rend la decision du moniteur pour une fenetre mesuree et un log lu.
 
@@ -465,7 +571,7 @@ def decide(
                 "host": signal["host"],
                 "hit_count": signal["hit_count"],
                 "title": issue_title(signal),
-                "body": render_issue_body(signal),
+                "body": render_issue_body(signal, repo),
             }
             for signal in ouverture
         ],
@@ -477,7 +583,7 @@ def decide(
                 "previous_count": signaled.get(signal["runner"], 0),
                 "title": issue_title(signal),
                 "body": render_comment_body(
-                    signal, signaled.get(signal["runner"], 0)),
+                    signal, signaled.get(signal["runner"], 0), repo),
             }
             for signal in croissance
         ],

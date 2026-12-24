@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: a614631f0b6fbaba2a94a5c32704881a47b9dea5
+csharp_sha: 67d33542532ff23534f6a963fe486dcbeb4bc5a3
+content_python_sha: a9da1a6b937813eeb0f7296cb6af80cc60e6c454b26410ecfdf41abc585f4b9f
+content_csharp_sha: 793a6991a827715f55400e8234fe124a29e9aaa196523a6ca5b99b290b2a0249
+reason: 'Manual review at the PR head: the Python and C# notebooks still compare the
+  same four solver paradigms and benchmark protocol. The C# side now includes refreshed,
+  run-specific measurements in its added synthesis; these values are not asserted
+  as cross-language timing parity. The final synthesis also labels the C# implementation
+  explicitly.'
+audit_kind: manual

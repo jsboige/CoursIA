@@ -220,6 +220,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
+      # nf_bb_lean (lac consommateur de NF185 -- #27537, jalon 2, Greffe D).
+      # L'amont est une archive epinglee, materialisee avant le build par
+      # fetch_upstream.py (cle pre-build-script du manifeste), d'ou son
+      # chemin ici : une modification du fetch doit relancer CE lac. La
+      # allow-list suit, comme pour conway_lean.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py'
+      - 'scripts/lean/allow_axioms_nf185.txt'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du
@@ -374,6 +385,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.
@@ -561,6 +576,17 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
+      # nf_bb_lean (lac consommateur de NF185 -- #27537, jalon 2, Greffe D).
+      # L'amont est une archive epinglee, materialisee avant le build par
+      # fetch_upstream.py (cle pre-build-script du manifeste), d'ou son
+      # chemin ici : une modification du fetch doit relancer CE lac. La
+      # allow-list suit, comme pour conway_lean.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean/fetch_upstream.py'
+      - 'scripts/lean/allow_axioms_nf185.txt'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du
@@ -715,6 +741,10 @@ on:
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
       - 'scripts/lean/allow_axioms_conway.txt'
+      # Godel rewrite (#16775) : l'organe et son test ne jouent que sur
+      # conway_lean (cle godel-rewrite de ci_lakes.json).
+      - 'scripts/lean/godel_rewrite.py'
+      - 'scripts/lean/tests/test_godel_rewrite.py'
       # Self-cover du contrat certifie herite du wrapper lean-social-choice.yml
       # supprime (#17374) : l'instrument ou son test change -> la jambe
       # certifiee de gametheory rejoue.

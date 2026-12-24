@@ -11,6 +11,18 @@ v2 22/09/2026 ; ECCC TR26-188), constante `36` — ni transformée de Banaszczyk
 ni variation totale directionnelle. Réaudit de la ligne P3 et découpage en
 boutes `k1..k5` ci-dessous ; issue de suivi : #17845.
 
+## Assemblage k5.3 : limite de l'interface actuelle
+
+`Discrepancy.Komlos.clause_box_radius_ge` établit un contrôle négatif sur
+l'interface de `GridCase` : pour `n` colonnes unidimensionnelles toutes égales
+à `1`, la contention de tous les éléments de `clauseSet` impose un rayon
+`R ≥ 6n` à la boîte de sommation, dès que la distribution est de masse `1`.
+La borne `2R` fournie par cette interface ne donne donc pas directement une
+constante uniforme en `n` sur cette famille. Le constat concerne la boîte de
+sommation, **pas** la discrépance réelle ni la validité d'une borne uniforme.
+L'assemblage du résultat réel, son témoin rationnel et les corollaires restent
+à démontrer ; ils ne sont pas revendiqués ici.
+
 ## Invariants du lake (HARD)
 
 - **0 `sorry`** — anti-régression D. Une boute non finie reste en branche,

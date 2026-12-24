@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-21
 
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).
@@ -67,27 +67,27 @@ sont nommés en **Angles morts** en fin de page.
 
 ### Phase 1 — Résoudre des problèmes par la recherche (AIMA ch. 3) — Search-01→03, ~3 h 45
 
-1. **[`Search-01-StateSpace.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb)** (45 min) — espaces d'états,
+1. **[`Search-01-StateSpace-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb)** (45 min) — espaces d'états,
    formulation problème/successeurs/but. *Suppose : bases de graphes. Apporte : le vocabulaire
    que toutes les étapes suivantes utilisent.*
-2. **[`Search-02-Uninformed.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb)** (1 h) + **[`Search-02b-NetworkX.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX.ipynb)** (45 min) — BFS,
+2. **[`Search-02-Uninformed-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb)** (1 h) + **[`Search-02b-NetworkX-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb)** (45 min) — BFS,
    DFS, coût uniforme, puis la mise en œuvre NetworkX. *Suppose : Phase 1.*
-3. **[`Search-03-Informed.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb)** (45 min) — A*, admissibilité, cohérence.
-   **[`Search-03e-AStar-Optimality.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb)** (30 min) — compagnon formel : l'optimalité d'A*
+3. **[`Search-03-Informed-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb)** (45 min) — A*, admissibilité, cohérence.
+   **[`Search-03e-AStar-Optimality-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)** (30 min) — compagnon formel : l'optimalité d'A*
    relue sur le notebook (cf #13685).
 
 ### Phase 2 — Au-delà du classique : recherche locale (AIMA ch. 4) — Search-04→05, ~2 h 15
 
-4. **[`Search-04-LocalSearch.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb)** (45 min) — hill-climbing, simulated annealing.
-5. **[`Search-05-GeneticAlgorithms.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb)** (1 h) — algorithmes génétiques.
+4. **[`Search-04-LocalSearch-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb)** (45 min) — hill-climbing, simulated annealing.
+5. **[`Search-05-GeneticAlgorithms-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb)** (1 h) — algorithmes génétiques.
    **[`MGS-01-Introduction.ipynb`](../../MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-01-Introduction.ipynb)** (30 min) — ouverture du
    dépôt **au-delà d'AIMA** : métaheuristiques composées (série MetaGeneticSharp).
 
 ### Phase 3 — Recherche adversariale (AIMA ch. 5) — Search-06→07, ~1 h 30
 
-6. **[`Search-06-AdversarialSearch.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb)** (45 min) — minimax, alpha-bêta. *Suppose : arbres
+6. **[`Search-06-AdversarialSearch-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb)** (45 min) — minimax, alpha-bêta. *Suppose : arbres
    de jeu, Phase 1.*
-7. **[`Search-07-MCTS-And-Beyond.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb)** (45 min) — Monte-Carlo Tree Search, pont vers le RL
+7. **[`Search-07-MCTS-And-Beyond-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb)** (45 min) — Monte-Carlo Tree Search, pont vers le RL
    de la Phase 10.
 
 ### Phase 4 — Problèmes de satisfaction de contraintes (AIMA ch. 6) — CSP-1→2, ~1 h 45
@@ -158,10 +158,10 @@ sont nommés en **Angles morts** en fin de page.
 
 ### Phase 11 — Langage et LLM (AIMA ch. 23-24, actualisés) — GenAI/Texte, ~2 h 30
 
-23. **[`01_OpenAI_Intro.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)** (30 min) + **[`02_PromptEngineering.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb)**
+23. **[`Texte-01-OpenAI_Intro-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)** (30 min) + **[`Texte-02-PromptEngineering-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb)**
     (45 min) — API, prompting. *Suppose : prérequis 4 (clé API).*
-24. **[`05_RAG_Modern.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb)** (45 min) — retrieval-augmented generation.
-25. **[`08_Reasoning_Models.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/08_Reasoning_Models.ipynb)** (30 min) — modèles de raisonnement — ce qu'AIMA
+24. **[`Texte-05-RAG_Modern-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-05-RAG_Modern-Python.ipynb)** (45 min) — retrieval-augmented generation.
+25. **[`Texte-08-Reasoning_Models-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-08-Reasoning_Models-Python.ipynb)** (30 min) — modèles de raisonnement — ce qu'AIMA
     appelait « agents logiques », relu en 2026.
 
 ### Épilogue — Où le corpus dépasse AIMA, ~45 min

@@ -1,6 +1,6 @@
 # PR Review Discipline — Contexte, incident, anti-patterns
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 Document de référence détaillant les seuils auto-loaded de [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md).
 
@@ -385,9 +385,9 @@ Aucun check automatique ne vérifie la position d'un `### Lecture du résultat` 
 
 Cas fondateur : environ un tiers du carnet en récit de cycle, **mergé avec toutes les gates vertes** — les gates mesurent la mécanique, pas la prose.
 
-### L84 — une issue fille ne repeint pas une cause réparable
+### L84 — une cause réparable ne se documente pas
 
-Un verdict `CAUSE_DOCUMENTED_ONLY` sur une cause réparable par la flotte, même accompagné d'une issue fille, est une « jambe de bois repeinte » : la cause reste réparable, donc elle doit être réparée.
+Documenter une cause réparable par la flotte (environnement, dépendance, clé, machine), même avec une issue fille, est une « jambe de bois repeinte » : la cause reste réparable, donc elle doit être réparée ou routée vers la machine qui a l'environnement. Le verdict `CAUSE_DOCUMENTED_ONLY` a été retiré de la grille C.4 (#21424 T7) ; il ne reste que `CAUSE_FIXED` et `CAUSE_INTRINSIC`.
 
 ### L98 — l'origine de la règle des totaux de README
 
@@ -623,7 +623,7 @@ Lignes L74-L92 du skill d'origine, verbatim :
 4. Le diff ne supprime pas de cellule `# Solution` / `# Exemple résolu` sans issue référencée
 4bis. **Enrichissement markdown-only : vérifier de l'œil la POSITION de chaque `### Lecture du résultat` / `### Interprétation`** — elle doit suivre la cellule de code dont l'output porte la valeur citée, jamais un id voisin. Le regard humain est l'organe ([pr-review-context.md](../../../docs/reference/pr-review-context.md)). [cell-interpretation-ordering.md](../../rules/cell-interpretation-ordering.md) (path-gated notebooks).
 4ter. **Prose ajoutée : du contenu, pas un récit de correction** (Epic #20250). Lire ce que la PR **ajoute** en markdown : une section qui raconte la correction (corrigendum, cycle, lane, DM, réserve, horodatage, « cellule N corrigée ») au lieu d'enseigner = `CHANGES_REQUESTED`, la substance part dans le body ou l'issue. Le critère est la **part** du carnet, pas la présence d'un mot (une mention de provenance passe). Instrument : `python scripts/notebook_tools/check_activity_leak.py --diff origin/main...HEAD` (cas fondateur : [pr-review-context.md](../../../docs/reference/pr-review-context.md)).
-5. **PR « alignement doc-honesty » (#8052/#3801) : diagnostic C.4 obligatoire** — le body **DOIT** porter la section `## Diagnostic dérive` ([notebook-conventions.md](../../rules/notebook-conventions.md)) : POURQUOI l'output a dérivé (**a** env/kernel · **b** claim antérieure fabriquée · **c** moteur upstream · **d** régression dépendance · **e** stochasticité non-seedée) + verdict `CAUSE_FIXED` / `CAUSE_DOCUMENTED_ONLY` / `CAUSE_INTRINSIC`.
+5. **PR « alignement doc-honesty » (#8052/#3801) : diagnostic C.4 obligatoire** — le body **DOIT** porter la section `## Diagnostic dérive` ([notebook-conventions.md](../../rules/notebook-conventions.md)) : POURQUOI l'output a dérivé (**a** env/kernel · **b** claim antérieure fabriquée · **c** moteur upstream · **d** régression dépendance · **e** stochasticité non-seedée) + verdict `CAUSE_FIXED` / `CAUSE_INTRINSIC` (condition d'entrée de `CAUSE_INTRINSIC` : *l'outil existe-t-il ?*, vérifiée à la source).
 
 **Refus si :** le body **ne contient pas** `## Diagnostic dérive` (citer #8364 en label ne suffit pas) · verdict `CAUSE_DOCUMENTED_ONLY` sur une cause **réparable par la flotte** (environnement, dépendance, clé, machine : un verdict RECOVERABLE-* de [sota-not-workaround.md](../../rules/sota-not-workaround.md)), même avec une issue fille ([pr-review-context.md](../../../docs/reference/pr-review-context.md) §L84) · la valeur ré-alignée est un **nombre de perf/timing/accuracy/coût** ET le notebook est **re-exécutable localement** (règle F) : elle doit venir d'une **re-exécution fraîche**, jamais d'un byte-surgical markdown-align (#8479 : [pr-review-context.md](../../../docs/reference/pr-review-context.md) §D.5). Si une re-exec est **déjà due** : **folder** l'alignement dedans.
 

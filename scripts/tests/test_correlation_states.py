@@ -3,7 +3,7 @@
 Le module teste est le companion script
 `MyIA.AI.Notebooks/QuantConnect/research/correlation_states.py`, utilise par le
 carnet `QCResearch-27-Correlation-States-Python.ipynb` (etat de marche lu dans
-la structure de correlation, Munnik et al. 2012).
+la structure de correlation, Münnix et al. 2012).
 
 Les tests ne touchent pas le reseau : tout part de series synthetiques ou de
 matrices construites a la main.
@@ -286,6 +286,21 @@ def test_backtest_absence_de_cout_a_la_premiere_affectation():
         rendements, dates, {"essai": [np.array([1.0]), np.array([1.0])]}, cost_bps=50.0
     )
     assert resultat["couts"]["essai"] == pytest.approx(0.0)
+
+
+def test_backtest_attribue_la_seance_de_rebalancement():
+    """La seance de rebalancement porte les poids decides a la date precedente."""
+    rendements = pd.DataFrame(
+        {"A": 0.001, "B": 0.002}, index=pd.bdate_range("2020-01-01", periods=7)
+    )
+    dates = [rendements.index[1], rendements.index[3], rendements.index[5]]
+    poids = [np.array([0.0, 1.0]), np.array([1.0, 0.0]), np.array([0.0, 1.0])]
+    serie = backtest_monthly(rendements, dates, {"essai": poids}, cost_bps=0.0)[
+        "rendements"
+    ]["essai"]
+    # Rien avant la premiere decision, puis aucune seance oubliee.
+    attendu = [0.0, 0.0, 0.002, 0.002, 0.001, 0.001, 0.002]
+    assert serie.tolist() == pytest.approx(attendu)
 
 
 def test_performance_metrics_serie_constante():
