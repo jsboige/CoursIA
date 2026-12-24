@@ -30,7 +30,7 @@ Le mouvement se lit aussi dans le temps. Le point le plus bas représente les tr
 
 Avec six transactions, réserver 30 % des exemples au test laisserait deux cas pour départager les modèles. Le carnet passe à `load_wine`, fourni avec scikit-learn. Il s'agit de reconnaître l'une de trois classes de vins à partir de treize mesures chimiques. La séparation stratifiée conserve des proportions de classes proches dans les deux lots.
 
-La standardisation et la régression logistique sont ajustées ensemble sur les 124 exemples d'entraînement. Sur les 54 cas réservés, le modèle classe correctement 53 vins, contre 21 pour la règle qui choisit toujours la classe majoritaire de l'entraînement. Voilà comment lire les taux de réussite affichés, **0,981 et 0,389**. Une seule répartition entre entraînement et test ne dit pas si cet écart serait stable sur d'autres tirages. La matrice de confusion à compléter dans les exercices dira quelles classes le modèle a confondues.
+La standardisation et la régression logistique, réunies par `make_pipeline(StandardScaler(), LogisticRegression(...))`, sont ajustées ensemble sur les 124 exemples d'entraînement que `train_test_split` a séparés avec une graine fixée. Sur les 54 cas réservés, le modèle classe correctement 53 vins, contre 21 pour la règle qui choisit toujours la classe majoritaire de l'entraînement. Voilà comment lire les taux de réussite affichés, **0,981 et 0,389**. Une seule répartition entre entraînement et test ne dit pas si cet écart serait stable sur d'autres tirages. La matrice de confusion à compléter dans les exercices dira quelles classes le modèle a confondues.
 
 ## Installation — tous niveaux
 
@@ -38,9 +38,11 @@ Utilisez Python 3.10 ou plus récent, pandas 2 ou plus récent, Matplotlib, Seab
 
 ## Pour aller plus loin — Recherche
 
-Les exercices proposent aussi de comparer les prix moyens et leur distribution, puis de tracer une courbe ROC pour une nouvelle cible, une teneur en alcool supérieure à la médiane. **Attention à la fuite de cible.** La liste des treize mesures suggérée dans les indices contient `alcohol`. Le modèle pourrait ainsi lire la variable qui donne directement la réponse.
+Après la démonstration, les exercices proposent de comparer les prix moyens et leur distribution (histogramme et boîte à moustaches), de produire un rapport de classification, puis de tracer une courbe ROC avec son AUC pour une nouvelle cible binaire, une teneur en alcool supérieure à la médiane. **Attention à la fuite de cible.** La liste des treize mesures suggérée dans les indices contient `alcohol`. Le modèle pourrait ainsi lire la variable qui donne directement la réponse.
 
 Séparez d'abord les observations. Fixez le seuil sur les seules données d'entraînement et appliquez-le aux deux lots. Retirez `alcohol` des entrées. Que peut-on encore déduire des douze autres mesures ?
+
+La suite bascule vers l'IA agentique : l'[atelier 6](../Lab6-First-Agent/README.md) construit un premier agent outillé, et l'analyse de données confiée à un agent arrive à l'atelier 7.
 
 ## Ressources — tous niveaux
 

@@ -20,8 +20,8 @@ Après avoir calculé une prévision de ventes, vous allez lire la demande d’u
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 02 | [De la demande à la proposition](Labs/Lab2-RFP-Analysis/README.md) | Extraire les besoins du client dans un dictionnaire et repérer ce que le brouillon ajoute à la demande. | Bases de Python | [Carnet de l’appel d’offres](Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) |
-| 03 | [Deux candidatures pour une offre](Labs/Lab3-CV-Screening/README.md) | Appliquer une même consigne à deux textes et vérifier ce qui justifie chaque appréciation. | Après l’atelier 2 | [Carnet des candidatures](Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb) |
+| 02 | [De la demande à la proposition](Labs/Lab2-RFP-Analysis/README.md) | Extraire les besoins du client dans un dictionnaire, en tirer un brouillon de proposition de preuve de concept (PoC) et repérer ce que ce brouillon ajoute à la demande. | Bases de Python | [Carnet de l’appel d’offres](Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) |
+| 03 | [Deux candidatures pour une offre](Labs/Lab3-CV-Screening/README.md) | Appliquer une même consigne à deux CV et obtenir pour chacun une note et une réponse structurée à comparer. | Après l’atelier 2 | [Carnet des candidatures](Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb) |
 
 ## Approfondissements — Licence et master
 
@@ -29,7 +29,7 @@ Après avoir calculé une prévision de ventes, vous allez lire la demande d’u
 
 Dans le premier atelier de la journée, la consigne d’extraction réserve un champ à l’objectif métier, un aux exigences techniques et un à la date limite. La sortie conserve la réduction de 15 % des surplus, les séries temporelles, le tableau de bord et la fin du quatrième trimestre 2025. Elle perd déjà une précision. Le client s’intéresse aux ventes de ses « produits phares ».
 
-La consigne de rédaction reçoit ce dictionnaire. Elle n’a plus accès au document. Le brouillon suggère d’enrichir les prévisions avec la météo et rattache la réduction des surplus à l’échéance de livraison. On peut discuter l’intérêt de la météo avec le client. Pour savoir quand mesurer les surplus, il faut lui poser une question supplémentaire.
+La consigne de rédaction reçoit ce dictionnaire. Elle n’a plus accès au document. Le brouillon suggère d’enrichir les prévisions avec la météo et rattache la réduction des surplus à l’échéance de livraison, et prévoit aussi trois mois de suivi après le déploiement pour valider l’objectif de -15 %. On peut discuter l’intérêt de la météo avec le client. Pour savoir quand mesurer les surplus, il faut lui poser une question supplémentaire. Le brouillon reste un brouillon : une personne le relit avant tout envoi au client, et la validation finale lui revient.
 
 Dans le second atelier, chaque appel reçoit [l’offre](Labs/Lab3-CV-Screening/offre_datascience.txt) et un seul CV. Comparez le [dossier A](Labs/Lab3-CV-Screening/cv_candidat_A.txt) au [dossier B](Labs/Lab3-CV-Screening/cv_candidat_B.txt). Le premier précise le niveau de Python, le second celui de SQL. L’offre exige une expertise en Python et cite SQL sans préciser de niveau. Comment rendre compte de cette asymétrie dans une grille commune ?
 
@@ -41,11 +41,11 @@ Pour chaque critère, relevez une citation, formulez ce qu’elle permet de conc
 
 ### Qui choisit la suite ?
 
-L’expression `prompt | llm` de LangChain envoie une consigne remplie au modèle. Dans l’atelier 2, le programme enchaîne deux opérations différentes. Dans le 3, il répète la même opération sur deux entrées. Le modèle a toute latitude pour rédiger une réponse, tandis que le programme décide du prochain appel. À [l’atelier 6](../Day3-Data-Agents/Labs/Lab6-First-Agent/README.md), le modèle pourra décider lui-même de faire appel à un outil.
+L’expression `prompt | llm` de LangChain envoie une consigne remplie au modèle. Dans l’atelier 2, le programme enchaîne deux opérations différentes. Dans le 3, il répète la même opération sur deux entrées. Le modèle a toute latitude pour rédiger une réponse, tandis que le programme décide du prochain appel. À [l’atelier 6](../Day3-Data-Agents/Labs/Lab6-First-Agent/README.md), le modèle pourra décider lui-même de faire appel à un outil. La [journée 3](../Day3-Data-Agents/README.md) prend le relais avec les ateliers 4 à 7 : préparer des données, les visualiser, puis confier l’analyse à un agent.
 
 ## Installation et prérequis
 
-Les documents et les sorties enregistrées se lisent sans clé. Pour relancer les chaînes, utilisez Python 3.10 ou plus récent et les [dépendances communes](../requirements.txt). Ouvrez chaque carnet dans son dossier. Les deux utilisent `gpt-5-mini` et attendent `OPENAI_API_KEY` dans l’environnement du noyau. Les appels peuvent être facturés et transmettent les textes à un service distant. Conservez les documents fictifs fournis.
+Les documents et les sorties enregistrées se lisent sans clé. Pour relancer les chaînes, utilisez Python 3.10 ou plus récent et les [dépendances communes](../requirements.txt). Ouvrez chaque carnet dans son dossier. Les deux utilisent `gpt-5-mini` et attendent `OPENAI_API_KEY` dans l’environnement du noyau. Les appels peuvent être facturés et transmettent les textes à un service distant. Conservez les documents fictifs fournis. La journée 1 ([les ventes](../Day1-Foundations/Labs/README.md) : pandas, Matplotlib, régression linéaire) est le prérequis conseillé.
 
 ## Pour aller plus loin — Recherche
 

@@ -6,14 +6,14 @@ Le service commercial demande le chiffre d’affaires réalisé du 1er au 4 octo
 
 Pour départager ces réponses, on peut commencer par poser une autre question. Combien d’articles de jardin l’entreprise a-t-elle vendus ? Dans [le fichier brut](Labs/Lab4-DataWrangling/transactions.csv), le produit D404 a un prix et une date. La case de la quantité est vide. Dans les tableaux préparés pour l’analyse, la ligne entière a disparu. Même la plus grande des trois sommes ne suffit donc pas à établir le chiffre d’affaires réel.
 
-Au fil de la journée, vous allez confier au modèle une part croissante du calcul. Votre premier travail sera de produire vous-même des résultats auxquels comparer ses réponses.
+Au fil de la journée, vous allez confier au modèle une part croissante du calcul. Votre premier travail sera de produire vous-même des résultats auxquels comparer ses réponses. C’est la dernière journée du parcours LangChain ; elle suppose la [journée 2](../Day2-Document-Agents/README.md) suivie.
 
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Pour retrouver les montants**, suivez les transactions A101 du 2 et du 4 octobre, puis consultez [les trois calculs](#trois-sommes-pour-un-même-fichier).
-- **Pour évaluer un modèle**, ouvrez le deuxième volet de l’atelier 5. [Le passage aux vins](#changer-de-données-pour-évaluer-un-modèle) explique ce que les ventes permettent de mesurer.
+- **Pour évaluer un modèle**, ouvrez l’atelier 5 à sa partie classification, sur le jeu `load_wine` : un score s’y lit contre celui d’une baseline qui répond toujours la classe majoritaire. [Le passage aux vins](#changer-de-données-pour-évaluer-un-modèle) explique ce que les ventes permettent de mesurer.
 - **Pour construire un agent**, comparez [la réponse finale de l’atelier 6 et la trace d’appel de l’atelier 7](#la-trace-du-calcul). Vous pouvez les lire sans lancer de code.
 
 ## Parcours principal — De la découverte à l’expérimentation
@@ -22,8 +22,8 @@ Au fil de la journée, vous allez confier au modèle une part croissante du calc
 |---|---|---|---|---|
 | 04 | [Préparer les transactions](Labs/Lab4-DataWrangling/README.md) | Suivre une ligne quand on remplace un prix, convertit une date et regroupe les ventes avec pandas. | Bases de Python | [Carnet de préparation](Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb) |
 | 05 | [Lire une figure et tester une prédiction](Labs/Lab5-Viz-ML/README.md) | Refaire le calcul sous une courbe, puis comparer un classifieur à une règle simple sur des exemples réservés. | Après l’atelier 4 | [Carnet de visualisation et de classification](Labs/Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb) |
-| 06 | [Donner un outil au modèle](Labs/Lab6-First-Agent/README.md) | Décrire une fonction, construire une boucle avec LangGraph et chercher la trace d’un appel. | Chaînes LangChain de la journée 2 | [Carnet du premier agent](Labs/Lab6-First-Agent/AgD-06-First-Agent-Python.ipynb) |
-| 07 | [Interroger le tableau en français](Labs/Lab7-Data-Analysis-Agent/README.md) | Lire l’expression Python écrite par le modèle, vérifier sa valeur et préciser la portée de la réponse. | Après les ateliers 4 et 6 | [Carnet de l’agent analyste](Labs/Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb) |
+| 06 | [Donner un outil au modèle](Labs/Lab6-First-Agent/README.md) | Décrire une fonction, construire une boucle ReAct avec LangGraph autour des quatre composants de l’agent (LLM, outils, prompt, exécuteur) et savoir où la trajectoire des appels est conservée. | Chaînes LangChain de la journée 2 | [Carnet du premier agent](Labs/Lab6-First-Agent/AgD-06-First-Agent-Python.ipynb) |
+| 07 | [Interroger le tableau en français](Labs/Lab7-Data-Analysis-Agent/README.md) | Appliquer ces composants aux transactions, lire l’expression Python écrite par le modèle, vérifier sa valeur et préciser la portée de la réponse. | Après les ateliers 4 et 6 | [Carnet de l’agent analyste](Labs/Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb) |
 
 ## Approfondissements — Licence et master
 
@@ -63,7 +63,9 @@ Les ateliers 6 et 7 appellent `gpt-5-mini` avec `OPENAI_API_KEY`. Les appels peu
 
 Avant de changer de modèle comme le proposent les exercices, gardez la question et l’agent fixes. Modifiez une seule règle de préparation à la fois. Prévoyez l’effet sur le total, les catégories et le nombre de jours, puis comparez vos prévisions à la trace. Quel contrôle détecte une date perdue quand le total général reste inchangé ?
 
-Dans [l’atelier 9](../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), les fonctions sont écrites à l’avance. Quelle fonction faudrait-il proposer pour que l’agent signale aussi les ventes exclues du calcul ?
+Dans [l’atelier 9](../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), les fonctions sont écrites à l’avance. Ses fonctions portent sur un autre fichier de ventes. Que peut répondre l’agent quand aucune d’elles ne correspond à la question posée ?
+
+La [suite du parcours](../../07-Orchestration-d-Agents/README.md) passe à Google ADK : fondations et premier agent à outils typés (ateliers 8 et 9), système multi-agents DS-STAR, recherche de solutions MLE-STAR, puis mise en production.
 
 ## Ressources — Tous niveaux
 

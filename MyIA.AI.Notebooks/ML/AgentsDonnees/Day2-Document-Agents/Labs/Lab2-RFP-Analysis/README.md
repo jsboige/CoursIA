@@ -4,7 +4,7 @@
 
 Le client veut réduire ses surplus de stocks de 15 %. Il demande une livraison avant la fin du quatrième trimestre 2025. La proposition technique prévoit d’« atteindre l’objectif de -15% de surplus avant la fin du T4 2025 ». **À quelle étape la date de livraison est-elle devenue celle du résultat attendu ?**
 
-Cet atelier ouvre la journée consacrée aux documents. Il suffit de savoir lire un dictionnaire Python pour suivre le passage d'un appel d'offres à un premier brouillon. Une prévision comme celle de [l'atelier 1](../../../Day1-Foundations/Labs/README.md) devient ici un service à concevoir. Encore faut-il savoir ce que le client attend de ce service.
+Cet atelier ouvre la journée consacrée aux documents. Il suffit de savoir lire un dictionnaire Python pour suivre le passage d'un appel d'offres (RFP, *request for proposal*) à un premier brouillon de proposition de preuve de concept (PoC). Une prévision comme celle de [l'atelier 1](../../../Day1-Foundations/Labs/README.md) devient ici un service à concevoir. Encore faut-il savoir ce que le client attend de ce service.
 
 ## Comment lire ce README — Découverte
 
@@ -14,9 +14,9 @@ Cet atelier ouvre la journée consacrée aux documents. Il suffit de savoir lire
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 02 | [De l'appel d'offres à la proposition](Lab2-RFP-Analysis.ipynb) | Paramétrer une consigne, extraire des exigences et les réutiliser dans une seconde consigne. | Python élémentaire | [Suivre les champs](#ce-que-transmet-la-première-chaîne) |
+| 02 | [De l'appel d'offres à la proposition](Lab2-RFP-Analysis.ipynb) | Paramétrer une consigne (`ChatPromptTemplate`), extraire des exigences et les réutiliser dans une seconde consigne. | Python élémentaire ; l'atelier 1 (pandas, Matplotlib, première régression linéaire) est conseillé | [Suivre les champs](#ce-que-transmet-la-première-chaîne) |
 
-Le document demande une prévision des ventes par séries temporelles et un tableau de bord interactif. La proposition envisage aussi d'intégrer la météo. Cette idée pourrait améliorer la prévision. Avant de la chiffrer, cherchez qui fournirait les historiques météo et comment les rapprocher des ventes. Le document laisse ces questions ouvertes.
+L'appel d'offres est un texte au format libre, représentatif de ceux qu'on reçoit dans la pratique. Le document demande une prévision des ventes par séries temporelles et un tableau de bord interactif. La proposition envisage aussi d'intégrer la météo. Cette idée pourrait améliorer la prévision. Avant de la chiffrer, cherchez qui fournirait les historiques météo et comment les rapprocher des ventes. Le document laisse ces questions ouvertes.
 
 ## Approfondissements — Licence avancée
 
@@ -28,11 +28,11 @@ Le document demande une prévision des ventes par séries temporelles et un tabl
 
 ## Installation — tous niveaux
 
-Les sorties sont lisibles sans clé. Pour relancer l'exemple, installez les [dépendances](../../../requirements.txt) dans un environnement Python 3.10 ou plus récent et ouvrez Jupyter dans ce dossier. Le carnet utilise `gpt-5-mini`. Définissez `OPENAI_API_KEY` dans l'environnement avant de démarrer le noyau. Les appels transmettent le document au service distant et peuvent être facturés.
+Les sorties sont lisibles sans clé. Pour relancer l'exemple, installez les [dépendances](../../../requirements.txt) dans un environnement Python 3.10 ou plus récent (`pip install -r requirements.txt` depuis le dossier `06-Agents-de-Donnees`) et ouvrez Jupyter dans ce dossier. Le carnet utilise `gpt-5-mini` et demande `temperature=0` pour limiter la variation d'une exécution à l'autre, sans garantir des réponses identiques. Définissez `OPENAI_API_KEY` dans l'environnement avant de démarrer le noyau ; la clé ne s'écrit jamais dans le carnet et ne se commite jamais. Les appels transmettent le document au service distant et peuvent être facturés.
 
 ## Pour aller plus loin — Recherche
 
-Les exercices à compléter portent sur le budget, la comparaison de deux demandes et la personnalisation de l'extraction. Essayez de séparer la date de livraison de la date de mesure des surplus. Prévoyez la valeur « non précisée » puis vérifiez si le brouillon préserve cette incertitude.
+Dans tous les cas, l'humain reste dans la boucle : le brouillon se relit et se valide avant tout envoi. Les exercices à compléter portent sur le budget, la comparaison de deux demandes et la personnalisation de l'extraction. Essayez de séparer la date de livraison de la date de mesure des surplus. Prévoyez la valeur « non précisée » puis vérifiez si le brouillon préserve cette incertitude.
 
 ## Ressources — tous niveaux
 

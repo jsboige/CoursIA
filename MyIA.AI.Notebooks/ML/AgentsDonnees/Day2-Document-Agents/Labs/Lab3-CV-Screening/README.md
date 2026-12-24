@@ -4,7 +4,7 @@
 
 L'offre demande un niveau « expert » en Python. Le premier CV indique « avancé ». Le modèle cite Python parmi les compétences reconnues et le niveau expert parmi les compétences qui restent à démontrer. Peut-il avoir raison dans les deux cas ?
 
-Après l'extraction de besoins, vous allez comparer deux documents à une même référence. Le geste technique change peu. L'enjeu de lecture change beaucoup. **Une compétence peut manquer au dossier sans manquer à la personne.** Les profils de cet atelier sont fictifs.
+Après l'extraction de besoins, vous abordez un cas d'avant-vente et de ressources humaines, le *screening* de candidatures : comparer deux CV à une même offre d'emploi de référence, pour un poste de Data Scientist. Le geste technique change peu. L'enjeu de lecture change beaucoup. **Une compétence peut manquer au dossier sans manquer à la personne.** Les profils de cet atelier sont fictifs.
 
 ## Comment lire ce README — Découverte
 
@@ -14,7 +14,7 @@ Après l'extraction de besoins, vous allez comparer deux documents à une même 
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 03 | [Lire deux candidatures à la lumière d'une offre](AgD-03-CV-Screening-Python.ipynb) | Réutiliser une consigne, relier chaque appréciation à un passage du CV et identifier les informations à demander. | Après l'atelier 2 | [Examiner les notes](#quatre-champs-pour-un-jugement) |
+| 03 | [Lire deux candidatures à la lumière d'une offre](AgD-03-CV-Screening-Python.ipynb) | Réutiliser une consigne et obtenir pour chaque CV une réponse JSON (correspondances, manques, note, résumé) ; classer plusieurs candidats fait l'objet de l'exercice 3. | Après l'atelier 2 | [Examiner les notes](#quatre-champs-pour-un-jugement) |
 
 Dans [l'offre](offre_datascience.txt), soulignez les compétences que vous pouvez vérifier dans chaque dossier. Le [CV A](cv_candidat_A.txt) mentionne la prévision de la demande par séries temporelles et des présentations en comité de direction. Le [CV B](cv_candidat_B.txt) décrit des requêtes SQL et la création de tableaux de bord. Quelle question poseriez-vous à chaque personne pour apprécier sa capacité à expliquer un résultat technique ?
 
@@ -36,7 +36,7 @@ Pour lire les résultats, les fichiers de ce dossier suffisent. Pour reproduire 
 
 ## Pour aller plus loin — Recherche
 
-Réécrivez la phrase sur les présentations en conservant son sens. Relancez la même comparaison sur les deux versions de A. Si la note varie, retrouvez le premier champ où les appréciations divergent. Une température nulle ne garantit pas des réponses identiques.
+Réécrivez la phrase sur les présentations en conservant son sens. Relancez la même comparaison sur les deux versions de A. Si la note varie, retrouvez le premier champ où les appréciations divergent. Le code demande `temperature=0` ; cela ne garantit pas des réponses identiques d'une exécution à l'autre.
 
 ## Ressources — tous niveaux
 

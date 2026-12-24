@@ -16,7 +16,7 @@ Vous savez déjà nettoyer un tableau et suivre un appel d'outil. Cet atelier r�
 |---|---|---|---|---|
 | 07 | [Interroger un tableau en français](AgD-07-Data-Analysis-Agent-Python.ipynb) | Identifier l'action demandée par le modèle, vérifier le résultat de pandas et retrouver la règle qui a déterminé la valeur d'une ligne. | Après les ateliers [4](../Lab4-DataWrangling/README.md) et [6](../Lab6-First-Agent/README.md) | [Revenir au fichier](#avant-la-première-question) |
 
-Dans la trace de la première question, l'outil `python_repl_ast` exécute `len(df)` et renvoie 6. Pour la deuxième, le modèle propose `df['chiffre_affaires'].sum()`. L'outil renvoie `1839.8`. On peut cette fois vérifier les trois étapes, de l'expression proposée à la réponse rédigée en passant par la valeur calculée.
+Le carnet construit l'agent avec `create_pandas_dataframe_agent`, qui lui donne **un seul outil**, `python_repl_ast` : c'est le patron CodeAct, où l'action est du code. Dans la trace de la première question, cet outil exécute `len(df)` et renvoie 6. Pour la deuxième, le modèle propose `df['chiffre_affaires'].sum()`. L'outil renvoie `1839.8`. On peut cette fois vérifier les trois étapes, de l'expression proposée à la réponse rédigée en passant par la valeur calculée.
 
 ## Approfondissements — Licence avancée
 
@@ -41,9 +41,11 @@ Le contrôle des calculs se fait avec pandas, sans lancer l'agent. Pour reprendr
 
 ## Pour aller plus loin — Recherche
 
-Les exercices proposent de formuler trois questions, de comparer deux modèles sur la même demande et de changer de tableau. Pour chaque réponse, conservez la question, le calcul et la valeur observée.
+Les exercices proposent de formuler trois questions (filtrage, analyse temporelle, question complexe), de comparer deux modèles sur la même demande et de changer de tableau. Pour chaque réponse, conservez la question, le calcul et la valeur observée.
 
 Dans [l'atelier 9](../../../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), l'agent dispose de fonctions déjà écrites, comme `revenu_par_region`. Quelle demande exige d'en écrire une nouvelle ? C'est une manière de mesurer la liberté que donne ici l'exécution de code et le travail de vérification qu'elle impose.
+
+La sous-série [07-Orchestration-d-Agents](../../../../07-Orchestration-d-Agents/README.md) passe à **Google ADK** (Agent Development Kit). Son atelier 9 compare explicitement les deux surfaces d'action : des fonctions déclarées à l'avance, ou l'exécution de code qu'il faut encadrer.
 
 ## Ressources — tous niveaux
 

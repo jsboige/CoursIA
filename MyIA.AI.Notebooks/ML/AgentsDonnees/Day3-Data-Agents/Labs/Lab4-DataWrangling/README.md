@@ -16,7 +16,7 @@ La troisième journée commence par un fichier assez petit pour refaire les calc
 |---|---|---|---|---|
 | 04 | [Préparer les transactions avec pandas](AgD-04-DataWrangling-Python.ipynb) | Diagnostiquer les valeurs absentes, choisir une règle de remplacement et vérifier les agrégats après conversion. | Bases de pandas | [Retrouver les 480](#le-total-dépend-de-la-clé) |
 
-Trois décisions transforment le tableau initial.
+Le carnet s'ouvre sur la « règle des 80/20 », selon laquelle la préparation des données prend l'essentiel du temps d'un projet. Ici, trois décisions transforment le tableau initial.
 
 1. **Quantité.** La transaction D404 n'indique aucune quantité. Le carnet l'écarte. La seule ligne Jardin disparaît avec elle. Le chiffre d'affaires de cette catégorie reste inconnu.
 2. **Prix.** Pour A101, les deux prix renseignés valent 120. Leur moyenne complète la vente du 2 octobre. Trois unités à ce prix ajoutent 360 au total.
@@ -38,11 +38,13 @@ Le premier calcul donne 1 839,80 et le deuxième 1 359,80. Le troisième rend vi
 
 ## Installation — tous niveaux
 
-Ouvrez Jupyter dans le dossier du carnet avec Python 3.10 ou plus récent et pandas. Conservez [le CSV](transactions.csv) tel quel pour reproduire le diagnostic. Les [dépendances communes](../../../requirements.txt) servent aussi aux ateliers suivants.
+Ouvrez Jupyter dans le dossier du carnet avec Python 3.10 ou plus récent et pandas. Conservez [le CSV](transactions.csv) (colonnes `date`, `id_produit`, `categorie`, `quantite`, `prix_unitaire`) tel quel pour reproduire le diagnostic. Les [dépendances communes](../../../requirements.txt) servent aussi aux ateliers suivants.
 
 ## Pour aller plus loin — Recherche
 
-Les exercices à compléter passent du mois de vente aux valeurs atypiques repérées par l'écart interquartile, puis aux doublons. Le fichier initial ne contient aucun doublon. Le dernier exercice crée une copie où la première transaction réapparaît avec une quantité de sept au lieu de cinq. Même produit, même jour. Quelle information permettrait de distinguer une correction de saisie d'une seconde vente ?
+Après la préparation guidée, trois exercices à compléter passent du mois de vente aux valeurs atypiques repérées par l'écart interquartile, puis aux doublons. Le fichier initial ne contient aucun doublon. Le dernier exercice crée une copie où la première transaction réapparaît avec une quantité de sept au lieu de cinq. Même produit, même jour. Quelle information permettrait de distinguer une correction de saisie d'une seconde vente ?
+
+Le fichier nettoyé reste trop petit pour qu'un modèle s'y évalue : l'[atelier 5](../Lab5-Viz-ML/README.md) en reprend les courbes puis change de jeu pour la classification.
 
 ## Ressources — tous niveaux
 

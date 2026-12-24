@@ -2,9 +2,9 @@
 
 [← Atelier 5 — La classification](../Lab5-Viz-ML/README.md) · [↑ Agents de données](../../../README.md) · [Atelier 7 — L'analyse de données →](../Lab7-Data-Analysis-Agent/README.md)
 
-La réponse est 16. Un modèle de langage peut la donner de mémoire. Une fonction Python peut aussi la calculer. À la lecture de la dernière phrase du carnet, sauriez-vous dire lequel des deux a fait le travail ?
+La réponse est 16. Un modèle de langage peut la donner de mémoire. Une fonction Python peut aussi la calculer. À la seule lecture de la réponse affichée par le carnet, sauriez-vous dire lequel des deux a fait le travail ?
 
-Dans les ateliers [2](../../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) et [3](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md), vous décidiez à l'avance de la suite des opérations. Ici, vous écrivez une fonction et vous laissez au modèle le choix de l'appeler. Une opération familière permet de prêter attention à ce choix.
+Dans les ateliers [2](../../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) et [3](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md), vous décidiez à l'avance de la suite des opérations. Ici, vous écrivez une fonction et vous laissez au modèle le choix de l'appeler. Une opération familière permet de prêter attention à ce choix. C'est le pivot de la journée 3 : à l'[atelier 5](../Lab5-Viz-ML/README.md), vous écriviez l'analyse à la main ; ici, vous passez du côté de l'orchestrateur, avec un agent qui peut **raisonner**, **choisir** des actions et **itérer**.
 
 ## Comment lire ce README — Découverte
 
@@ -14,7 +14,7 @@ Dans les ateliers [2](../../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/READM
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 06 | [Construire un premier agent](AgD-06-First-Agent-Python.ipynb) | Décrire un outil, assembler une boucle ReAct avec LangGraph et reconnaître une preuve d'exécution. | Fonctions Python et chaînes LangChain | [Inspecter les messages](#de-la-question-au-dernier-message) |
+| 06 | [Construire un premier agent](AgD-06-First-Agent-Python.ipynb) | Décrire un outil, assembler une boucle ReAct avec LangGraph et savoir que la trajectoire des appels est conservée dans `result["messages"]`. | Fonctions Python et chaînes LangChain ; dans le parcours, l'atelier 5 (bases du machine learning) précède | [Inspecter les messages](#de-la-question-au-dernier-message) |
 
 `calculer_racine_carree` reçoit un nombre et renvoie le résultat de `math.sqrt`. Le décorateur `@tool` expose au modèle le nom de la fonction, la description tirée de sa documentation et l'argument attendu. Une description assez précise pour permettre un choix devient une partie de l'interface.
 
@@ -22,7 +22,7 @@ Dans les ateliers [2](../../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/READM
 
 ### De la question au dernier message
 
-Le message système invite le modèle à utiliser les outils disponibles. `MessagesPlaceholder` insère la conversation dans la consigne. À partir du modèle, de cette consigne et de la liste des outils, `create_react_agent` construit un graphe d'exécution. Si le modèle demande un calcul, le graphe appelle la fonction et rend son résultat au modèle, qui peut poursuivre ou conclure.
+L'agent réunit quatre composants : le **LLM**, les **Outils**, le **Prompt** et l'**Exécuteur**. Ici, l'exécuteur est le graphe ReAct que construit `create_react_agent` de LangGraph, et le prompt est un `ChatPromptTemplate`. Son message système invite le modèle à utiliser les outils disponibles. `MessagesPlaceholder` insère la conversation dans la consigne. À partir du modèle, de cette consigne et de la liste des outils, `create_react_agent` construit un graphe d'exécution. Si le modèle demande un calcul, le graphe appelle la fonction et rend son résultat au modèle, qui peut poursuivre ou conclure.
 
 La cellule de démonstration affiche uniquement `result["messages"][-1].content`. Pour savoir ce qui a précédé la réponse, examinez la suite complète après l'appel.
 
