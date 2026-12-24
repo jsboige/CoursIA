@@ -1,5 +1,5 @@
 {
   "path": "scripts/tests/test_extraction_orphans_coverage.py",
-  "lines": 846,
-  "note": "Releve du 23/12 dans la PR de #33709 : la suite pure passe de 760 a 846 lignes pour le masquage des valeurs historiques voulues du contrat de capacite et des audits append-only de parite (`strip_historical_values`). Elle epingle les formes path/tail, les controles negatifs du meme ancien chemin dans `exposes` ET `exposes_ancien` et dans `reason` ET un autre champ, les autres champs, la TETE de paire et les autres fichiers, la profondeur 2 et le prefixe NNNN, ainsi que le retour inchange d'un contrat JSON illisible."
+  "lines": 851,
+  "note": "Releve du 23/12 dans la PR de #33709 : la suite pure passe de 760 a 846 lignes pour le masquage des valeurs historiques voulues du contrat de capacite et des audits append-only de parite (`strip_historical_values`). Elle epingle les formes path/tail, les controles negatifs du meme ancien chemin dans `exposes` ET `exposes_ancien` et dans `reason` ET un autre champ, les autres champs, la TETE de paire et les autres fichiers, la profondeur 2 et le prefixe NNNN, ainsi que le retour inchange d'un contrat JSON illisible. Releve du 24/12 dans la PR #33709 : 846 + 5 = 851 lignes. Les +5 sont cinq lignes de commentaires et une constante construite sur deux lignes : ANCIEN est forme par concatenation (dossier + \"/MGS-07-\" + \"TSP.ipynb\") plutot qu'ecrit d'un tenant, meme motif que ci-dessus. La valeur est identique a l'octet ; les 10 usages et les controles positifs/negatifs du masquage sont inchanges."
 }
