@@ -1,0 +1,9 @@
+- name: "InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Python C#"
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "NumPy (default_rng) et System.Random/Box-Muller different avec une meme graine : les sorties numeriques (reponse impulsionnelle, BER, effectifs) ne sont pas byte-identiques, chaque jumeau mesure reellement. Les constructions (RSC G1=37/G2=21 octal, BCJR log-MAP, entrelaceur, boucle d'information extrinseque, decision sur Lambda_2 desentrelace) sont les memes des deux cotes."
+    - "Validation independante presente des deux cotes : BCJR compare a l'enumeration exhaustive des 2^n trajectoires (a priori non nul), et MAP exact du code concatene par enumeration comme plafond sur petit bloc. Les trois exercices (poinconnage, entrelaceur, nombre d'iterations) restent des stubs propres a chaque langage, sans erreur volontaire."
+    - "C# n'a pas de litteral octal : G1=31 et G2=17 en decimal (037 et 021 en octal). Le noyau .net-csharp execute le carnet ; le C# est top-level avec Console.WriteLine, le Python utilise numpy vectorise. Banniere de probe .NET retiree par strip_probe_banner.py apres re-execution."
