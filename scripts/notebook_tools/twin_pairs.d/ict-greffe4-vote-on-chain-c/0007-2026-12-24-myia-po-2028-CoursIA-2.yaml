@@ -1,9 +1,0 @@
-date: '2026-12-24'
-by: myia-po-2028:CoursIA-2
-python_sha: b066e2d9fadaa47b8e7255f639d165f96e767921
-csharp_sha: 4e47848c261538bd918f6d050609653ec5dbc130
-content_python_sha: f360c5bbfc770e10bfd7426197f5ab020bb5c52552c68c0044bdf06c1195d6c4
-content_csharp_sha: 2ee0a25e7dd863975e102b731fc7879148422b8a43544f72077e2b88494b0418
-reason: Re-execution complete sur noyau neuf (execution_count 1-10), forge clean avant
-  cellule 19 ; attestation 0006 remplacee apres re-execution
-audit_kind: measured
