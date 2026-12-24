@@ -30,6 +30,17 @@ attribution `#NNNN` : la convention d'attribution (`check_credited_examples`)
 porte sur la traçabilité des exemples issus de PR, pas sur la valeur pédagogique
 d'un guide.
 
+Deux formes additionnelles, decision coordinateur du 24/12 (#32500) : un
+exemple deja present dans la section est credite quand il prend la forme d'une
+**cellule de code travaillee suivie immediatement de sa lecture** (cellule
+markdown de lecture : entete ou entree en gras suivie d'un corps non vide --
+les `#eval` Lean de 3-4 lignes, classes stubs par `is_stub_code`, y sont
+credites par la paire, pas par la cellule seule) ou d'un **pas a pas redige
+dans la cellule de consigne elle-meme** (contenu substantiel -- lecture ou
+sequence numerotee -- AVANT le titre « Exercice » dans la meme cellule
+markdown). Sans ces deux formes, un carnet qui montre le calcul puis le
+commente etait signale a tort (mesure : Compression-01b, SC-07c).
+
 La portée du « précède » est ORDONNÉE (n'importe où dans le carnet, avant le
 premier exercice de la section), pas restreinte à la section : un exemple
 guidé vit typiquement dans une section « Concept » placée avant la section
@@ -238,6 +249,101 @@ def _example_with_body(cell: dict) -> bool:
     return False
 
 
+def _is_reading_cell(cell: dict) -> bool:
+    """True when a markdown cell is a LECTURE of a preceding code cell.
+
+    Forme 1 de la decision coordinateur du 24/12 (#32500) : la lecture qui
+    suit un calcul (`**Lecture** — ...`, `### Lecture de la trace`, ...).
+    Critere : premiere ligne non vide = entete ou entree en gras, et au moins
+    une ligne substantive apres. Un titre NU sans corps n'est pas une
+    lecture (frontiere alignee sur `_example_with_body`).
+    """
+    if cell.get("cell_type") != "markdown":
+        return False
+    lines = [ln.strip() for ln in "".join(cell.get("source", [])).split("\n")]
+    non_blank = [ln for ln in lines if ln]
+    if not non_blank:
+        return False
+    first = non_blank[0]
+    if first.startswith("**"):
+        # Entree en gras : corps sur la meme ligne apres ` — ` / ` : ` / ` - `.
+        m = re.match(r"^\*\*[^*]+\*\*\s*(?:—|:|-)\s*(\S.*)$", first)
+        if m:
+            return True
+        # Ou corps sur les lignes suivantes.
+        return bool([ln for ln in non_blank[1:] if not ln.startswith("#")])
+    if first.startswith("#"):
+        # Entete : au moins une ligne de corps apres (hors entetes).
+        return bool([ln for ln in non_blank[1:] if not ln.startswith("#")])
+    return False
+
+
+def _worked_code_with_reading(cells: list[dict], i: int, target_idx: int) -> bool:
+    """True when ``cells[i]`` (code) is followed IMMEDIATELY by its reading.
+
+    Forme 1 (#32500) : une cellule de code avec au moins une ligne effective
+    (ni commentaire, ni import pur) et qui ne mentionne pas d'exercice,
+    suivie de sa cellule de lecture (`_is_reading_cell`), les deux strictement
+    avant `target_idx`. Le test `is_stub_code` n'est PAS applique ici : c'est
+    lui qui classe les `#eval` Lean de demonstration en stubs (3-4 lignes),
+    alors que la paire code + lecture est exactement le palier.
+    """
+    if i + 1 >= target_idx:
+        return False
+    code_cell = cells[i]
+    if code_cell.get("cell_type") != "code":
+        return False
+    src = "".join(code_cell.get("source", []))
+    if not src.strip() or code_cell_mentions_exercise(src):
+        return False
+    # `#eval` / `#check` / `#print` sont des COMMANDES Lean, pas des
+    # commentaires : un commentaire commence par `# ` (ou est un `#` seul).
+    effective = [
+        ln.strip()
+        for ln in src.split("\n")
+        if ln.strip()
+        and not (ln.strip().startswith("# ") or ln.strip() == "#")
+        and not ln.strip().startswith("//")
+        and not ln.strip().startswith("--")
+        and not ln.strip().startswith("import ")
+        and not ln.strip().startswith("from ")
+        and not ln.strip().startswith("using ")
+    ]
+    return bool(effective) and _is_reading_cell(cells[i + 1])
+
+
+def _in_cell_pas_a_pas(cell: dict) -> bool:
+    """True when the instruction cell itself carries a worked pas-a-pas.
+
+    Forme 2 (#32500) : contenu substantiel AVANT le titre « Exercice » dans
+    la MEME cellule markdown -- une lecture (`**Lecture**`, entete
+    Lecture/Interpretation) avec corps, ou une sequence numerotee / un
+    paragraphe de plusieurs lignes. Une seule ligne d'instruction avant le
+    titre ne satisfait pas le palier.
+    """
+    if cell.get("cell_type") != "markdown":
+        return False
+    lines = "".join(cell.get("source", [])).split("\n")
+    head: list[str] = []
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("#") and "exercice" in s.lower():
+            break
+        if s.lower().startswith("exercice "):
+            break
+        head.append(s)
+    substantive = [ln for ln in head if ln and not ln.startswith("#")]
+    if not substantive:
+        return False
+    first = substantive[0]
+    is_reading_lead = first.startswith("**") and (
+        "lecture" in first.lower() or "interprétation" in first.lower()
+        or "interpretation" in first.lower()
+    )
+    has_numbered_steps = any(re.match(r"^\d+[.)]\s", ln) for ln in substantive)
+    return bool(is_reading_lead or has_numbered_steps or len(substantive) >= 3)
+
+
 def _palier_before(
     cells: list[dict], target_idx: int, language: str = ""
 ) -> tuple[int | None, int | None]:
@@ -250,7 +356,8 @@ def _palier_before(
     A palier is satisfied when at least one is found. ``language`` is
     the notebook kernelspec language, threaded to `_is_intermediate_cell` so
     the non-Python stub override applies only where `_body_computes_result`
-    is measured to fail.
+    is measured to fail. A worked code cell immediately followed by its
+    reading also counts as intermediate (forme 1, #32500).
     """
     example_idx: int | None = None
     intermediate_idx: int | None = None
@@ -270,7 +377,9 @@ def _palier_before(
         elif ctype == "code":
             if intermediate_idx is None:
                 src = "".join(cell.get("source", []))
-                if _is_intermediate_cell(src, language):
+                if _is_intermediate_cell(src, language) or _worked_code_with_reading(
+                    cells, i, target_idx
+                ):
                     intermediate_idx = i
     return example_idx, intermediate_idx
 
@@ -390,6 +499,14 @@ def _notebook_palier_findings(
         example_idx, intermediate_idx = _palier_before(
             cells, first.cell_index, language
         )
+        # Forme 2 (#32500) : le pas a pas est redige dans la cellule de
+        # consigne elle-meme, avant le titre « Exercice ».
+        if (
+            example_idx is None
+            and intermediate_idx is None
+            and _in_cell_pas_a_pas(cells[first.cell_index])
+        ):
+            continue
         if example_idx is None and intermediate_idx is None:
             sec_label = title or "(sans titre)"
             findings.append(
