@@ -11,7 +11,16 @@ from typing import Iterable
 from rdflib import BNode, Graph, Literal, RDF, URIRef
 from rdflib.namespace import DCTERMS, RDFS, SKOS
 
-from generate_curriculum_rdf import INTERFACE_CLASSES, VOCAB
+# `generate_curriculum_rdf` est reste a plat dans scripts/notebook_tools :
+# ce module a lui ete deplace dans curriculum/ (#32982 fournee 1). En
+# import normal (tests, paquet deja sur sys.path) rien a faire ; lance
+# comme script, le dossier parent est ajoute -- meme shim que le relais
+# detect_solution_leaks.py.
+try:
+    from generate_curriculum_rdf import INTERFACE_CLASSES, VOCAB
+except ImportError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from generate_curriculum_rdf import INTERFACE_CLASSES, VOCAB  # noqa: E402
 
 
 RESOURCE_PREDICATES = {

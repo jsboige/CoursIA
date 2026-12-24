@@ -561,4 +561,6 @@ def test_l_organe_importe_le_module_de_verdict():
         n.module for n in ast.walk(arbre)
         if isinstance(n, ast.ImportFrom) and n.module
     }
-    assert "twin_index_collision_verdict" in importes
+    # Import qualifie depuis la fournee 1 (#32982) : le module vit dans
+    # jumeaux/, l'organe l'importe par son chemin complet.
+    assert "jumeaux.twin_index_collision_verdict" in importes
