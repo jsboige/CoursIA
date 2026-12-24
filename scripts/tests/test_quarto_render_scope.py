@@ -377,6 +377,76 @@ def test_smoke_documents_are_covered_by_the_real_render_list():
 
 
 # ---------------------------------------------------------------------------
+# Taxonomy -> generated prerequisite map (#27556, review on #34283)
+#
+# docs/curriculum/prerequis.qmd is regenerated from taxonomy/*.json before
+# the scope is decided, so a taxonomy-only delta must render the page --
+# otherwise the published map stays stale under a green check.
+# ---------------------------------------------------------------------------
+
+TAXONOMY_ENTRIES = ENTRIES + ["docs/curriculum/prerequis.qmd"]
+
+
+def test_taxonomy_only_delta_renders_the_prerequisite_map():
+    mode, files, _ = qrs.decide(
+        [("M", "docs/curriculum/taxonomy/gametheory.json")], TAXONOMY_ENTRIES)
+    assert mode == "scoped"
+    assert files == ["docs/curriculum/prerequis.qmd"]
+
+
+def test_taxonomy_delta_joins_real_changed_documents():
+    rows = [("M", "docs/curriculum/taxonomy/gametheory.json"),
+            ("M", "MyIA.AI.Notebooks/Search/Search-3.ipynb")]
+    mode, files, _ = qrs.decide(rows, TAXONOMY_ENTRIES)
+    assert mode == "scoped"
+    assert set(files) == {"docs/curriculum/prerequis.qmd",
+                          "MyIA.AI.Notebooks/Search/Search-3.ipynb"}
+
+
+def test_taxonomy_delta_without_prerequis_in_render_list_is_full():
+    # Under-matching is the failure this suite exists to make impossible.
+    mode, _, _ = qrs.decide(
+        [("M", "docs/curriculum/taxonomy/gametheory.json")], ENTRIES)
+    assert mode == "full"
+
+
+def test_non_json_taxonomy_path_is_not_a_prerequisite_trigger():
+    mode, _, _ = qrs.decide(
+        [("M", "docs/curriculum/taxonomy/README.md")], TAXONOMY_ENTRIES)
+    assert mode == "empty"
+
+
+# ---------------------------------------------------------------------------
+# Resource sync (#31958): machinery, and the workflow sync condition
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("path", [
+    "scripts/ci/quarto_sync_resources.py",
+    "scripts/tests/test_quarto_sync_resources.py",
+])
+def test_sync_resources_machinery_is_exempt_from_full_render(path):
+    """The `scripts/ci/quarto_` prefix would force a full render for the
+    resource sync itself -- measured on #34283: code 137 at page ~300 of
+    3 941. The parametrized CI_MACHINERY test above covers the tuple;
+    membership is asserted here so a silent removal fails loudly."""
+    assert path in qrs.CI_MACHINERY
+    mode, files, _ = qrs.decide([("M", path)], ENTRIES)
+    assert mode == "scoped"
+    assert files == ["index.qmd", "README.md"]
+
+
+def test_workflow_syncs_resources_for_every_non_full_mode():
+    """A resource-only delta (mode `empty` / `smoke`) must still copy its
+    resources into the cached site: the cache is saved either way, so a
+    `mode == 'scoped'` gate freezes the resource on the published site."""
+    workflow = (Path(__file__).resolve().parents[2]
+                / ".github" / "workflows" / "quarto-pages-deploy.yml")
+    text = workflow.read_text(encoding="utf-8")
+    step = text.split("Sync changed resources into cached site", 1)[1]
+    assert "mode != 'full'" in step.split("\n", 2)[1], step.splitlines()[:2]
+
+
+# ---------------------------------------------------------------------------
 # The generated render list is not project config -- #14431
 #
 # `project.render` is produced by scripts/ci/regen_quarto_render.py, which the job

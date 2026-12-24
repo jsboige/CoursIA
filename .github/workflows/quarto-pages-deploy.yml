@@ -387,11 +387,14 @@ jobs:
           fi
 
       - name: Sync changed resources into cached site
-        if: steps.render-scope.outputs.mode == 'scoped'
-        # A scoped render only re-renders changed documents on the cached
-        # _site. Linked source files and assets are published as resources
-        # at _site/<path>; copy the delta's added/modified non-render files
-        # there so they are not served in their previous version (#31958).
+        if: steps.render-scope.outputs.mode != 'full'
+        # A non-full render only re-renders changed documents on the cached
+        # _site (scoped, or the smoke set for a machinery-only delta). Linked
+        # source files and assets are published as resources at _site/<path>;
+        # copy the delta's added/modified non-render files there so they are
+        # not served in their previous version (#31958). A resource-only
+        # delta (mode `empty`) must copy too: the cache is saved either way,
+        # so skipping the sync would freeze the resource on the cached site.
         run: |
           set -euo pipefail
           python3 scripts/ci/quarto_sync_resources.py \
