@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: de5db55bed37d64fe3943c13cc43b2f413c51bc2
+csharp_sha: c838fdea955f9fc81c2f4d5acf4dcafc0b283a9a
+content_python_sha: 87d7e969eb9a445f8413683d57853b61f38804a3cd7e6550617fb63a242ebcb0
+content_csharp_sha: 2f9af5bfb9ebc0b580793d4626bd81269284ebf1ca0ff172880c8d0034ae98ed
+rust_sha: 97cab26b29b74965a138101ee7fc9b9a5607225f
+content_rust_sha: 7210258029c45911ca9685ecf75224042c938c84aca22b54551982a4439c13e9
+reason: 're-attestation apres merge origin/main (c0415 P0, PR #34394)'
+audit_kind: measured
