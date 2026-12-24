@@ -26,10 +26,11 @@ Pour chaque paire dont la PR touche le registre (`twin_pairs.d/`) :
 3. chaque sha atteste (`python_sha`, `csharp_sha`, `rust_sha`) est compare au
    blob que l'arbre de fusion porte au path declare.
 
-Verdicts : `OK` / `MISMATCH` / `NODESC` / `CONFLICT`. Le verdict
+Verdicts : `OK` / `META-ONLY` / `MISMATCH` / `NODESC` / `CONFLICT`. Le verdict
 d'ensemble est `OK` sans defaut, sinon la classe du defaut trouve : `MISMATCH`
-l'emporte sur `NODESC`. Un carnet absent de l'arbre de fusion est un
-`MISMATCH` (detail « absent de l'arbre de fusion »), pas un verdict a part.
+l'emporte sur `NODESC`, qui l'emporte sur `META-ONLY`. Un carnet absent de
+l'arbre de fusion est un `MISMATCH` (detail « absent de l'arbre de fusion »),
+pas un verdict a part.
 
 Le remede (`remedy`), quand l'attestation ne decrit pas l'arbre
 ----------------------------------------------------------------
@@ -52,12 +53,35 @@ lane lit « atteste X / arbre de fusion Y » et n'a pas le geste. `NODESC`,
 `CONFLICT` et une lecture impossible n'en portent pas : leur geste n'est pas
 une re-attestation.
 
+L'ecart de metadonnees seul (`META-ONLY`, #31988)
+------------------------------------------------
+Deux blobs differents ne sont pas deux contenus differents. Une frappe
+d'identifiants sur `main` (`metadata.coursia.id`, #31836 et #31843) re-hashe
+le blob de tous les carnets d'une serie sans toucher une seule cellule. Une
+PR ouverte qui atteste le blob d'avant partait en `MISMATCH` : la lane devait
+rafraichir et re-attester -- un commit de contenu, qui re-arme le DWELL et
+perime l'APPROVE -- pour un carnet au contenu inchange (mesure du 14/12 sur
+#31649, les deux cotes : seuls `metadata.coursia.id` different, empreintes de
+contenu identiques).
+
+Quand le sha atteste differe du blob de l'arbre de fusion, l'organe compare
+donc l'empreinte de contenu de l'attestation (`content_<side>_sha` -- ecrite
+par l'organe de parite, qui exclut `metadata` du carnet) a celle du carnet de
+l'arbre de fusion. Egales : `META-ONLY`, code 0, aucun geste de lane --
+l'attestation decrit le CONTENU que `main` va porter, et le test d'integrite
+de `main` la reconcilie sur la meme empreinte (#13100).
+
+Fail-closed : une attestation sans `content_<side>_sha` (forme legacy), un
+carnet illisible ou une empreinte differente ne sont JAMAIS `META-ONLY` --
+ils restent `MISMATCH`. Un vrai changement de contenu sur `main` (#28892)
+reste refuse.
+
 Fail-closed
 -----------
 Une lecture impossible (erreur git, timeout, sortie vide) rend le code 2 :
 « je n'ai pas pu lire » n'est jamais « c'est propre ». Le code 1 signifie que
 la lecture a reussi et qu'un defaut a ete trouve ; le code 0 que tout est
-conforme.
+conforme, ou que le seul ecart est de metadonnees (`META-ONLY`).
 
 Usage
 -----
@@ -82,8 +106,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import twin_parity_base
 
 #: Gabarit UNIQUE de la commande de rebaseline : il vit dans l'organe de
-#: parite et n'est pas recopie ici.
-from check_twin_parity import REBASELINE_TEMPLATE  # noqa: E402
+#: parite et n'est pas recopie ici. `_content_sha` vient de la MEME source :
+#: c'est la fonction qui ECRIT `content_*_sha` dans une attestation qui la
+#: relit ici, pour que le canon (carnet sans `metadata`, JSON trie) n'ait
+#: qu'une seule definition.
+from check_twin_parity import REBASELINE_TEMPLATE, _content_sha  # noqa: E402
 
 #: Repertoire du registre des paires jumelles (relatif a la racine du depot).
 REGISTRY = "scripts/notebook_tools/twin_pairs.d"
@@ -97,11 +124,6 @@ SHA_KEYS = ("python", "csharp", "rust")
 
 _HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
-#: Nom d'un fichier de journal d'attestation : `NNNN-...` (ordinal zero-pade,
-#: cle de tri du journal, #14911). Sert a distinguer un journal plat d'une
-#: fiche miroir au meme nombre de segments (#31742).
-_JOURNAL_NAME_RE = re.compile(r"^\d{4}-")
-
 
 class Unreadable(Exception):
     """La mesure n'a pas pu etre faite (erreur git, timeout, sortie vide)."""
@@ -111,7 +133,7 @@ def _git(repo: Path, args: list[str], timeout: int = GIT_TIMEOUT) -> str:
     """Execute une lecture git ; leve `Unreadable` si elle echoue."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -160,37 +182,40 @@ def _touched_pairs(repo: Path, base: str, head: str) -> list[str]:
     merge_base = _git(repo, ["merge-base", base, head]).strip()
     if not merge_base:
         raise Unreadable(f"merge-base vide entre {base} et {head}")
-    out = _git(repo, ["diff", "--name-only", merge_base, head, "--", REGISTRY])
+    out = _git(repo, [
+        "diff", "--name-status", "--find-renames=20%", merge_base, head,
+        "--", REGISTRY,
+    ])
     pairs = set()
     prefix = REGISTRY.split("/")
-    for path in out.split():
+
+    def slug_of(path: str) -> str | None:
         parts = path.split("/")
         if parts[:3] != prefix:
-            continue
-        # Dispositions (#31742) : plat `<REGISTRY>/<slug>.yaml` +
-        # `<REGISTRY>/<slug>/<fichier>.yaml` ; miroir
-        # `<REGISTRY>/<fam>/<slug>.yaml` +
-        # `<REGISTRY>/<fam>/<slug>/<fichier>.yaml`. A 5 segments, un nom de
-        # fichier `NNNN-...` est un journal PLAT (le slug est le 4e segment),
-        # un nom sans ordinal est une fiche MIROIR (le slug est le 5e, sans
-        # extension) -- les deux finiraient en `.yaml` sinon.
-        if len(parts) >= 6:
-            # <REGISTRY>/<fam>/<slug>/<fichier>.yaml  ->  <slug>
-            slug = parts[4]
-        elif len(parts) == 5:
-            if _JOURNAL_NAME_RE.match(parts[4]):
-                # <REGISTRY>/<slug>/<fichier>.yaml  ->  <slug>
-                slug = parts[3]
-            elif parts[4].endswith(".yaml"):
-                # <REGISTRY>/<fam>/<slug>.yaml  ->  <slug>
-                slug = parts[4][: -len(".yaml")]
-            else:
-                continue
-        elif len(parts) == 4 and parts[3].endswith(".yaml"):
-            # <REGISTRY>/<slug>.yaml  ->  <slug>  (le descripteur de la paire ;
-            # son nom porte l'extension, il n'est PAS le nom de la paire).
-            slug = parts[3][: -len(".yaml")]
-        else:
+            return None
+        if len(parts) < 4 or not parts[-1].endswith(".yaml"):
+            return None
+        if len(parts) >= 5 and re.match(r"^\d{1,4}-20\d{2}-", parts[-1]):
+            return parts[-2]
+        return parts[-1][: -len(".yaml")]
+
+    for row in out.splitlines():
+        fields = row.split("\t")
+        status = fields[0]
+        path = fields[-1]
+        if status.startswith("R") and len(fields) == 3:
+            old_slug = slug_of(fields[1])
+            new_slug = slug_of(fields[2])
+            if old_slug and new_slug:
+                # Un descripteur renomme ne vit plus sous son ancien nom dans
+                # l'arbre de fusion. Ne garder que sa destination : sans ce
+                # filtre, l'ancien nom produisait un NODESC fantome (#32003).
+                # Un renommage HORS du registre garde son ancien nom, donc
+                # continue d'echouer ferme comme une suppression.
+                pairs.discard(old_slug)
+                path = fields[2]
+        slug = slug_of(path)
+        if slug is None:
             continue
         if twin_parity_base.est_documentation_registre(slug):
             # `_schema.yaml` est la DOCUMENTATION du format, pas le
@@ -303,27 +328,52 @@ def _attested_shas(raw: str | None) -> dict[str, str]:
     return found
 
 
-def _pair_paths_in_tree(blobs: dict[str, str], pair: str) -> tuple[str | None, list[str]]:
-    """(descripteur, attestations triees) d'une paire dans un arbre git (#31742).
+def _attested_content_shas(raw: str | None) -> dict[str, str]:
+    """Empreintes de contenu attestees (`content_<cote>_sha`), cote par cote.
 
-    Meme regle que `twin_pairs_layout.discover_fiches`, appliquee aux chemins
-    de l'arbre : un descripteur est un `<slug>.yaml` dont le dossier parent
-    n'est PAS un dossier d'attestation (homonyme `<parent>.yaml` absent) ;
-    une attestation vit dans un dossier d'attestation porte le nom de la
-    paire. Plat comme miroir.
+    Une attestation ancienne n'en porte aucune : la collection rendue est
+    alors vide, et l'ecart de blob reste un `MISMATCH` (fail-closed).
     """
-    fiche: str | None = None
-    audits: list[str] = []
+    if not raw:
+        return {}
+    found: dict[str, str] = {}
+    for side in SHA_KEYS:
+        match = re.search(
+            rf"^content_{side}_sha:\s*([0-9a-f]{{64}})", raw, re.MULTILINE
+        )
+        if match:
+            found[side] = match.group(1)
+    return found
+
+
+def _content_sha_of_tree(repo: Path, tree: str, path: str) -> str | None:
+    """Empreinte de contenu d'un carnet de l'arbre de fusion ; None si illisible.
+
+    Meme canon que l'attestation : le writer et ce lecteur importent tous
+    deux `_content_sha`. Un carnet illisible (git muet, delai depasse, JSON
+    qui n'est pas un carnet) ne prouve RIEN : il rend None, et `check` laisse
+    l'ecart en `MISMATCH` -- le `META-ONLY` exige une egalite constatee,
+    jamais une mesure qui n'a pas pu etre faite.
+    """
+    try:
+        return _content_sha(repo, path, tree)
+    except Exception:  # fail-closed : rien de mesure, rien de promu
+        return None
+
+
+def _pair_paths_in_tree(blobs: dict[str, str], pair: str) -> tuple[str | None, list[str]]:
+    """Resout la fiche et ses attestations dans l'arbre plat ou miroir."""
+    fiche = None
+    audits = []
+    prefix = REGISTRY.rstrip("/") + "/"
     for path in blobs:
-        if not path.endswith(".yaml"):
+        if not path.startswith(prefix) or not path.endswith(".yaml"):
             continue
         parts = path.split("/")
         parent = "/".join(parts[:-1])
-        if parts[-1] == f"{pair}.yaml":
-            if f"{parent}.yaml" not in blobs:
-                fiche = path
-        elif len(parts) >= 2 and parts[-2] == pair \
-                and f"{parent}.yaml" in blobs:
+        if parts[-1] == f"{pair}.yaml" and f"{parent}.yaml" not in blobs:
+            fiche = path
+        elif len(parts) >= 2 and parts[-2] == pair and f"{parent}.yaml" in blobs:
             audits.append(path)
     return fiche, sorted(audits)
 
@@ -331,11 +381,12 @@ def _pair_paths_in_tree(blobs: dict[str, str], pair: str) -> tuple[str | None, l
 def _remedy(bad: list[dict]) -> str:
     """Le geste qui rend chaque paire fusionnable ; vide sans ecart de blob.
 
-    Seul un sha atteste qui DIFFERE du blob de l'arbre de fusion appelle une
-    re-attestation. Les autres defauts ne s'y reparent pas : un descripteur
-    sans ce cote, un carnet absent de l'arbre (deplace ou supprime -- le
-    rebaseline n'efface rien), un `NODESC`, un `CONFLICT`. Leur nommer la
-    commande enverrait la lane sur une fausse piste.
+    Seul un sha atteste qui DIFFERE du blob de l'arbre de fusion SANS que
+    le contenu atteste soit identique appelle une re-attestation. Les autres
+    defauts ne s'y reparent pas : un ecart de metadonnees seul (`META-ONLY`,
+    #31988), un descripteur sans ce cote, un carnet absent de l'arbre (deplace
+    ou supprime -- le rebaseline n'efface rien), un `NODESC`, un `CONFLICT`.
+    Leur nommer la commande enverrait la lane sur une fausse piste.
     """
     lines: list[str] = []
     for entry in bad:
@@ -397,7 +448,7 @@ def check(repo: Path, base: str, head: str) -> dict:
     for pair in pairs:
         entry = {"pair": pair, "verdict": "OK",
                  "attestation": attestations.get(pair), "details": [],
-                 "diverged": []}
+                 "diverged": [], "meta_only": []}
         descriptor = descriptors.get(pair)
         paths = _descriptor_paths(contents.get(descriptor) if descriptor else None)
         if not paths:
@@ -411,7 +462,7 @@ def check(repo: Path, base: str, head: str) -> dict:
         attestation = attestations.get(pair)
         if not attestation:
             entry["verdict"] = "NODESC"
-            entry["details"].append(f"aucune attestation pour la paire {pair!r}")
+            entry["details"].append(f"aucune attestation dans {REGISTRY}/{pair}/")
             entries.append(entry)
             continue
         attested = _attested_shas(contents.get(attestation))
@@ -420,6 +471,7 @@ def check(repo: Path, base: str, head: str) -> dict:
             entry["details"].append(f"attestation {attestation} sans sha de cote")
             entries.append(entry)
             continue
+        attested_content = _attested_content_shas(contents.get(attestation))
         for side, sha in sorted(attested.items()):
             declared = paths.get(side)
             if not declared:
@@ -436,22 +488,47 @@ def check(repo: Path, base: str, head: str) -> dict:
                     "l'arbre de fusion"
                 )
                 continue
-            if blob != sha:
-                entry["verdict"] = "MISMATCH"
-                entry["diverged"].append(side)
+            if blob == sha:
+                continue
+            # Ecart de blob. Il n'est reconcilie (`META-ONLY`, #31988) que sur
+            # une EGALITE constatee entre l'empreinte de contenu attestee et
+            # celle du carnet de l'arbre de fusion : une attestation sans
+            # `content_<cote>_sha`, un carnet illisible ou un contenu qui a
+            # vraiment bouge restent un `MISMATCH` (#28892).
+            contenu = attested_content.get(side)
+            empreinte = (
+                _content_sha_of_tree(repo, tree, declared) if contenu else None
+            )
+            if contenu and empreinte == contenu:
+                if entry["verdict"] == "OK":
+                    entry["verdict"] = "META-ONLY"
+                entry["meta_only"].append(side)
                 entry["details"].append(
                     f"{side}_sha atteste {sha[:12]} / arbre de fusion {blob[:12]} "
-                    f"({declared})"
+                    f"({declared}) : contenu identique ({contenu[:12]}), "
+                    "metadonnees seules"
                 )
+                continue
+            entry["verdict"] = "MISMATCH"
+            entry["diverged"].append(side)
+            detail = (
+                f"{side}_sha atteste {sha[:12]} / arbre de fusion {blob[:12]} "
+                f"({declared})"
+            )
+            if contenu:
+                lu = empreinte[:12] if empreinte else "illisible"
+                detail += f" ; contenu atteste {contenu[:12]} / arbre de fusion {lu}"
+            entry["details"].append(detail)
         entries.append(entry)
 
     bad = [e for e in entries if e["verdict"] != "OK"]
     # Le verdict d'ensemble nomme la CLASSE du defaut : sans cela un
     # descripteur illisible se rapportait « MISMATCH », et la porte
     # (`merge_ready`) publiait `twin-attestation-mismatch:` sur un cas ou
-    # aucune attestation n'avait ete comparee a un blob.
+    # aucune attestation n'avait ete comparee a un blob. `META-ONLY` vient
+    # en dernier : un defaut qui empeche le merge l'emporte toujours.
     verdict = "OK"
-    for classe in ("MISMATCH", "NODESC"):
+    for classe in ("MISMATCH", "NODESC", "META-ONLY"):
         if any(e["verdict"] == classe for e in bad):
             verdict = classe
             break
@@ -513,10 +590,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"raison : {report['reason']}")
         if report.get("remedy"):
             print(f"remede : {report['remedy']}")
+        if verdict == "META-ONLY":
+            print(
+                "note : ecart de metadonnees seul -- le contenu atteste est "
+                "identique a celui de l'arbre de fusion, aucune re-attestation due."
+            )
 
     if verdict == "UNREADABLE":
         # Fail-closed : « je n'ai pas pu lire » n'est jamais « c'est propre ».
         return 2
+    if verdict == "META-ONLY":
+        # Le blob atteste differe de l'arbre de fusion, le contenu non
+        # (#31988). Rien a reparer : code 0, donc aucune raison publiee par la
+        # porte (`merge_ready`) et aucun commit de la lane -- un commit
+        # re-armerait DWELL et invaliderait les approbations.
+        return 0
     if verdict != "OK":
         return 1
     return 0

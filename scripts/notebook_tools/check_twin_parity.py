@@ -190,6 +190,7 @@ import twin_parity_base  # noqa: E402
 import twin_parity_census  # noqa: E402
 import twin_parity_cli  # noqa: E402
 import twin_parity_fingerprint  # noqa: E402
+import twin_parity_probe  # noqa: E402
 
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
@@ -264,6 +265,12 @@ _GIT_TIMEOUT_S = 300
 # 1800 s couvre ces mesures avec une marge d'un facteur 5 et reste tres en deca
 # du delai de job GitHub (6 h) : un vrai blocage sort toujours en rc 3.
 _GIT_HISTORY_TIMEOUT_S = 1800
+# La sonde RESTREINTE AU CHEMIN du carnet (`twin_parity_probe`) a sa propre
+# borne : elle parcourt l'historique d'UN SEUL chemin, mesure a 5 s sur le
+# clone partiel du 2026-12-17 (contre 144 s pour tout l'historique). 300 s
+# laisse passer le cas le plus defavorable mesure et reste bien sous la borne
+# de l'historique : un blocage sort en rc 3, jamais en faux verdict.
+_GIT_PATH_TIMEOUT_S = 300
 
 
 class GitTimeoutError(RuntimeError):
@@ -272,8 +279,7 @@ class GitTimeoutError(RuntimeError):
 
 def _run_git(args: list[str], *, cwd=None, text: bool = True,
              timeout: float | None = None,
-             extra_env: dict | None = None,
-             input_data: bytes | str | None = None) -> subprocess.CompletedProcess:
+             extra_env: dict | None = None) -> subprocess.CompletedProcess:
     """`subprocess.run` de git, avec repli borne sur la pression de fork.
 
     Seul `EAGAIN` est retente ; toute autre `OSError` remonte inchangee, pour
@@ -281,11 +287,6 @@ def _run_git(args: list[str], *, cwd=None, text: bool = True,
     Un appel qui depasse sa borne (`timeout`, `_GIT_TIMEOUT_S` par defaut) leve
     `GitTimeoutError` (jamais avale, jamais retente : un remote lent ne se
     repare pas en relancant). `extra_env` s'ajoute a l'environnement courant.
-
-    `input_data` alimente l'entree standard du processus (sites `git cat-file
-    --batch` : une ligne par objet a lire). `None` = stdin non rouge, comme
-    avant ; `bytes` avec `text=False`, `str` avec `text=True`. Le retry EAGAIN
-    rejoue le meme stdin (chaque essai est un `subprocess.run` frais).
     """
     borne = _GIT_TIMEOUT_S if timeout is None else timeout
     last_exc = None
@@ -299,8 +300,7 @@ def _run_git(args: list[str], *, cwd=None, text: bool = True,
         options = {"encoding": "utf-8", "errors": "replace"} if text else {}
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=text,
-                                  timeout=borne, env=env, input=input_data,
-                                  **options)
+                                  timeout=borne, env=env, **options)
         except subprocess.TimeoutExpired as exc:
             raise GitTimeoutError(
                 f"mesure interrompue : `{' '.join(args)}` n'a pas repondu en "
@@ -393,17 +393,10 @@ def _slug(name: str) -> str:
 
 
 def _pair_file(registry_dir: Path, name: str) -> Path:
-    """Chemin du fichier d'une paire dans le registre file-per-entry.
-
-    Disposition (#31742) : la table memorisee de `twin_pairs_layout` donne
-    l'emplacement reel du descripteur (plat ou arborescence miroir) ; une
-    paire sans descripteur (ecriture neuve) retombe sur la forme plate.
-    """
+    """Chemin du fichier d'une paire dans le registre file-per-entry."""
     slug = _slug(name)
-    fiche = twin_parity_base.descriptor_map(registry_dir).get(slug)
-    if fiche is not None:
-        return fiche
-    return registry_dir / f"{slug}.yaml"
+    return twin_parity_base.descriptor_map(registry_dir).get(
+        slug, registry_dir / f"{slug}.yaml")
 
 
 def _audit_dir(registry_dir: Path, slug: str) -> Path:
@@ -412,17 +405,9 @@ def _audit_dir(registry_dir: Path, slug: str) -> Path:
     Nouvelle forme : `twin_pairs.d/<slug>/` contient UN fichier par audit
     (`<date>-<lane>.yaml`). Retourne le chemin, meme si le repertoire n'existe
     pas encore (la migration avance a la volee).
-
-    Disposition (#31742) : le dossier d'audits est ADJACENT au descripteur de
-    la paire -- `twin_pairs.d/<slug>/` en disposition plate,
-    `twin_pairs.d/<family>/<slug>/` en disposition miroir. La table memorisee
-    de `twin_pairs_layout` donne l'emplacement reel du descripteur ; une paire
-    sans descripteur (ecriture neuve) retombe sur la forme plate.
     """
     fiche = twin_parity_base.descriptor_map(registry_dir).get(slug)
-    if fiche is not None:
-        return fiche.parent / slug
-    return registry_dir / slug
+    return fiche.parent / slug if fiche is not None else registry_dir / slug
 
 
 # Windows MAX_PATH = 260 : le prefixe fixe (repo + twin_pairs.d/<pair-slug>/ +
@@ -463,6 +448,16 @@ def _audit_filename(date: str, by: str | None, index: int = 0) -> str:
     return f"{index:04d}-{name}"
 
 
+def _lire_yaml(texte: str):
+    """`yaml.safe_load`, par libyaml quand PyYAML la porte.
+
+    Le registre compte des milliers de petits fichiers (un par paire, un par
+    audit) : l'analyseur ecrit en Python en fait l'essentiel du cout de lecture.
+    `CSafeLoader` construit les memes objets ; sans libyaml, `SafeLoader`.
+    """
+    return yaml.load(texte, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     """Reconstitue la liste `audits:` depuis les fichiers d'audit separes.
 
@@ -472,26 +467,14 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     (audits[-1]) designe le MEME audit qu'en forme inline. Rerto-compat : si le
     repertoire n'existe pas, retourne [] (le `audits:`/`last_audit:` du fichier
     de paire est alors la source, comme avant).
-
-    Disposition (#31742) : les emplacements d'audits sont ceux du resolveur
-    (`audit_dirs_for`) -- l'adjacent au descripteur PLUS la forme plate, pour
-    lire une attestation ajoutee a plat pendant que le descripteur est deja en
-    disposition miroir (fenetre de transition de la migration).
     """
     audits: list[dict] = []
-    seen: set[Path] = set()
-    files: list[Path] = []
-    for d in twin_parity_base.audit_dirs_for(registry_dir, slug):
-        if not d.is_dir():
-            continue
-        for f in d.glob("*.yaml"):
-            if not AUDIT_NAME_RE.match(f.name):
-                continue
-            if f not in seen:
-                seen.add(f)
-                files.append(f)
+    files = {
+        f for d in twin_parity_base.audit_dirs_for(registry_dir, slug)
+        if d.is_dir() for f in d.glob("*.yaml") if AUDIT_NAME_RE.match(f.name)
+    }
     for f in sorted(files, key=lambda p: (p.name, p.as_posix())):
-        data = yaml.safe_load(f.read_text(encoding="utf-8"))
+        data = _lire_yaml(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)
         elif isinstance(data, list):
@@ -588,64 +571,12 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
     }
 
 
-_TREE_BLOB_SHAS: dict[tuple[str, str], dict[str, str]] = {}
-
-
-def _tree_blob_shas(repo_root: Path, git_ref: str) -> dict[str, str] | None:
-    """Table (chemin -> sha) de TOUS les blobs de `git_ref`, en UN appel git.
-
-    Mesure (poste Windows, 2026-12-14, depot CoursIA) : `git ls-tree <ref> --
-    <chemin>` coutait 2,198 s en mediane (5 runs, min 1,734 / max 2,334)
-    alors que `git ls-tree -r <ref>` (23 338 entrees) coutait 2,313 s. Le
-    registre porte 606 paires, donc 1 212 appels par chemin pour les seuls SHA
-    de blobs, soit ~44 min sur ce poste ; le run complet
-    `--check --per-pair --base origin/main` demande ~10 300 spawns git
-    (~6,3 h ici) contre 0,48 min sur le cron CI (linux). La table ramene les
-    1 212 appels par chemin a UN appel par (depot, commit).
-
-    La table est indexee sur le COMMIT resolu, pas sur le ref ecrit : un commit
-    est immuable, donc la table ne peut pas devenir perimee quand le working
-    tree avance (un `HEAD` copie resterait valide).
-
-    Retourne `None` quand le ref ne designe pas un commit : l'appelant garde
-    alors le repli par chemin d'origine.
-    """
-    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{git_ref}^{{commit}}"],
-                    cwd=str(repo_root))
-    if head.returncode != 0:
-        return None
-    key = (str(repo_root), head.stdout.strip())
-    table = _TREE_BLOB_SHAS.get(key)
-    if table is None:
-        r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", "-r", key[1]],
-                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
-        table = {}
-        if r.returncode == 0:
-            for line in r.stdout.splitlines():
-                head_part, _, path = line.partition("\t")
-                parts = head_part.split()
-                if len(parts) >= 3 and path:
-                    table[path] = parts[2]
-        _TREE_BLOB_SHAS[key] = table
-    return table
-
-
 def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
     """Git blob SHA d'un fichier versionne a `git_ref` (defaut: HEAD, None si absent).
 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
-
-    La table des blobs du ref est consultee en premier (UN appel git au lieu
-    d'un par chemin) ; tout ce que la table ne porte pas -- un repertoire, un
-    chemin absent, un ref invalide, un pathspec a joker -- retombe sur l'appel
-    par chemin d'origine, dont le comportement est preserve a l'identique.
     """
-    table = _tree_blob_shas(repo_root, git_ref)
-    if table is not None:
-        sha = table.get(rel_path)
-        if sha is not None:
-            return sha
     r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
@@ -657,57 +588,29 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
 
 
 _REACHABLE_OBJECTS: dict[tuple[str, str], set[str]] = {}
+# Memo des objets joignables par CHEMIN : (depot, commit, chemin).
+_REACHABLE_PATH_OBJECTS: dict[tuple[str, str, str], set[str]] = {}
 
 
-def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD") -> bool:
-    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre le reference).
+def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD",
+                       rel_path: str | None = None) -> bool:
+    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre).
 
-    Discrimination cle du fix #11919 : un squash-merge peut re-hasher le git
-    blob SHA d'un notebook sans toucher le contenu didactique. Le recorded
-    `python_sha`/`csharp_sha` pointe alors sur un blob qui n'est PLUS ancre
-    d'aucun commit accessible (orphelin par squash). Mais un cas
-    distinct -- metadata-only drift (Sudoku-08/14 BDD, design-gate #9399
-    critere 2) -- produit lui aussi un recorded blob SHA divergent de HEAD
-    (le `_git_blob_sha` actuel change quand `nb["metadata"]` change, meme si
-    `content_*_sha` est preserve). Les deux cas ont la MEME signature sur
-    `rec_X != cur_X`, mais le deuxieme n'est PAS un orphelin : son blob
-    reste accessible (il est reference par un commit ancetre de HEAD, juste
-    pas le commit HEAD lui-meme).
+    La SONDE elle-meme (les `git rev-list --objects`) vit dans le module frere
+    `twin_parity_probe`, comme la decision de no-op d'`--update` vit dans
+    `twin_parity_base` : cet organe est epingle (plafond de lignes), et la
+    sonde merite d'etre reglee ailleurs (#32699). Sa discrimination
+    ancetre / orphelin par squash y est documentee en entier.
 
-    La discrimination : `git rev-list --objects <ref>` enumere tous les blobs
-    reference par les commits accessibles depuis `<ref>`. Si `blob_sha` y
-    figure, c'est un metadata-only drift (pas un orphelin). Sinon, c'est un
-    orphelin par squash : le rebaseline doit le corriger.
-
-    Cout : `rev-list --objects HEAD` parcourt tout l'historique (~4 s sur
-    CoursIA). Le parcours ne depend que du commit resolu, et la fonction est
-    appelee jusqu'a trois fois par paire : il est donc memorise par
-    (depot, commit).
-
-    Clone partiel : les workflows font leur checkout avec `filter: blob:none`.
-    Sans option, `rev-list --objects` y rapatrie un par un chaque blob absent
-    de l'historique (mesure du 2026-10-14 : 8 slots sur 10 bloques de 45 min a
-    4 h dans ce seul appel). `--missing=print` liste ces blobs sous la forme
-    `?<sha>` sans les telecharger ; l'appartenance se lit de la meme facon.
+    `rel_path` restreint la premiere sonde au chemin du carnet : la question
+    posee porte sur UN chemin, et le parcours de tout l'historique coutait
+    144 s la ou le chemin coutait 5 s. Le resultat ne change pas : quand la
+    sonde restreinte ne voit pas le blob, celle de tout l'historique -- seule
+    a voir un blob porte par un autre chemin (renommage suivi d'une
+    modification) -- fait foi.
     """
-    if not blob_sha or len(blob_sha) != 40:
-        return False
-    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                    cwd=str(repo_root))
-    if head.returncode != 0:
-        return False
-    key = (str(repo_root), head.stdout.strip())
-    reachable = _REACHABLE_OBJECTS.get(key)
-    if reachable is None:
-        r = _run_git(["git", "rev-list", "--objects", "--missing=print", key[1]],
-                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
-        if r.returncode != 0:
-            return False
-        # Chaque ligne est "<sha>", "<sha> <chemin>" ou, pour un objet absent
-        # du clone partiel, "?<sha>".
-        reachable = {line.lstrip("?").split(" ", 1)[0] for line in r.stdout.splitlines()}
-        _REACHABLE_OBJECTS[key] = reachable
-    return blob_sha in reachable
+    return twin_parity_probe.blob_joignable(
+        _self(), repo_root, blob_sha, ref=ref, rel_path=rel_path)
 
 
 def _content_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
@@ -747,67 +650,6 @@ def _git_show_file(repo_root: Path, git_ref: str, rel_path: str) -> str | None:
     if r.returncode != 0:
         return None
     return r.stdout.decode("utf-8", errors="replace")
-
-
-def _cat_file_batch(repo_root: Path, git_ref: str,
-                    rel_paths: list[str]) -> dict[str, str | None]:
-    """Contenu de plusieurs fichiers versionnes a `git_ref` en UN seul process.
-
-    Remplace N `git show <ref>:<path>` par un `git cat-file --batch` : meme
-    semantique (None quand le fichier est absent du ref — y compris un ref
-    invalide, qui rend `<name> missing` au lieu de rc != 0), mais un seul fork
-    au lieu de N. C'est le remede B de #21972 : le registre complet (606 paires
-    + 7 318 audits) coutait ~7 900 spawns `git show` ; un batch unique les
-    resolvt en un process.
-
-    Protocole `--batch` (verifie empiriquement, git 2.x) : par ligne d'entree,
-    la reponse est
-      - `<oid> <type> <size>\\n` puis `<size>` octets puis `\\n` (le newline
-        terminal est present MEME pour `size == 0`) ;
-      - ou `<name> missing\\n` quand l'objet est introuvable.
-
-    Entree : `rel_paths` (chemins relatifs au depot). Sortie : dict
-    `path -> contenu decode (utf-8, errors=replace)` ou None. Les doublons de
-    `rel_paths` sont absorbs (memoire : meme contenu).
-    """
-    if not rel_paths:
-        return {}
-    specs = [f"{git_ref}:{p}" for p in rel_paths]
-    data = ("\n".join(specs) + "\n").encode("utf-8")
-    r = _run_git(["git", "cat-file", "--batch"], cwd=str(repo_root), text=False,
-                 timeout=_GIT_HISTORY_TIMEOUT_S, input_data=data)
-    out = r.stdout
-    result: dict[str, str | None] = {}
-    pos = 0
-    for p in rel_paths:
-        nl = out.find(b"\n", pos)
-        if nl < 0:
-            # Sortie tronquee (timeout, panne) : les fichiers restants sont
-            # traites comme absents — meme semantique que `git show` en echec.
-            result[p] = None
-            pos = len(out)
-            continue
-        header = out[pos:nl]
-        if header.endswith(b" missing"):
-            result[p] = None
-            pos = nl + 1
-            continue
-        parts = header.split(b" ")
-        if len(parts) != 3:
-            result[p] = None
-            pos = nl + 1
-            continue
-        try:
-            size = int(parts[2])
-        except ValueError:
-            result[p] = None
-            pos = nl + 1
-            continue
-        start = nl + 1
-        end = start + size
-        result[p] = out[start:end].decode("utf-8", errors="replace")
-        pos = end + 1  # newline terminal apres le contenu
-    return result
 
 
 # Clone partiel (`filter: blob:none` dans les workflows) : `git cat-file` sur
@@ -919,14 +761,9 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
     migration elle-meme, origin/main porte encore l'ancien format.
 
     `names` (#21972) : quand un selecteur `--pair`/`--family` est pose, on ne
-    lit que les fichiers des paires visees (et leurs audits), pas les 2374
-    fichiers du registre. `names=None` (mode plein, sans selecteur) ne filtre
-    rien : le parcours integral reste strictement identique.
-
-    Remede B (#21972) : la lecture se fait en UN `git cat-file --batch`
-    (`_cat_file_batch`) au lieu d'un `git show` par fichier — meme semantique
-    (None si absent), un seul fork. Le repli legacy mono-fichier conserve
-    `_git_show_file` (un seul fichier, rien a batcher).
+    `git show` que les fichiers des paires visees (et leurs audits), pas les
+    2374 fichiers du registre. `names=None` (mode plein, sans selecteur) ne
+    filtre rien : le parcours integral reste strictement identique.
     """
     if yaml is None:
         raise SystemExit("PyYAML requis pour --per-pair.")
@@ -942,16 +779,8 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
     )
     entries: list = []
     if r_ls.returncode == 0 and r_ls.stdout.strip():
-        # Separe les fichiers de paire des fichiers d'audit (forme #14911),
-        # quelle que soit la profondeur : plat `<reg>/<slug>.yaml` +
-        # `<reg>/<slug>/<audit>.yaml`, ou miroir `<reg>/<fam>/<slug>.yaml` +
-        # `<reg>/<fam>/<slug>/<audit>.yaml` (#31742). La liste `git ls-tree -r`
-        # aplatit les deux ; sans cette separation, un fichier d'audit serait
-        # lu comme une "paire". La regle est celle du disque (`discover_fiches`)
-        # appliquee a l'arbre de la ref : un `.yaml` est un audit ssi son NOM
-        # porte l'ordinal-date `NNNN-20YY-` (`AUDIT_NAME_RE`), pas le seul fait
-        # de vivre a cote d'un descripteur homonyme -- en disposition miroir un
-        # dossier d'audits peut heberger des fiches imbriquees.
+        # Distingue les audits par leur nom ordinal-date, quelle que soit la
+        # profondeur de la fiche en disposition plate ou miroir.
         pair_lines: list[tuple[str, str]] = []   # (slug, ligne git)
         audit_lines: dict[str, list[str]] = {}   # slug -> [lignes git]
         prefix = f"{reg_rel}/"
@@ -961,14 +790,8 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
             if not parts[-1].endswith(".yaml") or parts[-1].startswith("_"):
                 continue
             if len(parts) >= 2 and AUDIT_NAME_RE.match(parts[-1]):
-                # fichier d'audit : `<...>/<slug>/NNNN-20YY-*.yaml`. Un audit vit
-                # toujours dans un dossier de paire (len >= 2) ; un `.yaml` de
-                # profondeur 1 est une fiche, jamais un audit.
                 audit_lines.setdefault(parts[-2], []).append(line)
             else:
-                # fiche de paire : plat `<reg>/<slug>.yaml` (len 1) comme miroir
-                # `<reg>/<fam>/<slug>.yaml` (len >= 2) ; le nom ne porte pas
-                # l'ordinal-date `NNNN-20YY-`.
                 pair_lines.append((parts[-1][:-5], line))
         # Filtre AVANT lecture (#21972) : avec un selecteur, ne `git show` que
         # les fichiers de paire des noms demandes (+ leurs audits), pas les 2374
@@ -990,32 +813,18 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
                     file=sys.stderr,
                 )
                 return []
-        # Remede B (#21972) : TOUS les fichiers de paire et d'audit selectionnes
-        # sont lus en UN `git cat-file --batch` (un fork) au lieu d'un `git show`
-        # par fichier (~7 900 spawns sur le registre complet). Semantique
-        # identique a `_git_show_file` : None si le fichier est absent du ref.
-        # Les audits d'une paire sont lus UNE fois par ligne (la forme liste
-        # ci-dessous les rejouait par item avant ; meme contenu, meme resultat).
-        batch_paths: list[str] = []
-        _seen: set[str] = set()
         for slug, line in sorted(pair_lines):
-            for candidate in (line, *sorted(audit_lines.get(slug, []))):
-                if candidate not in _seen:
-                    _seen.add(candidate)
-                    batch_paths.append(candidate)
-        batch = _cat_file_batch(repo_root, git_ref, batch_paths)
-        for slug, line in sorted(pair_lines):
-            txt = batch.get(line)
+            txt = _git_show_file(repo_root, git_ref, line)
             if txt is None:
                 continue
-            data = yaml.safe_load(txt)
+            data = _lire_yaml(txt)
             if isinstance(data, dict):
                 audits = []
                 for aline in sorted(audit_lines.get(slug, [])):
-                    atxt = batch.get(aline)
+                    atxt = _git_show_file(repo_root, git_ref, aline)
                     if atxt is None:
                         continue
-                    ad = yaml.safe_load(atxt)
+                    ad = _lire_yaml(atxt)
                     if isinstance(ad, dict):
                         audits.append(ad)
                     elif isinstance(ad, list):
@@ -1034,10 +843,10 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
                         continue
                     audits = []
                     for aline in sorted(audit_lines.get(slug, [])):
-                        atxt = batch.get(aline)
+                        atxt = _git_show_file(repo_root, git_ref, aline)
                         if atxt is None:
                             continue
-                        ad = yaml.safe_load(atxt)
+                        ad = _lire_yaml(atxt)
                         if isinstance(ad, dict):
                             audits.append(ad)
                         elif isinstance(ad, list):
@@ -1065,7 +874,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
             f"Impossible de lire le registre au base-ref '{git_ref}' "
             f"(ni repertoire {reg_rel}/ ni fichier legacy twin_pairs.yaml)."
         )
-    data_base = yaml.safe_load(reg_text_base)
+    data_base = _lire_yaml(reg_text_base)
     if not isinstance(data_base, list):
         raise SystemExit("Le registre au base-ref n'est pas une liste.")
     return data_base
@@ -1095,11 +904,10 @@ def load_registry(path: Path) -> list:
     """Charge le registre. `path` = un répertoire file-per-entry (`twin_pairs.d/`)
     ou un fichier YAML mono-liste (override `--registry`, ou ancien format).
 
-    En mode répertoire (#8542 Option C), chaque fiche `*.yaml` (découverte via
-    `discover_fiches`, #31742 : plat ou arborescence miroir) est un fichier
-    d'UNE paire (un dict, ou une liste d'un dict — tranches verbatim de l'ancien
-    mono-fichier). Les fichiers `_`-préfixés (`_schema.yaml`) sont de la
-    documentation, ignorée.
+    En mode répertoire (#8542 Option C), chaque `*.yaml` ne commençant pas par
+    `_` est un fichier d'UNE paire (un dict, ou une liste d'un dict — tranches
+    verbatim de l'ancien mono-fichier). Les fichiers `_`-préfixés (`_schema.yaml`)
+    sont de la documentation, ignorée.
     """
     if path is None or not path.exists():
         raise SystemExit(f"Erreur : registre introuvable : {path}")
@@ -1108,7 +916,7 @@ def load_registry(path: Path) -> list:
     if path.is_dir():
         entries: list = []
         for f in twin_parity_base.discover_fiches(path):
-            data = yaml.safe_load(f.read_text(encoding="utf-8"))
+            data = _lire_yaml(f.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 # Nouvelle forme file-per-audit (#14911) : si un sous-repertoire
                 # `<slug>/` porte des fichiers d'audit, reconstitue `audits:` et
@@ -1140,7 +948,7 @@ def load_registry(path: Path) -> list:
                     entries.append(item)
             # None (fichier de commentaires) ou autre type -> ignore
         return entries
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = _lire_yaml(path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise SystemExit("Erreur : le registre (fichier) doit etre une liste de paires.")
     return data
@@ -1283,14 +1091,17 @@ def update_pair(
         rec_py = latest.get("python_sha")
         rec_cs = latest.get("csharp_sha")
         rec_ru = latest.get("rust_sha")
-        py_orphan = rec_py is not None and not _blob_ancestor_in(repo_root, rec_py)
-        cs_orphan = rec_cs is not None and not _blob_ancestor_in(repo_root, rec_cs)
+        py_orphan = rec_py is not None and not _blob_ancestor_in(
+            repo_root, rec_py, rel_path=py)
+        cs_orphan = rec_cs is not None and not _blob_ancestor_in(
+            repo_root, rec_cs, rel_path=cs)
         # Orphelin par squash du cote rust : meme discrimination (#27098).
         ru_orphan = (ru and rec_ru is not None
-                     and not _blob_ancestor_in(repo_root, rec_ru))
+                     and not _blob_ancestor_in(repo_root, rec_ru, rel_path=ru))
         if (py_orphan or cs_orphan or ru_orphan
                 or twin_parity_base.orphan_a_venir(
-                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru)):
+                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru,
+                    chemins={"python": py, "csharp": cs, "rust": ru})):
             is_noop = False
     return audit, cur_py, is_noop
 
@@ -1362,15 +1173,15 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
         audit, mesures)
     ancetres = twin_parity_verify_sha.Ancetres(
         python=(
-            _blob_ancestor_in(repo_root, audit.get("python_sha"))
+            _blob_ancestor_in(repo_root, audit.get("python_sha"), rel_path=py)
             if sonde_py else None
         ),
         csharp=(
-            _blob_ancestor_in(repo_root, audit.get("csharp_sha"))
+            _blob_ancestor_in(repo_root, audit.get("csharp_sha"), rel_path=cs)
             if sonde_cs else None
         ),
         rust=(
-            _blob_ancestor_in(repo_root, audit.get("rust_sha"))
+            _blob_ancestor_in(repo_root, audit.get("rust_sha"), rel_path=ru)
             if sonde_ru else None
         ),
     )
@@ -1794,7 +1605,7 @@ def _inline_audits_of(raw: str) -> list[dict]:
     sinon `_strip_audits_from_yaml` retirerait la liste entiere et les audits
     existants seraient perdus (anti-regression).
     """
-    data = yaml.safe_load(raw)
+    data = _lire_yaml(raw)
     if isinstance(data, list):
         data = data[0] if data and isinstance(data[0], dict) else {}
     if not isinstance(data, dict):
@@ -1933,11 +1744,6 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
     except ValueError:
         return set()
     try:
-        # Pathspec du registre ENTIER, filtre par repertoire de pair ensuite :
-        # le dossier d'audit peut vivre a plat (`<reg>/<slug>/`) ou dans
-        # l'arborescence miroir (`<reg>/<famille>/<slug>/`, #31742) -- le
-        # pathspec fige sur l'ancien plat rendrait un ensemble vide apres
-        # migration, et un plancher vide re-emettrait des index deja pris.
         r = _run_git(
             ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--",
              f"{reg_rel}/"],
@@ -1952,9 +1758,6 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
     out: set[int] = set()
     for line in (r.stdout or "").splitlines():
         parts = line.split("/")
-        # Fichier d'audit = dernier segment ; il doit vivre dans un dossier
-        # porte le nom de la paire (`<slug>/NNNN-*.yaml`, quel que soit le
-        # niveau de l'arborescence).
         if len(parts) < 2 or parts[-2] != slug:
             continue
         idx = audit_index(parts[-1])
@@ -2074,7 +1877,7 @@ def migrate_registry_files_per_audit(registry_dir: Path,
     audits_moved = 0
     for f in twin_parity_base.discover_fiches(registry_dir):
         raw = f.read_text(encoding="utf-8")
-        data = yaml.safe_load(raw)
+        data = _lire_yaml(raw)
         # Les fichiers de paire sont soit un dict, soit une liste d'un dict
         # (tranches verbatim de l'ancien mono-fichier). On normalise a l'entree.
         if isinstance(data, list):
@@ -2454,12 +2257,13 @@ def resolve_base_ref(repo_root: Path, base: str) -> str:
 
 
 def main(argv=None) -> int:
-    """Point d'entree CLI. Un appel git qui depasse sa borne de delai interrompt la
-    mesure : message explicite sur stderr et rc 3 (distinct de 1 = drift et de
-    2 = erreur de registre ou d'usage), jamais une trace brute ni un verdict vide."""
+    """Point d'entree CLI. Un appel git qui depasse sa borne de delai -- ou une
+    mesure de joignabilite impossible -- interrompt la mesure : message
+    explicite sur stderr et rc 3 (distinct de 1 = drift et de 2 = erreur de
+    registre ou d'usage), jamais une trace brute ni un verdict vide."""
     try:
         return _main(argv)
-    except GitTimeoutError as exc:
+    except (GitTimeoutError, twin_parity_probe.MesureIndisponible) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 3
 
