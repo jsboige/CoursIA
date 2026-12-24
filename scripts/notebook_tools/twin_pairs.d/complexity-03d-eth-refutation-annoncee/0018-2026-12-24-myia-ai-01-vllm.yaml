@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 50483aa897a0e2b85615ec8f6c8ce90667063791
+csharp_sha: da9b5073d05e2b650857ae79ecd58e4e4e133e78
+content_python_sha: d18296baeea2732db068a5d34414055bb9cbb7bca6351810915853f5aff2d296
+content_csharp_sha: b25fda4eb7991131163342704cdd3fdde0e7bde833da3ebdb6a0571656cdf6ac
+rust_sha: 486315115a6b631c05cf50634820a6d1c0b480b3
+content_rust_sha: f81a93494cee52547c7a8f89b4027adc3a3ced047a572e70ea3f48bc94460bff
+reason: 'Reprise des deux points de relecture du 23/12 : provenance des sources retablie
+  dans le carnet Rust (markdown seul, aucune cellule de code ni sortie touchee) ;
+  attestation renouvelee apres la fusion de main.'
+audit_kind: manual
