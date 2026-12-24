@@ -832,7 +832,7 @@ Mesuré par `gen_france_csp.py`, instance à 2 couleurs (insatisfiable : cycle i
 | Méthode | Nœuds | Retours arrière | Sauts |
 |---|---|---|---|
 | Backtracking chronologique | 14 | 13 | 0 |
-| + bris de symétrie de valeur | 7 | 6 | 0 |
+| + bris de symétrie de valeur | 7 | 7 | 0 |
 | + backjumping | 7 | 2 | 5 |
 | Backjumping + symétrie | 7 | 2 | 5 |
 
