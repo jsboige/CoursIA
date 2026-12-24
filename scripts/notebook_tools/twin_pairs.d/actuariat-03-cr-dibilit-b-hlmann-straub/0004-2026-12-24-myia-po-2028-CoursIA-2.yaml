@@ -1,9 +1,0 @@
-date: '2026-12-24'
-by: myia-po-2028:CoursIA-2
-python_sha: e5717239e3757d32249834ad08cdad72c87f99e3
-csharp_sha: 3fde0440b413f37fd65f350e430c01ac381a37a4
-content_python_sha: 1f57d005ab338e65822fb18749f5f8d1088263a2263624b8a5b5563a2acd71a9
-content_csharp_sha: 1b533e73b89e67f85ad6c3255713f5fefcd7d5215a0c3d52b169a6cca3725cba
-reason: trois phrases de reproductibilite corrigees (Python 3, 36 ; C# 38), texte
-  seul, sorties intactes
-audit_kind: manual
