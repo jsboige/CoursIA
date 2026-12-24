@@ -124,9 +124,16 @@ def gate_twin_index_collision(args: argparse.Namespace) -> int:
                     "sans la couche des PR ouvertes.")
                 say(claims.stderr.strip())
         say(f"Twin index collision : base={args.base}  head={args.head}")
+        # `--merged` : la porte juge aussi l'arbre de fusion (`git
+        # merge-tree --write-tree`), pas seulement base x tete. Sans lui,
+        # une attestation dont l'ordinal est plus haut mais la date plus
+        # ancienne qu'une attestation deja sur `main` passait : la tete
+        # seule et la base seule sont saines, seule leur fusion porte
+        # l'inversion ordinal/date (#34050, #32015 x #32738).
         gate = run(organ(
             _NBTOOLS / "check_twin_index_collisions.py",
-            "--base", args.base, "--head", args.head, "--gate", "--json", *claims_args,
+            "--base", args.base, "--head", args.head, "--gate", "--merged",
+            "--json", *claims_args,
         ))
     return report_twin_index(gate.returncode, gate.stdout, gate.stderr)
 

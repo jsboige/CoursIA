@@ -21,7 +21,9 @@ porte pas de clé `meta` JSON, mais des tableaux de caractères `int16`
 `meta_lens_sha256` et `meta_provenance` n'existent que sur les traces
 produites après leur introduction par `scripts/extract_jlens_fidelity.py` :
 leur absence signifie « ajustée localement, sans empreinte de l'artefact »,
-et jamais « checksum perdu par hasard ».
+et jamais « checksum perdu par hasard ». De même, une trace sans
+`meta_quantization` a été lue en bf16 ; les lectures NF4 vivent à part, sous
+`traces/nf4/` (:mod:`ict.nf4_calibration`).
 
 Numpy uniquement : aucun téléchargement de modèle, aucun import torch. Les
 backbones absents restent explicitement GPU-gated ; leur absence n'est jamais
@@ -102,6 +104,11 @@ def scan_jlens_traces(traces_dir: str | Path) -> list[dict]:
                 if "meta_provenance" in data.files
                 else None
             )
+            quantization = (
+                _decode_text(data["meta_quantization"])
+                if "meta_quantization" in data.files
+                else "bf16"
+            )
             n_fit = (
                 int(np.asarray(data["meta_n_fit"]).ravel()[0])
                 if "meta_n_fit" in data.files
@@ -139,6 +146,7 @@ def scan_jlens_traces(traces_dir: str | Path) -> list[dict]:
                 "model": model,
                 "layers": layers,
                 "vectors": vectors,
+                "quantization": quantization,
                 "lens_sha256": lens_sha256,
                 "provenance": provenance,
                 "provenance_kind": "publiée" if published else "ajustement local",

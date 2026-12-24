@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 5ea442e9f47c9e2cca2a904ec6c5cbfa9e6fb795
+csharp_sha: d9e268ddd955b1a169f5fe247a816051d80e5c60
+content_python_sha: 32ff02617b2793204ab3e20f4a169c266809a4a77d970277d9074ea1e55bb475
+content_csharp_sha: 65e7d38b1947f4a5fe2aef3bdf16d354ff41ad9ba77b8fc62e5f696b8c187148
+reason: 'Réexécution complète du jumeau C# par Papermill (noyau .net-csharp, cwd du
+  carnet) : 11 cellules de code, 0 erreur. Sources inchangées. Sorties identiques
+  à celles du C# attesté le 2026-12-23 (34a6948e), hors fins de ligne de trois cellules.
+  Le Python est inchangé depuis cette attestation, qui relisait la fusion de main
+  cellule à cellule (directive #nullable enable annotations de #14122) ; la présente
+  attestation la remplace. Textes markdown comparés mécaniquement entre Python et
+  C# : 14 cellules identiques sur 18, 4 écarts de portage (navigation, noyau, tournures).'
+audit_kind: measured

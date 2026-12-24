@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 77e9e79a647825504db751bbbdcc1dbac8cc297d
+csharp_sha: fb6c0815f290da2fe6ce9fb8137565dd2bacf77b
+content_python_sha: a65a240b9991da707cd5f6ee2c6934534060da89426846b7156d5f901046a1ec
+content_csharp_sha: a730655e15b239003b4077bfa946542cf61542dd42c21bc8f1d53e2829c9389a
+reason: Meme perspective corrigee des deux cotes, un coup qui deplace le grounded
+  ne deplace pas forcement les autres semantiques, avec le meme contre-exemple a deux
+  arguments a et b. Seuls different les accents.
+audit_kind: manual

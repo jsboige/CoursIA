@@ -1655,7 +1655,16 @@ SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
 #: ai-01 du 2026-11-10, point 1). On juge le dernier commit qui porte un
 #: VERDICT TERMINE de `Scripts Tests (CPU)` ; au-dela de cette borne, et
 #: seulement au-dela, l'organe refuse de demarrer (fail-closed).
-MAIN_RED_HISTORY_LIMIT = 20
+#:
+#: 20 -> 60 (#25510, mesure du 2026-12-23 18:18Z) : une poussee sur `main`
+#: remplace le run EN ATTENTE de la precedente, donc une salve de fusions
+#: laisse derriere elle une suite de commits sans verdict. Ce jour-la,
+#: 21 commits en 2 h 30 separaient la tete du dernier verdict termine
+#: (`ea8b84a5a`, vert) : il etait au rang 22, et plus aucune fusion n'etait
+#: possible alors que rien n'etait rouge. La remontee s'arrete au premier
+#: commit juge : hors salve, la borne large ne coute aucun appel de plus.
+#: Elle reste sous 100, la taille d'une page de l'API des commits.
+MAIN_RED_HISTORY_LIMIT = 60
 
 #: Conclusions qui portent un VERDICT DE CODE. Seul `failure` pose la
 #: retenue, `success` la retire. Tout le reste -- `cancelled`,

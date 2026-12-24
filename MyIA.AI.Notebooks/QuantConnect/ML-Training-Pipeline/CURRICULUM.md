@@ -93,7 +93,7 @@ Cross-asset walk-forward baselines on 7 assets (SPY, BTC-USD, GLD, TLT, EFA, EEM
 - SPY confirmed pathological (-6.08pp vs majority)
 - MTGNN only model beating SPY baseline (+0.05pp)
 
-**Status (2026-06-23)**: CLOSED NEGATIVE — no direction model to keep (0 BEATS POST-FIX). **Précision du 2026-12-22** : le panier RF / XGBoost, rejoué sur cinq fenêtres, donne lui aussi 0 BEATS sur les 52 couples actif × modèle. Seule exception, au niveau du groupe : sur les quatre cryptos réunies, RF gagne 2,7 points d'exactitude sur la classe majoritaire, mais une règle de retournement d'un jour, sans apprentissage, fait aussi bien ([REGISTRY.md](REGISTRY.md), section « Stage -1 »). The crypto panier (Stage 3a) + GNN confirmed the signal limitation; the surviving edge is vol-forecasting (M12/M15). The former "Next" (cross-asset direction features) is a documented dead end — do NOT re-attempt.
+**Status (2026-06-23)**: CLOSED NEGATIVE — no direction model to keep (0 BEATS POST-FIX). **Précision du 2026-12-22** : le panier RF / XGBoost, rejoué sur cinq fenêtres, donne lui aussi 0 BEATS sur les 52 couples actif × modèle. Seule exception, au niveau du groupe : sur les quatre cryptos réunies, RF gagne 2,7 points d'exactitude sur la classe majoritaire, mais aucun écart n'est démontré entre RF et une règle de retournement d'un jour, sans apprentissage ([REGISTRY.md](REGISTRY.md), section « Stage -1 »). The crypto panier (Stage 3a) + GNN confirmed the signal limitation; the surviving edge is vol-forecasting (M12/M15). The former "Next" (cross-asset direction features) is a documented dead end — do NOT re-attempt.
 
 ### Stage 3a: Crypto Panier Anti-Bias (DONE — NEGATIVE)
 

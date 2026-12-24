@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 52353adb71be37ed3429ddba23f59bc7141a7dde
+csharp_sha: 9d3b1e1340b6a7ead7c83539361bfb844b715b72
+content_python_sha: a29c2498f03ac2ecad5b28cd2566987bd9f7e3240035c65d380b40b01ecca659
+content_csharp_sha: 33c7a012eee523cf2ec3093178199154dc2f058c906c3e8d0d98be16f2b542df
+reason: 'Correctif PR #33982 (commit 03f3a1a109) : commentaires seuls ajoutes aux
+  cellules 24 (C#) et 25 (Python) d''ICT-49, re-executees sur leurs noyaux ; texte
+  des sorties identique, execution_count inchanges. Les deux jumeaux relus cellule
+  par cellule.'
+audit_kind: manual

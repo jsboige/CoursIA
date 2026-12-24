@@ -421,7 +421,8 @@ public static class FactorGraphHelper
                 : $", pour la portee <code>{scope}</code>";
             return $@"<div style='padding: 10px; border: 1px solid #d9534f; background: #f2dede; border-radius: 5px;'>
                 Aucun fichier .{ext} trouve{scopeNote}.<br/>
-                Activez <code>ShowFactorGraph = true</code> sur le moteur d'inference.
+                Appelez <code>FactorGraphHelper.ConfigureEngine(moteur, ""portee"")</code> avant l'inférence :
+                le graphe de ce moteur est alors écrit dans <code>GeneratedSource/&lt;portee&gt;/</code>.
             </div>";
         }
         return $@"<div style='padding: 10px; border: 1px solid #f0ad4e; background: #fcf8e3; border-radius: 5px;'>
@@ -701,11 +702,18 @@ public static class FactorGraphHelper
     }
 
     /// <summary>
-    /// Configure un InferenceEngine pour generer des factor graphs
+    /// Configure un InferenceEngine pour generer des factor graphs.
+    /// Ne pose PAS <c>ShowFactorGraph</c> (#30139, geste 2) : ce drapeau prend la
+    /// branche <c>Visualizer.FactorGraphVisualizer</c> d'InferenceEngine, qui ecrit
+    /// un <c>Model_&lt;date&gt;.gv/.svg</c> au repertoire courant puis demande au
+    /// shell d'ouvrir le SVG (<c>Process.Start(..., UseShellExecute = true)</c>) —
+    /// fichiers parasites et ouverture <c>file:///</c> mesures lors du lot #30043.
+    /// Le rendu inline n'a besoin que de <c>SaveFactorGraphToFolder</c> : la branche
+    /// <c>Visualizer.GraphWriter</c>, independante, y ecrit <c>Model.gv</c> (sonde du
+    /// 03/12 sur l'issue : moteur sans le drapeau, 0 fichier horodate au cwd).
     /// </summary>
     public static void ConfigureEngine(dynamic engine, string? scope = null)
     {
-        engine.ShowFactorGraph = true;
         engine.Compiler.WriteSourceFiles = true;
         // Portee par carnet/modele : ecrire les artefacts sous GeneratedSource/<scope>/
         // pour que la selection par portee (SelectFactorGraphFile) devienne effective.
