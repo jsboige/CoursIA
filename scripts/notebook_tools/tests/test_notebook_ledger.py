@@ -139,3 +139,80 @@ def test_grade_from_handles_all_sans_objet():
                        else True)
                 for name in ledger.CRITERIA_NAMES}
     assert ledger.grade_from(criteria, []) == "Complet"
+
+
+def test_criterion_17_only_counts_ipynb_sources(tmp_path):
+    """Le catalogue cite presque tout : il ne doit pas acquitter le critere 17."""
+    path = _write(tmp_path, [_head(), _code("print('ok')"), *_end_blocks()])
+    corpus = _stub_corpus()
+    corpus.incoming = {path.name: {"COURSE_CATALOG.generated.md"}}
+    assert ledger.evaluate(path, corpus)["criteria"]["17 repris ailleurs"] is False
+
+    corpus.incoming[path.name].add("MyIA.AI.Notebooks/AutreSerie/X-01-Python.ipynb")
+    assert ledger.evaluate(path, corpus)["criteria"]["17 repris ailleurs"] is True
+
+
+def test_criterion_organ_failure_is_unmeasured_not_false(tmp_path, monkeypatch):
+    """Un organe qui leve : critere en None (hors denominateur), panne consignee."""
+    import types
+
+    fake = types.ModuleType("check_series_finish")
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("organe en panne")
+
+    fake.check_notebook_blocks = boom
+    monkeypatch.setitem(sys.modules, "check_series_finish", fake)
+    path = _write(tmp_path, [_head(), _code("print('ok')"), *_end_blocks()])
+    result = ledger.evaluate(path, _stub_corpus())
+    assert result["criteria"]["2 fin"] is None
+    assert "2 fin" not in result["missing"]
+    assert any("check_series_finish" in err for err in result["organ_errors"])
+
+
+def test_defect_organ_failure_is_unmeasured_not_no_defect(tmp_path, monkeypatch):
+    """Un organe de defaut qui leve : pas de plafond, panne consignee."""
+    import types
+
+    fake = types.ModuleType("check_h1_ordinal_agreement")
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("organe en panne")
+
+    fake.classify = boom
+    monkeypatch.setitem(sys.modules, "check_h1_ordinal_agreement", fake)
+    path = _write(tmp_path, [_head(), _code("print('ok')"), *_end_blocks()])
+    nb = json.loads(path.read_text(encoding="utf-8"))
+    unmeasured: list[str] = []
+    defects = ledger._defects(path, nb, path.name, unmeasured=unmeasured)
+    assert "titre != nom" not in defects
+    assert any("defaut non mesure (check_h1_ordinal_agreement)" in u
+               for u in unmeasured)
+
+
+def test_serial_and_worker_corpus_builds_agree(tmp_path, monkeypatch):
+    """--workers 1 et --workers 8 construisent le meme index de liens."""
+    root = tmp_path
+    nb_a = {"cells": [_md("# A\n\n[vers B](../SerieB/B-01-Python.ipynb)\n")],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    nb_b = {"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    files = {
+        "MyIA.AI.Notebooks/SerieA/A-01-Python.ipynb": json.dumps(nb_a),
+        "MyIA.AI.Notebooks/SerieB/B-01-Python.ipynb": json.dumps(nb_b),
+        "MyIA.AI.Notebooks/SerieA/README.md":
+            "[A](A-01-Python.ipynb)\n",
+        "docs/curriculum/plan.md":
+            "[A](../../MyIA.AI.Notebooks/SerieA/A-01-Python.ipynb)\n",
+    }
+    for rel, content in files.items():
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(ledger.Corpus, "_tracked_files",
+                        lambda self: list(files))
+    worker_style = ledger.Corpus(root).build()
+    serial_style = ledger.Corpus(root).build(files=list(files))
+    assert worker_style.incoming == serial_style.incoming
+    sources = serial_style.incoming["MyIA.AI.Notebooks/SerieA/A-01-Python.ipynb"]
+    assert "MyIA.AI.Notebooks/SerieA/README.md" in sources
+    assert "docs/curriculum/plan.md" in sources

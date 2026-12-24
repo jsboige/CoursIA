@@ -381,7 +381,7 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
                                and canonique.get("aller_plus_loin"))
     except Exception as exc:
         errors.append(f"check_series_finish: {exc}")
-        values["2 fin"] = False
+        values["2 fin"] = None  # organe en panne : non mesure, hors denominateur
 
     # 3 - Exercices
     try:
@@ -391,16 +391,19 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
         values["_seuil"] = seuil  # type: ignore[assignment]
         count = ce.count_exercises_in_notebook(path)
         leaks = 0
+        leaks_unmeasured = False
         try:
             import solution_leaks_detect as sl
             leaks = sum(1 for f in sl.scan_cells(cells, str(path))
                         if f.get("severity") in ("HIGH", "MEDIUM", "MED"))
         except Exception as exc:
             errors.append(f"solution_leaks_detect: {exc}")
-        values["3 exercices"] = len(count.exercises) >= (seuil or 3) and leaks == 0
+            leaks_unmeasured = True
+        values["3 exercices"] = None if leaks_unmeasured else (
+            len(count.exercises) >= (seuil or 3) and leaks == 0)
     except Exception as exc:
         errors.append(f"count_exercises: {exc}")
-        values["3 exercices"] = False
+        values["3 exercices"] = None
 
     # 4 - Exemple guide
     has_example, before = _guided_examples(nb)
@@ -410,11 +413,11 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
     try:
         import check_figure_rendering as fr
         defects = len(fr.analyze(nb))
+        values["5 figures"] = (_figure_count(nb) + len(re.findall(
+            r"```mermaid|!\[[^\]]*\]\(|<img ", all_md))) >= 1 and defects == 0
     except Exception as exc:
         errors.append(f"check_figure_rendering: {exc}")
-        defects = -1
-    values["5 figures"] = (_figure_count(nb) + len(re.findall(
-        r"```mermaid|!\[[^\]]*\]\(|<img ", all_md))) >= 1 and defects == 0
+        values["5 figures"] = None
 
     # 6 - References
     values["6 references"] = bool(
@@ -445,6 +448,7 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
         _series_of(q) != _series_of(rel) for q in ok)
 
     # 10 - Lisibilite
+    unmeasured = False
     try:
         import scan_cell_ordering as so
         findings = so.scan_notebook(path)["findings"]
@@ -452,13 +456,16 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
     except Exception as exc:
         errors.append(f"scan_cell_ordering: {exc}")
         bad_order = True
+        unmeasured = True
     try:
         import check_uncommented_code as uc
         uncommented = len(uc.analyse_notebook(nb)) > 0
     except Exception as exc:
         errors.append(f"check_uncommented_code: {exc}")
         uncommented = True
-    values["10 lisibilite"] = not bad_order and _wall_length(nb) <= 1200 and not uncommented
+        unmeasured = True
+    values["10 lisibilite"] = None if unmeasured else (
+        not bad_order and _wall_length(nb) <= 1200 and not uncommented)
 
     # 11 - Chiffres ancres
     try:
@@ -466,7 +473,7 @@ def _evaluate_local(path: Path, nb: dict, rel: str) -> tuple[dict, list[str]]:
         values["11 chiffres ancres"] = len(pon.scan_notebook(path, REPO_ROOT).findings) == 0
     except Exception as exc:
         errors.append(f"check_prose_output_numbers: {exc}")
-        values["11 chiffres ancres"] = False
+        values["11 chiffres ancres"] = None
 
     return values, errors
 
@@ -484,8 +491,15 @@ _RANDOM_USE_RE = re.compile(
     r"|\.sample\(|shuffle\(")
 
 
-def _defects(path: Path, nb: dict, rel: str) -> list[str]:
+def _defects(path: Path, nb: dict, rel: str,
+             unmeasured: list[str] | None = None) -> list[str]:
+    """Defauts visibles ; les organes en panne sont consignes dans
+    ``unmeasured`` (et non avales en « aucun defaut »)."""
     defects: list[str] = []
+
+    def _note_unmeasured(module: str, exc: Exception) -> None:
+        if unmeasured is not None:
+            unmeasured.append(f"defaut non mesure ({module}): {exc}")
     cells = nb.get("cells", [])
     output_texts = "\n".join(_output_text(c) for c in cells)
     if _WARNING_RE.search(output_texts):
@@ -499,33 +513,33 @@ def _defects(path: Path, nb: dict, rel: str) -> list[str]:
         record = h1.classify(path, nb)
         if record and record.get("kind") in ("drift", "missing_h1"):
             defects.append("titre != nom")
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_unmeasured("check_h1_ordinal_agreement", exc)
     try:
         import scan_machine_path_outputs as smp
         if smp.scan_notebook(path):
             defects.append("chemin machine")
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_unmeasured("scan_machine_path_outputs", exc)
     try:
         import scan_md_table_syntax as st
         result = st.scan_notebook(str(path))
         if isinstance(result, dict) and result.get("findings"):
             defects.append("tableau casse")
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_unmeasured("scan_md_table_syntax", exc)
     try:
         import check_math_render as mr
         if mr.scan_notebook(path, with_katex=False):
             defects.append("formule cassee")
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_unmeasured("check_math_render", exc)
     try:
         import detect_ascii_workaround as da
         if da.scan_notebook(path).get("hits"):
             defects.append("graphique ASCII")
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_unmeasured("detect_ascii_workaround", exc)
     code = "\n".join("".join(c.get("source", "")) for c in cells if c.get("cell_type") == "code")
     if _RANDOM_USE_RE.search(code) and not _SEED_RE.search(code):
         defects.append("hasard sans graine")
@@ -626,17 +640,22 @@ def evaluate(path: Path, corpus: Corpus | None = None) -> dict:
             and eba.scan_notebook(str(path)) is None
     except Exception as exc:
         errors.append(f"check_end_block_answers: {exc}")
-        criteria["15 reponses"] = False
+        criteria["15 reponses"] = None
     # 16 - Place dans la serie ; 17 - Repris ailleurs
     incoming = corpus.incoming.get(rel, set())
     criteria["16 place dans la serie"] = bool(
         any(src.lower().endswith("readme.md") for src in incoming)
         and any(_series_of(src) == _series_of(rel) and src != rel for src in incoming)
         and any(src.startswith("docs/curriculum/") for src in incoming))
+    # 17 - un carnet d'une autre serie : seules les sources .ipynb comptent
+    # (le catalogue cite presque tout et acquitterait le critere d'office).
     criteria["17 repris ailleurs"] = any(
-        _series_of(src) != _series_of(rel) for src in incoming)
+        src.lower().endswith(".ipynb") and _series_of(src) != _series_of(rel)
+        for src in incoming)
 
-    defects = _defects(path, nb, rel)
+    unmeasured_defects: list[str] = []
+    defects = _defects(path, nb, rel, unmeasured=unmeasured_defects)
+    errors.extend(unmeasured_defects)
     applicable = {name: value for name, value in criteria.items() if value is not None}
     acquired = sum(1 for value in applicable.values() if value)
     grade = grade_from(criteria, defects)
@@ -690,7 +709,11 @@ def main(argv: list[str] | None = None) -> int:
                 print("  defauts:", ", ".join(result["defects"]))
             if result.get("missing"):
                 print("  manques:", ", ".join(result["missing"]))
-        return 0
+            if result.get("organ_errors"):
+                print(f"  pannes d'organes: {len(result['organ_errors'])}")
+                for err in result["organ_errors"]:
+                    print(f"    - {err}")
+        return 1 if result.get("organ_errors") else 0
     if args.all:
         paths = _iter_notebooks(NOTEBOOKS_ROOT, args.series)
         if args.workers and args.workers > 1:
@@ -698,9 +721,12 @@ def main(argv: list[str] | None = None) -> int:
             with Pool(args.workers, initializer=_worker_init) as pool:
                 results = pool.map(_evaluate_worker, [str(p) for p in paths])
         else:
-            corpus = Corpus().build(files=[p.resolve().relative_to(REPO_ROOT).as_posix()
-                                           for p in paths])
+            # Meme index que les workers (git ls-files complet, .md inclus) :
+            # un index limite aux carnets ferait echouer les criteres 16 et 17.
+            corpus = Corpus().build()
             results = [evaluate(p, corpus) for p in paths]
+        panics = sum(len(r.get("organ_errors", [])) for r in results
+                     if isinstance(r, dict))
         if args.json:
             print(json.dumps(results, ensure_ascii=False, indent=2))
         else:
@@ -715,7 +741,9 @@ def main(argv: list[str] | None = None) -> int:
                 if applicable:
                     print(f"  {name}: {100 * sum(1 for r in applicable if r['criteria'][name]) / len(applicable):.1f} % "
                           f"({len(applicable)} applicables)")
-        return 0
+            if panics:
+                print(f"  pannes d'organes: {panics}")
+        return 1 if panics else 0
     parser.error("--notebook ou --all requis")
     return 2
 
