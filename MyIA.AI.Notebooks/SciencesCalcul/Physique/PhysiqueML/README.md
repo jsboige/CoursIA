@@ -55,7 +55,7 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 | F6 | Réseaux hamiltoniens | — | [#33838](https://github.com/jsboige/CoursIA/issues/33838) |
 | F7 | Régression symbolique et PDE-FIND | — | [#33839](https://github.com/jsboige/CoursIA/issues/33839) |
 | F8 | Assimilation de données (EKF et EnKF) | — | [#32578](https://github.com/jsboige/CoursIA/issues/32578) |
-| F9 | FFT, analyse spectrale et vibrations | — | [#33840](https://github.com/jsboige/CoursIA/issues/33840) |
+| F9 | FFT, analyse spectrale et vibrations : alias et repliement, fuite et fenêtres, résolution contre zéro-remplissage, densité spectrale (périodogramme et Welch), puis chaîne à trois masses avec essai au marteau comparé à une formule fermée. | [PhysiqueML-19 — FFT et vibrations](PhysiqueML-19-FFT-Vibrations-Python.ipynb) | [#34432](https://github.com/jsboige/CoursIA/issues/34432) |
 | F10 | Modèles génératifs | — | [#33841](https://github.com/jsboige/CoursIA/issues/33841) |
 
 Le suivi des familles se fait dans ces issues filles ; leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
