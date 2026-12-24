@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-po-2025:roo-extensions
+python_sha: 09cee87250e1d17a533e8f260793d639d45b6b1c
+csharp_sha: 707a12c8934e99e7eb73ca1f7a5a058c8d7d3f44
+content_python_sha: fa8b5cdb477438611982e2e2513f6e7f414ecd1ba7b9d54b1880219f263df5f0
+content_csharp_sha: d2522ab56dd0cb0953fffabc079069b552bd6a3e5092181160a20518320a065b
+rust_sha: ea440f20ef7526c505cd0b16ba74850bf374469a
+content_rust_sha: 0d64d7127133ddcd93366b1d7d9c4bc208125a693c42055eb565cafdd9c6711f
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb
+  (libellé « 05c, version Rust », cellules 1) ; comparée exactement au blob attesté
+  8862ba444348 / contenu 87b2a2209e7a (attestation scripts/notebook_tools/twin_pairs.d/complexity-05c-permanente-circuits-arithmetiques-vp-vnp-c/0004-2026-12-09-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
