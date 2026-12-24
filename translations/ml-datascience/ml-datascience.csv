@@ -17764,16 +17764,16 @@ Puis le garde-fou le plus important de ce notebook :
 4. **Rudin (2019)** pousse la critique jusqu'au bout : au lieu d'expliquer des boîtes noires, construire des modèles intrinsèquement interprétables (scores, arbres courts, GAM) souvent aussi performants sur du tabulaire — l'argument est sérieux sur ce dataset, où une forêt ne domine pas une bonne régression logistique structurée.
 
 La manipulation de features (adversarial attacks sur les explications, Slack et al. 2020) complète le tableau : un modèle peut être entraîné à présenter des explications innocentes — raison de plus pour tracer *ce qui a été expliqué, par quelle méthode, avec quel arrière-plan*.",,,,,,,,ac32fe5f962240d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,c148013c,markdown,fr,060cacd06cf146ac,"## 7. Ponts vers la série causalité du dépôt
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,c148013c,markdown,fr,922223865013e66a,"## 7. Ponts vers la série causalité du dépôt
 
 Ce notebook est le versant **explication prédictive** ; le dépôt couvre par ailleurs le versant **causal**, et les deux se répondent :
 
 - [Causalité](../../../Probas/Causalite/README.md) — do-calculus, DoWhy de bout en bout : [DoWhy-2-Contrefactuel-Individuel](../../../Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb) fait sur données causales ce que DiCE fait sur features indépendantes — la comparaison des deux démarches est le meilleur exercice de lecture critique des contrefactuels.
-- [PyMC-05-Causal-Inference](../../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) — inférence causale bayésienne : estimer un effet, avec incertitude, dans un graphe.
+- [PyMC-05-Causal-Inference-Python](../../../Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb) — inférence causale bayésienne : estimer un effet, avec incertitude, dans un graphe.
 - [Infer-05-Causal-Inference](../../../Probas/Infer/Infer-05-Causal-Inference.ipynb) — les fondations : corrélations, con founders, identification.
 - [Tweety-11-Causal-Python](../../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) — raisonnement causal symbolique (argumentation causale côté Tweety).
 
-Sur l'**échelle de Pearl** (association → intervention → contrefactuel) : SHAP et LIME vivent à l'échelon 1 (association entre features et prédiction) ; le contrefactuel de DiCE *simule* une intervention sans modèle causal (échelon 2 sans garantie) ; DoWhy et Causalité font l'échelon 3 proprement, structure causale posée. Dire à un étudiant « SHAP explique, DoWhy répond *et alors* » résume le pont.",,,,,,,,060cacd06cf146ac,,,,,,,,,,,,,,,
+Sur l'**échelle de Pearl** (association → intervention → contrefactuel) : SHAP et LIME vivent à l'échelon 1 (association entre features et prédiction) ; le contrefactuel de DiCE *simule* une intervention sans modèle causal (échelon 2 sans garantie) ; DoWhy et Causalité font l'échelon 3 proprement, structure causale posée. Dire à un étudiant « SHAP explique, DoWhy répond *et alors* » résume le pont.",,,,,,,,922223865013e66a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,585d0c0f,markdown,fr,eacec5d6ebeedda2,"## 8. Exercices
 
 Trois exercices pour passer de lecteur à praticien — stubs conformes (le notebook s'exécute de bout en bout, convention C.1), à compléter.",,,,,,,,eacec5d6ebeedda2,,,,,,,,,,,,,,,
@@ -18237,7 +18237,7 @@ print(""- Bareinboim (2026) Causal Artificial Intelligence, theorem 6.2.6 (count
 print(""- Li, Lee, Dennis, Bareinboim (2026) Counterfactual Debugging the World Model Transfer Gap"")
 print(""  G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\XAI\\2026 - Li, Lee, Dennis, Bareinboim - Counterfactual Debugging the World Model Transfer Gap (preprint).pdf"")
 ",,,,,,,,eb626c9d2112cc6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb,b64fd69a,markdown,fr,8f7f3eae1712741b,"## 8. Ponts vers la serie causalite du depot
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb,b64fd69a,markdown,fr,868d315d7d5a262f,"## 8. Ponts vers la serie causalite du depot
 
 Ce notebook est le **versant explication predictive**. Le depot couvre par ailleurs le **versant causal**, et les deux se repondent :
 
@@ -18246,9 +18246,9 @@ Ce notebook est le **versant explication predictive**. Le depot couvre par aille
 - [Causalite-01-Calcul-Do-Python.ipynb](../../../Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb) — do-calculus Bareinboim-Pearl R-90, mediation counterfactuelle formelle.
 - [Causalite-01-Calcul-Do-Python.ipynb](../../../Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb) — 4 taches data-fusion, CHT L1→L2, jonction do-calculus ≅ conditional Shapley.
 - [Infer-05-Causal-Inference.ipynb](../../../Probas/Infer/Infer-05-Causal-Inference.ipynb) — mediation NDE+NIE=TE en Infer.NET (enumeration exacte).
-- [PyMC-05-Causal-Inference.ipynb](../../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) — version PyMC de la mediation NDE+NIE=TE.
+- [PyMC-05-Causal-Inference-Python.ipynb](../../../Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb) — version PyMC de la mediation NDE+NIE=TE.
 
-**Le cercle complet** : SHAP explique `f(x)`, DoWhy explique `P(Y \mid do(X))`, et R3+R4 montrent que les deux **coïncident sous DAG connu + background consistant**.",,,,,,,,8f7f3eae1712741b,,,,,,,,,,,,,,,
+**Le cercle complet** : SHAP explique `f(x)`, DoWhy explique `P(Y \mid do(X))`, et R3+R4 montrent que les deux **coïncident sous DAG connu + background consistant**.",,,,,,,,868d315d7d5a262f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb,0682f55c,markdown,fr,fe5139d145176f92,"## 9. Note « explicatif n'est pas causal »
 
 Trois confusions courantes que ce notebook refute par la mesure :
