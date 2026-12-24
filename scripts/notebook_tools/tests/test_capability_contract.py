@@ -22,7 +22,7 @@ from capability_contract import (  # noqa: E402
     validate_contract,
 )
 
-MGS_NOTEBOOK = "Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
+MGS_NOTEBOOK = "Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"
 
 
 def _load_real_contract() -> dict:

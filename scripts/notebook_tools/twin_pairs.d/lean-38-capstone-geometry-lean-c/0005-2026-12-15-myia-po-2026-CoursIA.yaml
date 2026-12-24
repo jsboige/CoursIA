@@ -1,7 +1,7 @@
 date: '2026-12-15'
 by: myia-po-2026:CoursIA
-python_sha: 7ee502b38841f68e7b38aaf5ba362e6f99f5697d
-csharp_sha: 5d2eb87b2d79592def6b120da71dd31a58c39d33
+python_sha: f456822f2a46156beac1c9da18cf709c52998b3f
+csharp_sha: 37ccd173c3cba5b912fa4c7e170b9f4ae04c00fa
 content_python_sha: 605fdac109c36f5185ec252d6131187111646ef872b144fabb86cbcaef859a21
 content_csharp_sha: ef6f5599274ae218304166a79e4fd2db09e117b77ef23dae24c59cb859cb1284
 reason: 'Rescellee sur l''arbre de fusion de la PR #32019 apres fusion d''origin/main
