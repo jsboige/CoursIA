@@ -544,3 +544,16 @@ def test_guard_red_on_dead_self_cover_path(tmp_path, manifest):
          "--manifest", str(REPO_ROOT / "scripts" / "lean" / "ci_lakes.json"),
          "--workflow", str(wf), "--repo-root", str(REPO_ROOT)])
     assert rc == 1
+
+
+def test_elan_action_relance_toute_la_matrice(dispatch_mod, manifest):
+    """L'action qui installe la toolchain est un fichier du gate (#29946)."""
+    changed = [".github/actions/lean-elan/action.yml"]
+    assert dispatch_mod.changed_lakes(changed, manifest) == [
+        e for e in manifest["lakes"] if not dispatch_mod.leg_suspended(e)]
+
+
+def test_elan_action_est_dans_les_deux_listes_de_chemins():
+    """Declencheurs push et pull_request : l'action y figure deux fois."""
+    texte = (REPO_ROOT / ".github/workflows/lean-ci-matrix.yml").read_text(encoding="utf-8")
+    assert texte.count("- '.github/actions/lean-elan/action.yml'") == 2

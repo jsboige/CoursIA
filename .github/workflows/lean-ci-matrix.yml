@@ -401,6 +401,11 @@ on:
       - '.github/workflows/lean-ci-matrix.yml'
       - '.github/workflows/lean-build.yml'
       - '.github/actions/lean-build/action.yml'
+      # #29946 : l'organe d'installation de la toolchain doit lancer la
+      # matrice comme le composite. Une PR qui ne touche que lui valide
+      # l'organe qui sert la toolchain, et un push main qui ne touche que lui
+      # repeuple le cache de `~/.elan/toolchains`.
+      - '.github/actions/lean-elan/action.yml'
       - 'scripts/lean/ci_lakes.json'
       - 'scripts/lean/lake_matrix_dispatch.py'
       # Le lecteur de fichiers modifies EST le gate de dispatch : s'il
@@ -756,6 +761,11 @@ on:
       - '.github/workflows/lean-ci-matrix.yml'
       - '.github/workflows/lean-build.yml'
       - '.github/actions/lean-build/action.yml'
+      # #29946 : l'organe d'installation de la toolchain doit lancer la
+      # matrice comme le composite. Une PR qui ne touche que lui valide
+      # l'organe qui sert la toolchain, et un push main qui ne touche que lui
+      # repeuple le cache de `~/.elan/toolchains`.
+      - '.github/actions/lean-elan/action.yml'
       - 'scripts/lean/ci_lakes.json'
       - 'scripts/lean/lake_matrix_dispatch.py'
       # Le lecteur de fichiers modifies EST le gate de dispatch : s'il
