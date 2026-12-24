@@ -854,6 +854,54 @@ def detect_no_job_runs(repo: str, runs: list[dict], *, events: frozenset[str],
         found, len(candidates), unknown)
 
 
+def probe_job_less_runs(repo: str, run_ids: list[int], *,
+                        max_workers: int = 8) -> dict:
+    """Sonde une liste de runs en file et rend ceux qui n'ont AUCUN job.
+
+    La PREUVE est la liste de jobs VIDE : le run n'a jamais ete admis a un
+    runner, donc il ne porte aucun check-run et ne peut rien gate. C'est la
+    meme preuve que la classe `no-job` (#26357), prise sur un ensemble de
+    run ids DONNE -- le watch ne paie la sonde que sur ses propres
+    candidats stale, jamais sur toute la file.
+
+    Une sonde ILLISIBLE (l'API ne repond pas) rend None : le run n'est
+    alors ni prouve sans job ni prouve vivant, il reste VIVANT et le watch
+    continue d'alerter dessus (fail-CLOSED : la classe exige une preuve,
+    jamais une absence de preuve).
+
+    Mesure du 24/12 sur `jsboige/CoursIA` : 5 runs en file depuis le
+    2026-12-07 19:22-19:28Z, tous a 0 job, tous refuses en 409 « has not
+    been queued yet » sur `cancel` : ils sont non annulables, donc
+    dead padding -- et sans cette preuve, le watch les compte comme des
+    zombies vivants et alarme chaque jour.
+
+    Rend : {"ids": set[int], "probed": int, "job_less": int,
+            "with_jobs": int, "unknown": int}.
+    """
+    ids = sorted({int(r) for r in run_ids})
+    found: set[int] = set()
+    with_jobs = 0
+    unknown = 0
+
+    def _probe(run_id: int) -> tuple[int, str]:
+        jobs = fetch_run_jobs(repo, run_id)
+        if jobs is None:
+            return run_id, "unknown"
+        return run_id, ("job-less" if not jobs else "with-jobs")
+
+    if ids:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+            for run_id, kind in ex.map(_probe, ids):
+                if kind == "job-less":
+                    found.add(run_id)
+                elif kind == "with-jobs":
+                    with_jobs += 1
+                else:
+                    unknown += 1
+    return {"ids": found, "probed": len(ids), "job_less": len(found),
+            "with_jobs": with_jobs, "unknown": unknown}
+
+
 def live_depth_report(*, repo: str, cutoff: datetime, cutoff_date: str,
                       now: datetime, no_job_events: frozenset[str],
                       no_job_min_age_hours: float,
@@ -1386,6 +1434,41 @@ def main(argv: list[str] | None = None) -> int:
                                         stale_runs_on=stale_runs_on,
                                         no_job=no_job_ids,
                                         phantom_non_annulable=phantom_ids)
+        # #26357 -- the watch PROVES the job-less class on its own stale
+        # candidates. The class used to be reachable only by IDENTITY (a
+        # curated list of run ids per incident evening), so every new stock
+        # of dead runs alarmed until a human curated it -- the very failure
+        # mode that reopened this issue. The proof costs one API call per
+        # STALE candidate (the runs that would alone make the watch drift),
+        # never the whole queue: 5 calls on the 24/12 measurement.
+        #
+        # A snapshot replay cannot prove a job state (the snapshot carries
+        # none): there the identity route stays the only one.
+        job_less_probe: dict = {"ids": set(), "probed": 0, "job_less": 0,
+                                "with_jobs": 0, "unknown": 0}
+        job_less_mode = "replay" if args.input else "off"
+        if args.watch and args.repo:
+            parts0 = split_live(classification["live"],
+                                 now or datetime.now(timezone.utc),
+                                 args.stale_hours)
+            candidates = sorted(r["id"] for r in parts0["stale_live"]
+                                if isinstance(r.get("id"), int))
+            if candidates:
+                job_less_probe = probe_job_less_runs(
+                    args.repo, candidates,
+                    max_workers=max(1, args.cancel_workers))
+                job_less_mode = "live-probe"
+            else:
+                job_less_mode = "no-candidate"
+            if job_less_probe["ids"]:
+                # The PROVEN runs join the explained floor: they carry no
+                # check-run and the API refuses to cancel them (409), so
+                # they are dead padding, not a queue waiting for a runner.
+                classification = classify_runs(
+                    raw_runs, cutoff, pr_states, now=now,
+                    stale_runs_on=stale_runs_on,
+                    no_job=no_job_ids | job_less_probe["ids"],
+                    phantom_non_annulable=phantom_ids)
         # When the input was a prior analysis output, `classify_runs` cannot
         # re-derive the parse_failures from the synthesized runs -- they were
         # never serialized into the synthesized list. Merge the preserved
@@ -1453,6 +1536,18 @@ def main(argv: list[str] | None = None) -> int:
                 "fresh_live": len(parts["fresh_live"]),
             })
             result["stale_live"] = parts["stale_live"]
+            # #26357 -- the proof the watch paid, rendered. `mode` says
+            # WHERE it came from: `live-probe` (the watch probed its own
+            # stale candidates), `replay` (a snapshot cannot prove a job
+            # state), `no-candidate` (nothing stale to probe).
+            result["job_less_stale"] = {
+                "mode": job_less_mode,
+                "ids": sorted(job_less_probe["ids"]),
+                "probed": job_less_probe["probed"],
+                "job_less": job_less_probe["job_less"],
+                "with_jobs": job_less_probe["with_jobs"],
+                "unknown": job_less_probe["unknown"],
+            }
             # Cheap diagnostic (no extra API call): the share of the live
             # queue carried by COMMENT- and REVIEW-triggered runs. Those
             # events create no PR leg of their own, so a queue padded with
