@@ -2,11 +2,13 @@
   family: Probas/Applications/Percolation
   python: MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets mesurent les composantes d'un tore fini sans solveur : networkx et scipy facilitent les calculs Python, tandis que le jumeau C# emploie la bibliothèque standard, un parcours en largeur, une régression et une interpolation explicites, et des figures SVG. Les mêmes tailles, probabilités et graines nominales sont utilisées."
+  bridge_verdict_reason: "Les carnets Python et C# mesurent les composantes d'un tore fini sans solveur : networkx et scipy facilitent les calculs Python, tandis que le jumeau C# emploie la bibliothèque standard, un parcours en largeur, une régression et une interpolation explicites, et des figures SVG. Les mêmes tailles, probabilités et graines nominales sont utilisées. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, networkx, numpy, scipy)."
   known_differences:
     - "Le générateur xorshift64* du jumeau C# diffère de NumPy PCG64 : les réalisations et statistiques sont distinctes. La moyenne de tau prime vaut 2.2860 en C# contre environ 2.201 en Python ; les deux mesures sont hors bande."
     - "Les bornes extrêmes des classes logarithmiques C# sont ramenées aux entiers exacts 2 et sMax, contrairement aux valeurs flottantes produites par numpy.logspace : une inclusion en bord peut différer."
     - "Les figures matplotlib sont remplacées par des SVG affichés via Formatter.Register ; les exercices restent des stubs exécutables."
     - "Les liens réciproques des jumeaux sont des références ; le jumeau C# contient des contrôles exécutables supplémentaires."
+    - "2026-12-23 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Percolation-03-Critique-Rust.ipynb, 23 cellules dont 10 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 14, 16, 20). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, networkx, numpy, scipy. conformité : 23 mesure(s) dans rust_conformance.d/percolation-03-critique.yaml. écarts et cellules non mesurées : c2: bannière d'environnement (versions) côté Python, non mesurée ; c14: figure côté Python, 5 ligne(s) de son texte mesurée(s) ; c16: figure côté Python, 7 ligne(s) de son texte mesurée(s) ; c20: figure côté Python, 6 ligne(s) de son texte mesurée(s)"

@@ -2,6 +2,17 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Rust.ipynb
+  # Ecarts de structure voulus entre Python et Rust. check_twin_alignment.py
+  # ne les tient pour declares que si le titre entier de la section ou le
+  # libelle de l'exercice est cite.
+  known_differences:
+    - "Ouverture : le jumeau Python commence par « Prérequis » puis « Introduction », le carnet Rust par « Objectifs d'apprentissage » et « Table des matières ». Le prérequis (GameTheory-15) et l'énoncé du problème figurent des deux côtés ; le Rust y ajoute les objectifs et le sommaire."
+    - "Jeu fusionné : « Du joueur au groupe : le jeu fusionné », « Définition » et « Pourquoi pas la somme des valeurs individuelles ? L'axiome G-SPB » côté Python ; les mêmes notions côté Rust sous « Le jeu fusionné et l'axiome G-SPB », « Fusionner un groupe en un mandataire » et « L'axiome G-SPB et le théorème 1 : un groupe, une voix »."
+    - "Propre au Rust : « L'organe : du module Python au Rust pur » (choix des crates et licences), « La même topologie dans petgraph, et l'état partagé explicite », « Exercices » (regroupés en fin de carnet, alors que le Python place chacun après la section concernée) et « Vérifiez votre compréhension » (corrigés repliés)."
+    - "Clôture : « Résumé » et « Lectures » côté Python, « À retenir » et « Pour aller plus loin » côté Rust."
+    - "Non porté en Rust : « Mesurer la profitabilité : arithmétique exacte et balayage seedé » et « Exercice 5 - Trouver l'instance où l'arrondi change la réponse ». Périmètre fixé par #29728 : le portage ne reprend ni le balayage seedé ni la recherche d'inversion d'arrondi, qui n'a pas d'objet dans un calcul exact en rationnels. Les deux contre-exemples publiés (-5/63 et -49/180) sont, eux, reproduits par la cellule « Code 4.1 » du Rust."
+    - "Exercice 1, même sujet sous deux libellés : « Unanimité d'une coalition partielle » (Python) et « Unanimité partielle : généraliser le théorème 1 » (Rust)."
+    - "Lectures de résultat : 14 côté Python, 13 côté Rust. Douze se correspondent ; les deux de la section non portée manquent au Rust, qui en ajoute une pour la section petgraph."
   measures:
     - id: phi_g_exemple_1
       description: "phi_g exact du binome (4, 5) via la formule directe (jeu fusionne)"
