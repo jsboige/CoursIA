@@ -18,18 +18,35 @@ depot amont). Cet organe rend mesurable ce qui est mesurable SANS Lean :
    (`scripts/lean/allow_axioms_nf185.txt`), avec exactement la meme
    normalisation que le gate `proof-integrity` (`normalize_axiom_name`).
 
-Ce que cet organe ne prouve PAS
+Ce que le mode par defaut ne prouve PAS
 --------------------------------
 
 Il ne prouve pas que le rapport d'axiomes de l'amont est *fidele* : cela
-exige de compiler le paquet amont et de redemander `#print axioms` a Lean
-(volet « lac consommateur » du jalon 2). Il ne prouve pas non plus la
-correction du theoreme. Ce qu'il prouve : l'artefact telecharge est *celui*
+exige de compiler le paquet amont et de redemander `#print axioms` a Lean.
+C'est precisement ce que fait le mode `--build-log` (ci-dessous), adosse au
+lac consommateur `nf_bb_lean` : celui-ci compile les 268 modules amont et
+redemande les axiomes a Lean, au pin. Le mode par defaut ne prouve pas non
+plus la correction du theoreme. Ce qu'il prouve : l'artefact telecharge est *celui*
 que l'amont a publie (empreinte), son rapport est *coherent avec lui-meme*
 (comptes annonces = ancres listees), et il est *confrontable* a notre
 politique d'ancres. Un rapport d'axiomes recopie n'est pas une preuve
-d'axiomes : l'ecart entre ce que l'amont ecrit et ce que Lean repond reste
-a mesurer par un build.
+d'axiomes : l'ecart entre ce que l'amont ecrit et ce que Lean repond se
+mesure par un build, pas par une relecture.
+
+Mode `--build-log` : audit d'un build REEL
+------------------------------------------
+
+    python scripts/lean/audit_nf185_axioms.py --build-log <journal> [--json]
+
+Le journal est la sortie de `lake build` du lac `nf_bb_lean` (ou de la sonde
+`lake env lean --stdin` du gate `axiom_check_step.py`). L'organe en retire le
+prefixe de position (`info: chemin:l:c: `), reutilise le parseur
+`parse_print_axioms` et la confrontation `audit_declarations`, et exige la
+presence des declarations de `BUILD_EXPECTED` : un journal vide, tronque ou
+muet sur le theoreme est NON CONFORME, jamais « conforme par vacuite ». Ce
+mode est hors reseau ; il ne rejoue pas la compilation (c'est le role de
+`axiom_check_step.py`, qui re-execute les `#print axioms`), il audite ce
+qu'un build reel a effectivement repondu.
 
 Zero vendoring : rien n'est ecrit dans le depot. Tout est telecharge au pin
 (URL de commit, immuable) dans un cache hors depot (`--cache-dir`).
@@ -45,6 +62,9 @@ Usage
 
     # Rejeu sur un cache deja rempli (aucun reseau)
     python scripts/lean/audit_nf185_axioms.py --offline --cache-dir <dir>
+
+    # Audit d'un build REEL du lac consommateur (aucun reseau)
+    python scripts/lean/audit_nf185_axioms.py --build-log <journal>
 
 Codes de sortie
 ----------------
@@ -98,6 +118,16 @@ STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 # blanche qui ne veut plus rien dire.
 SCOPE_THEOREM = "theorem-axioms.txt"
 SCOPE_REPORTED = "AXIOMS.txt"
+
+# Declarations que le mode `--build-log` exige de retrouver dans le journal.
+# Ce sont les deux noms epingles par l'entree `nf-bb-185` de `ci_lakes.json`
+# (cle `axiom-declarations`) : le theoreme amont et le temoin du lac
+# consommateur. Une constante, pas une option libre : l'auditeur et le gate
+# doivent attendre les MEMES noms, sinon l'un prouve ce que l'autre ignore.
+BUILD_EXPECTED = (
+    "NFMachine185.halts_iff_nf_refutation",
+    "NfBb185.witness_halts_iff_nf_refutation",
+)
 
 
 def load_normalizer():
@@ -210,6 +240,15 @@ def parse_print_axioms(text: str) -> List[Tuple[str, List[str]]]:
             match = re.match(r"^'(?P<name>[^']+)'", line)
             current_name = match.group("name") if match else line.strip("'")
             current = []
+            if "does not depend on any axioms" in line:
+                # Second forme saine du verdict (lean_server.py, #29546) : la
+                # liste est VIDE et l'entree est fermee. La laisser ouverte
+                # ferait avaler a cette declaration les lignes suivantes du
+                # journal jusqu'au prochain `]` (mesure sur le journal reel du
+                # 22/12 : 20 faux « axiomes », tous des lignes de build).
+                entries.append((current_name, []))
+                current_name = None
+                continue
             body = ""
             if "depends on axioms:" in line:
                 body = line.split("depends on axioms:", 1)[1].strip()
@@ -457,7 +496,196 @@ def build_report(repo: str, rev: str, cache_dir: Optional[Path], offline: bool,
     }
 
 
+# En-tete d'un diagnostic Lean tel que Lake l'imprime dans un journal de build.
+# Mesure sur le journal reel du 22/12 :
+#   info: .lake/upstream/nf185/src/NF185Exact.lean:11:0: 'NFMachine185....' depends on axioms: [propext,
+#   info: NfBb185.lean:38:0: 'NfBb185.witness_halts_iff_nf_refutation' depends on axioms: [propext,
+# La severite peut etre qualifiee (`error(lean.unknownIdentifier):`,
+# lean_server.py #8694). Le chemin s'arrete au PREMIER `:<ligne>:<colonne>: ` :
+# le DERNIER `: ` de la ligne est celui de `axioms: [`, et une coupure par la
+# droite (`rpartition`) laissait la ligne entiere en place -- aucun verdict lu.
+_DIAGNOSTIC_HEAD_RE = re.compile(
+    r"^(?:info|warning|error)(?:\([^)]*\))?: "
+    r"(?P<path>.+?):(?P<line>\d+):(?P<col>\d+): (?P<message>.*)$"
+)
+
+# Les deux formes saines d'un verdict `#print axioms` (lean_server.py, #29546).
+_VERDICT_SHAPES = ("depends on axioms", "does not depend on any axioms")
+
+
+def strip_log_position(text: str) -> str:
+    """Retire l'en-tete de position des verdicts d'un journal de build.
+
+    Lake imprime les messages `#print axioms` sous la forme
+    `info: <chemin>:<ligne>:<col>: 'Nom' depends on axioms: [...]` ; les
+    lignes de suite d'une liste longue ne portent aucun en-tete. Le parseur
+    `parse_print_axioms` attend une ligne commencant par `'` : sans ce
+    retrait, aucun verdict d'un journal reel n'est lu.
+
+    Seul un message qui EST un verdict est depouille ; tout le reste (avertis-
+    sements, erreurs, lignes de progression) est rendu tel quel et ignore par
+    le parseur. Un message d'erreur commençant par une quote (`unknown
+    constant 'foo'`) n'ouvre donc jamais une entree.
+    """
+    out: List[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        match = _DIAGNOSTIC_HEAD_RE.match(line)
+        if match and any(shape in match.group("message") for shape in _VERDICT_SHAPES):
+            out.append(match.group("message"))
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+# Avertissement que Lean emet pour toute declaration utilisant `sorry`. C'est
+# la methode meme de l'amont (`replay.py` echoue sur ce texte) : elle couvre
+# aussi les declarations qu'aucun `#print axioms` ne nomme.
+SORRY_WARNING = "declaration uses 'sorry'"
+
+# Derniere ligne d'un `lake build` ayant reussi (`Build completed successfully
+# (3409 jobs).`, mesure du 22/12). Sans elle : build rouge ou journal tronque.
+BUILD_COMPLETED = "Build completed successfully"
+
+
+def _declaration_problems(entry: Dict[str, object]) -> List[str]:
+    """Problemes d'UNE declaration, prefixes par son nom."""
+    name = str(entry["declaration"])
+    out = [f"{name} : sorryAx present : {axiom}" for axiom in entry["sorryAx"]]  # type: ignore[index]
+    out += [f"{name} : ancre native_decide non whitelistee : {axiom}"
+            for axiom in entry["native_decide_non_whitelistees"]]  # type: ignore[index]
+    return out
+
+
+def build_report_from_log(log_text: str, allow: List[str], normalize,
+                          expected: List[str]) -> Dict[str, object]:
+    """Audite les verdicts `#print axioms` d'un build REEL du lac consommateur.
+
+    C'est le volet que `build_report` ne peut pas tenir : il lit le rapport
+    ENREGISTRE par l'amont, jamais ce que Lean repond sur CE build. Le journal
+    est celui de `lake build` du lac `nf_bb_lean` ; il est confronte a la meme
+    allow-list, avec la meme normalisation.
+
+    Quatre exigences, aucune ne pouvant passer par vacuite :
+
+    * le build s'est termine avec succes ;
+    * chaque declaration de `expected` a recu un verdict -- un journal vide,
+      tronque ou muet sur le theoreme est NON CONFORME ;
+    * les ancres `native_decide` de ces declarations sont whitelistees ;
+    * aucun `sorry` dans ce que le build a elabore : ni `sorryAx` dans un
+      quelconque verdict, ni avertissement `declaration uses 'sorry'`.
+
+    Les AUTRES declarations du journal (l'amont eparpille des `#print axioms`
+    dans ses modules) sont RAPPORTEES, non gatees sur leurs ancres :
+    elaborees sous leur `namespace`, elles impriment des ancres RELATIVES
+    (`unique_conditional_halt._native.native_decide.ax_1_1` pour
+    `P185.Source.unique_conditional_halt...`) ou privees mangelees
+    (`_private.<Module>.0.P185...`), que la normalisation du gate -- commune
+    aux deux cotes -- n'etend pas. Les gateer serait un faux rouge ; les
+    taire serait une liste blanche qui passe en force.
+    """
+    by_name: Dict[str, List[str]] = {}
+    contradictory: List[str] = []
+    # Un meme verdict peut etre imprime deux fois dans un journal (rejeu du
+    # journal cache d'un module) : la premiere occurrence fait foi.
+    for name, axioms in parse_print_axioms(strip_log_position(log_text)):
+        if name in by_name and by_name[name] != axioms:
+            contradictory.append(name)
+        by_name.setdefault(name, axioms)
+
+    missing = [f"declaration attendue absente du journal : {name}"
+               for name in expected if name not in by_name]
+    perimeter_audit = audit_declarations(
+        [(name, by_name[name]) for name in expected if name in by_name], allow, normalize)
+    perimeter_problems = missing + [
+        problem for entry in perimeter_audit for problem in _declaration_problems(entry)]
+
+    others_audit = audit_declarations(
+        [(name, axioms) for name, axioms in by_name.items() if name not in expected],
+        allow, normalize)
+    reported_problems: List[str] = []
+    other_sorry: List[str] = []
+    for entry in others_audit:
+        entry_problems = _declaration_problems(entry)
+        reported_problems.extend(entry_problems)
+        # Le sorry n'a aucune ambiguite de nom : il gate aussi hors perimetre.
+        other_sorry.extend(p for p in entry_problems if "sorryAx" in p)
+
+    sorry_warnings = sum(1 for line in log_text.splitlines() if SORRY_WARNING in line)
+    problems = list(perimeter_problems) + other_sorry
+    if not BUILD_COMPLETED in log_text:
+        problems.append("le journal ne porte pas la fin de build reussie "
+                        f"(`{BUILD_COMPLETED}`) : build rouge ou journal tronque")
+    if sorry_warnings:
+        problems.append(f"{sorry_warnings} avertissement(s) `{SORRY_WARNING}` dans le build")
+    if contradictory:
+        problems.append("verdicts contradictoires entre deux occurrences de : "
+                        + ", ".join(sorted(set(contradictory))))
+
+    return {
+        "source": "build-log",
+        "allow_count": len(allow),
+        "build_completed": BUILD_COMPLETED in log_text,
+        "sorry_warnings": sorry_warnings,
+        "perimetre": {
+            "expected": list(expected),
+            "declarations": perimeter_audit,
+            "problems": perimeter_problems,
+        },
+        "rapporte_hors_perimetre": {
+            "declarations": others_audit,
+            "problems": reported_problems,
+        },
+        "problems": problems,
+        "conforme": not problems,
+    }
+
+
+def _render_build_log(report: Dict[str, object]) -> str:
+    # Borne : le rapport machine (`--json`) porte la liste entiere.
+    REPORTED_SHOWN = 20
+    lines: List[str] = []
+    lines.append("=== Audit du build reel du lac nf_bb_lean (Greffe D, #27537) ===")
+    lines.append(f"Source     : journal de build ({report['source']})")
+    lines.append("Build      : "
+                 + ("termine avec succes" if report["build_completed"]
+                    else "PAS de marqueur de fin de build reussie"))  # type: ignore[index]
+    lines.append(f"Allow-list : {report['allow_count']} ancres")
+    lines.append(f"Sorry      : {report['sorry_warnings']} avertissement(s) `{SORRY_WARNING}`")  # type: ignore[index]
+    lines.append("")
+    perimetre = report["perimetre"]  # type: ignore[index]
+    lines.append("--- Perimetre (jalon 2) : verdicts `#print axioms` du build ---")
+    lines.append(f"  attendues : {', '.join(perimetre['expected'])}")
+    for entry in perimetre["declarations"]:
+        lines.append(f"  {entry['declaration']}")
+        lines.append(f"    total {entry['total']} | standard {len(entry['standard'])} | "
+                     f"native_decide {len(entry['native_decide'])}")
+        for axiom in entry["native_decide"]:
+            lines.append(f"      [nd] {axiom}")
+        for axiom in entry["native_decide_non_whitelistees"]:
+            lines.append(f"      [NON WHITELISTEE] {axiom}")
+    for problem in perimetre["problems"]:
+        lines.append(f"  PROBLEME : {problem}")
+    lines.append("")
+    hors = report["rapporte_hors_perimetre"]
+    declarations = hors["declarations"]
+    lines.append("--- Rapporte hors perimetre (non gate) : autres verdicts du journal ---")
+    lines.append(f"  {len(declarations)} declarations ; "
+                 f"{sum(1 for e in declarations if e['native_decide'])} avec ancre(s) native_decide ; "
+                 f"{sum(len(e['native_decide_non_whitelistees']) for e in declarations)} ancres "
+                 "non whitelistees (noms relatifs ou prives possibles)")
+    for problem in hors["problems"][:REPORTED_SHOWN]:
+        lines.append(f"  PROBLEME (rapporte) : {problem}")
+    if len(hors["problems"]) > REPORTED_SHOWN:
+        lines.append(f"  ... (+{len(hors['problems']) - REPORTED_SHOWN} autres, voir --json)")
+    lines.append("")
+    lines.append(f"VERDICT : {'CONFORME' if report['conforme'] else 'NON CONFORME'}")
+    return "\n".join(lines)
+
+
 def render_text(report: Dict[str, object]) -> str:
+    if report.get("source") == "build-log":
+        return _render_build_log(report)
     lines: List[str] = []
     upstream = report["upstream"]  # type: ignore[index]
     archive = report["archive"]  # type: ignore[index]
@@ -498,6 +726,31 @@ def render_text(report: Dict[str, object]) -> str:
     return "\n".join(lines)
 
 
+def _main_build_log(args: argparse.Namespace) -> int:
+    """Mode `--build-log` : audit d'une sortie de build, hors reseau."""
+    normalize = load_normalizer()
+    parse_allow = load_allow_parser()
+    allow_path = Path(args.allow)
+    if not allow_path.is_absolute():
+        allow_path = REPO_ROOT / allow_path
+    log_path = Path(args.build_log)
+    try:
+        allow = parse_allow(f"@{allow_path.as_posix()}", REPO_ROOT)
+        log_text = log_path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError as exc:
+        print(f"ERREUR OUTIL : {exc}", file=sys.stderr)
+        return 2
+    except SystemExit as exc:  # parse_allow fail-closed
+        print(f"ERREUR OUTIL : {exc}", file=sys.stderr)
+        return 2
+    report = build_report_from_log(log_text, allow, normalize, list(BUILD_EXPECTED))
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(render_text(report))
+    return 0 if report["conforme"] else 1
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=UPSTREAM_REPO)
@@ -506,7 +759,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--build-log", default=None,
+                        help="journal d'un build REEL du lac nf_bb_lean "
+                             "(sortie de `lake build` ou de la sonde du gate) : "
+                             "audit de ses `#print axioms`, sans reseau. "
+                             "Les declarations attendues doivent y figurer")
     args = parser.parse_args(argv)
+
+    if args.build_log is not None:
+        return _main_build_log(args)
 
     cache_dir = Path(args.cache_dir) if args.cache_dir else None
     allow_path = Path(args.allow)
