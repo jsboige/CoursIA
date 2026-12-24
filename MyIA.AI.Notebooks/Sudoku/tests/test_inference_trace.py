@@ -1228,6 +1228,31 @@ def test_unique_rectangle_type4_needs_one_confined_unit(
         assert support(step.rule, step.premises, before) == 4
 
 
+def test_unique_rectangle_type4_ignores_a_fixed_cell_that_carries_the_value() -> None:
+    """Type 4 : la condition qui manquait.
+
+    Dans l'unite qui porte les deux coins laches, la valeur ``v`` doit n'avoir
+    d'autre place qu'en eux, et elle ne doit pas y etre deja placee. Ici
+    ``(0, 2)`` porte ``1``, fixee : la valeur ``1`` est placee dans la ligne
+    *et* dans le bloc des deux coins laches. L'echange ``a`` <-> ``b`` ne
+    donnerait alors plus une seconde solution, et l'elimination de ``2``
+    serait fausse : la regle ne doit pas eliminer ``2`` des coins laches. La
+    lecture inverse (``v = 2``) reste applicable : elle elimine ``1``.
+
+    L'etat est synthetique -- une valeur placee reste candidate ailleurs
+    dans sa ligne -- : c'est ce qui rend la condition observable, puisque le
+    solveur reel taille toujours les candidats par les valeurs placees.
+    """
+    solver = _lot5_motif([(1, list(_RECT)), (2, list(_RECT)), (3, [_A]), (4, [_C])],
+                         [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2})])
+    solver.grid[0][2] = 1
+    step = solver._unique_rectangle()
+    assert step is not None, "la lecture inverse (v = 2) doit rester applicable"
+    assert step.eliminations == [(0, 0, 1), (0, 1, 1)], "2 ne doit pas etre elimine"
+    assert 2 in solver.cands[0][0], "2 reste candidat du coin lache"
+    assert 2 in solver.cands[0][1], "2 reste candidat du coin lache"
+
+
 def test_unique_rectangle_type6_silent_when_a_value_escapes_the_lines() -> None:
     # 1 en (0,7) puis 2 en (0,8) : hors des deux lignes et des deux colonnes
     # du rectangle, a chaque lecture.
