@@ -11,8 +11,9 @@ open Lake DSL
 -- Les modules sont deplaces tels quels (git mv, aucun contenu modifie) :
 -- les noms d'import RepeatedGames.* et ProgramGames.* sont inchanges.
 --
--- Compte de sorry : 2 declarations distinctes, toutes dans RepeatedGames
--- (folk_theorem_discounted, STRETCH hors scope, FR + sibling EN) ; aucun dans
+-- Compte de sorry : 2 declarations distinctes, toutes dans RepeatedGames,
+-- FR + sibling EN : folk_theorem_discounted (Folk.lean, STRETCH hors scope)
+-- et panel_partial_coop_tendsto (Panel.lean, ancre declaree) ; aucun dans
 -- ProgramGames. Mathlib au meme pin que le hub d'origine (db584cd6).
 
 package «dynamics_lean» where

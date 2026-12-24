@@ -127,8 +127,8 @@ consomme). Il porte les jeux répétés et les jeux de programmes des carnets `D
 
 | Groupe de modules | sorry | Contenu |
 |--------------|-------|---------|
-| `RepeatedGames/` (4 FR + 4 `_en`) | 2 (1 stretch, 1 ancre déclarée) | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` / `folk_theorem_boundary` portent 1 sorry stretch (#4880) |
-| `ProgramGames/` (3 FR + 3 `_en`) | 0 | équilibre en programmes borné (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184) : noyau L1 `outcome_probeBot_probeBot` / `programNash_probeBot_probeBot` / `probeBot_unexploitable_in_family` / `probeBot_exploited_by_exploiterBot` ; agents à budget explicite (`Bounded.lean`) ; FairBot par le théorème de Löb (`FairBot.lean`, `fairBot_fairBot_cooperation`) (grain #15176) |
+| `RepeatedGames/` (6 FR + 6 `_en`) | 2 (1 stretch, 1 ancre déclarée) | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` / `folk_theorem_boundary` portent 1 sorry stretch (#4880) ; `panel_partial_coop_tendsto` porte 1 sorry d'ancre déclarée (`Panel.lean`, preuve de référence dans le fil de la PR #24730) |
+| `ProgramGames/` (4 FR + 4 `_en`) | 0 | équilibre en programmes borné (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184) : noyau L1 `outcome_probeBot_probeBot` / `programNash_probeBot_probeBot` / `probeBot_unexploitable_in_family` / `probeBot_exploited_by_exploiterBot` ; agents à budget explicite (`Bounded.lean`) ; FairBot par le théorème de Löb (`FairBot.lean`, `fairBot_fairBot_cooperation`) (grain #15176) ; cadre de Kripke et lemme de Payor (`Payor.lean`) |
 
 **Compilation** : `lake build` en CI (`lean-ci-matrix.yml`, clé `dynamics`).
 
