@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "generated_from": "42aca5df6837f5d13535d1aff7e86f867ee1da6c",
+  "generated_from": "067b02b2355fb90d37daf09793fc56924a2083f7",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 25726,
-    "notebooks": 2867,
+    "tracked_files": 26263,
+    "notebooks": 2944,
     "dependency_files": 62,
     "curriculum_dependency_files": 54,
     "infra_dependency_files": 8,
-    "groups": 309,
+    "groups": 310,
     "series": 13,
     "included": 81,
     "conflicts": 58,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 48
+        "rust": 55
       },
-      "notebook_count": 182,
+      "notebook_count": 189,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -786,9 +786,9 @@
         ".net-csharp": 3,
         "lean4-wsl": 2,
         "python3": 4,
-        "rust": 3
+        "rust": 4
       },
-      "notebook_count": 12,
+      "notebook_count": 13,
       "dependency_files": [],
       "package_count": 25,
       "requires_python": "",
@@ -1400,6 +1400,110 @@
       ]
     },
     {
+      "group": "MyIA.AI.Notebooks/GenAI/AgentFramework",
+      "series": "GenAI",
+      "subseries": "AgentFramework",
+      "kernel_families": [
+        ".NET",
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        ".net-csharp": 1,
+        "python3": 1
+      },
+      "notebook_count": 2,
+      "dependency_files": [],
+      "package_count": 80,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 1,
+        "network_services": [],
+        "local_endpoints": [
+          "127.0.0.1:5002"
+        ],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "exclu",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), bitsandbytes, torchaudio, torchvision)"
+        }
+      ],
+      "gaps": [],
+      "packages": [
+        "accelerate",
+        "aiohttp",
+        "anthropic",
+        "anyio",
+        "asyncio-throttle",
+        "audiocraft",
+        "audioop-lts",
+        "av",
+        "bark",
+        "basicsr",
+        "bcrypt",
+        "beautifulsoup4",
+        "bitsandbytes",
+        "datasets",
+        "decord",
+        "demucs",
+        "diffusers",
+        "elevenlabs",
+        "faster-whisper",
+        "ffmpeg-python",
+        "groundingdino-py",
+        "httpcore",
+        "httpx",
+        "huggingface-hub",
+        "imageio",
+        "imageio-ffmpeg",
+        "ipywidgets",
+        "jaxtyping",
+        "jupyter",
+        "jupyter-ui-poll",
+        "librosa",
+        "lxml",
+        "matplotlib",
+        "moviepy",
+        "numpy",
+        "openai",
+        "opencv-python",
+        "pandas",
+        "pillow",
+        "pillow-heif",
+        "pyarrow",
+        "pydub",
+        "python-dotenv",
+        "qwen-vl-utils",
+        "realesrgan",
+        "requests",
+        "resemblyzer",
+        "safetensors",
+        "scikit-learn",
+        "scipy",
+        "semantic-kernel",
+        "sentencepiece",
+        "soundfile",
+        "tiktoken",
+        "torch",
+        "torchaudio",
+        "torchvision",
+        "tqdm",
+        "transformers",
+        "websockets"
+      ]
+    },
+    {
       "group": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation",
       "series": "GenAI",
       "subseries": "Audio",
@@ -1936,9 +2040,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 6
+        "python3": 7
       },
-      "notebook_count": 6,
+      "notebook_count": 7,
       "dependency_files": [],
       "package_count": 80,
       "requires_python": "",
@@ -3510,8 +3614,8 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
           "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb"
         ],
         "api_key_count": 6,
@@ -3862,8 +3966,8 @@
       "series": "GenAI",
       "subseries": "Image",
       "kernel_families": [
-        "Python",
         ".NET",
+        "Python",
         "autre"
       ],
       "kernel_families_source": "direct",
@@ -7218,10 +7322,9 @@
       "needs": {
         "gpu": false,
         "gpu_notebooks": [],
-        "api_key_count": 4,
+        "api_key_count": 3,
         "network_services": [],
         "local_endpoints": [
-          "127.0.0.1:5002",
           "127.0.0.1:7433",
           "localhost:18888",
           "localhost:4317",
@@ -9442,9 +9545,9 @@
         "coursia-ml-training": 5,
         "lean4-wsl": 3,
         "python3": 32,
-        "rust": 6
+        "rust": 9
       },
-      "notebook_count": 61,
+      "notebook_count": 64,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt"
       ],
@@ -9519,10 +9622,10 @@
       "kernelspecs": {
         ".net-csharp": 5,
         "coursia-ml-training": 6,
-        "python3": 23,
+        "python3": 24,
         "python3-coursia2": 1
       },
-      "notebook_count": 35,
+      "notebook_count": 36,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -10569,9 +10672,9 @@
       "kernelspecs": {
         ".net-csharp": 9,
         "coursia-ml-training": 3,
-        "python3": 9
+        "python3": 10
       },
-      "notebook_count": 21,
+      "notebook_count": 22,
       "dependency_files": [
         "MyIA.AI.Notebooks/NLP/requirements.txt"
       ],
@@ -10594,7 +10697,9 @@
       "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [],
-      "gaps": [],
+      "gaps": [
+        "torch"
+      ],
       "packages": [
         "hmmlearn",
         "ipykernel",
@@ -10725,14 +10830,16 @@
       "subseries": "Applications",
       "kernel_families": [
         "Python",
-        ".NET"
+        ".NET",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 5
+        "python3": 5,
+        "rust": 1
       },
-      "notebook_count": 7,
+      "notebook_count": 8,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -10787,14 +10894,16 @@
       "subseries": "Applications",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 2
+        "python3": 2,
+        "rust": 1
       },
-      "notebook_count": 3,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -10850,15 +10959,17 @@
       "kernel_families": [
         ".NET",
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 4,
         "lean4-wsl-perc": 2,
-        "python3": 6
+        "python3": 6,
+        "rust": 2
       },
-      "notebook_count": 12,
+      "notebook_count": 14,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -10913,15 +11024,17 @@
       "subseries": "Causalite",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 3,
         "coursia-ml-training": 4,
-        "python3": 9
+        "python3": 9,
+        "rust": 1
       },
-      "notebook_count": 16,
+      "notebook_count": 17,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -11188,15 +11301,17 @@
       "kernel_families": [
         "Python",
         ".NET",
-        "autre"
+        "autre",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
         "arviz110": 3,
-        "python3": 7
+        "python3": 7,
+        "rust": 1
       },
-      "notebook_count": 12,
+      "notebook_count": 13,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -11253,14 +11368,16 @@
       "subseries": "Fondations",
       "kernel_families": [
         ".NET",
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 3
+        "python3": 3,
+        "rust": 2
       },
-      "notebook_count": 5,
+      "notebook_count": 7,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -11579,8 +11696,8 @@
       "kernel_families": [
         ".NET",
         "Python",
-        "autre",
-        "Rust"
+        "Rust",
+        "autre"
       ],
       "kernel_families_source": "herite",
       "kernelspecs": {},
@@ -11863,15 +11980,17 @@
       "series": "QuantConnect",
       "subseries": "Python",
       "kernel_families": [
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         "coursia-py313-argu": 1,
         "python3": 72,
-        "python3-coursia2": 1
+        "python3-coursia2": 1,
+        "rust": 5
       },
-      "notebook_count": 74,
+      "notebook_count": 79,
       "dependency_files": [],
       "package_count": 49,
       "requires_python": "",
@@ -19986,14 +20105,16 @@
       "series": "QuantConnect",
       "subseries": "research",
       "kernel_families": [
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         "coursia-ml-training": 1,
-        "python3": 26
+        "python3": 26,
+        "rust": 1
       },
-      "notebook_count": 27,
+      "notebook_count": 28,
       "dependency_files": [],
       "package_count": 49,
       "requires_python": "",
@@ -20105,10 +20226,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 4,
-        "rust": 2
+        "python3": 5,
+        "rust": 3
       },
-      "notebook_count": 8,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20179,10 +20300,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 5,
+        "python3": 6,
         "rust": 1
       },
-      "notebook_count": 6,
+      "notebook_count": 7,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20300,9 +20421,9 @@
       "kernelspecs": {
         ".net-csharp": 1,
         "python3": 3,
-        "rust": 1
+        "rust": 3
       },
-      "notebook_count": 5,
+      "notebook_count": 7,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20443,9 +20564,9 @@
       "kernelspecs": {
         ".net-csharp": 3,
         "python3": 4,
-        "rust": 3
+        "rust": 4
       },
-      "notebook_count": 10,
+      "notebook_count": 11,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20498,9 +20619,9 @@
         "coursia-ml-training": 2,
         "coursia-py313": 1,
         "python3": 44,
-        "rust": 22
+        "rust": 31
       },
-      "notebook_count": 108,
+      "notebook_count": 117,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20559,9 +20680,9 @@
         ".net-csharp": 12,
         "lean4-wsl": 1,
         "python3": 20,
-        "rust": 10
+        "rust": 11
       },
-      "notebook_count": 43,
+      "notebook_count": 44,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20730,11 +20851,11 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 3,
-        "python3": 4,
-        "rust": 1
+        ".net-csharp": 4,
+        "python3": 5,
+        "rust": 2
       },
-      "notebook_count": 8,
+      "notebook_count": 11,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21018,14 +21139,16 @@
       "subseries": "Mathematiques",
       "kernel_families": [
         "Python",
+        "Rust",
         "autre"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         "lean4-wsl": 1,
-        "python3": 7
+        "python3": 7,
+        "rust": 2
       },
-      "notebook_count": 8,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21058,9 +21181,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "python3": 2,
-        "rust": 1
+        "rust": 2
       },
-      "notebook_count": 3,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21087,13 +21210,15 @@
       "series": "SciencesCalcul",
       "subseries": "Mathematiques",
       "kernel_families": [
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 20
+        "python3": 20,
+        "rust": 7
       },
-      "notebook_count": 20,
+      "notebook_count": 27,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21276,9 +21401,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 4,
-        "python3": 4
+        "python3": 5
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21389,9 +21514,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 7
+        "python3": 9
       },
-      "notebook_count": 7,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21497,9 +21622,9 @@
         ".net-csharp": 33,
         "lean4-wsl": 1,
         "python3": 33,
-        "rust": 14
+        "rust": 16
       },
-      "notebook_count": 81,
+      "notebook_count": 83,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -21787,9 +21912,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 10,
-        "rust": 6
+        "rust": 7
       },
-      "notebook_count": 16,
+      "notebook_count": 17,
       "dependency_files": [],
       "package_count": 27,
       "requires_python": "",
@@ -21982,10 +22107,10 @@
       "kernelspecs": {
         ".net-csharp": 22,
         "lean4-wsl": 1,
-        "python3": 24,
-        "rust": 17
+        "python3": 25,
+        "rust": 18
       },
-      "notebook_count": 64,
+      "notebook_count": 66,
       "dependency_files": [
         "MyIA.AI.Notebooks/Sudoku/requirements.txt"
       ],
@@ -22009,11 +22134,11 @@
           "MyIA.AI.Notebooks/Sudoku/dlx_certificates.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/generate_certified_corpus.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py",
+          "MyIA.AI.Notebooks/Sudoku/scripts/recipe_evolution.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_kernel.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_language.py",
           "MyIA.AI.Notebooks/Sudoku/scripts/recipe_search.py",
-          "MyIA.AI.Notebooks/Sudoku/scripts/recipe_trace_bridge.py",
-          "MyIA.AI.Notebooks/Sudoku/scripts/trace_document.py"
+          "MyIA.AI.Notebooks/Sudoku/scripts/recipe_trace_bridge.py"
         ]
       },
       "verdict": "exclu",
@@ -22108,9 +22233,10 @@
         ".net-csharp": 14,
         "coursia-argumentanalysis": 36,
         "python3": 3,
-        "rust": 14
+        "python3-wsl": 1,
+        "rust": 15
       },
-      "notebook_count": 67,
+      "notebook_count": 69,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -22195,9 +22321,9 @@
         ".net-csharp": 1,
         "coursia-argumentanalysis": 5,
         "python3": 1,
-        "rust": 1
+        "rust": 2
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 21,
       "requires_python": "",
@@ -23455,9 +23581,9 @@
       "kernelspecs": {
         ".net-csharp": 24,
         "python3": 26,
-        "rust": 9
+        "rust": 14
       },
-      "notebook_count": 59,
+      "notebook_count": 64,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt"
       ],
@@ -23597,9 +23723,9 @@
       "kernelspecs": {
         ".net-csharp": 16,
         "python3": 24,
-        "rust": 10
+        "rust": 12
       },
-      "notebook_count": 50,
+      "notebook_count": 52,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt"
       ],
@@ -24642,7 +24768,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.30.0",
@@ -24651,7 +24777,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=1.0.0",
@@ -24704,7 +24830,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.25.0",
@@ -24737,7 +24863,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio-audiocraft.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=1.3.0",
@@ -24746,7 +24872,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 134
+          "occurrences": 136
         }
       ],
       "resolution": {
@@ -24804,7 +24930,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.43.0",
@@ -24813,7 +24939,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.44.0",
@@ -24946,7 +25072,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=3.0.0",
@@ -24988,7 +25114,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=4.0.1",
@@ -24997,7 +25123,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -25021,7 +25147,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.30.0",
@@ -25030,7 +25156,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -25087,7 +25213,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=1.0.0",
@@ -25096,7 +25222,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -25274,7 +25400,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GameTheory/requirements.txt",
           "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
-          "occurrences": 168
+          "occurrences": 169
         },
         {
           "spec": ">=8.1",
@@ -25512,7 +25638,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 134
+          "occurrences": 136
         }
       ],
       "resolution": {
@@ -25721,7 +25847,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 161
+          "occurrences": 162
         },
         {
           "spec": ">=1.55,<3",
@@ -25897,7 +26023,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=25",
@@ -26015,7 +26141,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.25.1",
@@ -26024,7 +26150,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -26178,7 +26304,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=0.0.8",
@@ -26187,7 +26313,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -26403,7 +26529,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-audio.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=1.13",
@@ -26446,7 +26572,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=1.39",
@@ -26705,7 +26831,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         }
       ],
       "resolution": {
@@ -26739,7 +26865,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 161
+          "occurrences": 162
         }
       ],
       "resolution": {
@@ -26766,7 +26892,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=4.37.0",
@@ -26784,7 +26910,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GenAI/requirements-video.txt",
           "series": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment",
-          "occurrences": 67
+          "occurrences": 68
         },
         {
           "spec": ">=5.12",
@@ -28761,9 +28887,9 @@
     },
     {
       "package": "rustuna",
-      "version": "",
+      "version": "0.3.1",
       "specs": [
-        ">=0.1.0"
+        "==0.3.1"
       ],
       "groups": [
         "MyIA.AI.Notebooks/Search/Part2-CSP",
