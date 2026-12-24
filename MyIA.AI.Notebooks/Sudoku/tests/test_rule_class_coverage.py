@@ -157,5 +157,15 @@ def test_lake_states_are_sorted_simplest_first() -> None:
     keys = [(etat["cases_vides"], etat["candidats"]) for etat in out["lake"]["etats"]]
     assert keys == sorted(keys)
     assert out["lake"]["etats_arretes"] == len(keys)
+    # Une grille resolue peut aussi avoir une trace refusee : les deux comptes
+    # ne sont pas necessairement disjoints.
     assert out["lake"]["resolues"] + out["lake"]["traces_refusees"] + len(keys) \
-        + out["lake"]["non_arretes"] == out["grids"]["distinctes"]
+        + out["lake"]["non_arretes"] >= out["grids"]["distinctes"]
+    for limit in (-1, 0, 1, len(keys) + 1):
+        markdown = rcc.render_markdown(out, n_temoins=limit)
+        shown = min(max(limit, 0), len(keys))
+        heading = "Etats arretes les plus simples"
+        if shown:
+            assert f"{heading} ({shown} premiers sur {len(keys)})" in markdown
+        else:
+            assert heading not in markdown
