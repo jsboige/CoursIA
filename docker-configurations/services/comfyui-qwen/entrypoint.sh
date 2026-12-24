@@ -171,7 +171,7 @@ else
     echo "ComfyUI_QwenImageWanBridge deja present"
 fi
 
-# 3. ComfyUI-GGUF (Support modeles GGUF - optionnel)
+# 3. ComfyUI-GGUF (chargeur GGUF, requis par l'edition Qwen-Image-Edit-2511)
 GGUF_DIR="custom_nodes/ComfyUI-GGUF"
 if [ ! -d "$GGUF_DIR" ]; then
     echo "Installation de ComfyUI-GGUF (optionnel)..."

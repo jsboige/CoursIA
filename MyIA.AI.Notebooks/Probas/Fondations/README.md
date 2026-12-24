@@ -18,6 +18,7 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 |---|---|---|---|---|
 | Sommes indépendantes | [Python](Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) · [C#](Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb) | Comparer une fonction de répartition empirique à la gaussienne par leur écart maximal, puis changer la loi des termes de la somme. | Licence | Que devient la normalisation si la variance est infinie ? |
 | Tirages dépendants | [Python](Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) · [C#](Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb) | Construire un pas d'acceptation de Metropolis–Hastings et un échantillonneur de Gibbs ; mesurer corrélation et taille effective d'échantillon. | Licence avancée | Pourquoi plusieurs chaînes sont-elles nécessaires ? |
+| Cohérence des probabilités | [Python](Probas-03-Coherence-Pari-Hollandais-Python.ipynb) | Traduire une probabilité en prix de pari, tester la cohérence d'une petite table de croyances et construire un portefeuille à perte certaine lorsque l'additivité est violée (pari hollandais). | Licence | Que se passe-t-il si les cotes ne sont pas fixes mais dépendent du montant parié ? |
 
 ## Approfondissements — master
 
@@ -29,4 +30,4 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 
 Les noyaux sont `python3` et `.net-csharp` ; les versions C# épinglent `MathNet.Numerics 5.0.0`. Voir les [dépendances Python](../requirements.txt) et le [guide des noyaux](../../../docs/reference/kernels-runtime.md).
 
-Pour distinguer convergence en loi et concentration en grande dimension, poursuivre avec [Concentration de la mesure](../Applications/Probas-KLS-Concentration.ipynb). Le [projet de synthèse sur la percolation](../Probas-Capstone-Percolation-Bayesienne-Python.ipynb) réutilise Metropolis sur une cible dont on cherche cette fois à apprendre les paramètres.
+Pour distinguer convergence en loi et concentration en grande dimension, poursuivre avec [Concentration de la mesure](../Applications/KLS-01-Concentration-Python.ipynb). Le [projet de synthèse sur la percolation](../Probas-Capstone-Percolation-Bayesienne-Python.ipynb) réutilise Metropolis sur une cible dont on cherche cette fois à apprendre les paramètres.

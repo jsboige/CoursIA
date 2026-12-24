@@ -34,7 +34,7 @@ ZONOS3-Mini n'est pas un modele de ce compose : il vit dans
 est « a la demande » (`restart: "no"` — le runtime ne sait pas mettre le modele en veille,
 donc le conteneur ne reside que le temps qu'on le laisse tourner).
 
-La passerelle l'atteint par le **port publie sur la boucle locale de l'hote**, et non par
+La passerelle l'atteint par un **port publie sur l'hote**, et non par
 son reseau : le rendre membre de `tts-network` lierait sa resurrection a la presence du
 projet compose de la passerelle.
 
@@ -43,13 +43,26 @@ projet compose de la passerelle.
 | `ZONOS3_SERVICE_URL` | `http://host.docker.internal:1919` | URL du service, vue depuis le conteneur de la passerelle |
 | `ZONOS3_ACCESS_TOKEN` | vide | Jeton du service, presente par la route quand il est arme |
 
-Sur un hote Linux, ajouter au service de passerelle
-`extra_hosts: ["host.docker.internal:host-gateway"]`.
+Sous Docker Engine (Linux), `host.docker.internal` n'existe pas de lui-meme et le port
+publie sur la boucle locale n'est pas joignable d'un conteneur. Demarrer la passerelle
+avec sa surcharge :
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose-linux.yml up -d
+```
+
+et ZONOS3 avec la sienne : section « Demarrage » de
+[`../tts-zonos3/README.md`](../tts-zonos3/README.md). Docker Desktop n'a besoin d'aucune
+des deux.
 
 **Mesure d'atteinte (2026-11-30, depuis le conteneur de la passerelle)** : TCP
 `host.docker.internal:1919` joignable, `GET /v2/health` -> 200 `{"status":"ok"}`,
 `GET /v2/speakers` -> 27 voix, `POST /v2/generate` -> 200 `audio/wav` (52 964 octets) avec
 l'en-tete `X-Seed: 42`.
+
+**Sous Docker Engine (2026-12-22, images de remplacement, sans le vrai service)** : sans
+surcharge, `no such host` ; avec celle de la passerelle seule, `connection refused` ; avec
+les deux, 200.
 
 **Deux reglages que la route impose, et qui ne sont pas des commodites :**
 
@@ -61,7 +74,8 @@ l'en-tete `X-Seed: 42`.
   ZONOS3 ; sans lui, l'appelant ne peut pas rejouer une synthese a l'identique.
 
 Le service doit tourner avant l'appel (`docker compose -f ../tts-zonos3/docker-compose.yml up -d`,
-`ZONOS3_MODELS_PATH` obligatoire — cf. le README du service). Amont injoignable, la
+`ZONOS3_MODELS_PATH` obligatoire — cf. le README du service ; sous Linux, ajouter
+`-f ../tts-zonos3/docker-compose-linux.yml`). Amont injoignable, la
 passerelle rend `503 Service unavailable` (chemin `httpx.RequestError` de `proxy_request`).
 
 ## Models
@@ -98,15 +112,22 @@ passerelle rend `503 Service unavailable` (chemin `httpx.RequestError` de `proxy
    QWEN_GPU_ID=1
    ```
 
+**Sous Linux**, avant le premier demarrage, creer le dossier monte (sinon Docker le cree
+au nom de root) et le donner a l'uid 1000 des conteneurs, depuis ce dossier :
+
+```bash
+mkdir -p models && sudo chown 1000:1000 models
+```
+
 3. **Start services**:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 4. **Check status**:
    ```bash
-   docker-compose ps
-   docker-compose logs -f
+   docker compose ps
+   docker compose logs -f
    ```
 
 ## Usage Examples
@@ -217,22 +238,22 @@ nvidia-smi
 
 ### View Logs
 ```bash
-docker-compose logs -f tts-gateway
-docker-compose logs -f tts-kokoro
-docker-compose logs -f tts-tada
-docker-compose logs -f tts-qwen
+docker compose logs -f tts-gateway
+docker compose logs -f tts-kokoro
+docker compose logs -f tts-tada
+docker compose logs -f tts-qwen
 ```
 
 ### Restart Services
 ```bash
-docker-compose restart tts-gateway
-docker-compose restart tts-tada
-docker-compose restart tts-qwen
+docker compose restart tts-gateway
+docker compose restart tts-tada
+docker compose restart tts-qwen
 ```
 
 ### Rebuild Services
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ## Integration with Notebooks

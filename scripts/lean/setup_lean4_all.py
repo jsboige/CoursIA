@@ -15,6 +15,10 @@ Usage:
     python scripts/lean/setup_lean4_all.py --register    # Step 2 only
     python scripts/lean/setup_lean4_all.py --validate    # Step 3 only
     python scripts/lean/setup_lean4_all.py --check-wrapper  # Check kernel.json wrapper
+
+Linux / macOS: the WSL and PowerShell steps do not apply. The install modes
+only name the native installer (GameTheory/scripts/setup_lean4_native.sh) and
+exit with code 2; --validate runs its read-only --check.
 """
 
 import argparse
@@ -262,6 +266,32 @@ def check_wrapper_registration():
     return status == "ok"
 
 
+#: Systemes ou les etapes WSL et PowerShell n'ont pas d'objet.
+_NATIVE_PLATFORMS = ("linux", "darwin")
+#: Code de sortie : l'installation demandee n'a pas ete faite par cet outil.
+EXIT_USE_NATIVE = 2
+
+
+def run_native(validate: bool) -> int:
+    """Linux / macOS : renvoyer vers le parcours natif.
+
+    L'installation n'est pas lancee ici : elle change la toolchain Lean par
+    defaut et le .bashrc. Seule la verification (``--check``) l'est, car elle
+    n'installe rien.
+    """
+    script = GT_SCRIPTS / "setup_lean4_native.sh"
+    if validate:
+        print(f"Les etapes WSL ne concernent pas ce systeme : "
+              f"verification native par bash {script} --check", flush=True)
+        return subprocess.run(
+            ["bash", str(script), "--check"], cwd=str(REPO_ROOT)
+        ).returncode
+    print(f"Les etapes WSL et PowerShell ne concernent pas ce systeme : "
+          f"rien n'a ete installe, lancez bash {script} "
+          f"(puis --check pour verifier).")
+    return EXIT_USE_NATIVE
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Lean 4 kernel setup orchestrator (single entry point)"
@@ -274,6 +304,10 @@ def main():
     group.add_argument("--validate", action="store_true", help="Validation only (step 3)")
     group.add_argument("--check-wrapper", action="store_true", help="Check kernel.json wrapper")
     args = parser.parse_args()
+
+    # --check-wrapper lit seulement des kernel.json : il vaut partout.
+    if sys.platform.startswith(_NATIVE_PLATFORMS) and not args.check_wrapper:
+        sys.exit(run_native(args.validate))
 
     global WSL_DISTRO
     WSL_DISTRO = args.distro or _detect_wsl_distro()

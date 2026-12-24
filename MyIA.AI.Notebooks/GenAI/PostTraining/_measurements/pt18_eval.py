@@ -7,7 +7,8 @@ loss of the reported distribution. The idx is the eval-item index, so losses
 are pairable across arms seed-by-seed (same items, same order).
 
 Usage: python pt18_eval.py <arm> <seed>   (or --all for every complete run)
-Writes D:/dev/pt18_runs/<arm>_seed<seed>/predictions.jsonl
+Writes <RUNS_DIR>/<arm>_seed<seed>/predictions.jsonl
+RUNS_DIR: see pt_runs_dirs.py (env PT18_RUNS_DIR).
 """
 import argparse
 import json
@@ -21,9 +22,11 @@ from laya.common import build_model
 from safetensors.torch import load_file
 from transformers import AutoTokenizer
 
+from pt_runs_dirs import pt18_runs_dir
+
 MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"
-RUNS_DIR = "D:/dev/pt18_runs"
+RUNS_DIR = pt18_runs_dir()
 
 
 def eval_run(arm, seed, device, tag=""):

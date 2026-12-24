@@ -212,7 +212,9 @@ def test_no_backtracking_unsolved_is_stalled():
 def test_coverage_rows_keep_solved_and_unsolved():
     # Figer la frontiere historique des 29 regles : la nouvelle regle resout
     # maintenant toutes les grilles moyennes, sans invalider ce temoin.
-    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=InferenceSolver.RULE_ORDER[:-1])
+    historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER
+                             if rule not in {"xor_coloring", "aic"})
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=historical_rules)
     assert len(rows) == 10
     # temoins des deux classes conserves
     solved = [r for r in rows if r.solved_by_inference]
@@ -927,6 +929,56 @@ def test_xy_chain_requires_bivalue_cells() -> None:
     solver.cands[1][1] = {3, 4, 9}      # un maillon a trois candidats
     assert solver._xy_chain() is None
     assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
+
+
+def _aic_motif() -> InferenceSolver:
+    solver = _blank_solver()
+    for r in range(9):
+        for c in range(9):
+            solver.cands[r][c] = set(range(3, 10))
+    for r, c, value in [(0, 0, 1), (0, 4, 1), (0, 4, 2),
+                        (4, 4, 2), (4, 1, 2), (1, 1, 1),
+                        (4, 7, 2), (2, 2, 1), (8, 1, 1)]:
+        solver.cands[r][c].add(value)
+    solver.cands[4][1] = {1, 2}
+    return solver
+
+
+def test_aic_chaine_mixte_elimine_un_candidat() -> None:
+    solver = _aic_motif()
+    # Les liens faibles intermediaires ne sont pas tous des liens XOR.
+    for rule in ("_x_chain", "_xy_chain", "_xor_coloring"):
+        assert getattr(copy.deepcopy(solver), rule)() is None
+    step = solver._aic()
+    assert step is not None
+    assert step.rule == "aic"
+    assert step.premises == (
+        "chaine [(0, 0, 1), (0, 4, 1), (0, 4, 2), "
+        "(4, 4, 2), (4, 1, 2), (4, 1, 1)]")
+    assert step.eliminations == [(1, 1, 1)]
+
+
+def test_aic_troisieme_place_rompt_le_lien_fort() -> None:
+    solver = _aic_motif()
+    solver.cands[0][8].add(1)
+    solver._aic()
+    assert 1 in solver.cands[1][1]
+
+
+def test_aic_grille_reelle_controlee_par_dlx() -> None:
+    puzzle = _load("Sudoku_top95.txt", 1)[0].replace(".", "0")
+    solution = _solution(puzzle)
+    solver = InferenceSolver(puzzle)
+    step = solver._aic()
+    assert step is not None and step.eliminations
+    assert all(solution[9 * r + c] != value for r, c, value in step.eliminations)
+
+
+def test_aic_sans_liens_forts_ne_modifie_rien() -> None:
+    solver = _blank_solver()
+    before = _lot5_state(solver)
+    assert solver._aic() is None
+    assert _lot5_state(solver) == before
 
 
 def test_xy_chain_is_not_a_naked_pair() -> None:
@@ -2128,8 +2180,9 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
     faite. Les traces sont acceptees."""
     wings: list[tuple[int, Step]] = []
     solved = accepted = 0
+    historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER if rule != "aic")
     for index, puzzle in enumerate(_load("Sudoku_top95.txt")):
-        trace = InferenceSolver(puzzle).solve()
+        trace = InferenceSolver(puzzle).solve(rules=historical_rules)
         solved += trace.solved
         accepted += verify_trace(trace).accepted
         assert not any(step.rule == "simple_coloring" for step in trace.steps)
@@ -2787,7 +2840,9 @@ def test_xor_coloring_real_stalled_witness() -> None:
 
     puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
     solver = InferenceSolver(puzzle)
-    trace = solver.solve(rules=solver.RULE_ORDER[:-1])
+    historical_rules = tuple(rule for rule in solver.RULE_ORDER
+                             if rule not in {"xor_coloring", "aic"})
+    trace = solver.solve(rules=historical_rules)
     assert len(trace.steps) == 31 and trace.stalled
     expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
     expected_cands[3][7].remove(8)
@@ -2820,3 +2875,133 @@ def test_xor_coloring_single_link_has_no_target() -> None:
     before = copy.deepcopy(solver.cands)
     assert solver._xor_coloring() is None
     assert solver.cands == before
+
+
+@pytest.mark.parametrize("rule", [
+    "naked_single", "hidden_single", "naked_pair", "naked_quad",
+    "hidden_triple", "hidden_quad", "pointing_pair", "jellyfish",
+    "finned_swordfish",
+])
+def test_full_candidates_do_not_trigger_rule(rule: str) -> None:
+    solver = _blank_solver()
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5}
+    step = solver._naked_single()
+    assert step is not None and step.rule == "naked_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[0][1]
+    assert 5 in solver.cands[4][4]
+
+
+def test_hidden_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    for col in range(1, 9):
+        solver.cands[0][col].discard(5)
+    step = solver._hidden_single()
+    assert step is not None and step.rule == "hidden_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[1][0]
+
+
+def test_naked_single_rejects_two_candidates() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5, 6}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_hidden_single_rejects_two_positions() -> None:
+    solver = _blank_solver()
+    for col in range(2, 9):
+        solver.cands[0][col].discard(5)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._hidden_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_pair_rejects_different_pairs() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0], solver.cands[0][1] = {1, 2}, {1, 3}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_quad_rejects_five_value_union() -> None:
+    solver = _blank_solver()
+    for col, values in ((0, {1, 2, 3, 4}), (1, {1, 2}),
+                        (2, {3, 4}), (3, {2, 5}), (5, {4, 9})):
+        solver.cands[0][col] = values
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_quad() is None
+    assert (solver.grid, solver.cands) == before
+
+
+@pytest.mark.parametrize(("rule", "digits"), [
+    ("hidden_triple", (7, 8, 9)),
+    ("hidden_quad", (6, 7, 8, 9)),
+])
+def test_hidden_tuple_rejects_an_extra_position(
+    rule: str, digits: tuple[int, ...],
+) -> None:
+    solver = _blank_solver()
+    for col in range(9):
+        solver.cands[0][col].difference_update(digits)
+    for col in range(len(digits) + 1):
+        solver.cands[0][col].update(digits)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_pointing_pair_rejects_non_aligned_candidates() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (1, 1), (0, 4)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._pointing_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_jellyfish_rejects_five_cover_columns() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 1), (0, 3), (2, 3), (2, 5), (4, 5),
+                            (4, 7), (6, 1), (6, 8), (1, 1)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._jellyfish() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_finned_swordfish_rejects_unfinned_fish() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (4, 1), (4, 2),
+                            (4, 3), (8, 1), (8, 2), (8, 3), (1, 3), (2, 3)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._finned_swordfish() is None
+    assert (solver.grid, solver.cands) == before
+    ordinary = solver._swordfish()
+    assert ordinary is not None and ordinary.rule == "swordfish"
+    assert (1, 3, 5) in ordinary.eliminations
+
+
+@pytest.mark.parametrize(("placements", "eliminations"), [
+    ([(0, 1, 3)], []),
+    ([], [(0, 1, 4)]),
+    ([], [(0, 0, 0)]),
+    ([], [(0, 0, 10)]),
+])
+def test_oracle_checks_solution_compatibility_not_replay(
+    placements: list[tuple[int, int, int]],
+    eliminations: list[tuple[int, int, int]],
+) -> None:
+    puzzle = "034678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    step = Step(0, "test", "", placements=placements, eliminations=eliminations)
+    assert verify_trace(Trace(puzzle, steps=[step])).accepted

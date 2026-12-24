@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "Configuration OK : SocialChoice 01 - Arrow"
           transform: text
         rust:
@@ -26,7 +26,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "Demonstration avec une DICTATURE.*?Non-concordances : (\\d+)/500"
           transform: int
         rust:
@@ -39,7 +39,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "Nombre de profils possibles : (\\d+)"
           transform: int
         rust:
@@ -52,7 +52,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "IIA    : VIOLE \\((\\d+)\\) \\(\\d+ violations sur les paires de profils\\)"
           transform: int
         rust:
@@ -65,7 +65,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "Pluralite :.*?IIA    : VIOLE \\((\\d+)\\)"
           transform: int
         rust:
@@ -78,7 +78,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "Instance : (\\d+) profils, (\\d+) litteraux, (\\d+) clauses"
           transform: text
         rust:
@@ -91,7 +91,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "UNSAT \\(Arrow verifie\\)"
           transform: text
         rust:
@@ -104,7 +104,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "Frontiere \\|A\\| = 2 : SAT"
           transform: text
         rust:
@@ -117,7 +117,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "Verification directe : la majorite satisfait-elle toute la CNF \\? OUI"
           transform: text
         rust:
@@ -130,7 +130,7 @@
       reference: python
       sides:
         python:
-          cell: 36
+          cell: 37
           pattern: "Exercice 1 : Lemme Extremal avec 4 alternatives"
           transform: text
         rust:
@@ -143,7 +143,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 39
           pattern: "Exercice 2 : Contre-exemple IIA pour Borda"
           transform: text
         rust:
@@ -156,7 +156,7 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 41
           pattern: "Exercice 3 : Complexite de la force brute"
           transform: text
         rust:
@@ -169,7 +169,7 @@
       reference: python
       sides:
         python:
-          cell: 42
+          cell: 43
           pattern: "Exercice a completer : Profil de preferences paradoxaux"
           transform: text
         rust:
