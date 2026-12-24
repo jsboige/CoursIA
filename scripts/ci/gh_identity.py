@@ -485,34 +485,23 @@ def _app_id_fiche(slug: str, key_dir: Path | None = None) -> str | None:
 #: le perdre ne coute que l'identite nominative, pas une capacite.
 COFFRE_LECTURE_S = 10.0
 
-#: Memoire des lectures du coffre partage, par slug :
-#: `(App ID ou None, expiration, muet)`. TTL 300 s, comme le cache d'ECHEC de
-#: `lecture_token` (#30469).
-#:
-#: Sans elle, chaque PROCESSUS de l'arbre de commande repayait l'attente :
-#: mesure du 24/12 sur ai-01 (#28114, I6), le tirage de lane rendait en
-#: **120 s** -- six lectures a 10 s du coffre muet, plus le forge -- au lieu de
-#: la borne de 55 s. La memoire rend la premiere lecture la seule payante.
+#: Memoire des lectures du coffre partage, par slug : `(App ID ou None,
+#: expiration, muet)`. Seule la premiere lecture d'un coffre muet est payee ;
+#: sans elle le tirage de lane rendait en 120 s (#28114 I6, mesure du 24/12).
 _APP_ID_MEMO: dict[str, tuple[str | None, float, bool]] = {}
 
-#: Verdict NEGATIF partage par l'ENVIRONNEMENT : le coffre de ce siege a ete
-#: muet (lecture au-dela du delai), donc l'App de la lane n'est pas exploitable
-#: dans cet arbre de commande. Aucun secret ne transite : c'est un etat, pas
-#: une valeur. Herite par les sous-processus (ils ne rouvrent donc pas le
-#: coffre), et perdu avec l'arbre.
+#: Verdict NEGATIF transmis par l'ENVIRONNEMENT : le coffre de ce siege est
+#: muet, les sous-processus ne le rouvrent pas. Un etat, jamais un secret.
 APP_ABSENT_ENV = "COURSIA_GH_APP_ABSENT"
 
-#: TTL du verdict negatif (secondes) -- meme ordre de grandeur que le cache
-#: d'echec de `lecture_token` (300 s).
+#: TTL de cette memoire (secondes), comme le cache d'echec de `lecture_token`.
 APP_ABSENT_TTL_S = 300.0
 
 
 def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     """L'App ID, lu dans l'entree du coffre partage (`github-app <slug>`).
 
-    La lecture est **memorisee** par slug (TTL 300 s) : un coffre muet est
-    paye UNE fois par processus, pas une fois par appel (#28114 I6, mesure du
-    24/12 : le tirage de lane rendait en 120 s).
+    La lecture est **memorisee** par slug (`_APP_ID_MEMO`, 300 s).
 
     La lecture est BORNEE (`timeout`, 10 s par defaut) : elle tourne dans un
     fil, et la fonction rend `None` -- donc l'identite de base -- si le coffre
@@ -575,12 +564,7 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
 
 
 def _app_id_muet(slug: str) -> bool:
-    """Le coffre de ce siege a-t-il repondu au-dela du delai (lecture muet) ?
-
-    Verdict **negatif** partage : il autorise a propager l'absence d'App aux
-    sous-processus (marqueur d'environnement), pour qu'ils ne rouvrent pas un
-    coffre deja connu muet.
-    """
+    """Vrai si la derniere lecture du coffre a depasse son delai."""
     memo = _APP_ID_MEMO.get(slug)
     return bool(memo is not None and memo[2])
 
@@ -637,8 +621,7 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
     if not slug:
         return None
     if os.environ.get(APP_ABSENT_ENV):
-        # Le coffre a ete muet dans l'ARBRE de commande (verdict transmis par
-        # l'environnement) : on ne le rouvre pas, on rend l'identite de base.
+        # Coffre deja connu muet dans cet arbre de commande : identite de base.
         return None
     memorise = _LECTURE_JETON.get((slug, repo))
     if memorise and memorise[1] > time.time():
@@ -688,8 +671,7 @@ def read_env(base: dict | None = None) -> dict:
     else:
         _annonce_repli_lecture()
     if os.environ.get(APP_ABSENT_ENV):
-        # Le verdict negatif est recopie dans l'env rendu : le sous-processus
-        # herite du verdict et ne rouvre pas le coffre muet.
+        # Le sous-processus herite du verdict et ne rouvre pas le coffre muet.
         env[APP_ABSENT_ENV] = "1"
     return env
 
