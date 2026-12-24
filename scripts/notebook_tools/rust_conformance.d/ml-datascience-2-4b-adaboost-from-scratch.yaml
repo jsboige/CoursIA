@@ -1,0 +1,284 @@
+# Paire ML 2.4b : jumeau Python (source) + portage Rust (issue #27134, lot ML
+# de l'Epic Origami Rust). Les deux carnets portent 47 cellules ; les cellules
+# de code sont aux memes indices (1, 8, 11, 12, 15, 17, 18, 21, 25, 28, 32, 35,
+# 38) et les 6 cellules de verification Python (4, 6, 23, 30, 40, 42) deviennent
+# des notes markdown cote Rust. Cote Python : scikit-learn + numpy + matplotlib.
+# Cote Rust : evcxr + ndarray 0.16.1 pour l'algorithme ecrit a la main, puis
+# linfa-ensemble 0.9.0 (AdaBoostParams sur DecisionTree de linfa-trees 0.9.0)
+# pour la comparaison a la bibliotheque.
+#
+# Ce qui se compare, et ce qui ne se compare pas
+# ----------------------------------------------
+# Le JEU est le meme (cancer du sein, 569 observations, 30 variables) et les
+# EFFECTIFS du decoupage aussi (398 / 171). Les LIGNES du decoupage, non : le
+# cote Python appelle train_test_split(random_state=42) de scikit-learn, le
+# cote Rust un decoupage stratifie sur un xorshift64* maison (graine 42). Les
+# deux moteurs ne sont pas non plus les memes : AdaBoostClassifier (SAMME) de
+# scikit-learn contre l'algorithme ecrit a la main cote Rust, et, pour la
+# comparaison, linfa-ensemble 0.9.0 qui reechantillonne les lignes selon
+# leurs poids (WeightedIndex) et porte un alpha = ln((1-e)/e), soit le double
+# du 0.5*ln((1-e)/e) des deux carnets (le signe du vote est le meme).
+#
+# Consequence : les NIVEAUX d'accuracy de test sont compares a une MARGE
+# DECLAREE de 0,05, pas a une conformite fine. Un point de test vaut 1/171 =
+# 0,0058 ; la marge couvre environ huit points. Ecarts observes entre les deux
+# carnets committes : stump seul 0,029 (0,912 cote Python contre 0,883 cote
+# Rust) ; accuracy de test du comite 0,012 (0,959 contre 0,971) ; accord des
+# predictions avec la bibliotheque 0,035 (1,000 sklearn contre 0,965
+# linfa-ensemble) ; epsilon du premier stump 0,008 (0,073 contre 0,065). Les
+# accuracies d'entrainement du comite valent 1,000 des deux cotes et se
+# comparent a l'egalite.
+#
+# Conformite fine cote Rust, hors comparaison Python (lignes propres au cote
+# Rust, non au registre) : le balayage optimise (tri + sommes cumulees) est
+# rejoue contre un balayage naif qui retranscrit la source seuil par seuil sur
+# les 50 tours : 50/50 stumps identiques (meme variable, meme seuil, meme
+# polarite, meme erreur a 1e-12 pres).
+#
+# Hors registre, avec leur motif :
+#  - cote Python, les cellules 25 et 32 sortent des figures matplotlib ; cote
+#    Rust, la cellule 25 imprime le tableau des 10 premiers tours et les lignes
+#    "Apres N tours ...", la cellule 32 des cartes ASCII (stump seul / comite)
+#    et l'accuracy 2D sur les 398 points d'entrainement (stump seul 0,902,
+#    comite 0,927) : des RENDUS et des mesures propres au cote Rust ;
+#  - la variable et le seuil du premier stump different (worst radius, 16.795
+#    cote Python ; worst perimeter, 110.250 cote Rust) : deux decoupages, donc
+#    seul le triplet comparable (polarite, epsilon) entre au registre ;
+#  - cote Rust, les lignes "X_train : (398, 30) X_test : (171, 30)",
+#    "Repartition des classes", "Classes : 0 = malignant, 1 = benign", la
+#    banniere "Crates : ..." et la sonde stump de la cellule 1 n'ont pas de
+#    pendant imprime cote Python ;
+#  - cote Python, la ligne "AdaBoost sklearn : ..." porte le nom sklearn et
+#    cote Rust "AdaBoost linfa-ensemble : ... (50 stumps)" : un motif commun
+#    accepte les deux libelles ;
+#  - les accents : le code Rust imprime sans accents ("predit", "present",
+#    "true") les chaines que la source accentue ("prédit", "présent", "True") ;
+#    les motifs du registre acceptent les deux formes ;
+#  - les exercices (cellules 21, 28, 38) sont des stubs executes des deux cotes
+#    qui impriment la meme ligne d'attente : elle se compare a l'egalite.
+- name: "ML 2.4b AdaBoost from scratch"
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb
+  measures:
+    - id: configuration_ok
+      description: "Premiere ligne de la banniere (commune ; le cote Rust poursuit par ses crates et sa sonde stump)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.4b - AdaBoost from scratch)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(Configuration OK : 2\\.4b - AdaBoost from scratch)"
+          transform: text
+    - id: baseline_majoritaire
+      description: "Baseline de la classe majoritaire (meme jeu, donc meme valeur 0,626)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Baseline classe majoritaire : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "Baseline classe majoritaire : ([0-9.]+)"
+          transform: float
+    - id: baseline_stump_seul
+      description: "Baseline du stump seul -- 0,912 cote Python contre 0,883 cote Rust ; marge declaree 0,05 (decoupages differents, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Baseline stump seul\\s+: ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "Baseline stump seul\\s+: ([0-9.]+)"
+          transform: float
+    - id: premier_stump_polarite
+      description: "Polarite du premier stump (poids uniformes) -- +1 des deux cotes, malgre des variables et seuils differents"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "polarite = ([+-][0-9]+)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "polarite = ([+-][0-9]+)"
+          transform: text
+    - id: premier_stump_epsilon
+      description: "Erreur ponderee du premier stump -- 0,073 cote Python contre 0,065 cote Rust ; marge declaree 0,05 (decoupages differents, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Erreur ponderee epsilon = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "Erreur ponderee epsilon = ([0-9.]+)"
+          transform: float
+    - id: arret_stump_parfait
+      description: "Erreur du stump terminal sur le cas parfaitement separable (0,000 des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Arret au tour 1 : stump parfait \\(epsilon = ([0-9.]+)\\)"
+          transform: float
+        rust:
+          cell: 17
+          pattern: "Arret au tour 1 : stump parfait \\(epsilon = ([0-9.]+)\\)"
+          transform: float
+    - id: xor_departage
+      description: "Predictions du comite sur le XOR, par departage (aucun vote ajoute) -- [1, 1, 1, 1] des deux cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "par d[ée]partage = (\\[[0-9, ]+\\])"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "par d[ée]partage = (\\[[0-9, ]+\\])"
+          transform: text
+    - id: alternance_tours
+      description: "Nombre de tours sur l'alternance -- 8 des deux cotes (coefficients finis)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Alternance : ([0-9]+) tours"
+          transform: int
+        rust:
+          cell: 17
+          pattern: "Alternance : ([0-9]+) tours"
+          transform: int
+    - id: comite_train
+      description: "Accuracy d'entrainement du comite de 50 stumps (1,000 des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Accuracy train : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "Accuracy train : ([0-9.]+)"
+          transform: float
+    - id: comite_test
+      description: "Accuracy de test du comite de 50 stumps -- 0,959 cote Python contre 0,971 cote Rust ; marge declaree 0,05 (decoupages et moteurs differents, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Accuracy test\\s+: ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "Accuracy test\\s+: ([0-9.]+)"
+          transform: float
+    - id: tour1_epsilon
+      description: "Erreur du tour 1 dans le tableau des 10 premiers tours -- 0,073 cote Python contre 0,065 cote Rust ; marge declaree 0,05"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "epsilon_t\\s+alpha_t\\s+1\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "epsilon_t\\s+alpha_t\\s+1\\s+([0-9.]+)"
+          transform: float
+    - id: exercice_1
+      description: "Ligne d'exercice 1 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(Exercice 1 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(Exercice 1 [^\\n]*)"
+          transform: text
+    - id: exercice_2
+      description: "Ligne d'exercice 2 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Exercice 2 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "(Exercice 2 [^\\n]*)"
+          transform: text
+    - id: exercice_3
+      description: "Ligne d'exercice 3 (stub des deux cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(Exercice 3 [^\\n]*)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(Exercice 3 [^\\n]*)"
+          transform: text
+    - id: adaboost_scratch_test
+      description: "Accuracy de test du comite ecrit a la main -- 0,959 cote Python contre 0,971 cote Rust ; marge declaree 0,05"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "AdaBoost from scratch\\s*: accuracy test = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 35
+          pattern: "AdaBoost from scratch\\s*: accuracy test = ([0-9.]+)"
+          transform: float
+    - id: adaboost_bibliotheque_test
+      description: "Accuracy de test du comite de la bibliotheque -- 0,959 cote Python (sklearn) contre 0,971 cote Rust (linfa-ensemble) ; marge declaree 0,05"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "AdaBoost (?:sklearn|linfa-ensemble)\\s*: accuracy test = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 35
+          pattern: "AdaBoost (?:sklearn|linfa-ensemble)\\s*: accuracy test = ([0-9.]+)"
+          transform: float
+    - id: accord_predictions
+      description: "Taux d'accord des predictions de test entre le comite ecrit a la main et la bibliotheque -- 1,000 cote Python contre 0,965 cote Rust ; marge declaree 0,05 (sklearn contre linfa-ensemble, voir en-tete)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "Taux d'accord des predictions de test : ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 35
+          pattern: "Taux d'accord des predictions de test : ([0-9.]+)"
+          transform: float
