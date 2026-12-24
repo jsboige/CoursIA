@@ -13,7 +13,7 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c4: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
-#   - c14_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34507, Tolerances, cellule 14) : invariants, pas le committe
+#   - c14_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34507, Tolerances, cellule 14) : invariants, pas le commite
 #
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
@@ -86,7 +86,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#34507, Tolerances, cellule 14) : invariants, pas le committe"
+          absent: "contrat a invariants declare par la spec (#34507, Tolerances, cellule 14) : invariants, pas le commite"
     - id: c16_text
       description: "Sortie de la cellule 16, texte identique au jumeau Python"
       tolerance: 0
