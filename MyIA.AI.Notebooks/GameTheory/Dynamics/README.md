@@ -49,7 +49,7 @@ Ouvrir les carnets depuis un clone du dépôt : certains lisent des modules ou a
 
 - **Python** : noyau Python 3 avec NumPy, SciPy, Matplotlib et Pandas selon le carnet. Le carnet 02 lit également les sources Lean présentes dans le dépôt.
 - **C#** : noyau .NET Interactive ; le carnet 01 charge MathNet.Numerics par sa directive NuGet.
-- **Lean** : les carnets natifs 04b et 05 utilisent le noyau `lean4-wsl` et les modules du projet [game_theory_lean](../game_theory_lean/README.md). Suivre sa procédure de construction et sa toolchain.
+- **Lean** : les carnets natifs 04b et 05 utilisent le noyau `lean4-wsl` et les modules `ProgramGames` du projet [dynamics_lean](dynamics_lean/README.md), installé dans ce dossier. Suivre sa procédure de construction et sa toolchain.
 - **Modèle de langage** : le parcours central de 10 simule des règles locales. Son exercice de connexion utilise une passerelle configurée par `CLAUDISH_BASE_URL`, `CLAUDISH_PROXY_KEY` et `CLAUDISH_MODEL`. La sortie enregistrée de cet exercice dépend d'un service externe ; sa cassette en mémoire n'est pas un jeu de données committé permettant un rejeu autonome.
 
 ## Pour aller plus loin — recherche
@@ -83,9 +83,9 @@ Les projets Lean outillent les carnets. Leurs toolchains et leur état détaill�
 
 | Compagnon | Lecture associée |
 |---|---|
-| [RepeatedGames/Discounting](../game_theory_lean/RepeatedGames/Discounting.lean), [RepeatedGames/GrimTrigger](../game_theory_lean/RepeatedGames/GrimTrigger.lean) et [RepeatedGames/Folk](../game_theory_lean/RepeatedGames/Folk.lean) | Actualisation et *grim trigger* en 01–02 ; frontière entre résultats démontrés et théorème Folk complet. |
-| [ProgramGames/Bounded](../game_theory_lean/ProgramGames/Bounded.lean) | Budget, interprète et garanties des agents du palier 05 ; prolongement expérimental en 06. |
-| [ProgramGames/FairBot](../game_theory_lean/ProgramGames/FairBot.lean) | Hypothèses modales et coopération dans l'approfondissement 04b. |
+| [RepeatedGames/Discounting](dynamics_lean/RepeatedGames/Discounting.lean), [RepeatedGames/GrimTrigger](dynamics_lean/RepeatedGames/GrimTrigger.lean) et [RepeatedGames/Folk](dynamics_lean/RepeatedGames/Folk.lean) | Actualisation et *grim trigger* en 01–02 ; frontière entre résultats démontrés et théorème Folk complet. |
+| [ProgramGames/Bounded](dynamics_lean/ProgramGames/Bounded.lean) | Budget, interprète et garanties des agents du palier 05 ; prolongement expérimental en 06. |
+| [ProgramGames/FairBot](dynamics_lean/ProgramGames/FairBot.lean) | Hypothèses modales et coopération dans l'approfondissement 04b. |
 | [Abstraction/Basic](../game_theory_lean/Abstraction/Basic.lean) | Prolongement dans la série mère sur le raffinement et sa dette ; voir le [parcours GameTheory](../README.md). |
 
 ## Ressources — tous niveaux
