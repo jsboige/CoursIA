@@ -137,6 +137,29 @@
 # manuelle. Validation fail-loud : une valeur hors enum fait sortir le check en
 # code 2 (jamais ignoree silencieusement).
 #
+# engines / implementation_independence (#34219) : les deux cotes appellent-ils le
+# MEME moteur ? Quand c'est le cas, les deux carnets donnent une preuve ecrite
+# deux fois, pas deux preuves. Obligatoires pour une entree NOUVELLE (refusee par
+# `--per-pair`, renommage compris) ; les entrees anterieures sont seulement
+# comptees par `--summary-by-verdict`.
+#   engines:
+#     python: {engine: "<moteur>", entry: "<point d'entree>"}
+#     csharp: {engine: "<moteur>", entry: "<point d'entree>"}
+#     rust:   {engine: "<moteur>", entry: "<point d'entree>"}  # si `rust:` declare
+#   implementation_independence: <valeur>
+# Valeurs, et aucune autre :
+#   same-engine         = tous les cotes obtiennent le resultat du meme moteur
+#                         (meme chaine `engine`, casse ignoree), quel que soit
+#                         le pont : JPype, IKVM, pythonnet, API HTTP.
+#   distinct-engines    = au moins deux moteurs differents.
+#   independent-rewrite = chaque cote ecrit lui-meme ce qu'il verifie ; les noms
+#                         `engine` ne sont pas contraints.
+# Le champ se remplit EN LISANT les carnets (imports et premier appel au moteur),
+# jamais d'apres la prose du registre ni d'apres la famille. Un cote qui ecrit le
+# sujet a la main et ne fait que confronter son resultat a un moteur externe est
+# juge sur ce qui produit le resultat. Une paire dont le moteur ne se lit pas
+# reste non renseignee, avec une phrase qui dit pourquoi.
+#
 # numbering_exception (OPTIONNEL, #12933) : echappatoire au verdict NUMBERING-DRIFT.
 # Principe de l'EPIC : « parite des identifiants, liberte des contenus » — deux
 # jumeaux declares d'une meme paire partagent leur NUMERO DE BASE (App-N / SW-N ;
