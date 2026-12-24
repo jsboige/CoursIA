@@ -77,6 +77,33 @@ NO_APPROVAL = "no-approval"
 #: « LGTM » emis en corps de voix.
 APPROVING_VOICES = frozenset({"APPROVED", "LGTM"})
 
+# --- motifs d'une PR sans approbation (#33864, point 6) --------------------
+#
+# Le journal distingue une PR que le coordinateur a REFUSEE d'une PR qu'il n'a
+# jamais lue : les deux etaient motivees par le meme motif, la PR refusee
+# attendait une correction, l'autre attendait une lecture.
+
+#: Le coordinateur n'a jamais approuve cette PR (aucune voix, ou voix qui
+#: n'approuve pas).
+MOTIF_JAMAIS_APPROUVEE = "no-coordinator-approval"
+#: La derniere voix du coordinateur demande des changements.
+MOTIF_CHANGEMENTS_DEMANDES = "coordinator-changes-requested"
+#: Les verdicts par lesquels le coordinateur refuse : l'etat REEL de l'API et le
+#: verdict type en corps de voix (canon `pool_review_verdicts`).
+VOIX_REFUSANTES = frozenset({"CHANGES_REQUESTED", "CONCERNS"})
+
+
+def _motif_sans_approbation(derniere_voix: str | None) -> str:
+    """Le motif d'une PR que la derniere voix du coordinateur n'approuve pas.
+
+    Une voix qui REFUSE a son motif : la PR a ete lue, et refusee. Sans voix,
+    ou avec une voix qui ne refuse pas, la PR n'est pas approuvee -- le motif
+    d'avant (#33864).
+    """
+    if derniere_voix in VOIX_REFUSANTES:
+        return MOTIF_CHANGEMENTS_DEMANDES
+    return MOTIF_JAMAIS_APPROUVEE
+
 # --- mergeabilite en cours de calcul ----------------------------------------
 
 #: Etats de mergeabilite « en cours de calcul » : la valeur textuelle
@@ -531,6 +558,7 @@ def _ordonner_par_priorite(prs: list[int], approuvees: set[int]) -> list[int]:
 
 def _motifs_groupes(
     noeuds: list[dict], tetes_approuvees: dict[int, str | None],
+    dernieres_voix: dict[int, str] | None = None,
 ) -> dict[int, tuple[str, str]]:
     """PRs ecartees par la SEULE lecture groupee : ``{pr: (motif, tete)}``.
 
@@ -544,6 +572,9 @@ def _motifs_groupes(
     approuve, et GitHub ne la declare pas ``APPROVED`` -- une approbation que
     le filtre par auteur aurait manquee (voix App) garde donc sa visite. Un
     champ absent vaut lecture incomplete, jamais une absence d'approbation.
+
+    ``dernieres_voix`` : l'etat de la derniere voix du coordinateur, PR par PR.
+    Il distingue une PR refusee d'une PR jamais lue (`_motif_sans_approbation`).
     """
     ecartees: dict[int, tuple[str, str]] = {}
     for noeud in noeuds:
@@ -552,7 +583,10 @@ def _motifs_groupes(
             continue
         if "reviewDecision" not in noeud or noeud["reviewDecision"] == "APPROVED":
             continue
-        motif = "draft" if noeud.get("isDraft") is True else "no-coordinator-approval"
+        if noeud.get("isDraft") is True:
+            motif = "draft"
+        else:
+            motif = _motif_sans_approbation((dernieres_voix or {}).get(pr))
         ecartees[pr] = (motif, str(noeud.get("headRefOid") or ""))
     return ecartees
 
