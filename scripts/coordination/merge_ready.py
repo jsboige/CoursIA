@@ -458,7 +458,7 @@ def _repo_relative(path: Path) -> str:
 # Le verrou mono-observateur de la tache planifiee (`CoursIA\merge_ready`,
 # `MultipleInstances = IgnoreNew`) ne couvre QUE la tache : le mode `--pr`
 # manuel du coordinateur est une instance DISTINCTE du meme clone
-# (`D:\CoursIA-wt-merge-ready`), lancee hors de la tache.
+# (`D:\CoursIA\.tmp\wt-merge-ready`), lancee hors de la tache.
 #
 # Le verrou porte sur le FETCH -- la seule ecriture de ref partagee -- et non
 # sur la vie du processus : une passe dure des minutes (la tache a un
