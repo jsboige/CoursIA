@@ -29,6 +29,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use fnp_ndarray as fnd;
 #[cfg(feature = "linalg")]
 use nalgebra::DMatrix;
+use ndarray::ShapeBuilder as _;
 
 /// Resultat d'une mesure : les valeurs, ou un code d'echec.
 type Valeurs = Result<Vec<f64>, String>;
@@ -195,6 +196,18 @@ fn traiter_layout(cas: &Cas) {
         fnd::contiguous_strides(&[3, 4], 8, fnd::MemoryOrder::F)
             .map(|strides| strides.iter().map(|s| *s as f64).collect())
             .map_err(|e| format!("{e:?}")),
+    );
+    emettre(
+        id,
+        "strides_f",
+        "ndarray",
+        attraper(|| {
+            // `ndarray` tient aussi l'ordre Fortran : le tableau est alloue
+            // en colonne-major (`.f()`), ses strides se lisent comme ceux
+            // de l'ordre C.
+            let tableau = ndarray::Array2::<f64>::zeros((3, 4).f());
+            Ok(tableau.strides().iter().map(|s| (*s as f64) * 8.0).collect())
+        }),
     );
     emettre(
         id,
