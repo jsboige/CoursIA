@@ -100,17 +100,17 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
 | `SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb` | `lean4-wsl` | `Mathlib`, `PFR` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 0 |
 | `SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-04-Quantifiers-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
 | `SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb` | `lean4-wsl` | `Lake`, `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `SymbolicAI/Lean/Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb` | `lean4-wsl-groth16200` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean-Companion.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
-| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
-| `SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
-| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Companion.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
 | `docker-configurations/notebook-runner/witness/witness-lean4.ipynb` | `lean4` | aucun import | aucune | 49 |
 
