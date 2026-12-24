@@ -151,8 +151,10 @@ def replay(closes: dict[str, pd.Series], start: str, end: str, top: int = TOP,
             "fees": fees}
 
 
-def symbols(canary=CANARY, bonds=BONDS) -> list[str]:
-    """The lines a pass downloads: pockets, canary and bonds, no waiting line."""
+def symbols(canary=CANARY, bonds=BONDS, **_) -> list[str]:
+    """The lines a pass downloads: pockets, canary and bonds, no waiting line.
+
+    ``freeze`` checks that each one still quotes (#34206)."""
     return POCKETS + list(canary) + list(bonds)
 
 

@@ -67,9 +67,14 @@ GRAPHQL_PAGE_SIZE = 100
 MAX_GRAPHQL_CALLS = 10
 #: Plafond de resultats que l'API search peut rendre au total.
 GITHUB_SEARCH_RESULT_CEILING = GRAPHQL_PAGE_SIZE * MAX_GRAPHQL_CALLS
-#: 48 lignes de lanes : la page garde une ligne pour le trafic hub non
-#: attribue et reste sous soixante lignes.
+#: Plafond de lignes de sieges dans le tableau Markdown : le roster passe en
+#: tete, au-dela ce sont les sieges de scratch qui occupent la page (#31983).
 MAX_MARKDOWN_LANES = 48
+#: La page se lit en moins de soixante lignes ; le budget est recalcule a chaque
+#: rendu (en-tete, tableau, note et ligne de repli en consomment une part).
+MAX_MARKDOWN_LINES = 59
+#: Le roster de #31983 a grossi ce script (795 lignes, plafond des scripts neufs
+#: : 800) : la prochaine evolution exigera la scission du module.
 #: Parties de cle hub qui ne designent aucune lane. `(none)` : colonne nulle
 #: (libelle de usage-query) ; `(unknown)` : workspace nul normalise par le
 #: store claudish ; `unknown` : en-tete client absent (client-attribution.ts).
@@ -242,8 +247,15 @@ def _ephemeral_family(lane: str) -> str | None:
     return None
 
 
+def _traffic_cell(value: int | None, known: int | None) -> str:
+    """Cellule de trafic : somme exacte, ou borne inferieure (somme connue)."""
+    if value is not None:
+        return str(value)
+    return "?" if known is None else f"≥{known}"
+
+
 def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: bool,
-                            activity_threshold: int) -> dict[str, Any]:
+                            activity_threshold: int, role: str | None = None) -> dict[str, Any]:
     """Agrege une famille de lignes uniquement pour le rendu Markdown."""
     windows = {
         f"{hours}h": {
@@ -252,10 +264,13 @@ def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: 
         }
         for hours in WINDOWS_HOURS
     }
-    requests = {}
+    requests: dict[str, int | None] = {}
+    known_sum: dict[str, int] = {}
     for hours in WINDOWS_HOURS:
         values = [row["hub_requests"][f"{hours}h"] for _, row in lanes]
-        requests[f"{hours}h"] = sum(values) if all(value is not None for value in values) else None
+        known = [value for value in values if value is not None]
+        requests[f"{hours}h"] = sum(known) if len(known) == len(values) else None
+        known_sum[f"{hours}h"] = sum(known)
     token_values = [row["hub_output_tokens_6h"] for _, row in lanes]
     output_tokens_6h = (
         sum(token_values)
@@ -269,20 +284,22 @@ def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: 
         status = "ACTIF (GitHub seul)" if activity else "SILENCIEUX (GitHub seul)"
     elif activity:
         status = "PRODUIT"
+    elif known_sum["6h"] > activity_threshold:
+        # Le trafic connu suffit a etablir l'etat : un membre sans mesure n'efface pas les autres.
+        status = "A VIDE"
     elif requests["6h"] is None:
         status = "INCONNU"
-    elif requests["6h"] > activity_threshold:
-        status = "A VIDE"
     elif any(row["status_reason"] == "hub_cutover_window" for _, row in lanes):
         status = "INCONNU"
     else:
         status = "SILENCIEUX"
     cutovers = sorted({window for _, row in lanes for window in row["hub_cutover_windows"]})
     return {
-        "role": "sessions cloud" if "cloud" in lanes[0][0] or "mcode-cloud" in lanes[0][0] else "sièges éphémères",
+        "role": role or ("sessions cloud" if "cloud" in lanes[0][0] or "mcode-cloud" in lanes[0][0] else "sièges éphémères"),
         "status": status,
         "prs": windows,
         "hub_requests": requests,
+        "hub_requests_known_sum": known_sum,
         "hub_output_tokens_6h": output_tokens_6h,
         "last_pr_observed_at": last_pr_observed_at,
         "hub_cutover_windows": cutovers,
@@ -290,24 +307,42 @@ def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: 
     }
 
 
-def _markdown_entries(rows: dict[str, Any], hub_fresh: bool,
-                      activity_threshold: int) -> list[tuple[str, dict[str, Any]]]:
-    """Compresse les familles volatiles sans retirer les travailleurs visibles."""
+def _roster_key(lane: str, row: dict[str, Any]) -> tuple[int, int, int, str]:
+    """Rang de role, puis activite de la fenetre 24 h, puis nom de la lane."""
+    role = seat.role_of(lane)
+    rank = seat.ROLE_ORDER.index(role) if role in seat.ROLE_ORDER else len(seat.ROLE_ORDER)
+    window = row["prs"]["24h"]
+    return (rank, -(window["merged"] + window["created"]), -window["merged"], lane)
+
+
+def _markdown_entries(rows: dict[str, Any], hub_fresh: bool, activity_threshold: int,
+                      roster: list[str] | None = None) -> list[tuple[str, dict[str, Any]]]:
+    """Roster d'abord, puis le reste replie en une ligne : les sieges de scratch
+    poussaient les lanes ``po-*`` hors de la page (#31983)."""
+    roster_set = set(roster or ())
     families: dict[str, list[tuple[str, dict[str, Any]]]] = {}
-    entries: list[tuple[str, dict[str, Any]]] = []
+    individuals: list[tuple[str, dict[str, Any]]] = []
     for lane, row in sorted(rows.items()):
         family = _ephemeral_family(lane)
         if family:
             families.setdefault(family, []).append((lane, row))
         else:
-            entries.append((lane, row))
+            individuals.append((lane, row))
+    roster_rows = sorted(((lane, row) for lane, row in individuals if lane in roster_set),
+                         key=lambda item: _roster_key(item[0], item[1]))
+    rest = [(lane, row) for lane, row in individuals if lane not in roster_set]
+    entries: list[tuple[str, dict[str, Any]]] = list(roster_rows)
+    if rest:
+        entries.append((f"sièges hors roster — {len(rest)} sièges",
+                        _aggregate_markdown_row(rest, hub_fresh, activity_threshold,
+                                               role="hors roster")))
     for family, members in sorted(families.items()):
         if len(members) == 1:
             entries.extend(members)
             continue
-        summary = _aggregate_markdown_row(members, hub_fresh, activity_threshold)
-        entries.append((f"{family} — {len(members)} sièges", summary))
-    return sorted(entries, key=lambda item: (item[0].startswith("sessions cloud"), item[0]))
+        entries.append((f"{family} — {len(members)} sièges",
+                        _aggregate_markdown_row(members, hub_fresh, activity_threshold)))
+    return entries
 
 
 def read_hub(path: Path, now: datetime) -> dict[str, Any]:
@@ -493,12 +528,18 @@ def _output_tokens_for(hub_lane: dict[str, Any], hours: int) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
-def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]) -> list[str]:
-    """Combine lanes explicites, sieges canoniques, PR observees et hub frais."""
+def roster_lanes(explicit: str, prs: list[dict[str, Any]]) -> list[str]:
+    """Sieges de la flotte : declares, explicites ou observes sur une PR ; le reste se replie."""
     lanes = set(seat.ROLES)
     lanes.update(KNOWN_WORKER_LANES)
     lanes.update(part.strip() for part in explicit.split(",") if part.strip())
     lanes.update(seat.pr_seat(pr) for pr in prs)
+    return sorted(lanes)
+
+
+def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]) -> list[str]:
+    """Combine lanes explicites, sieges canoniques, PR observees et hub frais."""
+    lanes = set(roster_lanes(explicit, prs))
     if hub["status"] == "FRAIS":
         lanes.update(partition_hub_lanes(hub["lanes"])[0])
     return sorted(lanes)
@@ -518,6 +559,7 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
                explicit_lanes: str = "", activity_threshold: int = HUB_ACTIVITY_THRESHOLD,
                hub_cutovers: tuple[datetime, ...] = HUB_CUTOVERS) -> dict[str, Any]:
     counts = _window_counts(prs, now)
+    roster = roster_lanes(explicit_lanes, prs)
     lanes = expected_lanes(explicit_lanes, prs, hub)
     cutover_windows = _cutover_windows(now, hub_cutovers)
     latest_pr_created: dict[str, datetime] = {}
@@ -593,6 +635,7 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
             "hub": {key: value for key, value in hub.items() if key != "lanes"},
         },
         "lane_roster_complete": hub["status"] == "FRAIS" and hub.get("roster_complete") is True,
+        "roster_lanes": roster,
         "hub_unattributed": _unattributed_summary(attributed, unattributed) if hub_fresh else None,
         "lanes": rows,
     }
@@ -611,9 +654,10 @@ def render_markdown(feed: dict[str, Any]) -> str:
         f"Cluster : PR créées 2/6/24 h {created} ; fusionnées {merged} ; "
         f"fusions 4 h {cluster['merged_4h']}/{cluster['merge_floor_4h']} (plancher)"
     )
+    roster = feed.get("roster_lanes") or []
     entries = _markdown_entries(
         rows, feed["sources"]["hub"]["status"] == "FRAIS",
-        feed["activity_threshold_requests_6h"],
+        feed["activity_threshold_requests_6h"], roster,
     )
     hub_source = feed["sources"]["hub"]
     hub_detail = ""
@@ -647,12 +691,25 @@ def render_markdown(feed: dict[str, Any]) -> str:
         )
     lines += ["", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Tokens sortants 6 h | Dernière PR observée (UTC) | Bascule |",
              "|---|---|---|---:|---:|---:|---:|---:|---|---|"]
-    for lane, row in entries[:MAX_MARKDOWN_LANES]:
+    # Budget de lignes : la page se lit en moins de soixante lignes (en-tete, tableau, note et
+    # repli en consomment une part) ; le roster passe avant le reste.
+    reserve = len(lines) + 2 + 1 + 1
+    budget = MAX_MARKDOWN_LINES - reserve
+    roster_set = set(roster)
+    roster_entries = [entry for entry in entries if entry[0] in roster_set]
+    other_entries = [entry for entry in entries if entry[0] not in roster_set]
+    kept_other = other_entries[:max(budget, 0)]
+    kept_roster = roster_entries[:max(min(budget - len(kept_other), MAX_MARKDOWN_LANES), 0)]
+    omitted = ((len(roster_entries) - len(kept_roster))
+               + (len(other_entries) - len(kept_other)))
+    for lane, row in kept_roster + kept_other:
         created_counts = "/".join(str(row["prs"][f"{h}h"]["created"]) for h in WINDOWS_HOURS)
         opened = "/".join(str(row["prs"][f"{h}h"]["opened"]) for h in WINDOWS_HOURS)
         merged_counts = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
-        requests = "/".join("?" if row["hub_requests"][f"{h}h"] is None else str(row["hub_requests"][f"{h}h"])
-                             for h in WINDOWS_HOURS)
+        requests = "/".join(
+            _traffic_cell(row["hub_requests"][f"{h}h"],
+                          row.get("hub_requests_known_sum", {}).get(f"{h}h"))
+            for h in WINDOWS_HOURS)
         output_tokens = row.get("hub_output_tokens_6h")
         output_tokens_text = "?" if output_tokens is None else str(output_tokens)
         last_pr = row.get("last_pr_observed_at") or "—"
@@ -661,7 +718,6 @@ def render_markdown(feed: dict[str, Any]) -> str:
             f"| {lane} | {row['role']} | {row['status']} | {created_counts} | {opened} | "
             f"{merged_counts} | {requests} | {output_tokens_text} | {last_pr} | {cutover} |"
         )
-    omitted = len(entries) - min(len(entries), MAX_MARKDOWN_LANES)
     if omitted:
         lines.append(f"{omitted} lignes de sièges supplémentaires : consulter production-latest.json.")
     lines.append("* Encore ouvertes = PR créées dans chaque fenêtre et toujours ouvertes.")

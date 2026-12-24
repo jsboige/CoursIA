@@ -4,9 +4,9 @@ pagetitle: "QuantConnect ML Training Pipeline — Carnets de recherche"
 
 <!-- CATALOG-STATUS
 series: QuantConnect-ML-Training-Pipeline
-pedagogical_count: 4
-breakdown: ML-Training-Pipeline=4
-maturity: DRAFT=2, BETA=1, TEMPLATE=1
+pedagogical_count: 18
+breakdown: ML-Training-Pipeline=18
+maturity: BETA=14, DRAFT=3, TEMPLATE=1
 -->
 
 [← QuantConnect](../README.md) | [→ research/](../research/README.md)
@@ -77,7 +77,7 @@ Les carnets de ce répertoire sont des **recherches indépendantes (c)** — ana
 | [hmm_alpha_dm_research](QCPipeline-10-HMM-Alpha-DM-Research-Python.ipynb) | HMM-alpha : validation rigoureuse (test de Diebold-Mariano) | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
 | [research_l1_tsmom](QCPipeline-04-L1-TSMOM-Python.ipynb) | L1 — TSMOM, baseline momentum temporelle | Le sweep des 4 lookbacks (21/63/126/252 j) et un stress à coûts plus élevés (60 bps) | 4/4 NO BEATS |
 | [research_l2_dual_momentum](QCPipeline-05-L2-Dual-Momentum-Python.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 NO BEATS |
-| [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | NO BEATS (0/75) |
+| [research_l3_trend](QCPipeline-06-L3-Trend-Python.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | INCONCLUSIVE (1/75) |
 | [research_l4_decision_transformer](QCPipeline-07-L4-Decision-Transformer-Python.ipynb) | L4 — Decision Transformer (action-based) | Le protocole causal, l'imitation du teacher momentum | NO BEATS (0/25) |
 | [xrp_dt_foldwise_research](QCPipeline-08-XRP-DT-Foldwise-Research-Python.ipynb) | XRP Decision Transformer : validation fold-wise §C | Pourquoi des modèles différents rendent le même Sharpe ; fresh vs aged | NO-BEATS (4 buckets) |
 | [research_what_dl_can_predict](QCPipeline-03-What-DL-Can-Predict-Python.ipynb) | Ce que le DL peut réellement prédire en finance | Cibles candidates, preuve académique, faiblesses méthodologiques de la littérature | (carnet de synthèse) |
@@ -560,7 +560,7 @@ flowchart LR
     ACT --> TR1["Trading direct"]
     RET --> TH["Seuillage / conversion<br/>en position"]
     TH --> TR2["Trading differe"]
-    TR1 --> RES1["L4 DT : 0/26 BEATS<br/>sous protocole causal"]
+    TR1 --> RES1["L4 DT : 0/25 BEATS<br/>sous protocole causal"]
     TR2 --> RES2["PatchTST : 0/26 seeds BEATS<br/>Signal noye dans le bruit"]
     style P1 fill:#ffebee,color:#721c24
     style P2 fill:#ffebee,color:#721c24
@@ -568,16 +568,16 @@ flowchart LR
     style RES2 fill:#ffcdd2,color:#721c24
 ```
 
-L'hypothèse était qu'un classifieur d'action capte une **non-linéarité directionnelle** qu'un régresseur de rendement lisse et perd dans le seuillage. La mesure causale ne la soutient pas : 0/26 avec signal, AUC médiane 0.496, 104 combinaisons (`scripts/results/l4_decision_transformer/results.json`, protocole `causal-v1`). Le carnet montre en outre que le DT imite son teacher momentum (corrélation de 0.936 entre leurs expositions) : le conditionnement par le return-to-go oriente l'imitation, il ne crée pas de signal. Verdict consolidé : tous les échelons sont NO BEATS, qu'ils prédisent une action ou un rendement.
+L'hypothèse était qu'un classifieur d'action capte une **non-linéarité directionnelle** qu'un régresseur de rendement lisse et perd dans le seuillage. La mesure causale ne la soutient pas : aucun signal sur les 25 symboles mesurés, AUC médiane 0.496 (le VIX, dont le volume est nul, est lancé mais ne produit aucune mesure ; `scripts/results/l4_decision_transformer/results.json`, protocole `causal-v1`). Le carnet montre en outre que le DT imite son teacher momentum (corrélation de 0.936 entre leurs expositions) : le conditionnement par le return-to-go oriente l'imitation, il ne crée pas de signal. Verdict consolidé : tous les échelons sont NO BEATS, qu'ils prédisent une action ou un rendement.
 
 | Rung | Modèle | Approche | Verdict | Métrique clé | Doc |
 |------|-------|----------|---------|--------------|-----|
 | L1 | TSMOM | Momentum time-series | NO BEATS | Sharpe net -0.15 à 0.38 contre 1.13 au buy-and-hold ; les coûts pèsent (252j : 0.55 brut, 0.38 net) | `docs/L1_tsmom.md` |
 | L2 | CS+DM | Cross-sectionnel + momentum dual | NO BEATS | meilleur CS 252d delta -0.31 | `docs/L2_dual_momentum.md` |
-| L3 | Trend | Regime + trend long-horizon | NO BEATS | 0/75 signal, AUC médiane 0.509, 300 combos | `results/l3_trend_long_horizon/` |
-| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/26 signal, AUC médiane 0.496, 104 combos, protocole causal | `docs/L4_decision_transformer.md` |
+| L3 | Trend | Regime + trend long-horizon | INCONCLUSIVE | 1/75 signal, AUC médiane 0.509, 300 combos | `docs/L3_trend_long_horizon.md` |
+| L4 | Decision Transformer | Action-based (buy/hold/sell) | NO BEATS | 0/25 signal, AUC médiane 0.496, 100 combos mesurés sur 104 lancés (VIX sans volume), protocole causal | `docs/L4_decision_transformer.md` |
 | L5 | Composite vol-targeted | Filtre trend + vol-targeting 10% sur composite S7 | NO BEATS | delta -0.236 vs S4 v2 (t=-2.49), DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
-| (side) | PatchTST | Forecast-based (prédiction rendement) | NO BEATS | 0/26, AUC médiane 0.501 | `results/l5_patchtst/` |
+| (side) | PatchTST | Forecast-based (prédiction rendement) | NO BEATS | 0/26, AUC médiane 0.501 | résultats non versés au dépôt |
 
 **Key findings** :
 
@@ -585,7 +585,7 @@ L'hypothèse était qu'un classifieur d'action capte une **non-linéarité direc
 2. **Trend overlays systématiquement destructeurs** sur cet univers/période : L1, L2, L3 tous NO BEATS, et l'ablation L5 isole le filtre TSMOM 12-1 comme cause de son déficit (-0.260 seul vs -0.025 pour vol-targeting seul).
 3. **Vol-targeting = outil de risque, pas alpha** : le vol-target 10% de L5 atteint son objectif de risque (vol réalisée 10.3% vs 16.6%, MaxDD réduit) à coût Sharpe ~nul. À garder comme overlay de risque sur une stratégie candidate, pas comme signal.
 
-Résultats : `scripts/results/{l1_tsmom,l2_dual_momentum,l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted,l5_patchtst}/results.json`.
+Résultats versés au dépôt : `scripts/results/{l3_trend_long_horizon,l4_decision_transformer,l5_vol_targeted}/results.json`. Ceux de L1, de L2 et de PatchTST n'y sont pas.
 
 ## Reproductibilité
 

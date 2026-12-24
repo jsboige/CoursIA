@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: 356d38186b63c78260f796cd3f47366ded056932
+csharp_sha: 46bcaedd0b49c546c7e0abfa719338855df0c379
+content_python_sha: 14ad1502d8e3709fe1620eb71aae31f7d2bd95df3847a75f67c1a997b7f28e1e
+content_csharp_sha: 924b3b566650f97c552c95470d5f61dd13874e35cf90e95624136b5311b6b06d
+reason: 'Reattestation apres commit 8ca5e2af : ids de cellules ajoutes apres l''attestation
+  0005, contenu chronologie inchange'
+audit_kind: manual

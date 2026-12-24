@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: cd9f89173fc37aa5fd22ce21a8913ce140e7e7c5
+csharp_sha: 69c2a8a8f66285513182c698e1ee2cd5e2e638f8
+content_python_sha: 5d9b26d723b894a5258ff3eb87b257f9a1f57fed1b37240d71f1047f5734508c
+content_csharp_sha: 4bf9223a359fa3fe61251afa8a7137ac8f3c86e6896a0ae3319e0873bc1e9bdf
+rust_sha: 4e0475c650d7ff68f7de6f751ffaeebdb0924a32
+content_rust_sha: e4ce33436ca2a9df76cb00b28f38af515cbb10c5453e2bdcc5cc937c1907ca96
+reason: chemin de la copie archivee rendu relatif dans le carnet Python ; texte et
+  code identiques
+audit_kind: manual

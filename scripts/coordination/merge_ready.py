@@ -76,7 +76,8 @@ nommee :
    base PROUVES content-free (``merge_dwell.last_authoritative_sha``, la
    remontee du plancher DWELL : un ``update-branch`` sans conflit ne
    perime pas la lecture, une resolution de conflit ou un commit de
-   contenu la perime). Absente -> ``no-coordinator-approval`` ; perimee
+   contenu la perime). Absente -> ``no-coordinator-approval`` (jamais lue) ou
+   ``coordinator-changes-requested`` (lue, et refusee) ; perimee
    -> ``coordinator-approval-stale`` ; preuve illisible ->
    ``coordinator-approval-unverifiable`` (fail-closed). Controle place
    AVANT la porte STACK : une PR non lue ne paie pas l'index de pile ;
@@ -156,7 +157,8 @@ Comportement :
   l'ouverture de la passe (``lire_priorite``) -- lecture non mesuree, l'ordre
   du curseur s'applique seul. La meme lecture ECARTE sans visite les PRs que
   le coordinateur n'a jamais approuvees (#25510, ``_motifs_groupes``) : une
-  ligne de journal ``no-coordinator-approval`` ou ``draft``, en fin de passe.
+  ligne de journal ``no-coordinator-approval``, ``coordinator-changes-requested``
+  ou ``draft``, en fin de passe.
   Leurs autres portes n'ont pas ete jouees : la ligne ne dit pas
   ``review-ready``.
 - Retenues : ``hold.txt`` a cote du journal (surchargeable
@@ -355,6 +357,7 @@ from merge_ready_verdict import (  # noqa: E402
     _is_non_blocking,
     _job_id_of_check,
     _lean_attestation_reason,
+    _motif_sans_approbation,
     _motifs_groupes,
     _ordonner_apres_curseur,
     _ordonner_avec_differees,
@@ -458,7 +461,7 @@ def _repo_relative(path: Path) -> str:
 # Le verrou mono-observateur de la tache planifiee (`CoursIA\merge_ready`,
 # `MultipleInstances = IgnoreNew`) ne couvre QUE la tache : le mode `--pr`
 # manuel du coordinateur est une instance DISTINCTE du meme clone
-# (`D:\CoursIA-wt-merge-ready`), lancee hors de la tache.
+# (`D:\CoursIA\.tmp\wt-merge-ready`), lancee hors de la tache.
 #
 # Le verrou porte sur le FETCH -- la seule ecriture de ref partagee -- et non
 # sur la vie du processus : une passe dure des minutes (la tache a un
@@ -1505,16 +1508,21 @@ def read_pass_deferred(
 # La page est celle du canon du triage (``pool_review_verdicts.PAGE_SIZE``) :
 # 100 PRs x reviews font 504 sur ce depot (mesure du 20/09).
 
-def _priorite_approuvees(noeuds: list[dict]) -> tuple[set[int], list[int]]:
+def _priorite_approuvees(
+    noeuds: list[dict],
+    lus: tuple[dict[int, str | None], list[int], dict[int, str]] | None = None,
+) -> tuple[set[int], list[int]]:
     """PRs approuvees a la TETE EXACTE, et PRs dont la lecture est INCOMPLETE."""
-    lues, tronquees = _tetes_approuvees(noeuds)
+    lues, tronquees, _ = lus if lus is not None else _tetes_approuvees(noeuds)
     tetes = {n["number"]: n.get("headRefOid") for n in noeuds
              if isinstance(n, dict) and isinstance(n.get("number"), int)}
     return {pr for pr, oid in lues.items() if oid and oid == tetes[pr]}, tronquees
 
 
-def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[int]]:
-    """Commit approuve par PR (``None`` : aucun), et PRs a lecture INCOMPLETE.
+def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[int],
+                                                   dict[int, str]]:
+    """Commit approuve par PR (``None`` : aucun), PRs a lecture INCOMPLETE, et
+    l'etat de la derniere voix du coordinateur par PR.
 
     L'incompletude est nommee, jamais lue comme une absence d'approbation :
     une PR sans tete lue, ou dont une voix du coordinateur a plus de reviews
@@ -1523,6 +1531,7 @@ def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[i
     """
     lues: dict[int, str | None] = {}
     tronquees: list[int] = []
+    dernieres: dict[int, str] = {}
     for node in noeuds:
         if not isinstance(node, dict) or not isinstance(node.get("number"), int):
             continue
@@ -1561,7 +1570,10 @@ def _tetes_approuvees(noeuds: list[dict]) -> tuple[dict[int, str | None], list[i
             continue
         # Canon de l'etape 2ter, sans runner (lecture pure des rangees typees).
         lues[numero] = coordinator_approval_oid({"reviews": rangees})
-    return lues, tronquees
+        voix = _voix_du_coordinateur({"reviews": rangees})
+        if voix is not None:
+            dernieres[numero] = str(_review_voice_state(voix) or "")
+    return lues, tronquees, dernieres
 
 
 def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
@@ -1630,11 +1642,12 @@ def lire_priorite(runner: Runner, gh_env: dict[str, str]) -> dict:
         # La borne se leve TOUJOURS : une borne qui fuit sur la boucle
         # tronquerait l'evaluation des PRs a celle d'une lecture annexe.
         _set_pr_budget(runner, None)
-    approuvees, tronquees = _priorite_approuvees(noeuds)
+    lus = _tetes_approuvees(noeuds)
+    approuvees, tronquees = _priorite_approuvees(noeuds, lus)
     return {
         "lecture": PRIORITE_LUE,
         "approuvees": approuvees,
-        "ecartees": _motifs_groupes(noeuds, _tetes_approuvees(noeuds)[0]),
+        "ecartees": _motifs_groupes(noeuds, lus[0], lus[2]),
         "tronquees": tronquees,
         "pages": pages,
         "lues": len(noeuds),
@@ -1655,7 +1668,16 @@ SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
 #: ai-01 du 2026-11-10, point 1). On juge le dernier commit qui porte un
 #: VERDICT TERMINE de `Scripts Tests (CPU)` ; au-dela de cette borne, et
 #: seulement au-dela, l'organe refuse de demarrer (fail-closed).
-MAIN_RED_HISTORY_LIMIT = 20
+#:
+#: 20 -> 60 (#25510, mesure du 2026-12-23 18:18Z) : une poussee sur `main`
+#: remplace le run EN ATTENTE de la precedente, donc une salve de fusions
+#: laisse derriere elle une suite de commits sans verdict. Ce jour-la,
+#: 21 commits en 2 h 30 separaient la tete du dernier verdict termine
+#: (`ea8b84a5a`, vert) : il etait au rang 22, et plus aucune fusion n'etait
+#: possible alors que rien n'etait rouge. La remontee s'arrete au premier
+#: commit juge : hors salve, la borne large ne coute aucun appel de plus.
+#: Elle reste sous 100, la taille d'une page de l'API des commits.
+MAIN_RED_HISTORY_LIMIT = 60
 
 #: Conclusions qui portent un VERDICT DE CODE. Seul `failure` pose la
 #: retenue, `success` la retire. Tout le reste -- `cancelled`,
@@ -2813,6 +2835,43 @@ def _typed_reviews(runner: Runner, pr: int,
     return out
 
 
+def _voix_du_coordinateur(view: dict, runner: Runner | None = None,
+                         gh_env: dict[str, str] | None = None) -> dict | None:
+    """La DERNIERE voix du coordinateur sur cette PR, en forme canonique, ou None.
+
+    Les voices sont les lignes typees de la surface REST quand un runner est
+    fourni, sinon celles du payload ; la preuve d'identite est portee par la
+    ligne (`_voice_login`), jamais par une sonde. Le latest-wins porte sur les
+    voix (etat REEL ou verdict type en corps), pas sur les lignes.
+    """
+    rows: list = []
+    if runner is not None and isinstance(view.get("number"), int):
+        rows = _typed_reviews(runner, view["number"], gh_env)
+    if not rows:
+        # Surface CLI non typee : l'humain nu canonique y est reconnu
+        # (orthographe exacte), toute forme App y est invisible -- les
+        # lignes typees du payload restent valables (tests, GraphQL).
+        rows = [row for row in view.get("reviews") or []
+                if isinstance(row, dict)]
+    voix = [
+        row
+        for row in rows
+        if _voice_login(row) in COORDINATOR_VOICES
+        and _review_voice_state(row)
+    ]
+    if not voix:
+        return None
+    return max(voix, key=lambda row: str(row.get("submittedAt") or ""))
+
+
+def _oid_approuve(derniere_voix: dict | None) -> str | None:
+    """L'oid qu'approuve cette voix : seule une voix REELLEMENT `APPROVED`."""
+    if derniere_voix is None or str(derniere_voix.get("state") or "") != "APPROVED":
+        return None
+    oid = str(((derniere_voix.get("commit") or {}).get("oid")) or "")
+    return oid or None
+
+
 def coordinator_approval_oid(view: dict, runner: Runner | None = None,
                              gh_env: dict[str, str] | None = None) -> str | None:
     """Oid du commit que la DERNIERE voix du coordinateur approuve, ou None.
@@ -2838,28 +2897,7 @@ def coordinator_approval_oid(view: dict, runner: Runner | None = None,
     l'etat REEL ``APPROVED`` vaut approbation : c'est le geste explicite de
     lecture, pas un jeton de corps.
     """
-    rows: list = []
-    if runner is not None and isinstance(view.get("number"), int):
-        rows = _typed_reviews(runner, view["number"], gh_env)
-    if not rows:
-        # Surface CLI non typee : l'humain nu canonique y est reconnu
-        # (orthographe exacte), toute forme App y est invisible -- les
-        # lignes typees du payload restent valables (tests, GraphQL).
-        rows = [row for row in view.get("reviews") or []
-                if isinstance(row, dict)]
-    voices = [
-        row
-        for row in rows
-        if _voice_login(row) in COORDINATOR_VOICES
-        and _review_voice_state(row)
-    ]
-    if not voices:
-        return None
-    latest = max(voices, key=lambda row: str(row.get("submittedAt") or ""))
-    if str(latest.get("state") or "") != "APPROVED":
-        return None
-    oid = str(((latest.get("commit") or {}).get("oid")) or "")
-    return oid or None
+    return _oid_approuve(_voix_du_coordinateur(view, runner, gh_env))
 
 
 def _dwell_fetch(runner: Runner, gh_env: dict[str, str]):
@@ -2897,10 +2935,16 @@ def coordinator_approval_reason(
     prouves content-free : les deux tetes remontent alors au MEME dernier
     commit de contenu. Toute autre difference perime la lecture ; une preuve
     illisible vaut refus.
+
+    Une PR dont la DERNIERE voix du coordinateur demande des changements a son
+    motif : elle a ete lue, et refusee (#33864). Une PR jamais lue garde le
+    motif d'avant.
     """
-    approved = coordinator_approval_oid(view, runner, gh_env)
+    derniere_voix = _voix_du_coordinateur(view, runner, gh_env)
+    approved = _oid_approuve(derniere_voix)
     if approved is None:
-        return "no-coordinator-approval"
+        return _motif_sans_approbation(
+            _review_voice_state(derniere_voix) if derniere_voix else None)
     if approved == head:
         return None
     base = str(view.get("baseRefOid") or "")
@@ -3727,7 +3771,8 @@ def lot_a_la_tete(
     Tout jeton qui ecrit des statuts peut en poser un de ce nom : seul compte
     celui du coordinateur, qui conduit le lot. ``/statuses`` nomme l'auteur, la
     plus recente d'abord ; le resume ``/status`` ne le rend pas. Le DERNIER
-    fait foi : un lot rouge pose apres un vert retire donc la dispense.
+    fait foi : un lot rouge pose apres un vert retire donc la dispense. Un vert
+    que l'organe contredit (composition inconnue, #33864) n'est pas un lot.
     """
     res = runner.run(["gh", "api",
                       f"repos/{REPO}/commits/{head}/statuses?per_page=100"],
@@ -3740,6 +3785,8 @@ def lot_a_la_tete(
             if x["context"] == LOT_CONTEXTE
             and (x["creator"] or {}).get("login") == COORDINATOR_USER)
         if statut.get("state") != "success":
+            return None
+        if not lot_reel.statut_valable(statut.get("description"), head):
             return None
         pose = _dt.datetime.fromisoformat(
             str(statut["updated_at"]).replace("Z", "+00:00"))
@@ -4531,8 +4578,8 @@ def evaluate_pr(
     # precisement la definition de l'etat REVIEW_READY (#17672 point 2) :
     # seule manque l'approbation ai-01 a la tete exacte. On la porte en
     # disposition, le ``reason`` conserve la granularite
-    # (``no-coordinator-approval`` / ``coordinator-approval-stale`` /
-    # ``coordinator-approval-unverifiable``).
+    # (``no-coordinator-approval`` / ``coordinator-changes-requested`` /
+    # ``coordinator-approval-stale`` / ``coordinator-approval-unverifiable``).
     #
     # Drapeau `--self-signed` (#31048) : une PR signee `myia-ai-01` ne peut
     # pas recevoir d'APPROVE du meme compte (HTTP 422). La voie manuelle la

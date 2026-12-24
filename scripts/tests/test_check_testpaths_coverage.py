@@ -617,12 +617,13 @@ def test_scripts_workflow_triggers_native_decide_changes_without_scoping_main_pu
     # Le job reste sur le parc auto-heberge. Depuis #26386 le `runs-on` est une
     # forme hybride auditee : la jambe `push` vise le slot reserve de main
     # {self-hosted, coursia-main, coursia-linux}, le repli vise le pool des PR
-    # {self-hosted, coursia-ephemeral, coursia-linux}. Depuis #21978 une jambe
-    # LOURDE ({self-hosted, coursia-persistent, coursia-linux}) peut
-    # s'intercaler entre les deux : elle n'est atteinte que si un operateur
-    # pose la variable de depot `CI_HEAVY_PERSISTENT` (absente par defaut),
-    # et sa forme est auditee par
-    # `scripts/ci/check_self_hosted_runner_policy.py`.
+    # {self-hosted, coursia-ephemeral, coursia-linux}. Depuis #25510 une jambe
+    # LOT vise aussi le slot reserve : `workflow_dispatch` sur une branche
+    # `lot/*` du depot. Depuis #21978 une jambe LOURDE
+    # ({self-hosted, coursia-persistent, coursia-linux}) peut s'intercaler
+    # entre les deux : elle n'est atteinte que si un operateur pose la variable
+    # de depot `CI_HEAVY_PERSISTENT` (absente par defaut), et sa forme est
+    # auditee par `scripts/ci/check_self_hosted_runner_policy.py`.
     # On asserte les JAMBES (leur role et leur ordre), pas la chaine entiere :
     # le repli ne peut pas glisser vers `ubuntu-latest`, et une jambe
     # intermediaire ne peut pas ouvrir un pool non declare.
@@ -637,16 +638,26 @@ def test_scripts_workflow_triggers_native_decide_changes_without_scoping_main_pu
             "la forme hybride doit rester gardee par l'evenement -- sans la "
             "garde, la jambe du slot reserve de main serait atteinte par toute PR"
         )
+        assert "github.event_name == 'workflow_dispatch'" in str(runs_on), (
+            "la jambe LOT doit rester gardee par workflow_dispatch"
+        )
+        assert "startsWith(github.ref, 'refs/heads/lot/')" in str(runs_on), (
+            "la jambe LOT doit rester filtree sur les branches lot/*"
+        )
         jeux = _jeux_de_labels_runs_on(runs_on)
         assert jeux[0] == MAIN_SLOT, (
             "la premiere jambe est le slot reserve de main -- la chaine "
             f"commence par {jeux[0]}"
         )
+        assert jeux[1] == MAIN_SLOT, (
+            "la deuxieme jambe est le slot reserve du lot -- la chaine "
+            f"continue par {jeux[1]}"
+        )
         assert jeux[-1] == PR_POOL, (
             "la derniere jambe est le repli sur le pool des PR -- le repli "
             f"est {jeux[-1]}"
         )
-        for jambe in jeux[1:-1]:
+        for jambe in jeux[2:-1]:
             assert jambe == HEAVY_FAMILY, (
                 "une jambe intermediaire ne peut viser que la famille "
                 f"lourde auditee -- trouve {jambe}"

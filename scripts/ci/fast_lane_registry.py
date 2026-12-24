@@ -461,6 +461,9 @@ _REQUIRED_GROUPS = (
     "TRANCHE59",
     "TRANCHE60",
     "TRANCHE61",
+    "TRANCHE63",
+    "TRANCHE64",
+    "TRANCHE65",
 )
 
 # Marqueurs du YAML -> objets reels du module.
@@ -666,6 +669,9 @@ TRANCHE57: list[Guard] = _LOADED["TRANCHE57"]
 TRANCHE58: list[Guard] = _LOADED["TRANCHE58"]
 TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
 TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
+TRANCHE63: list[Guard] = _LOADED["TRANCHE63"]
+TRANCHE64: list[Guard] = _LOADED["TRANCHE64"]
+TRANCHE65: list[Guard] = _LOADED["TRANCHE65"]
 
 
 def _fichier_par_groupe(data_dir=None) -> dict:

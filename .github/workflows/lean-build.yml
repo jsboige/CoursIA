@@ -530,6 +530,13 @@ jobs:
         # jamais en la chaine "null" -- et le composite ne restaure que sur
         # la valeur exacte "true".
         lake-cache: ${{ matrix.lake-cache || '' }}
+        # Materialisation d'un amont epingle (#27537, lac nf_bb_lean) : la
+        # cle `pre-build-script` du manifeste passe telle quelle au pas du
+        # MEME nom du composite, qui l'execute apres le restore du cache
+        # `.lake` et avant `lake -R build`. Absente = '' : le pas est saute,
+        # les autres lacs gardent leur comportement exact (meme contrat que
+        # `matrix.axiom-*`).
+        pre-build-script: ${{ matrix.pre-build-script || '' }}
     # Proof integrity (B.3) sur le chemin matriciel (#17336, template de
     # l'EPIC #17287) : opt-in par cle du manifeste -- une entree SANS
     # `axiom-target-modules` s'interpole en '' et le step est saute (les 19

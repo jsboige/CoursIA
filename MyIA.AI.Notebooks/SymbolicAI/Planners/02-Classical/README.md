@@ -69,7 +69,7 @@ Les durées indicatives des versions historiques sont de 45 min pour 04 Python e
 
 ### Une rivière sans pont
 
-La clé se trouve sur la rive de départ. Le trésor et la balise sont sur l'autre rive. Pour la clé, **05c** compare les 36 états développés par la recherche en largeur exhaustive aux quatre que développe A* guidé par `h_max`. Pour les deux autres buts, l'énumération a une vertu particulière. Elle a visité **tous** les états accessibles et aucun ne permet d'atteindre l'autre rive. Même en conservant les faits que les actions effacent, la propagation ne l'atteint jamais. C'est une seconde façon de certifier l'impasse.
+La clé se trouve sur la rive de départ. Le trésor et la balise sont sur l'autre rive. Pour la clé, **05c** compare les 36 états développés par la recherche en largeur exhaustive aux quatre que développe A* guidé par `h_max`. Ces deux comptes ne s'arrêtent pas au même moment : A* s'arrête au but. Une recherche en largeur qui s'arrête elle aussi au but développe huit états. Pour les deux autres buts, l'énumération a une vertu particulière. Elle a visité **tous** les états accessibles et aucun ne permet d'atteindre l'autre rive. Même en conservant les faits que les actions effacent, la propagation ne l'atteint jamais. C'est une seconde façon de certifier l'impasse.
 
 Ce protocole de différentiel d'atteignabilité, situé en strate 7, compare l'effort de recherche à l'effet d'une primitive nommée et payante. Ajoutez la possibilité de franchir la rivière en consommant une planche. Les versions Python, C# et Rust retrouvent 60 états accessibles. Il faut sept actions pour atteindre la balise, six pour prendre le trésor et toujours trois pour obtenir la clé. Cette dernière mesure sert de témoin.
 
