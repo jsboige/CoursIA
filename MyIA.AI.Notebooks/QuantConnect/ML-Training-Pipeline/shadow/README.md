@@ -112,6 +112,10 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 
 ```
 
+Lancées d'un autre dossier, ces commandes ne trouvent pas `shadow/registry.json` et s'arrêtent avec le code 1, comme `shadow_schedule.py plan`. Seul `freeze` accepte un registre absent : il le crée.
+
+Une candidate locale en échec n'écrit aucune ligne et n'arrête pas la passe : la commande affiche `FAILED <identifiant>` avec la cause, rejoue les suivantes, puis rend le code 1. La candidate reste due et se rejoue plus tard dans le mois. Exemple mesuré le 23/12/2026 : `etf-rotation` échouait faute d'historique, parce que deux de ses six fonds, `EQUA.PA` et `EGRO.PA`, ne cotent plus à Paris depuis le 24/11/2026 (#34206).
+
 Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
 
 1. pousser dans le projet QC du point d'entrée les fichiers du projet au SHA à geler, puis compiler ;
@@ -125,7 +129,7 @@ Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l
 
 ### Les candidates retirées du plan — `shadow/retired.json`
 
-« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
+« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996), fonds de l'univers fermé (#34206) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
 
 ```bash
 # Exclure une candidate du plan (le motif et la référence d'issue sont exigés)
