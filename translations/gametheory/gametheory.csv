@@ -57142,7 +57142,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python
 
 # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,3bf2f358ce31cc91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,60ca73353be68450,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,5cc959b8f935ca3c,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -57178,8 +57178,8 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 - Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
-[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,60ca73353be68450,,,,,,,,,,,,,,,
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,5cc959b8f935ca3c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
 **Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)
@@ -201720,7 +201720,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.i
 // Etape 3 : comparer alloc et alloc2 joueur par joueur (certaines parts changent, la somme non)
 
 println!(""Exercice a completer"");",,,,,,,,b9e82d16cebb52ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,8df7eec3,markdown,fr,30048676d38efe4a,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,8df7eec3,markdown,fr,13e54267f1059ac7,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -201759,5 +201759,5 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 - Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
-[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,30048676d38efe4a,,,,,,,,,,,,,,,
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,13e54267f1059ac7,,,,,,,,,,,,,,,

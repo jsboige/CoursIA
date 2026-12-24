@@ -43,9 +43,9 @@ nomme pas. Le rayon `R` reste un **paramètre** : c'est l'appelant qui
 l'instancie à la boîte de la distribution qu'il construit (k5.1 fournit
 l'approximation sur la grille `N⁻¹ • ℤ ^ d` par `exists_grid_approx`, dont
 l'hypothèse de norme est ce que la construction de densité convertit en
-boîte). Écrire une constante ici reviendrait à figer une composition que
-les lemmes 4.1 et 1.5 du papier portent, et que ce lake n'a pas encore
-distillée.
+boîte). Écrire une constante ici figerait la composition que portent les
+lemmes 4.1 et 1.5 du papier : elle est faite dans `Komlos/Main.lean`, qui
+obtient la constante `36`.
 
 ## Vocabulaire
 
