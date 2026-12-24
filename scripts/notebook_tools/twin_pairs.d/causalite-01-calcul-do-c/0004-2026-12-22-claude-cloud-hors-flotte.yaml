@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: eb64c0a9f44b6cc6e2d53fba525ab8375115bd09
+csharp_sha: a40b353bacb017dbdb8632547e71d7cee02840e4
+content_python_sha: d5c2316b871dd88b67b4e2042b769a0bd94e0b0b4a2edd02bf95ba58563fb96c
+content_csharp_sha: fad3d4ac6d97b06ded3389e0df4e7215fde33d86336e1578edcccd1845c54339
+reason: Les deux carnets comparent la meme attribution interventionnelle a l'effet
+  total, avec la meme abduction du bruit de A ; les valeurs citees sont celles de
+  chaque sortie.
+audit_kind: manual

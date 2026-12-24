@@ -88,7 +88,8 @@ WSH_PATH = (
 # (git la refuse a un second worktree tant que le checkout principal la
 # tient) : il est en HEAD DETACHE, ramene sur origin/main avant chaque tour
 # (voir sync_repo). Les autres machines passent --repo explicitement.
-DEFAULT_REPO = Path(r"D:\CoursIA-wt-merge-ready")
+# Il vit sous le clone principal, jamais a la racine d'un disque (#34120).
+DEFAULT_REPO = Path(r"D:\CoursIA\.tmp\wt-merge-ready")
 INTERVAL_MINUTES = 20
 
 #: Cadence du BATTEMENT DE COEUR ecrit dans le journal texte de la tache

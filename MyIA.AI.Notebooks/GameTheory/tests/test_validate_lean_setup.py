@@ -234,40 +234,41 @@ class TestCheckPythonPackage:
 # --------------------------------------------------------------------------- #
 
 class TestCheckJupyterKernel:
-    """check_jupyter_kernel : 'jupyter kernelspec list' stdout, case-insensitive match."""
+    """check_jupyter_kernel : noms rendus par list_kernel_specs, sans la casse."""
 
     def test_kernel_present(self, monkeypatch, capsys):
-        class _R:
-            returncode = 0
-            stdout = "Available kernels:\n  python3    /path/python3\n  lean4-wsl  /path/lean4-wsl\n"
-
-        monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: _R())
+        monkeypatch.setattr(v, "list_kernel_specs",
+                            lambda: {"python3": {}, "lean4-wsl": {}})
         assert v.check_jupyter_kernel("lean4-wsl") is True
 
     def test_kernel_absent(self, monkeypatch, capsys):
-        class _R:
-            returncode = 0
-            stdout = "Available kernels:\n  python3    /path/python3\n"
-
-        monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: _R())
+        monkeypatch.setattr(v, "list_kernel_specs", lambda: {"python3": {}})
         assert v.check_jupyter_kernel("lean4-wsl") is False
         assert "non trouve" in capsys.readouterr().out
 
     def test_match_is_case_insensitive(self, monkeypatch):
-        class _R:
-            returncode = 0
-            stdout = "  LEAN4-WSL  /path\n"
-
-        monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: _R())
+        monkeypatch.setattr(v, "list_kernel_specs", lambda: {"LEAN4-WSL": {}})
         assert v.check_jupyter_kernel("lean4-wsl") is True
 
-    def test_subprocess_error_returns_false(self, monkeypatch, capsys):
-        def _boom(*a, **k):
-            raise FileNotFoundError("jupyter not on PATH")
+    def test_listing_error_returns_false(self, monkeypatch, capsys):
+        def _boom():
+            raise RuntimeError("Jupyter absent")
 
-        monkeypatch.setattr(v.subprocess, "run", _boom)
+        monkeypatch.setattr(v, "list_kernel_specs", _boom)
         assert v.check_jupyter_kernel("lean4") is False
         assert "Erreur verification" in capsys.readouterr().out
+
+    def test_kernels_are_read_without_the_jupyter_command(self, monkeypatch, tmp_path):
+        pytest.importorskip("jupyter_client")
+        kernel = tmp_path / "kernels" / "lean4-wsl"
+        kernel.mkdir(parents=True)
+        (kernel / "kernel.json").write_text(
+            '{"argv": ["python"], "display_name": "Lean 4", "language": "lean4"}',
+            encoding="utf-8")
+        monkeypatch.setenv("JUPYTER_PATH", str(tmp_path))
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        assert v.check_jupyter_kernel("lean4-wsl") is True
+
 
 
 # --------------------------------------------------------------------------- #

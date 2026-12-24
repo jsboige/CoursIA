@@ -188,6 +188,17 @@ def find_slow_instances(
                     "pool_median_minutes": round(median, 2),
                     "ratio": round(minutes / median, 2),
                     "conclusion": job.get("conclusion"),
+                    # L'OCCURRENCE du run lent : sans elle, la preuve publiee
+                    # porte l'heure de la MESURE (le `ts` de l'entree de log)
+                    # et deux occurrences distinctes deviennent deux lignes
+                    # au meme horodatage -- inverifiables et indiscernables.
+                    # Les donnees sont deja collectees par
+                    # `measure_runner_demand._minimal_run` : elles etaient
+                    # simplement abandonnees ici.
+                    "run_id": run.get("id"),
+                    "job_id": job.get("id"),
+                    "started_at": job.get("started_at"),
+                    "completed_at": job.get("completed_at"),
                 })
     return slow
 
@@ -398,12 +409,49 @@ def _hits_par_job(signal: dict) -> dict[str, list[dict]]:
     return par_job
 
 
-def render_issue_body(signal: dict) -> str:
+def _occurrence_label(hit: dict, repo: str | None = None) -> str:
+    """La reference LOCALE de l'occurrence citee par la preuve.
+
+    L'instance lente porte l'occurrence du run (`started_at`,
+    `completed_at`, `run_id`, `job_id`) : c'est elle qui rend la preuve
+    verifiable a la source (le run se trouve dans l'UI Actions) et qui
+    distingue deux occurrences distinctes d'un meme passage de mesure.
+
+    Une entree de log anterieure au deploiement ne porte pas ces champs :
+    le rendu le dit plutot que d'inventer une heure.
+    """
+    started = hit.get("started_at")
+    completed = hit.get("completed_at")
+    if not started and not completed:
+        return "occurrence inconnue (entree de log anterieure au deploiement)"
+    if started and completed:
+        fenetre = f"{started} -> {completed}"
+    else:
+        fenetre = str(started or completed)
+    run_id = hit.get("run_id")
+    job_id = hit.get("job_id")
+    if not run_id:
+        return f"occurrence {fenetre}"
+    if repo:
+        lien = f"https://github.com/{repo}/actions/runs/{run_id}"
+        if job_id:
+            lien += f"/job/{job_id}"
+        return f"occurrence {fenetre} ([run {run_id}]({lien}))"
+    ids = f"run {run_id}" + (f", job {job_id}" if job_id else "")
+    return f"occurrence {fenetre} ({ids})"
+
+
+def render_issue_body(signal: dict, repo: str | None = None) -> str:
     """Rend le corps de l'issue de signal : runner, hote et extrait du log.
 
     L'extrait du log est la liste des instances lentes qui ont franchi le
-    seuil (horodatage, job, duree, mediane du pool, ratio, conclusion), groupe
-    par cle de job : le compte porte sur UN job, le corps le dit.
+    seuil (occurrence, job, duree, mediane du pool, ratio, conclusion),
+    groupe par cle de job : le compte porte sur UN job, le corps le dit.
+
+    Chaque ligne cite l'OCCURRENCE du run lent (fenetre de debut/fin, et le
+    run quand on le sait) ; l'heure du passage de mesure est reprise a part,
+    explicitement etiquettee : sans elle, deux occurrences distinctes
+    s'affichaient au meme horodatage -- inverifiables et indiscernables.
     """
     par_job = _hits_par_job(signal)
     lines = [
@@ -419,10 +467,11 @@ def render_issue_body(signal: dict) -> str:
     for job, hits in sorted(par_job.items()):
         for hit in hits:
             lines.append(
-                f"- {hit.get('ts')} -- {job} : "
+                f"- {_occurrence_label(hit, repo)} -- {job} : "
                 f"{hit.get('duration_minutes')} min vs mediane "
                 f"{hit.get('pool_median_minutes')} min "
-                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')}) "
+                f"-- mesuree a {hit.get('ts')}"
             )
     lines += [
         "",
@@ -435,12 +484,16 @@ def render_issue_body(signal: dict) -> str:
     return "\n".join(lines)
 
 
-def render_comment_body(signal: dict, previous_count: int) -> str:
+def render_comment_body(signal: dict, previous_count: int,
+                        repo: str | None = None) -> str:
     """Rend le commentaire de CROISSANCE : le compte a bouge, l'issue reste.
 
     L'issue de signal porte un TITRE STABLE (le runner et son hote) : la
     croissance du compte se dit DEDANS, en commentaire, pas dans une issue
     neuve -- une issue neuve par croissance remplissait l'urne (#31033).
+
+    Les occurrences citees portent la meme reference que le corps d'issue :
+    l'occurrence du run lent, et l'heure de mesure separee.
     """
     par_job = _hits_par_job(signal)
     lines = [
@@ -456,10 +509,11 @@ def render_comment_body(signal: dict, previous_count: int) -> str:
     for job, hits in sorted(par_job.items()):
         for hit in hits:
             lines.append(
-                f"- {hit.get('ts')} -- {job} : "
+                f"- {_occurrence_label(hit, repo)} -- {job} : "
                 f"{hit.get('duration_minutes')} min vs mediane "
                 f"{hit.get('pool_median_minutes')} min "
-                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')}) "
+                f"-- mesuree a {hit.get('ts')}"
             )
     lines += [
         "",
@@ -482,6 +536,7 @@ def decide(
     median_floor_minutes: float = DEFAULT_MEDIAN_FLOOR_MINUTES,
     min_hits: int = DEFAULT_MIN_HITS,
     window_hours: float = LOG_WINDOW_HOURS,
+    repo: str | None = None,
 ) -> dict:
     """Rend la decision du moniteur pour une fenetre mesuree et un log lu.
 
@@ -516,7 +571,7 @@ def decide(
                 "host": signal["host"],
                 "hit_count": signal["hit_count"],
                 "title": issue_title(signal),
-                "body": render_issue_body(signal),
+                "body": render_issue_body(signal, repo),
             }
             for signal in ouverture
         ],
@@ -528,7 +583,7 @@ def decide(
                 "previous_count": signaled.get(signal["runner"], 0),
                 "title": issue_title(signal),
                 "body": render_comment_body(
-                    signal, signaled.get(signal["runner"], 0)),
+                    signal, signaled.get(signal["runner"], 0), repo),
             }
             for signal in croissance
         ],

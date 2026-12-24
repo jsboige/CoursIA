@@ -94,25 +94,25 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 | Notebook | Kernel déclaré | Paquets importés | Ancre de toolchain | Lacs candidats |
 |---|---|---|---|---|
-| `GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 48 |
-| `GameTheory/GameTheory-04b-Lean-NashExistence-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 48 |
-| `GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 48 |
-| `GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 48 |
+| `GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
+| `GameTheory/GameTheory-04b-Lean-NashExistence-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
+| `GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
+| `GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb` | `lean4-wsl` | aucun import | aucune | 49 |
 | `SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb` | `lean4-wsl` | `Mathlib`, `PFR` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 0 |
-| `SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-04-Quantifiers-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb` | `lean4-wsl` | `Lake`, `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `SymbolicAI/Lean/Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb` | `lean4-wsl-groth16200` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean-Companion.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 5 |
-| `SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Companion.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 2 |
-| `docker-configurations/notebook-runner/witness/witness-lean4.ipynb` | `lean4` | aucun import | aucune | 48 |
+| `SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-04-Quantifiers-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb` | `lean4-wsl` | `Lake`, `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb` | `lean4-wsl-groth16200` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-14b-Finiteness-Lean-Companion.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb` | `lean4-wsl` | aucun import | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 6 |
+| `SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Companion.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` | `lean4-wsl` | `Mathlib` | `v4.35.0` (`SymbolicAI/Lean/lean-toolchain`) | 3 |
+| `docker-configurations/notebook-runner/witness/witness-lean4.ipynb` | `lean4` | aucun import | aucune | 49 |
 
 ## Notebooks compagnons qui citent un lake
 
@@ -244,7 +244,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 
 ## Lakes du dépôt
 
-48 lacs suivis portent un `lakefile.lean` ou un `lakefile.toml` ; 2 lake(s) vendu(s), hors de cette table et de la mesure : `GameTheory/SocialChoice/social_choice_lean_peters`, `SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream`. « CI » dit si le lake est déclaré dans `scripts/lean/ci_lakes.json` ; la carte complète des lacs et de leurs modules est dans [lean-material-map.md](lean-material-map.md).
+49 lacs suivis portent un `lakefile.lean` ou un `lakefile.toml` ; 2 lake(s) vendu(s), hors de cette table et de la mesure : `GameTheory/SocialChoice/social_choice_lean_peters`, `SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream`. « CI » dit si le lake est déclaré dans `scripts/lean/ci_lakes.json` ; la carte complète des lacs et de leurs modules est dans [lean-material-map.md](lean-material-map.md).
 
 | Lake | Lakefile | Toolchain | Mathlib | CI | Notebooks à kernel Lean | Compagnons |
 |---|---|---|---|---|---|---|
@@ -262,6 +262,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `Probas/DecisionTheory/decision_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 3 | 1 |
 | `QuantConnect/kelly_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 2 |
+| `SciencesCalcul/Informatique/Complexity/nf_bb_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 0 |
 | `SciencesCalcul/Informatique/Compression/Compression_deflate_lean` | `lakefile.lean` | `v4.37.0` | non | oui | 1 | 0 |
 | `SciencesCalcul/Informatique/Compression/Compression_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 0 |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 3 | 0 |

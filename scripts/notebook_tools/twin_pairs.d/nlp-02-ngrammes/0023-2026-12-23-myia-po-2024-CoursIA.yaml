@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 4fa19468807ff3ec971be6be56511488dd7726eb
+csharp_sha: 1001e6af3fb74d8f73db04671631d85b3e432c32
+content_python_sha: 058b165e42e274669953b6ef7229373668f7dd2e9088a0cbf7f5dbb3af42f2fd
+content_csharp_sha: c0dc6262c0e369ad558161a1275b2d6a6999732f30e59e4a04dbd269802b6b90
+reason: 're-audit des deux jumeaux : renvoi vers la distillation 3Blue1Brown repointe
+  de la page de distillation vers la section Partie 2 du README de la serie Compression
+  (markdown seul, une ligne par jumeau, edition symetrique), PR #33903'
+audit_kind: manual

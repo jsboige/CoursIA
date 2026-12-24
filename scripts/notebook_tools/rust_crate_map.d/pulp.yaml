@@ -1,0 +1,15 @@
+bibliotheque: pulp
+cote: python
+cibles:
+  - type: crate
+    description: Programmes linéaires et entiers.
+    crate: highs
+    version: 2.4.0
+    amorce: :dep highs = "2.4.0"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: Énumération complète, quand l'instance est petite.
+    amorce: 'fn enumerate_allocations(jeu: &Jeu) -> Vec<Vec<&''static str>> {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

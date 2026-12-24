@@ -108,6 +108,9 @@ INSTALLER_PATH = (
     / "setup_wsl_lean4.sh"
 )
 NATIVE_INSTALLER_PATH = INSTALLER_PATH.with_name("setup_lean4_native.sh")
+# Version des notebooks de SymbolicAI/Lean sans lake, et nom du REPL associe.
+SERIES_TOOLCHAIN_PATH = WRAPPER_PATH.parents[1] / "lean-toolchain"
+SERIES_REPL = "repl-" + SERIES_TOOLCHAIN_PATH.read_text(encoding="utf-8").strip().split(":v")[1]
 
 
 def _load_wrapper():
@@ -144,14 +147,20 @@ def test_installer_builds_a_paired_repl_for_the_series_anchor():
 
 
 @pytest.mark.parametrize(
-    ("language", "argv", "returncode"),
+    ("language", "argv", "series_repl", "message"),
     [
-        ("lean4", ["python", "/tmp/lean4-kernel-wrapper.py", "-f", "{connection_file}"], 0),
-        ("python", ["python", "-m", "ipykernel_launcher", "-f", "{connection_file}"], 1),
+        ("lean4", ["python", "/tmp/lean4-kernel-wrapper.py", "-f", "{connection_file}"],
+         True, None),
+        ("python", ["python", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+         True, "noyau IPython ne convient pas"),
+        # Sans le REPL de la serie, le kernel s'arrete au demarrage dans tous les
+        # notebooks de SymbolicAI/Lean sans lake : `--check` doit le dire.
+        ("lean4", ["python", "/tmp/lean4-kernel-wrapper.py", "-f", "{connection_file}"],
+         False, "REPL de la série SymbolicAI/Lean absent"),
     ],
 )
 def test_native_installer_check_verifies_the_real_kernel_class(
-    tmp_path, language, argv, returncode
+    tmp_path, language, argv, series_repl, message
 ):
     """`lean4` is a language/wrapper contract, not just a kernelspec name."""
     import json
@@ -165,10 +174,13 @@ def test_native_installer_check_verifies_the_real_kernel_class(
     (venv / "bin").mkdir(parents=True)
     mockbin.mkdir()
 
-    for name, body in {
+    executables = {
         "elan": "#!/bin/sh\necho 'Lean (version 4.33.0)'\n",
         "repl": "#!/bin/sh\nexit 0\n",
-    }.items():
+    }
+    if series_repl:
+        executables[SERIES_REPL] = "#!/bin/sh\nexit 0\n"
+    for name, body in executables.items():
         executable = elan_home / "bin" / name
         executable.write_text(body, encoding="utf-8")
         executable.chmod(0o755)
@@ -216,11 +228,8 @@ def test_native_installer_check_verifies_the_real_kernel_class(
         capture_output=True,
         check=False,
     )
-    assert result.returncode == returncode, result.stdout + result.stderr
-    if returncode:
-        assert "noyau IPython ne convient pas" in result.stdout
-    else:
-        assert "language=lean4, wrapper Lean" in result.stdout
+    assert result.returncode == (1 if message else 0), result.stdout + result.stderr
+    assert (message or "language=lean4, wrapper Lean") in result.stdout
 
 
 def test_find_lake_root_starts_from_execution_directory(wrapper, tmp_path):

@@ -114,7 +114,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 13 diffère du texte Python (ligne 1 : « …(4)    : qualité 23.5425 → V = 23.1925 » contre « …(4)    : qualité 23.0409 → V = 22.6909 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La qualité mesurée en C# diffère de celle de Python avec un générateur aléatoire différent ; comparaison stricte Python/Rust."
     - id: c16_text
       description: "Sortie de la cellule 16, texte identique au jumeau Python"
       tolerance: 0
@@ -177,71 +177,52 @@
           transform: text
         csharp:
           absent: "La cellule C# 21 diffère du texte Python (ligne 1 : « Régression C# score initial : calculé 15.3690, attendu 15.36… » contre « online 0 : FixedRefinement → qualité en ligne 197.2511 (87.4… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: budget_eval_24
+      description: "Comparaison des budgets d'évaluations sur 200 graines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 produit des moyennes différentes avec son générateur aléatoire ; comparaison stricte Python/Rust."
     - id: c24_text
-      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 27
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 24
+          cell: 27
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 24 diffère du texte Python (ligne 1 : « …ouets : replay brut 1 victoires | guidance sémantique 3 | ég… » contre « …ouets : replay brut 3 victoires | guidance sémantique 2 | ég… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 27 utilise un générateur aléatoire différent et produit des résultats numériques différents ; comparaison stricte Python/Rust."
     - id: c26_text
-      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 26
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « … durs : replay brut 4 victoires | guidance sémantique 3 | ég… » contre « … durs : replay brut 8 victoires | guidance sémantique 0 | ég… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 29 utilise un générateur aléatoire différent et produit des résultats numériques différents ; comparaison stricte Python/Rust."
     - id: c33_text
-      description: "Sortie de la cellule 33, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 33
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 33
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          cell: 33
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-    - id: c33_exercice_a_completer
-      description: "« Exercice à compléter : » de la cellule 33, même valeur sur les trois côtés"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 33
-          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        rust:
-          cell: 33
-          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        csharp:
-          cell: 33
-          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-    - id: c36_text
       description: "Sortie de la cellule 36, texte identique au jumeau Python"
       tolerance: 0
       reference: python
@@ -258,20 +239,54 @@
           cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c38_text
-      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+    - id: c33_exercice_a_completer
+      description: "« Exercice à compléter : » de la cellule 36, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 36
+          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 36
+          pattern: "(?m:^Exercice\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c36_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 38
+          cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 38
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 41
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

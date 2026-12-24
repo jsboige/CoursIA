@@ -61,6 +61,39 @@ Le travail Grothendieck de la série se lit aussi comme un parcours transversal,
 4. **Les correspondances** — les liens qui dépassent le langage : formes modulaires ([Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/01-formes-modulaires-sl2z-hecke.ipynb)), Moonshine et l'invariant j ([Langlands 02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb)), la chaîne Serre100 de [09](../../SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) à [15](../../SciencesCalcul/Mathematiques/Serre100/15-quatre-carres-lagrange.ipynb).
 5. **Le pont** — de la géométrie à la cohomologie : Čech ([Serre100/03](../../SciencesCalcul/Mathematiques/Serre100/03-cohomologie-cech-espaces-finis.ipynb)), Yoneda ([Serre100/04](../../SciencesCalcul/Mathematiques/Serre100/04-lemme-yoneda-categories-finies.ipynb)), les lakes `grothendieck_lean` et `hecke_lean`, jusqu'au capstone [Lean-37](Lean-37-Capstone-Serre100.ipynb).
 
+### La ligne des cinq temps — les 18 carnets « outil »
+
+Les 18 carnets « outil » de [LEAN_REALLOCATION.md](LEAN_REALLOCATION.md) §5 enseignent Lean lui-même ou en sont le compagnon d'outillage. On les lit sur une ligne de cinq temps, du plus amont au plus achevé :
+
+1. **Spécification** — l'énoncé est posé et lisible, sans garantie que le reste suive.
+2. **Recherche** — des candidats sont générés (tactique, LLM, agent, recherche best-first).
+3. **Témoin** — un candidat est exhibé et exécuté : table, sortie, benchmark mesuré.
+4. **Vérification** — le noyau (ou un REPL vivant) tranche le candidat, échec compris.
+5. **Certificat** — la preuve est compilée et le noyau répond ; le carnet démontre au moins un théorème sans `sorry`.
+
+Un `#check` ne prouve pas l'énoncé et un `#eval` seul ne certifie rien : le dernier temps est donc attesté sur une section ou un artefact précis, jamais sur le titre du carnet. Chaque ligne de la table est mesurée sur le carnet lui-même ; les limites sont explicites, et un carnet peut atteindre le Certificat sans être complet (exercices en queue, corpus étroit).
+
+| Carnet | Ambition | Dernier temps attesté | Fondement | Limite explicite |
+|---|---|---|---|---|
+| [ANALYSE-11](Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) | Synthèse transverse des pilotes de digestion | **4 — Vérification** | Section 2.1 : 76 ancres re-vérifiées, 0 périmée, matrice pilote × point reconstruite | Grille de dix points ; couverture jugée, pas prouvée formellement |
+| [Lean-01](Lean-01-Setup-Lean-Python.ipynb) | Installation et configuration de Lean 4 | **1 — Spécification** | Section « Configuration du kernel Python WSL » (dernier bloc exécutable du carnet) : installation automatique du kernel | Aucun énoncé Lean : les temps 2 à 5 sont non applicables |
+| [Lean-02](Lean-02-Dependent-Types-Lean.ipynb) | Types dépendants et calcul des constructions | **4 — Vérification** | Sections 1 à 7 : le noyau répond aux `#check` de types dépendants ; le carnet ne démontre aucun `theorem` | Exercices non résolus en queue de carnet |
+| [Lean-03](Lean-03-Propositions-Proofs-Lean.ipynb) | Propositions et preuves par construction | **5 — Certificat** | Section 9.3 : `de_morgan_1` et `de_morgan_2` démontrées sans `sorry` ; section 2.2 : `impl_trans` | Preuves par construction, sans Mathlib ; la direction constructive de De Morgan reste en `sorry` |
+| [Lean-03b](Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) | Pont propositionnel Tweety ↔ Lean | **4 — Vérification** | Section 3 : le lake `formal_logic_lean` compile `FormalLogic.Bridge` (build réussi) et le noyau répond à `#print axioms` sur les théorèmes du pont | Pas de transfert formel des équivalences ; fragment propositionnel fini |
+| [Lean-04](Lean-04-Quantifiers-Lean.ipynb) | Quantificateurs et logique du premier ordre | **5 — Certificat** | Section 7.2 : `divides_trans` démontré sans `sorry` ; section 1.4 : `comm_add` | Quantificateurs sur `Nat`/`Prop` ; les exercices de la section 8 restent en `sorry` |
+| [Lean-05](Lean-05-Tactics-Lean.ipynb) | Mode tactique | **4 — Vérification** | Sections 1 à 9 : chaque tactic enlève un but ; section 8.3 : `omega_example` clos par `omega`, section 8.2 : `decide_example` clos par `decide` | Classification par tactique d'ouverture ; pas de certificat global énoncé |
+| [Lean-06](Lean-06-Mathlib-Essentials-Lean.ipynb) | Lecture et usage de Mathlib | **5 — Certificat** | Section 3.3 : `omega_demo1` et `omega_complex` prouvés par `omega` ; section 3.6 : `systeme_lineaire` par `omega` | Lecture de théorèmes Mathlib ; pas de preuve originale |
+| [Lean-07](Lean-07-LLM-Integration-Lean-Python.ipynb) | Intégration des LLM à la preuve | **3 — Témoin** | Section 5.7 : `Resultat: SUCCES / Backend: subprocess` ; section 5.11 : génération réelle mesurée (4158 ms, 380 tokens) | AlphaProof/APOLLO illustrés, pas de campagne mesurée |
+| [Lean-07b](Lean-07b-Examples-Python.ipynb) | Exemples progressifs et benchmarks | **4 — Vérification** | Section 7.8 : mesure par entrée du benchmark, un aller-retour REPL ; section 7.4 : échecs Mathlib mesurés | Corpus de 5 + 5 théorèmes ; l'exercice 3 est un stub vide (taux de succès 0 %) |
+| [Lean-08](Lean-08-Agentic-Proving-Python.ipynb) | Agents autonomes pour la démonstration | **4 — Vérification** | Section 3 : verdict rendu par `LeanInteract`, REPL vivant (succès, échec et `sorry` détecté) | Identités arithmétiques sur `Nat` |
+| [Lean-09](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Multi-agents avec Semantic Kernel | **3 — Témoin** | Sections 4.2 et 4.4 : démo 4/4 multi-agents ; les agents rapportent eux-mêmes la vérification (« Preuve validée par Lean », `exit_code 0`) | Le verdict est rapporté par l'agent, sans `#print axioms` ; démonstrations en texte |
+| [Lean-10](Lean-10-LeanDojo.ipynb) | LeanDojo, ML/LLM pour la preuve | **3 — Témoin** | Section 12 : résumé des temps d'exécution du pipeline | Exercice 3 (pipeline LeanDojo → LLM → Lean) non résolu |
+| [Lean-10b](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) | Recherche de preuve best-first (Pantograph) | **2 — Recherche** | Exercice 3, fonction `recherche_best_first` en stub `async` | Recherche en construction ; aucune preuve complète attestée |
+| [Lean-11](Lean-11-TorchLean.ipynb) | Réseaux formellement vérifiés (IBP) | **4 — Vérification** | Sections 2.3 et 3.4 : le noyau répond sur l'API réelle du paquet TorchLean (`#check nn.linear`, `#check mkModel`) ; le carnet ne démontre aucun `theorem` | Réseaux linéaires et ReLU ; exercices en queue |
+| [Lean-11b](Lean-11b-TorchLean-Python.ipynb) | Implémentation Python des réseaux vérifiés | **3 — Témoin** | Implémentation Python exécutée ; trois exercices à compléter (1, 2 et 3) | Miroir Python : aucun certificat Lean dans le carnet |
+| [VERIF-01](VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb) | Quand un certificat formel trompe | **4 — Vérification** | Section 2.1 : `fauxParTrou : False` — un `sorry` se déguise en `False` et le noyau le signale ; l'exercice 3 clôt le carnet (énoncé vrai : `∃ k, 1024 = 2 ^ k`) | Pédagogique : démonstration par contre-exemple, pas un audit de lake |
+| [VERIF-04](VERIF/VERIF-04-Calibration-Lean.ipynb) | Le lake `calibration_lean` par ses énoncés | **5 — Certificat** | Conclusion du carnet : trois des quatre modules du lake exécutés par le compilateur | Un module du lake sur quatre non exécuté |
+
 ## Navigation
 
 Tous les notebooks incluent une **barre de navigation** en haut et en bas permettant de passer facilement d'un notebook à l'autre. Chaque notebook contient également un **Plan** avec des liens ancres vers chaque section.
@@ -382,6 +415,15 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | 13 | 3 | **NOUVEAU** (kernel `python3`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
+
+Lecture des cinq temps — la table ci-dessus dit si un carnet est complet ; la
+[ligne des cinq temps](#la-ligne-des-cinq-temps--les-18-carnets--outil-) dit
+jusqu'où il va sur la preuve : Spécification → recherche → Témoin →
+vérification → Certificat. Pour les 18 carnets « outil », chaque ligne y
+porte l'ambition, le dernier temps attesté sur une section ou un artefact,
+et la limite explicite. Les deux lectures se complètent : un carnet
+**COMPLET** peut s'arrêter au Témoin, et un carnet **NOUVEAU** peut porter
+un certificat compilé.
 
 Conventions de la série — l'état réel de chaque carnet se lit dans la table
 ci-dessus (colonnes mesurées par `scripts/lean/lean_series_maturity.py`,

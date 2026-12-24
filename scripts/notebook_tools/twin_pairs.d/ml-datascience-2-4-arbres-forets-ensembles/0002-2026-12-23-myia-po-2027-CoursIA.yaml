@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: f3996cee43f0395b7f9ccdc85601fdd54e5242a6
+content_python_sha: 2c6a676c83b8f0389f3d09753fa80022cd44daba659a9b1382d68786e9387595
+rust_sha: 22bb1aaa09e10ba9eba39210a0a8ec7b47c23789
+content_rust_sha: aee1ddb8e04c713b3ce396ab39fc9deb4b1c1a8612461a938fb186e6d33d5e7d
+reason: 'Revue ai-01 6475433740 traitee (#34053) : prose Rust cellules 17 et 29 alignee
+  sur les sorties, Python cellules 36/41/42 boosting 0,942, ligne README ; contenu
+  modifie, attestation refaite.'
+audit_kind: manual

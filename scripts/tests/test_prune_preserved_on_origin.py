@@ -312,7 +312,11 @@ class TestSixCasRefuse:
         st = pmw.diagnose_worktree(str(wt), str(fx.clone),
                                    activity_window_h=0.0)
         assert st.decision == "REFUSE"
-        assert st.refusal_reason == "no_pr_match"
+        # #28755 defaut A : le predicat 1ter tranche avant le predicat 7
+        # (ref de tracking locale absente, HEAD non ancetre de main) avec
+        # son motif nomme ; le refus et l'absence de preuve de preservation
+        # sont inchanges, seule la classe du motif est plus precise.
+        assert st.refusal_reason == "no_remote_counterpart:not_on_main"
         assert st.content_preserved_by is None
 
 
