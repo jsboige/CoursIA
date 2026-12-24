@@ -9,7 +9,8 @@ variable `COURSIA_LEAN_PIVOT_ROOT`) et la mesure predictive du chemin
 d'artefact le plus long que Lean devra ecrire (`--measure-paths`).
 
 Couvre :
-- `pivot_root()` : defaut inchange, surcharge par la variable ;
+- `pivot_root()` : defaut sous le scratch du clone principal (#34120),
+  surcharge par la variable ;
 - `measure_pivot_depth` : chemin le plus long, fichier concerne, compte,
   exclusion de `.git` ;
 - `measure_artifact_depth` : chemin d'artefact predit, marge, racine
@@ -76,9 +77,25 @@ def _arborescence(root: Path) -> Path:
     return deep
 
 
-def test_le_defaut_de_la_racine_des_pivots_est_unchange(monkeypatch):
+def test_le_defaut_de_la_racine_des_pivots_est_le_scratch_du_clone(monkeypatch, capsys):
+    """Le defaut vit sous `<clone principal>/.tmp/pivots`, jamais a la racine
+    d'un disque (#34120) : l'ancien defaut etait `REPO_ROOT.parent / ...`,
+    c'est-a-dire la racine du disque quand le clone y est pose.
+
+    Les emplacements ANCIENS sont neutralises : sur une machine qui en
+    porte encore un (peuple), c'est lui qui sert par construction -- c'est
+    l'objet du fichier de tests des racines.
+    """
     monkeypatch.delenv(organ.PIVOT_ROOT_ENV, raising=False)
-    assert organ.pivot_root() == organ.REPO_ROOT.parent / "coursia-lean-pivots"
+    monkeypatch.setattr(organ, "_anciennes_racines", lambda nom: [])
+    racine = organ.pivot_root()
+    assert racine == organ.scratch_root() / organ.PIVOT_DIRNAME
+    assert organ.scratch_root() == organ.main_clone_root() / organ.SCRATCH_DIRNAME
+    # Un defaut silencieux : sans ancien dossier, aucune ligne n'est emise.
+    organ._RACINES_ANNONCEES.clear()
+    capsys.readouterr()
+    organ.pivot_root()
+    assert capsys.readouterr().err == ""
 
 
 def test_la_variable_d_environnement_surcharge_la_racine(monkeypatch, tmp_path):
@@ -291,6 +308,10 @@ def test_la_cli_surcharge_la_racine_et_rend_la_mesure(monkeypatch, tmp_path, cap
 
 def test_la_cli_avertit_au_dela_du_plafond_d_ecriture(monkeypatch, racine_courte, capsys):
     """Le message nomme le chemin et le nombre de caracteres manquants."""
+    # La CLI ecrit la variable de surcharge dans `os.environ` DIRECTEMENT :
+    # sans ce `delenv`, monkeypatch ne la restaure pas et la surcharge
+    # fuit sur tous les tests suivants du processus (mesure du 24/12).
+    monkeypatch.delenv(organ.PIVOT_ROOT_ENV, raising=False)
     _arborescence(racine_courte)
     # Meme arithmetique que test_la_marge_signale_le_depassement_du_plafond :
     # 220 + racine courte + suffixe `.lake/build/lib/lean/M.olean` > 249.

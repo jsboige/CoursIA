@@ -171,6 +171,7 @@ on:
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
       - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
@@ -967,6 +968,20 @@ jobs:
           # PR.
           SHARD_BY_COST: '1'
           PYTHONPATH: ${{ github.workspace }}/scripts/ci
+          # #25510 : le greffon `durees_par_fichier` (dans `scripts/ci/`, donc
+          # PYTHONPATH) additionne les phases de chaque test par fichier et
+          # publie le rapport -- une ligne par fichier, au format exact d'un
+          # rapport `--durations`. Ce format est celui que sait lire
+          # `scripts/ci/measured_test_costs.py` : la table de couts se
+          # reconstruit donc a partir des artefacts de la CI, sans rejouer la
+          # suite en local.
+          #
+          # La variable est VIDE hors corpus complet : une portee restreinte
+          # (PR) ne couvre qu'une partie des suites, et une mesure partielle
+          # ne peut pas servir d'ancre a la table (le corpus, lui, est mesure
+          # sur `push` et sur `workflow_dispatch`, toujours en pleine suite
+          # d'apres `changed_scripts_tests.py`).
+          DUREES_SORTIE: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && format('{0}/durees/{1}.txt', runner.temp, matrix.shard) || '' }}
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
             || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null \
@@ -1031,7 +1046,7 @@ jobs:
           # explicitement, plutot que de tolerer rc=5 partout.
           rc=0
           if [ "$SCOPE_MODE" = "restricted" ]; then
-            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths -p durees_par_fichier || rc=$?
           else
             python scripts/ci/xdist_watchdog.py --idle-limit 480 -- \
             pytest \
@@ -1095,7 +1110,7 @@ jobs:
             scripts/smartcontracts/tests \
             scripts/sudoku/tests \
             scripts/validation/tests \
-            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths -p durees_par_fichier || rc=$?
           fi
           if [ "$rc" -eq 5 ] && [ "$SCOPE_MODE" = "restricted" ]; then
             echo "portee restreinte : aucun test collecte dans cette jambe (rc=5) -- tolere"
@@ -1346,6 +1361,25 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publier les durees par fichier de test (#25510)
+        # La mesure vient du runner qui joue la suite : une ligne par
+        # fichier de test, au format d'un rapport `--durations`. Les trois
+        # jambes se fusionnent ensuite avec
+        # `python scripts/ci/measured_test_costs.py --write-from <rapports>`
+        # pour reconstruire la table de couts.
+        #
+        # `if-no-files-found: warn` : l'absence du rapport est un fait a
+        # signaler, pas une raison de faire rougir la jambe -- le verdict de
+        # la jambe reste celui des tests.
+        if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: durees-${{ matrix.shard }}
+          path: ${{ runner.temp }}/durees/${{ matrix.shard }}.txt
+          overwrite: true
+          if-no-files-found: warn
+          retention-days: 14
 
   qc-mcp-lite-tests:
     name: qc-mcp-lite suite (113)

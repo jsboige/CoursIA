@@ -16,7 +16,7 @@
 #   (System.CodeDom) from the NuGet cache is all that the notebook #r path-loads need.
 #
 # Result: a fresh checkout with --recurse-submodules + .NET SDK can run notebook
-#   10_Witness_Generation_Automata self-contained (no publish account, offline-friendly).
+#   Linq2Z3-10-Witness-Generation-Automata-CSharp self-contained (no publish account, offline-friendly).
 #
 # Usage: ./scripts/environment/automata-build-deploy.sh [submodule_dir] [Release|Debug] [--force]
 #   submodule_dir  Path to the Automata submodule (auto-detected by default).
@@ -24,7 +24,7 @@
 #   --force        Rebuild even if .deploy/ already looks complete.
 #
 # Mirrors scripts/environment/z3-build-deploy.sh (Z3.Linq fork). See #2979 step 6.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb (cell 1)
 
 set -euo pipefail
 

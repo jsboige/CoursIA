@@ -487,6 +487,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-amorces.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rust_crate_map.py",
+      "path": "docs/reference/rust-ecosystem-map.md",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/notebook_tools/tests/test_scan_md_table_syntax.py",
       "path": "MyIA.AI.Notebooks/GameTheory/README.md",
       "resolution": "racine"
@@ -1189,6 +1199,11 @@
     {
       "test": "scripts/tests/test_lake_matrix_dispatch.py",
       "path": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/lakefile.lean",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lane_claim_locked_requires_closing_ref.py",
+      "path": "docs/reference/kernels-runtime.md",
       "resolution": "racine"
     },
     {

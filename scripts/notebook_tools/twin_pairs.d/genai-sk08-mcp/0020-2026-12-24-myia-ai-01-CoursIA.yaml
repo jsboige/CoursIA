@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: c50eb86c3afed8d2465e6397b565e911cbcfdab1
+csharp_sha: ef816fdf890925d9b8d25be2fa03504b6c6acaeb
+content_python_sha: 59cb60e10f7fb2a868f73b39f9612aca35d9808994d6375476cebac3c4c4424d
+content_csharp_sha: cc3c07ab3e6766adfb60b73ecdaeccbeb1c81c2f13f70a913f7cc869181c646f
+reason: 'Fusion d''origin/main (13b741c5a29) relue sur l''arbre fusionne : H1 aligne
+  des deux cotes (# SK-8-MCP -> # SemanticKernel-08-MCP) et credits etudiants #31621
+  cote Python ; les deux carnets sont relus, memes sections et memes conclusions,
+  variation symetrique non structurelle.'
+audit_kind: manual

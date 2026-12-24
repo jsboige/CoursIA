@@ -10,7 +10,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 35
           pattern: 'Distance totale\s*:\s*(\d+) km'
           transform: int
         rust:
