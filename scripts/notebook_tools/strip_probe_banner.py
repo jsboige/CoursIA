@@ -701,11 +701,11 @@ def main():
         # the second one carries no banner, so a banner-only count skips the
         # notebook and the residue becomes permanent. `found` is the
         # DETECTION count (count_defects, full BANNER_SIGNATURES) — what
-        # --check flags; `expected` is the APPLY-unit count
-        # (count_banner_units, probe step restricted to PROBE_SIGNATURES),
-        # which is what the strip can actually remove in this variant.
+        # --check flags. The post-strip re-measurement below (count_defects
+        # again) decides FIXED / PARTIAL / SKIP; no pre-strip apply-unit
+        # count is compared, because detection and apply use different
+        # bases (#34317 point 3).
         found = count_defects(p, args.variant)
-        expected = count_banner_units(p, args.variant)
         envelopes = count_empty_envelopes(p)
         fixed = 0
         if do_apply and (found or envelopes):
