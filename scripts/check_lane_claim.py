@@ -6465,9 +6465,9 @@ def main(argv: list[str] | None = None) -> int:
                         "blocked (#11064). Coordinator arbitration only -- "
                         "the reading side still honours [OVERRIDE] markers.")
     args = p.parse_args(argv)
+    if pr_provenance.is_shallow_repo(): return pr_provenance.shallow_clone_refusal()
     # #23720 -- the caller's own scope (`--paths`) is compared with the
-    # claims' scopes: both sides must be spelled the same way, otherwise the
-    # intersection is computed between two spellings of one path and yields
+    # claims' scopes: both sides must be spelled the same way, or it yields
     # nothing. The reader normalizes the claims' side; the caller's side is
     # normalized here, at the boundary.
     if args.paths is not None:

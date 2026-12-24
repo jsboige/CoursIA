@@ -12,7 +12,7 @@
 # d'une PR suit les révisions du carnet).
 - name: "04-umbral-moonshine-reseaux-niemeier"
   family: "SciencesCalcul/Mathematiques/Langlands"
-  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/04-umbral-moonshine-reseaux-niemeier-Rust.ipynb
   measures:
     - id: c3_text

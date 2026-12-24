@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 6c38e80f72046a66b32219438f99afa8e8c43e10
+csharp_sha: 11cf70716b00c3d9effccfae23f3fa78fcdb49f8
+content_python_sha: 34ab13ba0f0470d2b3f32fd7d3f944ac6eabc459744a6381c2d6d6f87f04b4fd
+content_csharp_sha: 33da6bf1685f055170ca82858be096062dee241a7303b3d33db9d52d2c3ecc49
+rust_sha: f3438c955340881d629ba8f2d4d26de66aa2da73
+content_rust_sha: a227a34f1e083664d54b97a103ecd6748818761f62e1721cb71e82eec8f2e3d0
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-10-Cryptarithmetic-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté b3177f0c3fe3
+  / contenu 2b874fb80beb (attestation scripts/notebook_tools/twin_pairs.d/z3-python-10-cryptarithmetic/0007-2026-12-20-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
