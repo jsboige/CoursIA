@@ -140,7 +140,7 @@ Les étiquettes s'effacent : la structure du texte apprend la représentation.
 
 Les carnets suivants approfondissent ce palier.
 
-- **3.8b** — [3.8b-JEPA-Collapse-Python](3.8b-JEPA-Collapse-Python.ipynb) — **Comprendre l'effondrement des représentations JEPA** : séparer la variation entre exemples d'un décalage partagé par le lot, montrer qu'une normalisation par lot ne voit pas un décalage commun (sortie et gradient mesurés), puis suivre la fraction de variation, le rang effectif et la norme moyenne du lot. Un objectif jouet sur la sortie projetée est comparé à une contrainte directe sur la représentation avant projecteur, sur plusieurs graines avec une classification inspirée de SADL v1 et ses cas synthétiques de contrôle. *Prérequis en plus* : après 3.8 ; le carnet déclare aussi ses liens vers 3.9 et vers JEPA — prédiction latente, Système 1.
+- **3.8b** — [3.8b — Effondrement des représentations JEPA](DL-08b-JEPA-Collapse-Python.ipynb) — **Comprendre l'effondrement des représentations JEPA** : séparer la variation entre exemples d'un décalage partagé par le lot, montrer qu'une normalisation par lot ne voit pas un décalage commun (sortie et gradient mesurés), puis suivre la fraction de variation, le rang effectif et la norme moyenne du lot. Un objectif jouet sur la sortie projetée est comparé à une contrainte directe sur la représentation avant projecteur, sur plusieurs graines avec une classification inspirée de SADL v1 et ses cas synthétiques de contrôle. *Prérequis en plus* : après 3.8 ; le carnet déclare aussi ses liens vers 3.9 et vers JEPA — prédiction latente, Système 1.
 
 ### Autour de 3.9
 
