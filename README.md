@@ -4,7 +4,7 @@
 
 CoursIA est un curriculum de notebooks Jupyter interactifs pour apprendre l'IA en la mettant en œuvre. On y part des algorithmes de recherche et des contraintes, puis on aborde le raisonnement formel, l'incertitude, la théorie des jeux, le machine learning, l'apprentissage par renforcement, l'IA générative et le trading algorithmique. Des familles plus récentes complètent le tableau : théorie de la complexité, compression de l'information, traitement automatique des langues, calcul physique vérifiable et art génératif de symétrie. Certaines séries vont jusqu'à la recherche : preuve mécanisée de théorèmes, évaluation rigoureuse de modèles et mesure de l'émergence causale dans leurs représentations internes.
 
-Les notebooks utilisent Python, C# avec .NET Interactive et Lean 4. De nombreux concepts existent en **jumeaux C#/Python** : même problème et même progression, dans deux écosystèmes, afin de distinguer les idées de leur implémentation. Les parcours locaux sans clé ni GPU offrent une entrée immédiate ; les séries qui requièrent une API, le cloud, WSL ou une infrastructure GPU documentent leur environnement dès la mise en route.
+Les notebooks utilisent Python, C# avec .NET Interactive, Rust avec evcxr et Lean 4. De nombreux concepts existent en **jumeaux C#/Python** : même problème et même progression, dans deux écosystèmes, afin de distinguer les idées de leur implémentation. Les parcours locaux sans clé ni GPU offrent une entrée immédiate ; les séries qui requièrent une API, le cloud, WSL ou une infrastructure GPU documentent leur environnement dès la mise en route.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -16,7 +16,7 @@ Les notebooks utilisent Python, C# avec .NET Interactive et Lean 4. De nombreux 
 
 ### Démarrer sans rien installer
 
-[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge/svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
+[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
 Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** (les heures gratuites du plan GitHub personnel, puis facturation) — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
 
@@ -562,6 +562,7 @@ CoursIA/
 - Python 3.10+ avec pip
 - .NET 9.0 SDK (notebooks C#) **et** .NET 10 SDK : `dotnet restore dotnet/MyIA.CoursIA.sln` échoue sans le SDK 10, cinq projets de la solution ciblant `net10.0` (Aspire, démo Vibe-Coding)
 - VS Code avec extensions Python, Jupyter, .NET Interactive
+- Rust, uniquement pour les carnets dont le nom finit par `-Rust` : la chaîne `rustup` et le kernel evcxr (étape 5 ci-dessous)
 - WSL sous Windows uniquement (pour Lean et certains outils SymbolicAI) ; sous Linux ou macOS, voir [setup-linux-macos.md](docs/reference/setup-linux-macos.md)
 - Docker + GPU (optionnel, pour GenAI avancé)
 
@@ -587,10 +588,17 @@ dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001
 dotnet interactive jupyter install
 dotnet restore dotnet/MyIA.CoursIA.sln
 
-# 5. Dépendances de la série visée (chaque série porte son requirements.txt)
+# 5. Kernel Rust (carnets *-Rust.ipynb), à sauter si vous n'en ouvrez pas
+# rustup s'installe depuis https://rustup.rs ; sous Windows, lire d'abord
+# docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr (outil dlltool manquant).
+rustup component add rust-src
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+
+# 6. Dépendances de la série visée (chaque série porte son requirements.txt)
 pip install -r MyIA.AI.Notebooks/<Serie>/requirements.txt
 
-# 6. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
+# 7. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
 git submodule update --init --recursive <chemin du sous-module>
 ```
 
@@ -682,7 +690,10 @@ cp MyIA.AI.Notebooks/GenAI/.env.example MyIA.AI.Notebooks/GenAI/.env
 |---------|-------------------------------|-------------------|----------------------|
 | **Python** | `python3`, `python3-wsl`, `mcp-jupyter`, `mcp-jupyter-py310`, `coursia-ml-training`, `coursia-sae`, `epita_symbolic_ai`, `pyphi`, `smartcontracts` | GenAI, QuantConnect, Search, ML, IIT | `pip install ipykernel` + `python -m ipykernel install --user --name=<kernel>` (kernel de base) ; voir `docs/reference/kernels-runtime.md` pour les envs conda dédiés |
 | **.NET Interactive** | `.net-csharp`, `.net-fsharp`, `.net-powershell` | Sudoku, Search, Probas, ML.NET, SemanticWeb | `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install` |
+| **Rust** | `rust` | Sudoku, Search, GameTheory, Physique, SymbolicAI | `cargo install --locked evcxr_jupyter --version 0.22.0` puis `evcxr_jupyter --install` ; quelques carnets demandent en plus une bibliothèque du système (Z3, OR-Tools, HiGHS, fontconfig) ou Java, voir [la référence des noyaux](docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) |
 | **Lean 4** | `lean4`, `lean4-wsl` | Lean, GameTheory (notebooks Lean) | `MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh` (Linux/macOS natif ou WSL) ; `setup_lean4_kernel.ps1` pour l'enregistrement Windows |
+
+Un carnet Python peut demander un noyau que vous n'avez pas (`NoSuchKernel: No such kernel named coursia-ml-training`) : votre noyau `python3` convient presque toujours, et [la référence des noyaux](docs/reference/kernels-runtime.md#le-carnet-demande-un-noyau-que-vous-navez-pas-nosuchkernel) donne l'option à passer.
 
 Pour la **liste exhaustive et à jour** (versions épinglées, historique, dépendances conda), consulter [`docs/reference/kernels-runtime.md`](docs/reference/kernels-runtime.md), qui prime sur tout inventaire figé. Pour vérifier l'état local à tout moment : `jupyter kernelspec list`.
 

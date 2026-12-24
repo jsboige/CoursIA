@@ -60,6 +60,8 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/ML-Gaussian-Classifier"
 ```
 
+Sur QuantConnect Cloud, copiez `main.py` dans un projet Python, compilez, puis lancez le backtest.
+
 Prévoyez les données fondamentales de secteur et de capitalisation pour la sélection. Vérifiez que `days_per_sample`, `samples` et `universe_size` sont bien des entiers si vous remplacez les valeurs par défaut de 4, 100 et 10. En mode réel, le code prévoit aussi une sauvegarde sous la clé `gnb_models.pkl`. La simulation historique peut entraîner ses modèles localement.
 
 [Retrouver les projets](../README.md) · [Comparer avec un modèle commun à plusieurs fonds](../ML-SVM/README.md)

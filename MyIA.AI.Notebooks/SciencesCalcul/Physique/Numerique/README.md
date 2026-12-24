@@ -61,7 +61,7 @@ Les exercices demandent un limiteur plus raide que `minmod`, la variation totale
 
 Le dépôt amont prouve en Lean une transcription des équations, et livre par ailleurs du C sans programme principal. Numérique-02 mesure ce C. Il relève qu'aucune déclaration ne rattache les théorèmes au code compilé. Sa dernière partie sépare par écrit ce qui est mesuré dans le carnet, ce qui est rapporté de l'inventaire du dépôt amont, et ce qui reste hors de portée.
 
-Deux résultats de méthode s'y ajoutent. Les vitesses d'onde du schéma valent $\pm(\alpha c + \lvert\beta_x\rvert)$ quel que soit le sens réel de propagation : c'est ce choix, celui de la famille Lax-Friedrichs, qui produit la diffusion observée. Et l'instrument de mesure a un domaine de validité : à $t = 0{,}8$, le déphasage dépasse un demi-tour et la vitesse brute devient fausse (`-0.248780487805`).
+Deux résultats de méthode s'y ajoutent. Les vitesses d'onde du schéma valent $\pm(\alpha c + \lvert\beta_x\rvert)$ quel que soit le sens réel de propagation : le terme de diffusion du flux de Lax-Friedrichs, proportionnel à $\lambda = \alpha c + \lvert\beta_x\rvert$, est présent même quand $\lambda$ est la vitesse exacte, et il augmente avec $\lvert\beta_x\rvert$. Et l'instrument de mesure a un domaine de validité : à $t = 0{,}8$, le déphasage dépasse un demi-tour et la vitesse brute devient fausse (`-0.248780487805`).
 
 Les exercices cherchent la limite de Courant du schéma, testent si la sous-résolution explique l'ordre local trop faible à $N = 64$, et réparent la mesure de vitesse en développant la phase.
 

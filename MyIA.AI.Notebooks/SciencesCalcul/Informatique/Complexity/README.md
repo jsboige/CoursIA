@@ -333,9 +333,9 @@ Le notebook 06 ajoute une dépendance **optionnelle** :
 [`stim`](https://github.com/quantumlib/Stim) (troisième juge du croisement et banc
 d'échelle). Sans lui, le notebook s'exécute intégralement avec les deux machines
 qu'il construit — le banc affiche alors sa colonne vide et le dit.
-Le jumeau Rust du 03c s'exécute sous le kernel `rust` (evcxr, installé par
-`cargo install evcxr_jupyter` puis `evcxr_jupyter --install`) : bibliothèque
-standard seule, aucune crate, aucun `:dep`.
+Le jumeau Rust du 03c s'exécute sous le kernel `rust` (evcxr, dont l'installation est
+décrite dans [la référence des noyaux](../../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr)) :
+bibliothèque standard seule, aucune crate, aucun `:dep`.
 
 Le notebook 06d ajoute `scipy` (`scipy.optimize.linprog`, solveur HiGHS), qui calcule
 les rangées minimales par programmation linéaire. Le notebook 03j emploie le même `scipy`
