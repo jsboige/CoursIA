@@ -223,7 +223,7 @@
           pattern: 'Budget d''evaluations ANNONCE : (\d+)'
           transform: int
         rust:
-          cell: 36
+          cell: 37
           pattern: 'Budget d''evaluations ANNONCE : (\d+)'
           transform: int
     - id: c32_table_resultats
@@ -245,7 +245,7 @@
             .*?(Algorithme[ ]+Fonction[ ]+Fitness[ ]moy[ ]+std[ ]+Erreur[ ]moy[ ]+Temps[ ]\(ms\))
           transform: labels
         rust:
-          cell: 36
+          cell: 37
           pattern: *table_resultats
           transform: labels
     - id: c32_table_mesures
@@ -267,7 +267,7 @@
             .*?(Algorithme[ ]+Fonction[ ]+NFE[ ]+Depart[ ]\(moy\)[ ]+Final[ ]\(moy\)[ ]+Gain[ ]\(moy\)[ ]+Ameliore)
           transform: labels
         rust:
-          cell: 36
+          cell: 37
           pattern: *table_mesures
           transform: labels
     - id: c32_coherence
@@ -281,7 +281,7 @@
           pattern: '(Coherence \(valeur rendue == meilleur de toutes les evaluations\) : 120/120)'
           transform: text
         rust:
-          cell: 36
+          cell: 37
           pattern: '(Coherence \(valeur rendue == meilleur de toutes les evaluations\) : 120/120)'
           transform: text
     - id: c37_exercice_multiseed
@@ -295,7 +295,7 @@
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
         rust:
-          cell: 41
+          cell: 42
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
     - id: c39_table_population
@@ -309,7 +309,7 @@
           pattern: &table_population '\A(?=.*\n10 +\d+\.\d+ +\d+\.\d+ +\d+ *\n)(?=.*\n30 +\d+\.\d+ +\d+\.\d+ +\d+ *\n)(?=.*\n50 +\d+\.\d+ +\d+\.\d+ +\d+ *\n)(?=.*\n100 +\d+\.\d+ +\d+\.\d+ +\d+ *\n).*?(Pop_size +Fitness +Temps \(ms\) +Evaluations)'
           transform: labels
         rust:
-          cell: 43
+          cell: 44
           pattern: *table_population
           transform: labels
     - id: c39_table_graines
@@ -323,7 +323,7 @@
           pattern: &table_graines '\A(?=.*\n10 +\d+\.\d\d[, ])(?=.*\n30 +\d+\.\d\d[, ])(?=.*\n50 +\d+\.\d\d[, ])(?=.*\n100 +\d+\.\d\d[, ]).*?(Pop_size +Fitness par graine +Moyenne +Ecart-type)'
           transform: labels
         rust:
-          cell: 43
+          cell: 44
           pattern: *table_graines
           transform: labels
     - id: c41_analyse
@@ -337,7 +337,7 @@
           pattern: &analyse '(?=(?:.|\n)*\n\s*Temps 10 -> 100 : x[\d.]+ pour x10 d''evaluations)(?=(?:.|\n)*\n\s*Dispersion inter-graines \(ecart-type\) : de [\d.]+ a [\d.]+)(?=(?:.|\n)*\n\s*Etendue des moyennes entre reglages +: de [\d.]+ a [\d.]+)(Analyse:)'
           transform: labels
         rust:
-          cell: 46
+          cell: 47
           pattern: *analyse
           transform: labels
     - id: c44_profit
@@ -351,7 +351,7 @@
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
         rust:
-          cell: 49
+          cell: 50
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
     - id: c44_profit_pso_trois_langages
@@ -369,7 +369,7 @@
           pattern: 'PSO : (x=[\d.]+, y=[\d.]+, profit=[\d.]+)'
           transform: text
         rust:
-          cell: 49
+          cell: 50
           pattern: 'PSO : (x=[\d.]+, y=[\d.]+, profit=[\d.]+)'
           transform: text
     - id: optimum_analytique_profit
@@ -383,7 +383,7 @@
           pattern: 'Optimum analytique : (x=[\d.]+, y=[\d.]+, profit=[\d.]+)'
           transform: text
         rust:
-          cell: 51
+          cell: 52
           pattern: 'Optimum analytique \(gradient nul\) : (x=[\d.]+, y=[\d.]+, profit=[\d.]+)'
           transform: text
     - id: c46_dimensions
@@ -397,7 +397,7 @@
           pattern: &dimensions '(?=(?:.|\n)*\bdim=5 +fitness=)(?=(?:.|\n)*\bdim=10 +fitness=)(?=(?:.|\n)*\bdim=20 +fitness=)(?=(?:.|\n)*(Ordre de croissance empirique :) ~O\(n\^)\bdim=2 +fitness='
           transform: labels
         rust:
-          cell: 54
+          cell: 55
           pattern: *dimensions
           transform: labels
     - id: c48_exercice_tsp
@@ -411,6 +411,6 @@
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
         rust:
-          cell: 57
+          cell: 58
           pattern: '\A\s*(.*?)\s*\Z'
           transform: text_lf
