@@ -13,7 +13,12 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c3_text: côté Rust déclaré absent -- ecart declare par la spec (#34230, Tolerances, cellule 3), seule difference entre les deux textes : écart déclaré (une seule ligne) ; `stdlib : math -- figures : matplotlib.pyplot` est remplacée par `Socle Rust : bibliothèque standard seule (noyau evcxr).`
-#   - c7: figure côté Python, aucune ligne chiffrée à comparer
+#   - c7: entrée écrite à la main le 24/12 (revue de #34267). La cellule 7 imprime
+#     désormais côté Python et côté Rust le tableau des positions aux instants
+#     t = 0, 0.2, ..., 1 (en-tête + 3 courbes x 6 positions = 22 lignes). Le motif
+#     arrête la région à ces 22 lignes : côté Python la sortie porte ensuite la
+#     représentation textuelle de la figure matplotlib (`<Figure size ...>`),
+#     qui n'est pas un résultat imprimé.
 - name: "15-espace-tangent-par-les-courbes"
   family: "SciencesCalcul/Mathematiques/Riemann200"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb
@@ -55,6 +60,19 @@
         rust:
           cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Tableau des positions aux instants t = 0, 0.2, ..., 1 (cellule 7), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A(Positions aux instants t = 0, 0\\.2, \\.\\.\\., 1 \\(carte stereographique nord\\) :\\n(?:[^\\n]*\\n){21})"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A(Positions aux instants t = 0, 0\\.2, \\.\\.\\., 1 \\(carte stereographique nord\\) :\\n(?:[^\\n]*\\n){21})"
           transform: text
     - id: c10_text
       description: "Sortie de la cellule 10, texte identique au jumeau Python"
