@@ -61,18 +61,18 @@ erreur de l'organe.
 
 Témoin à réponse connue, rejoué par `pytest tests/test_image_provenance.py -k temoin` : un mot
 de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **68 fois
-sur 128 essais**, contre **9** pour une diapositive tirée au hasard (graine 7, 4 decks
+sur 128 essais**, contre **8** pour une diapositive tirée au hasard (graine 7, 4 decks
 certifiés). Sans cet écart, deux erreurs de cumul pourraient se compenser sans qu'on le voie.
 L'écart agrégé ne dit pas qu'il tient deck par deck :
 
 | Deck certifié | Essais | Touches | Hasard tiré | Hasard attendu | P(≥ ces touches) au hasard | Témoin |
 |---|---|---|---|---|---|---|
-| `05-theorie-des-jeux` | 47 | 19 | 3 | 3.0 | 3.2e-13 | soutient |
+| `05-theorie-des-jeux` | 47 | 19 | 2 | 3.0 | 2.6e-13 | soutient |
 | `06-apprentissage` | 45 | 25 | 2 | 4.1 | 6.5e-18 | soutient |
 | `S1-argumentation` | 8 | 1 | 0 | 0.3 | 0.247 | non concluant |
 | `S2-ia-exploratoire-symbolique` | 28 | 23 | 4 | 7.9 | 3.3e-14 | soutient |
 
-« Hasard tiré » est la part de chaque deck dans les 9 du tirage au sort ; « hasard attendu » est
+« Hasard tiré » est la part de chaque deck dans les 8 du tirage au sort ; « hasard attendu » est
 l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au moins
 autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité reste au
 plus de 1 %.
@@ -105,7 +105,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
 | 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
-| 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
+| 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 |
 | 06-apprentissage | 92 | 89 | 2 | 1 | PPTX-media 91, nomme 1 | certifié | 49 | 177 |
 | 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 |
 | 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 |
@@ -115,7 +115,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**573 images référencées** : 512 d'origine non établie, 44 d'origine déclarée sans licence
+**573 images référencées** : 511 d'origine non établie, 44 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
@@ -141,9 +141,9 @@ origine **et** une licence claire.
 
 `img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_023.png`, `img_024.png`, `img_027.jpg`, `img_029.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_060.png`, `img_061.png`, `img_062.png`, `img_063.png`, `img_064.png`, `img_072.png`, `img_073.png`, `img_075.png`, `img_076.png`, `img_085.png`, `img_086.png`, `img_090.png`, `img_093.png`, `img_094.png`, `img_095.png`, `img_097.png`, `img_098.png`, `img_108.png`, `img_109.png`
 
-### 05-theorie-des-jeux — 47 image(s)
+### 05-theorie-des-jeux — 46 image(s)
 
-`img_001.png`, `img_004.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`
+`img_004.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_030.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.png`, `img_043.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`
 
 ### 06-apprentissage — 89 image(s)
 
@@ -251,6 +251,10 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 - `images/img_034.png` — sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12) ; remplaçable : non
 - `images/img_045.png` — figure generee par slides/03-logique/images/gen_smart_contract_cycle.py : cycle de vie d'un smart contract (code source, compilation, deploiement, execution) ; remplaçable : non
 - `images/wumpus_world_ours.png` — figure generee par slides/03-logique/images/gen_wumpus_world.py : monde decrit (puits en 3-1, 3-3 et 4-4 ; wumpus en 1-3 ; or en 2-3 ; depart en 1-1), percepts derives de l'adjacence, grille tracee par matplotlib ; remplaçable : non
+
+### 05-theorie-des-jeux — 1 image(s)
+
+- `images/img_001.png` — sortie de la cellule Morra de MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb (execution_count 25) ; remplaçable : non
 
 ### 06-apprentissage — 1 image(s)
 
