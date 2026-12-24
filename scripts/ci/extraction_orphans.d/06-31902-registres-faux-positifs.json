@@ -1,0 +1,14 @@
+{
+  "excluded_files": [
+    {
+      "path": "scripts/ci/extraction_orphans_coverage.py",
+      "reason": "Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger et le plan de reallocation) : le registre d'exemptions de cette garde, dont les commentaires nomment les chemins des faux positifs MESURES (la citation y est la preuve, pas un lien), et la baseline des citations tolerees, qui enumere par construction des cibles NON RESOLUES (un jeton casse fige n'est pas un lien vivant). Les signaler ferait porter a tout deplacement le poids des chemins cites par la garde elle-meme. Faux positif mesure sur #31902 (forme `tail`, 2 constats)."
+    },
+    {
+      "path": "scripts/tests/baseline_cited_paths.json",
+      "reason": "Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger et le plan de reallocation) : le registre d'exemptions de cette garde, dont les commentaires nomment les chemins des faux positifs MESURES (la citation y est la preuve, pas un lien), et la baseline des citations tolerees, qui enumere par construction des cibles NON RESOLUES (un jeton casse fige n'est pas un lien vivant). Les signaler ferait porter a tout deplacement le poids des chemins cites par la garde elle-meme. Faux positif mesure sur #31902 (forme `tail`, 2 constats)."
+    }
+  ],
+  "generic_mentions": [],
+  "reallocation_plans": []
+}
