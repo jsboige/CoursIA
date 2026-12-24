@@ -65,7 +65,7 @@ generale. Suivi : #24273.
 
 ## Pourquoi les paires FairBot ne sont pas des doublons
 
-`game_theory_lean/ProgramGames/FairBot.lean:205` enonce l'egalite des actions des deux joueurs dans
+`Dynamics/dynamics_lean/ProgramGames/FairBot.lean:205` enonce l'egalite des actions des deux joueurs dans
 un modele de duel :
 
 ```lean

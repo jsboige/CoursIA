@@ -17,18 +17,15 @@ en un seul package multi-`lean_lib` aligné sur le modèle éprouvé de
 - **Type** : Projet Lake multi-module (multi `lean_lib`, racine agrégée)
 - **Toolchain** : `leanprover/lean4:v4.33.0` (cf `lean-toolchain`)
 - **Mathlib** : commit `db584cd6d46c` (cf `lake-manifest.json`)
-- **Compte de `sorry`** : 2 (1 dans `RepeatedGames/Folk.lean` + son
-  sibling `_en` ; théorème **STRETCH** `folk_theorem_discounted` — Folk
-  theorem en jeux répétés actualisés, preuve Fudenberg-Maskin 1986 sur
-  plusieurs pages, scaffold documenté comme stretch avec sorries comptés
-  per l'Issue [#4880](https://github.com/jsboige/CoursIA/issues/4880) ;
-  placeholder pour le harnais BG prover, pas un oubli). Les énoncés
-  contrefactuels qui occupaient auparavant `StableMarriage/Lattice`
-  (`man_optimality_key_step`, `doctor_optimal_eq_top`) ont été **retirés** :
-  ils étaient FAUX tels qu'énoncés et sont réfutés par
-  `NoCrossCounterexample` (carré latin 3×3, cf `StableMarriage/Lattice.lean`
-  bloc « Man-optimalité, version honnête »). `Lattice` est désormais
-  sorry-free.
+- **Compte de `sorry`** : 0. Les jeux répétés, qui portaient l'énoncé
+  **STRETCH** `folk_theorem_discounted` ([#4880](https://github.com/jsboige/CoursIA/issues/4880)),
+  vivent désormais dans [`Dynamics/dynamics_lean/`](../Dynamics/dynamics_lean/)
+  (#24183). Les énoncés contrefactuels qui occupaient auparavant
+  `StableMarriage/Lattice` (`man_optimality_key_step`,
+  `doctor_optimal_eq_top`) ont été **retirés** : ils étaient FAUX tels
+  qu'énoncés et sont réfutés par `NoCrossCounterexample` (carré latin 3×3,
+  cf `StableMarriage/Lattice.lean` bloc « Man-optimalité, version honnête »).
+  `Lattice` est désormais sorry-free.
 - **Lignes** : voir catalogue (FR + EN confondus, modules frères, hors `lakefile.lean`)
 - **CI** : `lean-social-choice.yml` ne build PAS ce projet (cf
   [lean-merge-discipline.md](../../../.claude/rules/lean-merge-discipline.md) — seul
@@ -63,12 +60,15 @@ suppression du doublon `stable_marriage_lean/` via PR #5971). `SocialChoice` en
 est ressorti le 2026-11-08 (#24183, T3) vers le lake autonome
 [`SocialChoice/social_choice_core_lean/`](../SocialChoice/social_choice_core_lean/),
 la doctrine R1 voulant que le site d'un lake suive les carnets qui l'utilisent.
+Au même titre, `RepeatedGames` et `ProgramGames` sont sortis ensemble (#24183)
+vers [`Dynamics/dynamics_lean/`](../Dynamics/dynamics_lean/) : `ProgramGames`
+importe `RepeatedGames.Stage`. Ce package porte désormais sept `lean_lib`.
 
 ## Architecture multi-lib
 
 L'extrait ci-dessous est l'état du `lakefile.lean` à l'issue de c.308, conservé
-comme histoire : `SocialChoice` n'y est plus déclaré depuis sa descente
-(#24183, T3), et le lakefile courant fait foi.
+comme histoire : ni `SocialChoice` ni `RepeatedGames` n'y sont plus déclarés
+(#24183), et le lakefile courant fait foi.
 
 ```
 package «game_theory_lean» where
@@ -99,9 +99,9 @@ package «game_theory_lean» where
 Le pattern Lake retenu est celui de `decision_theory_lean/` : plusieurs
 `lean_lib` cohabitent comme **points d'entrée indépendants** vers Mathlib,
 sans coupler les graphes d'imports. Chaque `lean_lib` racine
-(`StableMarriage.lean` / `CooperativeGames.lean` / `RepeatedGames.lean`, le
-tout ré-importé par l'agrégateur `GameTheory.lean` ; le lake autonome suit le
-même pattern avec `SocialChoice.lean`) sert d'**agrégateur** qui re-importe ses
+(`StableMarriage.lean` / `CooperativeGames.lean`, ré-importés par
+l'agrégateur `GameTheory.lean` ; les lakes autonomes suivent le même pattern
+avec `SocialChoice.lean` et `RepeatedGames.lean`) sert d'**agrégateur** qui re-importe ses
 sous-modules FR ; les siblings `_en.lean` restent accessibles via
 `import <Module>.<SousModule>_en` direct.
 
@@ -306,6 +306,7 @@ pour éviter de retélécharger `~3 GB` à chaque incrément.
 | Projet | Statut | Raison de la séparation |
 |--------|--------|-------------------------|
 | [`conway_cgt_lean/`](../conway_cgt_lean/) | Lake séparé (vihdzp/combinatorial-games) | Théorie des jeux combinatoires (PGame, surréels, nimbers) — Mathlib-only via `SetTheory.PGame` |
+| [`Dynamics/dynamics_lean/`](../Dynamics/dynamics_lean/) | Lake séparé depuis #24183 | Jeux répétés et jeux de programmes, à côté des carnets Dynamics qui les consomment |
 | `social_choice_lean/` | **Absorbé** (PR #6058 mergée), coquille retirée le 2026-12-14 (#24183, résidu T3) | Contenu (Arrow / Sen / Voting, FR + EN) déplacé sous `game_theory_lean/SocialChoice/` (PR #6058), puis descendu vers le lake autonome [`SocialChoice/social_choice_core_lean/`](../SocialChoice/social_choice_core_lean/) (#24183, T3) ; ses trois documents ont été consolidés dans leurs cibles (README canonique, README peters, curriculum, instantané dans [LEAN_INVENTORY §3](../LEAN_INVENTORY.md)) |
 | [`SocialChoice/social_choice_lean_peters/`](../SocialChoice/social_choice_lean_peters/) | Lake séparé (pinné commit `94a4c650` Peters) | Gibbard-Satterthwaite, Duggan-Schwartz — divergence de rev ; convergence Mathlib v4.32.1 acquise (#12134) |
 | `cooperative_games_lean/` | **Supprimé** (rm #6587, absorbé dans `game_theory_lean/CooperativeGames/`) | contenu (Basic / ConeKernel / Shapley, FR + EN) préservé byte-identique sous `CooperativeGames/` |
@@ -346,21 +347,15 @@ pour éviter de retélécharger `~3 GB` à chaque incrément.
 GameTheory (EPIC #4365) : un seul projet Lake multi-`lean_lib` qui
 absorbe les preuves formelles de **mariage stable** (Gale-Shapley,
 treillis des mariages, optimalité), de **jeux coopératifs** (valeur
-de Shapley, cône de Bondareva-Shapley, décomposition de Möbius), de
-**choix social** (Arrow, Sen, vote, Vickrey) et de **jeux répétés**
-(folk theorem, grim trigger, actualisation), avec une vingtaine de
-sous-modules totalisant un volume catalogué, **2 sorries** (théorème
-**STRETCH** `folk_theorem_discounted` dans `RepeatedGames/Folk` + son
-sibling `_en`, Issue [#4880](https://github.com/jsboige/CoursIA/issues/4880) ;
-les anciens énoncés contrefactuels de `StableMarriage.Lattice` ont été
-retirés car réfutés par `NoCrossCounterexample`), et **convention i18n
-FR/EN sibling pair** (EPIC #4980). Le pattern Lake multi-lib retenu est
-calqué sur `decision_theory_lean/` (modèle éprouvé c.299–c.308), avec
-**quatre `lean_lib` distincts** à l'issue de c.308 (`StableMarriage` +
-`CooperativeGames` + `SocialChoice` + `RepeatedGames`) — `SocialChoice` a
-depuis rejoint son lake autonome — qui cohabitent sans coupler leurs
-imports Mathlib.
-**État actuel** : squelette posé en c.299, remplissage incrémental c.300
+de Shapley, cône de Bondareva-Shapley, décomposition de Möbius), sans
+`sorry` (les anciens énoncés contrefactuels de `StableMarriage.Lattice` ont
+été retirés car réfutés par `NoCrossCounterexample`), avec la **convention
+i18n FR/EN sibling pair** (EPIC #4980). Le pattern Lake multi-lib retenu est
+calqué sur `decision_theory_lean/`. Le **choix social** a depuis rejoint
+[son lake autonome](../SocialChoice/social_choice_core_lean/), et les **jeux
+répétés** avec les jeux de programmes rejoint
+[`dynamics_lean`](../Dynamics/dynamics_lean/) (#24183).
+**Historique** : squelette posé en c.299, remplissage incrémental c.300
 → c.308, doublon `stable_marriage_lean/` supprimé via PR #5971,
 `social_choice_lean/` absorbé sous `SocialChoice/` via PR #6058,
 `repeated_games_lean/` absorbé sous `RepeatedGames/` (c.371) ; l'absorption
@@ -378,15 +373,6 @@ séparément et pinnée sur la convergence v4.32.1 de Mathlib (acquise, #12134).
   close).
 - **Cône augmenté** : `BondarevaCone.augCone` et son séparateur,
   clôture du cône enveloppe conique en dimension finie.
-- **Jeux répétés actualisés** : paiement actualisé d'une trajectoire
-  arbitraire (`discountedPayoff`), périodicité des stages, et **lemme
-  d'Abel périodique** — forme close du paiement normalisé
-  (`discountedPayoff_periodic_eq`) et convergence vers la moyenne de temps
-  quand `δ → 1⁻` (`discountedPayoff_periodic_tendsto_timeAverage`),
-  socle de la jambe « moyenne » du théorème de Folk (fil #15655).
-  Trigger de Grim, et témoin de réfutation `folkCounterexample` de l'énoncé
-  non normalisé. Le théorème **STRETCH** `folk_theorem_discounted` reste
-  `sorry` (cf. « Statut »).
 
 ### Pourquoi il existe
 
@@ -401,7 +387,7 @@ sans couplage d'imports Mathlib).
 
 - **Déjà absorbé** : `social_choice_lean/` → `SocialChoice/` (PR #6058,
   mergée). **Modules restant à absorber** : `SocialChoice/social_choice_lean_peters/`
-  (convergence Mathlib v4.32.1 acquise #12134, blocage levé), `repeated_games_lean/`,
+  (convergence Mathlib v4.32.1 acquise #12134, blocage levé) et
   `minimax_lean/` — chacun fait l'objet d'une **PR dédiée** suivant le
   même protocole anti-régression 4 étapes que les PRs c.299–c.308.
 - **Couche introductive** : [`lean_game_defs/`](../lean_game_defs/) pour

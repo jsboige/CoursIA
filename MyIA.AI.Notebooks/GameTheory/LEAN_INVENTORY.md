@@ -26,7 +26,8 @@ les précédentes — le contrôle est le même, et il est vert.
 
 | Répertoire | Toolchain | sorry (production) | Modules | Statut |
 |-----------|-----------|--------------------|---------|--------|
-| `game_theory_lean` | v4.33.0 | 1 (stretch Folk, #4880) | StableMarriage + CooperativeGames + RepeatedGames + Swaps + Abstraction + ProgramGames + StackelbergBilevel + CongestionGames + LegalLoophole (54 `.lean` FR+EN, lakefile et umbrellas compris ; `SocialChoice` en est ressorti, #24183 T3) | COMPLET (EPIC #4365) |
+| `game_theory_lean` | v4.33.0 | 0 | StableMarriage + CooperativeGames + Swaps + Abstraction + StackelbergBilevel + CongestionGames + LegalLoophole (33 `.lean` FR+EN, lakefile et umbrellas compris ; `SocialChoice`, `RepeatedGames` et `ProgramGames` en sont ressortis, #24183) | COMPLET (EPIC #4365) |
+| `Dynamics/dynamics_lean` | v4.33.0 | 2 (stretch Folk #4880, ancre déclarée dans `Panel.lean`) | RepeatedGames + ProgramGames (24 `.lean` FR+EN, lakefile et umbrellas compris) | lake autonome depuis #24183 ; CI clé `dynamics` |
 | `SocialChoice/social_choice_core_lean` | v4.33.0 | 0 | SocialChoice : 10 FR + 9 `_en` + umbrella + 1 smoke (22 `.lean`, lakefile compris) ; 129 théorèmes/lemmes (modules FR, mesurés par le capstone GT-21) | COMPLET — lake autonome depuis #24183 (T3) ; CI clé `socialchoicecore` |
 | `lean_game_defs` | v4.33.0 | 0 | 12 (6 FR + 6 `_en`) | COMPLET (defs partagés) |
 | `lean_game_defs_ext` | v4.35.0 | 0 | 29 (15 FR + 14 `_en`) | COMPLET |
@@ -42,7 +43,7 @@ les précédentes — le contrôle est le même, et il est vert.
 |-----------|---------|
 | ~~`cooperative_games_lean`~~ | **Supprimé** (rm #6587) → [`game_theory_lean/CooperativeGames/`](game_theory_lean/CooperativeGames/) |
 | `social_choice_lean/` | Lake retiré (#24183, T3) ; coquille documentaire toujours présente avec 3 Markdown. Le guide de parcours est intégré dans [`docs/curriculum/symbolic-formalization.md`](../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours), les choix de conception et le portage dans le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources). Retrait des Markdown et du répertoire différé jusqu’à reprise des liens entrants et mise à jour de la navigation du hub et du site. |
-| ~~`repeated_games_lean`~~ | Absorbé (#6146) → [`game_theory_lean/RepeatedGames/`](game_theory_lean/RepeatedGames/) — coquille retirée du disque (#4362) |
+| ~~`repeated_games_lean`~~ | Absorbé (#6146) → [`Dynamics/dynamics_lean/RepeatedGames/`](Dynamics/dynamics_lean/RepeatedGames/) — coquille retirée du disque (#4362) |
 
 Note : `SymbolicAI/Lean/examples/llm_assisted_proof.lean` (2 sorry) est un exemple pédagogique, pas du code de production. `asymmetric_information_lean` porte 2 *naive* sorry (prose/docstrings) pour 0 vrai sorry de code.
 
@@ -83,11 +84,15 @@ du manifeste.
 Une `lean_lib` a pris le chemin inverse : `SocialChoice` a **quitté** le package le 2026-11-08
 (#24183, T3) pour le lake autonome
 [`SocialChoice/social_choice_core_lean/`](SocialChoice/social_choice_core_lean/), qui suit
-désormais ses carnets consommateurs (doctrine R1, arbitrage user du 2026-11-02). Le package
-porte donc **9** `lean_lib`, et la jambe CI `gametheory` ne couvre plus le choix social
-(clé `socialchoicecore`). Contenu et tombstone : §3.
+désormais ses carnets consommateurs (doctrine R1, arbitrage user du 2026-11-02). La jambe CI
+`gametheory` ne couvre plus le choix social (clé `socialchoicecore`). Contenu et tombstone : §3.
 
-**Objectif** : formaliser le curriculum GameTheory — jeux coopératifs (Shapley, cœur), mariage stable de Gale-Shapley, jeux répétés (théorème folk), chemins d'échange sur jeux ordinaux 2×2, dette d'exploitabilité et abstraction, équilibre en programmes borné, jeu de Stackelberg. Le choix social (Arrow, Sen, électeur médian) vit dans le lake autonome `SocialChoice/social_choice_core_lean/` depuis #24183.
+`RepeatedGames` et `ProgramGames` ont ensuite suivi le même chemin (#24183) vers
+[`Dynamics/dynamics_lean/`](Dynamics/dynamics_lean/), à côté des carnets Dynamics qui les consomment
+(§1 bis). Les deux libs sortent ensemble parce que `ProgramGames` importe `RepeatedGames.Stage`.
+Le package porte donc **7** `lean_lib`.
+
+**Objectif** : formaliser le curriculum GameTheory — jeux coopératifs (Shapley, cœur), mariage stable de Gale-Shapley, chemins d'échange sur jeux ordinaux 2×2, dette d'exploitabilité et abstraction, jeu de Stackelberg, jeux de congestion, règles fiscales comme jeu. Le choix social (Arrow, Sen, électeur médian) vit dans le lake autonome `SocialChoice/social_choice_core_lean/` depuis #24183.
 
 **Toolchain** : v4.33.0 | **Dépendances** : Mathlib4
 
@@ -95,10 +100,8 @@ porte donc **9** `lean_lib`, et la jambe CI `gametheory` ne couvre plus le choix
 |--------------|-------|---------|
 | `StableMarriage/` (5 FR + 5 `_en`) | 0 | algorithme GS, terminaison, stabilité, `exists_isManOptimal`, `woman_pessimal`, treillis de Knuth + réfutations d'anciens énoncés faux |
 | `CooperativeGames/` (3 FR + 3 `_en`) | 0 | jeux à transferts (TU), Core, `bondareva_shapley : Core.Nonempty ↔ Balanced`, valeur de Shapley (décomposition de Möbius), machinerie de séparation par cônes |
-| `RepeatedGames/` (4 FR + 4 `_en`) | 1 (stretch) | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` / `folk_theorem_boundary` portent 1 sorry stretch (#4880) |
 | `Swaps/` (FR-only) | 0 | `Table`, générateurs adjacents, certificat de chemin, `distance_dilemme_chicken` |
 | `Abstraction/` (1 FR, sans jumeau `_en`) | 0 | dette d'exploitabilité d'un duel 2×2 à coefficients entiers (`dette`, `encadrement`, `dette_nonneg`, `selle_dette_nulle`) ; contre-exemple certifié `raffinement_aggrave_la_dette` — raffiner une abstraction peut aggraver la dette retransportée (grain #12204) |
-| `ProgramGames/` (3 FR + 3 `_en`) | 0 | équilibre en programmes borné (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184) : noyau L1 `outcome_probeBot_probeBot` / `programNash_probeBot_probeBot` / `probeBot_unexploitable_in_family` / `probeBot_exploited_by_exploiterBot` ; agents à budget explicite (`Bounded.lean`) ; FairBot par le théorème de Löb (`FairBot.lean`, `fairBot_fairBot_cooperation`) (grain #15176) |
 | `StackelbergBilevel/` (1 FR, sans jumeau `_en`) | 0 | duopole de Stackelberg en rationnels (demande linéaire, coûts marginaux constants) : réaction de Cournot et point fixe (`cournot_reaction_fixed_point`), forme close du suiveur (`stackelberg_follower_eq_reaction`), avantage du premier entrant (`first_mover_advantage_at_default`) (grain #21221) |
 | `CongestionGames/` (1 FR, sans jumeau `_en`) | 0 | prix de l'anarchie des jeux de congestion atomiques à coûts linéaires, sur `Nat` sans fraction : potentiel de Rosenthal sous forme doublée `Phi' = sum_e a_e x_e (x_e + 1)`, identité d'exactitude (`potential_exchange`), minimiseur du potentiel qui est équilibre de Nash (`minPotential_isNash`), borne `cost_minPotential_le_two` (l'équilibre potentiel-minimal coûte au plus 2× l'optimum social) + deux témoins `decide` (`w2Good`/`w2Bad`, `w3Bad`) (grain #24423) |
 | `LegalLoophole/` (1 FR, sans jumeau `_en`, **sans Mathlib**) | 0 | règles fiscales comme jeu formel (distillation Lexifina, #25686) : comptes cash/traditionnel (pre-tax + basis)/Roth, 4 coups dont la conversion taxée au pro-rata `convertTax = n * pretax / (pretax + basis)`, sémantique exécutable `step`/`run` sur `Option` ; `wealth_conservation` (aucun coup ne crée d'argent), `cash_floor` → `roth_ceiling` (le Roth final est plafonné par l'état initial + budget annuel, à toute profondeur), `backdoor_exists`/`backdoor_optimal` (le témoin non-déductible + conversion atteint exactement le plafond sans taxe : optimal) + deux `#eval` témoins (IRA vide : taxe 0 ; IRA sale : pro-rata 2) |
@@ -109,10 +112,29 @@ porte donc **9** `lean_lib`, et la jambe CI `gametheory` ne couvre plus le choix
 - `gale_shapley_stable` — PR #1194 ; `exists_isManOptimal` (honnête, via poids minimal sur le demi-treillis des jointures) ; `woman_pessimal` — PR #1521 ; `meetSpouse_injective` / `joinSpouse_injective` — PR #1522
 - `no_cross_match_is_false` / `doctor_optimal_eq_top_is_false` — réfutations vérifiées au kernel d'anciens énoncés faux
 - `bondareva_shapley` (`Core.Nonempty ↔ Balanced`) — prouvé intégralement, aucun axiome ajouté (tranches compactes + Weierstrass, #3954)
-- `grim_trigger_sustains_iff` — FORMAL-CERTIFIED, 0 sorry
-- `raffinement_aggrave_la_dette` / `programNash_probeBot_probeBot` / `stackelberg_follower_eq_reaction` — théorèmes-phare des trois libs ajoutées après le 2026-08-26 (`Abstraction`, `ProgramGames`, `StackelbergBilevel`), tous 0 sorry (`distinct_code_sorry = 0` par module, instrument canonique)
+- `raffinement_aggrave_la_dette` / `stackelberg_follower_eq_reaction` — théorèmes-phare de `Abstraction` et `StackelbergBilevel`, tous deux 0 sorry (`distinct_code_sorry = 0` par module, instrument canonique)
 - `cost_minPotential_le_two` — théorème-phare de `CongestionGames` (grain #24423) : l'équilibre qui minimise le potentiel de Rosenthal coûte au plus deux fois l'optimum social, en entier sur `Nat` ; 0 sorry (`distinct_code_sorry = 0` par module, instrument canonique)
 - `backdoor_optimal` — théorème-phare de `LegalLoophole` (grain #25686) : la séquence backdoor (contribution non déductible puis conversion) atteint exactement le plafond de `roth_ceiling` sans payer de taxe — témoin et borne coïncident, le plan trouvé par la recherche bornée est optimal ; 0 sorry, 0 axiome ad hoc, sans Mathlib
+
+---
+
+### 1 bis. Dynamics/dynamics_lean
+
+Lake autonome sorti de `game_theory_lean` par #24183 (doctrine R1 : un lake vit avec la sous-série qui le
+consomme). Il porte les jeux répétés et les jeux de programmes des carnets `Dynamics/`.
+
+**Toolchain** : v4.33.0 | **Dépendances** : Mathlib4
+
+| Groupe de modules | sorry | Contenu |
+|--------------|-------|---------|
+| `RepeatedGames/` (4 FR + 4 `_en`) | 2 (1 stretch, 1 ancre déclarée) | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` / `folk_theorem_boundary` portent 1 sorry stretch (#4880) |
+| `ProgramGames/` (3 FR + 3 `_en`) | 0 | équilibre en programmes borné (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184) : noyau L1 `outcome_probeBot_probeBot` / `programNash_probeBot_probeBot` / `probeBot_unexploitable_in_family` / `probeBot_exploited_by_exploiterBot` ; agents à budget explicite (`Bounded.lean`) ; FairBot par le théorème de Löb (`FairBot.lean`, `fairBot_fairBot_cooperation`) (grain #15176) |
+
+**Compilation** : `lake build` en CI (`lean-ci-matrix.yml`, clé `dynamics`).
+
+**Preuves clés** :
+- `grim_trigger_sustains_iff` — FORMAL-CERTIFIED, 0 sorry
+- `programNash_probeBot_probeBot` — noyau de l'équilibre en programmes borné ; `fairBot_fairBot_cooperation` — coopération par le théorème de Löb
 
 ---
 
@@ -211,11 +233,12 @@ véracité Vickrey + contre-exemple au premier prix (#1469). Build repris par
 
 > **⚑ Archive — home canonique déplacé.** Depuis la PR #6146 (EPIC #4365 Phase-4), les quatre
 modules sources (`Stage`, `Discounting`, `GrimTrigger`, `Folk`) ont été absorbés
-byte-identique dans [`game_theory_lean/RepeatedGames/`](game_theory_lean/RepeatedGames/).
+byte-identique dans `game_theory_lean/RepeatedGames/`, puis déplacés avec `ProgramGames` dans
+[`Dynamics/dynamics_lean/RepeatedGames/`](Dynamics/dynamics_lean/RepeatedGames/) (#24183, §1 bis).
 Ce répertoire est conservé comme **coquille archive** : `package`, `require mathlib`,
 manifest et documentation restent présents, mais la `lean_lib` est neutralisée dans le
 `lakefile.lean` (ses globs ne matchaient plus aucun fichier depuis le déménagement). Certification et
-build repris par `game_theory_lean` (`.github/workflows/lean-ci-matrix.yml`, clé `gametheory`).
+build repris par `dynamics_lean` (`.github/workflows/lean-ci-matrix.yml`, clé `dynamics`).
 
 **Statut (historique, préservé dans le home canonique)** : `grim_trigger_sustains_iff`
 (préserve un Nash parfait en sous-jeux ssi δ ≥ seuil) prouvé intégralement, 0 sorry. Le théorème
@@ -350,7 +373,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 
 | Priorité | Cible | Rép. | sorry | Faisabilité |
 |----------|--------|-----|-------|-------------|
-| P3 | `folk_theorem_discounted` / `folk_theorem_boundary` (stretch toléré) | `game_theory_lean/RepeatedGames/Folk.lean` (+ `_en`) | 1 stretch (#4880) | Faible — direction authentiquement difficile (`… = u_col`), grim couvre déjà le critère de fermeture |
+| P3 | `folk_theorem_discounted` / `folk_theorem_boundary` (stretch toléré) | `Dynamics/dynamics_lean/RepeatedGames/Folk.lean` (+ `_en`) | 1 stretch (#4880) | Faible — direction authentiquement difficile (`… = u_col`), grim couvre déjà le critère de fermeture |
 | P2 | non-vacuité du core d'approbation (BGP 2026, arXiv 2609.11912) | `SocialChoice/social_choice_lean_peters/ApprovalBGP2026.lean` (à créer) | 0 (fichier absent du lake) | Moyenne — les six tranches livrées (`ApprovalDefs` → `ApprovalPayment`) couvrent définitions, core, Pareto, quotas, non-vacuité sur profils de consensus et paiement ; la branche « caractérisation par systèmes de paiement » (théorème 3.3) est amorcée par `not_blocksCore_of_paymentCertificate` |
 
 > **Note (correction G.9, 2026-08-26) :** l'ancienne ligne P1 « Basic.lean L309 hCore / Very Low
@@ -364,11 +387,12 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 
 | Projet | Décision | Justification |
 |---------|----------|-----------|
-| game_theory_lean | COMPLET | 1 sorry (stretch Folk, toléré #4880). StableMarriage : anciens énoncés faux réfutés, `exists_isManOptimal` honnête prouvé ; Lattice fermé. A absorbé `stable_marriage_lean/` + `cooperative_games_lean/` + `social_choice_lean/` + `repeated_games_lean/` (EPIC #4365) ; porte en outre `Abstraction`, `ProgramGames`, `StackelbergBilevel`, `CongestionGames` et `LegalLoophole` (0 sorry chacune). |
+| game_theory_lean | COMPLET | 0 sorry. StableMarriage : anciens énoncés faux réfutés, `exists_isManOptimal` honnête prouvé ; Lattice fermé. A absorbé `stable_marriage_lean/` + `cooperative_games_lean/` + `social_choice_lean/` + `repeated_games_lean/` (EPIC #4365) ; porte en outre `Abstraction`, `StackelbergBilevel`, `CongestionGames` et `LegalLoophole` (0 sorry chacune). Les jeux répétés et les jeux de programmes en sont sortis vers `Dynamics/dynamics_lean` (#24183). |
+| Dynamics/dynamics_lean | COMPLET | 2 sorry : énoncé stretch du Folk Theorem (#4880) et ancre déclarée de `Panel.lean`. `ProgramGames` : 0 sorry. |
 | ~~cooperative_games_lean~~ | **Supprimé** (rm #6587) | Absorbé byte-identique dans `game_theory_lean/CooperativeGames/`. |
 | SocialChoice/social_choice_core_lean | COMPLET | Lake autonome depuis #24183 T3 : 0 sorry (baseline 0 + gate d'axiomes), 10 FR + 9 `_en`, 129 théorèmes/lemmes sur les modules FR ; CI clé `socialchoicecore`. |
 | ~~social_choice_lean~~ | **Absorbé** (#6058), descendu puis coquille retirée (#24183 T3 + résidu 2026-12-14) | → `SocialChoice/social_choice_core_lean/` ; docs consolidés (README canonique, README peters, curriculum, instantané historique en §3). |
-| ~~repeated_games_lean~~ | **Absorbé** (#6146) | → `game_theory_lean/RepeatedGames/` ; coquille retirée du disque (#4362). |
+| ~~repeated_games_lean~~ | **Absorbé** (#6146) | → `Dynamics/dynamics_lean/RepeatedGames/` ; coquille retirée du disque (#4362). |
 | lean_game_defs / _ext | COMPLET | 0 sorry, sans Mathlib. |
 | minimax_lean | COMPLET | 0 sorry ; application de Sion prouvée. |
 | assignment_lean | COMPLET | 0 sorry (#12598). |
