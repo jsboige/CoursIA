@@ -19,6 +19,10 @@ puis elle publie les grilles des corpus du pilote que ces règles ne résolvent 
 | Sue de Coq | intégré | `sue_de_coq` |
 | Forçage | écarté comme règle | essai et retour arrière ; mesuré à part, ci-dessous |
 
+Hors de cette liste, la carte des techniques de l'issue recense d'autres familles qui ne sont pas
+portées, entre autres les exclusions de sous-ensembles, les poissons franken et mutants, les ailes
+WXYZ et l'exocet. Leur effet sur les grilles restantes n'est pas mesuré.
+
 ### Turbot, paire et triple verrouillés
 
 Un turbot relie deux liens forts d'un même chiffre par un lien faible : c'est une chaîne X à trois
