@@ -20,9 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 REPO = Path(__file__).resolve().parents[2]
 MANIFEST = REPO / "scripts/lean/ci_lakes.json"
 SERRE_PATHS = [
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain",
     # Self-cover B.3 herite du wrapper supprime : le moteur d'axiomes
     # (lean_server.py / lean_utils.py) change -> le gate axiom rejoue.
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",

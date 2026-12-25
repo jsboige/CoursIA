@@ -100,10 +100,10 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Informatique | 85 | 69 | 16 | 2 | 0 | 1 | 7 | 8 |
-| Lean | 121 | 92 | 29 | 1 | 6 | 6 | 16 | 20 |
+| Lean | 87 | 58 | 29 | 1 | 6 | 6 | 16 | 20 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
-| Mathematiques | 56 | 49 | 7 | 0 | 0 | 1 | 4 | 4 |
+| Mathematiques | 90 | 83 | 7 | 0 | 0 | 1 | 4 | 4 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
 | MyIA.AI.Notebooks/CaseStudies | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | MyIA.AI.Notebooks/GameTheory | 66 | 44 | 22 | 2 | 3 | 3 | 8 | 12 |
@@ -525,40 +525,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30b-identites-rogers-ramanujan-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-05-table-de-caracteres-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-06-bulles-minkowski-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-13-jacobi-kronecker-reciprocite-II-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-14-formes-quadratiques-composition-gauss-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-16-fonctions-l-dirichlet-progression-premiers-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-18-discriminant-ramification-critere-dedekind-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-19-arbres-ping-pong-sl2-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20-sylow-p-sous-groupes-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20b-groupes-abeliens-finis-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20c-cohomologie-groupe-calculee-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-22-vecteurs-witt-frobenius-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-23-e8-viazovska-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-24-hasse-minkowski-principe-local-global-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-25-groupe-galois-calcule-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-26-trois-carres-legendre-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-27-pell-fermat-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-28-inversion-mobius-phi-euler-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb` | Lean | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -634,6 +600,40 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-06-bulles-minkowski-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-13-jacobi-kronecker-reciprocite-II-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-14-formes-quadratiques-composition-gauss-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-16-fonctions-l-dirichlet-progression-premiers-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-18-discriminant-ramification-critere-dedekind-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-19-arbres-ping-pong-sl2-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20-sylow-p-sous-groupes-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20b-groupes-abeliens-finis-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20c-cohomologie-groupe-calculee-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-22-vecteurs-witt-frobenius-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-23-e8-viazovska-Python.ipynb` | Mathematiques | python3 | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-24-hasse-minkowski-principe-local-global-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-25-groupe-galois-calcule-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-26-trois-carres-legendre-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-27-pell-fermat-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-28-inversion-mobius-phi-euler-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb` | Metajeux | python3 | - | - |

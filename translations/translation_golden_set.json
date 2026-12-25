@@ -642,10 +642,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python_en.ipynb",
-   "sha1_fr": "db55d1fd039535ef069c92d07d532ad84201de36",
-   "sha1_en": "abc820b8c023a1aec8179989f57eb765a42ff41d",
-   "sources_sha1_fr": "f08da2fac29c53b215305d35a1d40794f528c004",
-   "sources_sha1_en": "e295acf1f7d70a1b6255c476da2e1666ac914da7"
+   "sha1_fr": "8c0e0fb270176b40a001a60e3bbc98ceb82c246c",
+   "sha1_en": "d0fcc68547097d6d5c3e4cfceb525f81b943ba9e",
+   "sources_sha1_fr": "b96333377d6d5cce71e7123b6c962bb048c0543c",
+   "sources_sha1_en": "3aadfa588f97d3f13a500f6ad5cebb269579a269"
   },
   {
    "kind": "notebook",
@@ -727,8 +727,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow_en.lean",
-   "sha1_fr": "8d1b51c2cf3756641455700e57053e1559f9879d",
-   "sha1_en": "2176028c28aaac8b5db8dde36cd558233627478e"
+   "sha1_fr": "fa13f0988488655280c817954a023ae5f346651f",
+   "sha1_en": "c6a8082bdd47129d76d0738cf6869ce248512461"
   },
   {
    "kind": "lean",
@@ -1744,8 +1744,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/DeltaTau.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/DeltaTau_en.lean",
-   "sha1_fr": "06acc7ff5ccad19960cf205600c4085e5085f714",
-   "sha1_en": "113334f991a073518278177e2ce5fa20e10b1156"
+   "sha1_fr": "ccb2b5a54fe5cccf815c74663f8e724cec938d74",
+   "sha1_en": "0057192e544afea8a747d28d1d7c610c78bca149"
   },
   {
    "kind": "lean",
@@ -1970,6 +1970,48 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.en.md",
    "sha1_fr": "385bb87ec3cb9ecf07b4014810cc9216a05967d7",
    "sha1_en": "7bc0c050340c609b9d9241064330d8b13d8e5d48"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100_en.lean",
+   "sha1_fr": "2ac6a6c6de1dd52d912f039c7bc08e0edc7c5e80",
+   "sha1_en": "3f8797379ceb620d6907a1ca9bbb29d483dd23b7"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/CaracteresComputes.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/CaracteresComputes_en.lean",
+   "sha1_fr": "b7d61552c02d779d5253a1098fb8ef32f3a6a504",
+   "sha1_en": "9fdca09255da50c9cbc2075ed4308ae27cd35061"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/HasseComputee.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/HasseComputee_en.lean",
+   "sha1_fr": "f5906cc407e2b7068941bcfc75bc975db23a58f3",
+   "sha1_en": "f175ee6d4b9c6075a1312934336e787b9bb8ca44"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/MZVFinies.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/MZVFinies_en.lean",
+   "sha1_fr": "21114b2fae1a8c105086794758c158d1e925c049",
+   "sha1_en": "6e062bf96e6a5894626729f648ca486c52a63a70"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/Tour.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/Tour_en.lean",
+   "sha1_fr": "a93cd96f12fab788e20a42140357cb9d37f6cee5",
+   "sha1_en": "0e8bf57ac8107a9b83eb141aa25d554c1dd43792"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/YonedaCalcule.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/Serre100/YonedaCalcule_en.lean",
+   "sha1_fr": "9050754384a175db90d4bae0378a73606f6bb54a",
+   "sha1_en": "f836486d85431d18716a001a40edca95dc132a3a"
   },
   {
    "kind": "lean",
@@ -2297,8 +2339,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "88afdb5eead06764879dcf39f205d945193e03a9",
-   "sha1_en": "db0c29aae3c63e4884e91b10fe1c24d1a574c26b"
+   "sha1_fr": "8aaf5f445efa14c4c527743f7d88f115e39bfa85",
+   "sha1_en": "4e2727d2bc55843ad329784fc67ba1ab6b290bb2"
   },
   {
    "kind": "lean",
@@ -3459,48 +3501,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/patterns/README.en.md",
    "sha1_fr": "d6698d39ca3d9b73b738eefb68e398ecfcefb2c3",
    "sha1_en": "824c148ab6ad78bdfe98641317d9ed92039bb4b6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100_en.lean",
-   "sha1_fr": "2ac6a6c6de1dd52d912f039c7bc08e0edc7c5e80",
-   "sha1_en": "3f8797379ceb620d6907a1ca9bbb29d483dd23b7"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/CaracteresComputes.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/CaracteresComputes_en.lean",
-   "sha1_fr": "b7d61552c02d779d5253a1098fb8ef32f3a6a504",
-   "sha1_en": "9fdca09255da50c9cbc2075ed4308ae27cd35061"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/HasseComputee.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/HasseComputee_en.lean",
-   "sha1_fr": "f5906cc407e2b7068941bcfc75bc975db23a58f3",
-   "sha1_en": "f175ee6d4b9c6075a1312934336e787b9bb8ca44"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/MZVFinies.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/MZVFinies_en.lean",
-   "sha1_fr": "21114b2fae1a8c105086794758c158d1e925c049",
-   "sha1_en": "6e062bf96e6a5894626729f648ca486c52a63a70"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/Tour.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/Tour_en.lean",
-   "sha1_fr": "a93cd96f12fab788e20a42140357cb9d37f6cee5",
-   "sha1_en": "0e8bf57ac8107a9b83eb141aa25d554c1dd43792"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/YonedaCalcule.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/Serre100/YonedaCalcule_en.lean",
-   "sha1_fr": "9050754384a175db90d4bae0378a73606f6bb54a",
-   "sha1_en": "f836486d85431d18716a001a40edca95dc132a3a"
   },
   {
    "kind": "lean",
