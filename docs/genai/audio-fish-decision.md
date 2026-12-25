@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 # Décision Fish Audio S2 Pro — voie API vs voie locale (issue #19694)
 
@@ -45,13 +45,32 @@ Le pipeline audiobook consomme actuellement le service Fish **auto-hébergé sur
 
 > **Limite de comparabilité** : le WER local (6,4 %) est mesuré sur la **narration batch**, le WER Fish (0,000) sur les **turns dramatiques** — ce sont deux sous-ensembles distincts, pas une mesure tête-à-tête sur le même corpus. Aucun classement de qualité entre les deux voies n'est donc mesuré ici : le WER n'évalue que la fidélité de transcription, pas l'expressivité, et il n'est pas relevé sur le même corpus de part et d'autre. L'attribution du chemin expressif à l'API est un **choix de conception** du routage (les turns dramatiques / interactifs y sont envoyés aujourd'hui), pas un résultat mesuré.
 
+### Face-à-face 5 segments dramatiques (2026-12-25) — **mesuré sur le même corpus**
+
+Le premier banc tête-à-tête, par `myia-po-2023:CoursIA-2` : les **mêmes 5 segments dramatiques** de *Boule de Suif* (corpus `annotated_v4.json`, indices 72, 97, 105, 115, 171 ; tensions 3, 7, 8, 7, 9, températures 0,62 / 0,78 / 0,82 / 0,78 / 0,86, `seed` 42, `top_p` 0,9) rendus par les deux voies — service Fish (`tts-fishaudio:8197`) et local (`audio.cpp`, `fish-audio-s2-pro-q8_0.gguf`, backend CUDA) — puis transcrits par Whisper `large-v3-turbo` (whisper-api 8190). Les échantillons de voix, en MP3 dans le gisement, ont été convertis en WAV mono 44,1 kHz avant le rendu local (le CLI refuse le MP3). VRAM mesurée sur la 3090 (index 1 de `nvidia-smi`, ligne de base 16 492–16 494 MiB avant chaque rendu — d'autres résidents étaient présents) :
+
+| Segment | Voix | Local : WER | Local : RTF | Fish : WER | Fish : RTF |
+|---|---|---|---|---|---|
+| 72 (comte) | `v4_comte_onctuous` | 0,0 % | 4,424 | 0,0 % | 2,752 |
+| 97 (officier) | `v4_officier_german` | 0,0 % | 3,014 | 0,0 % | 3,117 |
+| 105 (Élisabeth Rousset) | `v4_boule_warm_distressed` | 0,0 % | 5,583 | 0,0 % | 3,448 |
+| 115 (madame Follenvie) | `v4_mme_loiseau_shrew` | 0,0 % | 2,173 | 0,0 % | 2,742 |
+| 171 (Follenvie) | `v4_loiseau_vulgar` | 11,1 % | 2,221 | 11,1 % | 2,574 |
+
+- **Fidélité de transcription identique des deux côtés sur les 5 segments** (WER moyen 2,2 % ; les deux moteurs font la même erreur sur le segment 171, « Mlle Elisabeth Rousset » transcrite « Malélisabeth Rousset »). Le WER ne départage donc pas les deux voies sur ce corpus : il ne mesure que la fidélité, pas l'expressivité ni la voix.
+- **RTF local 2,17–5,58 (médiane 3,01) contre Fish 2,57–3,45 (médiane 2,74)** : pas de séparation nette sur cinq segments ; le local est plus rapide sur 115 et 171, plus lent sur 72 et 105.
+- **Empreinte locale** : delta de VRAM +6 065 à +6 095 MiB sur la 3090 (pic absolu ~22,6 Go, dont ~16,5 Go de résidents préexistants) — cohérent avec la mesure du 2026-11-28 (+6 083 MiB résidente) ; aucune mesure sur la 3080 Ti 16 Go n'est fournie par ce banc.
+- **Reste ouvert** : l'écoute (expressivité, timbre, respect des balises `[pause]` / `[shouting]` / `[sad]`) n'a pas été faite par ce banc — elle revient au mainteneur. Le critère 2 n'est donc pas tenu par cette mesure seule (voir « État »).
+
+L'historique de mesure est conservé hors dépôt : `D:\Dev\audiocpp-bin\out19694\faceaface\results.json` (25/12/2026T05:32:55Z), script `D:\Dev\audiocpp-bin\faceaface_19694.py`.
+
 ## Les trois options
 
 | Option | Qualité narration | Qualité dramatique | Coût par appel | Coût GPU | Dépendance |
 |---|---|---|---|---|---|
-| **Garder le service Fish** (auto-hébergé `tts-fishaudio:8197`) | non mesurée en narration | WER 0,000 (dramatique, non comparé) | 0 (auto-hébergé, sans facturation par appel) | GPU du service Fish (sur la flotte) | interne à la flotte |
-| **Basculer 100 % local** (`audio.cpp`) | WER 6,4 % (narration) | non mesurée sur les turns dramatiques | 0 | pic +7 243 MiB, mesuré sur une 3090 24 Go (non mesuré sur 16 Go) | aucune |
-| **Hybride** (recommandation) | WER 6,4 %, en local | WER 0,000, en Fish (non comparé) | 0 | les deux chemins (batch local + expressif Fish) | interne au chemin expressif |
+| **Garder le service Fish** (auto-hébergé `tts-fishaudio:8197`) | non mesurée en narration | WER 0,0 % sur 5 segments dramatiques (face-à-face 25/12, égal au local) | 0 (auto-hébergé, sans facturation par appel) | GPU du service Fish (sur la flotte) | interne à la flotte |
+| **Basculer 100 % local** (`audio.cpp`) | WER 6,4 % (narration) | WER 0,0 % sur les mêmes 5 segments dramatiques (face-à-face 25/12) | 0 | pic +7 243 MiB, mesuré sur une 3090 24 Go (non mesuré sur 16 Go) | aucune |
+| **Hybride** (recommandation) | WER 6,4 %, en local | WER 0,0 %, égal des deux côtés (face-à-face 25/12 ; écoute non faite) | 0 | les deux chemins (batch local + expressif Fish) | interne au chemin expressif |
 
 ## Recommandation argumentée
 
@@ -78,4 +97,4 @@ Ce document pose l'évidence et la recommandation ; **il n'engage pas la décisi
   - **Contre-test du 2026-11-30** (les `.mp3` de `v4/outputs`, `ffprobe` comme référence) : **99 %** sont des flux MP3, tous analysés par trames, avec un écart médian de **46 ms**, un p95 de **69 ms** et un maximum de **70 ms** ; sur les mêmes fichiers, l'estimation remplacée s'écarte de **1,98 s** en médiane et de **12,9 s** en p95. **47 %** des fichiers analysés sont entre 70 et 100 kbit/s — la bande du service Fish —, où l'hypothèse à 192 kbit/s sous-estime la durée d'un facteur 1,9 à 2,7.
   - **Limites mesurées** : trois fichiers de l'archive (`_archive/2026-07/prosody_lab/`) sont des charges utiles WAV malgré l'extension `.mp3` ; ils replient sur l'estimation, qui n'est pas exacte pour eux (deux fois trop longue sur ces trois cas). Une trame isolée dans des données étrangères ne compte plus comme un flux : avant ce contre-test, l'un de ces trois fichiers répondait 8 ms pour 23,16 s. L'estimation historique reste le repli documenté quand aucune trame n'est analysable.
 - **Critères 1, 3** : **tenus** (mesure locale 2026-11-09 ; licence 2026-10-17/18) — voir le fil #19694.
-- **Critère 2** : **non déclaré tenu** — il requiert une **comparaison 5 segments + écoute** pas encore réalisée ; les mesures WER ci-dessus (fidélité de transcription) ne suffisent pas à le tenir.
+- **Critère 2** : **partie mesurée livrée le 2026-12-25** — le face-à-face 5 segments dramatiques est mesuré sur le même corpus (WER identique des deux côtés, RTF et delta VRAM relevés) ; **non déclaré tenu** tant que l'**écoute** n'a pas été faite par le mainteneur — la fidélité de transcription ne tranche pas l'expressivité.
