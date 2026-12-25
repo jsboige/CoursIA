@@ -1,0 +1,22 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA
+python_sha: 62eb74077580330f5839287d22894b89462ebf48
+csharp_sha: e5d18b9ed3e13bf422ed8931dadbfb1b1b16148e
+content_python_sha: 58fa68c72ccbd7d6861b7a1dce947b5b9415a7d9b7f5c3e3ac285fd7a34dd697
+content_csharp_sha: cb34dbb7ffcfa2662c17f5dca3e275afa2dec8b1d30c14bea6258bb9c9e53e58
+reason: 'Relecture integrale des deux carnets au sommet 04af3af5c53a : DL-00-Theorie-Information-Python
+  (28 cellules) et DL-00-Theorie-Information-CSharp (28 cellules), sources et sorties
+  lues. Lecture a trois voies (base / main / branche / fusion) : le cote Python ne
+  change que par la cellule markdown 6 apportee par main ; le cote C# change par les
+  11 cellules de la branche (cellule markdown 0 et 10 cellules de code reexecutees)
+  et par la meme cellule markdown 6 de main ; aucune cellule n est modifiee des deux
+  cotes a la fusion, et la fusion ne touche ni cellule de code ni sortie ni compteur
+  d execution. Constance mesuree des grandeurs partagees par les deux cotes : 1307
+  caracteres, 59 symboles, H = 4,5334 bits par caractere, Hmax = 5,8826, redondance
+  22,9 %, bigramme 4,009 bits par caractere et gain 0,522, temperatures 0,3 / 1 /
+  2 -> KL 1,7047 / 0 / 0,1424 bits et H 3,2406 / 5,2835 / 5,7206, demo de gradient
+  0,375 -> 0,882 avec CE et 0,393 avec demi-MSE, gradient 0,9800 contre 0,01921, DPO
+  0,6027 et KL 0,3073 bits = 0,2130 nats. Divergence documentee par la cellule 8 du
+  cote C# : le generateur C# differe de NumPy sur la perturbation (CE 5,069030 contre
+  5,031441, KL 0,535603 contre 0,498014). Rescellage au sommet.'
+audit_kind: manual

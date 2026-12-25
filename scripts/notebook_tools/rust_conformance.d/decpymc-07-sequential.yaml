@@ -1,0 +1,399 @@
+# Conformité différentielle de DecPyMC-07-Sequential (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#   - c14: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Figure sauvegardee : vi_convergence_grid.png (15 iterations enregistrees) »
+#   - c25_seg1: côté Rust déclaré absent -- durees en presence seule (spec #33923, Tolerances, cellule 25) : durée : présence seule (6 valeurs) — seul le nombre décimal de millisecondes est masqué, les itérations, les erreurs et la couverture restent comparées
+#   - c29: figure côté Python, 7 ligne(s) de son texte mesurée(s)
+#   - c31: figure côté Python, 12 ligne(s) de son texte mesurée(s)
+- name: "DecPyMC-07-Sequential"
+  family: "Probas/DecisionTheory/DecPyMC"
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c25_seg1
+      description: "Sortie de la cellule 25, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)"
+          transform: text
+        rust:
+          absent: "durees en presence seule (spec #33923, Tolerances, cellule 25) : durée : présence seule (6 valeurs) — seul le nombre décimal de millisecondes est masqué, les itérations, les erreurs et la couverture restent comparées"
+    - id: c25_seg2
+      description: "Sortie de la cellule 25, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.6342\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.6342\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ apres\\ 14\\ iterations\\ \\(delta\\ =\\ 6\\.01e\\-04\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ apres\\ 14\\ iterations\\ \\(delta\\ =\\ 6\\.01e\\-04\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Controle\\ negatif\\ \\-\\-\\ potentiel\\ brut\\ \\(Phi\\(piege\\)\\ =\\ \\-1\\.0,\\ non\\ nul\\ au\\ terminal\\)\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Controle\\ negatif\\ \\-\\-\\ potentiel\\ brut\\ \\(Phi\\(piege\\)\\ =\\ \\-1\\.0,\\ non\\ nul\\ au\\ terminal\\)\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(etats\\ ou\\ la\\ politique\\ bascule\\ :\\ \\[\\(1,\\ 0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(etats\\ ou\\ la\\ politique\\ bascule\\ :\\ \\[\\(1,\\ 0\\)\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(invariant\\ V_shaped\\(s\\)\\ \\+\\ Phi\\(s\\)\\ =\\ V\\(s\\)\\ :\\ ecart\\ max\\ =\\ 1\\.37e\\-04)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(invariant\\ V_shaped\\(s\\)\\ \\+\\ Phi\\(s\\)\\ =\\ V\\(s\\)\\ :\\ ecart\\ max\\ =\\ 1\\.37e\\-04)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ sans\\ shaping\\ :\\ 14\\ iterations)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ sans\\ shaping\\ :\\ 14\\ iterations)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ avec\\ shaping\\ \\(phi_safe\\)\\ :\\ 15\\ iterations)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ avec\\ shaping\\ \\(phi_safe\\)\\ :\\ 15\\ iterations)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 29"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Sur\\ cette\\ grille\\ \\(recompense\\ de\\ vie\\ \\-0\\.04\\ partout\\),\\ le\\ shaping\\ n'accelere\\ pas)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Sur\\ cette\\ grille\\ \\(recompense\\ de\\ vie\\ \\-0\\.04\\ partout\\),\\ le\\ shaping\\ n'accelere\\ pas)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ apres\\ 38\\ iterations\\ \\(delta\\ =\\ 2\\.97e\\-13\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ apres\\ 38\\ iterations\\ \\(delta\\ =\\ 2\\.97e\\-13\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(États\\ :\\ 12\\ \\|\\ distance\\ départ\\-but\\ :\\ 11)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(États\\ :\\ 12\\ \\|\\ distance\\ départ\\-but\\ :\\ 11)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Budget\\ identique\\ :\\ 5\\ sweeps\\ synchrones\\ par\\ méthode)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Budget\\ identique\\ :\\ 5\\ sweeps\\ synchrones\\ par\\ méthode)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00005/0\\.23917\\ \\|\\ 9%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00005/0\\.23917\\ \\|\\ 9%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00012/0\\.23917\\ \\|\\ 18%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00012/0\\.23917\\ \\|\\ 18%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(3\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00028/0\\.23917\\ \\|\\ 27%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(3\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00028/0\\.23917\\ \\|\\ 27%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00166/0\\.23917\\ \\|\\ 45%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.00166/0\\.23917\\ \\|\\ 45%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.02323/0\\.23917\\ \\|\\ 73%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.02323/0\\.23917\\ \\|\\ 73%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.12903/0\\.23917\\ \\|\\ 91%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\|\\ \\ \\ \\ \\ N/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.12903/0\\.23917\\ \\|\\ 91%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(11\\ \\|\\ \\ \\ \\ \\ E/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.23917/0\\.23917\\ \\|\\ 100%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(11\\ \\|\\ \\ \\ \\ \\ E/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.23917/0\\.23917\\ \\|\\ 100%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig11
+      description: "Ligne 11 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(12\\ \\|\\ \\ \\ \\ \\ E/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.23917/0\\.23917\\ \\|\\ 100%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(12\\ \\|\\ \\ \\ \\ \\ E/E\\ \\ \\ \\ \\ \\ \\|\\ 0\\.23917/0\\.23917\\ \\|\\ 100%/100%)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c31_fig12
+      description: "Ligne 12 du texte imprimé avec la figure de la cellule 31"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(CLAIM_METRICS\\ \\{\"final_policy_equal\":\\ true,\\ \"finite_budget_sweeps\":\\ 5,\\ \"finite_depth_tutoring_supported\":\\ true,\\ \"first_optimal_sweep_plain\":\\ 11,\\ \"first_optimal_sweep_shaped\":\\ 1,\\ \"policy_match_at_budget_plain\":\\ 0\\.45454545,\\ \"policy_match_at_budget_shaped\":\\ 1\\.0,\\ \"regret_at_budget_plain\":\\ 0\\.23751266,\\ \"regret_at_budget_shaped\":\\ 0\\.0,\\ \"regret_auc_plain\":\\ 1\\.1930507,\\ \"regret_auc_shaped\":\\ 0\\.0,\\ \"return_at_budget_plain\":\\ 0\\.00165644,\\ \"return_at_budget_shaped\":\\ 0\\.23916911\\})[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(CLAIM_METRICS\\ \\{\"final_policy_equal\":\\ true,\\ \"finite_budget_sweeps\":\\ 5,\\ \"finite_depth_tutoring_supported\":\\ true,\\ \"first_optimal_sweep_plain\":\\ 11,\\ \"first_optimal_sweep_shaped\":\\ 1,\\ \"policy_match_at_budget_plain\":\\ 0\\.45454545,\\ \"policy_match_at_budget_shaped\":\\ 1\\.0,\\ \"regret_at_budget_plain\":\\ 0\\.23751266,\\ \"regret_at_budget_shaped\":\\ 0\\.0,\\ \"regret_auc_plain\":\\ 1\\.1930507,\\ \"regret_auc_shaped\":\\ 0\\.0,\\ \"return_at_budget_plain\":\\ 0\\.00165644,\\ \"return_at_budget_shaped\":\\ 0\\.23916911\\})[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

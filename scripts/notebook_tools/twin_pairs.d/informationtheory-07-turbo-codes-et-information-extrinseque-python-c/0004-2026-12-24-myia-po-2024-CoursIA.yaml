@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 9194a619bae4889167bf633590f59332734323de
+csharp_sha: 63ff9e426daaef4becedee21c1ffe84954bf8037
+content_python_sha: 3c268cfb4c7505025e0bd7f2800e31139e90587171f2e066089e96d04bc583b4
+content_csharp_sha: 94da5b85101573ff7ce128c1ce91260fad095482671b74db92ecf454c8aabe6a
+reason: Re-execution des deux jumeaux apres les corrections de fond (parite sur cinq
+  bits, reponse impulsionnelle, MAP exact par table) et reecriture de la prose sur
+  les sorties mesurees ; les grandeurs deterministes coincident des deux cotes, les
+  effectifs restent distincts (RNG differents).
+audit_kind: manual

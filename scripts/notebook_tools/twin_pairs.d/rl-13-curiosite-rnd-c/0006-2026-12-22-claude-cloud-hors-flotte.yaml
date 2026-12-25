@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: c2dcae06ff6622108cf19377c88dd5463848d3a7
+csharp_sha: 71f7f161588a790549c3ac66b4a17bd9b38b6043
+content_python_sha: c884cea9e5615321c23845042f4c10f995a36a2f5fa5b9a528f0e79387f6c4b2
+content_csharp_sha: 9849a4f7e7f835c6832259eca3679b0aa42df2418f583dc2de06fe384f0e140a
+reason: Des deux cotes le bonus de Dyna-Q+ est decrit par l anciennete du dernier
+  essai, en introduction et dans le tableau final ou le comptage de visites a sa ligne
+  propre. Les mesures RND restent propres a chaque langage.
+audit_kind: manual

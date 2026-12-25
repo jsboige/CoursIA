@@ -4714,7 +4714,7 @@ Au lieu d'Automata.Net, nous utilisons :
    - Classe `SymbolicAutomaton` ce notebook
    - Adaptation aux besoins spécifiques
    - Flexibilite pour l'extension",,,,,,,,3c645218c767acc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,959a2be0a2e12feb,"## 8. Resume
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,24c03c3928d6c9d8,"## 8. Resume
 
 ### Concepts clés
 
@@ -4753,7 +4753,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipy
 - **SymbolicAI** : [SymbolicAI/SymbolicAI](../../SymbolicAI/README.md)
 - **Applications** : [App-01-NQueens-Python](../Part3-Cas-pratiques/App-01-NQueens-Python.ipynb)
 
-- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,959a2be0a2e12feb,,,,,,,,,,,,,,,
+- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,24c03c3928d6c9d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,05b6c839,markdown,fr,46684d09c6fd13ef,"## 9. Exemple guide
 
 ### Exemple guide 1 : Automate pour multiples de 3
@@ -9861,7 +9861,9 @@ print(f""✓ Matplotlib {plt.matplotlib.__version__} chargé"")
 print(f""✓ NumPy {np.__version__} chargé"")
 print(f""\nCe notebook est prêt. Bon travail sur les exercices !"")
 ",,,,,,,,59d2947c3a284c79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443fe805,markdown,fr,15fa4e51c077af18,"# Search-02c-QuikGraph-CSharp : bibliothèque de graphes pour .NET
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443fe805,markdown,fr,61a4d9dde525fe2a,"# Search-02c-QuikGraph-CSharp : bibliothèque de graphes pour .NET
+
+**Statut dans la serie** : appendice de parite. Ce carnet n'est pas une etape du parcours : il met en regard le jumeau .NET de [Search-02b - NetworkX (Python)](Search-02b-NetworkX-Python.ipynb) et ferme la table de parite structurelle de la section 8. Le parcours Python reste la reference ; ce carnet en donne l'equivalent .NET.
 
 **Série** : Search / Part1-Foundations (13/11 etendu aux bibliothèques)
 **Durée estimee** : ~1h
@@ -9872,16 +9874,17 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443
 
 ## Objectifs
 
+- Etablir la **parite structurelle** avec le jumeau Python `Search-02b-NetworkX-Python` : la table de la section 8 est le livrable de ce carnet.
 - Maitriser l'API **QuikGraph 2.5.0** (successeur maintenu de QuickGraph, fork KeRNeLith, distribue en NuGet) en contexte .NET Interactive.
 - Construire, parcourir et analyser des graphes orientes / non orientes / ponderes directement depuis un notebook C#.
-- Implementer DFS, BFS, Dijkstra et Bellman-Ford sur des problèmes non triviaux (cf. Prong B #3801) en utilisant les algorithmes fourbis par QuikGraph.
-- Evaluer le **flot maximum** sur un mini-réseau routier, etablir une **table de parité** structurelle avec le notebook Python `Search-02b-NetworkX-Python`.
+- Implementer DFS, BFS, Dijkstra et Bellman-Ford sur des problemes non triviaux (cf. Prong B #3801) en utilisant les algorithmes fourbis par QuikGraph.
+- Evaluer le **flot maximum** sur un mini-reseau routier, et comparer le resultat a celui du carnet Python.
 
 ***
 
 ## Navigation
 
-| Précédent | Suivant |
+| Reference (parite Python) | Suivant |
 |-----------|---------|
 | [Search-02b-NetworkX-Python](Search-02b-NetworkX-Python.ipynb) (parité Python) | [Search-02d — Recherche continue (RRT/RRT*)](Search-02d-RRT-Recherche-Continue-Python.ipynb) · [Search-03d-WeightedAstar-Python](../Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb) |
 
@@ -9890,7 +9893,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,443
 ## Pourquoi QuikGraph et pas une autre bibliothèque .NET ?
 
 `QuickGraph`, le projet historique de Jonathan ""Peli"" de Halleux (2003), n'est plus maintenu. Trois successeurs se partagent le terrain : **QuikGraph** (fork KeRNeLith, ce notebook), **FastGraph** (moderne, actif) et **Microsoft.Graph** (rare). QuikGraph reste la bibliothèque la plus documentee et la plus aboutie pour les algorithmes classiques : Dijkstra, Bellman-Ford, A*, Edmonds-Karp, k-shortest path. C'est l'équivalent .NET de NetworkX du cote Python, et c'est elle qui permet de fermer la parité entre les deux ecosystemes dans le cadre du Sprint #5082.
-",,,,,,,,15fa4e51c077af18,,,,,,,,,,,,,,,
+",,,,,,,,61a4d9dde525fe2a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02c-QuikGraph-CSharp.ipynb,27a1da1e,markdown,fr,4647cbf6053ae06d,"## 1. La bibliothèque QuikGraph
 
 ### Origine et maintenance
@@ -31110,7 +31113,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipy
 - Verdict SOTA (Prong A) : **SOTA-OK** — le vrai moteur (`automata-lib` 9.2.0, celui du jumeau
   Python) est installé et invoqué via PythonNet 3.1.0 ; les sorties committées sont ses sorties
   réelles. La parité de la paire passe de `surface` à pont-vivant.",,,,,,,,518e762e2ae82331,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,c9bdeddce627d801,"## References
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,cb221972ed12fc16,"## References
 
 * Veanes, M. (2013). *Applications of Symbolic Finite Automata* (CIAA) -- vérification PyMuPDF 2026-10-05, 8 pages.
 Veanes, M., Bjørner, N. & de Moura, L. (2010). *Symbolic Automata Constraint Solving* (CAV) -- vérification PyMuPDF 2026-10-05, 15 pages.
@@ -31118,8 +31121,8 @@ Veanes, M., de Halleux, P. & Tillmann, N. (2010). *Rex -- Symbolic Regular Expre
 
 Jumeau Python : `Search-10-SymbolicAutomata-Python.ipynb`. Ce carnet C# est aligne sur le Python pour les citations (le carnet C# ne citait pas Veanes avant cette PR -- c'est le gap comble par #19277).
 
-**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
-",,,,,,,,c9bdeddce627d801,,,,,,,,,,,,,,,
+**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
+",,,,,,,,cb221972ed12fc16,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb,s11-landscapes-lecture,markdown,fr,d9c0f13d440dc244,"### Lecture des quatre paysages : chaque fonction est un diagnostic
 
 Le tableau de sortie n'est pas une liste : c'est une trousse d'outils de diagnostic. **Sphere** (unimodale, convexe) : tout marche, y compris un gradient — elle sert de *sanity check*. **Rastrigin** (multimodale : cosinus superposés à la sphère) : piège à bassins secondaires — elle teste la capacité à *échapper* aux optima locaux. **Rosenbrock** (vallée parabolique étroite) : le gradient existe partout mais zigzague d'une paroi à l'autre — elle teste la *progression dans un couloir*. **Ackley** (plateau quasi plat + puits central) : presque aucun signal de pente — elle teste l'*exploration* quand le paysage ne guide pas. À chaque paysage son échec caractéristique : c'est pour cela qu'aucun algorithme ne domine le tableau final du §6.",,,,,,,,d9c0f13d440dc244,,,,,,,,,,,,,,,
@@ -37919,19 +37922,20 @@ pour l'état complet des briques.
 Avec cette annexe, les modules noirs du lake `discrepancy_lean` cités et interrogés
 nativement couvrent l'assemblage ; la re-mesure de visibilité de #11703 laisse encore
 deux modules noirs pour ce lake, repris en annexe D ci-dessous.",,,,,,,,e2d7e39ab057958c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-0,markdown,fr,7164df92b2120273,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-0,markdown,fr,f6acd8fe104caa42,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
 
-**Navigation** : [<< Search-09 (LP)](Search-09-LinearProgramming-Python.ipynb) | [↑ Série Search](../README.md) | [Search-10 (Automates) >>](Search-10-SymbolicAutomata-Python.ipynb) | [jumeau C#](Search-09f-ConvexOptimisation-CSharp.ipynb)
+**Navigation** : [<< Search-09e (Komlós, branche discrépance)](Search-09e-Komlos-Lean.ipynb) | [↑ Série Search](../README.md) | [Search-10 (Automates) >>](Search-10-SymbolicAutomata-Python.ipynb) | [jumeau C#](Search-09f-ConvexOptimisation-CSharp.ipynb)
 
-> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire)](Search-09-LinearProgramming-Python.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb).
+> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire, et sa dualité §5)](Search-09-LinearProgramming-Python.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb).
 
-**Question centrale.** Search-09 a résolu des programmes **linéaires** — objectif et contraintes tous linéaires. C'est un cas particulier d'une famille plus large, l'**optimisation convexe**, dont chaque étage ajoute une forme d'expression : le programme **quadratique** (QP), le programme **conique du second ordre** (SOCP). Ce carnet nomme ce cadre, le démontre étage par étage sur des instances déjà présentes dans la série, et mesure ce que le solveur exact apporte — et n'apporte pas — face aux métaheuristiques.
+**Question centrale.** Le prérequis Search-09 a résolu des programmes **linéaires** — objectif et contraintes tous linéaires. C'est un cas particulier d'une famille plus large, l'**optimisation convexe**, dont chaque étage ajoute une forme d'expression : le programme **quadratique** (QP), le programme **conique du second ordre** (SOCP). Ce carnet nomme ce cadre, le démontre étage par étage sur des instances déjà présentes dans la série, et mesure ce que le solveur exact apporte — et n'apporte pas — face aux métaheuristiques.
 
 **Objectifs** :
 1. **Nommer** le cadre : une fonction objectif convexe sur un ensemble admissible convexe, et pourquoi tout optimum local y est global.
 2. **Re-situer** le LP de Search-09 comme cas dégénéré (objectif linéaire = quadratique à matrice nulle).
 3. **Résoudre** le portefeuille de Markowitz de App-10 en QP exacte et **mesurer** l'écart avec un échantillonnage aléatoire.
-4. **Reconnaître** une contrainte SOCP (norme euclidienne) et savoir quand le convexe bat la métaheuristique — et quand il ne s'applique plus.",,,,,,,,7164df92b2120273,,,,,,,,,,,,,,,
+4. **Reconnaître** une contrainte SOCP (norme euclidienne) et savoir quand le convexe bat la métaheuristique — et quand il ne s'applique plus.
+",,,,,,,,f6acd8fe104caa42,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-1,code,fr,511bd6fc95445a30,"# Imports et verification de l'environnement
 import time
 from itertools import combinations
@@ -38102,7 +38106,7 @@ print(""Le point doit coincider avec la frontiere exacte du §3 (meme instance, 
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-16,markdown,fr,2f86a4cc53751498,"### Interprétation : une seule courbe, deux lectures coniques
 
 La contrainte de risque est **saturée** (le risque réalisé égale le plafond) : en maximisant le rendement, on pousse jusqu'au mur — et le mur est la frontière du §3. Le même trade-off variance-rendement se décrit soit comme une famille de QP (minimiser la variance à rendement fixé), soit comme un SOCP (maximiser le rendement à variance plafonnée) : deux façons de longer la même courbe. Au-dessus encore, l'étage **SDP** contraint des matrices entières ($X \succeq 0$) — c'est la relaxation de MaxCut de [Search-09b](Search-09b-SpuriousMinima-Python.ipynb), et son revers non convexe (la factorisation $Y = XX^T$).",,,,,,,,2f86a4cc53751498,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-17,markdown,fr,860921b6a081fb31,"## 5. Convexe ou métaheuristique : la règle de décision
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-17,markdown,fr,59244c26f075a854,"## 5. Convexe ou métaheuristique : la règle de décision
 
 | Le problème est... | Outil | Pourquoi |
 |---|---|---|
@@ -38111,7 +38115,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.
 | Non convexe **petit** (cardinalité à 5 actifs : 10 sous-ensembles) | Énumération exacte | $\binom{5}{2} = 10$ QP suffisent — App-10 mesure le GA retrouvant l'optimum |
 | Non convexe **grand** ($\binom{50}{10} \approx 10^{10}$) | Métaheuristique (GA, NSGA-II) | L'exact explose ; App-10 §8 mesure NSGA-II |
 
-La dualité et les conditions KKT — déjà rencontrées dans Search-09 §5 (shadow prices) — sont la théorie qui fonde la colonne « certification » : le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.",,,,,,,,860921b6a081fb31,,,,,,,,,,,,,,,
+La dualité — celle que Search-09 §5 rencontre par les shadow prices, la version **linéaire** du certificat — fonde la colonne « certification » ; les conditions KKT, qui la généralisent aux contraintes non linéaires, ne sont **pas** enseignées par Search-09 : ce carnet ne fait que les nommer, comme la condition qui justifie le mot « certification ». Le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.
+",,,,,,,,59244c26f075a854,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,f09-18,markdown,fr,7f4ce994db6b8227,"## 6. Exemples résolus et exercices
 
 ### Exemple résolu : minimum de variance à deux actifs, vérifié analytiquement
@@ -60766,14 +60771,14 @@ $S^0$ est discret et son gradient tangent est nul ; les signes initiaux ne chang
 <details><summary>Réponse</summary>
 Elles ne montrent qu'une absence d'amélioration dans cet échantillon, pas un certificat de maximum local.
 </details>",,,,,,,,2a938419f7ce0fbc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb,d94e4a53,markdown,fr,21e8642d3a431f79,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb,d94e4a53,markdown,fr,5dfe80c538d5794d,"## Pour aller plus loin
 
 **Carnet suivant.** [Search-09c — Discrépance combinatoire : colorier ±1 sans déséquilibrer](Search-09c-CombinatorialDiscrepancy-Python.ipynb) — le même geste de « borner un déséquilibre », appliqué cette fois à des sommes de parties, avec une garantie algorithmique.
 
 **Références.** S. Burer, R. D. C. Monteiro, *Local Minima and Convergence in Low-Rank Semidefinite Programming*, Mathematical Programming 103(3), 427–444 (2005) — [DOI 10.1007/s10107-004-0564-1](https://link.springer.com/article/10.1007/s10107-004-0564-1) · G. Blekherman et al. pour le contexte Barvinok–Pataki (1995/1998) · *Low-Rank Univariate Sum of Squares Has No Spurious Local Minima*, SIAM J. Optim. 33(2) (2023) — [DOI 10.1137/22M1516208](https://epubs.siam.org/doi/abs/10.1137/22M1516208) · M. Yurtsever et al., [Scalable Semidefinite Programming](https://web.stanford.edu/~udell/doc/yurtsever21_scalable.pdf) (l'usage pratique de la factorisation). Pilote #13194 / EPIC #13106.
 
-**Carnets voisins.** [Search-4 — Recherche locale](Search-04-LocalSearch-Python.ipynb) · [Search-9 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) · [MGS-15 — Analyse de paysage](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) (Partie 4 — l'autre famille, l'autre méthode : la même question de paysage, mesurée par corrélation fitness-distance).
-",,,,,,,,21e8642d3a431f79,,,,,,,,,,,,,,,
+**Carnets voisins.** [Search-4 — Recherche locale](Search-04-LocalSearch-Python.ipynb) · [Search-9 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) · [MGS-15 — Analyse de paysage](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis-CSharp.ipynb) (Partie 4 — l'autre famille, l'autre méthode : la même question de paysage, mesurée par corrélation fitness-distance).
+",,,,,,,,5dfe80c538d5794d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb,ba20aa96,markdown,fr,e3bbc9f41cbab73a,"# Search-09c — Discrépance combinatoire : colorier ±1 sans déséquilibrer
 
 **Navigation** : [Partie 1](README.md) | [Version Python](Search-09c-CombinatorialDiscrepancy-Python.ipynb) | [Search-09d — Beck–Fiala en Lean](Search-09d-BeckFiala-Lean-Python.ipynb)
@@ -61660,19 +61665,20 @@ complet des briques reste dans [`discrepancy_lean`](../discrepancy_lean/README.m
 première moitié du lake (Beck–Fiala) dans
 [Search-09d](../Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb).
 ",,,,,,,,097733695a4af419,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-000,markdown,fr,382274b1779e7c12,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-000,markdown,fr,6067140e2ac396f4,"# Search-09f : Du linéaire au convexe — l'escalier LP → QP → SOCP
 
-**Navigation** : [Version Python](Search-09f-ConvexOptimisation-Python.ipynb) | [<< Search-09 (LP)](Search-09-LinearProgramming-CSharp.ipynb) | [↑ Série Search](../README.md) | [Search-10 (Automates) >>](Search-10-SymbolicAutomata-CSharp.ipynb)
+**Navigation** : [Version Python](Search-09f-ConvexOptimisation-Python.ipynb) | [<< Search-09e (Komlós, branche discrépance)](Search-09e-Komlos-Lean.ipynb) | [↑ Série Search](../README.md) | [Search-10 (Automates) >>](Search-10-SymbolicAutomata-CSharp.ipynb)
 
-> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire)](Search-09-LinearProgramming-CSharp.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb).
+> **Durée estimée** : 45 min · **Prérequis** : [Search-09 (programmation linéaire, et sa dualité §4)](Search-09-LinearProgramming-CSharp.ipynb) ; la mesure comparée se lit mieux après [App-10 (portefeuille)](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb).
 
-**Question centrale.** Search-09 a résolu des programmes **linéaires** — objectif et contraintes tous linéaires. C'est un cas particulier d'une famille plus large, l'**optimisation convexe**, dont chaque étage ajoute une forme d'expression : le programme **quadratique** (QP), le programme **conique du second ordre** (SOCP). Ce carnet nomme ce cadre, le démontre étage par étage sur des instances déjà présentes dans la série, et mesure ce que le solveur exact apporte — et n'apporte pas — face aux métaheuristiques.
+**Question centrale.** Le prérequis Search-09 a résolu des programmes **linéaires** — objectif et contraintes tous linéaires. C'est un cas particulier d'une famille plus large, l'**optimisation convexe**, dont chaque étage ajoute une forme d'expression : le programme **quadratique** (QP), le programme **conique du second ordre** (SOCP). Ce carnet nomme ce cadre, le démontre étage par étage sur des instances déjà présentes dans la série, et mesure ce que le solveur exact apporte — et n'apporte pas — face aux métaheuristiques.
 
 **Objectifs** :
 1. **Nommer** le cadre : une fonction objectif convexe sur un ensemble admissible convexe, et pourquoi tout optimum local y est global.
 2. **Re-situer** le LP de Search-09 comme cas dégénéré (objectif linéaire = quadratique à matrice nulle).
 3. **Résoudre** le portefeuille de Markowitz de App-10 en QP exacte et **mesurer** l'écart avec un échantillonnage aléatoire.
-4. **Reconnaître** une contrainte SOCP (norme euclidienne) et savoir quand le convexe bat la métaheuristique — et quand il ne s'applique plus.",,,,,,,,382274b1779e7c12,,,,,,,,,,,,,,,
+4. **Reconnaître** une contrainte SOCP (norme euclidienne) et savoir quand le convexe bat la métaheuristique — et quand il ne s'applique plus.
+",,,,,,,,6067140e2ac396f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-001,code,fr,2c93c581eecc28ed,"// Imports et verification de l'environnement
 using System;
 using System.Collections.Generic;
@@ -62745,7 +62751,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 La contrainte de risque est **saturée** : en maximisant le rendement, on pousse jusqu'au mur — et le mur est la frontière du §3. Le même compromis variance-rendement se décrit soit comme une famille de QP (minimiser la variance à rendement fixé), soit comme un SOCP (maximiser le rendement à variance plafonnée) : deux façons de longer la même courbe. La cellule précédente vérifie cette coïncidence : la QP de variance minimale à la cible du point SOCP restitue le risque de 12 % avec un écart inférieur à `1e-6`.
 
 Au-dessus encore, l'étage **SDP** contraint des matrices entières (`X ⪰ 0`) : c'est la relaxation de MaxCut de [Search-09b — Minima fallacieux](Search-09b-SpuriousMinima-CSharp.ipynb), et son revers non convexe (la factorisation `Y = XXᵀ`).",,,,,,,,eafc8229dd6510a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-018,markdown,fr,7aa1072ca049411f,"## 5. Convexe ou métaheuristique : la règle de décision
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-018,markdown,fr,798cbcd056697ba9,"## 5. Convexe ou métaheuristique : la règle de décision
 
 | Le problème est... | Outil | Pourquoi |
 |---|---|---|
@@ -62756,7 +62762,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 
 Dans ce jumeau, les problèmes qui admettent une formulation quadratique sont résolus en C# par le solveur KKT exact de l'issue : la source mentionne cvxpy et CLARABEL, mais le statut `optimal` est ici délivré uniquement lorsqu'un point satisfaisant les conditions KKT a été certifié.
 
-La dualité et les conditions KKT — déjà rencontrées dans Search-09 §5 (shadow prices) — sont la théorie qui fonde la colonne « certification » : le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.",,,,,,,,7aa1072ca049411f,,,,,,,,,,,,,,,
+La dualité — celle que la section « Analyse de sensibilité et dualité » (§4) de Search-09 rencontre par les shadow prices, la version **linéaire** du certificat — fonde la colonne « certification » ; les conditions KKT, qui la généralisent aux contraintes non linéaires, ne sont **pas** enseignées par Search-09 : ici, elles ne sont que le critère que le solveur C# vérifie (paragraphe précédent). Le solveur rend un certificat prouvable, l'heuristique rend un point. D'où la discipline : **on ne remplace pas un solveur exact par une heuristique sur un problème convexe** — on change d'outil quand la convexité casse.
+",,,,,,,,798cbcd056697ba9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-019,markdown,fr,77ee5955fac2c849,"## 6. Exemples résolus et exercices
 
 ### Exemple résolu : minimum de variance à deux actifs, vérifié analytiquement
@@ -63055,7 +63062,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
    La comparaison sert à vérifier que les deux lectures décrivent **la même** courbe : le SOCP ajoute une contrainte en norme quadratique, mais sur la même instance et le même compromis risque-rendement. Si les points ne coïncidaient pas, il y aurait trois lectures concurrentes du même objet (QP exacte, échantillonnage, SOCP) et il faudrait chercher laquelle se trompe — typiquement un solveur conique approché qui s'arrête trop tôt sur la seule contrainte non-linéaire du problème, celle en norme.
 
    </details>",,,,,,,,c5fd218854d695f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-032,markdown,fr,097d97141b912708,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb,cell-032,markdown,fr,4285bdcc65561d84,"## Pour aller plus loin
 
 **Carnet suivant.** [Search-10 — Automates symboliques](Search-10-SymbolicAutomata-CSharp.ipynb) — l'autre pilier de la Partie 1 : la combinatoire sur mots, encadrée formellement par les automates.
 
@@ -63063,7 +63070,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 - Boyd & Vandenberghe, *Convex Optimization* (Cambridge UP, 2004) — chapitres 4 (problèmes convexes, QP/SOCP) ; [pdf gratuit Stanford](https://web.stanford.edu/~boyd/cvxbook/) ; le LP y est défini comme cas particulier (§4.8.2... p. 146 sq.)
 - [cvxpy](https://www.cvxpy.org/) — modélisation convexe (CLARABEL, solveur conique) ; dans ce jumeau, le même problème est résolu par le solveur KKT exact écrit en C#
 - [App-10 — Optimisation de portefeuille](../Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb) — la mesure complète GA / échantillonnage / NSGA-II sur la même instance
-- Search-09 §5 — dualité et shadow prices, la version LP des certificats
+- Search-09, section « Analyse de sensibilité et dualité » (§4) — dualité et shadow prices, la version LP des certificats
 
 **Carnets voisins.**
 
@@ -63073,7 +63080,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.
 
 ***
 
-> Jumeau .NET du carnet Search-09f — Du linéaire au convexe (l'escalier LP → QP → SOCP) : même fil pédagogique, mêmes instances, solveur KKT exact en C# à la place de cvxpy/CLARABEL.",,,,,,,,097d97141b912708,,,,,,,,,,,,,,,
+> Jumeau .NET du carnet Search-09f — Du linéaire au convexe (l'escalier LP → QP → SOCP) : même fil pédagogique, mêmes instances, solveur KKT exact en C# à la place de cvxpy/CLARABEL.",,,,,,,,4285bdcc65561d84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,7cea4ad7,markdown,fr,b572781a030b9374,"### Exemple guidé — le portefeuille de variance minimale globale (exercice 2)
 
 Une seule QP suffit si l'on retire la contrainte de rendement : `min w^T Sigma w` sous `somme(w) = 1` et `w >= 0`. Le point obtenu est l'**extrémité basse de la frontière** du §3 — le rendement cible n'y mord pas, puisque le portefeuille le moins risqué rend déjà plus que le minimum des rendements attendus. La cellule suivante vérifie les trois propriétés annoncées : les poids forment un portefeuille, la variance coïncide avec le premier point de `frontier`, et la restriction à deux actifs redonne la formule fermée de l'exemple résolu.
@@ -72781,9 +72788,9 @@ Le solveur exact énumère les $(n-1)!$ ordres des villes restantes une fois le 
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb,178f1082,markdown,fr,7585cdef63cf0706,"***
 
 **Navigation** : [<< Search-05c Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) | [↑ Série Search (C#)](../README.md) | [Search-05e Pont finance et bras LLM >>](Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) · [Jumeau Python](Search-05d-TSP-Solveurs-Exacts-Python.ipynb)",,,,,,,,7585cdef63cf0706,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-nav-header,markdown,fr,dc9d4675dd3fe024,"# Search-05e : Pont finance et bras LLM en C#
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-nav-header,markdown,fr,244aebcc74fcf8b1,"# Search-05e : Pont finance et bras LLM en C#
 
-**Navigation** : [<< Search-05 (Algorithmes génétiques C#)](Search-05-GeneticAlgorithms-CSharp.ipynb) · [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md) · [Search-06 Adversarial Search >>](Search-06-AdversarialSearch-CSharp.ipynb)
+**Navigation** : [<< Search-05d TSP et solveurs exacts (C#)](Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb) · [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md) · [Search-06 Adversarial Search >>](Search-06-AdversarialSearch-CSharp.ipynb)
 
 **Jumeau .NET** du carnet Python [Search-05e — Pont finance et bras LLM](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) : les deux carnets partent du même panier gelé, du même moteur de portefeuille et de la même doctrine de verdict. La différence est celle des portages : l'organe `GeneticAlgorithm<T>` écrit en C# dans [Search-05 en C#](Search-05-GeneticAlgorithms-CSharp.ipynb) remplace `deap`, et la grille du bras LLM est celle du jumeau Python — trois plis × deux graines —, borne imposée par l'endpoint d'inférence partagé : au-delà, une exécution dépasse le plafond d'une cellule, et les deux verdicts cesseraient d'être comparables.
 
@@ -72793,15 +72800,16 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 
 ### Prérequis
 
-- [Search-05 en C#](Search-05-GeneticAlgorithms-CSharp.ipynb) (l'organe `GeneticAlgorithm<T>`, sélection par tournoi, crossover, mutation).
-- .NET 9.0 et le kernel `.net-csharp`. Aucune bibliothèque externe, aucun GPU : la grammaire, le moteur et le parseur du bras LLM sont écrits dans le carnet ; seul le client HTTP vers un service compatible OpenAI est emprunté à la bibliothèque standard.
+- [Search-05 en C#](Search-05-GeneticAlgorithms-CSharp.ipynb) — le socle génétique : l'organe `GeneticAlgorithm<T>`, sélection par tournoi, crossover, mutation. Son équivalent Python, avec l'initiation à `deap`, est [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb).
+- .NET 9.0 et le kernel `.net-csharp`. Aucune bibliothèque externe, aucun GPU : la grammaire, le moteur et le parseur du bras LLM sont **enseignés sur place**, écrits dans le carnet ; seul le client HTTP vers un service compatible OpenAI est emprunté à la bibliothèque standard.
 - Les notions de Sharpe, de poids long/short et de frais de transaction sont introduites au fil du carnet.
 
 ### Durée estimée : 1 h 30, dont environ une heure pour la grille du bras LLM (quelques minutes quand le cache des réponses est chaud)
 
 **Version Python** : [Pont finance et bras LLM](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb).
 
-*Provenance* : pont finance [#24004](https://github.com/jsboige/CoursIA/issues/24004) et [#23998](https://github.com/jsboige/CoursIA/issues/23998) ; bras LLM [#25696](https://github.com/jsboige/CoursIA/issues/25696) et [#25365](https://github.com/jsboige/CoursIA/issues/25365) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).",,,,,,,,dc9d4675dd3fe024,,,,,,,,,,,,,,,
+*Provenance* : pont finance [#24004](https://github.com/jsboige/CoursIA/issues/24004) et [#23998](https://github.com/jsboige/CoursIA/issues/23998) ; bras LLM [#25696](https://github.com/jsboige/CoursIA/issues/25696) et [#25365](https://github.com/jsboige/CoursIA/issues/25365) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).
+",,,,,,,,244aebcc74fcf8b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-mise-en-place,markdown,fr,86a45560575e8b0a,"## 1. Mise en place
 
 Tout tourne sur CPU. Les données sont gelées dans le dépôt (`data/equity_panel_daily.csv`, lu relativement au répertoire de ce carnet) : l'évolution ne touche jamais le réseau, et chaque graine reproduit le même résultat. Seule la dernière partie appelle un service d'inférence — et relit d'abord un cache hors dépôt.
@@ -73256,9 +73264,9 @@ var pnlChampDemo = Engine13.DailyPnl(Engine13.Weights(Gp13.EvalAll(champion.Chro
 sb4.AppendLine();
 sb4.AppendLine($""Sharpe OOS du champion (2 ans reserves) : {Engine13.Sharpe(pnlChampDemo, TRAIN_MAX_DAY):F3}  -- a comparer au fitness train {champion.Fitness:F3}"");
 sb4.ToString().Display();",,,,,,,,a9b77f494bd71cc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,435783f4,markdown,fr,0581e399f82450b9,"**Lecture de la démo.** L'organe `GeneticAlgorithm<T>` de la section 1 — inchangé depuis `Search-05-GeneticAlgorithms-CSharp.ipynb`, où il a résolu OneMax et Rastrigin — fait évoluer des arbres d'expression : la sélection est un tournoi à 3 (l'équivalent du `selTournament(k=3)` du jumeau Python, ici en six lignes), le crossover échange des sous-arbres avec probabilité 0,5, la mutation frappe à taux 0,2. En 25 générations (6 à 7 s sur ce panier), la population converge de 0,477 à **0,657** et le champion est `div(r21, add(0.56, r21))` — cinq nœuds : une mise en forme non linéaire du momentum d'un mois. Près de l'origine, elle vaut environ `1,79 × r21` — elle amplifie les petits retours — et elle tend vers 1 quand `r21` croît, ce qui comprime les grands ; mais elle n'est **pas bornée** : son dénominateur s'annule en `r21 = −0,56`, un pôle où elle diverge. Sur le panier gelé, l'expression prend de **−44,74 à +122,70**, et cinq observations de BA (mars-avril 2020) passent à moins de 0,05 du pôle. La pénalité de complexité a fait son travail : rien de profond n'a survécu.
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,435783f4,markdown,fr,5c325547ea190b6b,"**Lecture de la démo.** L'organe `GeneticAlgorithm<T>` de la section 1 — inchangé depuis `Search-05-GeneticAlgorithms-CSharp.ipynb`, où il a résolu OneMax et Rastrigin — fait évoluer des arbres d'expression : la sélection est un tournoi à 3 (l'équivalent du `selTournament(k=3)` du jumeau Python, ici en six lignes), le crossover échange des sous-arbres avec probabilité 0,5, la mutation frappe à taux 0,2. En 25 générations, la population converge de 0,477 à **0,657** et le champion est `div(r21, add(0.56, r21))` — cinq nœuds : une mise en forme non linéaire du momentum d'un mois. Près de l'origine, elle vaut environ `1,79 × r21` — elle amplifie les petits retours — et elle tend vers 1 quand `r21` croît, ce qui comprime les grands ; mais elle n'est **pas bornée** : son dénominateur s'annule en `r21 = −0,56`, un pôle où elle diverge. Sur le panier gelé, l'expression prend de **−44,74 à +122,70**, et cinq observations de BA (mars-avril 2020) passent à moins de 0,05 du pôle. La pénalité de complexité a fait son travail : rien de profond n'a survécu.
 
-La dernière ligne est la leçon de la section : ce champion, **fitness 0,657 en entraînement, signe un Sharpe de −0,501 sur les deux ans réservés**. La formule n'était pas « vraie » — elle était la mieux ajustée à ce tronçon particulier du passé. C'est le surapprentissage de sélection : avec des centaines d'expressions évaluées, la meilleure en échantillon est presque mécaniquement celle qui a capturé du bruit. Une seule démo ne prouve rien ; la cellule suivante applique le protocole complet qui décide.",,,,,,,,0581e399f82450b9,,,,,,,,,,,,,,,
+La dernière ligne est la leçon de la section : ce champion, **fitness 0,657 en entraînement, signe un Sharpe de −0,501 sur les deux ans réservés**. La formule n'était pas « vraie » — elle était la mieux ajustée à ce tronçon particulier du passé. C'est le surapprentissage de sélection : avec des centaines d'expressions évaluées, la meilleure en échantillon est presque mécaniquement celle qui a capturé du bruit. Une seule démo ne prouve rien ; la cellule suivante applique le protocole complet qui décide.",,,,,,,,5c325547ea190b6b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,a5c76bdc,code,fr,baf0728e955daaba,"// --- Verdict doctrine section C : walk-forward 5 plis x 5 graines, edge 2-sigma + Diebold-Mariano ---
 int[] SEEDS_C = { 0, 1, 7, 42, 99 };
 const int N_FOLDS = 5;
@@ -73367,13 +73375,13 @@ else if (edgeMean <= -2 * edgeSe && dmMedian < 0.05) verdict = ""NO BEATS (domin
 sb5.AppendLine();
 sb5.AppendLine($""VERDICT (vs momentum 12-1) : {verdict}"");
 sb5.ToString().Display();",,,,,,,,baf0728e955daaba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,81ba84c1,markdown,fr,78228fd2cf8b74c9,"**Sortie obtenue, et son statut.** Les sorties des sections 0 à 2 (ouverture, démo et grille walk-forward 5 plis × 5 graines) ont été **rejouées le 5 décembre 2026 sur le poste qui produit ce carnet** — noyau `.net-csharp`, zéro erreur, 154 s — pour que les champions de la graine 7, le cas de la question 2, soient lisibles dans la sortie ; la section 3 (bras LLM) porte les sorties du **run du 3 décembre**, exécuté sur un poste qui joint le service d'inférence, et son code n'a pas été modifié ici. Les blocs de provenance du carnet et des cellules disent le même découpage.
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,81ba84c1,markdown,fr,e3f0948e1b5e8f8a,"**Sortie obtenue, et son statut.** Toutes les sorties de ce carnet viennent d'une seule exécution complète, le 22/12/2026, sur le noyau `.net-csharp` — zéro erreur, 229,4 s —, sans `VLLM_BASE_URL` ni clé du service dans l'environnement. Le code de la section 3 (bras LLM) a été modifié dans cette passe — clé de cache sans l'URL du service, garde sur `VLLM_BASE_URL`, médiane vraie — et toutes les cellules ont été rejouées, le bras LLM depuis le cache du siège migré : le bras LLM relit ses réponses enregistrées, sans appel réseau, et les sections 0 à 3 sortent de cette même exécution. Les champions, les budgets et les compteurs d'appels affichés sont ceux du code affiché ; les durées varient d'un run à l'autre.
 
 **Lecture du verdict.** Le protocole walk-forward ré-évolue un champion par pli, entraîné **uniquement sur les données antérieures au pli** (jamais de sélection rétrospective), et empile les rendements hors échantillon de 5 plis × 5 graines. Les expressions gagnantes sont courtes et lisibles — `abs(mom)`, `add(abs(mom), r21)`, une mise en forme du momentum d'un mois — mais leur Sharpe hors échantillon va de −0,44 à +1,56 selon le pli : aucune n'est stable. L'edge quotidien agrégé contre le momentum 12-1 vaut **−1,06 bps/jour** en moyenne, avec une erreur-type inter-graines de 0,93 : quatre graines sur cinq sont négatives, mais l'intervalle ±1,87 bps (2σ) contient largement zéro. Le Diebold-Mariano médian (Newey-West retard 1) confirme : **p = 0,326**, loin du seuil 0,05.
 
 **VERDICT : INCONCLUSIVE.** Ni supérieur ni significativement inférieur au momentum : la GP sur ce panier, avec cette grammaire et ce budget de calcul, n'achète pas d'edge mesurable. Le jumeau Python aboutit au même verdict sur ses propres runs (pilote #29163) — deux réalisations RNG indépendantes, deux dispositifs disciplinaires identiques, la même conclusion prudente : c'est précisément ce que la doctrine appelle un résultat honnête. La leçon de la section n'est pas « la GP ne marche pas », elle est : **un Sharpe d'entraînement n'est pas une preuve**, et seule la conjonction 2σ + Diebold-Mariano sur données hors échantillon sépare un facteur d'un artefact de sélection.
 
-**Bilan du pont finance.** La section a réutilisé chaque pièce du carnet : l'organe `GeneticAlgorithm<T>` (section 1) pour l'évolution, les idiomes `record` immuables pour la grammaire, la discipline expérimentale de la comparaison chiffrée — celle que [Search-05 en C#](Search-05-GeneticAlgorithms-CSharp.ipynb) enseigne — pour le verdict. Deux apports propres au C# par rapport au jumeau : la **forme** de la garde de dispersion — une expression constante ne peut pas se déguiser en panier équipondéré, et le jumeau Python porte la même règle sur le seul cas de l'égalité exacte du maximum et du minimum — et le crossover par reconstruction pré-ordre sur arbres immuables, que la vectorisation pandas rend inutile côté Python. L'exercice 1 laisse la question ouverte : une grammaire plus riche (`max(a, b)`) achète-t-elle un edge que six primitives arithmétiques n'atteignent pas — ou seulement davantage de surface de surapprentissage ? Réponse attendue par la même voie que celle de cette section : évolution, fenêtre réservée, verdict de la doctrine — pas d'intuition.",,,,,,,,78228fd2cf8b74c9,,,,,,,,,,,,,,,
+**Bilan du pont finance.** La section a réutilisé chaque pièce du carnet : l'organe `GeneticAlgorithm<T>` (section 1) pour l'évolution, les idiomes `record` immuables pour la grammaire, la discipline expérimentale de la comparaison chiffrée — celle que [Search-05 en C#](Search-05-GeneticAlgorithms-CSharp.ipynb) enseigne — pour le verdict. Deux apports propres au C# par rapport au jumeau : la **forme** de la garde de dispersion — une expression constante ne peut pas se déguiser en panier équipondéré, et le jumeau Python porte la même règle sur le seul cas de l'égalité exacte du maximum et du minimum — et le crossover par reconstruction pré-ordre sur arbres immuables, que la vectorisation pandas rend inutile côté Python. L'exercice 1 laisse la question ouverte : une grammaire plus riche (`max(a, b)`) achète-t-elle un edge que six primitives arithmétiques n'atteignent pas — ou seulement davantage de surface de surapprentissage ? Réponse attendue par la même voie que celle de cette section : évolution, fenêtre réservée, verdict de la doctrine — pas d'intuition.",,,,,,,,e3f0948e1b5e8f8a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-ex1-md,markdown,fr,6983d64c1b9067e8,"### Exercice 1 — Grammaire étendue
 
 La grammaire actuelle est volontairement pauvre : six primitives arithmétiques, six features. La question ouverte : **la richesse de la grammaire achète-t-elle un edge hors échantillon, ou seulement du surapprentissage ?** À vous de le mesurer — l'énoncé détaillé est dans la cellule suivante.",,,,,,,,6983d64c1b9067e8,,,,,,,,,,,,,,,
@@ -73421,7 +73429,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 // Etape 2 : pour chaque grille, calculez edgeMean, edgeSe et le seuil 2-sigma.
 // Etape 3 : le verdict INCONCLUSIVE tient-il ? Que devient le seuil ?
 Console.WriteLine(""Exercice a completer : grille reduite, erreur-type inter-graines, robustesse du verdict"");",,,,,,,,822ea0813716d545,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,31ee7d5b,markdown,fr,4a9d667929e33cf0,"## 3. Un bras LLM dans la même boucle : proposer au lieu de muter
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,31ee7d5b,markdown,fr,567d347c87bdf982,"## 3. Un bras LLM dans la même boucle : proposer au lieu de muter
 
 La section 2 fait évoluer des expressions alpha par **mutation et croisement** d'une population, via l'organe `GeneticAlgorithm<T>` de la section 1. Un modèle de langue peut tenir l'autre rôle : **proposer** des expressions nouvelles à chaque tour, que la même fonction `Gp13.Fitness` évalue et classe. Rien d'autre ne change — mêmes features, même grammaire, même moteur de portefeuille, même walk-forward, mêmes frais. Cette section est la tranche C# de l'issue #25696, symétrique de la section 3 du jumeau Python ([Search-05e côté Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb), issue #25365) : le dispositif est répliqué, et la grille du bras LLM est identique des deux côtés — trois plis × deux graines.
 
@@ -73434,10 +73442,10 @@ Ce que la comparaison exige pour être honnête :
 | **Mêmes données** | Le panier gelé de la section 2. La grille du bras LLM est celle du jumeau — trois plis × deux graines, six combinaisons —, réduite des deux côtés parce qu'une grille complète dépasse le plafond d'une cellule sur ce service. |
 | **Même verdict** | Edge inter-graines ≥ 2σ **et** Diebold-Mariano `p < 0,05` sur une **perte de précision** (erreur quadratique entre score standardisé et rendement futur standardisé, en coupe), plus un rapport de biais signé par bras. |
 
-**Service et reproductibilité.** Le bras LLM appelle un endpoint **vLLM** nommé dans la cellule suivante (`http://192.168.0.47:5002/v1`, modèle `qwen3.6-35b-a3b`), avec sortie **JSON Schema strict** pour obtenir quarante propositions par appel. Les réponses sont mises en cache **hors du dépôt** : une ré-exécution relit la réponse enregistrée et **refait toutes les évaluations de fitness**, donc le budget reste identique — le cache supprime l'attente réseau, pas la mesure. La clé du service se lit dans l'environnement (`VLLM_API_KEY_MEDIUM`) et n'apparaît nulle part dans le carnet.
+**Service et reproductibilité.** Le bras LLM appelle un service vLLM (modèle `qwen3.6-35b-a3b`, endpoint lu dans `VLLM_BASE_URL`), avec sortie **JSON Schema strict** pour obtenir quarante propositions par appel. Les réponses sont mises en cache **hors du dépôt** (empreinte de la requête canonique sans l'URL du service) : une ré-exécution relit la réponse enregistrée et **refait toutes les évaluations de fitness**, donc le budget reste identique — le cache supprime l'attente réseau, pas la mesure. L'endpoint (`VLLM_BASE_URL`) et la clé du service (`VLLM_API_KEY_MEDIUM`) se lisent dans l'environnement et n'apparaissent nulle part dans le carnet ; une invite absente du cache sans endpoint ou sans clé arrête la cellule sur une erreur explicite qui nomme la variable manquante.
 
-**Ce que cette section ne prétend pas.** Un LLM n'« apprend » pas la finance ici : il propose des formules plausibles dans une grammaire fermée, et c'est la fitness qui tranche. Aucune interprétation économique n'est tirée d'une expression gagnante — seule compte la comparaison à budget égal, sur données hors échantillon.",,,,,,,,4a9d667929e33cf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,9d0e3ae3,code,fr,31b06eb1e34e49cf,"// --- Section 3 : service LLM, grammaire fermee et parseur strict ---
+**Ce que cette section ne prétend pas.** Un LLM n'« apprend » pas la finance ici : il propose des formules plausibles dans une grammaire fermée, et c'est la fitness qui tranche. Aucune interprétation économique n'est tirée d'une expression gagnante — seule compte la comparaison à budget égal, sur données hors échantillon.",,,,,,,,567d347c87bdf982,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,9d0e3ae3,code,fr,6d837ca7938ed5f8,"// --- Section 3 : service LLM, grammaire fermee et parseur strict ---
 using System.Globalization;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -73448,7 +73456,11 @@ using System.IO;
 
 public static class Llm14
 {
-    public const string BaseUrl = ""http://192.168.0.47:5002/v1"";
+    // Endpoint du service vLLM lu dans l'environnement (aucun litteral
+    // d'adresse privee dans le carnet) ; le cache passe avant le service,
+    // donc VLLM_BASE_URL n'est requis que sur un appel reseau reel.
+    public static readonly string BaseUrl =
+        Environment.GetEnvironmentVariable(""VLLM_BASE_URL"") ?? """";
     public const string Model = ""qwen3.6-35b-a3b"";
     public const int Batch = 40;
     public const int Workers = 6;
@@ -73617,19 +73629,19 @@ foreach (var invalid in new[] { ""__import__('os')"", ""mul(mom, 0.1)"", ""max(m
 }
 
 var sb14 = new System.Text.StringBuilder();
-sb14.AppendLine($""Service : {Llm14.BaseUrl} ; modele : {Llm14.Model} ; {Llm14.Batch} propositions par appel"");
+sb14.AppendLine($""endpoint : VLLM_BASE_URL {(string.IsNullOrEmpty(Llm14.BaseUrl) ? ""absente"" : ""définie"")} ; modele : {Llm14.Model} ; {Llm14.Batch} propositions par appel"");
 sb14.AppendLine($""Grammaire : 6 primitives, {Alpha13.FeatNames.Length} features, constantes [0.25, 2.0], profondeur <= {Gp13.MAX_DEPTH}"");
 sb14.AppendLine(""Parseur : controle positif et quatre refus PASS"");
 sb14.AppendLine(""Cache de reponses : dossier hors depot, surchargeable par COURSIA_ALPHA_LLM_CACHE"");
-sb14.ToString().Display();",,,,,,,,31b06eb1e34e49cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,34971424,markdown,fr,a107c48b376c70a5,"### Le budget se mesure, il ne se suppose pas
+sb14.ToString().Display();",,,,,,,,6d837ca7938ed5f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,34971424,markdown,fr,0fd27beb42d056bf,"### Le budget se mesure, il ne se suppose pas
 
 L'AG ne consomme pas `population × générations` évaluations : `GeneticAlgorithm<T>.Run` n'évalue que les individus effectivement produits, et le compte dépend de la graine. Le compteur ci-dessous enveloppe `Gp13.Fitness` **une fois pour toutes** — l'AG de la section 3 (`EvolveChampionCounted`, copie exacte du champion de la section 2 dont seul le canal fitness change) et le bras LLM passent tous deux par lui, donc le budget du second est, par construction, celui du premier. Aucune constante à recopier, aucun risque de désynchronisation.
 
-Deux propriétés du cache méritent d'être dites avant la grille. **Idempotence** : chaque appel au service est identifié par l'empreinte SHA-256 de la requête canonique (URL, modèle, prompt, schéma, température) ; une reprise de run rejoue depuis le cache les réponses déjà mesurées, sans re-payer le service ni ré-échantillonner — les clés se reproduisent naturellement d'un tour à l'autre, l'évolution des champions étant déterministe pour un tour donné. **Espace de clés propre** : la sérialisation canonique est ici `System.Text.Json`, dont l'échappement et l'ordre des membres diffèrent de `json.dumps` côté Python ; le dossier de cache porte donc un suffixe `-csharp`, deux espaces disjoints valant mieux qu'un faux partage entre jumeaux.
+Deux propriétés du cache méritent d'être dites avant la grille. **Idempotence** : chaque appel au service est identifié par l'empreinte SHA-256 de la requête canonique (modèle, prompt, schéma, température — sans l'URL du service) ; une reprise de run rejoue depuis le cache les réponses déjà mesurées, sans re-payer le service ni ré-échantillonner — les clés se reproduisent naturellement d'un tour à l'autre, l'évolution des champions étant déterministe pour un tour donné. **Espace de clés propre** : la sérialisation canonique est ici `System.Text.Json`, dont l'échappement et l'ordre des membres diffèrent de `json.dumps` côté Python ; le dossier de cache porte donc un suffixe `-csharp`, deux espaces disjoints valant mieux qu'un faux partage entre jumeaux.
 
-La garde horaire (5 400 s par pli) n'est **pas** le budget : elle protège contre un service lent ou une boucle qui ne progresse plus. Le budget, lui, est sémantique — un nombre d'évaluations. Elle a été relevée de 2 400 s après la mesure du 03/12 : à la latence alors observée sur le service local (~32 s par appel sous 6 appels simultanés), un bras demande ~78 appels pour son budget d'~650 évaluations, soit ~2 700 s — la garde de 2 400 s tombait avant le budget.",,,,,,,,a107c48b376c70a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,66253679,code,fr,3d434323b061a8e3,"// --- Compteur unique de fitness : les deux bras passent par la meme porte ---
+La garde horaire (5 400 s par pli) n'est **pas** le budget : elle protège contre un service lent ou une boucle qui ne progresse plus. Le budget, lui, est sémantique — un nombre d'évaluations. Elle a été relevée de 2 400 s après la mesure du 03/12 : à la latence alors observée sur le service local (~32 s par appel sous 6 appels simultanés), un bras demande ~78 appels pour son budget d'~650 évaluations, soit ~2 700 s — la garde de 2 400 s tombait avant le budget.",,,,,,,,0fd27beb42d056bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,66253679,code,fr,692a0d8a305dbcde,"// --- Compteur unique de fitness : les deux bras passent par la meme porte ---
 using System.Globalization;
 using System.Threading;
 using System.IO;
@@ -73691,12 +73703,13 @@ Appel {callIndex}, graine {seed}: ameliore les meilleurs ou explore une hypothes
     static string CacheKey(string prompt)
     {
         // JSON canonique a ordre de membres fixe, echappement System.Text.Json.
+        // L'URL du service n'entre pas dans la cle : l'endpoint peut changer
+        // de poste a l'autre sans invalider le cache.
         var canon = new StringBuilder();
         canon.Append(""{\""model\"":"").Append(JsonSerializer.Serialize(Llm14.Model));
         canon.Append("",\""prompt\"":"").Append(JsonSerializer.Serialize(prompt));
         canon.Append("",\""schema\"":"").Append(AlphaSchema14.Json);
         canon.Append("",\""temperature\"":0.5"");
-        canon.Append("",\""url\"":"").Append(JsonSerializer.Serialize(Llm14.BaseUrl));
         canon.Append('}');
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(canon.ToString()));
         return Convert.ToHexString(hash).ToLowerInvariant();
@@ -73719,6 +73732,11 @@ Appel {callIndex}, graine {seed}: ameliore les meilleurs ou explore une hypothes
                     ? ct.GetInt32() : 0,
                 FromCache: true);
         }
+        if (string.IsNullOrEmpty(Llm14.BaseUrl))
+            throw new InvalidOperationException(
+                ""VLLM_BASE_URL requise : invite absente du cache et aucun endpoint de service "" +
+                ""configure ; definir VLLM_BASE_URL (jamais de litteral dans le carnet) "" +
+                ""puis re-executer la section."");
         string apiKey = Llm14.ApiKey();
         var request = new StringBuilder();
         request.Append(""{\""model\"":"").Append(JsonSerializer.Serialize(Llm14.Model));
@@ -73882,7 +73900,7 @@ if (!probePrompt14.Contains(""Aucun candidat evalue."") || !probePrompt14.Contai
 var sb15 = new System.Text.StringBuilder();
 sb15.AppendLine($""Compteur de fitness installe : {FitnessCounter14.N} appel(s) avant la section 3"");
 sb15.AppendLine($""Boucle LLM prete : {Llm14.Batch} propositions par appel, {Llm14.Workers} appels simultanes, garde horaire {Llm14.WallClockSeconds:F0} s"");
-sb15.ToString().Display();",,,,,,,,3d434323b061a8e3,,,,,,,,,,,,,,,
+sb15.ToString().Display();",,,,,,,,692a0d8a305dbcde,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,32956593,markdown,fr,fa84c2bf6c8eb2f4,"### La grille : deux bras, une seule porte comptée
 
 La cellule suivante exécute la comparaison complète : 2 graines × 3 plis walk-forward (les mêmes bornes que la section 2). Pour chaque pli : le compteur est remis à zéro, le bras AG évolue — et dépense un budget **mesuré** — puis le bras LLM reçoit exactement ce budget. Les deux champions sont ensuite évalués hors échantillon sur le pli : PnL quotidien, Sharpe, MSE de la prévision (score standardisé contre rendement futur standardisé, en coupe par jour) et biais signé.
@@ -74009,7 +74027,7 @@ sb16.ToString().Display();",,,,,,,,cf96647aee6dec0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,f4270886,markdown,fr,02645f873c615909,"### Verdict : le bras LLM bat-il l'AG, à budget égal ?
 
 Le critère est celui de la doctrine §C du dépôt, appliqué ici à la comparaison **LLM contre AG** : edge quotidien moyen inter-graines ≥ 2σ inter-graines **et** Diebold-Mariano médian `p < 0,05` sur la perte de précision. Un edge seul ne suffit pas (le σ peut être large), un `p` seul non plus (il ne dit rien du signe).",,,,,,,,02645f873c615909,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,80e15d35,code,fr,f65ad8aad34b9cc3,"// --- Verdict : LLM contre AG a budget egal, puis positionnement contre les facteurs fixes ---
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,80e15d35,code,fr,e0680d2246b6c3b7,"// --- Verdict : LLM contre AG a budget egal, puis positionnement contre les facteurs fixes ---
 var edgesLlmGa = new Dictionary<int, double>();
 var dmLlmGa = new Dictionary<int, double>();
 foreach (int seed in SEEDS_LLM)
@@ -74023,7 +74041,10 @@ foreach (int seed in SEEDS_LLM)
 
 double edgeMean14 = Mean14(edgesLlmGa.Values);
 double edgeSe14 = Sd14(edgesLlmGa.Values) / Math.Sqrt(edgesLlmGa.Count);
-double dmMedian14 = dmLlmGa.Values.OrderBy(v => v).ElementAt(dmLlmGa.Count / 2);
+var dmSorted14 = dmLlmGa.Values.OrderBy(v => v).ToArray();
+double dmMedian14 = dmSorted14.Length % 2 == 1
+    ? dmSorted14[dmSorted14.Length / 2]
+    : (dmSorted14[dmSorted14.Length / 2 - 1] + dmSorted14[dmSorted14.Length / 2]) / 2.0;
 string verdict14 = ""INCONCLUSIVE"";
 if (edgeMean14 >= 2 * edgeSe14 && dmMedian14 < 0.05) verdict14 = ""BEATS"";
 else if (edgeMean14 <= -2 * edgeSe14 && dmMedian14 < 0.05) verdict14 = ""NO BEATS (dominee)"";
@@ -74079,10 +74100,10 @@ foreach (var (name, series) in fixedFactors14)
 
 sb17.AppendLine();
 sb17.AppendLine($""VERDICT (LLM contre AG, budget d'evaluations egal) : {verdict14}"");
-sb17.ToString().Display();",,,,,,,,f65ad8aad34b9cc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,2fe7ec3e,markdown,fr,8e6377e5732ff401,"### Lecture du verdict
+sb17.ToString().Display();",,,,,,,,e0680d2246b6c3b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,2fe7ec3e,markdown,fr,ee04f76dc3a88b73,"### Lecture du verdict
 
-**D'où viennent ces chiffres.** La grille de cette section **a été rejouée** sur un poste qui joint le service d'inférence : les sorties affichées plus haut sont celles de cette exécution, et non celles d'une exécution antérieure. Le verdict qu'elles portent — `INCONCLUSIVE` — est donc bien celui du code que vous venez de lire, et non celui d'un run hérité.
+**D'où viennent ces chiffres.** La grille de cette section **a été rejouée** le 22/12/2026, sans appel réseau : le cache du siège, dont la clé n'inclut plus l'URL du service, a rejoué les réponses enregistrées lors des runs qui joignaient le service d'inférence. Les sorties affichées plus haut sont celles de cette exécution, et non celles d'une exécution antérieure. Le verdict qu'elles portent — `INCONCLUSIVE` — est donc bien celui du code que vous venez de lire, et non celui d'un run hérité.
 
 **Ce qui ne dépend d'aucune exécution.** Le panier compte **8 titres**, et les identités qui suivent tiennent quelle que soit la graine, le budget ou la date du run. Une prévision **plate** — un score identique pour tous les titres d'une coupe — reçoit, par la garde de dispersion, un score standardisé nul partout : sa perte est donc exactement celle d'une **prévision nulle**, soit la moyenne des carrés des rendements standardisés, (n−1)/n = **7/8 = 0,875**. À l'inverse, une prévision centrée-réduite **sans corrélation** avec le rendement perd exactement 2(n−1)/n = **1,75**, le double. Les deux valeurs se déduisent de `Quality14`, où `zs` et `zr` sont standardisés avec le même dénominateur n−1. Ce sont des identités, pas des mesures : elles survivent à la ré-exécution.
 
@@ -74090,10 +74111,10 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 
 **Ce que montre le tableau des facteurs fixes.** L'edge y est l'écart du bras à la référence (positif : le bras gagne), et les frais comme le rééquilibrage sont identiques pour tous les bras — c'est ce qui rend la comparaison honnête. Sur la graine affichée, **le panier équipondéré bat l'AG** : ne rien sélectionner et tout détenir l'emporte ici sur le producteur de candidats évolutif, avec une marge de plusieurs points de base par jour. Le tableau porte la même comparaison pour le bras LLM, ainsi que les écarts face aux deux autres facteurs fixes — momentum et vol-inverse — et face à une **prévision nulle** (aucune position).
 
-**Ce que la comparaison des deux jumeaux dit maintenant.** Les deux carnets appellent le **même service et le même modèle**, et les deux sections 3 ont été rejouées sur des postes qui joignent ce service : les deux verdicts sont désormais **`INCONCLUSIVE`**. Ils ne se confondent pas pour autant : le budget d'évaluations consommé par pli diffère d'un côté à l'autre — l'AG ne consomme pas le même nombre d'évaluations dans les deux langages —, et les estimations par graine sont des réalisations indépendantes. Ce qui est acquis tient dans les deux : un compteur unique de fitness, un budget mesuré et imposé aux deux bras, une même fenêtre hors échantillon, une même doctrine de verdict.
+**Ce que la comparaison des deux jumeaux dit maintenant.** Les deux carnets appellent le **même service et le même modèle** — le jeu figé et le cache du siège rejouent des réponses que ce service a produites —, et les deux sections 3 ont été rejouées le 22/12/2026 depuis ces réponses enregistrées : les deux verdicts sont désormais **`INCONCLUSIVE`**. Ils ne se confondent pas pour autant : le budget d'évaluations consommé par pli diffère d'un côté à l'autre — l'AG ne consomme pas le même nombre d'évaluations dans les deux langages —, et les estimations par graine sont des réalisations indépendantes. Ce qui est acquis tient dans les deux : un compteur unique de fitness, un budget mesuré et imposé aux deux bras, une même fenêtre hors échantillon, une même doctrine de verdict.
 
-**Ce que la section livre.** Le protocole est le livrable : il permet de dire « pas de différence établie » avec une exigence symétrique sur les deux bras, plutôt que de comparer des tours de calendrier différents. Dans l'exécution affichée, le service a bien produit des expressions dans la grammaire bornée, et elles ont été évaluées par la même porte de fitness que les expressions évolutives, jusqu'à épuisement exact du budget mesuré. Ce qui manque n'est plus le dispositif, mais la suite : un verdict `INCONCLUSIVE` sur trois plis et deux graines est une **absence de différence établie**, pas une égalité démontrée — il faudra une grille plus large pour trancher. Les chiffres qui portent le verdict — écart moyen, erreur-type, p-valeur, Sharpe hors échantillon — sont dans la sortie de la cellule de verdict.",,,,,,,,8e6377e5732ff401,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-conclusion,markdown,fr,15ea1300af74e1a3,"## 4. Conclusion
+**Ce que la section livre.** Le protocole est le livrable : il permet de dire « pas de différence établie » avec une exigence symétrique sur les deux bras, plutôt que de comparer des tours de calendrier différents. Dans l'exécution affichée, le service a bien produit des expressions dans la grammaire bornée, et elles ont été évaluées par la même porte de fitness que les expressions évolutives, jusqu'à épuisement exact du budget mesuré. Ce qui manque n'est plus le dispositif, mais la suite : un verdict `INCONCLUSIVE` sur trois plis et deux graines est une **absence de différence établie**, pas une égalité démontrée — il faudra une grille plus large pour trancher. Les chiffres qui portent le verdict — écart moyen, erreur-type, p-valeur, Sharpe hors échantillon — sont dans la sortie de la cellule de verdict.",,,,,,,,ee04f76dc3a88b73,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-conclusion,markdown,fr,271d1f8e4ed5b6c8,"## 4. Conclusion
 
 Les affirmations de ce carnet confrontées à ses mesures :
 
@@ -74102,22 +74123,22 @@ Les affirmations de ce carnet confrontées à ses mesures :
 | La boucle évolutionnaire finance se transpose en C# sans bibliothèque externe | une grammaire sur `record`, un moteur de portefeuille, l'organe `GeneticAlgorithm<T>` ; les facteurs fixes passent par le même moteur et donnent momentum 12-1 **0,256**, vol-inverse **−0,192**, panier équipondéré **0,897** | confirmé |
 | Un bon score d'entraînement est une preuve | champion de la démo `div(r21, add(0.56, r21))`, fitness **0,657** — et Sharpe hors échantillon **−0,501** | infirmé |
 | L'edge 2σ suffit à conclure | edge **−1,06 bps/jour** contre le momentum 12-1, seuil 2σ ±1,87 bps, Diebold-Mariano médian **0,326** : `INCONCLUSIVE` | infirmé |
-| À budget d'évaluations égal, un bras LLM propose mieux que la mutation | verdict `INCONCLUSIVE` sur la grille du bras LLM (trois plis × deux graines) : l'écart moyen reste négatif sans franchir le seuil de 2σ, et la p-valeur de Diebold-Mariano reste au-dessus de 0,05 — les valeurs sont dans la sortie de la cellule de verdict | non établi |
+| À budget d'évaluations égal, un bras LLM propose mieux que la mutation | verdict `INCONCLUSIVE` sur la grille du bras LLM (trois plis × deux graines) : l'écart moyen vaut **−2,72 bps/jour** (SE inter-graines 0,24 ; seuil 2σ ±0,48) et franchit donc 2σ dans le sens défavorable, mais la p-valeur médiane de Diebold-Mariano (0,3102) reste au-dessus de 0,05 — les valeurs sont dans la sortie de la cellule de verdict | non établi |
 | Ne rien sélectionner reste une référence | sur la fenêtre hors échantillon, le panier équipondéré est devant les deux bras — valeurs dans la sortie de la cellule de verdict | confirmé sur cette fenêtre |
 
 Trois idées à retenir :
 
 1. **Un score d'entraînement n'est pas une preuve.** Le champion de la démo obtient la meilleure fitness sur les données d'entraînement et un Sharpe négatif hors échantillon.
 2. **Un budget mesuré est un budget comparable.** Les deux bras traversent le même compteur de fitness ; le compte exact est dans la sortie de la cellule, sur la grille exécutée (trois plis × deux graines). En C#, ce compte est une constante — 1 050 évaluations par pli, soit 50 × 21 — parce que l'organe évalue chaque individu exactement une fois ; côté Python, il varie de pli en pli. L'égalité des deux bras tient au compteur, pas au nombre.
-3. **Une prévision plate n'est pas un alpha.** Le cas est posé en question 2 de ce carnet : à la graine 7, les champions des trois premiers plis sont `div(r5, r5)`, une expression constante. Le test y oppose alors une prévision nulle à une prévision qui varie, et ce qu'il mesure est un écart à « ne rien prédire », pas un avantage prédictif. Sur la grille rejouée, la p-valeur médiane du test contre le momentum (0,326) reste au-dessus du seuil de 0,05 : le verdict reste `INCONCLUSIVE`.",,,,,,,,15ea1300af74e1a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-final,markdown,fr,37566ad950894775,"## À retenir
+3. **Une prévision plate n'est pas un alpha.** Le cas est posé en question 2 de ce carnet : à la graine 7, les champions des trois premiers plis sont `div(r5, r5)`, une expression constante. Le test y oppose alors une prévision nulle à une prévision qui varie, et ce qu'il mesure est un écart à « ne rien prédire », pas un avantage prédictif. Sur la grille rejouée, la p-valeur médiane du test contre le momentum (0,326) reste au-dessus du seuil de 0,05 : le verdict reste `INCONCLUSIVE`.",,,,,,,,271d1f8e4ed5b6c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,s05e-cs-final,markdown,fr,4c9b336c21d0e085,"## À retenir
 
 | Question | Réponse |
 |---|---|
 | Quel est le champion de la démo ? | `div(r21, add(0.56, r21))` — une fitness de 0,657 sur l'entraînement, un Sharpe de −0,501 hors échantillon. |
 | Pourquoi le verdict contre le momentum est-il `INCONCLUSIVE` ? | L'edge vaut −1,06 bps/jour pour un seuil 2σ de ±1,87, et la p-valeur de Diebold-Mariano vaut 0,326 : aucune des deux jambes ne conclut. |
 | Comment le budget des deux bras est-il égalisé ? | Par un compteur unique que l'AG et le bras LLM traversent tous deux : le budget consommé par l'AG sur le pli est mesuré, puis imposé à l'identique au bras LLM. En C#, ce budget est la constante 50 × 21 = 1 050 évaluations par pli ; le compteur reste la source. |
-| Le bras LLM bat-il l'AG ? | Aucun écart n'est établi : le verdict affiché est `INCONCLUSIVE`, sur la grille du bras LLM (trois plis × deux graines) — l'écart moyen reste négatif sans franchir le seuil de 2σ, et la p-valeur reste au-dessus de 0,05 ; valeurs dans la sortie de la cellule de verdict. |
+| Le bras LLM bat-il l'AG ? | Le verdict affiché est `INCONCLUSIVE`, sur la grille du bras LLM (trois plis × deux graines) : l'écart moyen de −2,72 bps/jour franchit 2σ dans le sens défavorable (SE 0,24 ; seuil ±0,48), mais la p-valeur médiane de Diebold-Mariano (0,3102) reste au-dessus de 0,05 ; valeurs dans la sortie de la cellule de verdict. |
 | Que vaut un portefeuille sans sélection ? | Le panier équipondéré est devant les deux bras sur la fenêtre hors échantillon — valeurs dans la sortie de la cellule de verdict. |
 
 ## Vérifiez votre compréhension
@@ -74142,7 +74163,7 @@ Une réserve, visible dans la sortie : l'expression n'est constante qu'`r5` non 
 
 - **Le pont côté Python** : [Search-05e — Pont finance et bras LLM](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb).
 - **La seconde famille évolutionnaire** : [Search-05b — Natural Evolution Strategies en C#](Search-05b-NaturalEvolutionStrategies-CSharp.ipynb) — faire évoluer une distribution plutôt qu'une population.
-- **La doctrine de verdict** : `.claude/rules/pr-review-discipline.md` §C — walk-forward, graines, conjonction edge 2σ et Diebold-Mariano, rapport de biais.",,,,,,,,37566ad950894775,,,,,,,,,,,,,,,
+- **La doctrine de verdict** : `.claude/rules/pr-review-discipline.md` §C — walk-forward, graines, conjonction edge 2σ et Diebold-Mariano, rapport de biais.",,,,,,,,4c9b336c21d0e085,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb,cdd5d5c8,markdown,fr,7e8c091d206dc02c,"***
 
 ## Références et provenance
@@ -74153,11 +74174,13 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSha
 
 **Navigation** : [Version Python](Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) · [Fondations](README.md)
 ",,,,,,,,7e8c091d206dc02c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,d1c921cae731ae7a,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-nav-header,markdown,fr,c31fae27389d1bd4,"# Search-05e : Pont finance et bras LLM — évolution d'expressions alpha
 
 **Navigation** : [<< Search-05d TSP et solveurs exacts](Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | [Index](../README.md) | [Search-06 Adversarial Search >>](Search-06-AdversarialSearch-Python.ipynb)
 
-[Search-05](Search-05-GeneticAlgorithms-Python.ipynb) a fait évoluer des populations sur des problèmes abstraits : compter les uns d'une chaîne, raccourcir un tour, sortir d'une fonction de Rastrigin. Ici, le même algorithme génétique reçoit un problème qui a un client : une **expression alpha** — une formule sur six facteurs de marché — commande un portefeuille dollar-neutre, et sa fitness est le Sharpe net de frais qu'elle rapporte. Le verdict ne se lit pas sur le score d'entraînement : il se mesure hors échantillon, contre le momentum, avec la doctrine du dépôt — walk-forward en plis, plusieurs graines, et edge à 2σ **et** test de Diebold-Mariano.
+Trois exposés précèdent ce carnet, et il ne faut pas les confondre : le **socle génétique** — sélection, crossover, mutation — est enseigné dans [Search-05](Search-05-GeneticAlgorithms-Python.ipynb), qui fait évoluer des populations sur des problèmes abstraits (compter les uns d'une chaîne, sortir d'une fonction de Rastrigin) ; l'**initiation aux bibliothèques évolutives** (`deap`, `PyGAD`) est dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb) ; le TSP, résolu par des solveurs exacts, a son propre carnet ([Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb)). La **grammaire de programmation génétique**, elle, est enseignée sur place, dans ce carnet.
+
+Ici, le même algorithme génétique reçoit un problème qui a un client : une **expression alpha** — une formule sur six facteurs de marché — commande un portefeuille dollar-neutre, et sa fitness est le Sharpe net de frais qu'elle rapporte. Le verdict ne se lit pas sur le score d'entraînement : il se mesure hors échantillon, contre le momentum, avec la doctrine du dépôt — walk-forward en plis, plusieurs graines, et edge à 2σ **et** test de Diebold-Mariano.
 
 Une fois ce pont construit, un second bras entre dans la boucle : au lieu de muter un arbre, un grand modèle de langage **propose** une expression. Le bras LLM et l'algorithme génétique sont alors comparés à budget d'évaluations égal — et le budget, lui, se compte au compteur, pas sur le papier.
 
@@ -74172,7 +74195,9 @@ Une fois ce pont construit, un second bras entre dans la boucle : au lieu de mut
 
 ### Prérequis
 
-- [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) (sélection, crossover, mutation, le vocabulaire `deap`).
+- [Search-05 — Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) — le socle : sélection, crossover, mutation, le vocabulaire de la boucle génétique.
+- [Search-05c — Bibliothèques évolutives](Search-05c-Bibliotheques-Evolutives-Python.ipynb) — l'initiation à `deap`, l'API que ce carnet réutilise.
+- La grammaire `deap.gp` des expressions alpha est **enseignée sur place**, dans ce carnet (§2).
 - Python 3.10+, numpy, pandas, matplotlib ; `deap` est installé par la cellule de mise en place si besoin. Aucun GPU.
 - Les notions de Sharpe, de poids long/short et de frais de transaction sont introduites au fil du carnet.
 
@@ -74180,7 +74205,8 @@ Une fois ce pont construit, un second bras entre dans la boucle : au lieu de mut
 
 **Version C#** : [Pont finance et bras LLM en C#](Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) — même pont, même comparaison, grille complète pour le bras LLM.
 
-*Provenance* : pont finance issues [#23998](https://github.com/jsboige/CoursIA/issues/23998) et [#24004](https://github.com/jsboige/CoursIA/issues/24004) ; bras LLM [#25365](https://github.com/jsboige/CoursIA/issues/25365) et [#25696](https://github.com/jsboige/CoursIA/issues/25696) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).",,,,,,,,d1c921cae731ae7a,,,,,,,,,,,,,,,
+*Provenance* : pont finance issues [#23998](https://github.com/jsboige/CoursIA/issues/23998) et [#24004](https://github.com/jsboige/CoursIA/issues/24004) ; bras LLM [#25365](https://github.com/jsboige/CoursIA/issues/25365) et [#25696](https://github.com/jsboige/CoursIA/issues/25696) ; accrétion [#29163](https://github.com/jsboige/CoursIA/issues/29163).
+",,,,,,,,c31fae27389d1bd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-mise-en-place,markdown,fr,3de0ae0511a9ef4e,"## 1. Mise en place
 
 Tout tourne sur CPU. Les données sont gelées dans le dépôt (`data/equity_panel_daily.csv`, lu relativement au répertoire de ce carnet) : l'évolution ne touche jamais le réseau, et chaque graine rejoue le même résultat sur un même environnement. Seule la dernière partie appelle un service d'inférence — et relit d'abord un cache hors dépôt.
@@ -74213,9 +74239,9 @@ np.random.seed(SEED)
 
 print(""numpy %s, pandas %s, deap %s, graine %d""
       % (np.__version__, pd.__version__, importlib.metadata.version(""deap""), SEED))",,,,,,,,2dc39019dec5e1c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,f2402830,markdown,fr,3b07a6cd3574ed6d,"## 2. Pont finance : évolution d'expressions alpha
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,f2402830,markdown,fr,ac7241777818c5e7,"## 2. Pont finance : évolution d'expressions alpha
 
-Dans [Search-05](Search-05-GeneticAlgorithms-Python.ipynb), les algorithmes génétiques ont optimisé des problèmes **abstraits** — OneMax, le TSP, Rastrigin, le piège déceptif. L'EPIC [#19306](https://github.com/jsboige/CoursIA/issues/19306) a mesuré un angle mort du dépôt : ses projets de trading minent leurs alphas **à la main**, et les organes d'évolution du dépôt — `deap` ([Search-05](Search-05-GeneticAlgorithms-Python.ipynb), section 4) et MetaGeneticSharp (.NET) — n'ont **jamais été appliqués à la finance** (« alpha mining » : 0 occurrence en prose sur `main`). Cette section est ce pont : **l'évolution d'expressions alpha**, faite ici avec la programmation génétique de `deap`.
+Le **socle génétique** — sélection, crossover, mutation — vient de [Search-05](Search-05-GeneticAlgorithms-Python.ipynb), où il optimise des problèmes **abstraits** (OneMax, Rastrigin, le piège déceptif) ; le TSP y apparaît comme type de chromosome, et son optimisation par des solveurs exacts a son propre carnet ([Search-05d](Search-05d-TSP-Solveurs-Exacts-Python.ipynb)) ; l'**initiation à `deap`** est dans [Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb). L'EPIC [#19306](https://github.com/jsboige/CoursIA/issues/19306) a mesuré un angle mort du dépôt : ses projets de trading minent leurs alphas **à la main**, et les organes d'évolution du dépôt — `deap` ([Search-05c](Search-05c-Bibliotheques-Evolutives-Python.ipynb)) et MetaGeneticSharp (.NET) — n'ont **jamais été appliqués à la finance** (« alpha mining » : 0 occurrence en prose sur `main`). Cette section est ce pont : **l'évolution d'expressions alpha**, faite ici avec la programmation génétique de `deap` — la **grammaire** (`deap.gp`) est écrite sur place, dans ce carnet, et non reprise d'un autre exposé.
 
 Le principe d'un **alpha évolutionnaire** :
 
@@ -74226,7 +74252,8 @@ Le principe d'un **alpha évolutionnaire** :
 
 La partie délicate n'est pas l'évolution, c'est le **verdict**. Une expression « qui marche » sur ses propres données d'entraînement ne prouve rien : 60 individus × 25 générations explorent des milliers de formules, et la meilleure d'entre elles est mécaniquement chanceuse. Le verdict suit donc la doctrine du dépôt (règle §C des reviews) : **walk-forward 5 plis** (évoluer sur le passé, trader le pli suivant), **≥ 4 graines** (0, 1, 7, 42, 99), edge **≥ 2σ inter-graines** ET test de **Diebold-Mariano** $p < 0{,}05$, **frais de transaction** 5 bps par côté, comparé à des **facteurs fixes** (momentum 12-1, vol-inverse) passés dans le même moteur. Trois verdicts possibles, jamais « promising » : `BEATS`, `NO BEATS`, `INCONCLUSIVE`.
 
-**Données** : le panier est **gelé dans le dépôt** (`data/equity_panel_daily.csv` — 8 titres liquides hors FAANG/Mag7, règle §C.5 : pas de Mag7 en entraînement, cours quotidiens ajustés 2016→2026). L'évolution relit le CSV sans toucher au réseau : à environnement identique (mêmes versions des bibliothèques, même graine), chaque run de cette section rend le même résultat — le téléchargement d'origine (yfinance) n'a servi qu'une fois, à figer la photographie.",,,,,,,,3b07a6cd3574ed6d,,,,,,,,,,,,,,,
+**Données** : le panier est **gelé dans le dépôt** (`data/equity_panel_daily.csv` — 8 titres liquides hors FAANG/Mag7, règle §C.5 : pas de Mag7 en entraînement, cours quotidiens ajustés 2016→2026). L'évolution relit le CSV sans toucher au réseau : à environnement identique (mêmes versions des bibliothèques, même graine), chaque run de cette section rend le même résultat — le téléchargement d'origine (yfinance) n'a servi qu'une fois, à figer la photographie.
+",,,,,,,,ac7241777818c5e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,be631212,code,fr,6f1257afc85bc7c9,"# --- Section 2 : panier gele, features et moteur de portefeuille ---
 import os
 import numpy as np
@@ -74612,7 +74639,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Pyth
 # Etape 2 : pour chaque grille, calculez edge_mean, edge_se et le seuil 2-sigma.
 # Etape 3 : le verdict INCONCLUSIVE tient-il ? Que devient le seuil ?
 print(""Exercice a completer : grille reduite, erreur-type inter-graines, robustesse du verdict"")",,,,,,,,1c1081eaec4932af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,5d81c559,markdown,fr,a21234fa7ce2505e,"## 3. Un bras LLM dans la même boucle : proposer au lieu de muter
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,5d81c559,markdown,fr,7cee684b0ed02f00,"## 3. Un bras LLM dans la même boucle : proposer au lieu de muter
 
 La section 2 fait évoluer des expressions alpha par **mutation et croisement** d'une population. Un modèle de langue peut tenir l'autre rôle : **proposer** des expressions nouvelles à chaque génération, que la même fonction de fitness évalue et classe. Rien d'autre ne change — mêmes features, même grammaire, même moteur de portefeuille, même walk-forward, mêmes frais.
 
@@ -74625,12 +74652,12 @@ Ce que la comparaison exige pour être honnête :
 | **Mêmes données** | Le panier gelé de la section 2. La grille exécutée ici est volontairement courte — deux de ses graines (0 et 42) sur les trois premiers de ses cinq plis — et la lecture du verdict en tient compte. |
 | **Même verdict** | Edge inter-graines ≥ 2σ **et** Diebold-Mariano `p < 0,05` sur une **perte de précision** (erreur quadratique entre score standardisé et rendement futur standardisé, en coupe), plus un rapport de biais signé par bras. |
 
-**Service et reproductibilité.** Le bras LLM appelle un endpoint **vLLM** nommé dans la cellule suivante (`http://192.168.0.47:5002/v1`, modèle `qwen3.6-35b-a3b`), avec sortie **JSON Schema strict** pour obtenir quarante propositions par appel. Une graine d'échantillonnage ne suffit pas : le service accepte le champ `seed` mais ne le rend pas déterministe — un même appel répété ne rend pas le même texte. La reproductibilité vient donc d'un **jeu de réponses figé**, commité dans `data/search05-alpha-llm-frozen-v1.json` : chaque invite, contexte des champions compris, y a sa réponse enregistrée. Ce jeu a été enregistré le 30/11/2026 pour la section 14 du capstone Search-05, dont ce carnet a reçu le bras LLM ; la même grammaire et la même grille produisent ici les mêmes invites, à une exception près, décrite au paragraphe suivant. La cellule suivante lit d'abord ce jeu, puis le cache du siège (`COURSIA_ALPHA_LLM_CACHE`, hors dépôt), et n'appelle le service qu'en dernier recours. À la ré-exécution, la réponse enregistrée est relue et **toutes les évaluations de fitness sont refaites**, donc le budget reste identique — le jeu figé supprime la loterie de l'échantillonnage, pas la mesure. La clé du service (`VLLM_API_KEY_MEDIUM`) devient donc facultative : une invite absente du jeu figé et du cache du siège, sans clé dans l'environnement, arrête la cellule sur une erreur explicite qui donne l'empreinte de l'invite. La clé n'apparaît nulle part dans le carnet.
+**Service et reproductibilité.** Le bras LLM appelle un service vLLM (modèle `qwen3.6-35b-a3b`, endpoint lu dans `VLLM_BASE_URL`), avec sortie **JSON Schema strict** pour obtenir quarante propositions par appel. Une graine d'échantillonnage ne suffit pas : le service accepte le champ `seed` mais ne le rend pas déterministe — un même appel répété ne rend pas le même texte. La reproductibilité vient donc d'un **jeu de réponses figé**, commité dans `data/search05-alpha-llm-frozen-v1.json` : chaque invite, contexte des champions compris, y a sa réponse enregistrée. Ce jeu a été enregistré le 30/11/2026 pour la section 14 du capstone Search-05, dont ce carnet a reçu le bras LLM ; la même grammaire et la même grille produisent ici les mêmes invites, à une exception près, décrite au paragraphe suivant. La cellule suivante lit d'abord ce jeu, puis le cache du siège (`COURSIA_ALPHA_LLM_CACHE`, hors dépôt), et n'appelle le service qu'en dernier recours. À la ré-exécution, la réponse enregistrée est relue et **toutes les évaluations de fitness sont refaites**, donc le budget reste identique — le jeu figé supprime la loterie de l'échantillonnage, pas la mesure. L'endpoint (`VLLM_BASE_URL`) et la clé du service (`VLLM_API_KEY_MEDIUM`) deviennent donc facultatifs : une invite absente du jeu figé et du cache du siège, sans endpoint ou sans clé dans l'environnement, arrête la cellule sur une erreur explicite qui nomme la variable manquante et donne l'empreinte de l'invite. L'endpoint et la clé n'apparaissent nulle part dans le carnet.
 
-**Une limite mesurée du jeu figé.** Chaque invite cite les cinq meilleurs champions du moment, avec leur fitness à cinq décimales, et ces champions sont classés par fitness puis, à égalité, par le texte de l'arbre. Sur le poste qui a produit les sorties de ce carnet, trois réécritures de `add(abs(mom), abs(volr))` — `mul(…, 1.2)`, `div(…, 2.0)` et `add(mul(abs(mom), 1.0), abs(volr))` — obtiennent exactement la même fitness : la standardisation en coupe et la normalisation des poids effacent le facteur d'échelle positif, et c'est le texte de l'arbre qui départage. Une recherche exhaustive parmi les invites enregistrées montre que, sur le poste d'enregistrement, `mul(…, 1.2)` était passé sous les deux autres : un écart d'arrondi en virgule flottante, dont la taille n'a pas été mesurée. Le contexte des champions diffère alors, et l'invite aussi : le premier bras de la grille (graine 0, pli du 25/10/2024) quitte le jeu figé après ses trente premiers appels. Ses cinq dernières réponses viennent du cache du siège, rempli une fois par le service le 16/12/2026 ; les cinq autres bras se rejouent entièrement depuis le jeu figé. Sur un poste qui présente cette égalité, sans clé et sans cache, la cellule de grille s'arrête donc après les trente premiers appels du premier bras, sur l'erreur explicite décrite plus haut — ce cas a été observé sur ce poste, il n'est pas supposé.
+**Une limite mesurée du jeu figé.** Chaque invite cite les cinq meilleurs champions du moment, avec leur fitness à cinq décimales, et ces champions sont classés par fitness puis, à égalité, par le texte de l'arbre. Sur le poste qui a produit les sorties de ce carnet, trois réécritures de `add(abs(mom), abs(volr))` — `mul(…, 1.2)`, `div(…, 2.0)` et `add(mul(abs(mom), 1.0), abs(volr))` — obtiennent exactement la même fitness : la standardisation en coupe et la normalisation des poids effacent le facteur d'échelle positif, et c'est le texte de l'arbre qui départage. Une recherche exhaustive parmi les invites enregistrées montre que, sur le poste d'enregistrement, `mul(…, 1.2)` était passé sous les deux autres : un écart d'arrondi en virgule flottante, dont la taille n'a pas été mesurée. Le contexte des champions diffère alors, et l'invite aussi : le premier bras de la grille (graine 0, pli du 25/10/2024) quitte le jeu figé après ses trente premiers appels. Ses cinq dernières réponses viennent du cache du siège, rempli une fois par le service le 21/12/2026 ; les cinq autres bras se rejouent entièrement depuis le jeu figé. Sur un poste qui présente cette égalité, sans clé et sans cache, la cellule de grille s'arrête donc après les trente premiers appels du premier bras, sur l'erreur explicite décrite plus haut — ce cas a été observé sur ce poste, il n'est pas supposé.
 
-**Ce que cette section ne prétend pas.** Un LLM n'« apprend » pas la finance ici : il propose des formules plausibles dans une grammaire fermée, et c'est la fitness qui tranche. Aucune interprétation économique n'est tirée d'une expression gagnante — seule compte la comparaison à budget égal, sur données hors échantillon.",,,,,,,,a21234fa7ce2505e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,3e8e7b0d,code,fr,668210128d51ef49,"# --- Section 3 : service LLM, jeu de reponses fige, grammaire fermee et parseur strict ---
+**Ce que cette section ne prétend pas.** Un LLM n'« apprend » pas la finance ici : il propose des formules plausibles dans une grammaire fermée, et c'est la fitness qui tranche. Aucune interprétation économique n'est tirée d'une expression gagnante — seule compte la comparaison à budget égal, sur données hors échantillon.",,,,,,,,7cee684b0ed02f00,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,3e8e7b0d,code,fr,963cf643388d2fba,"# --- Section 3 : service LLM, jeu de reponses fige, grammaire fermee et parseur strict ---
 import collections
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -74643,7 +74670,11 @@ import time
 from openai import (APIConnectionError, APIError, APIStatusError,
                      APITimeoutError, OpenAI)
 
-LLM_BASE_URL = ""http://192.168.0.47:5002/v1""
+# Endpoint du service vLLM nomme par l'environnement (aucun litteral
+# d'adresse privee dans le carnet) ; le jeu fige et le cache passent
+# avant le service, donc VLLM_BASE_URL n'est requis que sur un appel
+# reseau reel.
+LLM_BASE_URL = (os.environ.get(""VLLM_BASE_URL"") or """").strip()
 LLM_MODEL = ""qwen3.6-35b-a3b""
 LLM_BATCH = 40
 LLM_WORKERS = 6
@@ -74680,8 +74711,10 @@ LLM_CACHE = Path(os.getenv(
 LLM_CACHE.mkdir(parents=True, exist_ok=True)
 
 # Jeu de reponses fige, verse au depot (#29577) : les reponses du service
-# enregistrees le 30/11, une entree par invite, indexees par la meme cle que
-# le cache. Il passe AVANT le cache du siege et avant le service : une invite
+# enregistrees le 30/11, une entree par invite, indexees par l'empreinte de
+# l'epoque, qui incluait l'URL de provenance du service (relue dans les
+# metadonnees `service` du jeu, jamais dans l'environnement). Il passe AVANT
+# le cache du siege et avant le service : une invite
 # qu'il contient se relit sans reseau et sans cle, et ses nombres ne
 # dependent plus de la graine non deterministe du service (le meme appel,
 # repete, ne rend pas le meme texte). Enregistre pour la section 14 du
@@ -74706,10 +74739,10 @@ if LLM_FROZEN_PATH.exists():
     LLM_FROZEN = _frozen_doc.get(""responses"", {})
     LLM_FROZEN_META = {k: v for k, v in _frozen_doc.items() if k != ""responses""}
 
-# La cle du service n'est plus requise : elle ne sert qu'aux invites absentes
-# du jeu fige et du cache du siege (grille modifiee, autre modele, egalite
-# d'arrondi classee autrement). Sans elle, une invite inconnue leve une erreur
-# nommee au lieu d'appeler le reseau.
+# La cle du service et son endpoint ne sont plus requis : ils ne servent
+# qu'aux invites absentes du jeu fige et du cache du siege (grille modifiee,
+# autre modele, egalite d'arrondi classee autrement). Sans eux, une invite
+# inconnue leve une erreur nommee au lieu d'appeler le reseau.
 # Retries explicites : un episode de lenteur ou d'erreur du service (appel >
 # LLM_TIMEOUT, 5xx, coupure) ne doit pas tuer le run -- la boucle de reprise
 # est dans le code (ci-dessous, symetrique de la boucle du jumeau C#), le
@@ -74718,7 +74751,7 @@ if LLM_FROZEN_PATH.exists():
 # `max_retries=0` : le nombre de tentatives reste lisible ici.
 LLM_API_KEY = os.getenv(""VLLM_API_KEY_MEDIUM"")
 llm_client = None
-if LLM_API_KEY:
+if LLM_API_KEY and LLM_BASE_URL:
     llm_client = OpenAI(
         api_key=LLM_API_KEY,
         base_url=LLM_BASE_URL,
@@ -74815,7 +74848,8 @@ for invalid in (""__import__('os')"", ""mul(mom, 0.1)"", ""max(mom, vol)"", ""mu
     else:
         raise AssertionError(""expression hors grammaire acceptee : "" + invalid)
 
-print(""Service : %s ; modele : %s ; %d propositions par appel"" % (LLM_BASE_URL, LLM_MODEL, LLM_BATCH))
+print(""endpoint : VLLM_BASE_URL %s ; modele : %s ; %d propositions par appel""
+      % (""définie"" if LLM_BASE_URL else ""absente"", LLM_MODEL, LLM_BATCH))
 print(""Grammaire : %d primitives, %d features, constantes [0.25, 2.0], profondeur <= %d""
       % (len(ALPHA_OPS), len(ALPHA_TERMINALS), MAX_DEPTH))
 print(""Parseur : controle positif et quatre refus PASS"")
@@ -74823,11 +74857,11 @@ frozen_label = (LLM_FROZEN_PATH.name if LLM_FROZEN_PATH.is_absolute()
                 else LLM_FROZEN_PATH.as_posix())
 print(""Jeu de reponses fige : %d invite(s) dans %s ; cle du service %s""
       % (len(LLM_FROZEN), frozen_label, ""chargee"" if llm_client else ""absente""))
-print(""Cache de reponses : dossier hors depot, surchargeable par COURSIA_ALPHA_LLM_CACHE"")",,,,,,,,668210128d51ef49,,,,,,,,,,,,,,,
+print(""Cache de reponses : dossier hors depot, surchargeable par COURSIA_ALPHA_LLM_CACHE"")",,,,,,,,963cf643388d2fba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,ca78140f,markdown,fr,006e946f89d61a39,"### Le budget se mesure, il ne se suppose pas
 
 L'AG ne consomme pas `population × générations` évaluations : `eaSimple` ne réévalue que les enfants effectivement produits. Le compteur ci-dessous enveloppe `fitness_on` **une fois pour toutes** — l'AG de la section 2 et le bras LLM passent tous deux par lui, donc le budget du second est, par construction, celui du premier. Aucune constante à recopier, aucun risque de désynchronisation.",,,,,,,,006e946f89d61a39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4d562577,code,fr,2c58298a5228b782,"# --- Compteur unique de fitness : les deux bras passent par la meme porte ---
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4d562577,code,fr,38237723f5013d1d,"# --- Compteur unique de fitness : les deux bras passent par la meme porte ---
 FITNESS_CALLS = collections.Counter()
 _raw_fitness_on = fitness_on
 
@@ -74875,19 +74909,35 @@ def alpha_request_cached(prompt, train_index, seed, call_index):
     L'invite est construite par l'appelant, sur un instantane des champions : elle ne
     depend donc ni de l'arrivee des threads ni de l'ordre d'insertion dans le top-5.
     Le second element rendu nomme l'origine de la reponse : ""fige"", ""cache"" ou ""service"".
+    La cle du cache et du service n'inclut plus l'URL ; le jeu fige v1 a ete enregistre
+    avec l'ancienne empreinte, dont l'URL de provenance se lit dans ses metadonnees
+    (`service`) et non dans l'environnement, essayee en second pour rester lisible.
     """"""
     key = hashlib.sha256(json.dumps({
-        ""url"": LLM_BASE_URL, ""model"": LLM_MODEL, ""prompt"": prompt,
+        ""model"": LLM_MODEL, ""prompt"": prompt,
         ""schema"": ALPHA_SCHEMA, ""temperature"": 0.5,
     }, sort_keys=True).encode(""utf-8"")).hexdigest()
     if key in LLM_FROZEN:
         return _frozen_payload(LLM_FROZEN[key]), ""fige""
+    frozen_service = LLM_FROZEN_META.get(""service"")
+    if frozen_service:
+        legacy_key = hashlib.sha256(json.dumps({
+            ""url"": frozen_service, ""model"": LLM_MODEL, ""prompt"": prompt,
+            ""schema"": ALPHA_SCHEMA, ""temperature"": 0.5,
+        }, sort_keys=True).encode(""utf-8"")).hexdigest()
+        if legacy_key in LLM_FROZEN:
+            return _frozen_payload(LLM_FROZEN[legacy_key]), ""fige""
     path = LLM_CACHE / (key + "".json"")
     if path.exists():
         return json.loads(path.read_text(encoding=""utf-8"")), ""cache""
     if llm_client is None:
+        if not LLM_BASE_URL:
+            raise RuntimeError(
+                ""invite absente du jeu fige et du cache du siege : VLLM_BASE_URL absente, ""
+                ""aucun endpoint de service n'est configure ("" + key + "").""
+            )
         raise RuntimeError(
-            ""invite absente du jeu fige et cle VLLM_API_KEY_MEDIUM absente : ""
+            ""invite absente du jeu fige et du cache du siege et cle VLLM_API_KEY_MEDIUM absente : ""
             ""rien ne peut etre rejoue sans reseau ("" + key + "").""
         )
     payload = None
@@ -75022,7 +75072,7 @@ def llm_champion(train_index, seed, budget, workers=LLM_WORKERS):
 
 print(""Compteur de fitness installe : %d appel(s) avant la section 3"" % FITNESS_CALLS[""n""])
 print(""Boucle LLM prete : %d propositions par appel, %d appels simultanes, garde horaire %.0f s""
-      % (LLM_BATCH, LLM_WORKERS, LLM_WALL_CLOCK))",,,,,,,,2c58298a5228b782,,,,,,,,,,,,,,,
+      % (LLM_BATCH, LLM_WORKERS, LLM_WALL_CLOCK))",,,,,,,,38237723f5013d1d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,208c687d,markdown,fr,f729b9007313ae43,"### Grille walk-forward à budget égal
 
 Pour chacune des six combinaisons (3 plis × 2 graines) : l'AG évolue d'abord sur la fenêtre d'entraînement, le compteur relève ce qu'elle a **réellement** consommé, puis le bras LLM dispose d'exactement ce nombre d'évaluations. Les deux champions tradent ensuite le même pli, hors échantillon, dans le même moteur de portefeuille.
@@ -75175,10 +75225,10 @@ for name, series in baseline_pnl.items():
           % (name, sharpe_annualized(pnl_fixed), edge_llm, edge_ga))
 
 print(""\nVERDICT (LLM contre AG, budget d'evaluations egal) : %s"" % verdict)",,,,,,,,fc04bc2257370291,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4f14c41f,markdown,fr,0d2efd35a67ae11a,"### Lecture du verdict
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,4f14c41f,markdown,fr,6264db3d16e8c550,"### Lecture du verdict
 
 
-**Sortie obtenue, et son statut.** Toutes les sorties de ce carnet viennent d'une seule exécution complète, le 16/12/2026, sur le noyau `search05-py313` (numpy 2.4.6, pandas 3.0.5, deap 1.4.4). Le bras LLM y est rejoué depuis le jeu figé de [#29577](https://github.com/jsboige/CoursIA/pull/29577) (empreinte sha256 `203126e9…ff012`) : 265 réponses relues du jeu, 5 du cache du siège, aucune au service — ces cinq réponses ont été demandées une fois au service le même jour, pour le seul bras que l'égalité d'arrondi décrite en section 3 sépare du jeu. Le capstone [Search-05](Search-05-GeneticAlgorithms-Python.ipynb) jouait la même grille depuis ce jeu avant d'être recentré sur l'AG seul ([#31822](https://github.com/jsboige/CoursIA/pull/31822)), et ses sorties d'alors servent de témoin : les six champions AG et leurs Sharpe sont identiques, et les champions LLM aussi, sauf celui du premier bras (Sharpe LLM −0,670 ici, −0,930 au capstone). Tout l'écart entre les deux verdicts vient de ce bras : la graine 42 rend les mêmes chiffres, la graine 0 passe d'un edge de −0,54 à −0,07 bps/jour, et l'edge moyen de −2,16 bps/jour (erreur standard 1,62) à −1,93 bps/jour (erreur standard 1,85). La section 3 porte la garde sur coupes constantes que la section 2 pose (`zscore_cross_section` : coupe constante ⇒ score nul) : sur cette grille, les champions AG sont de vraies expressions, et le côté AG de la comparaison n'est pas le panier équipondéré.
+**Sortie obtenue, et son statut.** Toutes les sorties de ce carnet viennent d'une seule exécution complète, le 22/12/2026, sur le noyau `python3` (numpy 2.4.2, pandas 3.0.6, deap 1.4.3), sans `VLLM_BASE_URL` ni clé du service dans l'environnement (durée totale 832,7 s). Le bras LLM y est rejoué depuis le jeu figé de [#29577](https://github.com/jsboige/CoursIA/pull/29577) (empreinte sha256 `203126e9…ff012`) : 265 réponses relues du jeu, 5 du cache du siège, aucune au service — ces cinq réponses ont été demandées une fois au service le 21/12/2026, pour le seul bras que l'égalité d'arrondi décrite en section 3 sépare du jeu. Le capstone [Search-05](Search-05-GeneticAlgorithms-Python.ipynb) jouait la même grille depuis ce jeu avant d'être recentré sur l'AG seul ([#31822](https://github.com/jsboige/CoursIA/pull/31822)), et ses sorties d'alors servent de témoin : les six champions AG et leurs Sharpe, comme les six champions LLM et leurs Sharpe, sont identiques — la graine 0 rend un edge de −0,54 bps/jour (Diebold-Mariano 0,5592) et la graine 42 de −3,78 bps/jour (0,1018), pour un edge moyen de −2,16 bps/jour (erreur standard 1,62) et une p-valeur médiane de 0,3305. La section 3 porte la garde sur coupes constantes que la section 2 pose (`zscore_cross_section` : coupe constante ⇒ score nul) : sur cette grille, les champions AG sont de vraies expressions, et le côté AG de la comparaison n'est pas le panier équipondéré.
 
 **Deux prédicats, une même règle.** La garde sur coupes constantes ne se déclenche pas du même côté dans les deux carnets : ici, une coupe n'est mise à zéro que si son maximum et son minimum sont **exactement égaux**, alors que le jumeau C# aplatit toute coupe dont l'écart-type est inférieur à `1e-9`, dans la perte de précision comme dans le moteur de poids. Une coupe presque plate mais pas exactement conserve donc ses valeurs côté Python et se fait aplatir côté C# : les deux prédicats sont déclarés dans les `known_differences` de la paire. Les valeurs chiffrées qui suivent sont celles de l'exécution affichée : sur un même poste, tant que les réponses viennent du jeu figé et du cache du siège, une ré-exécution les rend à l'identique ; la lecture des chiffres se fait dans la sortie des cellules.
 
@@ -75186,7 +75236,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Pyth
 
 **Ce que ce verdict ne dit pas.** `INCONCLUSIVE` n'est pas « égalité ». L'écart moyen reste négatif, et le Sharpe hors échantillon moyen du bras LLM est nettement inférieur à celui de l'AG : la lecture honnête est « aucun écart n'est établi », pas « les deux bras se valent ». La grille est par ailleurs courte — trois plis × deux graines — : l'estimateur inter-graines repose donc sur deux graines, en deçà des quatre que la doctrine exige pour la jambe 2σ. Une grille plus large pourrait déplacer ce verdict, dans un sens comme dans l'autre.
 
-**Rapporté aux références fixes.** Sur la même fenêtre hors échantillon, le **panier équipondéré reste devant les deux bras** : ne rien sélectionner demeure une référence que ni l'AG ni le LLM ne battent. Les écarts des trois facteurs fixes et des deux bras sont dans la sortie de la cellule de verdict, et le biais signé reste nul des deux côtés : l'écart éventuel ne vient donc pas d'une position directionnelle.",,,,,,,,0d2efd35a67ae11a,,,,,,,,,,,,,,,
+**Rapporté aux références fixes.** Sur la même fenêtre hors échantillon, le **panier équipondéré reste devant les deux bras** : ne rien sélectionner demeure une référence que ni l'AG ni le LLM ne battent. Les écarts des trois facteurs fixes et des deux bras sont dans la sortie de la cellule de verdict, et le biais signé reste nul des deux côtés : l'écart éventuel ne vient donc pas d'une position directionnelle.",,,,,,,,6264db3d16e8c550,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb,s05e-conclusion,markdown,fr,6ebb4d3b3fdd3236,"## 4. Conclusion
 
 Les affirmations de ce carnet confrontées à ses mesures :

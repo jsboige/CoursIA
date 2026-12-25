@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: acaf557c3df3416d282c5f31e09ab11cbd3f4ac8
+csharp_sha: 0b0753c6e40c6b27da93183895012ebb14c88aa9
+content_python_sha: 573cd50ad13008dc3d96595b44cfb16edc8f748af93067165bb7abb4907d6107
+content_csharp_sha: be62850b09b2f831e0ee588aecb017d49b9ded020e8ce97208626efd4b847d97
+reason: 'Reexecution complete du carnet Python (12/12 cellules, 0 erreur, 2026-12-23T20:43Z)
+  apres agregation de l''affichage multi-seed : une synthese JSON par split dans la
+  cellule 1282de29 et vingt resultats detailles conserves dans maturation_report.json.
+  Quatre artefacts regeneres en LF. Les cellules markdown 15, 17 et 25 sont alignees
+  sur les sorties de cette execution (bornes top-1, ratios de temps et de noeuds,
+  medianes d''inference par split). Le jumeau C# est inchange et la parite semantique
+  est preservee.'
+audit_kind: manual

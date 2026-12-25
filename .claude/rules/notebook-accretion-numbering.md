@@ -30,6 +30,26 @@ Mesure du 2026-09-04 (`MyIA.AI.Notebooks/**/*.ipynb`, hors `_archive`/checkpoint
 | … **sans accretion = le speed-run canonique** | **411** |
 | … accretees | 83 |
 
+## 1bis. Le nom de fichier porte la technique, jamais un nom de modele (sign-off user 2026-11-17)
+
+> « Nommer un notebook par un nom de modele, c'est la garantie de presenter du materiel obsolete au bout d'un an, et clairement pas la bonne facon de faire. En revanche, s'il y a une gradation pedagogique a ne pas ecraser, on peut garder les notebooks, il faut juste les repenser en termes de techniques plutot que de noms de modeles. »
+
+**La forme exacte** est celle du canon en vigueur sur `main` (#16231, #31804) : `Prefixe-Serie-NN-Technique[-qualificatif]-Langue`. Le champ `Technique` **prend la place** du nom de modele. Il n'existe ni forme parallele ni « exception d'etude » : une seule regle.
+
+**Le nom du modele reste dans le corps du carnet** — titre et introduction disent quel modele tourne ; c'est le **nom de fichier** qui cesse de le porter. C'est la distinction qui evite de perdre l'information : on renomme l'etiquette, pas le contenu.
+
+**Trois cas deja tranches** (arbitrage du coordinateur du 2026-12-20, dans le fil de #27125) :
+
+| Cas | Regle appliquee |
+|---|---|
+| `Image/05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion` | le nom de fichier porte la **technique** (diffusion guidee par CLIP) ; le nom du modele reste dans le titre et l'introduction, ou il situe le carnet historiquement |
+| `Texte/01_OpenAI_Intro` | **hors du perimetre** de la regle : la serie `GenAI/Texte` passe au canon par #32085, sans double livraison |
+| `Vibe-01` a `Vibe-05-Claude-CLI` | l'**outil est le sujet** enseigne par la serie, pas un modele qui vieillit : le nom est conserve |
+
+**Un jumeau porte le meme nom technique que son jumeau** (§7) : le nom du modele ne reapparait ni d'un cote ni de l'autre, et les deux fichiers portent le meme identifiant.
+
+**Renommer n'est pas renumeroter.** Un carnet dont le nom porte un modele garde son numero (§3-§4) : changer le nom de fichier ne touche ni au parcours canonique, ni a la profondeur de branche, ni au tell « numero d'opportunite ». Le sweep des referents du §6 s'applique comme pour toute renum.
+
 ## 2. La convention se constate, elle ne se decrete pas : la base compte comme `a`
 
 Sur les 83 branches accretees, **80 commencent a `b`**. La base sans lettre occupe donc la place de `a`, et la premiere accretion est `b`. Trois branches s'en ecartent — ce sont des **defauts**, pas des variantes :
@@ -84,8 +104,8 @@ Le numero libre le plus haut pris par disponibilite est le tell « numero d'oppo
 
 Quand une branche est trop epaisse pour se lire, l'autre sortie que la fusion du §4 est la **descente en sous-serie**. Elle obeit a trois conventions :
 
-1. **Le dossier porte le numero de son palier** (`ICT-07-<Sujet>/`), et un **capstone** occupe a la racine le numero nu de ce palier. Il presente la sous-serie et en reprend les resultats. Une descente ne laisse donc **aucun trou** a la racine : une PR de descente livre le capstone, ou nomme avant le merge l'issue qui le portera (decision user du 2026-09-25).
-2. **Dans le dossier, les membres gardent leur nom.** L'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
+1. **La descente prend la forme des sous-series de sa serie** (mandat du mainteneur du 2026-12-14). Le dossier et ses membres se nomment comme les autres sous-series de la serie : la forme se **mesure** dans la serie, elle ne se prescrit pas — `GameTheory/Coalitions/` avec des `Coalitions-01-…` a cote d'un `Search/Part1-Foundations/` avec des `Search-01-…` coexistent sur `main`. Ce qui ne se discute pas : un **capstone** occupe a la racine le numero nu du palier ; il presente la sous-serie et en reprend les resultats. Une descente ne laisse donc **aucun trou** a la racine : une PR de descente livre le capstone, ou nomme avant le merge l'issue qui le portera (decision user du 2026-09-25). L'absence de numero dans le nom du repertoire ne dispense en rien de l'escalier.
+2. **Dans le dossier, les membres portent la forme de la sous-serie** : ils gardent leur nom (`Search/Part1-Foundations/Search-01-…`) ou ils prennent le prefixe propre de la sous-serie et sa numerotation propre (`GameTheory/Coalitions/Coalitions-01-…`, `GameTheory/SocialChoice/ChoixSocial-01-…`). Dans les deux cas l'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
 3. **Les carnets d'un meme objet forment un seul dossier**, en escaliers nommes derriere un capstone, plutot que plusieurs dossiers freres.
 
 **Deux formes de sous-serie, deux places pour l'escalier** (mandat du mainteneur du 2026-12-02, precise le 2026-12-04, #29933) :
@@ -104,7 +124,7 @@ La numerotation est **la lecture d'un cheminement**. Deux consequences sur une s
 - un numero eleve pose « a la fin par defaut » est le tell « numero d'opportunite » du §3 : il redescend dans l'accretion du numero qui introduit son substrat, sa mesure ou son objet ;
 - un carnet sans numero recoit une place : un numero du parcours, une accretion, ou une sous-serie derriere un capstone numerote.
 
-Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02).
+Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02). La forme du dossier et de ses membres, mesuree par serie : [notebook-renumbering-detail.md §9](../../docs/reference/notebook-renumbering-detail.md#9-la-forme-de-la-descente-se-lit-dans-la-serie-2026-12-14).
 
 ## 5. Protocole (HARD, l'ordre compte)
 
@@ -156,4 +176,4 @@ Le volet **inter-series** (meme concept dans deux series *differentes* partagean
 - [catalog-pr-hygiene.md](catalog-pr-hygiene.md) — le catalogue appartient a l'automatisation
 - [proactive-coordination.md](proactive-coordination.md) — L898 (garde de collision), L1356 (`--state all`)
 - [verify-before-claiming.md](verify-before-claiming.md) — lire l'artefact et l'historique, pas le body date
-- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#13769**, **#13755**, **#14545** — chantiers ouverts
+- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#27125** — nommage par technique (§1bis) · **#13769**, **#13755**, **#14545** — chantiers ouverts

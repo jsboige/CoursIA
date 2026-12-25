@@ -36,7 +36,7 @@ attributions:
 
   # ===== Passe 2 — ML (PR #12824) =====
   - arxiv_id: "2309.07864"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb"
+    notebook: "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb"
     cell_index: 1
     expected_citation: "Z. Xi et al., *The Rise and Potential of Large Language Model Based Agents: A Survey*, arXiv:2309.07864, 2023"
     source_pr: "#12824"
@@ -44,7 +44,7 @@ attributions:
     date: "2026-08-23"
 
   - arxiv_id: "2309.07864"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb"
+    notebook: "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb"
     cell_index: 35
     expected_citation: "1. Z. Xi et al., *The Rise and Potential of Large Language Model Based Agents: A Survey*, arXiv:2309.07864, 2023."
     source_pr: "#12824"
@@ -136,7 +136,7 @@ attributions:
 
   # ===== Passe 7 — rescan du 2026-10-05 (PR #19186) =====
   - arxiv_id: "1603.06518"
-    notebook: "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb"
+    notebook: "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb"
     cell_index: 24
     expected_citation: "*The sphere packing problem in dimension 24*, Annals **185** (2017) — [arXiv:1603.06518](https://arxiv.org/abs/1603.06518)"
     source_pr: "#19186"

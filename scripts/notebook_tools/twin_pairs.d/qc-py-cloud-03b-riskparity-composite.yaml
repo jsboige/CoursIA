@@ -1,0 +1,14 @@
+- name: "QC-Py-Cloud-03b-RiskParity-Composite"
+  family: QuantConnect/Python
+  python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb
+  rust: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Paire Python/Rust solver-free by design des deux cotes : la contribution au risque, les poids de parite de risque, les fenetres de volatilite et le ratio de Sharpe sont calcules dans les cellules des deux cotes. Cote Python, numpy sert de tableaux numeriques et de generateur de tirages ; cote Rust, la bibliotheque standard seule (noyau evcxr `rust`, aucune dependance), le generateur de numpy etant reecrit."
+  known_differences:
+    - "2026-12-24 (myia-ai-01:vllm, issue #34158, PR #34423) : jumeau Rust ajoute (`QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb`, 23 cellules dont 6 de code aux memes rangs que le jumeau Python : 9, 12, 14, 17, 19, 22), noyau evcxr `rust`, aucune dependance, portage cellule a cellule du cote Python. Re-execute de bout en bout : 6 cellules de code, 0 erreur, sorties identiques aux sorties commitees. Conformite : 6 mesures dans `scripts/notebook_tools/rust_conformance.d/qc-py-cloud-03b-riskparity-composite.yaml` (6 conformes, egalite stricte du texte de sortie, cellule par cellule). Les trois exercices (cellules 12, 17, 22) restent des stubs des deux cotes : `result = None` cote Python, `None` (`Option` vide) cote Rust."
+    - "Tirages : `np.random.default_rng(3)` et `np.random.default_rng(4)` (PCG64) sont reecrits en bibliotheque standard (`NpRng` : PCG64 XSL-RR, tirage normal par ziggurat, `permutation` de Fisher-Yates avec rejet masque, `choice_p`, `dirichlet`) ; les valeurs mesurees par les cellules 14 et 19 (fenetres de volatilite, Sharpe, recul maximal) sont identiques a celles du jumeau Python."
+    - "Les quatre Sharpe de la cellule 19 ne sont pas egaux au bit, meme cote Python : 0,6482608064203256, 0,6482608064203258, 0,6482608064203258, 0,6482608064203255 (ecart maximal 3,33e-16, la somme par paires de numpy dependant de l'ordre des ajouts). Le cote Rust borne l'ecart a 1e-12 : les deux carnets ecrivent desormais que les quatre series ont le meme Sharpe a l'affichage pres (0,65)."
+    - "Cellule 1 (les deux cotes) : la condition de l'inverse de la volatilite est posee sur la somme des correlations de chaque actif avec les autres, pas sur l'egalite de toutes les correlations ; la formulation d'origine etait contredite par son propre jumeau."
+    - "Les stubs d'exercices rendent une valeur vide (`None` cote Python, `None` d'un `Option` cote Rust) ; Rust n'a pas de valeurs par defaut de parametres, les periodes et lookbacks sont donc passes explicitement dans les signatures."
+    - "Pas de jumeau C# pour cette serie : le schema prevoit la paire Python/Rust (deuxieme cote `rust:` sans `csharp:`), l'absence de C# n'est donc pas une dispense."

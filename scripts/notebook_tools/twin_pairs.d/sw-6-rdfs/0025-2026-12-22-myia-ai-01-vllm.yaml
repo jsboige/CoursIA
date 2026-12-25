@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 5a3f8fad2e8780433fa8332d1b0754e5c004a41e
+csharp_sha: 70a2e701e920abeeb4f30c9b0b2d4c91cea640a6
+content_python_sha: 89f7054703e2fb19d5f606a9ccd1938f33b62212f3477a38ced9b1458152894a
+content_csharp_sha: 63ad884086ed114276745ffd5932fa9d9824345f3f6b68992ebffd7a6e7120c1
+rust_sha: 0ccc60b51519ec118ef598f5d9bfe77761162a57
+content_rust_sha: 49addd6dd5a12388ee51457fa605de15109ff6bd28bfe4843077883960062e8b
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SW-06-RDFS-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb
+  (libellé « SW-6 Rust », cellules 0,38) ; comparée exactement au blob attesté ae51a9c4b247
+  / contenu 02d3de560de1 (attestation scripts/notebook_tools/twin_pairs.d/sw-6-rdfs/0023-2026-11-23-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

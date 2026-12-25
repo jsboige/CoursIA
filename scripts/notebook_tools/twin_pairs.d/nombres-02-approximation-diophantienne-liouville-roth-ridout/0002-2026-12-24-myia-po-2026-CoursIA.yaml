@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: d03874f4959beee538cd4b6c7fcb1321e44a92e5
+content_python_sha: bd9b9d791069e7a3a00b0b09c4a7267aa3bc3dea4605ac7d85ca918b0e74d109
+rust_sha: f7f26cc56568827e6ef0baca98b0d231dc03cf2e
+content_rust_sha: e729ac034143ea19673d3fff5bc298edc2a7d533f490f1860939df33e848af03
+reason: 'review #34383 : prose alignee sur le code, liens croises entre jumeaux, carnet
+  Rust re-execute (18/18, 0 erreur)'
+audit_kind: measured

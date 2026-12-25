@@ -1,0 +1,22 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 528bb42bf70fd07f6f16c80ce46a38e60f3180e6
+csharp_sha: cab8c50af9061c7df68148a0d6ebe091494afa3b
+content_python_sha: b281609e07ca534dda6c126f0bf46cbda52d04d7fd77758cee41aa993faae6cb
+content_csharp_sha: 35a6bdd5e138d6091485984a1c55341250258d812691a4c03a8684b517276dfd
+rust_sha: df15018a1e35490afe8a9aca329c8e97a5f5cac1
+content_rust_sha: 33836272e954b90b5eac2491319448604c95ba0d9cc2464d03dc7193c179dc78
+reason: 'Relecture de la PR #34354 (revue du 24/12 10:38Z) : seul le cote Rust bouge,
+  les cotes Python et C# sont inchanges. Deux cellules d''exercice du carnet Rust
+  accordaient mal enonce, stub et test : cellules 35/36 (exercice 1), la signature
+  devient Res<Option<(u32,u32,Vec<String>)>> dans l''enonce et le commentaire, et
+  le stub Option<(u32,u32,Vec<&str>)> devient Option<(u32,u32,Vec<String>)> puisque
+  le test compare a vec!["z".to_string()] ; cellule 46 (exercice 3), le stub Option<(bool,bool,i64,i64)>
+  devient Option<(bool,i64,i64)> comme l''enonce et le test. Le code execute change
+  : carnet Rust reexecute de bout en bout sur le kernel evcxr du siege, 18 cellules,
+  execution_count 1..18 sequentiels, 0 erreur. Sorties identiques a l''execution precedente
+  sauf la cellule 29, qui imprime des durees murales (cellule declaree ''durees en
+  presence seule'' dans rust_conformance.d/z3-03-tactics.yaml) ; aucune duree n''est
+  citee dans la prose. Conformite differentielle 15/15 OK, contrat Rust 0 finding,
+  enrich-quality 0 finding.'
+audit_kind: manual
