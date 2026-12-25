@@ -1,0 +1,18 @@
+bibliotheque: ortools
+cote: python
+cibles:
+  - type: crate
+    description: 'CP-SAT : ordonnancement et contraintes entières. Demande la bibliothèque OR-Tools sur
+      la machine : `ORTOOLS_PREFIX=/opt/ortools` et `RUSTFLAGS=''-Clink-arg=-lprotobuf''` sous WSL.'
+    crate: cp_sat
+    version: 0.4.1
+    amorce: :dep cp_sat = "0.4.1"
+    preuve: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Programmes linéaires et entiers.
+    crate: highs
+    version: 2.4.0
+    amorce: :dep highs = "2.4.0"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

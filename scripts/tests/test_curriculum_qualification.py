@@ -82,10 +82,11 @@ def test_manifeste_livre_est_valide():
 # admis individuellement ; leur qualification et la couverture de l'arbre
 # restent controlees par check_manifest, sans compteur global fige.
 _NLP_PILOT_SOURCES = frozenset({
-    'MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb',
-    'MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb',
-    'MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
     'MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb',
     'MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb',
@@ -95,8 +96,21 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb',
     'MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
+def _csharp_companion(path):
+    """Companion C# d'un carnet source Python.
+
+    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau C#
+    le remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
+    `NLP-02-...-CSharp`). Les sources sans suffixe gardent l'ajout simple.
+    """
+    stem = path.removesuffix(".ipynb")
+    if stem.endswith("-Python"):
+        stem = stem[: -len("-Python")]
+    return stem + "-CSharp.ipynb"
+
+
 _NLP_PILOT_COMPANIONS = frozenset(
-    path.removesuffix(".ipynb") + "-CSharp.ipynb" for path in _NLP_PILOT_SOURCES
+    _csharp_companion(path) for path in _NLP_PILOT_SOURCES
 )
 
 

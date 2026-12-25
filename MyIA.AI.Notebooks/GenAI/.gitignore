@@ -1,4 +1,7 @@
 .env
+# Rapports générés à la racine de la série (descendu de .gitignore racine, #34244 :
+# seuls les fichiers de racine ; les artefacts de données imbriqués restent visibles).
+/*_REPORT*.md
 # TTS generation artifacts
 Audio/04-Applications/tts_output_fishaudio/
 Audio/04-Applications/tts_output_kokoro/

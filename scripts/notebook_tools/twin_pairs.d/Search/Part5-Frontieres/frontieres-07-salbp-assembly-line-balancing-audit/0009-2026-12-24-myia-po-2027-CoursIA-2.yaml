@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA-2
+python_sha: efe88a00eb0879ddcb1814be924ef3a154e16bcd
+csharp_sha: ad437992f310bf8511c071a5072676d52d8de1d8
+content_python_sha: 6452e8325d5d79e4310568e50235f086beea0cf223fe94a9b4132aa60d614880
+content_csharp_sha: ea34e15a08559c0889d7d754e243193332106d44bece773ecff92e0a588a3943
+reason: decoupe murs 18703 Frontieres-07 (Python + C#), markdown seul
+audit_kind: manual

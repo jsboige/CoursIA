@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 65
-breakdown: root=51, PostTraining=12, gateway=2
-maturity: BETA=63, ALPHA=1, DRAFT=1
+pedagogical_count: 0
+breakdown: 
+maturity: 
 -->
 
 # Apprentissage par renforcement — apprendre à agir au fil des conséquences
@@ -65,7 +65,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | 08 | [RL-08-Dyna-Q-Planification-Python](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) · [Rust](RL-08-Dyna-Q-Planification-Rust.ipynb) | python3 / .net-csharp | Model-based : modèle tabulaire, Q-Learning, Dyna-Q/Dyna-Q+, Blocking Maze et rollouts ; jumeau C# BCL .NET 9 | 45-50 min | |
 | 09 | [RL-09-RL-Offline-Behavior-Cloning-Python](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) · [jumeau Rust](RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | python3 | RL offline : behavior cloning, erreur d'extrapolation du Q-learning naïf, contrainte de support (BCQ-lite), pont vers RLHF et DPO | 50-55 min | |
 | 10 | [RL-10-Reward-Shaping-Curriculum-Python](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) · [Rust](RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | python3 / .net-csharp | Récompense sparse : shaping potential-based (Ng et al. 1999) contre shaping naïf, curriculum par phases, et ce que le shaping enseigne du reward model appris | 45-50 min | |
-| 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
+| 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) · [jumeau Rust](RL-11-POMDP-Croyances-Rust.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
 | 12 | [RL-12-Distributional-RL-C51-Python](RL-12-Distributional-RL-C51-Python.ipynb) · [C#](RL-12-Distributional-RL-C51-CSharp.ipynb) | python3 / .net-csharp | RL distributionnel : C51 depuis zéro, distribution du retour sur support à atomes fixes, projection catégorielle de la cible de Bellman, politique sensible au risque (CVaR) ; jumeau C# BCL .NET, sans PyTorch | 50-55 min | |
 | 13 | [RL-13-Curiosite-RND-Python](RL-13-Curiosite-RND-Python.ipynb) · [C#](RL-13-Curiosite-RND-CSharp.ipynb) | python3 / .net-csharp | Exploration profonde par curiosité : Random Network Distillation, cible figée contre prédicteur, bonus de nouveauté, et le piège d'exploitation qu'elle fait sortir ; jumeau C# BCL .NET, sans paquet NuGet, contrôlé sur vingt graines | 35-40 min | |
 | 14 | [RL-14-RL-Hierarchique-Options-Python](RL-14-RL-Hierarchique-Options-Python.ipynb) · [jumeau Rust](RL-14-RL-Hierarchique-Options-Rust.ipynb) | python3 | Abstraction temporelle : options `(I, π, β)` de Sutton, Precup et Singh, gridworld à quatre pièces, crédit sur longue horizon, formalisme semi-MDP enseigné sur place | 50 min | |
@@ -102,6 +102,8 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 | 06e | [RL-06e-GRPO-Depuis-Zero-Python](RL-06e-GRPO-Depuis-Zero-Python.ipynb) | python3 | GRPO depuis zéro : avantage relatif intra-groupe sans critic, clip PPO et pénalité KL contre la référence, portefeuille synthétique multi-graines | 45-50 min |
 | 06f | [RL-06f-SAC-Reel-Comparaison-Python](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | python3 | SAC réel avec Stable-Baselines3 : même environnement Pendulum-v1 que le jouet RL-06d, trois graines, évaluation déterministe, et comparaison chiffrée des deux étages (paramètres appris, budget de pas, temps mural, reward final) | 30-35 min |
 
+La lignée de 06 continue vers la [sous-série PostTraining](PostTraining/README.md) (RLPT-00 → 04) : reward model, PPO-RLHF, GRPO, DPO — la transposition du policy gradient et de GRPO à l'alignement des modèles de langage, dès ce palier.
+
 #### Autour de 07
 
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée |
@@ -124,7 +126,7 @@ Sur une petite grille dont on connaît les transitions, calculez cette valeur pa
 
 La [passerelle de programmation dynamique](gateway/README.md) permet de s’arrêter à cette étape. Reprenez la grille incertaine avec l’[itération de la valeur](gateway/mdp-value-iteration-service.ipynb), puis avec l’[itération de la politique](gateway/mdp-policy-iteration-service.ipynb). La première améliore les valeurs avant de choisir une direction, la seconde évalue une conduite fixée avant de la modifier. Pour comparer les résultats, lisez `converged` et la tolérance d’évaluation. Un appel de service peut avoir réussi alors que le calcul a atteint son plafond d’itérations.
 
-Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) mettent au premier plan la référence utilisée pour juger une action. Le [comparatif à graines appariées](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) sur CartPole donne l’avantage à PPO lorsque le signal est distribué au fil de l’épisode. Le classement s’inverse dans le protocole à récompense différée. Avant de transposer ce résultat aux modèles de langage, refaites le schéma temporel du signal. Que sait l’agent à chaque pas et avec quelles autres trajectoires compare-t-il la sienne ?
+Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) mettent au premier plan la référence utilisée pour juger une action. Le [comparatif à graines appariées](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) sur CartPole donne l’avantage à PPO lorsque le signal est distribué au fil de l’épisode. Le classement s’inverse dans le protocole à récompense différée. À épisodes égaux, PPO reçoit toutefois environ deux fois plus de pas, et l’inversion vaut contre le réglage de PPO utilisé (γ = 0,99, λ = 0,95) : la cause des écarts n’est pas isolée. Avant de transposer ce résultat aux modèles de langage, refaites le schéma temporel du signal. Que sait l’agent à chaque pas et avec quelles autres trajectoires compare-t-il la sienne ?
 
 ## Contenu détaillé du parcours principal
 
@@ -350,12 +352,12 @@ Le [jumeau C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) utilise la BCL sans pack
 | Motivation intrinsèque | Bonus de nouveauté $r = r^e + \beta\,r^i$, exploration dirigée vers l'inexploré |
 | Mécanisme RND | Cible aléatoire figée + prédicteur entraîné ; erreur de prédiction = nouveauté (Burda et al. 2018) |
 | Partie A - détecteur de nouveauté | Jouet 2D, carte de nouveauté, ratio inconnu/visité ~1969x |
-| Partie B - piège d'exploitation | Chaîne MDP : epsilon-greedy plafonne sur le piège (~0.10), RND atteint la grande récompense (~0.96) |
+| Partie B - piège d'exploitation | Chaîne MDP : epsilon-greedy plafonne sur le piège (~0.10), RND atteint la grande récompense (~0.96) sur la graine 0 ; sur dix graines, RND réussit sept fois, epsilon-greedy aucune |
 | Comparaison | RND vs comptage tabulaire / pseudo-comptage / ICM, problème de la noisy-TV, réglage du taux du prédicteur |
 | Exercices | Effet de beta, normalisation du bonus intrinsèque (Welford), limites de la curiosité (longueur de chaîne) |
 
 <p align="center"><img src="assets/readme/rl13-curiosity.png" width="640" alt="RND (Random Network Distillation) sur chaîne MDP-piège : à gauche, récompense extrinsèque lissée par épisode — epsilon-greedy bloqué sur le piège (~0.10), RND atteint la grande récompense (~0.96) vers l'épisode 200 ; à droite, histogramme des visites d'états — epsilon-greedy concentré sur l'état 0 (~63%), RND réparti sur toute la chaîne (états 0 à 16)."></p>
-<p align="center"><em>Sortie d'exécution du notebook 13 — exploration par curiosité sur le benchmark chaîne-piège (Burda et al. 2018) : RND atteint la grande récompense distale là où epsilon-greedy plafonne sur l'appât proximal. Le ratio inconnu/visité initial (~1969x) chute à mesure que le prédicteur RND est entraîné.</em></p>
+<p align="center"><em>Sortie d'exécution du notebook 13 — exploration par curiosité sur le benchmark chaîne-piège (Burda et al. 2018) : sur la graine affichée (0), RND atteint la grande récompense distale là où epsilon-greedy plafonne sur l'appât proximal ; sur dix graines, RND réussit sept fois. Le ratio inconnu/visité initial (~1969x) chute à mesure que le prédicteur RND est entraîné.</em></p>
 
 
 ## Parcours de progression

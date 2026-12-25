@@ -169,17 +169,21 @@ def _lean_probe_timeout_s() -> float:
     the cost of a verdict decision with it. Read from
     ``$LEAN_PROBE_TIMEOUT_S`` at every call, same env-knob idiom and same
     fail-closed parsing as the build budget (unparsable, non-positive or
-    non-finite values fall back to the 600 s default).
+    non-finite values fall back to the default).
+
+    The default is 900 s, not the 600 s of a build (#31773): a cold probe of a
+    file importing Mathlib was measured at 577.6 s on 2026-12-12, 96 % of
+    600 s, and a probe cut by its budget refuses a proof that holds.
     """
     raw = os.getenv("LEAN_PROBE_TIMEOUT_S")
     if raw is None:
-        return 600.0
+        return 900.0
     try:
         val = float(raw)
     except ValueError:
-        return 600.0
+        return 900.0
     if not math.isfinite(val) or val <= 0:
-        return 600.0
+        return 900.0
     return val
 
 

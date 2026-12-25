@@ -11,7 +11,7 @@
         "Sudoku/Sudoku-01-Backtracking-Python.ipynb",
         "Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
-        "GenAI/Texte/01_OpenAI_Intro.ipynb"
+        "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb"
       ]
     },
     {
@@ -26,8 +26,8 @@
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
-        "NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
-        "NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+        "NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
+        "NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
         "Probas/PyMC/PyMC-01-Setup.ipynb",
         "ML/ML.Net/ML-01-Introduction-CSharp.ipynb"
       ]
@@ -39,13 +39,13 @@
         "licence"
       ],
       "notebooks": [
-        "GenAI/Texte/02_PromptEngineering.ipynb",
-        "GenAI/Texte/03_Structured_Outputs.ipynb",
-        "GenAI/Texte/04_Function_Calling.ipynb",
+        "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
+        "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
+        "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
-        "GenAI/Texte/10_LocalLlama.ipynb",
+        "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",

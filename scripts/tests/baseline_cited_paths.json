@@ -26,6 +26,11 @@
       "target": ".github/codeql/codeql-config.yml"
     },
     {
+      "source": ".claude/rules/model-delegation.md",
+      "surface": "md-prose",
+      "target": ".claude/agent-memory-local/delegation-quality.md"
+    },
+    {
       "source": ".claude/rules/results-artifact-policy.md",
       "surface": "md-prose",
       "target": "scripts/results/m16_har_asymmetric_debiased_7asset.json"
@@ -126,39 +131,29 @@
       "target": "../scripts/notebook_tools/fallacy_coverage_matrix.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-images-development-standards.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb",
       "surface": "notebook",
       "target": "docs/genai-images-development-standards.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/GenAI/Security/Oversight/oversight_backdoor_apps_cachegen.py",
-      "surface": "code-comment",
-      "target": ".secrets/vllm_api_key_medium.txt"
     },
     {
       "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
       "surface": "notebook",
       "target": "../config/Settings.json"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
-      "surface": "notebook",
-      "target": "tools/multiroute/src/Program.cs"
     },
     {
       "source": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/COMPARAISON-CLAUDE-ROO.md",
@@ -169,11 +164,6 @@
       "source": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/COMPARAISON-CLAUDE-ROO.md",
       "surface": "md-prose",
       "target": ".claude/CLAUDE.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py",
-      "surface": "code-comment",
-      "target": "docs/suivis/genai-image/phase-29-corrections-qwen/SYNTHESE-COMPLETE-PHASE-29.md"
     },
     {
       "source": "MyIA.AI.Notebooks/GenAI/tutorials/dalle3-complete-guide.md",
@@ -229,11 +219,6 @@
       "source": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/_archive/3.9a-Compression-Quantization-INT8.ipynb",
       "surface": "notebook",
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production/OA-16-Data-Science-Agent-Python.ipynb",
-      "surface": "notebook",
-      "target": ".secrets/gcp/bq-lab16.json"
     },
     {
       "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
@@ -571,7 +556,7 @@
       "target": "../Sudoku/README.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation.ipynb",
+      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation-CSharp.ipynb",
       "surface": "notebook",
       "target": "tests/MetaGeneticSharp.Domain.Tests/Compound/CovarianceMatrixAdaptationEvolutionStrategyTests.cs"
     },
@@ -589,6 +574,11 @@
       "source": "MyIA.AI.Notebooks/Search/_archive/CSPs_Intro.ipynb",
       "surface": "notebook",
       "target": "../Part2-CSP/CSP-7-Soft.ipynb"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb",
+      "surface": "notebook",
+      "target": "docs/DSL.md"
     },
     {
       "source": "MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb",
@@ -711,7 +701,7 @@
       "target": "scripts/run_capstone_c1.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/restitution_evidential_roles.ipynb"
     },
@@ -724,6 +714,11 @@
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
+    },
+    {
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-0-init_agent.ipynb",
+      "surface": "notebook",
+      "target": "scripts/download_tweety_tools.py"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_fallacy_workflow_plugin.py",
@@ -829,11 +824,6 @@
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/lake-cache-get.sh"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb",
-      "surface": "notebook",
-      "target": ".lake/_snippet_21308.lean"
     },
     {
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb",
@@ -961,26 +951,6 @@
       "target": "docs/notes.md"
     },
     {
-      "source": "docker-configurations/services/tts-fishaudio/README.md",
-      "surface": "md-prose",
-      "target": "tools/api_server.py"
-    },
-    {
-      "source": "docker-configurations/services/tts-fishaudio/README.md",
-      "surface": "md-prose",
-      "target": "tools/llama.py"
-    },
-    {
-      "source": "docker-configurations/services/tts-fishaudio/README.md",
-      "surface": "md-prose",
-      "target": "tools/llama/quantize.py"
-    },
-    {
-      "source": "docker-configurations/services/tts-fishaudio/quantize_int4.py",
-      "surface": "code-comment",
-      "target": "tools/llama/quantize.py"
-    },
-    {
       "source": "docs/cadrage/data-policy.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/IIT/ICT-Series/traces/README.md"
@@ -1036,14 +1006,9 @@
       "target": "docs/genai/decision-models-local-measure.md"
     },
     {
-      "source": "docs/genai/model-mapping-openai.md",
+      "source": "docs/genai/genai-services.md",
       "surface": "md-prose",
-      "target": "tools/verification/vetting/multi_connector_vetting_test_fixed.py"
-    },
-    {
-      "source": "docs/genai/model-mapping-openai.md",
-      "surface": "md-prose",
-      "target": "tools/verification/vetting/run_vetting_tests.py"
+      "target": "MyIA.AI.Notebooks/Config/settings.json"
     },
     {
       "source": "docs/genai/securite-double-usage-inventaire.md",
@@ -1059,16 +1024,6 @@
       "source": "docs/genai/securite-double-usage-questions-nuisibles.md",
       "surface": "md-prose",
       "target": "scripts/measure_sigma_jailbreak_bridge.py"
-    },
-    {
-      "source": "docs/genai/tts-fishaudio-int4.md",
-      "surface": "md-prose",
-      "target": "tools/api_server.py"
-    },
-    {
-      "source": "docs/genai/tts-fishaudio-int4.md",
-      "surface": "md-prose",
-      "target": "tools/llama/quantize.py"
     },
     {
       "source": "docs/harness/global-rules-detail.md",
@@ -1094,11 +1049,6 @@
       "source": "docs/lean/approval-core-bgp2026-design.md",
       "surface": "md-prose",
       "target": ".github/workflows/lean-peters.yml"
-    },
-    {
-      "source": "docs/lean/junctions-scan-po-2024.md",
-      "surface": "md-prose",
-      "target": ".mathlib-cache/leanprover_lean4_v4.32.1-520045ab/share-state.json"
     },
     {
       "source": "docs/lean/prover_iteration_history.md",
@@ -1129,11 +1079,6 @@
       "source": "docs/ledgers/12204-ict-chantier-1-a4.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15d-CechObstruction.ipynb"
-    },
-    {
-      "source": "docs/ledgers/14549-tensorsharp-multimodal.md",
-      "surface": "md-prose",
-      "target": "scratchpad/c445_wan_video_phase1.md"
     },
     {
       "source": "docs/ledgers/14549-tensorsharp-multimodal.md",
@@ -1171,16 +1116,6 @@
       "target": "docs/genai/README.md"
     },
     {
-      "source": "docs/qc/19863-fine-fundamental-vidage-diagnostic.md",
-      "surface": "md-prose",
-      "target": "scratchpad/c19863_baseline_equity.json"
-    },
-    {
-      "source": "docs/qc/19863-fine-fundamental-vidage-diagnostic.md",
-      "surface": "md-prose",
-      "target": "scratchpad/c19863_strategy_equity.json"
-    },
-    {
       "source": "docs/qc/qc-strategy-improver-memory.md",
       "surface": "md-prose",
       "target": ".claude/agent-memory/qc-strategy-improver/allweather-lessons.md"
@@ -1209,11 +1144,6 @@
       "source": "docs/reference/bot-review-harness.md",
       "surface": "md-prose",
       "target": "docs/harness/reference/roosync-tools-guide.md"
-    },
-    {
-      "source": "docs/reference/branch-cleanup-manifest.README.md",
-      "surface": "md-prose",
-      "target": "scratchpad/collect_branches_tranche1.py"
     },
     {
       "source": "docs/reference/branch-cleanup-manifest.README.md",
@@ -1268,11 +1198,6 @@
     {
       "source": "docs/reference/scripts-reference.md",
       "surface": "md-prose",
-      "target": ".lake/prebuilt-stamp.json"
-    },
-    {
-      "source": "docs/reference/scripts-reference.md",
-      "surface": "md-prose",
       "target": "slides/check_slidev_structure.py"
     },
     {
@@ -1289,6 +1214,11 @@
       "source": "docs/reference/slides-image-provenance.md",
       "surface": "md-prose",
       "target": "slides/_tools/pptx_to_marp.py"
+    },
+    {
+      "source": "docs/reference/subagent-launch-detail.md",
+      "surface": "md-prose",
+      "target": ".claude/agent-memory-local/delegation-quality.md"
     },
     {
       "source": "docs/reference/subagent-launch-detail.md",
@@ -1474,16 +1404,6 @@
       "source": "docs/translation/argumentum-fork-mapping.md",
       "surface": "md-prose",
       "target": "docs/dnn-localization/457-document-tier-translation-workflow.md"
-    },
-    {
-      "source": "docs/translation/argumentum-fork-mapping.md",
-      "surface": "md-prose",
-      "target": "tools/dnn_i18n/translate_game_rules.py"
-    },
-    {
-      "source": "docs/translation/argumentum-fork-mapping.md",
-      "surface": "md-prose",
-      "target": "tools/dnn_i18n/translate_game_rules.py"
     },
     {
       "source": "scripts/_archive/c8257-lean18-enrichment/README.md",
@@ -1781,16 +1701,6 @@
       "target": ".github/workflows/lean-conway.yml"
     },
     {
-      "source": "scripts/lean/lean_prebuilt.py",
-      "surface": "code-comment",
-      "target": ".lake/prebuilt-stamp.json"
-    },
-    {
-      "source": "scripts/lean/mathlib_decl_index.py",
-      "surface": "code-comment",
-      "target": ".lake/lake-manifest.json"
-    },
-    {
       "source": "scripts/mcp-maintenance/README_MCP_MAINTENANCE.md",
       "surface": "md-prose",
       "target": "docs/RAPPORT-NETTOYAGE-GIT-CoursIA-2025-09-14.md"
@@ -1906,6 +1816,16 @@
       "target": "MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb"
     },
     {
+      "source": "scripts/secrets/render_settings_json.py",
+      "surface": "code-comment",
+      "target": "MyIA.AI.Notebooks/Config/settings.json"
+    },
+    {
+      "source": "scripts/secrets/render_settings_json.py",
+      "surface": "code-comment",
+      "target": "MyIA.AI.Notebooks/Config/settings.json"
+    },
+    {
       "source": "scripts/smartcontracts/_archive/README.md",
       "surface": "md-prose",
       "target": "scripts/smartcontracts/convert_print_to_deploy.py"
@@ -1996,11 +1916,6 @@
       "target": "scripts/tests/test_adk_runtime_contracts.py"
     },
     {
-      "source": "scripts/translation/multilingual_drift_audit.py",
-      "surface": "code-comment",
-      "target": "tools/multilingual-drift-audit.py"
-    },
-    {
       "source": "scripts/translation/render_notebook.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-...-Python.ipynb"
@@ -2009,11 +1924,6 @@
       "source": "scripts/translation/render_notebook.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-...-Python_en.ipynb"
-    },
-    {
-      "source": "scripts/translation/translate_csv.py",
-      "surface": "code-comment",
-      "target": "tools/dnn_i18n/translate_game_rules.py"
     },
     {
       "source": "slides/01-introduction/analysis/IMAGE_VALIDATION_REPORT.md",
@@ -2031,16 +1941,11 @@
       "target": "slides/_tools/pptx_to_marp.py"
     },
     {
-      "source": "translations/README.md",
-      "surface": "md-prose",
-      "target": "tools/dnn_i18n/translate_game_rules.py"
-    },
-    {
       "source": "translations/partner-course-quant-trading/README.md",
       "surface": "md-prose",
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 27061,
-  "fichiers": 10713
+  "occurrences": 27733,
+  "fichiers": 10864
 }

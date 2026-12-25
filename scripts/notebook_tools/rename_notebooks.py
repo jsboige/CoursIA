@@ -161,6 +161,8 @@ from rename_notebooks_plan import (  # noqa: E402
     target_violation,
 )
 
+from rename_notebooks_labels import _RENAME_DOC_CONTEXT, relabel_twin_links  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Surfaces exclues de la reecriture (I4) et histoire du geste
 # ---------------------------------------------------------------------------
@@ -568,28 +570,6 @@ def load_mapping(src: str, repo: Path | None = None) -> list[tuple[str, str]]:
 # Application des reecritures (I1 : au texte, garde structurelle apres coup)
 # ---------------------------------------------------------------------------
 
-#: Contexte de DOCUMENTATION d'un renommage (D2, #24807) : la forme ancienne
-#: est le membre GAUCHE d'une expression de transformation. La reecrire ferait
-#: `nouveau -> nouveau` et detruirait la phrase qui documente le geste
-#: (mesure : PARITY-INVENTORY.md, 21 remplacements, `X -> Y` devenus `Y -> Y`).
-#:
-#: L'EXTENSION de carnet peut s'interposer entre la forme citee et le
-#: marqueur : la forme citee est le plus souvent la TIGNE, sans extension, et le
-#: texte continue par `.ipynb devient ...` (#28323). Sans cette tolerance, la
-#: garde lisait `.ipynb` la ou elle attendait le marqueur, ne reconnaittait pas
-#: `devient`, et la ligne d'historique du registre devenait
-#: `Y-CSharp.ipynb devient Y-CSharp.ipynb` -- une tautologie qui FAUSSAIT
-#: l'historique du renommage.
-#:
-#: Seule l'extension `.ipynb` est toleree : c'est la seule extension que le
-#: pilote renomme. Un `.rst` ou un `.py` qui suivrait la forme n'ouvre aucun
-#: contexte de documentation et reste un referent a reecrire.
-_RENAME_DOC_CONTEXT = re.compile(
-    r"\s*(?:\.ipynb)?\s*(?:->|=>|→|⟶|devient\b|renomm[ée]e?\s+en\b)",
-    re.IGNORECASE,
-)
-
-
 def _doc_preserving_repl(new: str, source: str,
                          applied: list[int]) -> "callable":
     """Fonction de remplacement qui garde la forme ancienne lorsqu'elle est
@@ -621,8 +601,11 @@ def rewrite_file(p: Path, forms_list: list[RefForms]) -> int:
     """
     raw = p.read_text(encoding="utf-8")
     edited = raw
-    total = 0
-    for _f, pat, _old, new in build_patterns(forms_list):
+    patterns = build_patterns(forms_list)
+    # #32047 point 5 : d'abord les libelles, dont le nom nu suit la CIBLE du
+    # lien ; les motifs lui donneraient le nom du jumeau Python.
+    edited, total = relabel_twin_links(edited, patterns)
+    for _f, pat, _old, new in patterns:
         applied = [0]
         edited = pat.sub(_doc_preserving_repl(new, edited, applied), edited)
         total += applied[0]

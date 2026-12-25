@@ -1,11 +1,6 @@
-# Trace output dirs (per-session JSON + OTel JSONL spans). Reproducible from re-runs.
-traces/
-prover/baselines/traces/
-
-# Local ProofKnowledgeBase JSON (cross-session pattern memory).
-# Tracking would create constant noise on every successful prove; the JSON is
-# meant to grow per-machine. Re-create empty by running the prover once.
-prover/proof_knowledge.json
+# Trace output dirs and ProofKnowledgeBase : evidence of the prover, tracked
+# (#34244, type 1 — the three rules above were removed, not negated, because
+# git does not descend into an excluded directory to honour a negation).
 
 # Python bytecode + venv artefacts
 __pycache__/

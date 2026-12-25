@@ -32,7 +32,7 @@ Un algorithme compris sur un exemple jouet n'est pas encore un algorithme maîtr
 |----------|----------|
 | `ModuleNotFoundError: minizinc` | `pip install minizinc` — nécessaire pour App-5 (Timetabling) et App-8 (MiniZinc). Requiert aussi l'installation du solver MiniZinc |
 | `ModuleNotFoundError: optuna` | `pip install optuna` — nécessaire pour App-18 (Hyperparameter Tuning) |
-| `ModuleNotFoundError: rustuna` | `pip install rustuna` — nécessaire pour App-18c (Rustuna vs Optuna) ; statut expérimental, wheel `win_amd64`/`manylinux` cp311-abi3 |
+| `ModuleNotFoundError: rustuna` | `pip install rustuna==0.3.1` — nécessaire pour App-18c (Rustuna vs Optuna) ; version épinglée (le défaut de `best_trial` de la 0.1.0 est corrigé en 0.3.1), wheel `win_amd64`/`manylinux` cp311-abi3 |
 | `ModuleNotFoundError: pbefs` | PBeFS n'est **pas publié sur PyPI** : `pip install "pbefs @ git+https://github.com/dmeoli/PBeFS@fffa2f3d6c3afdea83af341e0f2673a8ee0a2d40"` — exige un compilateur C++20 ; sous Windows, ce commit ne compile pas avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée) : passer par WSL/Linux — nécessaire pour App-27 |
 | `ModuleNotFoundError: pygad` | `pip install pygad` — nécessaire pour App-9/10 (EdgeDetection, Portfolio) |
 | App-9-CSharp/10-CSharp (.NET) : kernel non disponible | Installer .NET Interactive : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
@@ -151,7 +151,7 @@ Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/RE
 |---|----------|--------------------|--------|------------------|
 | 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | — |
 | 2 | [App-26-15Puzzle-Admissible-Astar-Python](App-26-15Puzzle-Admissible-Astar-Python.ipynb) — jumeau [C#](App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) · [Rust](App-26-15Puzzle-Admissible-Astar-Rust.ipynb) | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan contre linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal. Le jumeau C# refait l'espace d'états en .NET avec l'état encodé dans un `ulong` (4 bits par case, parité #4956) | Licence | — |
-| 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed-Python` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 ; section 9 : HDA\* parallèle contre l'A\* séquentiel (optimalité conservée, prix de la communication mesuré) | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) |
+| 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed-Python` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 ; section 9 : HDA\* parallèle contre l'A\* séquentiel (optimalité conservée, prix de la communication mesuré) | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) · témoin séquentiel [#31474](https://github.com/jsboige/CoursIA/issues/31474) |
 
 ## Approfondissements
 
@@ -163,7 +163,7 @@ L'[extension de validité statistique](App-02-GraphColoring-Statistical-Validity
 
 ### Autour de 5 — HyperparameterTuning
 
-Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (bug `best_trial` mesuré). Prérequis en plus : `rustuna` (statut expérimental).
+Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (défaut de `best_trial` de la 0.1.0, corrigé en 0.3.1). Prérequis en plus : `rustuna==0.3.1`.
 
 ---
 

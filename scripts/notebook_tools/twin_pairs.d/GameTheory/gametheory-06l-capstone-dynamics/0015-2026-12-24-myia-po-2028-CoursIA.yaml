@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 23e015bb34694f130b74a64dab9f4d5594af72d1
+csharp_sha: 06fc487e16d9cc1928e00d86e260afa14dcb5b5e
+content_python_sha: a8a0b46ad7f15907e2c8e97ccfe9f335debb74d701e42017c1485c6dcf390ca7
+content_csharp_sha: f39ca89213a24793de71ea3ea750cc009930aadbd0aa36e1e12fefd868d6057e
+reason: 'Fusion de main : cellule 0 markdown des deux carnets reprise depuis main
+  avec seul remplacement du nom du lac ; autres cellules, sorties et métadonnées conservées
+  à l’identique de la branche, vérifiées par comparaison JSON.'
+audit_kind: manual

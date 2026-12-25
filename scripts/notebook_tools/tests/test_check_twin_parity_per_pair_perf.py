@@ -303,6 +303,15 @@ def test_new_pair_on_branch_no_misleading_legacy_exit(tmp_path, capsys):
     _commit(repo, cs_rel, _nb(source=["// New cs\n"]), "new cs")
     _make_pair_yaml(pairs_dir, "Pair-new", py_rel, cs_rel,
                     ctp._git_blob_sha(repo, py_rel), ctp._git_blob_sha(repo, cs_rel))
+    # Une entree nouvelle nomme ses moteurs (#34219), sans quoi elle est refusee.
+    entry = pairs_dir / f"{ctp._slug('Pair-new')}.yaml"
+    with entry.open("a", encoding="utf-8") as fh:
+        fh.write(
+            "engines:\n"
+            "  python: {engine: code du carnet, entry: cellule 1}\n"
+            "  csharp: {engine: code du carnet, entry: cellule 1}\n"
+            "implementation_independence: independent-rewrite\n"
+        )
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
     subprocess.run(["git", "commit", "-qm", "new pair"], cwd=repo,
                    check=True, capture_output=True)

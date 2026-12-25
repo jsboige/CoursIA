@@ -178,7 +178,7 @@ class: nb-map nb-k92
   - Proposition élémentaire construites par assignation
     - E.g. Temps = ensoleillé, Carie = faux (¬Carie)
   - Proposition complexe formée par élémentaires + connecteurs logiques
-    - E.g. Temps = ensoleillé ∧ Carie = faux
+    - E.g. Temps = ensoleillé ∨ Carie = faux
 - **Evènement atomique: spécification complète de l'état incertain**
   - Ex pour 2 variables aléatoires: Carie = false ∧ MalDeDent = true
   - Mutuellement exclusifs et exhaustifs
@@ -245,7 +245,8 @@ class: fig
 <TeachingStep placement="below" size="lg" class="fig-full">
 
 - Pour une variable continue, $P(X = x) = 0$ : on raisonne avec une **densité** $p(x)$, et $P(a \le X \le b) = \int_a^b p(x)\,dx$.
-- **Uniforme** sur $[18, 26]$ (à gauche) : densité constante $1/8 = 0{,}125$, d’intégrale 1. **Gaussienne** (à droite) : $p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/2\sigma^2}$.
+- **Uniforme** sur $[18, 26]$ (à gauche) : densité constante $1/8 = 0{,}125$, d’intégrale 1. Écrire $p(20{,}5) = 0{,}125$ signifie : $\displaystyle\lim_{dx \to 0} \frac{P(20{,}5 \le X \le 20{,}5 + dx)}{dx} = 0{,}125$.
+- **Gaussienne** (à droite) : $p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/2\sigma^2}$. **Théorème central limite** : la somme d’un grand nombre de variables indépendantes, de même loi et de variance finie, suit à peu près une loi normale.
 
 <template #visual>
 <div class="fig-row">
@@ -849,15 +850,19 @@ class: fig
 
 # Inférence exacte dans les réseaux bayésiens
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
-
-- **Énumération** : sommer la conjointe factorisée sur les variables cachées. **Élimination de variables** : ranger chaque somme au plus près des facteurs qui en dépendent, et ne calculer chaque facteur qu’une fois.
+- **Énumération** : sommer la conjointe factorisée. **Élimination de variables** : ranger chaque somme au plus près des facteurs qui en dépendent, et ne calculer chaque facteur qu’une fois.
 
 $$
 \mathbf P(B \mid j, m) = \alpha\,\underbrace{\mathbf P(B)}_{f_1(B)} \sum_e \underbrace{P(e)}_{f_2(E)} \sum_a \underbrace{\mathbf P(a \mid B, e)}_{f_3(A,B,E)}\,\underbrace{P(j \mid a)}_{f_4(A)}\,\underbrace{P(m \mid a)}_{f_5(A)}
 $$
 
-- **Clustering** (figure) : fusionner des nœuds en méga-nœuds (Sprinkler + Rain) pour obtenir un polyarbre, où l’inférence est linéaire.
+- Une variable qui n’est ancêtre ni de la requête ni d’une observation se retire d’emblée.
+
+<TeachingStep placement="end" size="lg">
+
+- L’**ordre** d’élimination fixe la taille du plus grand facteur.
+- **Complexité** : linéaire dans un polyarbre ; sinon #P-difficile, au pire exponentielle.
+- **Clustering** (figure) : un méga-nœud Sprinkler + Rain rend un polyarbre ; $n$ requêtes : $O(n)$ au lieu de $O(n^2)$.
 
 <template #visual>
 <img src="./images/img_029.png" alt="Réseau Cloudy, Sprinkler, Rain, WetGrass, puis sa version regroupée avec le méga-nœud Spr+Rain" />
@@ -872,9 +877,10 @@ layout: default
 # Inférence approchée dans les réseaux bayésiens
 
 - **Échantillonnage a priori** : tirer chaque variable dans l’ordre topologique selon sa CPT ; la fréquence d’un événement estime sa probabilité.
-- **Échantillonnage par rejet** : jeter les échantillons incompatibles avec l’observation — un gaspillage quand l’observation est rare.
-- **Pondération par vraisemblance** : fixer les variables observées et pondérer chaque échantillon par la vraisemblance de l’observation, $w(\mathbf z, \mathbf e) = \prod_{i=1}^{m} P(e_i \mid \text{parents}(E_i))$.
-- **MCMC (Gibbs, Metropolis-Hastings)** : une marche aléatoire dans l’espace des états ; Gibbs retire chaque variable non observée sachant sa couverture de Markov. La chaîne converge vers la loi cible $\pi$ grâce à l’**équilibre détaillé** : $\pi(\mathbf x)\,q(\mathbf x \to \mathbf x') = \pi(\mathbf x')\,q(\mathbf x' \to \mathbf x)$.
+- **Échantillonnage par rejet** : jeter les échantillons incompatibles avec l’observation — un gaspillage si elle est rare. L’erreur décroît en $1/\sqrt n$, pour $n$ échantillons **gardés**.
+- **Pondération par vraisemblance** : fixer les variables observées et pondérer par $w = \prod_i P(e_i \mid \text{parents}(E_i))$ ; consistante, mais presque tous les poids s’effondrent quand les observations se multiplient.
+- **MCMC (Gibbs, Metropolis-Hastings)** : une marche aléatoire dans l’espace des états, comme le recuit simulé ou WalkSAT ; Gibbs retire chaque variable non observée sachant sa couverture de Markov. La chaîne converge vers la loi cible $\pi$ grâce à l’**équilibre détaillé** : $\pi(\mathbf x)\,q(\mathbf x \to \mathbf x') = \pi(\mathbf x')\,q(\mathbf x' \to \mathbf x)$.
+- **Autres méthodes** : les méthodes **[variationnelles](https://fabiandablander.com/r/Variational-Inference.html)** optimisent une version simplifiée du problème ; la **[propagation bouclée](https://en.wikipedia.org/wiki/Belief_propagation)** étend les messages du polyarbre aux réseaux à cycles, sans garantie de convergence (décodage des turbocodes).
 
 <p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">Probas-MCMC-Echantillonnage-Metropolis-Python</a> (Metropolis-Hastings et Gibbs codés à la main, diagnostics) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">version C#</a>.</p>
 
@@ -1101,7 +1107,7 @@ class: fig
 - **Attention** : ici, les nœuds sont des **valeurs** de la variable, pas des variables comme dans un réseau bayésien.
 
 <template #visual>
-<img src="./images/img_036.png" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
+<img src="./images/fig_chaine_markov_soleil_pluie.svg" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
 </template>
 
 </TeachingStep>
@@ -1183,7 +1189,7 @@ class: fig
 - **Idée** : propager la distribution d’un instant au suivant, au lieu d’énumérer les séquences.
 
 $$
-P(x_t) = \sum_{x_{t-1}} P(x_t \mid x_{t-1})\,P(x_{t-1})
+P(x_1)\ \text{connue} \qquad P(x_t) = \sum_{x_{t-1}} P(x_{t-1}, x_t) = \sum_{x_{t-1}} P(x_t \mid x_{t-1})\,P(x_{t-1})
 $$
 
 - Chaque pas coûte $O(|X|^2)$ ; le calcul de $P(X_t)$ devient linéaire en $t$.
@@ -1269,7 +1275,7 @@ class: fig
 
 - **PageRank** : chaque page est un état ; la distribution initiale est uniforme.
 - **Transitions** : avec la probabilité $c$, saut vers une page au hasard (pointillés) ; avec $1 - c$, suivre un lien sortant au hasard (traits pleins).
-- **Distribution stationnaire** : on passe plus de temps sur les pages très accessibles ; le classement résiste assez bien au spam de liens.
+- **Distribution stationnaire** : on passe plus de temps sur les pages très accessibles (p. ex. la page de téléchargement d’un lecteur PDF, citée partout) ; le classement résiste assez bien au spam de liens.
 - **Google 1.0** classait les pages contenant les mots-clés par PageRank décroissant. Les moteurs actuels combinent l’analyse de liens avec bien d’autres signaux.
 
 <template #visual>
@@ -1394,9 +1400,9 @@ class: fig
 
 <template #visual>
 <div class="fusion-images">
-<img v-click.hide="1" src="./images/img_054.png" alt="HMM : l'état présent sépare les états passés des états futurs" />
-<img v-click="[1, 2]" src="./images/img_055.png" alt="HMM : l'observation courante ne dépend que de l'état courant" />
-<img v-click="2" src="./images/img_056.png" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+<img v-click.hide="2" src="./images/fig_hmm_passe_futur.svg" alt="HMM : l'état présent sépare les états passés des états futurs" />
+<img v-click="[2, 3]" src="./images/fig_hmm_observation_courante.svg" alt="HMM : l'observation courante ne dépend que de l'état courant" />
+<img v-click="3" src="./images/fig_hmm_quiz.svg" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
 </div>
 </template>
 
@@ -1654,9 +1660,11 @@ $$
 \mu_{t+1} = \frac{(\sigma_t^2 + \sigma_x^2)\,z_{t+1} + \sigma_z^2\,\mu_t}{\sigma_t^2 + \sigma_x^2 + \sigma_z^2} \qquad \sigma_{t+1}^2 = \frac{(\sigma_t^2 + \sigma_x^2)\,\sigma_z^2}{\sigma_t^2 + \sigma_x^2 + \sigma_z^2}
 $$
 
-- En dimension $n$, la même chose avec la gaussienne multivariée $\mathcal N(\boldsymbol\mu, \Sigma)$.
+- En dimension $n$ : idem avec la gaussienne $\mathcal N(\boldsymbol\mu, \Sigma)$.
 - **Limite** : une seule bosse. L’oiseau qui file vers l’arbre l’évitera par la gauche ou par la droite — une loi bimodale qu’un filtre de Kalman ne représente pas.
-- **Applications** : navigation GPS, suivi de véhicules, robotique mobile, traitement du signal.
+- **Au-delà** : le filtre **étendu** linéarise un modèle non linéaire autour de l’estimation courante ; des filtres **commutés** suivent chaque hypothèse en parallèle, pondérés par leur vraisemblance.
+- **Lissage** : relire toute la série donne une trajectoire plus régulière, sauf aux extrémités.
+- **Applications** : radar, GPS, particules, robotique, météo, économie.
 
 <template #visual>
 <img src="./images/img_072.png" alt="Un oiseau vole vers un arbre : prédiction gaussienne unimodale contre loi bimodale (contourner par la gauche ou la droite)" />
@@ -1790,15 +1798,15 @@ layout: section
 # Programmation probabiliste
 
 - **Principales librairies**
-  - Infer.Net (C# / .NET)
-  - Pyro (Python / PyTorch)
-  - Tensorflow Probability (Python / TensorFlow)
-  - PyMC (Python / Aesara, Jax)
-  - Stan (C++ / Wrappers)
+  - [Infer.Net](https://dotnet.github.io/infer/default.html) (C# / .NET)
+  - [Pyro](https://pyro.ai/) (Python / PyTorch)
+  - [Tensorflow Probability](https://www.tensorflow.org/probability?hl=fr) (Python / TensorFlow)
+  - [PyMC](https://www.pymc.io/) (Python / Aesara, Jax)
+  - [Stan](https://mc-stan.org/) (C++ / Wrappers)
 - **Tutoriels Infer.Net**
-  - Prise en main (en français)
-  - Tutoriels (en anglais)
-  - Guide utilisateur
+  - [Prise en main](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) (en français)
+  - [Tutoriels et exemples](https://dotnet.github.io/infer/userguide/Infer.NET%20tutorials%20and%20examples.html) (en anglais)
+  - [Guide utilisateur](https://dotnet.github.io/infer/userguide/)
 
 <p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (Infer.NET prise en main) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (PyMC) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb" target="_blank" rel="noopener">Pyro_RSA_Hyperbole</a> (Pyro, bases bayésiennes).</p>
 
@@ -1857,6 +1865,7 @@ EU(a \mid \mathbf e) = \sum_{s'} P(\text{Result}(a) = s' \mid a, \mathbf e)\,U(s
 $$
 
 - **Principe MEU** (*maximum expected utility*) : un agent rationnel maximise l’utilité espérée.
+- **Malédiction de l’optimiseur** : retenir l’action la mieux notée, c’est souvent retenir l’estimation la plus optimiste ; on s’en protège en modélisant l’erreur d’estimation.
 - **Préférences entre loteries** $L = [p_1, S_1 ; p_2, S_2 ; \dots ; p_n, S_n]$ : on note $A \succ B$ (préférence), $A \sim B$ (indifférence).
 - **Décision simple** : problèmes épisodiques, une seule décision à prendre.
 
@@ -1889,7 +1898,8 @@ $$
 U([p_1, S_1 ; \dots ; p_n, S_n]) = \sum_i p_i\,U(S_i)
 $$
 
-- $U$ n’est définie qu’à une transformation affine positive près : $U'(S) = a\,U(S) + b$ avec $a > 0$ décrit le même comportement.
+- $U$ n’est définie qu’à une transformation affine positive près : $U'(S) = a\,U(S) + b$ avec $a > 0$ décrit le même comportement. On fixe donc l’échelle : $u_\bot = 0$ pour le pire résultat, $u_\top = 1$ pour le meilleur.
+- **Calibrage** : l’utilité de $S$ est la probabilité $p$ qui rend l’agent indifférent entre $S$ et la loterie $[p, \text{meilleur} ; 1-p, \text{pire}]$. Pour la sécurité, deux unités servent d’étalon : le **micromort** (une chance sur un million de mourir) et la **QALY** (une année de vie en bonne santé).
 - **Utilité monétaire** : l’utilité de l’argent n’est pas linéaire. L’**équivalent certain** d’une loterie est la somme sûre jugée équivalente ; la **prime de risque** est l’écart entre la valeur monétaire espérée et l’équivalent certain — ce que l’assuré accepte de payer en plus.
 
 ---
@@ -1909,6 +1919,7 @@ $$
 $$
 
 - Alors $S_1$ est préférée à $S_2$ pour **toute** utilité croissante : on décide sans connaître $U$.
+- **L’humain s’écarte de ce modèle** : effet de certitude, aversion à l’ambiguïté, cadrage, ancrage, oubli du retour à la moyenne.
 
 <template #visual>
 <div class="fig-stack">
@@ -1956,6 +1967,7 @@ class: fig
   - nœud d’**utilité** (losange) : fonction de ses parents.
 - **Exemple** (figure) : le site d’un aéroport influe sur les morts, le bruit et le coût, eux-mêmes soumis au trafic, aux litiges et à la construction.
 - **Évaluation** : fixer l’évidence ; pour chaque valeur de la décision, calculer la loi a posteriori des parents de l’utilité, puis l’utilité espérée ; retenir la meilleure action.
+- **Forme simplifiée** : sans les nœuds de résultat, l’utilité dépend directement de l’état courant et de l’action ; c’est une fonction action-utilité, ou **fonction Q**.
 
 <template #visual>
 <img src="./images/img_090.png" alt="Réseau de décision du site d'aéroport : AirportSite, AirTraffic, Litigation, Construction, Deaths, Noise, Cost et utilité U" />
@@ -1985,7 +1997,7 @@ $$
 VPI_{\mathbf e}(E_j) = \Big(\sum_k P(E_j = e_{jk} \mid \mathbf e)\,EU(\alpha_{e_{jk}} \mid \mathbf e, E_j = e_{jk})\Big) - EU(\alpha \mid \mathbf e)
 $$
 
-- Toujours $\ge 0$ en espérance ; nulle si l’information ne peut pas changer la décision.
+- Toujours $\ge 0$ en espérance ; nulle si l’information ne peut pas changer la décision. **Pas additive** : $VPI(E_j, E_k) = VPI(E_j) + VPI(E_k \mid E_j)$, qui diffère en général de $VPI(E_j) + VPI(E_k)$.
 
 ---
 layout: default
@@ -1997,7 +2009,8 @@ class: fig
 <TeachingStep placement="below" size="lg" class="fig-xl">
 
 - Avant d’agir, l’agent demande l’observation $E_j$ qui maximise $VPI(E_j)/\text{Cost}(E_j)$, si sa VPI dépasse son coût ; sinon, il agit.
-- **Agent myope** : il évalue chaque observation isolément, comme si c’était la dernière, et peut manquer une combinaison d’observations qui, ensemble, changeraient la décision.
+- **Agent myope** : il évalue chaque observation isolément, comme si c’était la dernière, et peut manquer une combinaison d’observations qui, ensemble, changeraient la décision. En pratique, un humain fixe souvent le plan d’examens.
+- **Chasse au trésor** : chaque lieu $i$ a sa probabilité $P(i)$ et son coût de fouille $C(i)$, indépendants ; l’ordre idéal fouille d’abord les lieux où $P(i)/C(i)$ est le plus grand.
 
 <template #visual>
 <img src="./images/img_093.png" alt="Pseudo-code INFORMATION-GATHERING-AGENT : demander l'observation de VPI maximale si elle dépasse son coût, sinon agir" />
@@ -2086,14 +2099,15 @@ class: fig
 <TeachingStep placement="end" size="md">
 
 - **Problèmes de décision séquentiels** : l’utilité dépend d’une séquence de décisions ; la planification en est un cas particulier.
-- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions markoviennes $P(s' \mid s, a)$, récompense $R(s)$.
-- **Grille 4 × 3** (en haut) : états terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs ; l’action voulue réussit avec la probabilité $0{,}8$, et dévie à angle droit avec $0{,}1$ de chaque côté.
-- **Solution** : une politique $\pi(s)$ ; la politique optimale $\pi^*$ maximise l’utilité espérée. En bas : $\pi^*$ pour $-0{,}4278 < R(s) < -0{,}0850$.
+- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions $P(s' \mid s, a)$, récompense $R(s)$.
+- **Grille 4 × 3** : terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs. L’action voulue réussit à $0{,}8$ et dévie à angle droit à $0{,}1$ de chaque côté.
+- **Solution** : une politique $\pi(s)$ ; l’optimale $\pi^*$ maximise l’utilité espérée.
+- **En bas**, à $-0{,}04$ par pas, l’agent en $(3, 1)$ rebrousse chemin pour ne pas longer le $-1$ ; si le pas coûte plus cher, il coupe au plus court.
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_094.png" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
-<img src="./images/img_095.png" alt="Politique optimale sur la grille pour -0,4278 < R(s) < -0,0850" />
+<img src="./images/fig_grille_43_modele.svg" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
+<img src="./images/fig_politiques_grille_43_cout.svg" alt="Politiques optimales sur la grille pour R(s) = -0,04 et pour -0,4526 < R(s) < -0,0850 ; les cases (2,1) et (3,1) changent d’action" />
 </div>
 </template>
 
@@ -2111,7 +2125,7 @@ class: fig
 - **Horizon fini** : $\pi^*$ est non stationnaire, elle dépend du temps restant. **Horizon infini** : $\pi^*$ est stationnaire.
 - **Préférences stationnaires**, deux façons de cumuler les récompenses :
   - **additives** : $U_h([s_0, s_1, \dots]) = R(s_0) + R(s_1) + \dots$, ce qui exige une politique *propre*, garantie d’atteindre un état terminal ;
-  - **escomptées**, avec $\gamma \in [0, 1)$ :
+  - **escomptées**, avec $\gamma \in [0, 1)$ : les humains le font, l’argent placé rapporte, l’avenir est incertain, et $U$ reste bornée :
 
 $$
 U_h([s_0, s_1, \dots]) = \sum_{t=0}^{\infty} \gamma^t R(s_t) \le \frac{R_{\max}}{1 - \gamma}
@@ -2120,7 +2134,7 @@ $$
 - Sinon, récompense moyenne. En figure : $\pi^*$ pour $-0{,}0221 < R(s) < 0$, où vivre coûte si peu que l’agent évite le $-1$ quitte à rallonger.
 
 <template #visual>
-<img src="./images/img_097.png" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
+<img src="./images/fig_politique_optimale_grille_43.svg" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
 </template>
 
 </TeachingStep>
@@ -2147,6 +2161,7 @@ $$
 $$
 
 - En figure : les utilités de la grille pour $\gamma = 1$ et $R(s) = -0{,}04$ ; elles croissent à l’approche du $+1$.
+- Avec l’escompte, $\pi^*$ ne dépend pas de l’état de départ.
 
 <template #visual>
 <img src="./images/img_098.png" alt="Utilités des états de la grille 4 par 3 pour gamma = 1 et R = -0,04" />
@@ -2182,7 +2197,7 @@ $$
 R'(s, a, s') = R(s, a, s') + \gamma\,\Phi(s') - \Phi(s)
 $$
 
-Récompenses rares : la valeur se propage d’une case par itération ; le potentiel, un nombre par case, guide vers le but.
+Récompenses rares : la valeur se propage d’une case par itération ; le potentiel, un nombre par case, guide vers le but. Avec $\Phi = U$, suivre la meilleure récompense immédiate suffit : la politique gloutonne est optimale.
 
 
 ---
@@ -2201,6 +2216,7 @@ $$
 - **Le rôle de $\gamma$** : l’erreur initiale pèse peu (elle décroît en $\gamma^i$), $\gamma$ beaucoup. Proche de 1, la convergence est lente ; petit, l’agent devient myope.
 - **Arrêt** : si $\lVert U_{i+1} - U_i \rVert < \epsilon (1 - \gamma)/\gamma$, alors $\lVert U_{i+1} - U \rVert < \epsilon$.
 - **Perte de politique** : $\lVert U^{\pi_i} - U \rVert \to 0$, et la politique gloutonne $\pi_i$ est souvent optimale bien avant que les utilités aient convergé.
+- **À manipuler** : la grille interactive de [REINFORCEjs](https://cs.stanford.edu/people/karpathy/reinforcejs/gridworld_dp.html), un balayage à la fois.
 
 ---
 class: nb-concept nb-k80

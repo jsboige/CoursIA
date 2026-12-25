@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 47
-breakdown: SemanticWeb=47
-maturity: BETA=40, ALPHA=7
+pedagogical_count: 53
+breakdown: SemanticWeb=53
+maturity: BETA=46, ALPHA=7
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -56,7 +56,7 @@ flowchart BT
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
 | SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
 | SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
-| SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
+| SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) · [jumeau Rust](SW-06-RDFS-Rust.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
 | SW-06 (Py) | [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) | RDFS avec rdflib / owlrl | 40 min | MIROIR |
 | SW-07 | [SW-07-OWL-CSharp](SW-07-OWL-CSharp.ipynb) | OWL 2 et ses profils (EL, QL, RL), les constructeurs logiques, les restrictions, le raisonnement | 50 min | FONDATION |
 | SW-07 (Py) | [SW-07-OWL-Python](SW-07-OWL-Python.ipynb) | Les ontologies OWL avec OWLReady2 | 50 min | MIROIR |
@@ -73,7 +73,7 @@ flowchart BT
 | SW-11 (C#) | [SW-11-KnowledgeGraphs-CSharp](SW-11-KnowledgeGraphs-CSharp.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
 | SW-11 (Rust) | [SW-11-KnowledgeGraphs-Rust](SW-11-KnowledgeGraphs-Rust.ipynb) | Le même KG en Rust : construction en mémoire `oxrdf`, moteur SPARQL `oxigraph::Store`, parcours BFS, agrégation SPARQL `GROUP_CONCAT(STR(?g))` (l'`GROUP_CONCAT` d'oxigraph 0.5 n'agrège que les littéraux chaîne — un argument IRI renvoie une chaîne vide, conforme spec, mesuré et documenté), qualité et centralité | 45 min | MIROIR |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
-| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
+| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) · [jumeau Rust](SW-11c-GraphQuality-Rust.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
 | SW-11d | [SW-11d-CurriculumGraph-Python](SW-11d-CurriculumGraph-Python.ipynb) | Le cursus du dépôt vu comme graphe de connaissances : le catalogue généré projeté en RDF, hiérarchie des sous-séries et prérequis entre concepts interrogés en SPARQL, qualification sur deux axes, contrat SHACL prouvé par un carnet cassé, graphe exposé comme service HTTP | 30 min | STANDARD |
 | SW-11e | [SW-11e-KGWorkshop-Python](SW-11e-KGWorkshop-Python.ipynb) | L'atelier du Knowledge Graph : construire et interroger un graphe complet sur les jeux vidéo, poser kglab au-dessus d'un graphe rdflib, enrichir un graphe existant, construire son propre graphe sur un domaine libre | 35 min | STANDARD |
 | SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |

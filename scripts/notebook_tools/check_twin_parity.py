@@ -377,7 +377,7 @@ def validate_pair_fields(pair: dict) -> list[str]:
             f"(booleen/entier/champ vide refuses) -- documenter POURQUOI la paire "
             f"sort de la convention de numerotation, ou supprimer le champ (#12933)"
         )
-    return errs
+    return errs + twin_parity_base.erreurs_moteurs(pair)  # #34219
 
 
 def _slug(name: str) -> str:

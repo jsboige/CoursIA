@@ -1,6 +1,6 @@
 # Évaluation approfondie des moteurs agentiques — ADK vs Semantic Kernel vs MS Agent Framework
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 > Livrable de l'issue [#14499](https://github.com/jsboige/CoursIA/issues/14499) (mandat user 2026-09-23 : « Il faut analyser les 3 en profondeur »).
 > Protocole commun : 6 points (état de l'art, modes d'orchestration **exécutés**, déterminisme, couverture C#/Python, coût pour le dépôt, verdict par critère).
@@ -28,6 +28,7 @@
 | — | pts 3-5 (déterminisme, couverture langages, coût) | livrés (§2-§4) |
 | T-c0411 (§6) | pt 1 **rafraîchi** au 2026-12-11 (versions, cadence, statut AutoGen / SK / MAF / ADK) + **incident de sécurité vérifié à la source** + pt 2 **proposition** + pt 3 **audit du parcours ADK** | livré (§6) |
 | — | pt 6 verdict par critère | réservé à ai-01 + user |
+| T-c0520 (§7) | tranche 1 de #34061 — **cartographie SK → MAF, carnet par carnet** : table exhaustive des symboles Semantic Kernel utilises, avec la correspondance Agent Framework **verifiee par introspection** du paquet installe et son etat (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) ; la volumetrie reste dans les colonnes de la table §7.3, regeneree par l'organe | livré (§7) |
 
 ## 2. Modes d'orchestration — exemples exécutés
 
@@ -102,7 +103,7 @@ Faits d'API mesurés sur 1.41.3 (couche agents) :
 
 ### 2.4 Pilote Google ADK — handoff natif C5 + désignation C4 (organe Track2 invoqué)
 
-`VERIFIÉ` — pilote [`07-Orchestration-d-Agents/eval-pilots/adk_handoff_pilot.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/eval-pilots/adk_handoff_pilot.py), exécuté sous `py -3.11` / google-adk **2.8.0** via l'**organe du track** ([`utils/adk_runtime.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_runtime.py) : `build_agent` + `run_agent_turn` ; [`utils/adk_orchestrator.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_orchestrator.py) : `AdkOrchestrator`) — aucune réimplémentation. Service **réel** `gpt-4o-mini`, température 0 (même modèle, même réglage, même scénario de triage que le pilote T2 — les deux moteurs deviennent directement comparables **par construction** : le modèle est épinglé en constante dans les deux pilotes, aucune sonde ne peut le substituer), budget ex-post 12 appels mesuré par les snapshots d'usage du contrat C6. Reproduction firsthand depuis l'emplacement livré : exit 0.
+`VERIFIÉ` — pilote [`ML/OrchestrationAgents/eval-pilots/adk_handoff_pilot.py`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/eval-pilots/adk_handoff_pilot.py), exécuté sous `py -3.11` / google-adk **2.8.0** via l'**organe du track** ([`utils/adk_runtime.py`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/adk_runtime.py) : `build_agent` + `run_agent_turn` ; [`utils/adk_orchestrator.py`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/adk_orchestrator.py) : `AdkOrchestrator`) — aucune réimplémentation. Service **réel** `gpt-4o-mini`, température 0 (même modèle, même réglage, même scénario de triage que le pilote T2 — les deux moteurs deviennent directement comparables **par construction** : le modèle est épinglé en constante dans les deux pilotes, aucune sonde ne peut le substituer), budget ex-post 12 appels mesuré par les snapshots d'usage du contrat C6. Reproduction firsthand depuis l'emplacement livré : exit 0.
 
 Deux observables, alignés sur les deux mécaniques distinctes du contrat du track :
 
@@ -489,7 +490,7 @@ Le point 5 demande trois choses : ce qui existe déjà, la dette de migration, e
 | Moteur | Présence dans le dépôt | Mesure |
 |---|---|---|
 | **Semantic Kernel** | série pédagogique **bi-langage**, C# concentrée | `GenAI/SemanticKernel/` — 23 carnets (18 Python, 5 `.net-csharp`) selon `COURSE_CATALOG.generated.json` au head (mesuré, §5.4). La partie C# (5 carnets) inclut les 2 du préfixe `Semantic-fleet-*` ; la couche agents (`01` à `11`) est **Python seule** |
-| **Google ADK** | série pédagogique dédiée (Python) + organe d'orchestration réutilisable | `ML/DataScienceWithAgents/07-Orchestration-d-Agents/` (14 carnets), plus `utils/adk_runtime.py` (`build_agent`, `run_agent_turn`) et `utils/adk_orchestrator.py` (contrat C4) — réutilisés tels quels par le pilote P3 |
+| **Google ADK** | série pédagogique dédiée (Python) + organe d'orchestration réutilisable | `ML/OrchestrationAgents/` (14 carnets), plus `utils/adk_runtime.py` (`build_agent`, `run_agent_turn`) et `utils/adk_orchestrator.py` (contrat C4) — réutilisés tels quels par le pilote P3 |
 | **Microsoft Agent Framework** | **aucune série pédagogique** — présent uniquement dans les pilotes d'évaluation de ce chantier | `grep` sur `agent-framework`/`Microsoft.Agents.AI` dans les `.ipynb` ne retourne que les pilotes ; MAF n'apparaît que dans `eval-pilots/` |
 | **semantic-fleet** | sous-module épinglé | `MyIntelligenceAgency/semantic-fleet`, branche `stable-from-v0343` (`.gitmodules`) — infrastructure de flotte SK, hors série pédagogique |
 | **pilotes d'évaluation** | pilotes autonomes + traces committées | `eval-pilots/` : SK (T1/T2/T4/P1), MAF (T5/T7/T8/P2), ADK (P3) — chacun exécutable firsthand, traces dans `traces/` |
@@ -527,7 +528,7 @@ Ce qui subsiste, et qui fait la valeur d'un enseignement multi-moteurs :
 **Réserve d'honnêteté — une seule « couverture C# », pas deux.** Le §2.7 mesure la **couverture d'API C#** (quels types un moteur expose-t-il réellement en C# ?). Cette section parle de **série pédagogique C#** (qu'y a-t-il à enseigner ?). Les deux mots se ressemblent, ne mesurent pas la même chose, et les confondre avait produit une affirmation fausse. La réserve se formule donc ainsi :
 
 - **couverture d'API C#** : SK expose le modèle historique seul ; MAF expose les cinq topologies, le checkpoint et l'OTel ; ADK n'a **aucune distribution C#** (mesuré : aucun paquet NuGet — §2.7 et §5.5) ;
-- **série pédagogique C#** : le dépôt n'en compte qu'une, celle de SK — 5 carnets `.net-csharp` sur les 23 de `GenAI/SemanticKernel/` (mesuré, §5.4). 07-Orchestration-d-Agents est intégralement Python, et MAF n'a rien.
+- **série pédagogique C#** : le dépôt n'en compte qu'une, celle de SK — 5 carnets `.net-csharp` sur les 23 de `GenAI/SemanticKernel/` (mesuré, §5.4). `ML/OrchestrationAgents` est intégralement Python, et MAF n'a rien.
 
 Un cours bi-langage ne peut donc pas être symétrique sur les trois moteurs ; c'est une borne à déclarer, pas à masquer. Le verdict par critère (quel moteur pour quel usage) reste au point 6, réservé à ai-01 + user.
 
@@ -552,7 +553,7 @@ Sources des dates : API PyPI (`https://pypi.org/pypi/<paquet>/json`, date de pub
 | MAF (.NET) | `Microsoft.Agents.AI` / `.Workflows` | **1.27.0** | 2026-10-30 | 1.24.0 (2026-10-07) | 28 j |
 | ADK (Python) | `google-adk` | **2.13.0** | 2026-10-23 | 2.8.0 (2026-08-26) | 70 j |
 
-`VÉRIFIÉ` — également mesuré : le pin `google-adk==2.8.0` n'est pas propre aux pilotes, il est aussi celui du track pédagogique [`07-Orchestration-d-Agents/requirements.txt`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt). **L'écart du pin pilote n'est donc pas un artefact d'évaluation : c'est l'état du cours lui-même**, et il porte sur 14 carnets.
+`VÉRIFIÉ` — également mesuré : le pin `google-adk==2.8.0` n'est pas propre aux pilotes, il est aussi celui du track pédagogique [`ML/OrchestrationAgents/requirements.txt`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt). **L'écart du pin pilote n'est donc pas un artefact d'évaluation : c'est l'état du cours lui-même**, et il porte sur 14 carnets.
 
 **La lecture qu'il faut faire de ce tableau, et celle qu'il ne faut pas faire.** Un seul pin est franchement vieux : **SK Python, 190 jours**. MAF est à **27 jours** de sa version courante — les pilotes MAF tournent sur une ligne récente, et l'écart avec la version courante est de **trois versions mineures**, pas d'une génération. ADK est à 70 jours (cinq versions mineures derrière). Une formulation du type « les pilotes tournent sur des versions de six mois, trois mois et deux mois et demi » serait donc **fausse pour MAF**, qui est le cas le plus favorable de la série.
 
@@ -609,9 +610,9 @@ Sources des dates : API PyPI (`https://pypi.org/pypi/<paquet>/json`, date de pub
 | **Distillation** producteur → critique → arbitre | les trois pilotes `P1`/`P2`/`P3` + leurs traces committées | le tour doit être **contrôlable** par l'appelant, pas délégué au moteur |
 | **Long run avec reprise** | le prover Lean (`…/SymbolicAI/Lean/agent_tests/prover/`) tourne sur `agent_framework` | le moteur doit savoir **reprendre** un run interrompu |
 | **Traces** | `…/agent_tests/prover/baselines/traces/*.spans.jsonl` — des milliers de spans déjà produites | il faut un **format de trace** stable et lisible par un tiers |
-| **Comptage de tokens** | `07-Orchestration-d-Agents/Day5-DS-Star/OA-12d-Token-Usage-Python.ipynb` ; note du carnet : « Jusqu'à la trace 1, ADK produisait bien `usage_metadata` sur ses events » | il faut un compte **fiable et détaillé**, pas approximatif |
+| **Comptage de tokens** | `ML/OrchestrationAgents/Day5-DS-Star/OA-12d-Token-Usage-Python.ipynb` ; note du carnet : « Jusqu'à la trace 1, ADK produisait bien `usage_metadata` sur ses events » | il faut un compte **fiable et détaillé**, pas approximatif |
 | **Série pédagogique bilingue C#/Python** | SK : 23 carnets (18 Python, 5 `.net-csharp`) ; ADK : 14 carnets Python ; MAF : **0** | il faut une **offre existante** ou l'accepter comme un coût de création |
-| **Endpoint local** (vLLM, claudish) | `07-Orchestration-d-Agents/utils/adk_runtime.py` (`LiteLlm`, `api_base`) ; pilotes SK/MAF (`AsyncOpenAI(base_url=…)`, `base_url=…`) | le branchement doit passer par une **API compatible OpenAI** |
+| **Endpoint local** (vLLM, claudish) | `ML/OrchestrationAgents/utils/adk_runtime.py` (`LiteLlm`, `api_base`) ; pilotes SK/MAF (`AsyncOpenAI(base_url=…)`, `base_url=…`) | le branchement doit passer par une **API compatible OpenAI** |
 
 Deux découverts en mesurant cet inventaire, et qu'aucun tableau précédent ne portait :
 
@@ -746,7 +747,7 @@ Sources primaires lues **le 2026-12-11** : les README bruts des dépôts (`raw.g
 
 **4. Google ADK : actif, graphe d'abord.** `VÉRIFIÉ` — le README de `google/adk-python` est intitulé « **ADK 2.0** » et décrit un « **Workflow Runtime** : a graph-based execution engine for composing deterministic execution flows », avec routage, fan-out/fan-in, boucles, **retry**, gestion d'état, nœuds dynamiques, human-in-the-loop et workflows imbriqués ; plus une « **Task API** » de délégation agent-à-agent en mode multi-tour. ADK se déclare « **model-agnostic, deployment-agnostic** » et « While optimized for Gemini ». Langages hors Python : **Java, Kotlin, Go, TypeScript** (dépôts dédiés). `VÉRIFIÉ` — le repository n'est pas archivé, push le 2026-12-11.
 
-**4 bis. ADK : deux lignes en parallèle, et une dépréciation qui ne touche pas notre piste.** `VÉRIFIÉ` — la GA de la ligne 2.0 date du **2026-05-19**, et la ligne 1.x reste installable (`pip install "google-adk~=1.0"`), la dernière version 1.x publiée étant `1.39.1` du **2026-08-27**. `VÉRIFIÉ` — la documentation ADK porte un avertissement explicite sur les **agents de workflow de gabarit** : « **Deprecated: Use graph-based workflows** — In ADK Python, TypeScript, Go, and Kotlin, template workflows have been superseded by more flexible workflow structures, including graph-based workflows and dynamic workflows » (`docs/agents/workflow-agents/sequential-agents.md` du dépôt `google/adk-docs`, lu le 2026-12-11 ; la même mention est portée par `loop-agents.md` et `parallel-agents.md`). `VÉRIFIÉ` — **notre piste n'utilise aucun de ces agents** : la recherche de `SequentialAgent`, `ParallelAgent` et `LoopAgent` sur les 14 carnets de `07-Orchestration-d-Agents/` ne rend **aucune** occurrence ; la piste construit `google.adk.agents.Agent`, `Runner`, `RunConfig`, `InMemorySessionService`, `TransferToAgentTool` et `LiteLlm`, et porte son propre orchestrateur dans [`utils/adk_orchestrator.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_orchestrator.py). La dépréciation est donc **documentée sans effet sur nous** — mais elle est un **signal de migration** pour la T3 : la tranche qui remet le pin `google-adk` à jour doit savoir que l'orchestration du track est déjà du sur-mesure, pas du gabarit déprécié.
+**4 bis. ADK : deux lignes en parallèle, et une dépréciation qui ne touche pas notre piste.** `VÉRIFIÉ` — la GA de la ligne 2.0 date du **2026-05-19**, et la ligne 1.x reste installable (`pip install "google-adk~=1.0"`), la dernière version 1.x publiée étant `1.39.1` du **2026-08-27**. `VÉRIFIÉ` — la documentation ADK porte un avertissement explicite sur les **agents de workflow de gabarit** : « **Deprecated: Use graph-based workflows** — In ADK Python, TypeScript, Go, and Kotlin, template workflows have been superseded by more flexible workflow structures, including graph-based workflows and dynamic workflows » (`docs/agents/workflow-agents/sequential-agents.md` du dépôt `google/adk-docs`, lu le 2026-12-11 ; la même mention est portée par `loop-agents.md` et `parallel-agents.md`). `VÉRIFIÉ` — **notre piste n'utilise aucun de ces agents** : la recherche de `SequentialAgent`, `ParallelAgent` et `LoopAgent` sur les 14 carnets de `ML/OrchestrationAgents/` ne rend **aucune** occurrence ; la piste construit `google.adk.agents.Agent`, `Runner`, `RunConfig`, `InMemorySessionService`, `TransferToAgentTool` et `LiteLlm`, et porte son propre orchestrateur dans [`utils/adk_orchestrator.py`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/adk_orchestrator.py). La dépréciation est donc **documentée sans effet sur nous** — mais elle est un **signal de migration** pour la T3 : la tranche qui remet le pin `google-adk` à jour doit savoir que l'orchestration du track est déjà du sur-mesure, pas du gabarit déprécié.
 
 **5. Ce que l'actualisation ne trouve pas — et c'est un résultat.** `NON TROUVÉ` — aucune **feuille de route publiée** n'est lisible pour SK ni pour ADK (les pages d'accueil et README renvoient aux notes de version, pas à un calendrier) ; pour MAF, la trajectoire est portée par le blog de l'éditeur, pas par un document de roadmap dédié. Le §5.3 le constatait déjà au 2026-11-04 : **l'argument de trajectoire est un argument de cadence et de support, pas un argument de roadmap** — ce qui est précisément l'argument le plus solide, puisqu'il est mesurable.
 
@@ -813,7 +814,7 @@ La conséquence actionnable est **positive** : la tranche T3 (remonter le pin ve
 
 ### 6.5 Audit du parcours ADK, carnet par carnet (point 3)
 
-`VÉRIFIÉ` — périmètre : `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/`, **14 carnets**, comptage sur les JSON eux-mêmes (`metadata.kernelspec`, `execution_count`, `outputs`).
+`VÉRIFIÉ` — périmètre : `MyIA.AI.Notebooks/ML/OrchestrationAgents/`, **14 carnets**, comptage sur les JSON eux-mêmes (`metadata.kernelspec`, `execution_count`, `outputs`).
 
 | Mesure | Résultat |
 | --- | --- |
@@ -825,7 +826,7 @@ La conséquence actionnable est **positive** : la tranche T3 (remonter le pin ve
 
 **Le parcours n'est pas dégénéré.** Il est intégralement exécuté, sans une seule erreur, et il porte la preuve de l'usage réel d'ADK (construction d'agents, sessions, events, outils, télémétrie). C'est la réponse à la question « le parcours ADK est-il encore dégénéré » : **non**.
 
-**La mesure des passages contaminés.** L'organe du track [`utils/adk_runtime.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_runtime.py) expose déjà un **détecteur de fuite de raisonnement** (`detect_reasoning_preamble`, regex de la signature mesurée sous #28606) : la réponse qui s'ouvre sur un titre de monologue en gras (`**Clarifying agent architecture**`) est **refusée**, jamais nettoyée. Ce détecteur passé sur **toutes** les sorties committées des 14 carnets donne :
+**La mesure des passages contaminés.** L'organe du track [`utils/adk_runtime.py`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/adk_runtime.py) expose déjà un **détecteur de fuite de raisonnement** (`detect_reasoning_preamble`, regex de la signature mesurée sous #28606) : la réponse qui s'ouvre sur un titre de monologue en gras (`**Clarifying agent architecture**`) est **refusée**, jamais nettoyée. Ce détecteur passé sur **toutes** les sorties committées des 14 carnets donne :
 
 | Portée | Hits | Où |
 | --- | --- | --- |
@@ -881,3 +882,148 @@ Cette section **propose** ; elle ne tranche pas. Le point 6 du protocole (verdic
 | **T5** | **Durcir les deux planchers MAF** (`agent-framework-openai>=1.3.0,<2.0.0`, `…/Lean/agent_tests/requirements.txt:15` et `docker-configurations/notebook-runner/requirements-learning.txt:11`) : épingler, ou exclure explicitement 1.26.1/1.26.2 (§6.4) | PR de **durcissement de dépendances**, distincte de ce document | le 2026-11-17 a montré qu'un plancher non épinglé est une porte ouverte ; aujourd'hui le lock est sûr, mais le plancher ne l'est pas |
 
 **5. Ce que je ne tranche pas, et qui doit l'être.** Le **verdict par critère** (point 6) : quel moteur pour quel usage, et si l'on engage ou non la distillation sur un moteur unique. Il appartient à ai-01 et à l'arbitrage user ; ce document **documente**, il ne décide pas. De même, l'**emplacement du code du pilote** (organe de chaque moteur) : la lane propose, ai-01 valide (`organ-first-implementation.md`).
+
+## 7. Cartographie Semantic Kernel → Microsoft Agent Framework, carnet par carnet (tranche 1 de #34061)
+
+`VÉRIFIÉ` — mesuré le 2026-12-23 sur l'arbre `main` (`f8403372b1`) par l'organe [`scripts/notebook_tools/sk_surface_census.py`](../../scripts/notebook_tools/sk_surface_census.py) (extraction littérale, puis vérification de chaque correspondance par introspection du paquet installé). Ce § complète le §2.1 (un carnet lu en profondeur) et le §2.7 (couverture C# mesurée par les assemblages) par une **table exhaustive des 43 carnets** qui portent la surface Semantic Kernel.
+
+### 7.1 Méthode, versions, et ce que l'organe mesure
+
+**Règle d'extraction — littérale, sans jugement.** Pour chaque carnet, l'organe ne retient que ce que les **cellules de code** montrent. Un symbole entre dans la surface s'il est importé depuis `semantic_kernel` (module ou sous-module), s'il est référencé comme attribut `semantic_kernel.<attr>`, ou s'il est référencé après son import. Le commentaire de fin de ligne n'est pas une importation ; un symbole importé d'un autre module n'est pas de la surface SK. Aucun carnet n'est déduit d'un autre : la mesure est faite carnet par carnet.
+
+**Vérification des correspondances.** Chaque correspondance annoncée est **résolue par introspection** du paquet Microsoft Agent Framework installé. Quatre états, distincts par nature : `PRESENT` (la cible existe dans le paquet installé) ; `ABSENT` (la cible n'est pas résolvable **localement** — paquet non installé ou API renommée — donc **à vérifier** ailleurs) ; `SANS_EQUIVALENT` (la correspondance est **connue absente**) ; `NON_CARTOGRAPHIÉ` (le symbole n'est pas encore dans la table — **0 occurrence** dans cette tranche, la table est donc complète au sens de l'organe). Un paquet tiers manquant — par exemple `agent-framework-anthropic` — **n'arrête pas** l'organe : la cible est alors rendue `ABSENT`, comme toute cible non résolvable localement.
+
+**Versions mesurées sur ce siège (2026-12-23).** `semantic-kernel` **1.44.1** ; `agent-framework` / `agent-framework-core` **1.11.0** ; `agent-framework-openai` **1.10.1** ; `agent-framework-orchestrations` **1.0.0** ; `agent-framework-anthropic` **1.0.0b260709**. Le §6 a été mesuré sur d'autres versions (SK 1.48.0, MAF 1.27.0) : **les correspondances ci-dessous valent pour les versions installées ici**, et une cible `ABSENT` peut exister dans une version plus récente — c'est précisément ce que la colonne d'état rend visible.
+
+**Volumétrie mesurée.** La table §7.3 *est* la volumétrie : une ligne par carnet, avec ses cellules de code, ses symboles Semantic Kernel et son statut « client LLM ». Les totaux se lisent par sommation des colonnes ; ils ne sont pas recopiés ici pour ne pas dériver dès qu'un carnet change (le compteur est régénéré par l'organe ci-dessous).
+
+Commande de régénération (sans réseau) :
+
+```bash
+python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --markdown
+```
+
+### 7.2 Légende des correspondances, symbole par symbole
+
+| Symbole Semantic Kernel | Correspondance Agent Framework | Etat mesure |
+|---|---|---|
+| `Agent` | `Agent` (`agent_framework`); `BaseAgent` (`agent_framework`) | PRESENT |
+| `AgentChatException` | `AgentFrameworkException` (`agent_framework`) | PRESENT |
+| `AgentGroupChat` | `GroupChatBuilder` (`agent_framework.orchestrations`) | PRESENT |
+| `AnthropicChatCompletion` | `AnthropicClient` (`agent_framework.anthropic`) | PRESENT |
+| `AudioContent` | — | SANS_EQUIVALENT |
+| `AuthorRole` | `Role` (`agent_framework`) | PRESENT |
+| `AutoFunctionInvocationContext` | `FunctionInvocationContext` (`agent_framework`) | PRESENT |
+| `AzureChatCompletion` | `AzureOpenAIChatClient` (`agent_framework.openai`) | ABSENT |
+| `ChatCompletionAgent` | `Agent` (`agent_framework`); `BaseAgent` (`agent_framework`) | PRESENT |
+| `ChatHistory` | `Message` (`agent_framework`); `InMemoryHistoryProvider` (`agent_framework`) | PRESENT |
+| `ChatHistoryTruncationReducer` | `SlidingWindowStrategy` (`agent_framework`); `ContextWindowCompactionStrategy` (`agent_framework`) | PRESENT |
+| `ChatMessageContent` | `Message` (`agent_framework`) | PRESENT |
+| `DefaultTerminationStrategy` | `TerminationCondition` (`agent_framework.orchestrations`) | PRESENT |
+| `DistanceFunction` | — | SANS_EQUIVALENT |
+| `FilterTypes` | `ChatMiddleware` (`agent_framework`); `FunctionMiddleware` (`agent_framework`) | PRESENT |
+| `FunctionCallContent` | `Content` (`agent_framework`) | PRESENT |
+| `FunctionChoiceBehavior` | `ToolMode` (`agent_framework`); `ChatOptions` (`agent_framework`) | PRESENT |
+| `FunctionInvocationContext` | `FunctionInvocationContext` (`agent_framework`) | PRESENT |
+| `FunctionResultContent` | `Content` (`agent_framework`) | PRESENT |
+| `HuggingFaceTextCompletion` | — | SANS_EQUIVALENT |
+| `ImageContent` | `Content` (`agent_framework`) | PRESENT |
+| `InMemoryStore` | — | SANS_EQUIVALENT |
+| `InputVariable` | — | SANS_EQUIVALENT |
+| `Kernel` | — | SANS_EQUIVALENT |
+| `KernelArguments` | `RunContext` (`agent_framework`) | PRESENT |
+| `KernelFunctionFromPrompt` | `FunctionTool` (`agent_framework`) | PRESENT |
+| `KernelFunctionTerminationStrategy` | `TerminationCondition` (`agent_framework.orchestrations`) | PRESENT |
+| `KernelInvokeException` | `AgentFrameworkException` (`agent_framework`) | PRESENT |
+| `MCPStdioPlugin` | `MCPStdioTool` (`agent_framework`) | PRESENT |
+| `MCPStreamableHttpPlugin` | `MCPStreamableHTTPTool` (`agent_framework`) | PRESENT |
+| `MathPlugin` | `FunctionTool` (`agent_framework`) | PRESENT |
+| `ModelDiagnosticSettings` | — | SANS_EQUIVALENT |
+| `OpenAIAudioToText` | — | SANS_EQUIVALENT |
+| `OpenAIChatCompletion` | `OpenAIChatClient` (`agent_framework.openai`) | PRESENT |
+| `OpenAIChatPromptExecutionSettings` | `OpenAIChatOptions` (`agent_framework.openai`); `ChatOptions` (`agent_framework`) | PRESENT |
+| `OpenAIPromptExecutionSettings` | `ChatOptions` (`agent_framework`) | PRESENT |
+| `OpenAITextEmbedding` | `OpenAIEmbeddingClient` (`agent_framework.openai`) | PRESENT |
+| `OpenAITextToAudio` | — | SANS_EQUIVALENT |
+| `OpenAITextToImage` | — | SANS_EQUIVALENT |
+| `PromptRenderContext` | — | SANS_EQUIVALENT |
+| `PromptTemplateConfig` | — | SANS_EQUIVALENT |
+| `QdrantStore` | — | SANS_EQUIVALENT |
+| `SelectionStrategy` | `GroupChatSelectionFunction` (`agent_framework.orchestrations`) | PRESENT |
+| `SequentialSelectionStrategy` | `SequentialBuilder` (`agent_framework.orchestrations`) | PRESENT |
+| `TerminationStrategy` | `TerminationCondition` (`agent_framework.orchestrations`) | PRESENT |
+| `TextContent` | `Content` (`agent_framework`) | PRESENT |
+| `TextPlugin` | `FunctionTool` (`agent_framework`) | PRESENT |
+| `kernel_function` | `tool` (`agent_framework`); `FunctionTool` (`agent_framework`) | PRESENT |
+| `semantic_kernel` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.agents` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.connectors` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.contents` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.core_plugins` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.data` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.exceptions` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.filters` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.functions` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.kernel` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.prompt_template` | `agent_framework` (`agent_framework`) | PRESENT |
+| `semantic_kernel.utils` | `agent_framework` (`agent_framework`) | PRESENT |
+
+### 7.3 Surface par carnet
+
+| Carnet | Cellules de code | Symboles Semantic Kernel | Sans equivalent | Non cartographie | Client LLM |
+|---|---|---|---|---|---|
+| `GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb` | 16 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python_en.ipynb` | 16 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb` | 16 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `Kernel`, `KernelArguments`, `KernelFunctionTerminationStrategy`, `OpenAIChatCompletion`, `TerminationStrategy`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python_en.ipynb` | 16 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `Kernel`, `KernelArguments`, `KernelFunctionTerminationStrategy`, `OpenAIChatCompletion`, `TerminationStrategy`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb` | 20 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python_en.ipynb` | 20 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `Kernel`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python_en.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `Kernel`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb` | 12 | `ChatHistory`, `InputVariable`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `PromptTemplateConfig`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `InputVariable`, `Kernel`, `PromptTemplateConfig` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb` | 10 | `ChatHistory`, `FunctionChoiceBehavior`, `HuggingFaceTextCompletion`, `InputVariable`, `Kernel`, `KernelArguments`, `KernelFunctionFromPrompt`, `MathPlugin`, `OpenAIChatPromptExecutionSettings`, `OpenAITextEmbedding`, `PromptTemplateConfig`, `TextPlugin`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.core_plugins`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `HuggingFaceTextCompletion`, `InputVariable`, `Kernel`, `PromptTemplateConfig` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb` | 10 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `TerminationStrategy`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb` | 14 | `AutoFunctionInvocationContext`, `FilterTypes`, `FunctionChoiceBehavior`, `FunctionInvocationContext`, `Kernel`, `KernelArguments`, `KernelInvokeException`, `ModelDiagnosticSettings`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `PromptRenderContext`, `PromptTemplateConfig`, `kernel_function`, `semantic_kernel`, `semantic_kernel.connectors`, `semantic_kernel.exceptions`, `semantic_kernel.filters`, `semantic_kernel.functions`, `semantic_kernel.prompt_template`, `semantic_kernel.utils` | `Kernel`, `ModelDiagnosticSettings`, `PromptRenderContext`, `PromptTemplateConfig` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb` | 14 | `ChatHistory`, `DistanceFunction`, `InMemoryStore`, `Kernel`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `OpenAITextEmbedding`, `QdrantStore`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.data` | `DistanceFunction`, `InMemoryStore`, `Kernel`, `QdrantStore` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb` | 8 | `ChatHistory`, `Kernel`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `semantic_kernel.connectors`, `semantic_kernel.contents` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb` | 13 | `AudioContent`, `ChatHistory`, `ImageContent`, `Kernel`, `OpenAIAudioToText`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `OpenAITextToAudio`, `OpenAITextToImage`, `TextContent`, `semantic_kernel.connectors`, `semantic_kernel.contents` | `AudioContent`, `Kernel`, `OpenAIAudioToText`, `OpenAITextToAudio`, `OpenAITextToImage` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb` | 12 | `Kernel`, `KernelArguments`, `MCPStdioPlugin`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.functions` | `Kernel` | — | non |
+| `GenAI/SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb` | 8 | `Kernel`, `MCPStreamableHttpPlugin`, `semantic_kernel.connectors` | `Kernel` | — | non |
+| `GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb` | 17 | `AgentGroupChat`, `ChatCompletionAgent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `SelectionStrategy`, `TerminationStrategy`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb` | 16 | `AgentGroupChat`, `ChatCompletionAgent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `SelectionStrategy`, `TerminationStrategy`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb` | 16 | `AgentGroupChat`, `ChatCompletionAgent`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `SelectionStrategy`, `TerminationStrategy`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb` | 15 | `AgentGroupChat`, `ChatCompletionAgent`, `ChatHistory`, `Kernel`, `OpenAIChatCompletion`, `OpenAIChatPromptExecutionSettings`, `SequentialSelectionStrategy`, `TerminationStrategy`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb` | 10 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `Kernel`, `KernelArguments`, `KernelFunctionTerminationStrategy`, `OpenAIChatCompletion`, `TerminationStrategy`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb` | 7 | — | — | — | non |
+| `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` | 23 | `ChatCompletionAgent`, `ChatHistory`, `FunctionChoiceBehavior`, `InputVariable`, `KernelArguments`, `PromptTemplateConfig`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `InputVariable`, `PromptTemplateConfig` | — | oui |
+| `GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb` | 12 | `ChatHistory`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `OpenAIPromptExecutionSettings`, `kernel_function`, `semantic_kernel`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `OpenAIChatCompletion`, `SequentialSelectionStrategy`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents` | — | — | oui |
+| `SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb` | 27 | `ChatHistory`, `FunctionChoiceBehavior`, `Kernel`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb` | 13 | `ChatHistory`, `FunctionChoiceBehavior`, `Kernel`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb` | 5 | — | — | — | non |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb` | 5 | — | — | — | non |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-02-Fallacies-Detection-Python.ipynb` | 12 | `Kernel`, `OpenAIChatCompletion`, `semantic_kernel.connectors` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb` | 11 | `AgentGroupChat`, `AuthorRole`, `AzureChatCompletion`, `ChatHistory`, `ChatMessageContent`, `Kernel`, `OpenAIChatCompletion`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb` | 17 | — | — | — | non |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb` | 10 | `Kernel`, `semantic_kernel.connectors` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatHistory`, `ChatMessageContent`, `FilterTypes`, `FunctionChoiceBehavior`, `Kernel`, `OpenAIChatCompletion`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.filters` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-11-Debate-Protocol-Safety-Python.ipynb` | 30 | `ChatCompletionAgent`, `Kernel`, `KernelArguments`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-0-init_agent.ipynb` | 12 | `AzureChatCompletion`, `InputVariable`, `OpenAIChatCompletion`, `PromptTemplateConfig`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.functions`, `semantic_kernel.kernel`, `semantic_kernel.prompt_template` | `InputVariable`, `PromptTemplateConfig` | — | oui |
+| `SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-1-informal_agent.ipynb` | 7 | `InputVariable`, `PromptTemplateConfig`, `kernel_function`, `semantic_kernel`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `InputVariable`, `PromptTemplateConfig` | — | non |
+| `SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-2-pl_agent.ipynb` | 7 | `InputVariable`, `PromptTemplateConfig`, `kernel_function`, `semantic_kernel`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `InputVariable`, `PromptTemplateConfig` | — | non |
+| `SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-3-orchestration_agent.ipynb` | 6 | `Agent`, `AgentChatException`, `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `FunctionChoiceBehavior`, `KernelArguments`, `OpenAIChatPromptExecutionSettings`, `SelectionStrategy`, `TerminationStrategy`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.exceptions`, `semantic_kernel.functions` | — | — | non |
+| `SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb` | 24 | `AgentGroupChat`, `AnthropicChatCompletion`, `ChatCompletionAgent`, `ChatHistoryTruncationReducer`, `ChatMessageContent`, `DefaultTerminationStrategy`, `FunctionChoiceBehavior`, `Kernel`, `KernelArguments`, `KernelFunctionFromPrompt`, `OpenAIChatCompletion`, `SelectionStrategy`, `SequentialSelectionStrategy`, `TerminationStrategy`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | non |
+| `cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb` | 15 | `ChatHistory`, `FunctionChoiceBehavior`, `Kernel`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+| `cross-series/AgentSystems/AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb` | 15 | `ChatCompletionAgent`, `ChatHistory`, `FunctionCallContent`, `FunctionChoiceBehavior`, `FunctionResultContent`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `OpenAIPromptExecutionSettings`, `kernel_function`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
+
+### 7.4 Lecture — ce que la table dit du prix de la migration
+
+- **`Kernel` : 33 carnets sur 43.** C'est le point de friction dominant, et il est **mesuré** : `Kernel` est `ABSENT` de `agent_framework` 1.11.0. MAF ne re-compose pas un noyau ; il compose un **agent** (`Agent` / `BaseAgent`), des **outils** (`FunctionTool`) et un **client** (`OpenAIChatClient`). Chacun de ces 33 carnets porte donc un noyau à **réécrire**, pas à renommer — c'est le premier poste de coût, et il se mesure carnet par carnet.
+- **Le prompt templating n'a pas de pendant.** `PromptTemplateConfig` (7 carnets) et `InputVariable` (6 carnets) sont `SANS_EQUIVALENT` : chez MAF, les instructions passent dans l'agent ou dans l'outil, il n'y a pas de gabarit paramétré à convertir.
+- **Les orchestrations ont un pendant direct.** `AgentGroupChat` → `GroupChatBuilder`, `SelectionStrategy` → `GroupChatSelectionFunction`, `SequentialSelectionStrategy` → `SequentialBuilder`, `TerminationStrategy` / `DefaultTerminationStrategy` / `KernelFunctionTerminationStrategy` → `TerminationCondition` : tous `PRESENT`. C'est la partie la plus mécanique de la migration.
+- **Les filtres deviennent des middlewares.** `FilterTypes` → `ChatMiddleware` / `FunctionMiddleware`, `FunctionInvocationContext` et `AutoFunctionInvocationContext` → `FunctionInvocationContext` : `PRESENT`. En revanche `ModelDiagnosticSettings` et `PromptRenderContext` (réglages de diagnostic et contexte de rendu du prompt SK) sont **sans équivalent**.
+- **Le multimodal et le local n'ont pas de pendant installé.** `AudioContent`, `OpenAIAudioToText`, `OpenAITextToAudio`, `OpenAITextToImage`, `HuggingFaceTextCompletion` : `SANS_EQUIVALENT`. `AzureChatCompletion` → `AzureOpenAIChatClient` est `ABSENT` **localement** (paquet Azure non installé sur ce siège) : à vérifier sur le siège qui le porte, pas à conclure.
+- **Les magasins vectoriels n'ont pas de pendant dans le périmètre installé.** `InMemoryStore`, `QdrantStore`, `DistanceFunction` : `SANS_EQUIVALENT` — les paquets de stockage MAF ne sont pas installés ici ; la question reste ouverte, elle n'est pas tranchée par cette table.
+- **Dix carnets ne construisent aucun modèle** (MCP, greffons, classeurs, archives, un notebook d'initialisation) : ce sont les seuls **migrables sans endpoint**. Ils donnent le premier prix mesurable **sans clé**.
+
+**Ce que cette table n'est pas.** Elle est une **cartographie**, pas un plan de migration : elle dit quelle API disparaît, pas combien de temps coûte une réécriture. La tranche 2 de #34061 (un premier carnet migré, **exécuté**, avec le temps réellement passé) reste à faire ; elle exige un endpoint OpenAI-compatible — il en existe un **mesuré** sur ce siège (`http://127.0.0.1:5002/v1`, authentifié, modèles `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b`, `muse-glimmer-15b-30b` au 2026-12-23), ce qui permet de mesurer le prix sans clé externe — mais les sorties seront alors **celles d'un modèle local**, ce qui imposera de recalibrer la prose du carnet migré au lieu de la recopier.

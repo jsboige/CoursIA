@@ -68,6 +68,10 @@ ALLOWED_KEYS = {
     # check_twin_parity.py (empreintes blob+contenu, DRIFT sur le cote Rust,
     # numbering aligne sur le python). Les paires binaires ne la portent pas.
     "rust",
+    # Optionnel (#34219) : moteur appele par chaque cote, et independance des
+    # implementations. Valides par check_twin_parity.py (bridge_verdict) et exiges
+    # par son mode --per-pair sur les entrees nouvelles.
+    "engines", "implementation_independence",
 }
 # Plancher d'entrees (post-migration #8542 : 116 paires sur origin/main). En
 # mode file-per-entry, une entree perdue = un fichier supprime ; ce plancher le
