@@ -51,6 +51,12 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "coordination"))
+
+from pr_provenance_shallow import is_shallow_repo, shallow_clone_refusal  # noqa: E402
 
 # Meme borne que `_GH_OPEN_PRS_TIMEOUT_S` du lecteur de claims ; le lecteur
 # lui passe sa valeur, celle-ci ne sert qu'aux appels directs.
@@ -175,6 +181,10 @@ def files_changed_against_main(pr: dict, timeout: int = _DEFAULT_TIMEOUT_S
     head = head_commit(pr, timeout)
     if head is None:
         return None
+    if is_shallow_repo():
+        # Clone peu profond (#34161) : le commit de frontiere, sans parent,
+        # affiche tout l'arbre comme modifie ; le diff serait un mensonge.
+        return None
     try:
         diff = _git("diff", "--name-only", "-z", f"origin/main...{head}", "--",
                     timeout=timeout)
@@ -204,6 +214,10 @@ def files_against_main(pr: dict, timeout: int = _DEFAULT_TIMEOUT_S
     """
     head = pr.get("headRefOid")
     if not isinstance(head, str) or not _HEAD_RE.fullmatch(head):
+        return None
+    if is_shallow_repo():
+        # Clone peu profond (#34161) : `git log --name-only` du commit de
+        # frontiere rend tout l'arbre ; aucun chemin ne peut etre epingle.
         return None
     try:
         main_oid = _oid(_git("rev-parse", "--verify", "origin/main", timeout=timeout))

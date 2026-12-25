@@ -131,22 +131,22 @@
       "target": "../scripts/notebook_tools/fallacy_coverage_matrix.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-images-development-standards.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb",
       "surface": "notebook",
       "target": "docs/genai-images-development-standards.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
@@ -164,11 +164,6 @@
       "source": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/COMPARAISON-CLAUDE-ROO.md",
       "surface": "md-prose",
       "target": ".claude/CLAUDE.md"
-    },
-    {
-      "source": "MyIA.AI.Notebooks/GenAI/shared/helpers/comfyui_client.py",
-      "surface": "code-comment",
-      "target": "docs/suivis/genai-image/phase-29-corrections-qwen/SYNTHESE-COMPLETE-PHASE-29.md"
     },
     {
       "source": "MyIA.AI.Notebooks/GenAI/tutorials/dalle3-complete-guide.md",
@@ -421,11 +416,6 @@
       "target": "scripts/PrintAxioms.lean"
     },
     {
-      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Rust.ipynb",
-      "surface": "notebook",
-      "target": "scripts/PrintAxioms.lean"
-    },
-    {
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
@@ -566,7 +556,7 @@
       "target": "../Sudoku/README.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation.ipynb",
+      "source": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07e-CovarianceMatrixAdaptation-CSharp.ipynb",
       "surface": "notebook",
       "target": "tests/MetaGeneticSharp.Domain.Tests/Compound/CovarianceMatrixAdaptationEvolutionStrategyTests.cs"
     },
@@ -711,7 +701,7 @@
       "target": "scripts/run_capstone_c1.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/restitution_evidential_roles.ipynb"
     },
@@ -1711,11 +1701,6 @@
       "target": ".github/workflows/lean-conway.yml"
     },
     {
-      "source": "scripts/lean/po2026_recover_build.py",
-      "surface": "code-comment",
-      "target": "docs/lean/po2026-local-build-troubleshooting.md"
-    },
-    {
       "source": "scripts/mcp-maintenance/README_MCP_MAINTENANCE.md",
       "surface": "md-prose",
       "target": "docs/RAPPORT-NETTOYAGE-GIT-CoursIA-2025-09-14.md"
@@ -1961,6 +1946,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 27173,
-  "fichiers": 10735
+  "occurrences": 27733,
+  "fichiers": 10864
 }

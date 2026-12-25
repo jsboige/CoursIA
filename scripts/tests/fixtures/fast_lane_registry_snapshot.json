@@ -1815,11 +1815,11 @@
     "scripts/tests/test_fast_lane.py",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Swaps/Basic.lean",
-    "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Stage.lean",
+    "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Stage.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/ConeKernel.lean",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/SortedListCounting.lean",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/_SmokeTest.lean",
-    "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean",
+    "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Spaceships.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
@@ -2512,6 +2512,47 @@
     "-q",
     "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py",
     "scripts/notebook_tools/tests/test_obsolete_chat_model_bind.py"
+   ],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Obsolete chat model outputs advisory (#28606)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_obsolete_chat_model_outputs.py",
+    "--strict",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_obsolete_chat_model_outputs.py",
+    "scripts/notebook_tools/check_obsolete_chat_model.py",
+    "scripts/notebook_tools/tests/test_check_obsolete_chat_model_outputs.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "scripts/notebook_tools/tests/test_check_obsolete_chat_model_outputs.py"
    ],
    "commenters": [],
    "body_lane": false
@@ -3370,6 +3411,42 @@
     "scripts/ci/fast_lane_registry.d/**"
    ],
    "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Twin parity talk (Rust and CSharp twins, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_twin_parity_talk.py",
+    "--diff",
+    "{base_ref}...HEAD"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "MyIA.AI.Notebooks/**/*-CSharp.ipynb",
+    "MyIA.AI.Notebooks/**/*-Python.ipynb",
+    "scripts/notebook_tools/check_twin_parity_talk.py",
+    "scripts/notebook_tools/tests/test_check_twin_parity_talk.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
    "needs_base": true,
    "diff_bounded": true,
    "delta_argv": [],
@@ -4701,11 +4778,11 @@
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
     "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/tranche61.yaml"
@@ -5281,7 +5358,7 @@
     "--base",
     "{base_ref}",
     "--head",
-    "HEAD"
+    "{head_sha}"
    ],
    "source": "frozen-aggregates-witness.yml",
    "paths": [
@@ -5289,6 +5366,8 @@
     "scripts/tests/baseline_nb_nav_coverage.json",
     "scripts/notebook_tools/pedagogy_density_baseline.json",
     ".github/workflows/frozen-aggregates-witness.yml",
+    "scripts/ci/check_frozen_aggregates.py",
+    "scripts/tests/test_check_frozen_aggregates.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/tranche61.yaml"
@@ -5647,6 +5726,45 @@
    "absorbed": true,
    "shadow_reason": "",
    "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  }
+ ],
+ "TRANCHE65": [
+  {
+   "name": "Lean visibility drift (advisory label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/lean/scan_lake_notebook_visibility.py",
+    "--pr-base",
+    "{base_ref}",
+    "--pr-head",
+    "{head_sha}"
+   ],
+   "source": "lean-visibility-advisory.yml",
+   "paths": [
+    "**/*_lean/**/*.lean",
+    "scripts/lean/scan_lake_notebook_visibility.py",
+    ".github/workflows/lean-visibility-advisory.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche65.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    1,
     2
    ],
    "fail_on_all_warn": false,

@@ -3,14 +3,19 @@
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
 //! le pointing pair, le locked claiming et les poissons (X-Wing, Swordfish,
 //! Jellyfish, avec ou sans ailerons). Les motifs à liens forts et les ailes sont
-//! dans `motifs`, les chaînes et coloriages dans `chaines`, les règles d'unicité
-//! dans `unicite`.
-//! La règle `aic`, le rejeu de trace et l'oracle de solution unique restent à
-//! implémenter.
+//! dans `motifs`, les chaînes et coloriages dans `chaines`, les ensembles presque
+//! verrouillés (ALS-XZ) dans `als`, les règles d'unicité dans `unicite`. La vérification contre la solution unique et le rejeu strict
+//! d'une trace sont dans `verification`.
 
+mod als;
 mod chaines;
 mod motifs;
 mod unicite;
+mod verification;
+
+pub use verification::{
+    replay_trace, solve_oracle, verify_trace, Oracle, ReplayError, StepVerdict, Trace, TraceVerdict,
+};
 
 const ALL: u16 = 0x03fe;
 
@@ -963,8 +968,8 @@ impl State {
 /// Une règle : un pas appliqué à l'état, ou `None`.
 pub type Rule = fn(&mut State) -> Option<Step>;
 
-/// Les règles dans l'ordre de balayage de la référence Python (sans `aic`).
-pub const RULE_ORDER: [(&str, Rule); 30] = [
+/// Les règles dans l'ordre de balayage de la référence Python.
+pub const RULE_ORDER: [(&str, Rule); 33] = [
     ("naked_single", State::naked_single),
     ("hidden_single", State::hidden_single),
     ("naked_pair", State::naked_pair),
@@ -995,4 +1000,7 @@ pub const RULE_ORDER: [(&str, Rule); 30] = [
     ("avoidable_rectangle", State::avoidable_rectangle),
     ("bug_plus_one", State::bug_plus_one),
     ("xor_coloring", State::xor_coloring),
+    ("aic", State::aic),
+    ("als_xz", State::als_xz),
+    ("sue_de_coq", State::sue_de_coq),
 ];

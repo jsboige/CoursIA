@@ -47,8 +47,7 @@ dist/
 data/
 !data/README.md
 
-# Backtest results
-results/
+# Backtest results (results/ descendu dans ML-Training-Pipeline/.gitignore, #34244)
 backtests/
 *.json.gz
 
@@ -92,15 +91,20 @@ runs/
 lightning_logs/
 mlruns/
 
-# Datasets
-datasets/
+# Datasets (README visibles : git ne descend pas dans un repertoire exclu,
+# d'ou le triplet canonique repertoire -> fichiers -> README, #34244)
+datasets/**
+!datasets/**/
+!datasets/**/README.md
 !datasets/yfinance/crypto_panier/  # Stage 3a anti-bias crypto panier (2.5 MB, pedagogical)
-*.csv
+# Le *.csv nu est descendu dans ML-Training-Pipeline/.gitignore (shadow/ uniquement) :
+# les mesures/*.csv des projets deviennent visibles (#34244).
 *.parquet
 *.feather
 # Negations : le commentaire va sur sa propre ligne (un # en fin de ligne fait partie du motif)
 !assets/*.csv
 !ML-Training-Pipeline/shadow/passes.csv
+!ML-Training-Pipeline/shadow/failures.csv
 
 # ===============================
 # IDEs

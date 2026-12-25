@@ -33,7 +33,7 @@
       "statut": "pilote",
       "notebooks": [
         {
-          "path": "MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -46,8 +46,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 33,
-            "prose_chars": 21041,
-            "densite": 1502,
+            "prose_chars": 21078,
+            "densite": 1505,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -59,7 +59,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19506,
-            "densite": 1625,
+            "prose_chars": 19543,
+            "densite": 1628,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -85,7 +85,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20380,
-            "densite": 1698,
+            "prose_chars": 20424,
+            "densite": 1702,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -124,8 +124,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29985,
-            "densite": 1874,
+            "prose_chars": 30161,
+            "densite": 1885,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -150,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29981,
-            "densite": 1873,
+            "prose_chars": 30157,
+            "densite": 1884,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -163,7 +163,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -176,8 +176,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29872,
-            "densite": 1757,
+            "prose_chars": 29960,
+            "densite": 1762,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -189,7 +189,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -202,8 +202,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 29991,
-            "densite": 1764,
+            "prose_chars": 30090,
+            "densite": 1770,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -228,8 +228,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41665,
-            "densite": 2192,
+            "prose_chars": 41713,
+            "densite": 2195,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -253,9 +253,9 @@
           "mesures": {
             "exercices": 0,
             "cellules_code": 5,
-            "cellules_md": 9,
-            "prose_chars": 6686,
-            "densite": 1337,
+            "cellules_md": 10,
+            "prose_chars": 9774,
+            "densite": 1954,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19817,
-            "densite": 1415,
+            "prose_chars": 19839,
+            "densite": 1417,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -488,8 +488,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16028,
-            "densite": 1780,
+            "prose_chars": 16061,
+            "densite": 1784,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -514,8 +514,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16375,
-            "densite": 1819,
+            "prose_chars": 16408,
+            "densite": 1823,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -540,8 +540,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 17247,
-            "densite": 1567,
+            "prose_chars": 17269,
+            "densite": 1569,
             "densite_plancher": 1200,
             "kernel": "Python3",
             "exigences": {
@@ -566,8 +566,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16942,
-            "densite": 1540,
+            "prose_chars": 16964,
+            "densite": 1542,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {

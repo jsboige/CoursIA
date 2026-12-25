@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 60
-breakdown: root=60
-maturity: BETA=60
+pedagogical_count: 65
+breakdown: root=65
+maturity: BETA=64, DRAFT=1
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
@@ -69,7 +69,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 05 | PSO — [C#](Sudoku-05-PSO-CSharp.ipynb) · [Python](Sudoku-05-PSO-Python.ipynb) · [Rust](Sudoku-05-PSO-Rust.ipynb) | Adapter l'essaim de particules à un problème discret et étudier ses paramètres. | Découverte | — |
 | 06 | AIMA CSP — [C#](Sudoku-06-AIMA-CSP-CSharp.ipynb) · [Python](Sudoku-06-AIMA-CSP-Python.ipynb) · [Rust](Sudoku-06-AIMA-CSP-Rust.ipynb) | Définir variables, domaines et contraintes ; combiner choix de variable, propagation et retour arrière. | Licence | — |
 | 07 | Norvig — [C#](Sudoku-07-Norvig-CSharp.ipynb) · [Python](Sudoku-07-Norvig-Python.ipynb) · [Rust](Sudoku-07-Norvig-Rust.ipynb) | Construire la propagation de Norvig par élimination des candidats, puis rechercher lorsque les déductions ne suffisent plus. | Licence | — |
-| 08 | Human Stratégies — [C#](Sudoku-08-HumanStrategies-CSharp.ipynb) · [Python](Sudoku-08-HumanStrategies-Python.ipynb) | Exprimer des stratégies humaines sur les candidats : singles, paires et interactions entre lignes, colonnes et blocs. | Licence | — |
+| 08 | Human Stratégies — [C#](Sudoku-08-HumanStrategies-CSharp.ipynb) · [Python](Sudoku-08-HumanStrategies-Python.ipynb) · [Rust](Sudoku-08-HumanStrategies-Rust.ipynb) | Exprimer des stratégies humaines sur les candidats : singles, paires et interactions entre lignes, colonnes et blocs. | Licence | — |
 | 09 | Graph Coloring — [C#](Sudoku-09-GraphColoring-CSharp.ipynb) · [Python](Sudoku-09-GraphColoring-Python.ipynb) · [Rust](Sudoku-09-GraphColoring-Rust.ipynb) | Représenter les conflits entre cases par un graphe et résoudre une coloration sous contraintes. | Licence | — |
 | 10 | OR-Tools — [C#](Sudoku-10-ORTools-CSharp.ipynb) · [Python](Sudoku-10-ORTools-Python.ipynb) · [Rust](Sudoku-10-CP-SAT-Rust.ipynb) | Modéliser avec OR-Tools ; passer de la satisfaction des règles à l'optimisation d'un carré latin pondéré. | Licence | — |
 | 11 | Choco / Pumpkin — [C#](Sudoku-11-Choco-CSharp.ipynb) · [Python](Sudoku-11-Choco-Python.ipynb) · [Rust](Sudoku-11-Choco-Rust.ipynb) | Comparer Choco via IKVM en C#, Choco via JPype en Python et le modèle CSP transposé vers Pumpkin natif en Rust, sans JVM. | Licence | — |
@@ -261,6 +261,8 @@ La question du **biais du générateur** — qu'une grille symétrique soit prod
 [24 — AlexNot : comparaison et traces](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) sert le point 3 de #30948 et présente le suivi sur les traces vérifiables. Le protocole utilise trois corpus, un split stratifié disjoint de **77 grilles d'entraînement / 78 d'évaluation**, une borne de grammaire commune (motif ≤ 3) et le même oracle DLX exact. Cette borne n'égalise pas le coût de calcul. Le bras A énumère **423 recettes**, dont 107 passent l'écran comme sonores et utiles, en **25,1 s**. Le bras guidé B effectue **900 évaluations du juge** en **15,9–24,0 s**, explore **292–310 clés** et retient **49–55 candidates distinctes** ; l'écran laisse **11–16 survivantes utiles**. Sur l'évaluation, A résout **23/78** grilles et B varie de **10 à 23/78** selon cinq graines. Une expérience séparée présente 120 candidates par bras et par graine au même écran sur huit grilles ; le juge B ajoute 120 audits hors de ce budget d'écran, donc les appels d'audit totaux restent différents (120 pour A, 240 pour B). Les couvertures de cette expérience — A : 23/78 pour chaque graine ; B : 23, 22, 23, 23 et 23/78 — ne démontrent ni équivalence statistique ni supériorité générale. La recherche évolutive de #30417 existe dans le dépôt mais n'est pas exercée ici ; les différences de biais de langage sont rapportées, pas moyennées.
 
 [25 — AlexNot : budget d'audits égal](Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) reprend la comparaison du carnet 24 en égalisant ce qui coûte : le nombre de recettes effectivement auditées. Pour chacune des cinq graines, l'énumération tirée au hasard reçoit exactement autant d'audits que la recherche évolutive en a consommé (de 41 à 66, sous un plafond de 80). Aucun des deux bras ne résout entièrement une seule des 48 grilles d'évaluation. Les recettes issues de l'évolution y font pourtant plus de pas cumulés pour les cinq graines (732 à 1 313, contre 284 à 740), sur un nombre de grilles touchées identique. Aucune recette retenue ne se révèle fausse.
+
+C'est ce carnet 25 qui **tient le sujet de la synthèse de programmes par optimisation** ouvert par [#30417](https://github.com/jsboige/CoursIA/issues/30417) (recherche évolutive de *programmes*, dans l'esprit de FunSearch / AlphaEvolve : un génome-programme, un évaluateur systématique, une correction certifiée par l'oracle exact). Envisagé un temps comme un carnet `MGS-22` de la série Search/Part4-Metaheuristics, le sujet reste ici, dans la série Sudoku : les modules qu'il consomme (`scripts/recipe_kernel.py`, `recipe_search.py`, `recipe_evolution.py`, `recipe_compare.py`) appartiennent à cette série, et aucun carnet MGS supplémentaire n'est créé pour lui. La confrontation à la voie symbolique concurrente n'a pas été conduite contre le carnet SL-06 lui-même — ses moteurs (`janus_swi`, `clingo`, `popper`, `lernd`) ne sont pas des dépendances de la série — mais contre un moteur de programmation logique inductive réel, Aleph 5 sur SWI-Prolog : sur les mêmes grilles et avec le vocabulaire d'atomes du noyau, il retrouve trois des quatre règles visées à l'identique et la quatrième équivalente à une borne près ; la mesure, son protocole et ses limites sont dans `scripts/recipe_ilp.py`, que `scripts/recipe_compare.py` restitue.
 
 ### Réseaux relationnels récurrents
 

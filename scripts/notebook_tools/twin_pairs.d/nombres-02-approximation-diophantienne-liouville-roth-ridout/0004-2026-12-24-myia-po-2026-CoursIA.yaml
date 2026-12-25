@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: 60be575417f95e57290a959c8b694b14934fca62
+content_python_sha: 892239677999e89a3e6513ccf8f8ef0871c2a3a66ce91727d944584957056ce1
+rust_sha: 060de6ed1e7687853e0a7529eaf3fb94ecad4861
+content_rust_sha: 5f19b202ea7dfe117afe47a6cec45ebcd240fd5d0c6d572fdff207fbc330ad3e
+reason: 'Reparation des trois restes de fusion signales par ai-01 (review 6496395592)
+  : liens Serre canonicalises dans la cellule 49 du jumeau Rust, doublons Navigation
+  et puces Serre 27/28 retires du jumeau Python. Les deux carnets ont ete relus sur
+  ces cellules ; contre main, le Python ne garde plus que ses deux liens vers le jumeau
+  Rust, et les deux cellules finales portent le meme ordre de liens. Sorties, compteurs
+  et cellules de code intacts.'
+audit_kind: manual

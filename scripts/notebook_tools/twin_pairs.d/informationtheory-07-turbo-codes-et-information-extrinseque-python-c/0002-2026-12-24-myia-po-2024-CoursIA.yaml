@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: aa345590ed8f661dcbdc04f38b4e0f07548ea4c4
+csharp_sha: e82c6dfff0f363576a4e8bf5019c1839e7687171
+content_python_sha: 43171aae5bc0f0725bc38e45c288358c9d67e46bc73dd08507cf0a05b1c08f9f
+content_csharp_sha: 964043db060c471e99eda663533d275d5f5814b6bda083ff890110dd5209d6c7
+reason: 'Lecture manuelle des deux cotes du carnet IT-07 : prose et sorties reexecutees
+  relues cellule par cellule (27 cellules de chaque cote), divergence mesuree sur
+  le balayage de theta consignee dans le YAML (Python : aucune baisse du minimum,
+  C# : 51 erreurs sans amortissement contre 38 avec theta = 0,15).'
+audit_kind: manual

@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 65
-breakdown: root=51, PostTraining=12, gateway=2
-maturity: BETA=63, ALPHA=1, DRAFT=1
+pedagogical_count: 0
+breakdown: 
+maturity: 
 -->
 
 # Apprentissage par renforcement — apprendre à agir au fil des conséquences
@@ -65,7 +65,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | 08 | [RL-08-Dyna-Q-Planification-Python](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) · [Rust](RL-08-Dyna-Q-Planification-Rust.ipynb) | python3 / .net-csharp | Model-based : modèle tabulaire, Q-Learning, Dyna-Q/Dyna-Q+, Blocking Maze et rollouts ; jumeau C# BCL .NET 9 | 45-50 min | |
 | 09 | [RL-09-RL-Offline-Behavior-Cloning-Python](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) · [jumeau Rust](RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | python3 | RL offline : behavior cloning, erreur d'extrapolation du Q-learning naïf, contrainte de support (BCQ-lite), pont vers RLHF et DPO | 50-55 min | |
 | 10 | [RL-10-Reward-Shaping-Curriculum-Python](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) · [Rust](RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | python3 / .net-csharp | Récompense sparse : shaping potential-based (Ng et al. 1999) contre shaping naïf, curriculum par phases, et ce que le shaping enseigne du reward model appris | 45-50 min | |
-| 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
+| 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) · [jumeau Rust](RL-11-POMDP-Croyances-Rust.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
 | 12 | [RL-12-Distributional-RL-C51-Python](RL-12-Distributional-RL-C51-Python.ipynb) · [C#](RL-12-Distributional-RL-C51-CSharp.ipynb) | python3 / .net-csharp | RL distributionnel : C51 depuis zéro, distribution du retour sur support à atomes fixes, projection catégorielle de la cible de Bellman, politique sensible au risque (CVaR) ; jumeau C# BCL .NET, sans PyTorch | 50-55 min | |
 | 13 | [RL-13-Curiosite-RND-Python](RL-13-Curiosite-RND-Python.ipynb) · [C#](RL-13-Curiosite-RND-CSharp.ipynb) | python3 / .net-csharp | Exploration profonde par curiosité : Random Network Distillation, cible figée contre prédicteur, bonus de nouveauté, et le piège d'exploitation qu'elle fait sortir ; jumeau C# BCL .NET, sans paquet NuGet, contrôlé sur vingt graines | 35-40 min | |
 | 14 | [RL-14-RL-Hierarchique-Options-Python](RL-14-RL-Hierarchique-Options-Python.ipynb) · [jumeau Rust](RL-14-RL-Hierarchique-Options-Rust.ipynb) | python3 | Abstraction temporelle : options `(I, π, β)` de Sutton, Precup et Singh, gridworld à quatre pièces, crédit sur longue horizon, formalisme semi-MDP enseigné sur place | 50 min | |
@@ -101,6 +101,8 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 | 06d | [RL-06d-SAC-Depuis-Zero-Python](RL-06d-SAC-Depuis-Zero-Python.ipynb) | python3 | SAC depuis zéro : maximum entropy, twin Q-networks, auto-température, politique gaussienne pour les actions continues | 45-50 min |
 | 06e | [RL-06e-GRPO-Depuis-Zero-Python](RL-06e-GRPO-Depuis-Zero-Python.ipynb) | python3 | GRPO depuis zéro : avantage relatif intra-groupe sans critic, clip PPO et pénalité KL contre la référence, portefeuille synthétique multi-graines | 45-50 min |
 | 06f | [RL-06f-SAC-Reel-Comparaison-Python](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | python3 | SAC réel avec Stable-Baselines3 : même environnement Pendulum-v1 que le jouet RL-06d, trois graines, évaluation déterministe, et comparaison chiffrée des deux étages (paramètres appris, budget de pas, temps mural, reward final) | 30-35 min |
+
+La lignée de 06 continue vers la [sous-série PostTraining](PostTraining/README.md) (RLPT-00 → 04) : reward model, PPO-RLHF, GRPO, DPO — la transposition du policy gradient et de GRPO à l'alignement des modèles de langage, dès ce palier.
 
 #### Autour de 07
 
@@ -427,7 +429,7 @@ Une politique a réussi pendant l’entraînement et se comporte mal quand on lu
 | Deux situations donnent la même observation et appellent des actions différentes. | L’historique des observations peut servir à maintenir une distribution sur les états possibles. | [Le problème du tigre](RL-11-POMDP-Croyances-Python.ipynb) et la [décision en information partielle](../../Probas/DecisionTheory/README.md). |
 | L’agent atteint un score élevé en négligeant la tâche. | Il faut distinguer l’aide donnée pendant l’apprentissage, la consigne évaluée et l’intégrité du signal. | [Façonnage de la récompense](RL-10-Reward-Shaping-Curriculum-Python.ipynb), puis [étude du mécanisme de récompense](RL-17-Reward-Tampering-Python.ipynb). |
 | Un réglage physique suffit à faire chuter le score. | On peut apprendre sur un ensemble de paramètres et réserver une plage à l’évaluation. | [Randomisation du domaine](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) dans CartPole. Le transfert est étudié entre simulations. |
-| La stratégie échoue contre un partenaire inédit. | S’entraîner contre soi-même donne accès à une population particulière d’adversaires. | [Auto-jeu et recherche arborescente](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) sur un Puissance 4 réduit, puis [apprentissage multi-agent](../../GameTheory/GameTheory-17-MultiAgent-RL/README.md). |
+| La stratégie échoue contre un partenaire inédit. | S’entraîner contre soi-même donne accès à une population particulière d’adversaires. | [Auto-jeu et recherche arborescente](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) sur un Puissance 4 réduit, puis [apprentissage multi-agent](../../GameTheory/MultiAgentRL/README.md). |
 
 Le [bilan du post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) reprend les résultats déjà produits. Commencez par le seuil où l’optimisation de la récompense s’écarte de la tâche. Retrouvez les exemples, les préférences et la mesure qui ont permis de le situer. Ouvrez ensuite [les expériences de GenAI](../../GenAI/PostTraining/README.md) si vous voulez étudier la tenue d’un résultat avec d’autres modèles, d’autres volumes de données et plusieurs graines. Cette progression explique le partage du cours. Les carnets RLPT étudient les mécanismes de décision au sein de ML. Les carnets PT les éprouvent sur des campagnes d’adaptation de modèles de langage.
 

@@ -108,6 +108,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
     "MyIA.AI.Notebooks/GenAI/3D/",                # serie 3D Pli 2 #19949 (2, NeRF from scratch + critique des limitations)
+    "MyIA.AI.Notebooks/GenAI/AgentFramework/",  # dossier Agent Framework #34061
     "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/",  # tranche 18 #13581 (9, deplace depuis GenAI/Aspire/ en tranche T2 hub .NET) -- couvert aussi par Integrations-DotNet/ ci-dessous (dedup OK)
     "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/",  # tranche 19 #18423 (15 sur 4 sous-familles : Aspire, CopilotSDK, EFCore, Orleans ; 9 deja couverts via Aspire ci-dessus, 6 nouveaux uniques)
     "MyIA.AI.Notebooks/GenAI/Audio/",            # tranche 15 #10923 (30)
@@ -166,7 +167,7 @@ NOTEBOOK_EXCLUDE_MARKERS = (
 # 1.10.18 (pin CI mis a jour). Verifie firsthand (2026-08-14, standalone) :
 #   - App-9b-EdgeDetection-CSharp.ipynb : 1.7.32 >= 15 min sans progression
 #     -> 1.10.18 rend en ~6 s (HTML 4.88 MB).
-#   - MGS-09-EverestRelief / MGS-15-LandscapeAnalysis : 1.10.18 rendent en
+#   - MGS-09-EverestRelief-CSharp / MGS-15-LandscapeAnalysis-CSharp : 1.10.18 rendent en
 #     7 s / 3 s (leger vs lourd de la famille MetaGeneticSharp).
 #   - Mini-repro minimal (1 cellule code, ligne de source terminant par \n +
 #     1 display_data) : 1.7.32 pend, 1.10.18 rend en ~13 s.
