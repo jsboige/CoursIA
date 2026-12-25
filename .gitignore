@@ -1210,8 +1210,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
 
 # 04-Vision : poids YOLO / LibreYOLO telecharges a l'execution (runtime only,
 # 29 Mo) -- jamais commites, le carnet les re-telecharge au besoin.
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/weights/
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/*.pt
+MyIA.AI.Notebooks/ML/Vision/weights/
 
 # elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
 **/home/*/.elan/
+MyIA.AI.Notebooks/ML/Vision/*.pt

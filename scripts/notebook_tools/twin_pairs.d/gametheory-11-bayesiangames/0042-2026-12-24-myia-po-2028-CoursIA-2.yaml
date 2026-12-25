@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: a6be3fdfaf8045c8523164d99d5d0c3470c9231c
+csharp_sha: 66265d7ef64718460bd0fab8485dca3c04cd1528
+content_python_sha: 6e3c570b166c82a9783357ca48c13f7c2b00ceeabc976009f94adfdcc19696af
+content_csharp_sha: 52f9515f27d55adb21da80b331c1130e92fa83359101443ec7317be1ad1b99c0
+rust_sha: 4aa55ab26874154b3484c33d5d4456391bd15a32
+content_rust_sha: 4eb538229b971b881b8b60dae8a66a4affe0615d36156be9eaa17e166ab3fa56
+reason: '33472 lot 3: G8/G5 fixes 09-12'
+audit_kind: measured
