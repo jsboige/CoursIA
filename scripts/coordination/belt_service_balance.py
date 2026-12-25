@@ -37,7 +37,7 @@ tenu. Il faut un organe.
 
     python scripts/coordination/belt_service_balance.py [--days 7] [--json] [--dashboard-line]
         [--owner jsboige] [--repo CoursIA]
-        [--max-pages 30]   # GraphQL pagination bound
+        [--max-pages 120]   # GraphQL pagination bound
 
 ## Sortie
 
@@ -61,7 +61,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Iterable
 
@@ -220,7 +220,7 @@ def fetch_services(
     owner: str,
     repo: str,
     window_start: datetime,
-    max_pages: int = 30,
+    max_pages: int = 120,
 ) -> list[Service]:
     """Recupere tous les services dans la fenetre.
 
@@ -233,7 +233,7 @@ def fetch_services(
 
     Pagination via `gh api graphql --input <JSON>` avec variables JSON
     (null pour la premiere page, string pour les suivantes). Plafonnee a
-    `max_pages` (defaut 30 = 1500 PRs explorees). Si ce plafond est atteint
+    `max_pages` (defaut 120 = 6000 PRs explorees). Si ce plafond est atteint
     avant la fin de la fenetre, une erreur signale la mesure incomplete.
     """
     services: list[Service] = []
@@ -399,6 +399,8 @@ def fetch_closed_issues(
     repo: str,
     window_start: datetime,
     max_pages: int = 30,
+    *,
+    _end_date: date | None = None,
 ) -> tuple[list[Service], int]:
     """Issues CLOSED dans la fenetre, attribuees a `manuel` (sans PR).
 
@@ -431,7 +433,11 @@ def fetch_closed_issues(
     `issueCount` (qui lui reste sur la requete serveur pour eviter le piege
     de l'arret anticipe -- une vieille issue commentee recemment).
 
-    Retourne : (services, issueCount).
+    Au-dela de 1000 resultats, decoupe les dates en intervalles disjoints ;
+    chaque intervalle garde son controle issueCount. Une journee depassant
+    elle-meme la limite echoue explicitement.
+
+    Retourne : (services, somme des issueCount des intervalles lus).
     """
     out: list[Service] = []
     end_cursor: str | None = None
@@ -455,7 +461,10 @@ def fetch_closed_issues(
         "  }\n"
         "}\n"
     )
-    search_q = f"repo:{owner}/{repo} is:issue is:closed closed:>={window_start.strftime('%Y-%m-%d')}"
+    start_date_str = window_start.strftime("%Y-%m-%d")
+    date_filter = (f"{start_date_str}..{_end_date.isoformat()}" if _end_date is not None
+                   else f">={start_date_str}")
+    search_q = f"repo:{owner}/{repo} is:issue is:closed closed:{date_filter}"
     token = os.environ.get("GH_TOKEN") or _run_capture(["gh", "auth", "token"])
     if not token:
         raise RuntimeError("GH_TOKEN absent et gh auth muet (token requis)")
@@ -487,6 +496,29 @@ def fetch_closed_issues(
         search = data.get("data", {}).get("search", {})
         if pages == 1:
             expected_total = search.get("issueCount", 0)
+            if expected_total > 1000:
+                start_date = window_start.date()
+                end_date = _end_date or datetime.now(timezone.utc).date()
+                if start_date >= end_date:
+                    raise RuntimeError(
+                        f"closed-issues search exceeds 1000 for one day: {start_date}"
+                    )
+                midpoint = start_date + (end_date - start_date) // 2
+                left, left_count = fetch_closed_issues(
+                    owner, repo, window_start, max_pages, _end_date=midpoint
+                )
+                next_day = midpoint + timedelta(days=1)
+                right_start = datetime.combine(next_day, datetime.min.time(), tzinfo=timezone.utc)
+                right, right_count = fetch_closed_issues(
+                    owner, repo, right_start, max_pages, _end_date=end_date
+                )
+                split_count = left_count + right_count
+                if split_count != expected_total:
+                    raise RuntimeError(
+                        f"closed-issues split count mismatch: "
+                        f"parent={expected_total} children={split_count}"
+                    )
+                return left + right, split_count
         for issue in search.get("nodes", []):
             read_total += 1
             closed_at = issue.get("closedAt")
@@ -588,8 +620,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="Proprietaire du repo (defaut jsboige)")
     parser.add_argument("--repo", default="CoursIA",
                         help="Nom du repo (defaut CoursIA)")
-    parser.add_argument("--max-pages", type=int, default=30,
-                        help="Plafond pagination GraphQL (defaut 30)")
+    parser.add_argument("--max-pages", type=int, default=120,
+                        help="Plafond pagination GraphQL (defaut 120)")
     parser.add_argument("--json", action="store_true",
                         help="Sortie JSON structuree")
     parser.add_argument("--dashboard-line", action="store_true",

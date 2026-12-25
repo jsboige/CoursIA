@@ -500,6 +500,75 @@ def test_dedup_keeps_separate_issues_separate():
     assert {s.issue_number for s in deduped} == {42, 43}
 
 
+def test_closed_search_decoupe_une_fenetre_saturee(monkeypatch):
+    """Deux intervalles disjoints conservent leur controle et la borne horaire."""
+    from datetime import date
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    queries = []
+    rows = [
+        (1001, []),
+        (501, [{"number": n, "createdAt": "2026-01-01T00:00:00Z",
+                "closedAt": "2026-12-01T09:00:00Z" if n == 1 else
+                            "2026-12-07T12:00:00Z"} for n in range(1, 502)]),
+        (500, [{"number": n, "createdAt": "2026-01-01T00:00:00Z",
+                "closedAt": "2026-12-08T00:00:00Z"} for n in range(502, 1002)]),
+    ]
+
+    def run(*args, **kwargs):
+        queries.append(json.loads(kwargs["input"])["variables"]["q"])
+        count, nodes = rows.pop(0)
+        search = {"issueCount": count, "nodes": nodes,
+                  "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"data": {"search": search}}), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    services, count = bsb.fetch_closed_issues(
+        "owner", "repo", datetime(2026, 12, 1, 10, tzinfo=timezone.utc),
+        _end_date=date(2026, 12, 14),
+    )
+    assert count == 1001
+    assert [s.issue_number for s in services] == list(range(2, 1002))
+    assert "closed:2026-12-01..2026-12-07" in queries[1]
+    assert "closed:2026-12-08..2026-12-14" in queries[2]
+
+
+def test_closed_search_refuse_total_decoupe_incoherent(monkeypatch):
+    """Une variation du total pendant le decoupage ne passe pas silencieusement."""
+    from datetime import date
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    counts = iter([1001, 0, 0])
+
+    def run(*args, **kwargs):
+        search = {"issueCount": next(counts), "nodes": [],
+                  "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"data": {"search": search}}), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="split count mismatch: parent=1001 children=0"):
+        bsb.fetch_closed_issues("owner", "repo", datetime(2026, 12, 1, tzinfo=timezone.utc),
+                                _end_date=date(2026, 12, 14))
+
+
+def test_closed_search_refuse_journee_saturee(monkeypatch):
+    """Une seule journee au-dela de la limite ne devient pas un faux compte."""
+    from datetime import date
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    payload = {"data": {"search": {"issueCount": 1001, "nodes": []}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    with pytest.raises(RuntimeError, match="exceeds 1000 for one day"):
+        bsb.fetch_closed_issues("owner", "repo", datetime(2026, 12, 1, tzinfo=timezone.utc),
+                                _end_date=date(2026, 12, 1))
+
+
 def test_fetch_services_pagine_selon_updated_at(monkeypatch):
     """Une ancienne fusion reactivee ne masque pas une fusion recente."""
     from types import SimpleNamespace
@@ -542,6 +611,28 @@ def test_fetch_services_arrete_sur_mise_a_jour_ancienne(monkeypatch):
     assert bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1) == []
 
 
+def test_fetch_services_defaut_depasse_ancien_plafond(monkeypatch):
+    """La pagination par defaut depasse les 30 pages auparavant autorisees."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    calls = []
+
+    def run(*args, **kwargs):
+        calls.append(json.loads(kwargs["input"]))
+        page = {"nodes": [{"number": len(calls),
+                           "mergedAt": "2026-01-01T00:00:00Z",
+                           "updatedAt": "2026-12-24T00:00:00Z"}],
+                "pageInfo": {"hasNextPage": len(calls) < 45,
+                             "endCursor": str(len(calls))}}
+        payload = {"data": {"repository": {"pullRequests": page}}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps(payload), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    assert bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc)) == []
+    assert len(calls) == 45
+
+
 def test_fetch_services_refuse_plafond_incomplet(monkeypatch):
     """Une pagination interrompue au plafond ne produit pas un faux compte."""
     from types import SimpleNamespace
@@ -556,6 +647,21 @@ def test_fetch_services_refuse_plafond_incomplet(monkeypatch):
         returncode=0, stdout=json.dumps(payload), stderr=""))
     with pytest.raises(RuntimeError, match="pagination incomplete"):
         bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1)
+
+
+def test_main_transmet_le_plafond_releve(monkeypatch):
+    """Le plafond du CLI est bien transmis au collecteur de PR."""
+    seen = []
+
+    def fetch(owner, repo, window_start, max_pages):
+        seen.append(max_pages)
+        return []
+
+    monkeypatch.setattr(bsb, "fetch_services", fetch)
+    monkeypatch.setattr(bsb, "fetch_closed_issues", lambda *a, **k: ([], 0))
+    monkeypatch.setattr(bsb, "fetch_open_issues", lambda *a, **k: [])
+    assert bsb.main(["--days", "14"]) == 0
+    assert seen == [120]
 
 
 def test_main_raises_on_gh_failure_exit_2_unknown():
