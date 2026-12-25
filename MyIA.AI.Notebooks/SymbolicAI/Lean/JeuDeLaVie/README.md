@@ -57,7 +57,7 @@ puis [Lean-17](../Lean-17-Conway-Bridge-to-Knots-Python.ipynb) (pont vers les n�
 Côté GameTheory, le chemin minimal (escalier Metajeux) précède GOL-08 :
 [Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb).
 Le carnet d'escalier qui survole la sous-série est
-[Lean-39-Capstone-GOL](../Lean-39-Capstone-GOL.ipynb).
+[Lean-39-Capstone-GOL-Python](../Lean-39-Capstone-GOL-Python.ipynb).
 
 ## Approfondissements
 

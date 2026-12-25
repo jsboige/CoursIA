@@ -46,7 +46,7 @@ Deck de presentation pour la serie **Lean 4** (`SymbolicAI/Lean/`).
 | Lean-09-SK-Multi-Agents-Lean-Python | Semantic Kernel multi-agents | 45 min |
 | Lean-10-LeanDojo-Lean-Python | LeanDojo, tracing, RL | 45 min |
 | Lean-11-TorchLean-Lean | Verification NNs (IBP, CROWN) | 90-120 min |
-| Lean-12-Sensitivity-Theorem | Theoreme de sensibilite | 60 min |
+| Lean-12-Sensitivity-Theorem-Lean-Python | Theoreme de sensibilite | 60 min |
 
 ## References
 
