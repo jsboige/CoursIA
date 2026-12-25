@@ -32,7 +32,8 @@ INVARIANTS
       chemin a dessein : exclus. Un test, un ledger ou un document historique
       (`docs/reference/*-detail.md`) nomme le chemin deplace comme donnee ou
       comme trace : le reecrire transformerait l'assertion ou l'histoire
-      (#34585). `_quarto.yml` se regenere par
+      (#34585). Le plan les liste : un test peut aussi OUVRIR le fichier
+      deplace, et ce cas-la se corrige a la main. `_quarto.yml` se regenere par
       `scripts/ci/regen_quarto_render.py`.
   I4  dry-run par defaut ; `--apply` fait le `git mv` (index : renommages purs)
       puis ecrit les reecritures dans l'arbre de travail, NON indexees. Deux
@@ -337,6 +338,8 @@ class Plan:
     rewrites: dict[str, tuple[str, str, int]] = field(default_factory=dict)
     refused: list[str] = field(default_factory=list)
     generated: list[str] = field(default_factory=list)
+    #: Fichiers exclus qui nomment le chemin deplace : laisses en place, a relire.
+    cited: list[str] = field(default_factory=list)
 
 
 def build_plan(repo: Path, src: str, dst: str) -> Plan:
@@ -346,7 +349,7 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         if under(p, src):
             plan.moves.append((p, transport(p, src, dst)))
     for p in files:
-        if is_excluded(p):
+        if p in EXCLUDED_FILES:
             continue
         if Path(p).suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -361,6 +364,9 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         new_path = transport(p, src, dst)
         out, n = rewrite_text(raw, p, new_path, src, dst)
         if n == 0 or out == raw:
+            continue
+        if is_excluded(p):
+            plan.cited.append(p)
             continue
         if GENERATED_MARK_RE.search(raw[:GENERATED_HEAD]):
             plan.generated.append(p)
@@ -408,6 +414,11 @@ def report(plan: Plan, src: str, dst: str) -> None:
         print(f"== fichiers generes NON edites, a regenerer par leur organe : "
               f"{len(plan.generated)}")
         for p in plan.generated:
+            print(f"   {p}")
+    if plan.cited:
+        print(f"== citations laissees en place (test, registre, historique), "
+              f"a relire : {len(plan.cited)}")
+        for p in plan.cited:
             print(f"   {p}")
     if plan.refused:
         print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "

@@ -454,6 +454,13 @@ def test_citations_in_tests_history_and_ledgers_stay_put(tmp_path):
     assert "docs/reference/historique-detail.md" not in olds
     assert "docs/ledgers/2026-12-25-tranche.md" not in olds
     assert "docs/reference/vivant.md" in olds
+    # laisses en place, mais nommes : un test peut aussi ouvrir le fichier
+    assert sorted(plan.cited) == [
+        "docs/ledgers/2026-12-25-tranche.md",
+        "docs/reference/historique-detail.md",
+        "scripts/notebook_tools/tests/test_autre.py",
+        "scripts/tests/test_census_series_progression.py",
+    ]
     out = plan.rewrites["docs/reference/vivant.md"][1]
     assert "(MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)" in out
 
