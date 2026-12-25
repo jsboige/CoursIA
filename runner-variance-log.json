@@ -1,43 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-24T03:41:19.687236Z",
-   "runners": {
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
-       "duration_minutes": 21.67,
-       "pool_median_minutes": 7.08,
-       "ratio": 3.06,
-       "conclusion": "failure",
-       "run_id": 51498799112,
-       "job_id": 159152063885,
-       "started_at": "2026-12-24T03:17:30Z",
-       "completed_at": "2026-12-24T03:39:10Z"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-2": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 1.78,
-       "pool_median_minutes": 0.54,
-       "ratio": 3.29,
-       "conclusion": "success",
-       "run_id": 51495282879,
-       "job_id": 159140623804,
-       "started_at": "2026-12-24T02:52:22Z",
-       "completed_at": "2026-12-24T02:54:09Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-24T10:59:34.285612Z",
    "runners": {
     "myia-po-2028-linux-docker-3": {
@@ -194,6 +157,107 @@
   {
    "ts": "2026-12-24T23:45:56.896011Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-25T08:04:08.737933Z",
+   "runners": {
+    "myia-po-2023-linux-docker-1": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 1.78,
+       "pool_median_minutes": 0.55,
+       "ratio": 3.24,
+       "conclusion": "success",
+       "run_id": 51745197351,
+       "job_id": 159965114611,
+       "started_at": "2026-12-25T07:11:58Z",
+       "completed_at": "2026-12-25T07:13:45Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 1.72,
+       "pool_median_minutes": 0.55,
+       "ratio": 3.12,
+       "conclusion": "success",
+       "run_id": 51750412261,
+       "job_id": 159981784089,
+       "started_at": "2026-12-25T07:50:42Z",
+       "completed_at": "2026-12-25T07:52:25Z"
+      }
+     ]
+    },
+    "GitHub Actions 1001288262": {
+     "host": null,
+     "slow": [
+      {
+       "job": "Secret Scan :: Gitleaks secret scanner",
+       "duration_minutes": 1.85,
+       "pool_median_minutes": 0.52,
+       "ratio": 3.58,
+       "conclusion": "success",
+       "run_id": 51748632462,
+       "job_id": 159976104247,
+       "started_at": "2026-12-25T07:40:26Z",
+       "completed_at": "2026-12-25T07:42:17Z"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-8": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Secret Scan :: Gitleaks secret scanner",
+       "duration_minutes": 1.92,
+       "pool_median_minutes": 0.52,
+       "ratio": 3.71,
+       "conclusion": "success",
+       "run_id": 51748721082,
+       "job_id": 159976381477,
+       "started_at": "2026-12-25T07:37:31Z",
+       "completed_at": "2026-12-25T07:39:26Z"
+      }
+     ]
+    },
+    "GitHub Actions 1001288298": {
+     "host": null,
+     "slow": [
+      {
+       "job": "Secret Scan :: Gitleaks secret scanner",
+       "duration_minutes": 1.75,
+       "pool_median_minutes": 0.52,
+       "ratio": 3.39,
+       "conclusion": "success",
+       "run_id": 51749456384,
+       "job_id": 159978740703,
+       "started_at": "2026-12-25T07:46:38Z",
+       "completed_at": "2026-12-25T07:48:23Z"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-6": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 1.72,
+       "pool_median_minutes": 0.51,
+       "ratio": 3.38,
+       "conclusion": "success",
+       "run_id": 51751348165,
+       "job_id": 159984783213,
+       "started_at": "2026-12-25T07:58:11Z",
+       "completed_at": "2026-12-25T07:59:54Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {}
