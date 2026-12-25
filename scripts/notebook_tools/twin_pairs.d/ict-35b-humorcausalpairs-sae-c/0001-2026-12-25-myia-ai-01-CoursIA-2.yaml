@@ -1,0 +1,17 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: 3bf57c8ef9e631e54a08111ca0dfc446e29211c9
+csharp_sha: b74dcc684cc32fc9290b00895dca78b48f183554
+content_python_sha: 7ab6229802d3c92a543802770b03aaee0a6e8412438e3a3c1e973ba0c22fd9b7
+content_csharp_sha: 05ea75a8db057da0ec882c0563964009861700535a4e719b274262fabfb5424b
+reason: 'Rejeu reel sur kernel .net-csharp : 24 cellules dont 12 cellules de code,
+  compteurs 1..12 contigus, 0 erreur, 0 sortie error. Les 12 titres de section, les
+  3 libelles d''exercice et le nombre d''interpretations (0) sont identiques au jumeau
+  Python (21 cellules dont 9 cellules de code). Chaque valeur affichee par le jumeau
+  C# est assertee contre la sortie du jumeau Python (4 decimales, comparaison caractere
+  par caractere) et contre l''execution de l''organe Python ict/humor_pairs.py (tolerance
+  1e-9). Ecart maximal mesure : 1.87e-15 en relatif sur les 28 valeurs affichees,
+  3.1e-14 en absolu sur le vecteur z complet, identites de features et ordre de top-10
+  identiques des deux cotes ; aucune marge franchie (frontiere |z| > 3 la plus serree
+  0.057840, top-5 0.011205, top-10 0.015038/0.015126, marge de verdict 7.977505/5.614660).'
+audit_kind: manual
