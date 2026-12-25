@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "ict.salience_valence_dissociation (module local, numpy)", entry: "stimulus_battery, learn_valences, case_verdict"}
+    csharp: {engine: "BCL .NET (classes NumpyRng, Organe, Statistique du carnet)", entry: "Organe, Statistique"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: 'Pair solver-free by design on both sides: the substrate, the Rescorla-Wagner animat and the partial-correlation verdict are hand-written on each side (local ict.salience_valence_dissociation module in Python, BCL-only C#); no production engine to branch on. The only external numerical dependency of the source is numpy (random streams and vector arithmetic); its generator is ported in the C# notebook and checked against values produced by numpy.'
   known_differences:
