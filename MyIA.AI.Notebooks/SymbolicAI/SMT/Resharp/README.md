@@ -52,4 +52,4 @@ Le carnet associe les bibliothèques `net8.0` à `FSharp.Core` de version d’as
 
 ## Ressources — Recherche
 
-Le [moteur RE#](https://github.com/ieviev/resharp-dotnet) et les [fondements bibliographiques du cours SMT](../README.md#fondements-bibliographiques) situent cette expérience dans l’étude des automates symboliques et de la reconnaissance par dérivées. Le dossier contient les assemblages utilisés par le cours. L’introduction aux constructions du moteur reste à développer dans un carnet dédié.
+RE-sharp, publié à POPL 2025 par Varatalu, Veanes et Ernits, est le point d’arrivée 2025 de l’arc SFA (automates symboliques) de Margus Veanes. Le [moteur RE#](https://github.com/ieviev/resharp-dotnet) et les [fondements bibliographiques du cours SMT](../README.md#fondements-bibliographiques) situent cette expérience dans l’étude des automates symboliques et de la reconnaissance par dérivées. Le dossier contient les assemblages utilisés par le cours. L’introduction aux constructions du moteur reste à développer dans un carnet dédié.

@@ -35,20 +35,20 @@ Si un carnet manque, examinez son chemin complet. Le parcours écarte les points
 
 ### Retrouver le solveur depuis le carnet
 
-Clingo calcule les ensembles réponses d’un programme logique. Pour suivre un atelier qui délègue ce travail à `ClingoSolver`, vérifiez d’abord ce que l’environnement de l’atelier peut lancer.
+Clingo, un solveur ASP (*Answer Set Programming*) de la suite Potassco, calcule les ensembles réponses d’un programme logique. Les carnets Tweety le sollicitent par `ClingoSolver`. Les carnets C# 04 et 06 d’[ApprentissageSymbolique](../../ML/ApprentissageSymbolique/README.md) lancent `clingo` en ligne de commande. Avant de suivre l’un de ces ateliers, vérifiez ce que son environnement peut lancer.
 
 ```bash
 python install_clingo.py --help
 ```
 
-**Sous Windows**, `python install_clingo.py` vise par défaut `ext_tools/clingo` sous le répertoire courant. L’option `--target-dir` permet de choisir un autre emplacement. Le script réutilise `clingo.exe` s’il existe, sauf avec `--force` qui demande sa réinstallation. Il télécharge sinon l’archive Windows 64 bits de [Clingo 5.7.1](https://github.com/potassco/clingo/releases/tag/v5.7.1) et en extrait l’exécutable. Il ne vérifie pas d’empreinte du fichier. Contrôlez la provenance du binaire avant de le lancer.
+**Sous Windows**, `python install_clingo.py` vise par défaut `SymbolicAI/ext_tools/clingo`, quel que soit le dossier de lancement. C’est un des emplacements où les carnets le cherchent. L’option `--target-dir` permet d’en choisir un autre. Le script réutilise `clingo.exe` s’il existe, sauf avec `--force` qui demande sa réinstallation. Il télécharge sinon l’archive Windows 64 bits de [Clingo 5.4.0](https://github.com/potassco/clingo/releases/tag/v5.4.0) et en extrait l’exécutable. Il ne vérifie pas d’empreinte du fichier. Contrôlez la provenance du binaire avant de le lancer.
 
 ```powershell
-python install_clingo.py --target-dir ext_tools/clingo
-.\ext_tools\clingo\clingo.exe --version
+python install_clingo.py
+..\ext_tools\clingo\clingo.exe --version
 ```
 
-**Sous Linux et macOS**, `python install_clingo.py` affiche des pistes d’installation et s’arrête. Sa réussite signifie que les instructions ont été affichées. Après installation par le gestionnaire de votre environnement, vérifiez `clingo --version`. Si vous avez installé le module Python, `python -m clingo --version` teste cette autre voie d’accès. Un carnet qui appelle un exécutable par son nom doit encore le trouver sur son propre `PATH` ou par le chemin configuré.
+**Sous Linux et macOS**, rien n’est téléchargé. `python install_clingo.py` affiche les commandes `conda`, `pip`, `apt-get install gringo`, `dnf` et `brew`, puis s’arrête. Sa réussite signifie que les instructions ont été affichées. Après installation par le gestionnaire de votre environnement, vérifiez `clingo --version`. Avec `pip`, seul le module Python est installé, et `python -m clingo --version` teste cette autre voie d’accès. Un carnet qui appelle un exécutable par son nom doit encore le trouver sur son propre `PATH` ou par le chemin configuré.
 
 Dans l’atelier, comparez le dossier annoncé par le script au réglage `EXTERNAL_TOOLS['CLINGO']`, puis faites résoudre un petit programme dont vous savez prévoir la réponse. Si une cellule requiert `gringo` séparément, examinez l’appel à `GringoGrounder`. La disponibilité de Clingo, qui intègre la préparation du programme, ne garantit pas celle d’une commande distincte de ce nom.
 

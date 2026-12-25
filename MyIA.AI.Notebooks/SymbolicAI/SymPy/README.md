@@ -158,7 +158,7 @@ Dans le même fichier, `meanZero_invariant` étudie une somme initialement nulle
 - Le [tutoriel SymPy](https://docs.sympy.org/latest/tutorial/) et les [pièges courants](https://docs.sympy.org/latest/explanation/gotchas.html) prolongent le travail sur les symboles, les égalités et les rationnels.
 - Les pages sur la [simplification](https://docs.sympy.org/latest/tutorial/simplification.html) et la [manipulation des expressions](https://docs.sympy.org/latest/tutorial/manipulation.html) détaillent les transformations de **02**.
 - La [documentation de `solve_ivp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html) précise le rôle des tolérances de **05**. Les [méthodes numériques en physique](../../SciencesCalcul/Physique/Numerique/README.md) étendent la comparaison à des lois de conservation.
-- Les [preuves en théorie de l'apprentissage](../../ML/learning_theory_lean/README.md) et les [applications en sciences](../../SciencesCalcul/README.md) permettent de poursuivre sur d'autres modèles.
+- Les [preuves en théorie de l'apprentissage](../../ML/learning_theory_lean/README.md) et les [applications en sciences](../../SciencesCalcul/README.md) permettent de poursuivre sur d'autres modèles. Le dépôt réunit aussi les séries [Search](../../Search/README.md), [ML](../../ML/README.md) et [Probas](../../Probas/README.md).
 
 ## Licence
 
