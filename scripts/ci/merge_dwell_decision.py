@@ -16,6 +16,8 @@ Ce que ce module decide
 * le MOTIF d'un rouge au grain du CHECK-RUN (`main_red_checkrun_motif`) et le
   nom DECLARE du job que ce motif nomme (`main_red_declared_check`) ;
 * les ORGANES ROUGES qu'une PR repare (`red_organs`, `repair_motif`) ;
+* la LIVRAISON GENEREE du catalogue, que le plancher ne retient pas
+  (`is_delivery_branch`, `generated_delivery_motif`, #34401) ;
 * la MORT d'une racine shallow (`prune_next_measure`, `prune_verdict`) ;
 * le PARCOURS d'ascendance lisible (`ancestry_state`, `ancestry_step`,
   `ancestry_roots`, `ancestry_parents`).
@@ -34,6 +36,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
+from fnmatch import fnmatchcase
 
 from matrix_legs import leg_matches
 
@@ -118,11 +121,40 @@ MAIN_RED_DECLARED_CHECKS = tuple(
     if yml in MAIN_RED_CHECK_NAMES
 )
 
-#: Borne de la remontee dans l'historique de la branche par defaut (#32470) :
-#: la meme borne que la sentinelle `main-red`
-#: (`merge_ready.MAIN_RED_HISTORY_LIMIT`). Au-dela, la couleur est
-#: illisible -- fail-closed, aucune derogation.
+#: Borne de la remontee dans l'historique de la branche par defaut (#32470).
+#: Plus courte que celle de la sentinelle (`merge_ready.MAIN_RED_HISTORY_LIMIT`,
+#: 60) : l'organe du plancher lit les check-runs de TOUS les commits de la
+#: fenetre, a chaque passage du PR gate, la sentinelle s'arrete au premier juge.
+#: Au-dela, couleur illisible : pas de derogation, le plancher de 120 min reste.
 MAIN_RED_HISTORY_LIMIT = 20
+
+#: Branche longue de la livraison du catalogue (`catalog-cron.yml`,
+#: `catalog-delivery-reroot.yml`). Sa tete est reecrite par l'automate chaque
+#: jour et a chaque fusion qui touche `_quarto.yml` ou `docs/curriculum/` : un
+#: delai compte depuis la tete n'y finit jamais (#34401 -- trois remises a zero
+#: le 2026-12-24, un `main` en retard de quinze jours sur son catalogue).
+DELIVERY_BRANCH = "chore/catalog-refresh-pending"
+
+#: Ce que l'automate ecrit EN ENTIER. Meme perimetre que
+#: `catalog_delivery_reroot.GENERATED_PATTERNS` ; un test compare les deux.
+DELIVERY_GENERATED = (
+    "COURSE_CATALOG.generated.json",
+    "COURSE_CATALOG.generated.md",
+    "CURRICULUM.generated.ttl",
+    "_quarto.yml",
+    "docs/archive/reference/HEALTH_DASHBOARD.md",
+    "translations/translation_golden_set.json",
+    "docs/curriculum/*",
+)
+
+#: Dans un README, l'automate n'ecrit que les champs du bloc `CATALOG-STATUS`
+#: (`expand_catalog_markers.format_catalog_status_block`).
+_STATUS_FIELD_RE = re.compile(
+    r"^[+-](?:series|total|pedagogical_count|breakdown|maturity): "
+)
+
+#: Une page pleine de l'API ne prouve pas que la liste est complete.
+DELIVERY_MAX_FILES = 100
 
 #: Les mesures que l'organe prend sur une racine shallow, dans l'ordre. Une
 #: MESURE n'est jamais une decision : le module decide ce qu'il faut
@@ -219,6 +251,51 @@ def evaluate(
         "Urgence (main rouge) : poser le label `{}` sur "
         "la PR.".format(stamp, age_min, dwell_min, remaining, lift, WAIVER_LABEL)
     )
+
+
+def is_delivery_branch(repo: str, pr: dict) -> bool:
+    """La PR part-elle de la branche de livraison, dans CE depot ?
+
+    Une branche du meme nom dans un fork n'est pas la livraison.
+    """
+    head = pr.get("head") or {}
+    return (
+        head.get("ref") == DELIVERY_BRANCH
+        and (head.get("repo") or {}).get("full_name") == repo
+    )
+
+
+def _only_status_fields(patch: "str | None") -> bool:
+    """Un README dont le diff ne touche que les champs du bloc de statut."""
+    changed = [
+        line for line in (patch or "").splitlines() if line[:1] in ("+", "-")
+    ]
+    return bool(changed) and all(_STATUS_FIELD_RE.match(x) for x in changed)
+
+
+def generated_delivery_motif(files: object) -> "str | None":
+    """Motif d'exemption si TOUS les fichiers sont ecrits par l'automate (#34401).
+
+    Le plancher laisse a la CI et a un relecteur le temps d'observer du contenu
+    d'auteur. La livraison du catalogue n'en porte pas ; ses controles restent
+    exiges, seul le minuteur tombe. Un fichier que l'automate n'ecrit pas, un
+    README modifie hors de son bloc, une liste vide, pleine ou illisible :
+    `None`, et le plancher s'applique.
+    """
+    if not isinstance(files, list) or not 0 < len(files) < DELIVERY_MAX_FILES:
+        return None
+    for entry in files:
+        if not isinstance(entry, dict):
+            return None
+        name, status = entry.get("filename") or "", entry.get("status")
+        generated = any(fnmatchcase(name, p) for p in DELIVERY_GENERATED)
+        if generated and status in ("added", "modified", "removed"):
+            continue
+        if (status == "modified" and name.endswith("README.md")
+                and _only_status_fields(entry.get("patch"))):
+            continue
+        return None
+    return "{} fichiers, tous ecrits par l'automate".format(len(files))
 
 
 def parse_pending_message(message: str) -> "dict | None":

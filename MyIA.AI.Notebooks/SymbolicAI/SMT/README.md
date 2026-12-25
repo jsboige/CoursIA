@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: SymbolicAI-SMT
-pedagogical_count: 76
-breakdown: SMT=76
-maturity: BETA=75, DRAFT=1
+pedagogical_count: 78
+breakdown: SMT=78
+maturity: BETA=77, DRAFT=1
 -->
 
 # SMT - Satisfiability Modulo Theories
@@ -89,7 +89,7 @@ Le saut **SAT → SMT** : plutôt que d'encoder un problème en variables boolé
 | Premiers pas | [01](Z3-API/Z3-01-Introduction-Python.ipynb) | [01](Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) | Déclarer des inconnues, poser des contraintes, lire `sat` ou `unsat` ; `Optimize` pour le plus court trajet des missionnaires et des cannibales côté C# |
 | Sudoku et modes d'encodage | [02](Z3-API/Z3-02-Sudoku-Python.ipynb), [18](Z3-API/Z3-18-Sudoku-Modes-Python.ipynb) | [02](Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb), [03](Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) | `Distinct` par ligne, colonne et bloc ; une constante par case ou un tableau Z3, pour la même grille |
 | Tactiques et choix du solveur | [03](Z3-API/Z3-03-Tactics-Python.ipynb) | [19](Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb) | Chaîner des tactiques, spécialiser le solveur par une logique ; côté C#, des configurations mal formées refusées |
-| Chaînes et expressions régulières | [04](Z3-API/Z3-04-Strings-Regex-Python.ipynb) | [10](Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) | La théorie des chaînes de Z3 ; côté C#, reconnaître, produire et résoudre avec la bibliothèque Automata |
+| Chaînes et expressions régulières | [04](Z3-API/Z3-04-Strings-Regex-Python.ipynb) | [10](Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | La théorie des chaînes de Z3 ; côté C#, reconnaître, produire et résoudre avec la bibliothèque Automata |
 | Quantificateurs et preuves par réfutation | [05](Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb) | [02](Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) | `ForAll` et `Exists`, le verdict `unknown` ; côté C#, les quantificateurs sur un domaine fini |
 | Optimisation et MaxSAT | [06](Z3-API/Z3-06-Advanced-Optimization-Python.ipynb), [19](Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb) | [14](Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) | Pareto, ordre lexicographique, somme pondérée ; contraintes souples et poids qui décident ce qui est sacrifié |
 | Ordonnancement d'atelier | [08](Z3-API/Z3-08-Ordonnancement-Python.ipynb) | [11](Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) | Contraintes disjonctives, makespan minimal, comparaison à une règle gloutonne |
@@ -186,7 +186,7 @@ Le répertoire héberge aussi trois bibliothèques. [Z3.Linq](https://github.com
 - **Z3-API, Python** : `pip install -r Z3-API/requirements.txt` installe `z3-solver` et `matplotlib`. Le service HTTP du carnet 02 demande en plus `Z3-API/gateway/requirements.txt`.
 - **Jumeaux C# de Z3-API** : .NET 9 et .NET Interactive ; le binding `Microsoft.Z3` se tire de NuGet dans la première cellule.
 - **Z3-Linq2Z3** : .NET 9 et .NET Interactive, plus les deux sous-modules, que l'on initialise par `git submodule update --init --recursive MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq MyIA.AI.Notebooks/SymbolicAI/SMT/Automata`. Les carnets chargent la bibliothèque depuis le dossier `.deploy/` du sous-module ; le [README de la série](Z3-Linq2Z3/README.md) donne les scripts de déploiement par plateforme et la table des symptômes.
-- **Jumeaux Rust** : le noyau Rust evcxr, dont l'installation et le piège Windows sont décrits dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr). Le crate `z3` 0.23.0 est lié dynamiquement à la bibliothèque Z3 installée sur le poste ; la première cellule affiche la version effective.
+- **Jumeaux Rust** : le noyau Rust evcxr, dont l'installation et le piège Windows sont décrits dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr). La crate `z3` (de 0.23.0 à 0.25.0 selon le carnet) est liée dynamiquement à la bibliothèque Z3 du poste, sauf dans `Z3-11`, qui télécharge Z3 depuis `api.github.com` (option `gh-release`). La première cellule affiche la version effective. Sans la bibliothèque, celle des autres carnets échoue sur ``linking with `cc` failed`` : celle que contient le paquet Python `z3-solver` convient, à condition de la désigner par [deux variables d'environnement](../../../docs/reference/kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs) avant de lancer Jupyter.
 
 Pour les jumeaux C# de Z3-API sous Linux ou macOS Apple Silicon, le [chargeur natif](Z3-API/Z3NativeLoader.cs) cherche notamment `libz3` via `Z3_LIBRARY_PATH` ou le paquet Python `z3-solver` ; le dépannage détaillé figure dans le [README Z3-API](Z3-API/README.md#faq--troubleshooting). Pour les repas, le [téléchargeur de données](Z3-Linq2Z3/download_meal_data.py) prépare les sources nécessaires à la construction du cache ; les carnets de planification consomment ensuite les données préparées.
 
@@ -222,9 +222,9 @@ L'arc SFA est mis en œuvre dans le dépôt sous **trois angles complémentaires
 
 - **Explorer** — [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb), et son [jumeau C#](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) : l'exploration interactive d'un automate symbolique, dans la lignée de Rex (2010).
 - **Résoudre** — [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb), et son [jumeau Python](../../Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb) : un automate symbolique au service d'un cas pédagogique (Veanes 2013, *Applications*).
-- **Produire un témoin** — [Z3-Linq2Z3 10](Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb) : générer un mot à partir d'une expression régulière, avec la bibliothèque Automata, puis résoudre une contrainte sur une chaîne par Z3.
+- **Produire un témoin** — [Z3-Linq2Z3 10](Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) : générer un mot à partir d'une expression régulière, avec la bibliothèque Automata, puis résoudre une contrainte sur une chaîne par Z3.
 
-Le pont **théorie ↔ exécution certifiée** passe par [Lean-14](../Lean/Lean-14-Finiteness-Derivatives.ipynb) et [Lean-14b](../Lean/Lean-14b-Finiteness-Lean-Companion.ipynb), qui rejouent les dérivées booléennes de Stanford, Veanes et Bjørner (PLDI 2021) et le pont vers la formalisation Lean 4 de Zhuchko, Veanes et Ebner (CPP 2024).
+Le pont **théorie ↔ exécution certifiée** passe par [Lean-14](../Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) et [Lean-14b](../Lean/Lean-14b-Finiteness-Lean.ipynb), qui rejouent les dérivées booléennes de Stanford, Veanes et Bjørner (PLDI 2021) et le pont vers la formalisation Lean 4 de Zhuchko, Veanes et Ebner (CPP 2024).
 
 ### RE-sharp, point d'arrivée de l'arc
 
@@ -237,7 +237,7 @@ Le dossier `Resharp/` porte un **package compilé** RE-sharp dans `.deploy/` (`R
 | [Sudoku](../../Sudoku/README.md) | [Sudoku-12](../../Sudoku/Sudoku-12-Z3-Python.ipynb) (Python, C#, Rust), [Sudoku-12b](../../Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb), [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) | Z3 situé parmi une dizaine d'autres approches d'un même problème NP-complet ; une ligne de Sudoku écrite comme une expression régulière, reconnue par un automate et remplie par Z3 |
 | [Search](../../Search/README.md) | [Search-10](../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb), [CSP-10](../../Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) (Python, C#, Rust) | L'exploration d'un automate symbolique ; la programmation par contraintes avec OR-Tools, dont la dernière étape reformule une optimisation pour Z3 ([partie CSP](../../Search/Part2-CSP/README.md)) |
 | [Planners](../Planners/README.md) | [Planners-07](../Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même ordonnancement d'atelier résolu par CP-SAT, à comparer aux carnets 08 de Z3-API et 11 de Z3-Linq2Z3 |
-| [Lean](../Lean/README.md) | [Lean-14](../Lean/Lean-14-Finiteness-Derivatives.ipynb), [Lean-14b](../Lean/Lean-14b-Finiteness-Lean-Companion.ipynb) | Les dérivées booléennes d'expressions régulières étendues et leur formalisation en Lean 4 : le pont entre la théorie des automates et l'exécution certifiée |
+| [Lean](../Lean/README.md) | [Lean-14](../Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb), [Lean-14b](../Lean/Lean-14b-Finiteness-Lean.ipynb) | Les dérivées booléennes d'expressions régulières étendues et leur formalisation en Lean 4 : le pont entre la théorie des automates et l'exécution certifiée |
 | [Geometry](../../SciencesCalcul/Mathematiques/Geometry/README.md) | [Geometry-02b](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) | Un témoin négatif non dégénéré trouvé par Z3 sur les réels, à côté des bases de Gröbner |
 | [Tweety](../Tweety/README.md) | [Tweety-04](../Tweety/Tweety-04-Belief-Revision-Python.ipynb), [Tweety-05d](../Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) | L'énumération des sous-ensembles minimaux insatisfiables par MARCO, qui s'appuie sur Z3, au service de la révision de croyances ; la sémantique stable d'un cadre d'argumentation encodée en contraintes booléennes Z3 |
 

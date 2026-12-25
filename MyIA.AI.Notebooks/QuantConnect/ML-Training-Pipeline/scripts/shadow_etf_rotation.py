@@ -1,8 +1,11 @@
-"""Shadow-tracking entry point for a momentum rotation between six ETF pockets (#28992).
+"""Shadow-tracking entry point for a momentum rotation between six ETF pockets (#28992, #34206).
 
 ``shadow_replay.py`` calls ``etf_rotation(start=D, end=pass_date, **params)`` in a
 worktree at the frozen commit (contract: ``shadow/README.md``). The rule is the one
-pre-registered in #28992, on UCITS lines quoted in euros:
+pre-registered in #28992, on UCITS lines quoted in euros. Two of its funds closed in
+November 2026: this universe replaces them, by a selection rule written in #34206
+before any price of the candidate funds was read. ``etf-rotation`` keeps the old
+universe at its frozen commit; this one is ``etf-rotation-v2``.
 
 - six pockets, one line each (``POCKETS``): euro-area small caps, value,
   quality/profitability, growth, emerging markets, Japan;
@@ -51,7 +54,7 @@ import pandas as pd
 
 import inverse_vol_currency as ivc
 
-POCKETS = ["MMS.PA", "EVAE.PA", "EQUA.PA", "EGRO.PA", "PAEEM.PA", "PTPXE.PA"]
+POCKETS = ["MMS.PA", "EVAE.PA", "QCEU.PA", "CG9.PA", "PAEEM.PA", "PTPXE.PA"]
 WAITING = "XEON.DE"
 TOP, LOOK, SKIP = 2, 9, 1
 BAND = 0.02
@@ -147,13 +150,18 @@ def replay(closes: dict[str, pd.Series], start: str, end: str, top: int = TOP,
             "fees": fees}
 
 
+def symbols(**_) -> list[str]:
+    """The lines a pass downloads. ``freeze`` checks that each one still quotes (#34206)."""
+    return POCKETS + [WAITING]
+
+
 def fetch_closes(start: str, end: str, folder: Path) -> dict[str, pd.Series]:
     """Yahoo closes of the pockets and of the waiting line, from ``HISTORY_DAYS`` before ``start`` to ``end`` (excluded)."""
     from panier_loader import ensure_symbol
 
     first = (pd.Timestamp(start) - pd.Timedelta(days=HISTORY_DAYS)).strftime("%Y-%m-%d")
     closes = {}
-    for sym in POCKETS + [WAITING]:
+    for sym in symbols():
         path = ensure_symbol(sym, first, end, panier_dir=folder)
         if path is None:
             raise RuntimeError(f"no data for {sym}")

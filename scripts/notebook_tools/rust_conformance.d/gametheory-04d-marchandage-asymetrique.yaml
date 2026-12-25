@@ -1,0 +1,1266 @@
+# Conformite differentielle du triplet GameTheory-04d (marchandage asymetrique,
+# point de desaccord, contre-exemple au principe du moindre interet).
+#
+# Le carnet Rust (kernel `evcxr`, `std` et la crate du depot `myia_nb`) rejoue les
+# memes calculs que le jumeau Python, y compris `np.random.default_rng(13313)`
+# (SeedSequence, PCG64, ziggurat) : les comptes des 200 perturbations sont donc
+# compares a l'egalite. Chaque cellule de code partagee est d'abord comparee en
+# texte entier (Python contre Rust), puis chaque grandeur est mesuree une a une,
+# avec le C# lorsqu'il l'imprime.
+#
+# Ecarts assumes, non mesures en egalite :
+# - le C# tire ses perturbations par Box-Muller sur `System.Random` : ses comptes
+#   different, ce que les mesures declarees `absent` verifient ;
+# - cellule du temoin exact : le Rust imprime l'ecart du flottant a la fraction
+#   en notation scientifique, que la transformation `float` ne lit pas ; la
+#   comparaison de texte de cette cellule s'arrete avant ces deux lignes.
+- name: "GameTheory-04d Marchandage Asymetrique"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Rust.ipynb
+  measures:
+    - id: texte_c3
+      description: "Sortie entiere : faisceau de dependances"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c8
+      description: "Sortie entiere : contre-exemple"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c10
+      description: "Sortie entiere : balayage de kappa"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 10
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c15
+      description: "Sortie entiere : trois generateurs de poids"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c17
+      description: "Sortie entiere : couche exterieure a gamma = 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 17
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c19
+      description: "Sortie entiere : valeur affective et deux familles"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c22
+      description: "Sortie entiere : souche de l'exercice 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c24
+      description: "Sortie entiere : balayage de gamma"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c26
+      description: "Sortie entiere : bascule par emancipation externe"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 26
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c29
+      description: "Sortie entiere : souche de l'exercice 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 29
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c33
+      description: "Sortie entiere : souche de l'exercice 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+        rust:
+          cell: 33
+          pattern: "(?s)^(.*)"
+          transform: text_lf
+    - id: texte_c6
+      description: "Fractions exactes : D_A, D_B et marge (texte avant les deux lignes d'ecart)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)^(.*?)Croise aux flottants"
+          transform: text_lf
+        rust:
+          cell: 6
+          pattern: "(?s)^(.*?)Croise aux flottants"
+          transform: text_lf
+    - id: d_a
+      description: "Dependance totale de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "=> D_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "D_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "=> D_A = ([0-9.]+)"
+          transform: float
+    - id: d_b
+      description: "Dependance totale de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "=> D_B = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "D_B=([0-9.]+);"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "=> D_B = ([0-9.]+)"
+          transform: float
+    - id: desir_a
+      description: "Ecart affectif de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Faisceau de A.*?affection : ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "affection\\s+A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "Faisceau de A.*?affection : ([0-9.]+)"
+          transform: float
+    - id: desir_b
+      description: "Ecart affectif de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Faisceau de B.*?affection : ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "affection\\s+A=[0-9.]+, B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "Faisceau de B.*?affection : ([0-9.]+)"
+          transform: float
+    - id: gap_b_revenu
+      description: "Ecart de B sur la composante revenu"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Faisceau de B.*?revenu : ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "revenu\\s+A=[0-9.]+, B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "Faisceau de B.*?revenu : ([0-9.]+)"
+          transform: float
+    - id: gap_b_logement
+      description: "Ecart de B sur la composante logement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Faisceau de B.*?logement : ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "logement\\s+A=[0-9.]+, B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "Faisceau de B.*?logement : ([0-9.]+)"
+          transform: float
+    - id: gap_b_statut
+      description: "Ecart de B sur la composante statut"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Faisceau de B.*?statut : ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 3
+          pattern: "statut\\s+A=[0-9.]+, B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 3
+          pattern: "Faisceau de B.*?statut : ([0-9.]+)"
+          transform: float
+    - id: marge_exacte
+      description: "Marge D_B - D_A en fraction"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "D_B - D_A = (9/50)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "D_B - D_A = (9/50)"
+          transform: text
+    - id: part_a
+      description: "Part du surplus captee par A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "part_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 5
+          pattern: "part de A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "part_A = ([0-9.]+)"
+          transform: float
+    - id: part_b
+      description: "Part du surplus captee par B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\(B capte ([0-9.]+)\\)"
+          transform: float
+        csharp:
+          cell: 5
+          pattern: ", B=([0-9.]+); contre"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "\\(B capte ([0-9.]+)\\)"
+          transform: float
+    - id: externe_b
+      description: "Dependance externe de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "pese ([0-9.]+) contre"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "pese ([0-9.]+) contre"
+          transform: float
+    - id: kappa_0_0
+      description: "Part de A pour kappa = 0.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+0\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=0\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+0\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_1_0
+      description: "Part de A pour kappa = 1.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=1\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_2_0
+      description: "Part de A pour kappa = 2.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+2\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=2\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+2\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_4_0
+      description: "Part de A pour kappa = 4.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+4\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=4\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+4\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_6_0
+      description: "Part de A pour kappa = 6.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+6\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=6\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+6\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_8_0
+      description: "Part de A pour kappa = 8.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+8\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=8\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+8\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_12_0
+      description: "Part de A pour kappa = 12.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+12\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=12\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+12\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: kappa_20_0
+      description: "Part de A pour kappa = 20.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\n\\s+20\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "kappa=20\\.0, part A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "\\n\\s+20\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: tirages_pcg64
+      description: "Quatre premiers tirages normaux de la graine 13313 (generateur reecrit en Rust)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Premiers tirages normaux"
+        rust:
+          cell: 13
+          pattern: "graine 13313\\) :\\s+([0-9. -]+)"
+          transform: text
+    - id: endo
+      description: "Part de A, poids endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "sigmoid\\(gap\\) : part_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 9
+          pattern: "endogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "sigmoid\\(gap\\) : part_A = ([0-9.]+)"
+          transform: float
+    - id: exo
+      description: "Part de A, poids exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "ratio z\\s+: part_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 9
+          pattern: "exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "ratio z\\s+: part_A = ([0-9.]+)"
+          transform: float
+    - id: constant
+      description: "Part de A, poids constant"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "debranche\\s+: part_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 9
+          pattern: "constant=([0-9.]+);"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "debranche\\s+: part_A = ([0-9.]+)"
+          transform: float
+    - id: z_a
+      description: "Clout exterieur de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "z_A = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 9
+          pattern: "z_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "z_A = ([0-9.]+)"
+          transform: float
+    - id: z_b
+      description: "Clout exterieur de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "z_B = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 9
+          pattern: "z_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "z_B = ([0-9.]+)"
+          transform: float
+    - id: precondition_200
+      description: "Perturbations ou A desire toujours plus que B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "atteinte (\\d+) fois"
+          transform: int
+        csharp:
+          cell: 9
+          pattern: "précondition (\\d+) fois"
+          transform: int
+          absent: "Box-Muller sur System.Random : autres tirages, donc autres comptes"
+        rust:
+          cell: 15
+          pattern: "atteinte (\\d+) fois"
+          transform: int
+    - id: repro_endo
+      description: "Reproductions sur les perturbations retenues, poids endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "endogene, sigmoid\\(gap\\) : contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "endogene : (\\d+/\\d+)"
+          transform: text
+          absent: "Box-Muller sur System.Random : autres tirages, donc autres comptes"
+        rust:
+          cell: 15
+          pattern: "endogene, sigmoid\\(gap\\) : contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+    - id: repro_exo
+      description: "Reproductions sur les perturbations retenues, poids exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "exogene, ratio z\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "exogene : (\\d+/\\d+)"
+          transform: text
+          absent: "Box-Muller sur System.Random : autres tirages, donc autres comptes"
+        rust:
+          cell: 15
+          pattern: "exogene, ratio z\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+    - id: repro_constant
+      description: "Reproductions sur les perturbations retenues, poids constant"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "constant, debranche\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "constant : (\\d+/\\d+)"
+          transform: text
+          absent: "Box-Muller sur System.Random : autres tirages, donc autres comptes"
+        rust:
+          cell: 15
+          pattern: "constant, debranche\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+    - id: pont_gamma_1
+      description: "A gamma = 1 la couche redonne le ratio de reference"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "equivalence exacte : (True|False)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "équivalence=(True|False)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "equivalence exacte : (True|False)"
+          transform: text
+    - id: aff_0_5_endo
+      description: "v_affection = 0.5 : part de A, famille endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.5 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.5, désir=[0-9.]+, endogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.5 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_0_5_exo
+      description: "v_affection = 0.5 : part de A, famille exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.5 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.5, désir=[0-9.]+, endogène=[0-9.]+, exogène=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.5 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_0_7_endo
+      description: "v_affection = 0.7 : part de A, famille endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.7 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.7, désir=[0-9.]+, endogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.7 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_0_7_exo
+      description: "v_affection = 0.7 : part de A, famille exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.7 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.7, désir=[0-9.]+, endogène=[0-9.]+, exogène=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.7 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_0_9_endo
+      description: "v_affection = 0.9 : part de A, famille endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.9 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.9, désir=[0-9.]+, endogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.9 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_0_9_exo
+      description: "v_affection = 0.9 : part de A, famille exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+0\\.9 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=0\\.9, désir=[0-9.]+, endogène=[0-9.]+, exogène=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+0\\.9 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_1_0_endo
+      description: "v_affection = 1.0 : part de A, famille endogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=1\\.0, désir=[0-9.]+, endogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: aff_1_0_exo
+      description: "v_affection = 1.0 : part de A, famille exogene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "affection=1\\.0, désir=[0-9.]+, endogène=[0-9.]+, exogène=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_0_5
+      description: "Part de A pour gamma = 0.5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+0\\.5 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=0\\.5, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+0\\.5 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_1_0
+      description: "Part de A pour gamma = 1.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=1\\.0, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_2_0
+      description: "Part de A pour gamma = 2.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+2\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=2\\.0, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+2\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_4_0
+      description: "Part de A pour gamma = 4.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+4\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=4\\.0, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+4\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_6_0
+      description: "Part de A pour gamma = 6.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+6\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=6\\.0, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+6\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: gamma_8_0
+      description: "Part de A pour gamma = 8.0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\n\\s+8\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "gamma=8\\.0, part A exogène=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "\\n\\s+8\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_0_d_b
+      description: "Emancipation t = 0.0 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.0, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_0_part_a
+      description: "Emancipation t = 0.0 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.0, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_0_affect
+      description: "Emancipation t = 0.0 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.0, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: bascule_0_2_d_b
+      description: "Emancipation t = 0.2 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.2 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.2, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.2 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_2_part_a
+      description: "Emancipation t = 0.2 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.2 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.2, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.2 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_2_affect
+      description: "Emancipation t = 0.2 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.2 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.2, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.2 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: bascule_0_4_d_b
+      description: "Emancipation t = 0.4 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.4 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.4, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.4 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_4_part_a
+      description: "Emancipation t = 0.4 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.4 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.4, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.4 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_4_affect
+      description: "Emancipation t = 0.4 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.4 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.4, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.4 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: bascule_0_6_d_b
+      description: "Emancipation t = 0.6 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.6 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.6, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.6 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_6_part_a
+      description: "Emancipation t = 0.6 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.6 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.6, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.6 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_6_affect
+      description: "Emancipation t = 0.6 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.6 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.6, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.6 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: bascule_0_8_d_b
+      description: "Emancipation t = 0.8 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.8 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.8, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.8 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_8_part_a
+      description: "Emancipation t = 0.8 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.8 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.8, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.8 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_0_8_affect
+      description: "Emancipation t = 0.8 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+0\\.8 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=0\\.8, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+0\\.8 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: bascule_1_0_d_b
+      description: "Emancipation t = 1.0 : dependance de B"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=1\\.0, D_B=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_1_0_part_a
+      description: "Emancipation t = 1.0 : part de A"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=1\\.0, D_B=[0-9.]+, part_A=([0-9.]+),"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)"
+          transform: float
+    - id: bascule_1_0_affect
+      description: "Emancipation t = 1.0 : part de l'affection dans D_B (pour cent)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+        csharp:
+          cell: 20
+          pattern: "étape=1\\.0, D_B=[0-9.]+, part_A=[0-9.]+, affection/D_B=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 26
+          pattern: "\\n\\s+1\\.0 \\|\\s+[0-9.]+ \\|\\s+[0-9.]+ \\|\\s+([0-9.]+)%"
+          transform: float
+    - id: grand_precondition
+      description: "200 000 perturbations (section propre au Rust) : precondition atteinte"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "section 200 000 instances absente du Python"
+        rust:
+          cell: 35
+          pattern: "atteinte (\\d+) fois"
+          transform: text
+    - id: grand_endo
+      description: "200 000 perturbations (section propre au Rust) : poids endogene"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "section 200 000 instances absente du Python"
+        rust:
+          cell: 35
+          pattern: "sigmoid\\(gap\\) : contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+    - id: grand_exo
+      description: "200 000 perturbations (section propre au Rust) : poids exogene"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "section 200 000 instances absente du Python"
+        rust:
+          cell: 35
+          pattern: "ratio z\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text
+    - id: grand_constant
+      description: "200 000 perturbations (section propre au Rust) : poids constant"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "section 200 000 instances absente du Python"
+        rust:
+          cell: 35
+          pattern: "debranche\\s+: contre-exemple reproduit (\\d+/\\d+)"
+          transform: text

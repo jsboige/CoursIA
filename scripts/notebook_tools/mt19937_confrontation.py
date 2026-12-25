@@ -3,8 +3,8 @@
 
 Pour chaque carnet C# qui recopie MT19937, l'organe extrait le code du
 generateur, le compile (dotnet), appelle chaque derive que la copie expose
-(melange, echantillon, loi normale, permutation...) et le confronte a sa
-reference :
+(melange, echantillon, tirage pondere, loi normale, permutation...) et le
+confronte a sa reference :
 
   - lignee numpy  : numpy.random.RandomState (amorcage init_genrand) ;
   - lignee cpython : random.Random / statistics.NormalDist (init_by_array).
@@ -128,6 +128,25 @@ def op_intervalle(nom: str, appel: str) -> Op:
         return [r.randint(a, b) for a, b in paires]
     litteral = "new (int, int)[] { " + ", ".join(f"({a}, {b})" for a, b in paires) + " }"
     return Op(nom, f"foreach (var (a, b) in {litteral}) o.Add(F({appel}));", ref)
+
+
+GT15G_VALEURS = ("O", "A", "B", "AB")   # GROUPES du carnet GameTheory-15g
+GT15G_POIDS = (45, 40, 11, 4)           # FREQUENCES du meme carnet
+N_CHOIX = 100                           # paires tirees par graine, comme choices(..., k=2)
+
+
+def op_choix_pondere(valeurs: tuple, poids: tuple, n: int) -> Op:
+    """random.choices(valeurs, poids, k=2) : ce que GT15g expose sous le nom Choix."""
+    def ref(seed: int) -> list:
+        r, out = random.Random(seed), []
+        for _ in range(n):
+            out += r.choices(valeurs, poids, k=2)
+        return out
+    cs_valeurs = "new[] { " + ", ".join(f'"{v}"' for v in valeurs) + " }"
+    corps = (f"var valeurs = {cs_valeurs}; var poids = {_arr(list(poids))};"
+             f" for (int i = 0; i < {n}; i++) {{"
+             " o.Add(g.Choix(valeurs, poids)); o.Add(g.Choix(valeurs, poids)); }")
+    return Op("choix", corps, ref)
 
 
 def op_bits(bits: list[int]) -> Op:
@@ -323,7 +342,7 @@ def ops_de(copie: Copie, repo: Path) -> list[Op]:
     if n == "GenAI13c":
         return [op_uniformes("g.NextDouble()")]
     if n == "GT15g":
-        return [op_bits(BITS_64), op_randbelow("g.RandBelow(n)"), op_choice("g.Choice(R(n))")]
+        return [op_choix_pondere(GT15G_VALEURS, GT15G_POIDS, N_CHOIX)]
     if n == "GT03e":
         return [op_randbelow("RandBelow(n)"), op_choice("PyChoice(R(n))")]
     if n == "GT16e":
@@ -455,6 +474,7 @@ def executer(program: str) -> dict[tuple[str, str, int], list[str]]:
         raise RuntimeError("dotnet absent : cote C# non mesurable")
     with tempfile.TemporaryDirectory(prefix="mt19937-") as td:
         version = subprocess.run([dotnet, "--version"], cwd=td, capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace",
                                  check=True).stdout.strip()
         (Path(td) / "Program.cs").write_text(program, encoding="utf-8")
         (Path(td) / "harness.csproj").write_text(
@@ -491,6 +511,8 @@ def egales(cs: list, ref: list, exact: bool) -> bool:
 
 
 def convertir(vals: list[str], ref: list) -> list:
+    if ref and isinstance(ref[0], str):     # GT15g/choix : noms de groupes
+        return list(vals)
     type_ = float if ref and isinstance(ref[0], float) else int
     return [type_(v) for v in vals]
 

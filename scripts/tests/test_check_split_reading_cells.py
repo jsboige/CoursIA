@@ -2481,8 +2481,8 @@ def test_titre_liens_apres_exercice_n_est_pas_signale():
     )
     head = nb(
         _stub_exercise(),
-        md("## Liens\n\n- [MGS-1 Introduction](MGS-01-Introduction.ipynb) — le moteur autonome\n"
-           "- [MGS-2 Composition](MGS-02-Composition.ipynb) — les primitives"),
+        md("## Liens\n\n- [MGS-1 Introduction](MGS-01-Introduction-CSharp.ipynb) — le moteur autonome\n"
+           "- [MGS-2 Composition](MGS-02-Composition-CSharp.ipynb) — les primitives"),
     )
     assert detect_added_readings(head, base) == []
 

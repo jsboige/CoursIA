@@ -351,6 +351,25 @@ image: /images/img_020.png
 
 ---
 
+# Turing 1950 : la question qu'il remplace
+
+**« Can machines think? »** est jugée « trop dénuée de sens pour mériter<br>discussion » : Turing lui substitue un **protocole**, le *jeu d'imitation*.
+
+- **Le jeu** : A (homme), B (femme), C (interrogateur) décide entre A et B<br>par questions transcrites.
+- **La question effective** : « que se passe-t-il quand une machine prend le rôle de A ? »
+- **Une seule machine suffit** (universalité) : fixer C, puis lui donner stockage,<br>vitesse et programme.
+- **Sa prévision** : sous 50 ans, ~10⁹ chiffres binaires (~125 Mo) ; après 5 minutes,<br>l'interrogateur moyen n'identifie plus correctement que dans 70 % des cas.
+- **Neuf objections** réfutées : théologique, « têtes dans le sable », mathématique,<br>conscience, incapacités, Lady Lovelace, continuité nerveuse, informalité, perception extrasensorielle.
+- **La machine-enfant** : un programme d'enfant + éducation, plutôt qu'un adulte.
+
+<div style="font-size:0.78em; opacity:0.8; margin-top:6px;">
+
+*Repère d'entretien : 00:08:18-00:08:40 -- Gromov oppose les deux esprits mathématiques et nomme Turing pour la machine de Turing comme pour l'équation de Turing sur les motifs animaux (début du repère : https://youtu.be/010zB6EpJYQ?t=498). Source primaire : A. M. Turing, "Computing Machinery and Intelligence", Mind 59(236), 1950 (https://doi.org/10.1093/mind/LIX.236.433).*
+
+</div>
+
+---
+
 # Penser comme l'homme : sciences cognitives
 
 - **La "revolution cognitive" (annees 1960)**
@@ -790,7 +809,7 @@ Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`) couvre les familles listee
 - **Probabilités** (chapitre 4) : `Probas/Infer/` (inférence bayésienne, réseaux de décision, Infer.NET). Entrée : [Infer-01b-Premiers-Modeles](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb)
 - **Jeux** (chapitre 5) : `GameTheory/` (équilibres de Nash, jeux bayésiens, MARL, OpenSpiel). Entrée : [GameTheory-02-NormalForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb)
 - **Apprentissage** (chapitre 6) : `ML/` (classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb)
-- **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)
+- **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)
 - **Trading** : `QuantConnect/` (cours partenaire `partner-course-quant-trading/` + pipelines de recherche `ML-Training-Pipeline/`, stratégies backtestées via QC Cloud). Entrée : [research-ML-RandomForest](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb)
 
 ---

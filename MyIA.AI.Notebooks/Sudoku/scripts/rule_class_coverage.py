@@ -27,7 +27,10 @@ regles 26 et 27 (``finned_x_wing``, ``finned_swordfish``) sont declarees
 vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas. Elle l'est a nouveau
 au lot 11 : la 28e regle (``empty_rectangle``) est declaree ``cas_borne``, sa
 preuve supposant la cible porte la valeur pour en tirer une contradiction ; le
-chiffre de tete ne bouge pas davantage.
+chiffre de tete ne bouge pas davantage. Sur le corpus pilote mesure le
+24/12/2026, avant et apres la documentation de ``xor_coloring``, les comptes
+(a), (b), (c) restent respectivement 145, 150 et 152 grilles sur 186 : ecart
+nul pour cette modification, qui ne change ni les regles ni leur classement.
 
 Le critere de classement est celui que les docstrings du module nomment deja :
 
@@ -39,21 +42,31 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     conflit de couleur -- chaine, comme ``x_chain`` dont elle est la variante
     coloriee ; son pas de conflit conclut un placement par reductio sur la
     dichotomie des couleurs, ce que le commentaire de mesure signale ;
+  - ``xor_coloring`` : coloration bipartite de liens exclusifs entre candidats
+    de plusieurs chiffres ; la dichotomie des couleurs classe la regle parmi
+    les chaines, en prolongement de ``simple_coloring`` ;
   - ``empty_rectangle`` : rectangle vide plus paire conjuguee, dont la
     conclusion est une preuve par un cas borne (la cible porte la valeur, d'ou
     contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
     examine explicitement une hypothese de valeur, la ou ``skyscraper`` et
     ``two_string_kite`` concluent par propagation sans hypothese ;
+  - ``sue_de_coq`` : denombrement -- N cases pour N valeurs qui y figurent
+    chacune au plus une fois, donc exactement une fois, sans hypothese ;
+  - ``als_xz`` : deux ensembles presque verrouilles, meme critere -- la preuve
+    suppose la cible porte Z, ce qui force le candidat restreint dans les deux
+    ensembles ;
   - les trois rectangles : supposent la grille a solution unique.
 
 Un quatrieme compte, (l), est celui du lac Lean ``sudoku_lean`` : les quinze regles
 gelees comme cible de T7 de #29197, chacune nommee avec son theoreme de
 justification dans ``LAKE_THEOREMS``. Il n'est pas cumulatif par classe : il prend
-les treize regles de ``denombrement`` et les deux ailes. Le lac prouve aussi les
+les treize regles de ``denombrement`` qui precedent ``sue_de_coq`` et les deux
+ailes. Le lac prouve aussi les
 cinq chaines d'avant la fusion de main et deux rectangles d'unicite ; ils
-restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring``,
-declaree ``chaine`` par #33355 sur main, n'a aucun theoreme de lac : elle sort
-du compte par absence de preuve, ce qui porte les chaines hors lac a six.
+restent hors de ce compte par perimetre, pas par preuve. ``xor_coloring`` et
+``aic`` sont egalement hors du compte : aucun theoreme de justification pour ces
+regles n'est declare dans le lac, et ``sue_de_coq`` n'y a pas de theoreme non
+plus. Le compte omet donc sept chaines du solveur et une regle de denombrement.
 ``lake_frontier`` releve en plus, pour chaque grille non resolue, l'etat ou ces
 regles s'arretent et le nombre de solutions de cet etat, compte sur la grille
 partielle sans ses candidats par une recherche exacte epuisee (limite 2) : ce
@@ -116,7 +129,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 30 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 33 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -133,11 +146,14 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
-    # Propagation et chaines : liens forts et faibles sur une valeur, sans cas.
+    # Sue de Coq : compte exact de N cases pour N valeurs, aucun cas examine.
+    "sue_de_coq": "denombrement",
+    # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",
     "simple_coloring": "chaine",
     "xor_coloring": "chaine",
+    "aic": "chaine",
     "skyscraper": "chaine",
     "two_string_kite": "chaine",
     # Cas bornes : deux ou trois cas examines explicitement, sans essai.
@@ -152,6 +168,9 @@ RULE_CLASSES: Dict[str, str] = {
     # Lot 11 (#27533) : la preuve suppose la cible porte la valeur et en tire
     # une contradiction -- un cas examine, comme ``xy_chain``.
     "empty_rectangle": "cas_borne",
+    # ALS-XZ : la preuve suppose la cible porte Z et en tire que le candidat
+    # restreint figure dans les deux ensembles -- meme critere.
+    "als_xz": "cas_borne",
     # Unicite : suppose la grille a solution unique (hypothese du corpus).
     "unique_rectangle": "unicite",
     "hidden_rectangle": "unicite",
@@ -172,9 +191,9 @@ CUMS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 # candidats verrouilles (``LockedCandidates.lean``), poissons (``Fish.lean``), ailes
 # (``Wings.lean``). Le lac prouve aussi cinq chaines (``Chains.lean``) et deux
 # rectangles d'unicite (``Rectangles.lean``) : elles restent hors de ce compte par
-# perimetre, pas par preuve. La sixieme chaine du solveur, ``xor_coloring``
-# (declaree ``chaine`` par #33355), n'a aucun theoreme dans le lac : elle est hors
-# du compte par absence de preuve, ce que le test d'ecart d'ensemble verifie. Les
+# perimetre, pas par preuve. Les chaines ``xor_coloring`` et ``aic`` sont hors
+# du compte sans theoreme de justification declare ; le test d'ecart d'ensemble
+# verifie ces exclusions. Les
 # tests verifient aussi que chaque theoreme nomme existe bien dans les sources du
 # lac : une regle du solveur qui perd sa preuve fait echouer le test.
 LAKE_THEOREMS: Dict[str, str] = {
@@ -419,16 +438,18 @@ def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
                      "acceptee ; la recherche exacte epuisee sous limite 2 reste "
                      "comme garde.")
         lines.append("")
-    lines.append(f"Etats arretes les plus simples ({n_temoins} premiers sur "
-                 f"{lake['etats_arretes']}) :")
-    lines.append("")
-    lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
-    lines.append("|---|---:|---:|---:|---:|---|---|")
-    for etat in lake["etats"][:max(n_temoins, 0)]:
-        lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
-                     f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
-                     f"`{etat['etat']}` |")
-    lines.append("")
+    montres = lake["etats"][:max(n_temoins, 0)]
+    if montres:
+        lines.append(f"Etats arretes les plus simples ({len(montres)} premiers sur "
+                     f"{lake['etats_arretes']}) :")
+        lines.append("")
+        lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
+        lines.append("|---|---:|---:|---:|---:|---|---|")
+        for etat in montres:
+            lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
+                         f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
+                         f"`{etat['etat']}` |")
+        lines.append("")
     return "\n".join(lines)
 
 

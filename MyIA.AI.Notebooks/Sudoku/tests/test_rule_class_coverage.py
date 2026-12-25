@@ -39,7 +39,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
         sys.path.insert(0, _p)
 
 import rule_class_coverage as rcc  # noqa: E402
-from inference_trace import InferenceSolver  # noqa: E402
+from inference_trace import CoverageRow, InferenceSolver  # noqa: E402
 
 
 def test_partition_covers_rule_order_exactly() -> None:
@@ -103,13 +103,14 @@ def test_lake_rules_are_fifteen_and_keep_the_sweep_order() -> None:
 
 
 def test_lake_is_the_strict_count_minus_the_chains_plus_the_two_wings() -> None:
-    # Six regles de chaine separent (a) du lac : les cinq que prouve
-    # ``Chains.lean``, et ``xor_coloring`` (#33355), classee ``chaine`` sur main
-    # sans theoreme dans le lac.
+    # Sept regles de chaine separent (a) du lac : les cinq que prouve
+    # ``Chains.lean``, ainsi que ``xor_coloring`` et ``aic``, sans theoreme
+    # declare dans le lac. ``sue_de_coq`` (denombrement) n'en a pas non plus.
     strict = set(rcc.rules_for("a"))
     lake = set(rcc.lake_rules())
     assert strict - lake == {"x_chain", "remote_pairs", "simple_coloring",
-                             "skyscraper", "two_string_kite", "xor_coloring"}
+                             "skyscraper", "two_string_kite", "xor_coloring", "aic",
+                             "sue_de_coq"}
     assert lake - strict == {"xy_wing", "xyz_wing"}
 
 
@@ -151,10 +152,42 @@ def test_lake_frontier_reports_the_stalled_states() -> None:
     assert etat["cases_vides"] == sum(1 for ch in etat["etat"] if ch == "0") > 0
 
 
-def test_lake_states_are_sorted_simplest_first() -> None:
+def test_lake_counts_a_solved_but_refused_trace_in_both_totals(monkeypatch) -> None:
+    row = CoverageRow(puzzle="0" * 81, solved_by_inference=True, n_steps=1,
+                      trace_accepted=False, rules_used={})
+    monkeypatch.setattr(rcc, "measure_coverage", lambda puzzles, rules: [row])
+    out = rcc.lake_frontier([row.puzzle], {row.puzzle: "temoin"})
+    assert out["resolues"] == 1
+    assert out["traces_refusees"] == 1
+    assert out["etats_arretes"] == 0
+    assert out["non_arretes"] == 0
+
+
+def test_lake_states_are_sorted_simplest_first(monkeypatch) -> None:
+    measured = []
+    original = rcc.measure_coverage
+
+    def capture(puzzles, rules):
+        rows = original(puzzles, rules=rules)
+        if list(rules) == rcc.lake_rules():
+            measured.extend(rows)
+        return rows
+
+    monkeypatch.setattr(rcc, "measure_coverage", capture)
     out = rcc.run(_SUDOKU / "Puzzles", limit=40)
     keys = [(etat["cases_vides"], etat["candidats"]) for etat in out["lake"]["etats"]]
     assert keys == sorted(keys)
     assert out["lake"]["etats_arretes"] == len(keys)
+    # Une grille resolue avec trace refusee contribue aux deux comptes.
+    overlap = sum(row.solved_by_inference and not row.trace_accepted for row in measured)
+    assert len(measured) == out["grids"]["distinctes"]
     assert out["lake"]["resolues"] + out["lake"]["traces_refusees"] + len(keys) \
-        + out["lake"]["non_arretes"] == out["grids"]["distinctes"]
+        + out["lake"]["non_arretes"] == out["grids"]["distinctes"] + overlap
+    for limit in (-1, 0, 1, len(keys) + 1):
+        markdown = rcc.render_markdown(out, n_temoins=limit)
+        shown = min(max(limit, 0), len(keys))
+        heading = "Etats arretes les plus simples"
+        if shown:
+            assert f"{heading} ({shown} premiers sur {len(keys)})" in markdown
+        else:
+            assert heading not in markdown

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: d23267b77ece3a5bb4ac6b8d615f1c9949f4575b
+csharp_sha: c6537e47611c588b9f20c18fdcd69e7a6400cd47
+content_python_sha: e7f63366cec7a45faa77c4c8fe209045761cf38a9f3db4a6dc54f44a01929d11
+content_csharp_sha: e58bbbc415d030469f9c59b3c590b9f6a51df33fc433864b5612c46a2f31011c
+reason: Le Python corrige Logistics et le tableau des espaces d'etats, absents du
+  C#. Le C# ne dit plus h^add et h^FF admissibles ; son Hanoi passe a Fast Downward
+  en 7 coups et son Gripper a 2 balles rend le plan optimal de 5 actions.
+audit_kind: manual

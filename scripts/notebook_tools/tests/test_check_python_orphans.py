@@ -598,7 +598,7 @@ def test_une_cellule_non_python_qui_lance_un_script_l_expose(tmp_path):
     """Regle 4 hors Python (#29128) : une cellule C# qui COMPOSE un chemin et
     LANCE un processus execute le script qu'elle nomme.
 
-    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP.ipynb`
+    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb`
     cellule 29 -- `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`, garde
     `File.Exists`, puis `new ProcessStartInfo` / `Process.Start`. La cellule
     ne parse pas en Python : le nom est lu en TEXTE.

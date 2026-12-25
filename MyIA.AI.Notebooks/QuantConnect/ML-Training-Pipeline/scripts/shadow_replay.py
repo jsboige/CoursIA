@@ -33,6 +33,10 @@ dictionnaire :
 - `turnover` : la rotation journaliere (fraction de l'equite echangee), un par seance ;
 - `fees` : le cout de transaction cumule sur la periode, en fraction de l'equite de depart.
 
+Le module peut aussi declarer `symbols(**params)` : les lignes Yahoo que le passage telecharge.
+`freeze` la lit au SHA gele et refuse la candidate si une ligne ne cote plus (`dead_lines`,
+#34206).
+
 Sharpe, CAGR et pire baisse viennent de `strategy_metrics.py`, le module partage avec le verdict
 de la 5a (`voltarget_strategy_verdict.py`, #18943) :
 Sharpe = moyenne / ecart-type (ddof=1) * sqrt(252) des rendements nets, taux sans risque nul ;
@@ -81,6 +85,7 @@ REGISTRY_FIELDS = ("id", "kind", "sha", "frozen_on", "entrypoint", "params", "fe
 KINDS = ("local", "qc")
 CSV_COLUMNS = ["candidate", "sha", "frozen_on", "pass_date", "period_end", "n_days",
                "sharpe_net", "cagr", "max_drawdown", "turnover", "fees", "fee_model"]
+FAILURE_COLUMNS = ["candidate", "sha", "pass_date", "recorded_at", "cause"]
 
 
 # ---------------------------------------------------------------- registre
@@ -161,13 +166,25 @@ def append_row(path: Path, row: dict) -> None:
     if any(r["candidate"] == row["candidate"] and r["pass_date"][:7] == month
            for r in load_rows(path)):
         raise ValueError(f"{row['candidate']} already replayed in {month}")
+    _append_csv(path, CSV_COLUMNS, row)
+
+
+def append_failure(path: Path, candidate: dict, pass_date: str, cause: str) -> None:
+    """Ajoute une ligne d'echec : un passage local qui n'a rien rendu laisse ainsi une trace
+    lisible par une machine (#34206). Chaque tentative a sa ligne ; un rejeu reussi n'efface rien."""
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    _append_csv(path, FAILURE_COLUMNS, {"candidate": candidate["id"], "sha": candidate["sha"],
+                                        "pass_date": pass_date, "recorded_at": now, "cause": cause})
+
+
+def _append_csv(path: Path, columns: list[str], row: dict) -> None:
     new = not path.exists()
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=CSV_COLUMNS, lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=columns, lineterminator="\n")
         if new:
             w.writeheader()
-        w.writerow({k: row[k] for k in CSV_COLUMNS})
+        w.writerow({k: row[k] for k in columns})
 
 
 def due(candidates: list[dict], rows: list[dict], pass_date: str,
@@ -300,8 +317,12 @@ spec = importlib.util.spec_from_file_location("shadow_entry", req["module"])
 module = importlib.util.module_from_spec(spec)
 sys.modules["shadow_entry"] = module
 spec.loader.exec_module(module)
-out = getattr(module, req["function"])(start=req["start"], end=req["end"], **req["params"])
+function = getattr(module, req["function"], None) if req["optional"] else \
+    getattr(module, req["function"])
+out = None if function is None else function(**req["kwargs"])
 def plain(v):
+    if isinstance(v, dict):
+        return {k: plain(x) for k, x in v.items()}
     if isinstance(v, np.ndarray):
         return v.tolist()
     if isinstance(v, np.generic):
@@ -309,8 +330,30 @@ def plain(v):
     if isinstance(v, (list, tuple)):
         return [plain(x) for x in v]
     return v
-json.dump({k: plain(v) for k, v in out.items()}, sys.stdout)
+json.dump(plain(out), sys.stdout)
 """
+
+
+def _call_frozen(repo: Path, candidate_id: str, sha: str, rel: str, function: str, kwargs: dict,
+                 optional: bool = False):
+    """Appelle `function` du module `rel` tel qu'il etait a `sha`, dans un worktree detache.
+    `optional` rend None quand le module n'a pas cette fonction."""
+    with tempfile.TemporaryDirectory(prefix="shadow-") as tmp:
+        wt = Path(tmp) / "wt"
+        _git(repo, "worktree", "add", "--detach", str(wt), sha)
+        try:
+            module_path = wt / rel
+            request = {"module": str(module_path), "function": function, "kwargs": kwargs,
+                       "optional": optional}
+            proc = subprocess.run([sys.executable, "-c", _DRIVER],
+                                  cwd=module_path.parent, input=json.dumps(request),
+                                  capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace")
+            if proc.returncode != 0:
+                raise RuntimeError(f"{candidate_id}: frozen entrypoint failed:\n{proc.stderr}")
+            return json.loads(proc.stdout)
+        finally:
+            _git(repo, "worktree", "remove", "--force", str(wt))
 
 
 def run_frozen(repo: Path, candidate: dict, pass_date: str) -> dict:
@@ -318,23 +361,8 @@ def run_frozen(repo: Path, candidate: dict, pass_date: str) -> dict:
     if candidate["kind"] != "local":
         raise ValueError(f"{candidate['id']} is a {candidate['kind']} candidate, not local")
     rel, _, func = candidate["entrypoint"].partition(":")
-    with tempfile.TemporaryDirectory(prefix="shadow-") as tmp:
-        wt = Path(tmp) / "wt"
-        _git(repo, "worktree", "add", "--detach", str(wt), candidate["sha"])
-        try:
-            module_path = wt / rel
-            request = {"module": str(module_path), "function": func,
-                       "start": candidate["frozen_on"], "end": pass_date,
-                       "params": candidate["params"]}
-            proc = subprocess.run([sys.executable, "-c", _DRIVER],
-                                  cwd=module_path.parent, input=json.dumps(request),
-                                  capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace")
-            if proc.returncode != 0:
-                raise RuntimeError(f"{candidate['id']}: frozen entrypoint failed:\n{proc.stderr}")
-            out = json.loads(proc.stdout)
-        finally:
-            _git(repo, "worktree", "remove", "--force", str(wt))
+    out = _call_frozen(repo, candidate["id"], candidate["sha"], rel, func,
+                       {"start": candidate["frozen_on"], "end": pass_date, **candidate["params"]})
     n = len(out["net_returns"])
     if len(out["dates"]) != n or len(out["turnover"]) != n:
         raise ValueError(f"{candidate['id']}: dates, net_returns and turnover must have the same length")
@@ -357,6 +385,79 @@ def replay_local(repo: Path, candidate: dict, pass_date: str,
             w.writerow(["date", "net_return", "turnover"])
             w.writerows(zip(out["dates"], out["net_returns"], out["turnover"]))
     return row
+
+
+# ---------------------------------------------------------------- lignes d'une candidate locale
+
+# Une seance est vivante pour une ligne si la ligne s'echange (volume non nul) ou si sa cloture
+# change : une paire de change n'a pas de volume, un fonds peu traite n'a pas d'echange chaque
+# jour. Yahoo prolonge la serie d'un fonds ferme par des clotures repetees de volume nul.
+# Mesure du 2026-12-24 sur les douze lignes vivantes des rotations, 790 seances depuis
+# 2023-12-01 : la plus longue suite sans seance vivante est de 3. `EQUA.PA` et `EGRO.PA`, fermees
+# fin novembre 2026, avaient leurs cinq dernieres seances mortes au gel du 2026-12-01.
+QUOTE_SESSIONS = 5
+QUOTE_LEAD_DAYS = 45
+
+
+def dead_lines(quotes: dict[str, list[tuple[str, float, float]]], frozen_on: str,
+               sessions: int = QUOTE_SESSIONS) -> list[str]:
+    """Lignes sans seance vivante parmi les `sessions` dernieres seances avant `frozen_on`.
+
+    `quotes` : pour chaque ligne, ses seances triees (date ISO, cloture, volume). Les seances
+    comptees sont l'union de celles des lignes : une serie qui s'arrete compte comme morte.
+    """
+    calendar = sorted({day for rows in quotes.values() for day, _, _ in rows if day < frozen_on})
+    if not calendar:
+        raise ValueError(f"aucune cotation lue avant {frozen_on}")
+    gap = (dt.date.fromisoformat(frozen_on) - dt.date.fromisoformat(calendar[-1])).days
+    if gap > QC_MAX_END_GAP_DAYS:
+        raise ValueError(f"dernière cotation lue le {calendar[-1]}, {gap} jours avant {frozen_on}")
+    window = set(calendar[-sessions:])
+    dead = []
+    for symbol, rows in quotes.items():
+        live, previous = [], None
+        for day, close, volume in rows:
+            if day >= frozen_on:
+                break
+            if volume > 0 or (previous is not None and abs(close / previous - 1.0) > 1e-6):
+                live.append(day)
+            previous = close
+        if not window & set(live):
+            last = f"dernière séance vivante le {live[-1]}" if live else "aucune séance vivante lue"
+            dead.append(f"{symbol} ({last})")
+    return dead
+
+
+def fetch_quotes(symbols: list[str], frozen_on: str) -> dict[str, list[tuple[str, float, float]]]:
+    """Clotures et volumes Yahoo des `QUOTE_LEAD_DAYS` jours avant `frozen_on`."""
+    from panier_loader import ensure_symbol
+
+    first = (dt.date.fromisoformat(frozen_on) - dt.timedelta(days=QUOTE_LEAD_DAYS)).isoformat()
+    quotes = {}
+    with tempfile.TemporaryDirectory(prefix="shadow-quotes-") as tmp:
+        for symbol in symbols:
+            path = ensure_symbol(symbol, first, frozen_on, panier_dir=Path(tmp))
+            rows = []
+            if path is not None:
+                with Path(path).open(encoding="utf-8", newline="") as f:
+                    rows = [(r["Date"][:10], float(r["Close"]), float(r.get("Volume") or 0.0))
+                            for r in csv.DictReader(f) if r["Close"]]
+            quotes[symbol] = sorted(rows)
+    return quotes
+
+
+def check_quotes(repo: Path, candidate_id: str, sha: str, entrypoint: str, params: dict,
+                 frozen_on: str) -> list[str] | None:
+    """Lignes declarees par la candidate au SHA gele, toutes vivantes a D ; None si elle n'en
+    declare pas. Une ligne qui ne cote plus leve ValueError : aucun passage n'aboutirait."""
+    symbols = _call_frozen(repo, candidate_id, sha, entrypoint.partition(":")[0], "symbols",
+                           params, optional=True)
+    if symbols is None:
+        return None
+    dead = dead_lines(fetch_quotes(symbols, frozen_on), frozen_on)
+    if dead:
+        raise ValueError(f"{candidate_id}: ligne qui ne cote plus : {', '.join(dead)}")
+    return symbols
 
 
 # ---------------------------------------------------------------- rejeu QuantConnect
@@ -1041,6 +1142,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retired", type=Path, default=None,
                     help="liste des candidates exclues du plan, en ajout seul "
                          "(defaut : <registre>/retired.json)")
+    ap.add_argument("--failures", type=Path, default=None,
+                    help="journal des passages locaux en echec, en ajout seul "
+                         "(defaut : failures.csv a cote du CSV)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("freeze", help="geler une nouvelle candidate")
@@ -1095,6 +1199,11 @@ def main(argv: list[str] | None = None) -> int:
                         "backtest.json, benchmark.json), lancee avant elle")
 
     a = ap.parse_args(argv)
+    # Seul un premier gel part d'un registre absent. Partout ailleurs, un registre introuvable
+    # (commande lancee d'un autre dossier) se lirait comme un registre vide : rien de du, code 0.
+    if a.cmd != "freeze" and not a.registry.exists():
+        print(f"INVALID registre absent : {a.registry} (chemin relatif au dossier courant)")
+        return 1
     candidates = load_registry(a.registry)
     rows = load_rows(a.csv)
     retired_path = a.retired or a.registry.parent / "retired.json"
@@ -1149,9 +1258,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"INVALID {a.id}: --control-dir applies to qc candidates only")
             return 1
         sha = _git(a.repo, "rev-parse", "--verify", f"{a.sha}^{{commit}}")
+        params = json.loads(a.params)
         entry = freeze(candidates, id=a.id, kind=a.kind, sha=sha, frozen_on=a.frozen_on,
-                       entrypoint=a.entrypoint, params=json.loads(a.params),
-                       fee_model=a.fee_model)
+                       entrypoint=a.entrypoint, params=params, fee_model=a.fee_model)
+        if a.kind == "local":
+            try:
+                symbols = check_quotes(a.repo, a.id, sha, a.entrypoint, params, a.frozen_on)
+            except (RuntimeError, ValueError) as exc:
+                print(f"INVALID {exc}")
+                return 1
+            if symbols is None:
+                print(f"WARNING {a.id}: le module ne déclare pas symbols(), la cotation de ses "
+                      f"lignes n'est pas vérifiée", file=sys.stderr)
         save_registry(a.registry, candidates)
         if control is not None:
             print(f"CONTROL {a.id}: backtest {control.get('backtestId')}, chart "
@@ -1205,14 +1323,25 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{c['id']} {c['kind']} frozen_on={c['frozen_on']} sha={c['sha'][:10]}")
         return 0
 
+    failed = []
     for c in (c for c in todo if c["kind"] == "local"):
-        row = replay_local(a.repo, c, a.pass_date, a.series_dir)
+        # Une candidate en echec (donnees du fournisseur, code gele) n'ecrit aucune ligne et
+        # n'empeche pas les suivantes ; elle reste due, donc rejouable plus tard dans le mois.
+        try:
+            row = replay_local(a.repo, c, a.pass_date, a.series_dir)
+        except (RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+            print(exc, file=sys.stderr)
+            cause = (str(exc).strip().splitlines() or [type(exc).__name__])[-1]
+            print(f"FAILED {c['id']}: {cause}")
+            append_failure(a.failures or a.csv.parent / "failures.csv", c, a.pass_date, cause)
+            failed.append(c["id"])
+            continue
         append_row(a.csv, row)
         print(json.dumps(row, ensure_ascii=False))
     skipped = [c["id"] for c in todo if c["kind"] != "local"]
     if skipped:
         print(f"SKIPPED (qc candidates, replay with plan-qc then ingest-qc): {' '.join(skipped)}")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

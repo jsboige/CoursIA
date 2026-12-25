@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 0808129d67377d20ab9d88107fca62ea12e0af8e
+csharp_sha: d04566b095dacbab1c47dc74282b0adab71d188e
+content_python_sha: fb3d8bf0040c1ac95a31672db7ba89461bac7d6129c509a536ec16ac4a9bab5f
+content_csharp_sha: 369429b12e933b065cc5f875d20dde79d438743de318c5c1e2fb847883318de5
+rust_sha: 4360e96ec1349415ca2258374914985e6a573167
+content_rust_sha: 8258f2c56d40d49964d35254b5c79a92f4263ee0d52364518510baf07a5266f4
+reason: 'GT-02 #33473 : cote Python seul, figure des matrices de gains ajoutee a la
+  cellule 94d5ccf5 et re-executee ; jumeaux C# et Rust inchanges, ecart declare (figure
+  Python seule, pas de portage demande par l''issue)'
+audit_kind: manual

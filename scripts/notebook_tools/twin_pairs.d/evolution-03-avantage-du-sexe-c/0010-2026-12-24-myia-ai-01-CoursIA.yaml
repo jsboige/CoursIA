@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 257a4a5e2cf128c4fbf28b53b1fb042b1f15a5b4
+csharp_sha: f338bbae30f662ac29c297292d10d217446e82aa
+content_python_sha: 926cdbcc3a969e45edd7973222a2dc76a5509019bc38137862da1d5323a7cd4e
+content_csharp_sha: 05e2b4e5a0ef4592317631301eee94129acbf9a1423658278463188b6423ee8a
+rust_sha: b6163c83a3ae3178f21cfba01af4528a08860add
+content_rust_sha: 946512dd07199f8dc16a3ff3b1af3a1273b4b491cf2d22d82c0f1fa9b3f47b3b
+reason: 'Fusion d''origin/main relue sur l arbre fusionne : le jumeau Python et son
+  jumeau C# ont les memes six sections et les memes conclusions (cliquet asexue sans
+  sauvetage, recombinaison qui le referme, contre-temoin de taille, argument du transfert
+  lateral) ; les corrections de lecture des cellules 11, 15, 16, 22 et 24 et la consigne
+  de l exercice 2 sont relues, les sorties du carnet re-execute sont intactes. Le
+  jumeau Rust, ajoute sur main apres la base de la PR, garde la formulation precedente
+  des indices de l exercice 2.'
+audit_kind: manual

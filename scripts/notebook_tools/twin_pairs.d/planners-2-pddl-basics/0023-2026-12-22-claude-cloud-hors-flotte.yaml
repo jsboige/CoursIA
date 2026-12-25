@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: c7a7af8ba9cbe094d687319eed142c303f128dc2
+csharp_sha: 900617d0dd54f3afa5d3df558b7c3cc7185a8264
+content_python_sha: 9d4db2e5daadc884f7590b6b35b7b71844560c8508ff733fdb8f122769381b77
+content_csharp_sha: b7bc48e1b378359011c5c8939dcbbc81e360939c9ded16c2ff556a404ba11050
+rust_sha: 5f8ee53a7bf92dea617ad18a284dbd133f46f34f
+content_rust_sha: e0b612dc7ff5457ef06e857fa53d306293e8f9d523cee8251514eb0e91235b72
+reason: Python et Rust nomment les memes requirements universal-preconditions et existential-preconditions
+  pour le but forall exists. Le C# n'a pas cet exemple, son tableau des requirements
+  reste exact, et son texte sur les heuristiques ne range plus h-FF parmi les admissibles.
+audit_kind: manual

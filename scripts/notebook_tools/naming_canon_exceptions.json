@@ -80,6 +80,54 @@
     {
       "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/*",
       "note": "Convention de serie documentee : les 19 carnets (01 à 18 et 12b) de la serie Riemann200 portent le nom nu NN-slug.ipynb sans suffixe de noyau (preuve : tableau MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md, lignes 01 à 18 et 12b). Renommer un seul carnet briserait la forme commune de la serie ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#32476, carnet 18)."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/research.ipynb",
+      "note": "Nom impose par la structure d'un projet QuantConnect : chaque dossier MyIA.AI.Notebooks/QuantConnect/projects/<projet>/ porte son carnet de recherche sous le nom nu research.ipynb (54 occurrences mesurees le 2026-12-23) ; le renommage du carnet briserait les references au projet. La campagne #31814 classe ces carnets en exemption (livrable 1) ; les carnets descriptifs de Research-Executor sont renommes QCProjet a la place."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/quantbook.ipynb",
+      "note": "Nom impose par la structure d'un projet QuantConnect : chaque dossier MyIA.AI.Notebooks/QuantConnect/projects/<projet>/ porte son quantbook sous le nom nu quantbook.ipynb (46 occurrences mesurees le 2026-12-23). Meme motif que research.ipynb : renommer briserait les references au projet ; campagne #31814, livrable 1."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/research_output.ipynb",
+      "note": "Produit d'execution du carnet research.ipynb d'un projet QuantConnect (2 occurrences mesurees le 2026-12-23) : nom derive du carnet source, pas un carnet pedagogique autonome ; meme famille que research.ipynb, campagne #31814."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/Research.ipynb",
+      "note": "Variante en casse majuscule du nom impose research.ipynb d'un projet QuantConnect (1 occurrence mesuree le 2026-12-23) ; meme motif, campagne #31814."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/QuantConnect/projects/*/runner.ipynb",
+      "note": "Carnet d'outillage : lanceur de la serie Research-Executor (1 cellule, MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/runner.ipynb), pas un carnet pedagogique ; hors corpus pedagogique, meme statut que les sondes d'outillage. Campagne #31814."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/*",
+      "note": "Archive de la serie Argumentation : l'ancienne chaine d'agents Semantic Kernel y est conservee « hors parcours » (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/README.md:194 et :358). Les quatre carnets Argument_Analysis_Agentic-* sont les temoins de cette version, pas des etapes du parcours numerote : ni prefixe de serie ni suffixe de noyau n'y ont de sens. Exemption declaree par la table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/*",
+      "note": "Module satellite de groupe (production etudiante autonome) : le README de la serie le liste a part du parcours numerote, dans la table des modules d'approfondissement (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/README.md:192, colonne « Approfondissement » ; arborescence :355). Le nom I2_Contre_arguments_ASPIC porte l'identifiant du groupe I2, pas un rang de la sequence Argumentation-NN : le nommer Argumentation-NN- le ferait passer pour une etape du parcours. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb",
+      "note": "Carnet satellite a la racine de SymbolicAI/, hors de toute serie numerotee : le README racine le liste a part (MyIA.AI.Notebooks/SymbolicAI/README.md:306 et :325) et le donne comme le pendant C# de Planners-07-OR-Tools-Python. Un prefixe de serie et un suffixe de noyau le feraient passer pour un jalon d'une serie a laquelle il n'appartient pas. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Planners/_archive/*",
+      "note": "Archive de la serie Planners : « Une version anterieure du carnet 4 est conservee dans `_archive/`, hors parcours » (MyIA.AI.Notebooks/SymbolicAI/Planners/README.md:163). Le temoin d'une version qui n'est plus lue n'a pas a porter le nom canon de la serie. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/*",
+      "note": "Carnet monolithique DEPRECIE : le README de la serie le classe « ARCHIVE », non maintenue, et renvoie a la serie SW qui a repris chaque section (MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/README.md:93). Le renommer au canon lui donnerait l'apparence d'un carnet actif. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Tweety/_probes/*",
+      "note": "Sonde d'initialisation du runtime IKVM : « instrument de mesure et non une etape d'apprentissage » (MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md:355 ; arborescence :454). Elle configure le runtime, charge une DLL convertie et invoque des methodes Java recompilees : elle vit hors des numeros de la serie. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/_archive/*",
+      "note": "Archive de l'IA symbolique : le README du dossier inscrit Tweety.ipynb comme « OBSOLETE le 2026-01-23, cours reparti par themes », avec pour successeur la serie Tweety (MyIA.AI.Notebooks/SymbolicAI/_archive/README.md, tableau « Registre »). Le carnet est conserve comme temoin historique, hors parcours actif. Table de #31812."
     }
   ]
 }

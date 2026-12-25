@@ -5,7 +5,7 @@ import Foundation.FirstOrder.Incompleteness.Definability
 # FairBot par le théorème de Löb *prouvé* (L3, EPIC #15062)
 
 Troisième niveau de l'équilibre en programmes pour le Dilemme du Prisonnier.
-Le niveau L2 (`game_theory_lean/ProgramGames/FairBot.lean`) raisonne sur une
+Le niveau L2 (`Dynamics/dynamics_lean/ProgramGames/FairBot.lean`) raisonne sur une
 interface `ModalProvability box` dont le schéma de Löb est un **champ postulé** :
 ses quatre champs sont `nec` (D1), `dist` (D2), `posIntros` (D3) et `loeb`. La
 modalité témoin `bump` de L2 montre que ce champ n'est pas redondant : D1, D2 et
@@ -116,7 +116,7 @@ contrepartie syntaxique de la fiabilité locale `box r → r` de L2 ; pour la
 prouvabilité standard, elle découle de la correction de `T` sur les énoncés
 𝚺₁.
 Preuve alternative déclarée (formulation différente) :
-`game_theory_lean/ProgramGames/FairBot.lean` (maison canonique de l'agent
+`Dynamics/dynamics_lean/ProgramGames/FairBot.lean` (maison canonique de l'agent
 FairBot — le duel opérationnel y vit) déclare un théorème du même nom en
 lecture sémantique : sur un `FairBotDuel box`, la fiabilité locale
 `box r → r` de la clause adverse exclut le profil d'actions (C, D).
@@ -139,7 +139,7 @@ omit [L.DecidableEq] [Diagonalization T₀] in
 /-- FairBot contre DefectBot (la phrase `⊥`) : si `T` est cohérente et
 satisfait Kreisel, `T` ne prouve pas que FairBot coopère.
 Preuve alternative déclarée (formulation différente) :
-`game_theory_lean/ProgramGames/FairBot.lean` (maison canonique de l'agent
+`Dynamics/dynamics_lean/ProgramGames/FairBot.lean` (maison canonique de l'agent
 FairBot) déclare un théorème du même nom sous cohérence `¬ box False` et
 conclut à l'égalité d'action `fairBotAction box False = defect`.
 Comparaison : ici la conclusion est une non-prouvabilité (`T ⊬ p`) —

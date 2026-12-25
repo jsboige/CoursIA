@@ -1,6 +1,6 @@
 # Scripts Tests (CPU) — point de triage unique
 
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 **Issue d'origine** : [#17299](https://github.com/jsboige/CoursIA/issues/17299)
 **Check** : `Scripts Tests (CPU)` (workflow `.github/workflows/scripts-tests.yml`)
@@ -58,6 +58,18 @@ par son **tell**, puis appliquer le remède qui lui correspond.
    process git ne détient le lock, `rm` ciblé + rejeu des enfants.
 7. Tout **nouveau mode** identifié s'ajoute à cette table (commentaire), pas en
    knowledge dispersée.
+
+## Le statut `Lot (tests mutualisés)` (#25510)
+
+Quand la variable de dépôt `CI_HEAVY_IN_LOT` vaut `true`, la suite lourde ne
+tourne plus sur chaque PR mais **une fois par lot** de PRs posées sur `main`
+(`scripts/ci/lot_reel.py`). Le statut de commit `Lot (tests mutualisés)` que le
+lot pose sur chaque tête qu'il a jugée prouve que cette tête a passé la suite
+lourde sur l'arbre du lot, c'est-à-dire sur `main` **au moment du lot**, pas sur
+`main` au moment de la fusion : `main` a pu bouger depuis. Sa description nomme
+la base du lot et l'empreinte de ses têtes, et la porte de fusion
+(`merge_ready`) refuse un statut que l'organe peut contredire (tête hors du lot,
+empreinte inconnue).
 
 ## Ce qui n'est PAS ce document
 

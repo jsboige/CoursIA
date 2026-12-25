@@ -235,6 +235,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # le module de regles `payoff_rules` (stdlib + pytest, zero reseau ;
         # 13 tests). Cable des trois cotes dans la meme PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests",
+        # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
+        # quantités, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un
@@ -609,7 +612,19 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # sur l'arbre fusionne avec main le 03/12 (tete dfd42e65b25). Les deux
 # fichiers de test de la PR ne comptent pas dans la population : leur
 # dossier est couvert, donc le cliquet du dossier exclu ne les voit pas.
-CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 59, "items": 1017}
+# `SymbolicAI/Lean/scripts/tests` : `test_demo_manager.py` et
+# `test_notebook_utils.py` entrent sous le marqueur du dossier, et
+# `test_verify_lean.py` grandit (copies temporaires, zero reseau, rejoues
+# depuis le dossier Lean, code de retour des executions). Comme pour #29295,
+# ce relevement ne pretend pas ajouter une couverture CI : le dossier reste
+# exclu tant que lean_dojo y est exige. 59 + 2 = 61 fichiers,
+# 1017 + 23 = 1040 items, mesure par cet organe sur la branche.
+# Reprise de la PR #34039 : 5 tests de plus dans ce dossier (validateur
+# charge par son chemin, convergence de `format` et de `update` sur une
+# copie de Lean-09), stdlib et pytest seuls. Marqueurs et fichiers ne
+# bougent pas. 1040 + 5 = 1045 items, mesure par cet organe sur l'arbre
+# fusionne avec main le 23/12.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1045}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

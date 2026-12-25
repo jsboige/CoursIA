@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one", "xor_coloring")
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz", "sue_de_coq")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -1302,7 +1302,12 @@ class InferenceSolver:
           (leur ligne, ou leur bloc) ne porte v (l'une de a, b) qu'en eux. Si
           un lache vaut l'autre valeur w, son serre vaut v, le second lache
           vaut v aussi, et son serre w : motif mortel. Donc aucun des deux ne
-          vaut w.
+          vaut w. L'unite doit en outre porter la valeur : au moins une case
+          vide de l'unite peut la prendre (sinon le filtre qui retient les
+          cases vides porteuses de v est vide et la regle se declenche a
+          vide), et aucune case fixee de l'unite ne la porte (la valeur y
+          serait deja placee, l'echange a <-> b ne donnerait plus une seconde
+          solution, et l'elimination de w serait fausse).
         - type 6 : deux coins serres en diagonale, et v n'a d'autre place
           dans les deux lignes et les deux colonnes qu'en des coins. Un serre
           qui vaut l'autre valeur force les deux laches a v, et le second
@@ -1390,11 +1395,23 @@ class InferenceSolver:
                 br, bc = 3 * (p1[0] // 3), 3 * (p1[1] // 3)
                 units.append([(r, c) for r in range(br, br + 3)
                               for c in range(bc, bc + 3)])
+            # Les deux conditions de l'unite : la valeur v n'a d'autre place
+            # qu'en les deux coins laches, et elle n'y est pas deja placee.
+            # La premiere est enoncee sans filtre : le filtre "case vide qui
+            # porte v" ne doit pas retenir de case, sinon la regle se
+            # declenche sans que la valeur soit placee dans l'unite. La
+            # seconde exclut une case fixee qui porte v : la valeur y serait
+            # deja placee, l'argument d'echange ne vaudrait plus, et
+            # l'elimination de l'autre valeur serait fausse.
             for v, w in ((a, b), (b, a)):
                 for unit in units:
-                    if all(x in (p1, p2) for x in unit
-                           if self.grid[x[0]][x[1]] == 0
-                           and v in self.cands[x[0]][x[1]]):
+                    porteurs = [x for x in unit
+                                if self.grid[x[0]][x[1]] == 0
+                                and v in self.cands[x[0]][x[1]]]
+                    fixees = [x for x in unit if self.grid[x[0]][x[1]] == v]
+                    if (porteurs
+                            and all(x in (p1, p2) for x in porteurs)
+                            and not fixees):
                         step = self._elim_step(
                             "unique_rectangle",
                             head + f"type 4 : {v} n'a d'autre place, dans une "
@@ -1926,6 +1943,225 @@ class InferenceSolver:
                                         grid_after=grid_to_string(self.grid))
         return None
 
+    def _aic(self) -> Optional[Step]:
+        """Chaine alternant liens forts et faibles entre candidats individuels.
+
+        Les extremites d'une chaine commencant et finissant par un lien fort
+        ne peuvent etre toutes deux fausses. Un candidat incompatible avec les
+        deux est donc eliminable. Le parcours borne a neuf liens conserve au
+        plus un chemin par etat : il est correct mais ne promet pas d'exhaustivite.
+        """
+        Node = Tuple[int, int, int]
+        nodes: Set[Node] = {(r, c, v) for r in range(9) for c in range(9)
+                            if not self.grid[r][c] for v in self.cands[r][c]}
+        strong: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+        weak: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+
+        def connect(graph: Dict[Node, Set[Node]], a: Node, b: Node) -> None:
+            graph[a].add(b)
+            graph[b].add(a)
+
+        def incompatible(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        for node in nodes:
+            r, c, value = node
+            weak[node].update((r, c, v) for v in self.cands[r][c] if v != value)
+            weak[node].update((pr, pc, value) for pr, pc in _peers(r, c)
+                              if (pr, pc, value) in nodes)
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if not self.grid[r][c] else []
+                if len(values) == 2:
+                    connect(strong, (r, c, values[0]), (r, c, values[1]))
+        for _, unit in self._all_units():
+            for value in range(1, 10):
+                positions = [(r, c, value) for r, c in unit
+                             if (r, c, value) in nodes]
+                if len(positions) == 2:
+                    connect(strong, positions[0], positions[1])
+
+        for start in sorted(nodes):
+            queue = [(start, True, [start])]
+            visited = {(start, True)}
+            for current, want_strong, path in queue:
+                if len(path) > 9:
+                    continue
+                for neighbor in sorted(strong[current] if want_strong else weak[current]):
+                    state = (neighbor, not want_strong)
+                    if neighbor in path or state in visited:
+                        continue
+                    new_path = path + [neighbor]
+                    visited.add(state)
+                    if want_strong and len(new_path) >= 4:
+                        for target in sorted(nodes - set(new_path)):
+                            if incompatible(target, start) and incompatible(target, neighbor):
+                                r, c, value = target
+                                self.cands[r][c].remove(value)
+                                return Step(0, "aic", f"chaine {new_path}",
+                                            eliminations=[target],
+                                            grid_after=grid_to_string(self.grid))
+                    queue.append((neighbor, not want_strong, new_path))
+        return None
+
+    def _als_xz(self) -> Optional[Step]:
+        """Deux ensembles presque verrouilles lies par un candidat restreint.
+
+        Un ensemble presque verrouille (ALS) est un groupe de k cases d'une
+        meme unite dont l'union des candidats compte k+1 valeurs ; une case
+        bivalente en est un. Soient A et B deux ALS sans case commune et X un
+        candidat commun dont toutes les places dans A voient toutes ses places
+        dans B : X ne peut pas figurer a la fois dans A et dans B. Soit Z un
+        autre candidat commun et t une case hors de A et B qui voit toutes les
+        places de Z dans A et dans B. Si t valait Z, A et B perdraient Z : k
+        cases pour k valeurs, donc chacun contiendrait X, ce que la restriction
+        interdit. Z est donc elimine de t.
+
+        Les ALS qui se chevauchent et la forme a deux candidats restreints ne
+        sont pas traites : la regle est correcte, pas exhaustive.
+        """
+        def bit(cell: Cell) -> int:
+            return 1 << (9 * cell[0] + cell[1])
+
+        peers: Dict[Cell, int] = {
+            (r, c): sum(bit(p) for p in _peers(r, c))
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+        places = {v: sum(bit((r, c)) for r, c in peers if v in self.cands[r][c])
+                  for v in range(1, 10)}
+
+        # Les combinaisons d'une unite sont triees : un groupe aligne dans un
+        # bloc, vu par deux unites, n'est retenu qu'une fois.
+        found: Dict[Tuple[Cell, ...], Set[int]] = {}
+        for _, unit in self._all_units():
+            empty = [cell for cell in unit if cell in peers]
+            for size in range(1, len(empty)):
+                for cells in itertools.combinations(empty, size):
+                    values = set().union(*(self.cands[r][c] for r, c in cells))
+                    if len(values) == size + 1:
+                        found[cells] = values
+
+        # Par ALS : ses cases, et par valeur les places et les cases qui les
+        # voient toutes (masques de 81 bits).
+        sets = []
+        for cells in sorted(found, key=lambda group: (len(group), group)):
+            where: Dict[int, int] = {}
+            seen_by: Dict[int, int] = {}
+            for v in found[cells]:
+                holders = [(r, c) for r, c in cells if v in self.cands[r][c]]
+                where[v] = sum(bit(cell) for cell in holders)
+                seen_by[v] = -1
+                for cell in holders:
+                    seen_by[v] &= peers[cell]
+            sets.append((cells, sum(bit(cell) for cell in cells), where, seen_by))
+
+        for (a, a_cells, a_where, a_seen), (b, b_cells, b_where, b_seen) in (
+                itertools.combinations(sets, 2)):
+            common = sorted(a_where.keys() & b_where.keys())
+            if a_cells & b_cells or len(common) < 2:
+                continue
+            for x in common:
+                if b_where[x] & ~a_seen[x]:
+                    continue
+                for z in common:
+                    targets = (a_seen[z] & b_seen[z] & places[z]
+                               & ~(a_cells | b_cells))
+                    if z == x or not targets:
+                        continue
+                    return self._elim_step(
+                        "als_xz",
+                        f"ALS {_fmt(a)} = {sorted(found[a])} et ALS {_fmt(b)} "
+                        f"= {sorted(found[b])}, candidat restreint {x} : "
+                        f"{z} elimine",
+                        [divmod(k, 9) for k in range(81) if targets >> k & 1],
+                        [z])
+        return None
+
+    def _sue_de_coq(self) -> Optional[Step]:
+        """Sue de Coq : deux sous-ensembles disjoints sur une ligne et un bloc.
+
+        Soit C deux ou trois cases vides de l'intersection d'une ligne (ou
+        colonne) et d'un bloc, portant au moins |C| + 2 candidats, D des cases
+        vides de la ligne hors du bloc et E des cases vides du bloc hors de la
+        ligne. D et E n'ont aucun candidat commun, chacun en partage avec C, et
+        C, D, E comptent ensemble autant de candidats que de cases.
+
+        Chaque valeur figure alors au plus une fois parmi ces cases : celles de
+        D ne sont que dans C et D (une ligne), celles de E que dans C et E (un
+        bloc), les autres que dans C (les deux). N cases pour N valeurs : chaque
+        valeur y figure exactement une fois. La ligne perd donc, hors de C et D,
+        les candidats de C et D absents de E ; le bloc perd, hors de C et E, les
+        candidats de C et E absents de D.
+
+        D et E sont bornes a trois cases : la regle est correcte, pas
+        exhaustive.
+        """
+        masks: Dict[Cell, int] = {
+            (r, c): sum(1 << v for v in self.cands[r][c])
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+
+        def groups(cells: List[Cell],
+                   sizes: range) -> List[Tuple[Tuple[Cell, ...], int]]:
+            out = []
+            for size in sizes:
+                for group in itertools.combinations(cells, size):
+                    union = 0
+                    for cell in group:
+                        union |= masks[cell]
+                    out.append((group, union))
+            return out
+
+        def values(mask: int) -> List[int]:
+            return [v for v in range(1, 10) if mask >> v & 1]
+
+        units = self._all_units()
+        for kind, line in units[:18]:
+            for _, block in units[18:]:
+                cross = [x for x in line if x in block and x in masks]
+                if len(cross) < 2:
+                    continue
+                sides_d = groups([x for x in line
+                                  if x not in block and x in masks], range(1, 4))
+                sides_e = groups([x for x in block
+                                  if x not in line and x in masks], range(1, 4))
+                for core, core_mask in groups(cross, range(2, 4)):
+                    if len(values(core_mask)) < len(core) + 2:
+                        continue
+                    for d, d_mask in sides_d:
+                        if not d_mask & core_mask:
+                            continue
+                        for e, e_mask in sides_e:
+                            if e_mask & d_mask or not e_mask & core_mask:
+                                continue
+                            union = core_mask | d_mask | e_mask
+                            if len(values(union)) != len(core) + len(d) + len(e):
+                                continue
+                            drop: Dict[Cell, int] = {}
+                            for unit, used, gone in (
+                                    (line, core + d,
+                                     (core_mask | d_mask) & ~e_mask),
+                                    (block, core + e,
+                                     (core_mask | e_mask) & ~d_mask)):
+                                for x in unit:
+                                    if x in masks and x not in used:
+                                        drop[x] = drop.get(x, 0) | (masks[x] & gone)
+                            elims = [(r, c, v)
+                                     for (r, c), mask in sorted(drop.items())
+                                     for v in values(mask)]
+                            if not elims:
+                                continue
+                            for r, c, v in elims:
+                                self.cands[r][c].discard(v)
+                            return Step(
+                                0, "sue_de_coq",
+                                f"intersection {_fmt(core)} = {values(core_mask)}, "
+                                f"{kind} {_fmt(d)} = {values(d_mask)}, "
+                                f"bloc {_fmt(e)} = {values(e_mask)}",
+                                eliminations=elims,
+                                grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1969,6 +2205,9 @@ class InferenceSolver:
             "avoidable_rectangle": self._avoidable_rectangle,
             "bug_plus_one": self._bug_plus_one,
             "xor_coloring": self._xor_coloring,
+            "aic": self._aic,
+            "als_xz": self._als_xz,
+            "sue_de_coq": self._sue_de_coq,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]
