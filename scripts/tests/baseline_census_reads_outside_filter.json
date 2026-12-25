@@ -323,12 +323,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_fabricated_verbatim.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_link_target_regression.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1168,7 +1168,7 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_rust_conformance_paths.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
       "resolution": "racine"
     },
     {
