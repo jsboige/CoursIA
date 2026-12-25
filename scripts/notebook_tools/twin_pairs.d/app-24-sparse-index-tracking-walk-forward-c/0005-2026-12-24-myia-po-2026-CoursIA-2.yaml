@@ -1,9 +1,0 @@
-date: '2026-12-24'
-by: myia-po-2026:CoursIA-2
-python_sha: a7a6035db2141882c9c3e11a5641525c69097af4
-csharp_sha: 867b32a3de12335d2bc6663e28a9239ae332b52a
-content_python_sha: e780cfec74b3292c5835ab42238ddc7de841f6fd948f791c52124e4fc8538dcf
-content_csharp_sha: f0b06e48a7540f5b9b5bdbb66be2d3cc77c06dc8b8ca387321880b88de54bca4
-reason: 'Republication #34071 : re-execution + prose alignee sur la sortie walk-forward
-  fraiche (contenu Python seul, jumeau C# inchange, parite semantique preservee)'
-audit_kind: manual
