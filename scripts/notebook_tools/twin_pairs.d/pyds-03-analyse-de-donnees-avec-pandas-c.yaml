@@ -1,0 +1,15 @@
+- name: "PyDS-03-Analyse_de_Donnees_avec_Pandas C#"
+  family: ML/PythonDonnees/notebooks
+  python: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Solver-free by design : le carnet rejoue en arithmetique exacte les operations que la source pandas calcule (construction depuis un dictionnaire, selection de colonne, filtrage booléen, merge how= inner/left/right/outer, isna/dropna/fillna, mediane et moyenne, dt.year, resample mensuel ME, read_csv avec separateur et parse_dates). Python calcule avec pandas et numpy ; C# reimplemente ces operations en BCL seule (Colonne typée int64/float64/object/datetime64, DataFrame ordonné), sans NuGet ni Python.NET. Les valeurs affichees par la source sont retrouvees par le jumeau et portees par des assertions executees (Verifier leve sur ecart)."
+  engines:
+    python: {engine: "pandas", entry: "DataFrame, merge, isna/dropna/fillna, resample, read_csv"}
+    csharp: {engine: "code du carnet", entry: "BCL seule : Colonne/DataFrame reimplementes, SVG inline"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "La mise en page des tables n'est pas byte-identique a la repr pandas (alignements et separateurs approximes) : les valeurs, compteurs, moyennes et dates sont en revanche identiques et asserts sont executes sur les donnees, pas sur le texte."
+    - "La figure de la cellule 18 est un SVG inline construit a la main en C# (barres mensuelles 200, 200, 240) ; la source trace avec matplotlib. Les trois sommes mensuelles sont imprimees et assertées avant l'affichage."
+    - "Les exercices 1 a 6 restent des stubs // TODO etudiant des deux cotes ; le jumeau C# conserve les consignes et les indices de la source sans ajouter de solution."

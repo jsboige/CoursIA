@@ -72,6 +72,7 @@ La table : chaque choix se juge sur la statistique aval.
 - *Ce qu'on y apprend* : la `Series` et la sélection par étiquette, le filtrage booléen, la jointure et le rôle de `how`, le diagnostic des manquants avant leur traitement, le typage et l'agrégation du temps, et les deux arguments qui font de `read_csv` un vrai parseur.
 - *Noyau* : python3 (Pandas). *Dataset* : les clients et leurs commandes, des notes d'élèves, puis des ventes datées.
 - *Mesure* : la jointure rend 2 appariements en `inner`, 3 en `left`, 3 en `right`, 4 en `outer` ; `dropna` garde les notes observées et tire la moyenne à 17,33 quand `fillna` à la médiane (12,0) l'abaisse à 15,20 ; `resample('ME')` agrège les ventes mensuelles en 200, 200 puis 240.
+- *Version C#* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) — réimplémentation BCL (aucun NuGet) d'un `DataFrame` : construction, filtrage, `merge` par `how`, manquants, `resample` mensuel et `read_csv` ; mêmes valeurs, assertions exécutables, figure en SVG inline.
 
 ### Autour de 1.4
 
