@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "generated_from": "2d67d263e6ecaecbe94c85f91d90ae72e2230ced",
+  "generated_from": "6889fd169d91dbe2f433008844cbe67fe9ee001c",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26515,
+    "tracked_files": 26525,
     "notebooks": 2981,
     "dependency_files": 64,
     "curriculum_dependency_files": 56,
@@ -10684,8 +10684,8 @@
       "series": "NLP",
       "subseries": "",
       "kernel_families": [
-        "Python",
-        ".NET"
+        ".NET",
+        "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {

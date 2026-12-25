@@ -1,6 +1,6 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `2d67d263e6ecaecbe94c85f91d90ae72e2230ced`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `6889fd169d91dbe2f433008844cbe67fe9ee001c`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
 Mesure : 2981 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 310 groupes de repertoires, 81 groupes inclus dans l'image CPU, 58 conflits de versions.
 
@@ -126,7 +126,7 @@ Mesure : 2981 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/ML/PythonDonnees/notebooks` | ML | PythonDonnees | .NET, Python | aucun | 10 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/ML/Vision` | ML | Vision | autre, Python, .NET, Rust | MyIA.AI.Notebooks/ML/Vision/requirements.txt | 16 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 12 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) | python-dotenv |
 | `MyIA.AI.Notebooks/ML/Vision/Scattering` | ML | Vision | Python | aucun | 4 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) | scikit-learn |
-| `MyIA.AI.Notebooks/NLP` | NLP | - | Python, .NET | MyIA.AI.Notebooks/NLP/requirements.txt | 22 | non | - | - | **inclus** | non | - | torch |
+| `MyIA.AI.Notebooks/NLP` | NLP | - | .NET, Python | MyIA.AI.Notebooks/NLP/requirements.txt | 22 | non | - | - | **inclus** | non | - | torch |
 | `MyIA.AI.Notebooks/NLP/gateway` | NLP | gateway | Python | MyIA.AI.Notebooks/NLP/gateway/requirements.txt | 1 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Probas` | Probas | - | Python | MyIA.AI.Notebooks/Probas/requirements.txt | 1 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
 | `MyIA.AI.Notebooks/Probas/Applications` | Probas | Applications | Python, .NET, Rust | aucun | 8 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA)) | - |
