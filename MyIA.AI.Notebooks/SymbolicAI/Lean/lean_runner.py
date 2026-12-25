@@ -436,7 +436,8 @@ class LeanRunner:
             # Detect errors in stdout (Lean's actual error output)
             has_errors = (
                 ": error:" in stdout or
-                ": warning: declaration uses 'sorry'" in stdout or
+                any(": warning: declaration uses " in line and "sorry" in line
+                    for line in stdout.splitlines()) or
                 "unknown identifier" in stdout or
                 "unknown constant" in stdout or
                 "tactic 'sorry' failed" in stdout or
@@ -462,7 +463,7 @@ class LeanRunner:
                 output='\n'.join(output_lines).strip(),
                 errors=errors.strip(),
                 code=code,
-                exit_code=result.returncode if has_errors else 0,
+                exit_code=1 if has_errors or result.returncode != 0 else 0,
                 backend="subprocess"
             )
 

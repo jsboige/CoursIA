@@ -1416,8 +1416,8 @@
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/**.lean",
-        "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames.lean",
-        "MyIA.AI.Notebooks/GameTheory/game_theory_lean/ProgramGames/**.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/**.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/lakefile.lean",
         "MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain",
         ".github/workflows/lean-social-choice.yml",
@@ -2045,7 +2045,7 @@
       "paths_list": [
         "**.ipynb",
         "scripts/notebook_tools/audit_pip_install_cells.py",
-        "scripts/notebook_tools/pip_leak_delta.py",
+        "scripts/notebook_tools/dependances/pip_leak_delta.py",
         ".github/workflows/pip-leak-guard.yml"
       ],
       "pr_target_filter_excludes_main": false
@@ -2426,7 +2426,7 @@
       "paths_list": [
         "**.ipynb",
         "scripts/notebook_tools/audit_solution_leaks.py",
-        "scripts/notebook_tools/solution_leak_delta.py",
+        "scripts/notebook_tools/curriculum/solution_leak_delta.py",
         ".github/workflows/solution-leak-guard.yml"
       ],
       "pr_target_filter_excludes_main": false

@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-19
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -65,6 +65,12 @@ La cadence réelle du balayage est **lente et irrégulière** : la mesure de **#
 ### Pourquoi un rejeu de jambe est gratuit
 
 `gh run rerun <run_id> --job <job_id>` ne crée **aucun commit** : la tête ne bouge pas, donc le plancher non plus. C'est le remède que le message du gate nomme lui-même, et il est préférable à `update-branch` quand le seul rouge est `DWELL` — ce dernier n'est pas nuisible, mais il déclenche une rafale CI complète sur un pool de runners partagé.
+
+### Le plancher ne retient pas la livraison générée du catalogue (#34401)
+
+La branche `chore/catalog-refresh-pending` est réécrite par l'automate chaque jour, et à chaque fusion qui touche `_quarto.yml` ou `docs/curriculum/`. Un délai de 120 min compté depuis sa tête repartait donc de zéro avant d'arriver au bout : trois fois dans la seule journée du 2026-12-24, avec un catalogue vieux de quinze jours sur `main`.
+
+Le plancher laisse à la CI et à un relecteur le temps d'observer du contenu d'auteur, et cette livraison n'en porte pas. Elle en est donc dispensée, à deux conditions que `merge_dwell.check` vérifie à chaque passage : la PR part de cette branche dans ce dépôt, et **chacun** de ses fichiers est écrit par l'automate (`DELIVERY_GENERATED`, ou un README dont seuls les champs du bloc `CATALOG-STATUS` changent). Un seul fichier d'auteur, une liste illisible, et le plancher revient pour toute la PR. Les autres contrôles restent exigés, ainsi que l'approbation à la tête exacte.
 
 ### La leçon de méthode
 

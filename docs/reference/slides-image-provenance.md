@@ -104,7 +104,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
 | 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
 | 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
-| 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
+| 04-probabilites | 64 | 57 | 0 | 7 | PPTX-media 57, genere 7 | partiel (64/110) | 7 | 105 |
 | 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 |
 | 06-apprentissage | 92 | 89 | 2 | 1 | PPTX-media 91, nomme 1 | certifié | 49 | 177 |
 | 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 |
@@ -115,11 +115,11 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**573 images référencées** : 511 d'origine non établie, 44 d'origine déclarée sans licence
+**573 images référencées** : 504 d'origine non établie, 44 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**73 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+**80 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 49) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
@@ -137,9 +137,9 @@ origine **et** une licence claire.
 
 `img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_009.png`, `img_010.png`, `img_013.png`, `img_014.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_032.png`, `img_033.gif`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_040.png`, `img_042.png`, `img_043.png`, `img_043_local_search.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_ga_8queens_solution.png`
 
-### 04-probabilites — 64 image(s)
+### 04-probabilites — 57 image(s)
 
-`img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_023.png`, `img_024.png`, `img_027.jpg`, `img_029.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_060.png`, `img_061.png`, `img_062.png`, `img_063.png`, `img_064.png`, `img_072.png`, `img_073.png`, `img_075.png`, `img_076.png`, `img_085.png`, `img_086.png`, `img_090.png`, `img_093.png`, `img_094.png`, `img_095.png`, `img_097.png`, `img_098.png`, `img_108.png`, `img_109.png`
+`img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_008.png`, `img_009.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_023.png`, `img_024.png`, `img_027.jpg`, `img_029.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_057.png`, `img_058.png`, `img_059.png`, `img_060.png`, `img_061.png`, `img_062.png`, `img_063.png`, `img_064.png`, `img_072.png`, `img_073.png`, `img_075.png`, `img_076.png`, `img_085.png`, `img_086.png`, `img_090.png`, `img_093.png`, `img_098.png`, `img_108.png`, `img_109.png`
 
 ### 05-theorie-des-jeux — 46 image(s)
 
@@ -251,6 +251,16 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 - `images/img_034.png` — sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12) ; remplaçable : non
 - `images/img_045.png` — figure generee par slides/03-logique/images/gen_smart_contract_cycle.py : cycle de vie d'un smart contract (code source, compilation, deploiement, execution) ; remplaçable : non
 - `images/wumpus_world_ours.png` — figure generee par slides/03-logique/images/gen_wumpus_world.py : monde decrit (puits en 3-1, 3-3 et 4-4 ; wumpus en 1-3 ; or en 2-3 ; depart en 1-1), percepts derives de l'adjacence, grille tracee par matplotlib ; remplaçable : non
+
+### 04-probabilites — 7 image(s)
+
+- `images/fig_chaine_markov_soleil_pluie.svg` — figure generee par slides/04-probabilites/images/gen_fig_chaine_markov_soleil_pluie.py : chaine de Markov a deux etats (pluie, soleil), les quatre probabilites de transition celles de la diapositive ; remplaçable : nc
+- `images/fig_grille_43_modele.svg` — figure generee par slides/04-probabilites/images/gen_fig_grille_43_modele.py (dessin commun dans slides/04-probabilites/images/fig04_grille.py) : grille 4 x 3 (depart, mur, terminaux +1 et -1) et issues d'une action, 0,8 / 0,1 / 0,1 ; remplaçable : nc
+- `images/fig_hmm_observation_courante.svg` — figure generee par slides/04-probabilites/images/gen_fig_hmm_observation_courante.py (geometrie commune dans slides/04-probabilites/images/fig04_hmm.py) : chaine cachee X_1..X_4 et observations E_1..E_4, anneau sur X_3, points d'interrogation sur X_2 et E_3 ; remplaçable : nc
+- `images/fig_hmm_passe_futur.svg` — figure generee par slides/04-probabilites/images/gen_fig_hmm_passe_futur.py (geometrie commune dans slides/04-probabilites/images/fig04_hmm.py) : chaine cachee X_1..X_4 et observations E_1..E_4, anneau sur X_3, points d'interrogation sur X_2 et X_4 ; remplaçable : nc
+- `images/fig_hmm_quiz.svg` — figure generee par slides/04-probabilites/images/gen_fig_hmm_quiz.py (geometrie commune dans slides/04-probabilites/images/fig04_hmm.py) : chaine cachee X_1..X_4 et observations E_1..E_4, sans anneau, points d'interrogation sous E_2 et E_3 ; remplaçable : nc
+- `images/fig_politique_optimale_grille_43.svg` — figure generee par slides/04-probabilites/images/gen_fig_politique_optimale_grille_43.py : politique optimale de la grille 4 x 3, calculee par iteration de la valeur (facteur 1, transitions 0,8 / 0,1 / 0,1) ; remplaçable : nc
+- `images/fig_politiques_grille_43_cout.svg` — figure generee par slides/04-probabilites/images/gen_fig_politiques_grille_43_cout.py (modele commun dans slides/04-probabilites/images/fig04_grille.py) : politiques optimales de la grille 4 x 3 pour R(s) = -0,04 et pour -0,4526 < R(s) < -0,0850, calculees par iteration de la valeur ; remplaçable : nc
 
 ### 05-theorie-des-jeux — 1 image(s)
 

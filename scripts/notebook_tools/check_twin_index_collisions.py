@@ -86,7 +86,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_twin_parity import audit_index  # noqa: E402
-from twin_index_collision_verdict import (  # noqa: E402,F401
+from jumeaux.twin_index_collision_verdict import (  # noqa: E402,F401
     ATTEST_NAME_RE,
     attestation_date,
     classify_ordinal_collisions,
@@ -215,7 +215,7 @@ def main(argv: list | None = None) -> int:
                          "--head.")
     ap.add_argument("--open-claims", default=None,
                     help="fichier JSON des revendications d'ordinal des PRs "
-                         "ouvertes (produit par twin_open_claims.py). Ajoute "
+                         "ouvertes (produit par jumeaux/twin_open_claims.py). Ajoute "
                          "les verdicts OPEN-PR : un ordinal revendique par une "
                          "AUTRE PR ouverte est refuse ici, avant le merge.")
     ap.add_argument("--head-pr", type=int, default=None,

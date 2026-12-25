@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 73520488b1114ba204de081b1a731fbebc7ede28
+csharp_sha: 80d833842d76651d07bec2d643a70b49567c33fd
+content_python_sha: 0f3e0739288ac4602d06e6ce84637bd56f79e264cbe42ed956ce9f852dabf4b0
+content_csharp_sha: 14ea56cc6095380a5743c3351430075ca370a06d6e535bb4f9c632bbb843d5da
+rust_sha: f6c1f92553d78069782704648d122dc5e0221767
+content_rust_sha: 889513da701df758e9bb67328d9a752e3e8e57ec73bd75bc99ed26d78f5f7e1d
+reason: '#32246 : ajout du jumeau Rust et de son lien dans les cellules de tete Python
+  et C# (markdown seul). Six signaux default_rng(42) et 37 mesures du registre rust_conformance
+  identiques entre Python et Rust ; ecarts de prose consignes dans known_differences.'
+audit_kind: manual

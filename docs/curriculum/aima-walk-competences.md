@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 <!--
   FICHIER MANUEL — cartographie compétences du parcours pilote (issue #17982, étapes 1-2).
@@ -47,7 +47,7 @@ référencent les phases de [aima-walk.md](aima-walk.md).
 | 2 (P1) | Search-02-Uninformed-Python + 02b-NetworkX | RCA-3C, AI4K12-2 | Il implémente puis instrumente BFS/DFS/coût uniforme dans NetworkX, distinguant sur des traces d'exécution ce que chaque stratégie garantit (complétude, optimalité) — les fondements, exécutés. |
 | 3 (P1) | Search-03-Informed-Python + 03e-AStar-Optimality | RCA-3C, RCA-3A, AI4K12-2 | Il règle A* avec des heuristiques dont il vérifie l'admissibilité et la cohérence, puis le compagnon formel lui fait relire la preuve d'optimalité — comprendre le fondement, pas seulement appeler la fonction. |
 | 4 (P2) | Search-04-LocalSearch-Python | RCA-3C, RCA-3A | Il compare hill-climbing et recuit simulé sur des paysages où le premier se fige dans un optimum local : il applique une technique en observant ses conditions de défaillance. |
-| 5 (P2) | Search-05-GeneticAlgorithms-Python + MGS-01-Introduction | RCA-3A, RCA-4A, AI4K12-3 | Il fait tourner un algorithme génétique puis ouvre sur les métaheuristiques composées de la série MGS : assembler opérateurs et boucle évolutionnaire relève de la conception d'architecture de solveur. |
+| 5 (P2) | Search-05-GeneticAlgorithms-Python + MGS-01-Introduction-CSharp | RCA-3A, RCA-4A, AI4K12-3 | Il fait tourner un algorithme génétique puis ouvre sur les métaheuristiques composées de la série MGS : assembler opérateurs et boucle évolutionnaire relève de la conception d'architecture de solveur. |
 | 6 (P3) | Search-06-AdversarialSearch-Python | RCA-3C, AI4K12-2 | Il développe l'arbre de jeu de minimax et l'élague en alpha-bêta : représenter un adversaire comme un arbre de décision séquentiel et raisonner dessus. |
 | 7 (P3) | Search-07-MCTS-And-Beyond-Python | RCA-3A, AI4K12-3 | Il fait échantillonner Monte-Carlo Tree Search par bandits sur des simulations répétées — appliquer une technique d'apprentissage par exploration à la décision séquentielle. |
 | 8 (P4) | CSP-01-Fundamentals-Python | RCA-4C, AI4K12-2 | Il modélise un problème en variables/domaines/contraintes puis le résout par backtracking : une seconde famille de délimitation formelle de problème. |
@@ -150,4 +150,4 @@ futurs mappings restent comparables.
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2023 - AI4K12 AAAI-CSTA - Five Big Ideas in AI poster v2 EN.pdf`
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2020 - AI4K12 AAAI-CSTA - Cinq grandes idees en IA poster FR.pdf`
 - Parcours cartographié : [aima-walk.md](aima-walk.md) (#15807, PR #15820) ; nomenclature des blocs RCA/RCE extraite des tableaux 1 de chaque référentiel UNESCO, vérifiée sur les PDF archivés.
-- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/01_OpenAI_Intro.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).
+- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).

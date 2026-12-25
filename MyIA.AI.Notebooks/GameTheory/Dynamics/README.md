@@ -39,7 +39,7 @@ Le carnet 05 existe aussi en [Rust](Dynamics-05-Agents-Bornes-Rust.ipynb) : la v
 
 [04b — FairBot par le théorème de Löb](Dynamics-04b-FairBot-Loeb-Lean.ipynb) prolonge les heuristiques du carnet 04 par la lecture et l'exécution du module `ProgramGames.FairBot`. Il demande un noyau Lean, la lecture des implications logiques et une attention aux hypothèses de chaque théorème.
 
-Le carnet expose la coopération de FairBot sous l'interface `ModalProvability`. **Le schéma de Löb est un champ de cette interface** : le carnet ne le dérive pas. Son instance pédagogique `toyBox`, où toute proposition est prouvable, sert à montrer le rôle de la cohérence ; elle ne représente pas une prouvabilité effective. Le [pont GL de Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) fournit un prolongement vers la logique de la prouvabilité.
+Le carnet expose la coopération de FairBot sous l'interface `ModalProvability`. **Le schéma de Löb est un champ de cette interface** : le carnet ne le dérive pas. Son instance pédagogique `toyBox`, où toute proposition est prouvable, sert à montrer le rôle de la cohérence ; elle ne représente pas une prouvabilité effective. Le [pont GL de Lean-34b](../../SymbolicAI/Lean/Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) fournit un prolongement vers la logique de la prouvabilité.
 
 [04c — Coopération payorienne sur cadres de Kripke](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) · [version C#](Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb) · [version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) prolonge le même palier côté payorien : il évalue les clauses du FairBot payorien sur des cadres de Kripke finis, puis réfute des jeux de prémisses en saturant des contraintes jusqu'à contradiction. Le moteur modal y est une copie pédagogique déclarée du carnet Tweety-03b ; la **clause** du bot (`P ↔ □(□P → Q)`) et le **lemme** de Payor (`si ⊢ □(□x→x)→x alors ⊢ x`) y sont distingués, la clause étant instrumentée par calcul borné ; le lemme, une règle, est prouvé sans axiome sur une relation de dérivabilité minimale dans `ProgramGames.Payor` — la preuve n'est pas refaite dans les carnets. La version Rust rejoue les mêmes calculs sur la seule bibliothèque standard : l’AST modal y est un enum récursif (`Formule`, dont les sous-formules sont encapsulées par `Box`), le solveur de saturation y tient ses mondes dans un `BTreeMap` monde × ensemble de formules, et les paiements du dilemme y restent des entiers `i32` — le carnet ne calcule aucun rapport de posterior.
 
@@ -49,7 +49,7 @@ Ouvrir les carnets depuis un clone du dépôt : certains lisent des modules ou a
 
 - **Python** : noyau Python 3 avec NumPy, SciPy, Matplotlib et Pandas selon le carnet. Le carnet 02 lit également les sources Lean présentes dans le dépôt.
 - **C#** : noyau .NET Interactive ; le carnet 01 charge MathNet.Numerics par sa directive NuGet.
-- **Lean** : les carnets natifs 04b et 05 utilisent le noyau `lean4-wsl` et les modules du projet [game_theory_lean](../game_theory_lean/README.md). Suivre sa procédure de construction et sa toolchain.
+- **Lean** : les carnets natifs 04b et 05 utilisent le noyau `lean4-wsl` et les modules `ProgramGames` du projet [dynamics_lean](dynamics_lean/README.md), installé dans ce dossier. Suivre sa procédure de construction et sa toolchain.
 - **Modèle de langage** : le parcours central de 10 simule des règles locales. Son exercice de connexion utilise une passerelle configurée par `CLAUDISH_BASE_URL`, `CLAUDISH_PROXY_KEY` et `CLAUDISH_MODEL`. La sortie enregistrée de cet exercice dépend d'un service externe ; sa cassette en mémoire n'est pas un jeu de données committé permettant un rejeu autonome.
 
 ## Pour aller plus loin — recherche
@@ -83,9 +83,9 @@ Les projets Lean outillent les carnets. Leurs toolchains et leur état détaill�
 
 | Compagnon | Lecture associée |
 |---|---|
-| [RepeatedGames/Discounting](../game_theory_lean/RepeatedGames/Discounting.lean), [RepeatedGames/GrimTrigger](../game_theory_lean/RepeatedGames/GrimTrigger.lean) et [RepeatedGames/Folk](../game_theory_lean/RepeatedGames/Folk.lean) | Actualisation et *grim trigger* en 01–02 ; frontière entre résultats démontrés et théorème Folk complet. |
-| [ProgramGames/Bounded](../game_theory_lean/ProgramGames/Bounded.lean) | Budget, interprète et garanties des agents du palier 05 ; prolongement expérimental en 06. |
-| [ProgramGames/FairBot](../game_theory_lean/ProgramGames/FairBot.lean) | Hypothèses modales et coopération dans l'approfondissement 04b. |
+| [RepeatedGames/Discounting](dynamics_lean/RepeatedGames/Discounting.lean), [RepeatedGames/GrimTrigger](dynamics_lean/RepeatedGames/GrimTrigger.lean) et [RepeatedGames/Folk](dynamics_lean/RepeatedGames/Folk.lean) | Actualisation et *grim trigger* en 01–02 ; frontière entre résultats démontrés et théorème Folk complet. |
+| [ProgramGames/Bounded](dynamics_lean/ProgramGames/Bounded.lean) | Budget, interprète et garanties des agents du palier 05 ; prolongement expérimental en 06. |
+| [ProgramGames/FairBot](dynamics_lean/ProgramGames/FairBot.lean) | Hypothèses modales et coopération dans l'approfondissement 04b. |
 | [Abstraction/Basic](../game_theory_lean/Abstraction/Basic.lean) | Prolongement dans la série mère sur le raffinement et sa dette ; voir le [parcours GameTheory](../README.md). |
 
 ## Ressources — tous niveaux

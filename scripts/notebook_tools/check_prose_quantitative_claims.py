@@ -405,6 +405,21 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
         ),
     ),
+    # Meme audit date : l'en-tete de section du carnet TorchLean compte les
+    # constats releves ce jour-la. La ligne reapparait en ajout par le seul
+    # renommage canonique de la serie Lean (#16231), qui reecrit le chemin du
+    # carnet ; le nombre ne derive pas avec le depot.
+    ArtifactExemption(
+        path="docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+        motif=re.compile(
+            r"Lean-11-TorchLean(?:-Lean)?\.ipynb` \(2 cellules\)"
+        ),
+        raison=(
+            "Audit date du 2026-08-13 : nombre de constats releves dans ce "
+            "carnet ce jour-la. Recit au passe, pas un compteur d'etat du depot."
+        ),
+    ),
+
     # Audit date du 2026-08-13 (#10678) : meme mecanisme que l'entree QC-Py-08
     # ci-dessus. Le renommage canonique Search/Part1-Foundations (#32015, #31808)
     # reecrit le chemin de ces deux carnets ; la ligne reapparait en ajout, le
@@ -484,11 +499,13 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path="docs/reference/notebook-enricher-guide.md",
         motif=re.compile(
-            r"Lean-11-TorchLean Pedagogical Enhancement \(4 cells added"
+            r"Lean-11-TorchLean(?:-Lean)? Pedagogical Enhancement \(4 cells added"
         ),
         raison=(
             "Journal de session du 2026-03-03 : decompte figure des cellules "
-            "ajoutees ce jour-la a Lean-11. Provenance historique."
+            "ajoutees ce jour-la a Lean-11. Provenance historique. Le suffixe "
+            "-Lean optionnel suit le renommage canonique de la serie Lean "
+            "(#16231), qui reecrit le seul nom du carnet."
         ),
     ),
     ArtifactExemption(

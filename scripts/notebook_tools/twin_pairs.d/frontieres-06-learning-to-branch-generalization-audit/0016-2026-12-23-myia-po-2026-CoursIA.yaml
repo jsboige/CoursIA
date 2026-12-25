@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 1788cdd85cdbe0f91aabece55fba60ed3a2f79d6
+csharp_sha: 0b0753c6e40c6b27da93183895012ebb14c88aa9
+content_python_sha: d9439ab72d78fe17dce4ceb267e0ce3fc1261395acff0666b39b11d1c84ef93d
+content_csharp_sha: be62850b09b2f831e0ee588aecb017d49b9ded020e8ce97208626efd4b847d97
+reason: Reexecution du carnet Python seule (papermill 12/12, 0 erreur, 2026-12-23T18:40Z)
+  avec les quatre artefacts de data/app28-learning-to-branch-audit de la meme execution
+  ; prose des cellules 15, 17 et 25 re-alignee sur ces sorties (ratios de temps, part
+  d'inference, top-1, noeuds medians). Aucune cellule de code ne change ; les differences
+  entre executions sont celles declarees au registre (ordre de parcours des sets,
+  temps propres a chaque execution). Le jumeau C# est inchange et cite ses propres
+  mesures ; la parite semantique est preservee.
+audit_kind: manual

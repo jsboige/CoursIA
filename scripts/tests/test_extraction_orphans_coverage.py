@@ -43,6 +43,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import extraction_orphans_coverage as cov  # noqa: E402
+import extraction_orphans_data  # noqa: E402
+
+# Les REGISTRES d'exemptions vivent dans le dossier `extraction_orphans.d/`
+# (#34505) : le module pur ne lit aucun fichier, l'organe les charge et les
+# lui passe. Ce test les charge par le meme chemin que l'organe.
+REGISTRES = extraction_orphans_data.load_registries()
 
 
 # --- fixtures ENREGISTREES --------------------------------------------------
@@ -410,16 +416,18 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",
     "rapport-gele", "artefact-date", "fixtures-figees", "organe-soeur",
     "test-organe-soeur", "test-outil-renommage", "registre-exemptions",
-    "baseline-citations",
+    "baseline-citations", "plan-migration-q10", "test-plan-migration-q10",
 ])
 def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     """Un registre d'historique porte par DEFINITION des chemins passes : le
     signaler bloquerait tout deplacement (faux positif mesure sur #27119)."""
-    assert cov.is_historical_record(chemin, AUJOURDHUI)
+    assert cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
 
 
 @pytest.mark.parametrize("chemin", [
@@ -450,19 +458,110 @@ def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     """TEMOIN NEGATIF : l'exemption est BORNEE (chemin exact pour le plan,
     prefixe `scripts/results/` pour l'artefact date) -- un consommateur
     vivant reste signale."""
-    assert not cov.is_historical_record(chemin, AUJOURDHUI)
+    assert not cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
+
+
+# --- 6 ter. les REFERENCES D'HISTORIQUE voulues de #33709 --------------------
+
+
+CONTRAT = "docs/notebook-metadata/capability-contracts.json"
+# Donnee d'essai : ancien chemin du carnet MGS-07 avant son renommage canonique
+# (#31808 / #33709), designant un carnet JOUET. Construit par concatenation, pas
+# ecrit d'un tenant : la garde releverait sinon ce chemin entier, ici, comme la
+# reference d'un consommateur vivant au carnet retire. Valeur inchangee.
+ANCIEN = ("MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
+          + "/MGS-07-" + "TSP.ipynb")
+AUDIT = ("scripts/notebook_tools/twin_pairs.d/mgs-20-langage-de-composition/"
+         "0006-2026-12-22-myia-ai-01-vllm.yaml")
+TETE_PAIRE = ("scripts/notebook_tools/twin_pairs.d/"
+              "mgs-20-langage-de-composition.yaml")
+
+
+def _signale(texte, chemin, racine):
+    """Vrai si le chemin ne resout pas dans `texte` (occurrence vivante)."""
+    return cov.occurrence_uncovered(texte, chemin, racine, set())
+
+
+def test_exposes_ancien_est_masque_mais_exposes_reste_scanne():
+    """POSITIF/NEGATIF : `exposes_ancien` retire du texte ; le MEME ancien
+    chemin sous `exposes` reste dans le texte scanne et est signale."""
+    seul = json.dumps({"contracts": [{
+        "exposes": ["Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb"],
+        "exposes_ancien": [ANCIEN],
+    }]})
+    rendu = cov.strip_historical_values(CONTRAT, seul)
+    assert ANCIEN not in rendu
+    assert not _signale(rendu, ANCIEN, "docs/notebook-metadata")
+    bascule = json.dumps({"contracts": [
+        {"exposes": [ANCIEN], "exposes_ancien": [ANCIEN]}]})
+    rendu = cov.strip_historical_values(CONTRAT, bascule)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "docs/notebook-metadata")
+
+
+def test_un_autre_champ_du_contrat_reste_scanne():
+    """Un autre champ n'est pas masque ; un fichier hors contrat inchange."""
+    autre = json.dumps({"contracts": [{"note": ANCIEN}]})
+    assert _signale(cov.strip_historical_values(CONTRAT, autre),
+                    ANCIEN, "docs/notebook-metadata")
+    assert cov.strip_historical_values("docs/autre.json", autre) == autre
+
+
+def test_reason_d_un_audit_append_only_est_masque():
+    """CONTROLE POSITIF : la ligne `reason` et sa continuation sont retirees ;
+    le meme chemin dans le meme `reason` ne rougit plus."""
+    audit = ("date: '2026-12-22'\n"
+             f"reason: 'renommage de {ANCIEN}\n"
+             "  dans le jumeau ; contenu identique.'\n"
+             "audit_kind: measured\n")
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN not in rendu
+    assert "audit_kind: measured" in rendu
+    assert not _signale(rendu, ANCIEN, "scripts/notebook_tools/twin_pairs.d/paire")
+
+
+def test_meme_chemin_dans_reason_et_autre_champ_d_audit_reste_signale():
+    """CONTROLE NEGATIF (bascule oubliee) : si `note` porte aussi l'ancien
+    chemin, il reste dans le texte scanne et l'audit est signale."""
+    audit = (f"reason: 'ancien jumeau {ANCIEN}\n"
+             "  conserve pour la mesure.'\n"
+             f"note: {ANCIEN}\n")
+    rendu = cov.strip_historical_values(AUDIT, audit)
+    assert ANCIEN in rendu
+    assert _signale(rendu, ANCIEN, "scripts")
+
+
+def test_yaml_de_tete_et_audit_hors_format_restent_inchanges():
+    """CONTROLES NEGATIFS : la TETE `<paire>.yaml` et un nom hors NNNN ne
+    recoivent aucun masquage."""
+    tete = f"python: {ANCIEN}\n"
+    assert not cov.is_twin_parity_audit(TETE_PAIRE)
+    assert cov.strip_historical_values(TETE_PAIRE, tete) == tete
+    assert _signale(tete, ANCIEN, "scripts")
+    assert cov.is_twin_parity_audit(AUDIT)
+    non_canonique = AUDIT.replace("0006-", "6-")
+    assert not cov.is_twin_parity_audit(non_canonique)
+    audit = f"reason: {ANCIEN}\n"
+    assert cov.strip_historical_values(non_canonique, audit) == audit
+
+
+def test_un_contrat_illisible_reste_inchange():
+    """Fail-closed : un JSON illisible rendu tel quel, donc encore signale."""
+    texte = '{"contracts": [{"exposes_ancien": ["' + ANCIEN + '"}'
+    assert cov.strip_historical_values(CONTRAT, texte) == texte
+    assert _signale(texte, ANCIEN, "docs/notebook-metadata")
 
 
 # --- 6 bis. les MENTIONS GENERIQUES d'une queue partagee (revue #32518) -----
 
 
-@pytest.mark.parametrize("consommateur", sorted(cov.GENERIC_MENTIONS))
+@pytest.mark.parametrize("consommateur", sorted(REGISTRES.generic_mentions))
 def test_un_fichier_porteur_d_une_mention_generique_reste_vivant(consommateur):
     """TEMOIN NEGATIF (revue #32518) : un fichier qui cite une queue partagee
     sans designer le fichier deplace est un consommateur VIVANT -- seule
     l'occurrence est neutralisee. Une premiere version evincait 24 fichiers
     entiers, `MyIA.AI.Notebooks/README.md` compris."""
-    assert not cov.is_historical_record(consommateur, AUJOURDHUI)
+    assert not cov.is_historical_record(consommateur, AUJOURDHUI, REGISTRES)
     assert not cov.is_derived(consommateur)
 
 
@@ -470,7 +569,7 @@ def test_les_formes_path_et_relpath_ne_s_inscrivent_jamais():
     """Seules `tail` (queue partagee) et `basename` (carnets jouets d'un test)
     peuvent porter une mention neutralisee : un chemin complet qui ne resout
     pas est un orphelin."""
-    for formes in cov.GENERIC_MENTIONS.values():
+    for formes in REGISTRES.generic_mentions.values():
         assert set(formes) <= {"tail", "basename"}
         for jetons in formes.values():
             assert jetons and len(set(jetons)) == len(jetons)
@@ -480,7 +579,7 @@ def test_chaque_inscription_est_un_n_uplet_de_jetons_de_chemin():
     """Une valeur qui serait une CHAINE (concatenation sans virgule finale)
     se reduirait, par `frozenset`, a des caracteres isoles : plus aucune
     mention ne serait neutralisee. Constat mesure sur la revue #32518."""
-    for formes in cov.GENERIC_MENTIONS.values():
+    for formes in REGISTRES.generic_mentions.values():
         for forme, jetons in formes.items():
             assert isinstance(jetons, tuple)
             for jeton in jetons:
@@ -494,13 +593,15 @@ def test_chaque_inscription_est_un_n_uplet_de_jetons_de_chemin():
 def test_la_neutralisation_est_bornee_au_consommateur_et_a_la_forme():
     """Le jeton inscrit ne neutralise que SA forme, dans SON fichier."""
     lecture = "scripts/tests/test_extraction_orphans_coverage.py"
-    assert "readme/MANIFEST.md" in cov.neutralised_mentions(lecture, "tail")
+    assert "readme/MANIFEST.md" in cov.neutralised_mentions(
+        lecture, "tail", REGISTRES)
     for autre in ("path", "relpath", "basename"):
-        assert not cov.neutralised_mentions(lecture, autre)
-    assert not cov.neutralised_mentions("docs/curriculum/README.md", "tail")
+        assert not cov.neutralised_mentions(lecture, autre, REGISTRES)
+    assert not cov.neutralised_mentions(
+        "docs/curriculum/README.md", "tail", REGISTRES)
     jouets = "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py"
-    assert cov.neutralised_mentions(jouets, "basename")
-    assert not cov.neutralised_mentions(jouets, "tail")
+    assert cov.neutralised_mentions(jouets, "basename", REGISTRES)
+    assert not cov.neutralised_mentions(jouets, "tail", REGISTRES)
 
 
 def test_temoin_mixte_mention_neutralisee_et_lien_complet_vers_la_cible_retiree():
@@ -730,7 +831,8 @@ def test_le_module_est_deterministe():
         "voir x.txt", "x.txt", "a/b", ARBRE) == cov.occurrence_uncovered(
         "voir x.txt", "x.txt", "a/b", ARBRE)
     assert cov.is_historical_record(
-        PLAN_LEAN, AUJOURDHUI) == cov.is_historical_record(PLAN_LEAN, AUJOURDHUI)
+        PLAN_LEAN, AUJOURDHUI, REGISTRES) == cov.is_historical_record(
+            PLAN_LEAN, AUJOURDHUI, REGISTRES)
 
 
 def test_le_jour_injecte_change_le_verdict_de_l_artefact_date():
@@ -740,8 +842,9 @@ def test_le_jour_injecte_change_le_verdict_de_l_artefact_date():
     poste.
     """
     chemin = "scripts/results/scan_2026-12-20.json"
-    assert not cov.is_historical_record(chemin, AUJOURDHUI)
-    assert cov.is_historical_record(chemin, datetime.date(2026, 12, 21))
+    assert not cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
+    assert cov.is_historical_record(
+        chemin, datetime.date(2026, 12, 21), REGISTRES)
 
 
 def test_le_module_ne_rend_aucun_code_de_sortie():

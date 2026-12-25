@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: abef12ea3c078ec937e64563df69d3f42fca5e04
+csharp_sha: 27dfb86f7bee764074589490b77082199ae3c8aa
+content_python_sha: 26950c9ddf3156c1f0df9df3a917225ad5f75d8a4a6fb764ce0ae6c121537ed0
+content_csharp_sha: c908f6e6dd8b0c52edfa541216c919609edb532aab6f9c14f1052cc3f415bb79
+rust_sha: 9c6e21f9152a76e3fec9eba9b8e22985d7983ce1
+content_rust_sha: edd1deafebf20033435a606e526352974e7b703d37210d7a072c3880a8f53992
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer de [RL-11-POMDP-Croyances-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb
+  (libellé « jumeau Rust », cellules 35) ; comparée exactement au blob attesté 288a5795f7a9
+  / contenu 823e191adf61 (attestation scripts/notebook_tools/twin_pairs.d/rl-11-pomdp-croyances-c/0007-2026-12-24-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

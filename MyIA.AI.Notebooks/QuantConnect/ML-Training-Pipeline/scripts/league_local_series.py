@@ -1,7 +1,7 @@
 """Séries des candidates d'ombre locales pour la matrice de corrélation de la ligue (#19821 brique 4).
 
 Deux candidates d'ombre n'ont pas de trace QC : la rotation de momentum sur six poches
-UCITS (`etf-rotation`, #28992) et sa variante sous canari (`canary-rotation`, #29376).
+UCITS (`etf-rotation-v2`, #34206) et sa variante sous canari (`canary-rotation`, #29376).
 Leurs séries se calculent ici, hors QC, par leur point d'entrée d'ombre (`replay` du module
 de chaque candidate), sans recopier leur règle, et s'écrivent au format que
 `league_correlation.py` lit pour un membre `"kind": "local"`.
@@ -18,8 +18,9 @@ garde la lecture d'un investisseur en euros, comme sensibilité.
 Les clôtures Yahoo vont dans `--closes-dir`, pour qu'une seconde lecture rejoue les mêmes
 cours : leurs empreintes sont reportées dans `provenance.json`.
 
-    python league_local_series.py etf-rotation --end 2026-11-28 \\
-        --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
+    python league_local_series.py etf-rotation-v2 --end 2026-12-23 \\
+        --out <traces>/34206-etf-rotation-v2/strategy \\
+        --closes-dir <traces>/34206-etf-rotation-v2/closes
 """
 
 from __future__ import annotations
@@ -41,9 +42,9 @@ import shadow_etf_rotation as ser
 # Première séance possible de chaque candidate : la rotation demande dix fins de mois
 # complètes depuis la plus courte de ses lignes (`MMS.PA`, 2024-02-19), le canari treize.
 CANDIDATES = {
-    "etf-rotation": {"module": ser, "issue": 28992, "start": "2024-12-02",
-                     "params": {"top": ser.TOP, "look": ser.LOOK, "skip": ser.SKIP,
-                                "band": ser.BAND, "fee": ser.FEE}},
+    "etf-rotation-v2": {"module": ser, "issue": 34206, "start": "2024-12-02",
+                        "params": {"top": ser.TOP, "look": ser.LOOK, "skip": ser.SKIP,
+                                   "band": ser.BAND, "fee": ser.FEE}},
     "canary-rotation": {"module": scr, "issue": 29376, "start": "2025-03-03",
                         "params": {"top": scr.TOP, "horizons": list(scr.HORIZONS),
                                    "weights": list(scr.WEIGHTS), "canary": list(scr.CANARY),

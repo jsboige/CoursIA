@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA-2
+python_sha: 914b0477e228acb157e21b28477afab9522aaa69
+csharp_sha: 66079b6c0af02be455c1d0591fca1ae050f1e696
+content_python_sha: 4bb1311088eb1f1689c831370d894680aa1e6a8f23650c578fc36b0695735174
+content_csharp_sha: ad5b48129a4ced675b7efddb4573c327fcc35517b1fa06a08ac6a2b0e9bfad65
+rust_sha: 0e33c63ccdff8c5875084fb507f6c6d278cde2b3
+content_rust_sha: 7358127764470e5f66980d8cf33a169e01f639592cf3b7dc01523ba079257641
+reason: phrase cellule 18 corrige cote Rust (33624), markdown seul
+audit_kind: manual

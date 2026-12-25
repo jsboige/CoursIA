@@ -17,9 +17,9 @@ et n'ecrit jamais dans le hub.
 Le depot porte aussi les **gabarits contributeur** de la fille 7
 (``CONTRIBUTING.md`` et ``AGENTS.md``), copies depuis
 ``scripts/translation/templates/child-repo/`` a la racine de l'arbre : ils
-decrivent le circuit de contribution d'une edition localisee (prose, code,
-nouveau carnet) et la frontiere qu'un contributeur -- ou son agent -- ne
-franchit pas.
+decrivent le circuit de contribution d'une edition localisee (prose, code
+traduit, correction de fond au pivot, nouveau carnet au hub) et la frontiere
+qu'un contributeur -- ou son agent -- ne franchit pas.
 
 Refus (exit 2, rien n'est ecrit) :
 

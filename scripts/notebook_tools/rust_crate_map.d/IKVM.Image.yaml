@@ -1,0 +1,15 @@
+bibliotheque: IKVM.Image
+cote: csharp
+cibles:
+  - type: réécriture
+    description: 'Choco : recherche et propagation écrites dans la cellule.'
+    amorce: 'fn queens_mrv_fc(n: usize) -> (Vec<usize>, u64) {'
+    preuve: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: pont
+    description: 'Pont vers la JVM, quand le carnet a besoin de la bibliothèque Java elle-même (Tweety).
+      Réserve : JDK 17 et les archives JAR doivent être présents sur la machine.'
+    amorce: :dep j4rs = "=0.25.3"
+    preuve: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb
+    source: https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7927388187
+note: 'La cible dépend de la bibliothèque Java appelée : Choco se réécrit, Tweety passe par le pont.'

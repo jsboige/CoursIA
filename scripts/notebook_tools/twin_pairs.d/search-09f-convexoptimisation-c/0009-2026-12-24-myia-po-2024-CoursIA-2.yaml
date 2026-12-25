@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: 096dd8709b37ecb419124ab76ac8ad36cc7635b3
+csharp_sha: c6767d6a5eb2279a6da1a3c323b5919761ee25ad
+content_python_sha: c593e732b2289660f9b3f0e1fd5d99e96be7efa4d8d1a1e6bcce8c8f8360cc65
+content_csharp_sha: 6cacd2dbd67fe291a6d68ef92e7e8605ed508bc10fb03302f9e8d3ef3abead45
+reason: 'Renvois de dualite du jumeau C# (Search-09f-ConvexOptimisation-CSharp.ipynb,
+  cellules 18 et 32) corriges vers la section 4 de Search-09 C#, dont le titre est
+  cite (la dualite y est en section 4, la section 5 traite la PLNE) ; le jumeau Python
+  renvoie a la section 5 de son propre Search-09, ou la dualite est en 5. Prose seule,
+  aucune cellule de code ni sortie modifiee : parite pedagogique inchangee, le blob
+  SHA se deplace.'
+audit_kind: manual

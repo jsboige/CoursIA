@@ -1,0 +1,9 @@
+bibliotheque: PythonNet
+cote: csharp
+cibles:
+  - type: sans objet
+    description: 'Le pont de C# vers Python disparaît : le carnet Rust porte lui-même le calcul. La cible
+      se lit à la ligne de la bibliothèque Python appelée par le pont.'
+    amorce: 'Aucune amorce : le pont n''est pas remplacé.'
+    source: docs/reference/rust-ecosystem-map.md
+note: Même paquet que `pythonnet`, écrit avec une autre casse dans certains carnets.

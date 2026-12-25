@@ -37,13 +37,16 @@ public static class PythonNetLoader
     public sealed record PythonRuntimeInfo(string Dll, string? Home, IReadOnlyList<string>? SysPath, string Source);
 
     // Execute par l'interpreteur candidat : importe le module, puis decrit sa version, sa
-    // bibliotheque partagee, son prefixe et son sys.path.
+    // bibliotheque partagee, son prefixe et son sys.path. Le Python de conda n'annonce que
+    // libpython3.x.a, qui ne se charge pas, alors qu'il livre aussi libpython3.x.so : les noms
+    // usuels de la bibliotheque partagee sont donc essayes apres ceux que Python declare.
     const string ProbeScript =
         "import importlib, json, os, sys, sysconfig\n" +
         "importlib.import_module(sys.argv[1])\n" +
         "v = sysconfig.get_config_var; lib = v('LIBDIR') or ''; mm = sys.version_info[:2]\n" +
-        "c = [os.path.join(lib, n) for n in (v('INSTSONAME'), v('LDLIBRARY')) if n]\n" +
-        "c += [os.path.join(d, 'libpython%d.%d.dylib' % mm) for d in (lib, os.path.join(sys.base_prefix, 'lib'))]\n" +
+        "c = [os.path.join(lib, n) for n in (v('INSTSONAME'), v('LDLIBRARY')) if n and not n.endswith('.a')]\n" +
+        "c += [os.path.join(d, 'libpython%d.%d.' % mm + e) for d in (lib, os.path.join(sys.base_prefix, 'lib'))\n" +
+        "      for e in ('so.1.0', 'so', 'dylib')]\n" +
         "c.append(os.path.join(sys.base_prefix, 'python%d%d.dll' % mm))\n" +
         "dll = next((p for p in c if os.path.isfile(p)), '')\n" +
         "print(json.dumps({'version': list(sys.version_info[:3]), 'dll': dll,\n" +

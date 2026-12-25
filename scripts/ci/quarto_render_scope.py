@@ -38,6 +38,13 @@ input (the root theme, a ``_metadata.yml``, or a file a project config names).
 See ``pure_move_is_inert`` and #28576, where a PR that only moved a demo
 stylesheet paid the full render of 3 088 documents.
 
+A stylesheet whose delta lives only inside ``/* ... */`` comments is inert
+for the same reason: a comment cannot change a rendered byte. The two sides
+are compared with their comments removed, and any doubt -- an unreadable
+side, an unbalanced comment -- keeps the full render. See
+``css_change_is_comment_only``; measured on #34103, where a one-line comment
+in ``styles.css`` (a script path) killed the Quarto control at 137.
+
 The CI-machinery exemption is not a convenience: without it this script's own
 PR would be classified FULL by its own rule and killed by the 60-min ceiling
 it exists to avoid -- a fix that cannot pass its own gate.
@@ -93,6 +100,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from quarto_css_delta import css_change_is_comment_only
 from quarto_navigation import (
     classify_nav_href,
     nav_block_ranges,
@@ -191,6 +199,15 @@ CI_MACHINERY = (
     # `mode=full (scripts/ci/quarto_navigation.py changed (pre-processing
     # script))`, twice in a row, cut at 60 min.
     "scripts/ci/quarto_navigation.py",
+    # The stylesheet delta (#34510): same reason -- it decides whether a CSS
+    # change is a comment, never how a document renders.
+    "scripts/ci/quarto_css_delta.py",
+    # The resource sync (#31958): it copies added/modified non-render files
+    # into the cached _site after a render, it never changes how a document
+    # renders. Its `scripts/ci/quarto_` prefix would otherwise force a full
+    # render -- measured on this PR: code 137 at page ~300 of 3 941.
+    "scripts/ci/quarto_sync_resources.py",
+    "scripts/tests/test_quarto_sync_resources.py",
     # The navigation scope (#29497): this module decides WHICH documents a
     # navigation delta renders -- it never changes HOW a document renders, so
     # a scoped render exercises it exactly as a full one would. It would
@@ -205,6 +222,14 @@ CI_MACHINERY = (
 # `*.qmd` glob, README.md literally) and both are landing pages, i.e. the pages
 # with the most inbound links to break.
 SMOKE_DOCUMENTS = ("index.qmd", "README.md")
+
+# The prerequisite map (#27556): docs/curriculum/prerequis.qmd is GENERATED
+# from docs/curriculum/taxonomy/*.json before the scope is decided, so a
+# taxonomy-only delta would otherwise fall through to `empty` and publish
+# the stale page. A taxonomy JSON change therefore pulls the generated
+# page into the render scope.
+TAXONOMY_PREFIX = "docs/curriculum/taxonomy/"
+PREREQ_PAGE = "docs/curriculum/prerequis.qmd"
 
 _ENTRY_RE = re.compile(r'^\s*-\s*"(?P<path>[^"]+)"\s*$')
 _RENDER_KEY_RE = re.compile(r"^\s{2}render:\s*$")
@@ -515,7 +540,8 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
            yml_render_list_only: bool = False,
            named_assets: frozenset[str] | None = None,
            nav_confined: bool = False,
-           nav_targets: list[str] | None = None) -> tuple[str, list[str], str]:
+           nav_targets: list[str] | None = None,
+           css_comment_only_paths: frozenset[str] = frozenset()) -> tuple[str, list[str], str]:
     """Return (mode, files, reason).
 
     ``named_assets`` is the set of basenames a project config names; ``None``
@@ -524,6 +550,12 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
 
     ``nav_confined`` says the ``_quarto.yml`` delta stays inside a navigation
     block; ``nav_targets`` are the documents its added hrefs designate (#29497).
+
+    ``css_comment_only_paths`` is the set of ``.css``/``.scss`` paths whose
+    delta between base and head lives only inside comments (see
+    ``css_change_is_comment_only``): a comment cannot change a rendered byte,
+    so such a change is inert for rendering, like a pure move -- it does not
+    force the full render, not even for the root theme.
     """
     # Literal entries match by string; glob entries match by pattern. An entry
     # whose glob cannot be translated forces a full render rather than a scope
@@ -543,10 +575,14 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
 
     smoke = False
     nav_changed = False
+    taxonomy_changed = False
     for row in rows:
         status, path = row[0], row[1]
         old_path = row[2] if len(row) > 2 else ""
         score = row[3] if len(row) > 3 else ""
+        if path.startswith(TAXONOMY_PREFIX) and path.endswith(".json"):
+            taxonomy_changed = True
+            continue  # data for the generated prerequisite map, not a document
         if path in CI_MACHINERY:
             smoke = True
             continue  # exempt: changes the check, never a document's rendering
@@ -556,6 +592,9 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
         if path == "_quarto.yml" and nav_confined:
             nav_changed = True
             continue  # only the navigation moved (see #29497)
+        if (status == "M" and path.endswith((".css", ".scss"))
+                and path in css_comment_only_paths):
+            continue  # comment-only stylesheet delta: no rendered byte differs
         if path in FULL_RENDER_TRIGGERS:
             return "full", [], path + " changed (project-wide effect)"
         if path.startswith(FULL_RENDER_PREFIXES):
@@ -594,6 +633,15 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
             return "full", [], "navigation changed and nothing renderable was selected"
         return "scoped", files, ("navigation delta: %d smoke document(s) + %d navigation target(s)"
                                  % (len(smoke_docs), len(extra) - len(smoke_docs)))
+
+    if taxonomy_changed:
+        # The generated prerequisite map was rebuilt from the new taxonomy
+        # before this decision; it must be rendered, or the published page
+        # stays stale while the check reports success.
+        if not covered(PREREQ_PAGE):
+            return "full", [], "taxonomy changed but %s is not in the render list" % PREREQ_PAGE
+        files = _dedup(files + [PREREQ_PAGE])
+        return "scoped", files, "taxonomy changed: prerequisite map %s" % PREREQ_PAGE
 
     if smoke and not files:
         # The machinery changed and no document did. Rendering nothing would
@@ -696,10 +744,17 @@ def main() -> int:
                 nav_confined = True
                 nav_targets = targets
                 print("[quarto-scope] navigation delta: " + nav_reason)
+    css_comment_only_paths: set[str] = set()
+    if args.base and args.head:
+        for row in rows:
+            if row[0] == "M" and row[1].endswith((".css", ".scss")):
+                if css_change_is_comment_only(args.base, args.head, row[1]):
+                    css_comment_only_paths.add(row[1])
     mode, files, reason = decide(rows, entries, yml_only,
                                  named_assets=config_named_assets(),
                                  nav_confined=nav_confined,
-                                 nav_targets=nav_targets)
+                                 nav_targets=nav_targets,
+                                 css_comment_only_paths=frozenset(css_comment_only_paths))
     print("[quarto-scope] mode=%s (%s)" % (mode, reason))
     for f in files:
         print("[quarto-scope]   " + f)
