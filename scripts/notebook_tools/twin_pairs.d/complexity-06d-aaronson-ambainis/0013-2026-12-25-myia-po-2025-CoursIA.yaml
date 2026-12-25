@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 9e0b2103991401cca34062625492acb9c457805d
+csharp_sha: f4902c621ba5f91f12498cc44ef9da695ce910a0
+content_python_sha: c2a7658a2edf968931d08895c375ffd98835b6e7528a942b3a34767bdbc32c6e
+content_csharp_sha: 7385ea89fcd81bf75540a7775b060ffb2ef18850ef192fc1a98fdc38292fa2e5
+rust_sha: 9c464a95fc83ec6ea7b17911f32ff4f59be26caf
+content_rust_sha: 63c2f596484d5a230267f020317187cae2eb31cfa9323b26ce7cc58f3b6e7642
+reason: 'Correctifs de revue côté Rust seul (cellules de code 18 et 42, markdown 44
+  et 46 ; cellule 18 réexécutée, trois lignes de sortie retirées). Python et C# aux
+  mêmes blobs que l''audit 0012, non relus. Vérification par un agent des seules cellules
+  modifiées : ce n''est PAS une relecture humaine de la parité.'
+audit_kind: manual

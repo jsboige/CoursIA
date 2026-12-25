@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 48df2e3ad03d4403d2961e4547cc367bdf6d2e3e
+csharp_sha: 1c43fad867f74d1a2b274089c0b2d3e934ba6153
+content_python_sha: a9e8311ce0972728a400af76ad922fbd7754c1a6dc4a480f720d1cf57393161d
+content_csharp_sha: 2909d4d96ac88455a610c4c8122e67289ddf2ec147170d17d625d7be0956505f
+rust_sha: 630284dd7d45fdd44eeedc18be48a1f46e05fd5e
+content_rust_sha: a03ab242d666908716e5eca6696a1bae536403497e08b22904b35d8c54ed1f06
+reason: 'Correctifs de revue : jumeau Rust (cellules markdown 26, 48, 51, 57 et légendes
+  de la figure, cellule 41 réexécutée) et jumeau Python (cellule markdown 52, puce
+  Versions : le jumeau Rust existe). Aucune cellule de code ni sortie Python modifiée
+  ; C# au même blob que l''audit 0016, non relu. Comparaison par un agent des seules
+  cellules modifiées : ce n''est PAS une relecture humaine de la parité.'
+audit_kind: manual
