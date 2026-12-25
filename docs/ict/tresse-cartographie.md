@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 # ICT — Cartographie de la tresse (Thom / Grothendieck / Schmidhuber / Friston) + hiérarchie de sobriété + deux ponts Conway
 
