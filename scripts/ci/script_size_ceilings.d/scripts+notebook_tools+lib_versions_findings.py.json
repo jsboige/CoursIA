@@ -1,5 +1,0 @@
-{
-  "path": "scripts/notebook_tools/lib_versions_findings.py",
-  "lines": 941,
-  "note": "Releve du 22/12 dans cette PR (#33696, revue du 22/12 15:30Z) : le prefiltre des epinglages sort de la boucle ligne par ligne -- les motifs sont compiles une fois, et seules des formes fermees sont admises -- ce qui ajoute 161 lignes (780 -> 941). Plafond ecrit a la MESURE de l'arbre de cette PR ; aucun plancher n'est releve."
-}

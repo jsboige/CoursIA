@@ -1086,6 +1086,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \

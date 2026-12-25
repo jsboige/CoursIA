@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "generated_from": "73b256230a8b481e9081548be872b464c534f87e",
+  "generated_from": "58ebfa50bf292f0233d838b0b4b1bdd11730a24e",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26629,
-    "notebooks": 2992,
-    "dependency_files": 64,
-    "curriculum_dependency_files": 56,
+    "tracked_files": 26513,
+    "notebooks": 2981,
+    "dependency_files": 63,
+    "curriculum_dependency_files": 55,
     "infra_dependency_files": 8,
-    "groups": 311,
+    "groups": 310,
     "series": 13,
     "included": 81,
     "conflicts": 58,
@@ -12005,11 +12005,11 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "coursia-py313-argu": 1,
-        "python3": 73,
+        "python3": 72,
         "python3-coursia2": 1,
         "rust": 9
       },
-      "notebook_count": 84,
+      "notebook_count": 83,
       "dependency_files": [],
       "package_count": 49,
       "requires_python": "",
@@ -20439,10 +20439,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 5,
+        "python3": 4,
         "rust": 4
       },
-      "notebook_count": 10,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20456,9 +20456,7 @@
         "local_endpoints": [],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
-        "companion_files": [
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py"
-        ]
+        "companion_files": []
       },
       "verdict": "inclus",
       "service_optionnel": false,
@@ -20639,10 +20637,10 @@
         ".net-csharp": 39,
         "coursia-ml-training": 2,
         "coursia-py313": 1,
-        "python3": 47,
-        "rust": 38
+        "python3": 46,
+        "rust": 36
       },
-      "notebook_count": 127,
+      "notebook_count": 124,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20928,9 +20926,9 @@
       "kernelspecs": {
         ".net-csharp": 6,
         "python3": 9,
-        "rust": 5
+        "rust": 3
       },
-      "notebook_count": 20,
+      "notebook_count": 18,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21154,63 +21152,6 @@
       "motifs": [],
       "gaps": [],
       "packages": []
-    },
-    {
-      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
-      "series": "SciencesCalcul",
-      "subseries": "Mathematiques",
-      "kernel_families": [
-        "autre",
-        "Python",
-        ".NET"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        ".net-csharp": 5,
-        "lean4-wsl": 5,
-        "python3": 9
-      },
-      "notebook_count": 19,
-      "dependency_files": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/requirements.txt"
-      ],
-      "package_count": 17,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "anthropic",
-        "flipper",
-        "jpype1",
-        "lean-interact",
-        "matplotlib",
-        "mpmath",
-        "nest-asyncio",
-        "networkx",
-        "numpy",
-        "openai",
-        "pandas",
-        "python-dotenv",
-        "scipy",
-        "semantic-kernel",
-        "setreplace",
-        "snappy",
-        "sympy"
-      ]
     },
     {
       "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands",
@@ -21650,9 +21591,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 12
+        "python3": 9
       },
-      "notebook_count": 12,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21661,8 +21602,6 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb",
-          "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb",
           "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
         ],
         "api_key_count": 0,
@@ -21678,7 +21617,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 3 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 1 carnet(s) de la serie"
         }
       ],
       "gaps": [
@@ -21760,9 +21699,9 @@
         ".net-csharp": 33,
         "lean4-wsl": 1,
         "python3": 33,
-        "rust": 17
+        "rust": 16
       },
-      "notebook_count": 84,
+      "notebook_count": 83,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -22369,12 +22308,12 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 14,
-        "coursia-argumentanalysis": 29,
-        "python3": 2,
+        "coursia-argumentanalysis": 36,
+        "python3": 3,
         "python3-wsl": 1,
-        "rust": 14
+        "rust": 15
       },
-      "notebook_count": 60,
+      "notebook_count": 69,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -22385,13 +22324,14 @@
       "needs": {
         "gpu": false,
         "gpu_notebooks": [],
-        "api_key_count": 1,
+        "api_key_count": 2,
         "network_services": [],
         "local_endpoints": [
+          "127.0.0.1:5002",
           "localhost:11434"
         ],
-        "service_call_count": 6,
-        "dynamic_service_calls": 6,
+        "service_call_count": 12,
+        "dynamic_service_calls": 12,
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/collective_adoption.py",
@@ -22416,7 +22356,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12"
         }
       ],
       "gaps": [],
@@ -22505,86 +22445,6 @@
           "origin": "mesure",
           "policy": "dynamic_service_calls",
           "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 5"
-        }
-      ],
-      "gaps": [],
-      "packages": [
-        "ipykernel",
-        "ipywidgets",
-        "jpype1",
-        "jupyter-ui-poll",
-        "matplotlib",
-        "nest-asyncio",
-        "networkx",
-        "numba",
-        "openai",
-        "pandas",
-        "pytest",
-        "python-dotenv",
-        "python-sat",
-        "rdflib",
-        "requests",
-        "scikit-learn",
-        "semantic-kernel",
-        "spacy",
-        "torch",
-        "torchvision"
-      ]
-    },
-    {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete",
-      "series": "SymbolicAI",
-      "subseries": "ArgumentAnalysis",
-      "kernel_families": [
-        "autre",
-        "Python",
-        "Rust"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        "coursia-argumentanalysis": 7,
-        "python3": 1,
-        "rust": 1
-      },
-      "notebook_count": 9,
-      "dependency_files": [],
-      "package_count": 21,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 2,
-        "network_services": [],
-        "local_endpoints": [
-          "127.0.0.1:5002"
-        ],
-        "service_call_count": 6,
-        "dynamic_service_calls": 6,
-        "companion_files": [
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_paths.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_runner.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/ai_shield/layers/llm_validator.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/ai_shield/layers/output_filter.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/budget_variance_study.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/sat_handler.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/orchestration_modes.py",
-          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/workflow_levels.py"
-        ]
-      },
-      "verdict": "exclu",
-      "service_optionnel": false,
-      "motifs": [
-        {
-          "origin": "declaration",
-          "policy": "heavy_distributions",
-          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision)"
-        },
-        {
-          "origin": "mesure",
-          "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6"
         }
       ],
       "gaps": [],
@@ -22895,6 +22755,61 @@
         "rust": 3
       },
       "notebook_count": 41,
+      "dependency_files": [],
+      "package_count": 17,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": [
+        "anthropic",
+        "flipper",
+        "jpype1",
+        "lean-interact",
+        "matplotlib",
+        "mpmath",
+        "nest-asyncio",
+        "networkx",
+        "numpy",
+        "openai",
+        "pandas",
+        "python-dotenv",
+        "scipy",
+        "semantic-kernel",
+        "setreplace",
+        "snappy",
+        "sympy"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
+      "series": "SymbolicAI",
+      "subseries": "Lean",
+      "kernel_families": [
+        "autre",
+        "Python",
+        ".NET"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        ".net-csharp": 5,
+        "lean4-wsl": 5,
+        "python3": 9
+      },
+      "notebook_count": 19,
       "dependency_files": [],
       "package_count": 17,
       "requires_python": "",
@@ -24928,8 +24843,8 @@
           "equivalent_spellings": [
             ">=0.20.0"
           ],
-          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/requirements.txt",
-          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
           "occurrences": 9
         },
         {
@@ -25456,7 +25371,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=6.0",
@@ -25500,7 +25415,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=8.0.0",
@@ -25542,15 +25457,15 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=1.4",
           "equivalent_spellings": [
             ">=1.4"
           ],
-          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/requirements.txt",
-          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
           "occurrences": 12
         }
       ],
@@ -25677,7 +25592,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 10
+          "occurrences": 8
         },
         {
           "spec": ">=3.5",
@@ -25771,7 +25686,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=1.6.0",
@@ -25806,7 +25721,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=3.0",
@@ -25937,7 +25852,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
-          "occurrences": 10
+          "occurrences": 9
         },
         {
           "spec": ">=1.0",
@@ -26097,7 +26012,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=2.0",
@@ -26284,7 +26199,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=7.0.0",
@@ -26326,7 +26241,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=1.0",
@@ -26362,7 +26277,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=0.1",
@@ -26447,7 +26362,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=7.0",
@@ -26490,7 +26405,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=2.28",
@@ -26545,7 +26460,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=1.2",
@@ -26672,7 +26587,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=1.0.0",
@@ -26724,7 +26639,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         }
       ],
       "resolution": {
@@ -26851,7 +26766,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/Vision/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/Vision",
-          "occurrences": 7
+          "occurrences": 6
         },
         {
           "spec": ">=2.0",
@@ -26931,7 +26846,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 5
+          "occurrences": 4
         },
         {
           "spec": ">=0.15.0",
@@ -27211,9 +27126,9 @@
         ">=0.25.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -27445,9 +27360,9 @@
         ">=0.15"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -27677,9 +27592,9 @@
         ">=1.4"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -27873,9 +27788,9 @@
         ">=0.11"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -27983,7 +27898,6 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
@@ -27991,6 +27905,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28049,9 +27964,9 @@
         ">=1.3"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28101,9 +28016,9 @@
         ">=1.6.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28128,7 +28043,6 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
@@ -28136,6 +28050,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28194,7 +28109,6 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
@@ -28202,6 +28116,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28277,9 +28192,9 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28422,7 +28337,6 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
@@ -28430,6 +28344,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -28860,9 +28775,9 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -29079,7 +28994,6 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
@@ -29087,6 +29001,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -29136,9 +29051,9 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -29168,9 +29083,9 @@
         ">=0.2.0"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -29231,9 +29146,9 @@
         ">=3.2"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
@@ -29318,9 +29233,9 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
-        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
