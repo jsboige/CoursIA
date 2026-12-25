@@ -63,9 +63,9 @@ Les ateliers 6 et 7 appellent `gpt-5-mini` avec `OPENAI_API_KEY`. Les appels peu
 
 Avant de changer de modèle comme le proposent les exercices, gardez la question et l’agent fixes. Modifiez une seule règle de préparation à la fois. Prévoyez l’effet sur le total, les catégories et le nombre de jours, puis comparez vos prévisions à la trace. Quel contrôle détecte une date perdue quand le total général reste inchangé ?
 
-Dans [l’atelier 9](../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), les fonctions sont écrites à l’avance. Ses fonctions portent sur un autre fichier de ventes. Que peut répondre l’agent quand aucune d’elles ne correspond à la question posée ?
+Dans [l’atelier 9](../../OrchestrationAgents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), les fonctions sont écrites à l’avance. Ses fonctions portent sur un autre fichier de ventes. Que peut répondre l’agent quand aucune d’elles ne correspond à la question posée ?
 
-La [suite du parcours](../../07-Orchestration-d-Agents/README.md) passe à Google ADK : fondations et premier agent à outils typés (ateliers 8 et 9), système multi-agents DS-STAR, recherche de solutions MLE-STAR, puis mise en production.
+La [suite du parcours](../../OrchestrationAgents/README.md) passe à Google ADK : fondations et premier agent à outils typés (ateliers 8 et 9), système multi-agents DS-STAR, recherche de solutions MLE-STAR, puis mise en production.
 
 ## Ressources — Tous niveaux
 

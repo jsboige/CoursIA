@@ -28,7 +28,7 @@ L'appel d'offres est un texte au format libre, représentatif de ceux qu'on reç
 
 ## Installation — tous niveaux
 
-Les sorties sont lisibles sans clé. Pour relancer l'exemple, installez les [dépendances](../../../requirements.txt) dans un environnement Python 3.10 ou plus récent (`pip install -r requirements.txt` depuis le dossier `06-Agents-de-Donnees`) et ouvrez Jupyter dans ce dossier. Le carnet utilise `gpt-5-mini` et demande `temperature=0` pour limiter la variation d'une exécution à l'autre, sans garantir des réponses identiques. Définissez `OPENAI_API_KEY` dans l'environnement avant de démarrer le noyau ; la clé ne s'écrit jamais dans le carnet et ne se commite jamais. Les appels transmettent le document au service distant et peuvent être facturés.
+Les sorties sont lisibles sans clé. Pour relancer l'exemple, installez les [dépendances](../../../requirements.txt) dans un environnement Python 3.10 ou plus récent (`pip install -r requirements.txt` depuis le dossier `AgentsDonnees (06)`) et ouvrez Jupyter dans ce dossier. Le carnet utilise `gpt-5-mini` et demande `temperature=0` pour limiter la variation d'une exécution à l'autre, sans garantir des réponses identiques. Définissez `OPENAI_API_KEY` dans l'environnement avant de démarrer le noyau ; la clé ne s'écrit jamais dans le carnet et ne se commite jamais. Les appels transmettent le document au service distant et peuvent être facturés.
 
 ## Pour aller plus loin — Recherche
 

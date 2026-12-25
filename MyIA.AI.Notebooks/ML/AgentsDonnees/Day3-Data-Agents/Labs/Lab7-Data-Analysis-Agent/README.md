@@ -43,9 +43,9 @@ Le contrôle des calculs se fait avec pandas, sans lancer l'agent. Pour reprendr
 
 Les exercices proposent de formuler trois questions (filtrage, analyse temporelle, question complexe), de comparer deux modèles sur la même demande et de changer de tableau. Pour chaque réponse, conservez la question, le calcul et la valeur observée.
 
-Dans [l'atelier 9](../../../../07-Orchestration-d-Agents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), l'agent dispose de fonctions déjà écrites, comme `revenu_par_region`. Quelle demande exige d'en écrire une nouvelle ? C'est une manière de mesurer la liberté que donne ici l'exécution de code et le travail de vérification qu'elle impose.
+Dans [l'atelier 9](../../../../OrchestrationAgents/Day4-Foundations/OA-09-First-ADK-Agent-Python.ipynb), l'agent dispose de fonctions déjà écrites, comme `revenu_par_region`. Quelle demande exige d'en écrire une nouvelle ? C'est une manière de mesurer la liberté que donne ici l'exécution de code et le travail de vérification qu'elle impose.
 
-La sous-série [07-Orchestration-d-Agents](../../../../07-Orchestration-d-Agents/README.md) passe à **Google ADK** (Agent Development Kit). Son atelier 9 compare explicitement les deux surfaces d'action : des fonctions déclarées à l'avance, ou l'exécution de code qu'il faut encadrer.
+La sous-série [OrchestrationAgents (07)](../../../../OrchestrationAgents/README.md) passe à **Google ADK** (Agent Development Kit). Son atelier 9 compare explicitement les deux surfaces d'action : des fonctions déclarées à l'avance, ou l'exécution de code qu'il faut encadrer.
 
 ## Ressources — tous niveaux
 
