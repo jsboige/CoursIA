@@ -26,10 +26,10 @@
     {
       "class": "cli",
       "name": "query_curriculum",
-      "path": "scripts/notebook_tools/query_curriculum.py",
+      "path": "scripts/notebook_tools/curriculum/query_curriculum.py",
       "description": "Interroge l'export Turtle du cursus : series, recherche de carnets, fiche, contraintes de ressources, prerequis, concepts, chemins, et maintenant les interfaces agentiques.",
       "contract": {
-        "usage": "python scripts/notebook_tools/query_curriculum.py --graph CURRICULUM.generated.ttl <commande>",
+        "usage": "python scripts/notebook_tools/curriculum/query_curriculum.py --graph CURRICULUM.generated.ttl <commande>",
         "exit_semantics": "0 = resultats ; 2 = carnet introuvable ou graphe invalide (cycle, propriete mal typee)"
       }
     },

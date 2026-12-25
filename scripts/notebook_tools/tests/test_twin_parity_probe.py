@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import twin_parity_probe as probe  # noqa: E402
+from jumeaux import twin_parity_probe as probe  # noqa: E402
 
 BLOB = "a" * 40
 COMMIT = "b" * 40
