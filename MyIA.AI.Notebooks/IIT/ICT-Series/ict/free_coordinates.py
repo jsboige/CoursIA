@@ -53,6 +53,8 @@ __all__ = [
     "political_opening",
     "non_canonicity",
     "simulate_trajectory",
+    "ordered_trajectory_distribution",
+    "trajectory_divergences",
     "performative_power",
     "institutionalization",
     "irreversibility_debt",
@@ -414,6 +416,99 @@ def simulate_trajectory(
                 )
             counts[chosen] += 1
     return counts
+
+
+def ordered_trajectory_distribution(
+    game: EvolutiveGame,
+    horizon: int,
+    memory_bonus: float = 0.0,
+    temperature: float = 0.5,
+) -> dict[tuple[str, ...], float]:
+    """Loi exacte des sequences, pour un petit jeu a memoire individuelle.
+
+    A chaque tour, les agents jouent dans l'ordre de ``game.agents``. Le
+    dernier choix de chaque agent ajoute ``memory_bonus`` a son utilite si
+    cet agent le repete. Au premier choix, il n'y a pas de bonus. A bonus nul,
+    la loi est celle du softmax brut de ``simulate_trajectory``, sans quotient.
+    L'enumeration est exponentielle : elle vise des temoins finis, pas les
+    longues simulations ; les probabilites sont en arithmetique flottante.
+    """
+    if not isinstance(horizon, int) or isinstance(horizon, bool) or horizon < 0:
+        raise ValueError("horizon doit etre un entier non negatif")
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError("temperature doit etre finie et strictement positive")
+    if not np.isfinite(memory_bonus):
+        raise ValueError("memory_bonus doit etre fini")
+    actions = sorted(game.actions)
+    if len(set(game.agents)) != len(game.agents):
+        raise ValueError("les identifiants des agents doivent etre distincts")
+    steps = horizon * len(game.agents)
+    if steps and not actions:
+        raise ValueError("un jeu actif doit avoir au moins une action")
+    if len(actions) ** steps > 1_000_000:
+        raise ValueError("espace de trajectoires trop grand pour enumeration")
+    if any(not np.isfinite(game.payoff(agent, action))
+           for agent in game.agents for action in actions):
+        raise ValueError("les utilites doivent etre finies")
+
+    branches: dict[tuple[str, ...], float] = {(): 1.0}
+    for step in range(steps):
+        agent_index = step % len(game.agents)
+        agent = game.agents[agent_index]
+        updated: dict[tuple[str, ...], float] = {}
+        for trajectory, probability in branches.items():
+            previous = trajectory[step - len(game.agents)] if step >= len(game.agents) else None
+            utilities = np.array([
+                game.payoff(agent, action) + (memory_bonus if action == previous else 0.0)
+                for action in actions
+            ])
+            logits = (utilities - utilities.max()) / temperature
+            weights = np.exp(logits)
+            probabilities = weights / weights.sum()
+            for action, conditional in zip(actions, probabilities):
+                updated[trajectory + (action,)] = probability * float(conditional)
+        branches = updated
+    return branches
+
+
+def trajectory_divergences(
+    first: dict[tuple[str, ...], float],
+    second: dict[tuple[str, ...], float],
+) -> tuple[float, float]:
+    """KL en bits sur sequences puis sur leurs histogrammes complets.
+
+    Aucun lissage : une masse positive face a une masse nulle donne l'infini.
+    Les deux lois doivent porter sur des sequences de meme longueur. La seconde
+    lecture conserve la distribution des histogrammes, contrairement au proxy
+    existant qui agrege tous les coups ; ce sont deux observables distincts.
+    """
+    distributions = (first, second)
+    lengths = {len(sequence) for distribution in distributions for sequence in distribution}
+    if len(lengths) != 1:
+        raise ValueError("les sequences doivent avoir une meme longueur")
+    for distribution in distributions:
+        if (not distribution or any(not np.isfinite(p) or p < 0 for p in distribution.values())
+                or not np.isclose(sum(distribution.values()), 1.0, rtol=0, atol=1e-10)):
+            raise ValueError("chaque loi doit etre une distribution de probabilite")
+
+    def kl(p: dict, q: dict) -> float:
+        result = 0.0
+        for key, value in p.items():
+            if value > 0:
+                reference = q.get(key, 0.0)
+                if reference == 0:
+                    return float("inf")
+                result += value * np.log2(value / reference)
+        return float(result)
+
+    def histogram_distribution(distribution: dict) -> dict:
+        result: dict = {}
+        for trajectory, probability in distribution.items():
+            histogram = tuple(sorted((action, trajectory.count(action)) for action in set(trajectory)))
+            result[histogram] = result.get(histogram, 0.0) + probability
+        return result
+
+    return kl(first, second), kl(histogram_distribution(first), histogram_distribution(second))
 
 
 def performative_power(
