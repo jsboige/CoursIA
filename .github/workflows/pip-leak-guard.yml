@@ -73,4 +73,4 @@ jobs:
 
       - name: "Fail if HIGH delta > 0 (new !pip install leaks introduced)"
         if: github.event_name == 'pull_request'
-        run: python scripts/notebook_tools/pip_leak_delta.py "${{ runner.temp }}/pip-base.json" "${{ runner.temp }}/pip-head.json"
+        run: python scripts/notebook_tools/dependances/pip_leak_delta.py "${{ runner.temp }}/pip-base.json" "${{ runner.temp }}/pip-head.json"

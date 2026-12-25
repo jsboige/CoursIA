@@ -26,7 +26,7 @@ ment.
 - `check_docs_links.py` / `check_notebook_navlinks.py` : 404 sur les cibles.
 - `check_link_label_agreement.py` : compare le libelle d'un **lien** a sa
   cible. Le H1 n'est pas un lien ; il devient un libelle par la generation.
-- `h1_hygiene_scan.py` : hygiene de forme du H1 (markup inline, emoji, prefixe
+- `prose/h1_hygiene_scan.py` : hygiene de forme du H1 (markup inline, emoji, prefixe
   « Notebook: »), jamais l'ordinal.
 - `generate_catalog.py` : lit fidelement les deux sources ; la faute est dans
   la metadonnee du carnet, pas dans le generateur.
@@ -100,7 +100,7 @@ Usage
     python scripts/notebook_tools/check_h1_ordinal_agreement.py --self-test
 
 `--fail` transforme la presence de `drift` en code de retour 1. Sans lui,
-l'outil est advisory (code 0), comme `h1_hygiene_scan.py` et
+l'outil est advisory (code 0), comme `prose/h1_hygiene_scan.py` et
 `check_link_label_agreement.py`.
 
 Portee

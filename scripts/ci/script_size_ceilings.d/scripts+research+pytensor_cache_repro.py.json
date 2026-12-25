@@ -1,0 +1,5 @@
+{
+  "path": "scripts/research/pytensor_cache_repro.py",
+  "lines": 1150,
+  "note": "Reproduction autonome de #31209 : une commande orchestre les passes froides/chaudes, les sondes bit à bit logp/gradient, les contrôles numba__cache=False et numba__fastmath=False, puis la comparaison statistique de la même loi. Le module garde ensemble la configuration et l'agrégation de cette campagne pour qu'un lecteur puisse rejouer le diagnostic complet ; le découper disperserait le protocole sans réduire le travail expérimental. Plafond initial explicite, à abaisser avec le module lors de toute réduction."
+}

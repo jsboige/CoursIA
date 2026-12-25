@@ -246,6 +246,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Pyt
 MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb	DecisionTheory	suffisance	suffisance=absent_distribution:dowhy : absent de la distribution;absent_distribution:dowhy.gcm : absent de la distribution;absent_distribution:dowhy.gcm.util.general : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb	Diagnostic-Medical	import_absent,suffisance	import_absent=z3;suffisance=absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb	Diagnostic-Medical	import_absent,suffisance	import_absent=z3;suffisance=absent_distribution:seaborn : absent de la distribution
+MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-03-Maintien-Verite-ATMS-Python.ipynb	Droit	suffisance	suffisance=hors_serie:argumentation_lib._atms_core : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb	Dynamics	cle,reseau	cle=2;reseau=localhost:3000
 MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb	Evaluation-Livraison	reseau	reseau=localhost:5002
 MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb	FallacyDetection	reseau	reseau=api.github.com,araucaria.arg.tech,huggingface.co,requests
@@ -324,6 +325,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb	Imag
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=api.openai.com,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=api.openai.com,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb	Informatique	gpu,import_absent	gpu=torch,torch.serialization;import_absent=gqsat.models
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02e-Branchement-Appris-Dans-CDCL-Python.ipynb	Informatique	gpu,import_absent	gpu=torch;import_absent=gqsat.agents,gqsat.models,minisat.minisat.gym.MiniSATEnv
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03o-Transcendance-ChallengesLean-Python.ipynb	Informatique	import_absent	import_absent=OAI.NumberTheory.Transcendence.Schanuel.Proof
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb	Informatique	import_absent	import_absent=stim
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb	Informatique	import_absent	import_absent=pulp
@@ -415,10 +417,10 @@ MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-Python.ipynb	MyIA.AI.Noteboo
 MyIA.AI.Notebooks/IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
-MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=hmmlearn,hmmlearn.hmm
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb	MyIA.AI.Notebooks/NLP	import_absent,suffisance	import_absent=seqeval.metrics;suffisance=absent_distribution:sklearn_crfsuite : absent de la distribution
 MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb	MyIA.AI.Notebooks/NLP	gpu,import_absent	gpu=torch;import_absent=joint_diffusion
+MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb	MyIA.AI.Notebooks/Probas	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-03-Genetic-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:pygad : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:simanneal : absent de la distribution
@@ -500,12 +502,15 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-
 MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb	Physique	import_absent	import_absent=flint
 MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb	Physique	gpu	gpu=torch
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb	Physique	gpu,import_absent	gpu=torch,torch.nn,usage CUDA explicite;import_absent=torchdiffeq
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb	Physique	gpu,import_absent	gpu=torch,torch.nn,usage CUDA explicite;import_absent=torchdiffeq
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb	Physique	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb	Physique	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution;absent_distribution:pytensor : absent de la distribution;absent_distribution:pytensor.tensor : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb	Physique	gpu,import_absent	gpu=torch;import_absent=deepxde
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb	Physique	gpu	gpu=torch,torch.nn
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-20-Modeles-Generatifs-Python.ipynb	Physique	gpu	gpu=torch,torch.nn
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb	Planification-Oncologie	gpu,import_absent,suffisance	gpu=torch;import_absent=ortools.sat.python,pyro,pyro.distributions,pyro.infer,pyro.optim;suffisance=absent_distribution:rdflib : absent de la distribution;absent_distribution:rdflib.namespace : absent de la distribution;absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb	Planification-Oncologie	gpu,import_absent,suffisance	gpu=torch;import_absent=ortools.sat.python,pyro,pyro.distributions,pyro.infer,pyro.optim;suffisance=absent_distribution:rdflib : absent de la distribution;absent_distribution:rdflib.namespace : absent de la distribution;absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/Planners/00-Environment/Planners-00-Setup-Python.ipynb	Planners	import_absent,reseau,suffisance	reseau=localhost:;import_absent=ortools.sat.python;suffisance=absent_distribution:unified_planning : absent de la distribution;absent_distribution:unified_planning.engines : absent de la distribution;absent_distribution:unified_planning.shortcuts : absent de la distribution
@@ -964,14 +969,14 @@ MyIA.AI.Notebooks/QuantConnect/projects/RL-Portfolio/quantbook.ipynb	projects	im
 MyIA.AI.Notebooks/QuantConnect/projects/RL-Portfolio/research.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/RegimeSwitching/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/Reinforcement-Learning-Trading/research.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_commodity_term_structure.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb	projects	import_absent,reseau,suffisance	reseau=fred.stlouisfed.org;import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_piotroski_fscore.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_puppies_of_dow.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_volatility_regime_ml.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-01-Asset-Class-Momentum-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-02-Commodity-Term-Structure-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-04-Long-Short-Harvest-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-05-Macro-Factor-Rotation-Python.ipynb	projects	import_absent,reseau,suffisance	reseau=fred.stlouisfed.org;import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-06-Piotroski-FScore-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-07-Puppies-of-Dow-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-08-Volatility-Regime-ML-Python.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/RiskParity/quantbook.ipynb	projects	import_absent	import_absent=AlgorithmImports
 MyIA.AI.Notebooks/QuantConnect/projects/RiskParity/research.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Sector-ML-Classification/research.ipynb	projects	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:seaborn : absent de la distribution
