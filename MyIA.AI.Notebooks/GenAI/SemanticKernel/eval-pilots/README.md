@@ -21,7 +21,9 @@ basculer.
 ## Exécution des pilotes Python
 
 Interpréteur `py -3.11` (semantic_kernel 1.41.3). La clé OpenAI est lue dans
-`.secrets/master.env` — jamais affichée.
+`.secrets/master.env` — jamais affichée. Quand `master.env` est **absent** du poste,
+les pilotes T2 et T3 **replient sur la variable d'environnement `OPENAI_API_KEY`**
+(mesuré : `MASTER_ENV` introuvable → repli sur `os.getenv`), sans jamais l'afficher.
 
 Les commandes de cette page sont écrites pour Windows. Sous Linux et macOS :
 
@@ -142,7 +144,7 @@ réelle » sont donc faits à `PILOT_MAX_TOKENS=3000`.
 Le pilote T3 (Google ADK) vit dans la série Track2 :
 
 ```bash
-py -3.11 ../../../ML/DataScienceWithAgents/07-Orchestration-d-Agents/eval-pilots/adk_handoff_pilot.py
+py -3.11 ../../../ML/OrchestrationAgents/eval-pilots/adk_handoff_pilot.py
 ```
 
 ## Sonde C# (T6)
@@ -231,6 +233,43 @@ pas du symbole : une recherche par symbole seul rendrait « absent » à tort.
 Ce que la sonde **ne** mesure pas : le comportement à l'exécution. Les pilotes
 P1/P2/P3 restent la preuve comportementale, et ils datent de leurs versions de
 septembre.
+
+## Rejou aux versions courantes (tranche 5 de #34061, 2026-12-25)
+
+Les versions ci-dessus sont celles de la série (Semantic Kernel 1.41.3, Google ADK
+2.8.0). La tranche 5 de #34061 rejoue **les trois pilotes du comparatif** aux
+**versions courantes** — Semantic Kernel **1.48.0** (publiée le 08/12/2026) et Google
+ADK **2.17.1** — et **remeasure les faits d'API** sur **les deux versions** de chaque
+moteur, pour distinguer une dérive d'API d'un fait qui était déjà faux.
+
+Les environnements sont **dédiés** — et la borne `mcp` ne vient pas de Google ADK, qui ne demande `mcp` qu'**en option** (`mcp>=1.24,<3` dans ses extras `all`/`mcp`/`test`, mesuré sur `google-adk` 2.17.1 ; 2.8.0 portait `mcp>=1.24,<2`), mais de `litellm` (`mcp>=2.3.0,<3` dans ses extras `mcp`/`proxy`, mesuré sur `litellm` 1.109.0) et de `semantic-kernel` 1.48.0 (`mcp>=1.26.0,<2`) : ces deux bornes sont incompatibles, les deux moteurs **ne coexistent pas** dans un même env — et les environnements sont **hors du dépôt** :
+
+```bash
+python -m venv ~/venvs/pilotes-sk148
+~/venvs/pilotes-sk148/Scripts/python.exe -m pip install "semantic-kernel==1.48.0" openai protobuf
+python -m venv ~/venvs/pilotes-adk217
+~/venvs/pilotes-adk217/Scripts/python.exe -m pip install "google-adk==2.17.1" openai litellm pydantic-settings
+```
+
+`protobuf` n'est pas optionnel : la pile d'agents de Semantic Kernel importe
+`google.protobuf`, **dans les deux versions** — sans lui, T2 échoue sur
+`ModuleNotFoundError: No module named 'google'`.
+
+```bash
+~/venvs/pilotes-sk148/Scripts/python.exe sk_process_pilot.py          # T1 — sans LLM
+~/venvs/pilotes-sk148/Scripts/python.exe sk_agents_handoff_pilot.py   # T2 — service LLM réel
+~/venvs/pilotes-adk217/Scripts/python.exe ../../../ML/OrchestrationAgents/eval-pilots/adk_handoff_pilot.py   # T3 — service LLM réel
+```
+
+### Sondes de faits d'API (sans appel LLM)
+
+Deux sondes mesurent la **forme de l'API** — pas le comportement — et produisent un
+stdout **rejouable** ; la version effective du moteur est **calculée au runtime**.
+
+```bash
+python sk_api_facts_probe.py                                            # F1..F8 — Semantic Kernel
+python ../../../ML/OrchestrationAgents/eval-pilots/adk_api_facts_probe.py   # A1..A7 — Google ADK
+```
 
 ## Traces committées
 

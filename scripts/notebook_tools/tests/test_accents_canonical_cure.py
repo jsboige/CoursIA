@@ -1,7 +1,7 @@
 """Tests du module pur de correction des accents canoniques (#26364, tranche T7).
 
 `scripts/notebook_tools/accents_canonical_cure.py` est la COUCHE DE CORRECTION
-de l'organe `scripts/notebook_tools/restore_accents_canonical.py` : elle recoit
+de l'organe `scripts/notebook_tools/prose/restore_accents_canonical.py` : elle recoit
 du texte ou des structures deja lues et rend des structures. Le module ne parle
 a PERSONNE -- ni disque, ni reseau, ni horloge, ni journal, ni code de sortie ;
 un test le verifie sur son ARBRE SYNTAXTIQUE, avec son temoin negatif.
@@ -22,13 +22,13 @@ from pathlib import Path
 TOOLS_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = TOOLS_DIR / "accents_canonical_cure.py"
-ORGANE_PATH = TOOLS_DIR / "restore_accents_canonical.py"
+ORGANE_PATH = TOOLS_DIR / "prose" / "restore_accents_canonical.py"
 
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import accents_canonical_cure as acc  # noqa: E402
-import restore_accents_canonical as rac  # noqa: E402
+from prose import restore_accents_canonical as rac  # noqa: E402
 
 
 # ---------------------------------------------------------------------------

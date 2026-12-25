@@ -49,6 +49,7 @@ Les carnets de la série ML-Cours n'importent aucune crate externe : leurs moteu
 | `isotonic` | régression isotonique : `pava`, `Isotonic::fit`, `Isotonic::predict` |
 | `sha256` | `sha256_hex`, SHA-256 en Rust standard pour les empreintes d'exercice |
 | `skdata` | `breast_cancer_05b`, jeu `data/breast_cancer_05b.csv` embarqué à la compilation |
+| `pyrandom` | le module `random` de CPython (MT19937 amorcé par `init_by_array`), pour rejouer les tirages seedés des carnets Python : `PyRandom` (`new`, `seed`, `random`, `uniform`, `getrandbits`, `randbelow`, `randint`, `shuffle`, `gauss`) ; pour la lignée NumPy (`np.random`), utiliser `skforest::Mt19937` : la même graine ne donne pas la même suite |
 
 **Origine tierce.** `sklogit` porte la recherche linéaire L-BFGS-B de Zhu, Byrd, Nocedal et Morales (licence BSD ; dcsrch/dcstep de MINPACK-2, More et Thuente, Argonne National Laboratory) ; `skforest` et `sklogit` reproduisent les chemins numériques de scikit-learn 1.8.0 (licence BSD-3-Clause). Les en-têtes de fichier portent l'attribution complète.
 

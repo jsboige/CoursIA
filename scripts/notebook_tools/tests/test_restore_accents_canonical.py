@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/restore_accents_canonical.py — cure canonique #2876.
+"""Tests for scripts/notebook_tools/prose/restore_accents_canonical.py — cure canonique #2876.
 
 Verifie les 4 bright-lines defense-by-construction du registre #2876 (markdown-only
 STRICT, adjudication ai-01 17/07 + raffinement link-target 18/07) :
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import restore_accents_canonical as rac  # noqa: E402
+from prose import restore_accents_canonical as rac  # noqa: E402
 
 
 def _nb(cells):

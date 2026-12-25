@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 750911a7c3fb43de85ff3b37068b34a541ae5857
+csharp_sha: ef76f8cd993c942ff25c025e57bcc58fcf6e493f
+content_python_sha: 1d20edd783afc49e2e1e3f6a0ab46a77e3945e74292a3e96617dd20bf21541e5
+content_csharp_sha: 8c7de0f2f13652a4effd5ca62d36b0b693ade48d91d77e8dbe37628656c3b8aa
+rust_sha: 2aabd78a99bf6a0462c5a98aafe55c545653175f
+content_rust_sha: 3806ce86b7efdce7c6fe34c85beb1a531aa976a63426699f6d19cf431b5aa20a
+reason: 'Synthese des trois capstones : intitules alignes sur la table, liens ajoutes
+  (Python et C#), section de taux de 06d nommee ; markdown seul, cellules code et
+  sorties inchangees.'
+audit_kind: manual

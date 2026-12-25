@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: d6941334c68fc09c519dcb186f995ad07dd95d93
+csharp_sha: aafc91593563f54d0ee7cec1c067b1a279a08491
+content_python_sha: 5fb239c97f0efd09ea5345e9f185335cb0cdf5cd3b018d79b968f80e5518f400
+content_csharp_sha: f4b1ceb16553a8898fe9982bc3f6d3659be06f83637c4aeebe72c7ef115d3549
+reason: 'cotes Python et C# : cellules 36, 40, 42 et 43 seules changees, markdown,
+  renvois vers les carnets Serre100 repointes, meme jeu de renvois des deux cotes.
+  Tranche Serre100 (#29533) : SymbolicAI/Lean/Serre100 -> SciencesCalcul/Mathematiques/Serre100.
+  Les deux cotes relus cellule par cellule contre origin/main (af45ff5028) : 0 cellule
+  de code changee, sorties, execution_count, metadonnees et autres cellules identiques
+  a origin/main ; chaque renvoi repointe resout a HEAD.'
+audit_kind: manual
