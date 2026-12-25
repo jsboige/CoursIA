@@ -707,15 +707,48 @@ def build_comparison(records: list[dict[str, Any]]) -> dict[str, Any]:
     reproduction = samples.get("reproduction", {})
     determinism = samples.get("determinism_control", {})
     law = samples.get("law_test", {}).get("verdict", {})
+    gone_without_cache = _divergence_gone(records, "control_nocache")
+    gone_without_fastmath = _divergence_gone(records, "control_nofastmath")
+    discriminants: list[str] = []
+    if gone_without_cache:
+        discriminants.append("numba__cache")
+    if gone_without_fastmath:
+        discriminants.append("numba__fastmath")
     comparison["verdict"] = {
         "divergence_reproduced": bool(reproduction.get("identical") is False),
         "warm_state_deterministic": bool(determinism.get("identical") is True),
         "same_law": law.get("same_law"),
+        # La divergence exige le cache numba ET fastmath : chaque controle
+        # suffit a la faire disparaitre. Ces champs sont CALCULES depuis les
+        # controles mesures -- une version anterieure affirmait « le cache,
+        # et lui seul » alors que le controle fastmath etait deja mesure.
+        "divergence_disappears_without_cache": gone_without_cache,
+        "divergence_disappears_without_fastmath": gone_without_fastmath,
+        "discriminating_variables": discriminants,
         "cache_state_is_the_sole_variable": bool(
-            reproduction.get("identical") is False and determinism.get("identical") is True
+            gone_without_cache is True and gone_without_fastmath is False
         ),
     }
     return comparison
+
+
+def _divergence_gone(records: list[dict[str, Any]], prefix: str) -> bool | None:
+    """La divergence disparait-elle dans ce controle ? None si absent.
+
+    Un controle mesure la meme comparaison que la reproduction (etat froid
+    contre etat chaud) sous une condition changee : si les deux empreintes
+    coincident, la divergence a disparu sous cette condition.
+    """
+    found: dict[str, str | None] = {f"{prefix}_cold": None, f"{prefix}_warm": None}
+    for rec in records:
+        label = rec.get("label", "")
+        if label in found:
+            found[label] = rec.get("sample", {}).get("fingerprint")
+    cold = found[f"{prefix}_cold"]
+    warm = found[f"{prefix}_warm"]
+    if cold is None or warm is None:
+        return None
+    return cold == warm
 
 
 # --------------------------------------------------------------------------
@@ -889,21 +922,124 @@ def run_experiments(args: argparse.Namespace) -> dict[str, Any]:
             no_fastmath=True,
         )
 
-    comparison = build_comparison(records)
-    comparison["series_dir"] = str(series_dir)
-    comparison["scratch_dir"] = str(scratch)
-    comparison["controls"] = {
-        "numba_cache_false": {
-            "cold": _brief(records, "control_nocache_cold"),
-            "warm": _brief(records, "control_nocache_warm"),
-        },
-        "numba_fastmath_false": {
-            "cold": _brief(records, "control_nofastmath_cold"),
-            "warm": _brief(records, "control_nofastmath_warm"),
-        },
+    aggregate = build_aggregate(records, str(series_dir))
+    Path(args.json).write_text(json.dumps(aggregate, indent=2), encoding="utf-8")
+    return aggregate
+
+
+TITRE_AGREGAT = (
+    "Divergence NUTS induite par le cache PyTensor : reproduction commitee "
+    "et test de la meme loi"
+)
+
+NOTE_SERIES = (
+    "Les series completes des tirages (theta_E par chaine) restent hors du "
+    "depot : elles sont volumineuses et regenerables par la commande "
+    "ci-dessus. L'agregat porte les empreintes, les statistiques, les ecarts "
+    "bit a bit et les controles ; les passes conservees permettent de "
+    "reconstruire l'agregat sans re-echantillonner."
+)
+
+
+def _protocol_block() -> dict[str, Any]:
+    """Le protocole, tel que l'organe l'applique (et tel que l'issue l'etait)."""
+    return {
+        "organ": "scripts/research/pytensor_cache_repro.py",
+        "commande": (
+            "python scripts/research/pytensor_cache_repro.py run --out-dir "
+            "<dossier> --json <fichier.json> --series-dir <dossier> --draws "
+            "2000 --tune 1000 --chains 4"
+        ),
+        "modele": (
+            "issue #31209, verbatim : modele hierarchique non centre, 5 "
+            "groupes, 4 groupes observes, loi de Poisson"
+        ),
+        "graine_donnees": DATA_SEED,
+        "graines_echantillonnage": list(COMPARISON_SAMPLER_SEEDS),
+        "protocole_echantillonnage": (
+            "pm.sample(draws=2000, tune=1000, chains=4, cores=1, "
+            "target_accept=0.95, progressbar=False, random_seed=<graine>)"
+        ),
+        "etats": (
+            "chaque graine a son propre dossier de compilation : passe froide "
+            "(dossier vide) puis passe chaude (meme dossier, cache recharge)"
+        ),
+        "empreinte": (
+            "sha256 des octets de idata.posterior['theta'].values, prefixe 16"
+        ),
+        "erreur_mc_ecart_type": (
+            "bootstrap par blocs glissants (bloc 50, 400 tirages), par chaine"
+        ),
+        "critere_meme_loi": (
+            "z < 2 sur la moyenne et sur l'ecart-type de theta_E, l'ecart "
+            "inter-etats etant compare a l'erreur MC et a l'etendue entre "
+            "graines a etat de cache fixe"
+        ),
     }
-    Path(args.json).write_text(json.dumps(comparison, indent=2), encoding="utf-8")
-    return comparison
+
+
+def _pass_entry(rec: dict[str, Any]) -> dict[str, Any]:
+    """L resume d'une passe, tel qu'il figure dans l'agregat."""
+    sample = rec.get("sample", {})
+    cache_after = rec.get("cache_after", {})
+    return {
+        "label": rec.get("label"),
+        "effective_compiledir": rec.get("effective_compiledir"),
+        "fingerprint": sample.get("fingerprint"),
+        "theta_e_mean": sample.get("theta_e_mean"),
+        "theta_e_std": sample.get("theta_e_std"),
+        "theta_e_ess": sample.get("theta_e_ess"),
+        "theta_e_mcse_mean": sample.get("theta_e_mcse_mean"),
+        "theta_e_mcse_std": sample.get("theta_e_mcse_std"),
+        "theta_e_quantiles": sample.get("theta_e_quantiles"),
+        "n_divergences": sample.get("n_divergences"),
+        "step_size_mean": sample.get("step_size_mean"),
+        "mean_tree_depth": sample.get("mean_tree_depth"),
+        "n_draws_total": sample.get("n_draws_total"),
+        "cache_entries_after": cache_after.get("n_files"),
+        "cache_new_entries": cache_after.get("n_new_entries"),
+        "cache_total_bytes": cache_after.get("total_bytes"),
+        "cache_reused": rec.get("cache_reused"),
+        "config": rec.get("config"),
+    }
+
+
+def build_aggregate(
+    records: list[dict[str, Any]],
+    series_dir: str | None = None,
+) -> dict[str, Any]:
+    """L AGREGAT falsifiable, au sens ou l'organe le produit.
+
+    Les deux chemins (`run` et `compare`) passent par ici : l'agregat commite
+    est donc reproductible depuis les passes conservees, sans re-echantillonner.
+    """
+    comparison = build_comparison(records)
+    aggregate: dict[str, Any] = {
+        "schema": 1,
+        "issue": 31209,
+        "generated_by": "scripts/research/pytensor_cache_repro.py",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "title": TITRE_AGREGAT,
+        "protocol": _protocol_block(),
+        "environment": records[0].get("environment", {}) if records else {},
+        "verdict": comparison["verdict"],
+        "samples": comparison["samples"],
+        "probes": comparison["probes"],
+        "controls": {
+            "numba_cache_false": {
+                "cold": _brief(records, "control_nocache_cold"),
+                "warm": _brief(records, "control_nocache_warm"),
+            },
+            "numba_fastmath_false": {
+                "cold": _brief(records, "control_nofastmath_cold"),
+                "warm": _brief(records, "control_nofastmath_warm"),
+            },
+        },
+        "passes": [_pass_entry(rec) for rec in records],
+        "series_dir": series_dir,
+        "note_series": NOTE_SERIES,
+    }
+    return aggregate
 
 
 def _brief(records: list[dict[str, Any]], label: str) -> dict[str, Any]:
@@ -916,6 +1052,9 @@ def _brief(records: list[dict[str, Any]], label: str) -> dict[str, Any]:
                 "theta_e_mean": sample.get("theta_e_mean"),
                 "theta_e_std": sample.get("theta_e_std"),
                 "n_new_cache_entries": rec.get("cache_after", {}).get("n_new_entries"),
+                # Le volume du cache : sans lui, le compte d'octets cite
+                # dans une prose n'a d'appui dans aucun fichier commite.
+                "cache_total_bytes": rec.get("cache_after", {}).get("total_bytes"),
             }
     return {}
 
@@ -961,9 +1100,15 @@ def build_parser() -> argparse.ArgumentParser:
     single.add_argument("--no-fastmath", action="store_true")
     single.add_argument("--numba-cpu-name", default="")
 
-    cmp_parser = sub.add_parser("compare", help="compare des JSON de passe")
+    cmp_parser = sub.add_parser(
+        "compare",
+        help=("compare des JSON de passe : reconstruit l'agregat complet "
+              "sans re-echantillonner"),
+    )
     cmp_parser.add_argument("--passes", nargs="+", required=True)
     cmp_parser.add_argument("--out", required=True)
+    cmp_parser.add_argument("--series-dir", default=None,
+                            help="dossier des series completes (cite dans l'agregat)")
     return parser
 
 
@@ -993,19 +1138,9 @@ def main(argv: list[str] | None = None) -> int:
         records = [
             json.loads(Path(path).read_text(encoding="utf-8")) for path in args.passes
         ]
-        comparison = build_comparison(records)
-        comparison["controls"] = {
-            "numba_cache_false": {
-                "cold": _brief(records, "control_nocache_cold"),
-                "warm": _brief(records, "control_nocache_warm"),
-            },
-            "numba_fastmath_false": {
-                "cold": _brief(records, "control_nofastmath_cold"),
-                "warm": _brief(records, "control_nofastmath_warm"),
-            },
-        }
-        Path(args.out).write_text(json.dumps(comparison, indent=2), encoding="utf-8")
-        print(json.dumps(comparison["verdict"], indent=2))
+        aggregate = build_aggregate(records, args.series_dir)
+        Path(args.out).write_text(json.dumps(aggregate, indent=2), encoding="utf-8")
+        print(json.dumps(aggregate["verdict"], indent=2))
         return 0
     parser.error("commande inconnue")
     return 2

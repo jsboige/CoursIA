@@ -2,7 +2,7 @@
   "schema": 1,
   "issue": 31209,
   "generated_by": "scripts/research/pytensor_cache_repro.py",
-  "generated_at_utc": "2026-12-25T02:10:47+00:00",
+  "generated_at_utc": "2026-12-25T07:34:33+00:00",
   "title": "Divergence NUTS induite par le cache PyTensor : reproduction commitee et test de la meme loi",
   "protocol": {
     "organ": "scripts/research/pytensor_cache_repro.py",
@@ -45,7 +45,13 @@
     "divergence_reproduced": true,
     "warm_state_deterministic": true,
     "same_law": true,
-    "cache_state_is_the_sole_variable": true
+    "divergence_disappears_without_cache": true,
+    "divergence_disappears_without_fastmath": true,
+    "discriminating_variables": [
+      "numba__cache",
+      "numba__fastmath"
+    ],
+    "cache_state_is_the_sole_variable": false
   },
   "samples": {
     "reproduction": {
@@ -238,30 +244,6 @@
         "max_ulp_grad": 0.0
       }
     },
-    "probe_cold__vs__probe_warm": {
-      "joint": {
-        "n_points": 40,
-        "n_logp_differing": 40,
-        "logp_identical": false,
-        "max_abs_delta_logp": 4.547473508864641e-13,
-        "max_ulp_logp": 37.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      },
-      "separate": {
-        "n_points": 40,
-        "n_logp_differing": 40,
-        "logp_identical": false,
-        "max_abs_delta_logp": 4.547473508864641e-13,
-        "max_ulp_logp": 37.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      }
-    },
     "control_nocache_cold__vs__control_nocache_warm": {
       "joint": {
         "n_points": 40,
@@ -310,6 +292,30 @@
         "max_ulp_grad": 0.0
       }
     },
+    "probe_cold__vs__probe_warm": {
+      "joint": {
+        "n_points": 40,
+        "n_logp_differing": 40,
+        "logp_identical": false,
+        "max_abs_delta_logp": 4.547473508864641e-13,
+        "max_ulp_logp": 37.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      },
+      "separate": {
+        "n_points": 40,
+        "n_logp_differing": 40,
+        "logp_identical": false,
+        "max_abs_delta_logp": 4.547473508864641e-13,
+        "max_ulp_logp": 37.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      }
+    },
     "cold_reference__vs__cold_seed20240826": {
       "joint": {
         "n_points": 40,
@@ -335,30 +341,6 @@
       }
     },
     "cold_reference__vs__cold_seed20240827": {
-      "joint": {
-        "n_points": 40,
-        "n_logp_differing": 0,
-        "logp_identical": true,
-        "max_abs_delta_logp": 0.0,
-        "max_ulp_logp": 0.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      },
-      "separate": {
-        "n_points": 40,
-        "n_logp_differing": 0,
-        "logp_identical": true,
-        "max_abs_delta_logp": 0.0,
-        "max_ulp_logp": 0.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      }
-    },
-    "cold_reference__vs__probe_cold": {
       "joint": {
         "n_points": 40,
         "n_logp_differing": 0,
@@ -429,6 +411,30 @@
         "max_abs_delta_grad": 4.547473508864641e-13,
         "max_ulp_grad": 40.0
       }
+    },
+    "cold_reference__vs__probe_cold": {
+      "joint": {
+        "n_points": 40,
+        "n_logp_differing": 0,
+        "logp_identical": true,
+        "max_abs_delta_logp": 0.0,
+        "max_ulp_logp": 0.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      },
+      "separate": {
+        "n_points": 40,
+        "n_logp_differing": 0,
+        "logp_identical": true,
+        "max_abs_delta_logp": 0.0,
+        "max_ulp_logp": 0.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      }
     }
   },
   "controls": {
@@ -437,13 +443,15 @@
         "fingerprint": "bd07caea5c36068c",
         "theta_e_mean": 0.09497955504139081,
         "theta_e_std": 0.04304512609821097,
-        "n_new_cache_entries": 0
+        "n_new_cache_entries": 0,
+        "cache_total_bytes": 0
       },
       "warm": {
         "fingerprint": "bd07caea5c36068c",
         "theta_e_mean": 0.09497955504139081,
         "theta_e_std": 0.04304512609821097,
-        "n_new_cache_entries": 0
+        "n_new_cache_entries": 0,
+        "cache_total_bytes": 0
       }
     },
     "numba_fastmath_false": {
@@ -451,13 +459,15 @@
         "fingerprint": "988a50888a887f77",
         "theta_e_mean": 0.09495803733193475,
         "theta_e_std": 0.0428479082179576,
-        "n_new_cache_entries": 82
+        "n_new_cache_entries": 82,
+        "cache_total_bytes": 1022333
       },
       "warm": {
         "fingerprint": "988a50888a887f77",
         "theta_e_mean": 0.09495803733193475,
         "theta_e_std": 0.0428479082179576,
-        "n_new_cache_entries": 0
+        "n_new_cache_entries": 0,
+        "cache_total_bytes": 1022333
       }
     }
   },
@@ -482,6 +492,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 82,
+      "cache_total_bytes": 1110957,
       "cache_reused": false,
       "config": {
         "draws": 2000,
@@ -520,6 +531,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 82,
+      "cache_total_bytes": 1110735,
       "cache_reused": false,
       "config": {
         "draws": 2000,
@@ -558,6 +570,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 82,
+      "cache_total_bytes": 1111246,
       "cache_reused": false,
       "config": {
         "draws": 2000,
@@ -596,6 +609,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 0,
       "cache_new_entries": 0,
+      "cache_total_bytes": 0,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -634,6 +648,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 0,
       "cache_new_entries": 0,
+      "cache_total_bytes": 0,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -672,6 +687,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 82,
+      "cache_total_bytes": 1022333,
       "cache_reused": false,
       "config": {
         "draws": 2000,
@@ -710,6 +726,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
+      "cache_total_bytes": 1022333,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -744,6 +761,7 @@
       "n_draws_total": null,
       "cache_entries_after": 75,
       "cache_new_entries": 75,
+      "cache_total_bytes": 991007,
       "cache_reused": false,
       "config": {
         "draws": 2000,
@@ -778,6 +796,7 @@
       "n_draws_total": null,
       "cache_entries_after": 75,
       "cache_new_entries": 0,
+      "cache_total_bytes": 991007,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -816,6 +835,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
+      "cache_total_bytes": 1110957,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -854,6 +874,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
+      "cache_total_bytes": 1110957,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -892,6 +913,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
+      "cache_total_bytes": 1110735,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -930,6 +952,7 @@
       "n_draws_total": 8000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
+      "cache_total_bytes": 1111246,
       "cache_reused": true,
       "config": {
         "draws": 2000,
@@ -949,6 +972,6 @@
       }
     }
   ],
-  "series_dir": "D:\\CoursIA-2\\.tmp\\pytensor_campaign2\\series",
-  "note_series": "Les series completes des tirages (theta_E par chaine) restent hors du depot : elles sont volumineuses et regenerables par la commande ci-dessus. L'agregat porte les empreintes, les statistiques et les ecarts bit a bit, qui suffisent a falsifier le resultat."
+  "series_dir": "D:/CoursIA-2/.tmp/pytensor_campaign2/series",
+  "note_series": "Les series completes des tirages (theta_E par chaine) restent hors du depot : elles sont volumineuses et regenerables par la commande ci-dessus. L'agregat porte les empreintes, les statistiques, les ecarts bit a bit et les controles ; les passes conservees permettent de reconstruire l'agregat sans re-echantillonner."
 }
