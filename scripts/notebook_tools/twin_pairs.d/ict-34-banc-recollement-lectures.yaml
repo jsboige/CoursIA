@@ -1,0 +1,17 @@
+- name: "ICT-34-BancRecollementLectures"
+  family: "IIT/ICT-Series"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Solver-free by design : le banc rejoue un corpus borne (N=60, graine 42) et calcule a la main couvertures, matrice de compatibilite, regles de decision R1/R2/R3, temoins et sensibilites. Python utilise numpy (default_rng, sommes flottantes) ; C# la BCL pure ; Rust la bibliotheque standard seule (evcxr), avec le generateur PCG64 XSL-RR de NumPy reproduit (NpRng) et les sommes pairwise/Neumaier reproduites, d'ou les memes valeurs a l'octet près. Aucun moteur externe canonique a bridger."
+  engines:
+    python: {engine: "code du carnet", entry: "numpy (default_rng(42), sommes flottantes)"}
+    csharp: {engine: "code du carnet", entry: "System.* BCL pure, 0 NuGet"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), NpRng PCG64 reproduit"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Figure de la cellule 16 : Python matplotlib (PNG) ; C# figure SVG hand-escrite plus sept totaux imprimés avant la phrase de lecture ; Rust figure SVG hand-escrite seule (7 barres, ligne pointillée R1), sans phrase de lecture en stream. Seule la phrase est mesurée dans rust_conformance.d/ict-34-banc-recollement-lectures.yaml."
+    - "Cellule 11 : le C# imprime les mêmes témoins et coûts mais avec un espace de plus devant les colonnes R1/R3 («   non  agir » contre «  non   agir » côté Python) ; déclaré absent dans le registre de conformité, comparaison stricte sur Python et Rust."
+    - "2026-12-25 (myia-po-2023:CoursIA-2, #34186) : troisième côté Rust ajouté, ICT-34-BancRecollementLectures-Rust.ipynb, 26 cellules (9 de code) identiques en ids et en index au jumeau Python, toutes exécutées sous evcxr sans erreur. La parité des grandeurs est portée par rust_conformance.d/ict-34-banc-recollement-lectures.yaml (9 mesures, tolérance 0 : couverture/précision, matrice et sous-populations, EV par règle, témoins et coûts, sensibilités, phrase de la figure, trois en-têtes d'exercices). Corrections de prose imposées par la spec #34186 côté Rust : lecture de la cellule 17 (D seule 49 est la plus mauvaise, pas B/C), indice de la cellule 22 (zero[3] = 1.0 aussi requis), indice de la cellule 20 (sections §1, §2 et §3). Lien entrant [jumeau Rust] ajouté à la cellule 0 du jumeau Python et à la ligne ICT-34 du README de la série."
