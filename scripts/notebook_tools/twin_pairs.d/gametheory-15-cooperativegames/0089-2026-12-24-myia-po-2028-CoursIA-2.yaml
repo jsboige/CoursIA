@@ -1,8 +1,0 @@
-date: '2026-12-24'
-by: myia-po-2028:CoursIA-2
-python_sha: 1f395deabb893288ba595f94a3acc250f7378bd0
-csharp_sha: c100f8e88bbbb2b93e86d6357c8eacb781eeecd8
-content_python_sha: 8600eb5f59d8315a88a050d5b68600bfa2bd580000e95ee6d30a8660defc2254
-content_csharp_sha: dd4ac245bc435b6ad857bd199cfa0a5982b5eaea523aacec3824d03a158b022b
-reason: 're-attestation apres merge origin/main (c0415 P0, PR #34394)'
-audit_kind: measured

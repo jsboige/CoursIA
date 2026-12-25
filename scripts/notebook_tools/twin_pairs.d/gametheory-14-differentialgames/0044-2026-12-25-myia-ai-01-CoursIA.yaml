@@ -1,10 +1,12 @@
-date: '2026-12-24'
-by: myia-po-2028:CoursIA-2
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
 python_sha: b0671a65e5dedeaf8498e3d9af9d192b9142ac06
 csharp_sha: 1c8d90d898ef97cc7f1125c638af597e31efb7fa
 content_python_sha: 72ad029636894f39c36d5563cb6df07f42643b10274f41a67d89c133dc9a9345
 content_csharp_sha: d00a7e3f9e05dc0ca116caf49f5ef9cb0c562636de45725ea81ac0b292854eaf
 rust_sha: 168f1c8de4732ab8ba04dc43939924c8b924ecef
 content_rust_sha: fa14ea65ca22555113f4336ebfaa8b1adedfc9a4a32b2ff6ab99ded0e49c3007
-reason: 're-attestation apres merge origin/main (c0415 P0, PR #34394)'
-audit_kind: measured
+reason: 'La PR #34394 ne fait que déplacer des cellules de texte (références et annexes)
+  pour rétablir l''ordre de fin de carnet ; aucune source de code, sortie ni numéro
+  d''exécution ne change, et la parité de fond est celle de l''attestation précédente.'
+audit_kind: manual
