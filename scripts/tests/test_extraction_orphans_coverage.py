@@ -416,11 +416,13 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",
     "rapport-gele", "artefact-date", "fixtures-figees", "organe-soeur",
     "test-organe-soeur", "test-outil-renommage", "registre-exemptions",
-    "baseline-citations",
+    "baseline-citations", "plan-migration-q10", "test-plan-migration-q10",
 ])
 def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     """Un registre d'historique porte par DEFINITION des chemins passes : le

@@ -438,16 +438,18 @@ def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
                      "acceptee ; la recherche exacte epuisee sous limite 2 reste "
                      "comme garde.")
         lines.append("")
-    lines.append(f"Etats arretes les plus simples ({n_temoins} premiers sur "
-                 f"{lake['etats_arretes']}) :")
-    lines.append("")
-    lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
-    lines.append("|---|---:|---:|---:|---:|---|---|")
-    for etat in lake["etats"][:max(n_temoins, 0)]:
-        lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
-                     f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
-                     f"`{etat['etat']}` |")
-    lines.append("")
+    montres = lake["etats"][:max(n_temoins, 0)]
+    if montres:
+        lines.append(f"Etats arretes les plus simples ({len(montres)} premiers sur "
+                     f"{lake['etats_arretes']}) :")
+        lines.append("")
+        lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
+        lines.append("|---|---:|---:|---:|---:|---|---|")
+        for etat in montres:
+            lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
+                         f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
+                         f"`{etat['etat']}` |")
+        lines.append("")
     return "\n".join(lines)
 
 
