@@ -287,6 +287,17 @@ class TestMetadonneesDeBuild:
         assert dpq.version_la_plus_recente_stable(["1.0.0+build", "2.0.0"]) == "2.0.0"
 
 
+class TestCoeurNonNumerique:
+    """Un segment non numerique ne leve plus TypeError au tri."""
+
+    def test_un_segment_alpha_ne_leve_pas_et_cede_a_numerique(self):
+        assert dpq._cle_version("1.0.1") > dpq._cle_version("1.0.a")
+        assert dpq.version_la_plus_recente_stable(["1.0.a", "1.0.1"]) == "1.0.1"
+
+    def test_deux_segments_alpha_se_comparent_lexicalement(self):
+        assert dpq._cle_version("1.0.b") > dpq._cle_version("1.0.a")
+
+
 class TestPointEntree:
     """`main()` distingue un registre injoignable d'une mesure faite."""
 

@@ -141,13 +141,20 @@ def _cle_version(version: str) -> tuple[Any, ...]:
     # elles sont ecartees avant toute comparaison.
     version, _, _ = version.partition("+")
     coeur, sep, suffixe = version.partition("-")
-    morceaux: list[Any] = []
+    # Chaque segment numerique devient un triplet homogene (1, valeur, "") et
+    # chaque segment non numerique (0, 0, texte) : comparer deux versions
+    # aux formes inattendues ne leve plus TypeError, le segment numerique
+    # prime sur le non numerique a position egale.
+    morceaux: list[tuple[int, int, str]] = []
     for morceau in coeur.split("."):
-        morceaux.append(int(morceau) if morceau.isdigit() else morceau)
+        if morceau.isdigit():
+            morceaux.append((1, int(morceau), ""))
+        else:
+            morceaux.append((0, 0, morceau))
     # 1 pour stable, 0 pour prerelease : la stable domine a coeur egal.
-    morceaux.append(1 if not sep else 0)
+    morceaux.append((1, 0, "") if not sep else (0, 0, ""))
     if sep:
-        morceaux.append(suffixe)
+        morceaux.append((1, 0, suffixe))
     return tuple(morceaux)
 
 
