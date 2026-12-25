@@ -113,7 +113,7 @@ contenu — et sa durée catalogue.
      deviennent un pipeline orchestré ; stdlib uniquement, zéro appel LLM (déclaré).
    - **Suppose** : les notebooks 02 et 05 (déclaré) ; des bases d'algorithmique de graphe.
 
-5. **[Argumentation 08 — Capstone](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb)**
+5. **[Argumentation 08 — Capstone](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb)**
    (`Argumentation-08`, 45 min)
    - **Apporte** : le pipeline complet sur un vrai texte — extraction, formalisation,
      vérification, verdict — et la comparaison LLM-only vs hybride.

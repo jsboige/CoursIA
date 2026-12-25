@@ -439,7 +439,7 @@ Les 44 pages portées donnent la mesure des versions résolues : la cellule [SW-
 |---|---|---|---|---|
 | `jpype` | 11 (4c, 4h) | `j4rs` 0.25.3, le pont JVM vers Tweety | natif (pont) | [Argumentation-00-Setup-Tweety](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb) c. 9 |
 | `IKVM`, `IKVM.Image` (C#) | 21 et 19 (4c, 4h) | `j4rs` 0.25.3 | natif (pont) | [Argumentation-00-Setup-Tweety](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb) c. 7 ; [Tweety-11-Causal](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Rust.ipynb) c. 4 |
-| `pythonnet` | 7 (4b, 4c, 4d, 4e) | aucune : le pont C# vers Python disparaît, le carnet Rust porte le calcul | sans objet | [Argumentation-06-JTMS](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb) c. 3 |
+| `pythonnet` | 7 (4b, 4c, 4d, 4e) | aucune : le pont C# vers Python disparaît, le carnet Rust porte le calcul | sans objet | [Argumentation-06-JTMS](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb) c. 3 |
 | `Microsoft.DotNet.Interactive` (C#, chargé par un chemin) | 2 (4d) | aucune : c’est l’hôte du carnet C#, un carnet Rust n’en a pas besoin | sans objet | à prouver |
 | `truststore` | 1 (4a) | aucune : l’injection du magasin de certificats est propre à Python | sans objet | à prouver |
 
