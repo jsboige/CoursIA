@@ -11,8 +11,9 @@ Deux calculs cohabitent :
   géométrique, biaisée vers le bas) sur ``horizon - 1`` pas, puis annualise par
   ``252 / horizon`` alors que la valeur est déjà journalière.
 - ``corrected`` : moyenne arithmétique, sur ``horizon`` pas, des variances
-  ``exp(prévision) * smear``, où ``smear`` est le facteur de Duan (1983), la
-  moyenne des exponentielles des résidus de la régression ; annualisation par 252.
+  ``exp(prévision) * smear``, où ``smear`` est la moyenne des exponentielles
+  des résidus de la régression (correction du biais de retransformation
+  logarithmique, dite « smearing ») ; annualisation par 252.
 """
 
 import numpy as np
