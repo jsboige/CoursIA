@@ -226,6 +226,8 @@ adapters et séries complètes hors dépôt (`D:/Dev/probe15099_runs`).
 | 42 | 0,05 | 0,09375 | 1033,19 → 262,54 | 138 283,2 s | `c384/qwen3_8b_seed42.json` |
 | 99 | 0,03125 | 0,0625 | 1021,6 → 981,23 | 21 254,3 s | `c384/qwen3_8b_seed99.json` |
 
+Les écarts par graine dans `summary.json` sont maintenant nommés (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ; **7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. `summarize` trie les runs par graine, au lieu de laisser l'ordre lexicographique des fichiers permuter 7 et 42.
+
 **La graine 99 complète (2026-12-25)** : relancée au **seuil de protocole 20**
 (après l'abandon du 23/12 par la garde à 2 pas, un **faux positif** mesuré), elle
 va au bout des 100 pas : `grad_norm` non nul sur 19 pas, reward non nulle sur 57,
@@ -234,7 +236,12 @@ eval pré 0,03125 → post 0,0625 (**Δ +0,03125**), longueur 1021,6 → 981,2
 `aborted: false` et `no_signal_guard.reason: signal_alive`. Avec elle, le bras
 8B compte **cinq** graines complètes et le tableau comparatif par étage est
 régénéré : Δ moyen 8-14B **+0,0462 ± 0,0239** (contre +0,0500 ± 0,0254 à quatre
-graines).
+graines). Les écarts par graine sont désormais **nommés** dans
+`summary.json` (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ;
+**7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. La
+comparaison **inter-étages** (`tiers.cross_tier.delta_intervals_disjoint`)
+passe de `true` à `false` ; le `verdict.delta_intervals_disjoint` historique
+(miniCPM5 vs Qwen3.5) reste `true`.
 
 Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) mesure un coût, pas un
 signal : trois pas à gradient nul ne disent rien, les graines complètes du bras

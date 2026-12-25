@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 # QC Comparative Backtests — Strategy Catalog
 
@@ -28,7 +28,7 @@ pre-remediation catalog values and need re-backtest before comparative conclusio
 | **Class** | Asset class |
 | **Status** | `robuste` = Sharpe > 0.5, backtested; `historique` = Sharpe 0-0.5; `exploratoire` = negative Sharpe; `untested` = no backtest yet |
 
-**Fenêtres de mesure** : les valeurs de ce tableau n'ont pas toutes été mesurées sur la même période. La **période commune** du document est **2018-01-01 → 2024-12-31** (US equities/multi-asset) et **2020-01-01 → 2024-12-31** (crypto), voir « Methodology » en tête de document ; les lignes marquées `✓post-#2801` ont été re-mesurées par le #2801, la plupart sur la période commune, les autres sur leur fenêtre d'origine — par exemple la fenêtre catalogue d'un an, la fenêtre 2015-2024 des re-mesures de dix ans, ou la fenêtre 2018-2025 de la section « #1630 Aligned Baselines » (la section #1630 mesure jusqu'à 2025-12-31, sauf deux lignes à 2018-2024). **La fenêtre est écrite en clair dans la colonne *Status*** quand elle diffère de la période commune : c'est là qu'il faut la lire. Une ligne dont la fenêtre diffère **ne compare pas terme à terme** avec les lignes alignées : comparer un Sharpe de dix ans à un Sharpe de la période commune compare deux recours, pas deux stratégies.
+**Fenêtres de mesure** : les valeurs de ce tableau n'ont pas toutes été mesurées sur la même période. La **période commune** du document est **2018-01-01 → 2024-12-31** (US equities/multi-asset) et **2020-01-01 → 2024-12-31** (crypto), voir « Methodology » en tête de document ; les lignes marquées `✓post-#2801` ont été re-mesurées **après** le #2801, sur la **période native de chaque projet** (voir « Post-#2801 verification — findings » : « project native period ») ; la section « #1630 Aligned Baselines » mesure, elle, sur **2018-01-01 → 2025-12-31**, et porte la fenêtre de chaque ligne dans sa colonne *Period*. **La fenêtre fait foi dans la colonne *Period* de la section #1630, et dans la colonne *Status* des tableaux de tiers quand elle y est écrite** : c'est là qu'il faut la lire. Une ligne dont la fenêtre diffère **ne compare pas terme à terme** avec les lignes alignées : comparer un Sharpe de dix ans à un Sharpe de la période commune compare deux recours, pas deux stratégies.
 
 ***
 
@@ -315,7 +315,7 @@ Projects with `main.py` but no recorded backtest metrics. Prime candidates for t
 | RISK (risk-parity/vol) | 9 | 0.57 |
 | RL (reinforcement) | 4 | 0.53 |
 | OPT (options) | 4 | 0.17 |
-| STAT (stat-arb) | 2 | -0.54 |
+| STAT (stat-arb) | 2 | — (rangs 61 et 62 : mesures hors période commune — 2015-2024 pour PairsTrading, 2015→2024 pour ETF-Pairs ; leur moyenne ne se compare pas aux moyennes alignées) |
 | FACTOR | 1 | — |
 
 ***
@@ -949,5 +949,5 @@ Backtest-validated fee sensitivity for strategies with configurable brokerage pa
 ## Data Source
 
 - QC Cloud API via `qc-mcp-lite` — backtest IDs verified 2026-06-05, updated 2026-06-11 (MeanReversion, AAA, PairsTrading)
-- `projects/catalog.json` — 114 entries, authoritative metadata
+- `projects/catalog.json` (dossier `MyIA.AI.Notebooks/QuantConnect/projects/`) — métadonnées de référence ; le nombre d'entrées se mesure par `python -c "import json;print(len(json.load(open('MyIA.AI.Notebooks/QuantConnect/projects/catalog.json',encoding='utf-8'))))"`
 - `projects/README.md` + `STRATEGIES_DETAIL.md` — human-readable catalog

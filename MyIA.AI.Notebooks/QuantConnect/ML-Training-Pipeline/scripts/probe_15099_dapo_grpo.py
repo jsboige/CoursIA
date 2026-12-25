@@ -2010,6 +2010,15 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     # (steps_r vide vs 100 longueurs de completion -> ValueError matplotlib).
     reward_key = f"rewards/{DATASETS[dataset_key]['reward'].__name__}/mean"
     for model_key, rs in by_model.items():
+        # ORDRE PAR GRAINE (revue du 25/12) : `loaded` suit l'ordre de
+        # parcours des fichiers (`rglob`), qui est LEXICOGRAPHIQUE -- et
+        # "seed42" < "seed7". La liste `deltas` sortait donc dans l'ordre
+        # (0, 1, 42, 7, 99) alors que l'axe de saturation trie ses graines par
+        # valeur numerique (0, 1, 7, 42, 99) : appairer les deux listes par
+        # leur indice attribuait le delta d'une graine a une autre. On trie
+        # ici, et on publie en plus `delta_par_graine`, qui rend l'appairage
+        # explicite et interdit de refaire l'erreur.
+        rs = sorted(rs, key=lambda r: r["seed"])
         deltas = [r["post_eval"]["reward_mean"] - r["pre_eval"]["reward_mean"] for r in rs]
         pre = [r["pre_eval"]["reward_mean"] for r in rs]
         post = [r["post_eval"]["reward_mean"] for r in rs]
@@ -2023,6 +2032,9 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
             "delta_mean": mean_d,
             "delta_std": std_d,
             "deltas": deltas,
+            # Appairage EXPLICITE : la graine et son delta dans le meme objet.
+            # `deltas` seul ne dit pas a quelle graine il appartient.
+            "delta_par_graine": {str(r["seed"]): d for r, d in zip(rs, deltas)},
         }
         for r in rs:
             steps_r = [e["step"] for e in r["log_history"] if reward_key in e]
