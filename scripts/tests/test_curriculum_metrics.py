@@ -70,9 +70,23 @@ def test_exemple_3bis_m1():
     assert [(l["fenetre"], l["numerateur"], l["denominateur"]) for l in lignes] == [
         ("S1", 4, 6),
         ("S2", 3, 6),
-        ("S3", 2, 6),
+        ("S3", None, None),
     ]
-    assert [l["taux"] for l in lignes] == [0.6667, 0.5, 0.3333]
+    assert [l["taux"] for l in lignes] == [0.6667, 0.5, None]
+    # S3 compte 2 groupes < 3 : la cellule cours x fenetre est masquee
+    # (document sections 1 et 4, comme M2).
+    assert lignes[2]["masquee"] is True
+    assert lignes[0]["masquee"] is False
+
+
+def test_m1_cellule_sous_seuil_masquee():
+    for effectif in (1, 2):
+        recs = [_rec(f"G{i}", "2026-03-03T10:00:00Z") for i in range(effectif)]
+        (ligne,) = calculer_m1(recs, _fenetres_exemple()[:1], 6)
+        assert ligne["numerateur"] is None
+        assert ligne["denominateur"] is None
+        assert ligne["taux"] is None
+        assert ligne["masquee"] is True
 
 
 def test_exemple_3bis_m2_censure_et_seuil():
@@ -162,12 +176,65 @@ def test_controle_negatif_semaines_civiles():
     recs.append(_rec("autre-19", "2026-05-04T10:00:00Z"))  # S19
     recs.append(_rec("autre-20", "2026-05-11T10:00:00Z"))  # S20
     fenetres = fenetres_civiles(_parse(r["created_at"]) for r in recs)
-    assert [f.etiquette for f in fenetres] == ["S17", "S18", "S19", "S20"]
+    assert [f.etiquette for f in fenetres] == ["S2026-17", "S2026-18", "S2026-19", "S2026-20"]
     lignes = calculer_m2(recs, fenetres)
-    s17 = next(l for l in lignes if l["fenetre"] == "S17")
+    s17 = next(l for l in lignes if l["fenetre"] == "S2026-17")
     assert s17["numerateur"] == 28
     assert s17["denominateur"] == 28
     assert s17["taux"] == 1.0
+
+
+def test_fenetres_actives_par_cours():
+    """2 groupes d'un cours + 2 d'un autre la meme semaine : aucun
+    des deux cours n'atteint le seuil de 3 groupes du cours."""
+    recs = [
+        _rec("C1-a", "2026-04-27T10:00:00Z", cours="C1"),
+        _rec("C1-b", "2026-04-27T10:00:00Z", cours="C1"),
+        _rec("C2-a", "2026-04-27T10:00:00Z", cours="C2"),
+        _rec("C2-b", "2026-04-27T10:00:00Z", cours="C2"),
+    ]
+    assert fenetres_actives(recs) == []
+    recs.append(_rec("C1-c", "2026-04-28T10:00:00Z", cours="C1"))
+    fenetres = fenetres_actives(recs)
+    assert [(f.etiquette, f.cours) for f in fenetres] == [("A1", "C1")]
+
+
+def test_dernier_carnet_date_maximale_independant_de_lordre():
+    """Le dernier carnet est celui de la date la plus recente, pas le
+    dernier lu : ordre inverse du payload, meme distribution."""
+    fenetres = _fenetres_exemple() + [Fenetre("S4", date(2026, 3, 23), date(2026, 3, 30))]
+    # G2..G5 : rendu S1 (03/03) puis S2 (03/10), puis absents S3 et S4 :
+    # decrochage depuis S2 (k = 2). G1 rend aussi en S4 : pas de decrochage.
+    # Le payload est inverse : le rendu le plus recent est lu en premier.
+    recs = [
+        _rec(f"G{i}", "2026-03-10T10:00:00Z", carnet="Fictif/RECENT.ipynb") for i in range(1, 6)
+    ] + [
+        _rec(f"G{i}", "2026-03-03T10:00:00Z", carnet="Fictif/PREMIER.ipynb") for i in range(1, 6)
+    ] + [_rec("G1", "2026-03-24T10:00:00Z", carnet="Fictif/SUITE.ipynb")]
+    lignes = calculer_m2(recs, fenetres)
+    s2 = next(l for l in lignes if l["fenetre"] == "S2")
+    assert s2["numerateur"] == 4
+    cellules = s2["dernier_carnet_avant_decrochage"]["cellules"]
+    assert cellules == {"Fictif/RECENT.ipynb": 4}
+
+
+def test_dernier_carnet_egalite_date_lexicographique():
+    """A date egale, le chemin lexicographiquement le plus grand gagne."""
+    fenetres = _fenetres_exemple() + [Fenetre("S4", date(2026, 3, 23), date(2026, 3, 30))]
+    recs = [
+        _rec(f"G{i}", "2026-03-03T10:00:00Z", carnet="Fictif/ALPHA.ipynb") for i in range(1, 6)
+    ] + [
+        _rec(f"G{i}", "2026-03-03T10:00:00Z", carnet="Fictif/ZETA.ipynb") for i in range(1, 6)
+    ] + [_rec("G1", "2026-03-24T10:00:00Z", carnet="Fictif/SUITE.ipynb")]
+    lignes = calculer_m2(recs, fenetres)
+    s1 = next(l for l in lignes if l["fenetre"] == "S1")
+    assert s1["dernier_carnet_avant_decrochage"]["cellules"] == {"Fictif/ZETA.ipynb": 4}
+
+
+def test_fenetres_civiles_annee_dans_etiquette():
+    """La semaine 1 de deux annees ISO distinctes porte deux etiquettes."""
+    fenetres = fenetres_civiles([_parse("2024-12-30T10:00:00Z"), _parse("2025-12-29T10:00:00Z")])
+    assert [f.etiquette for f in fenetres] == ["S2025-01", "S2026-01"]
 
 
 def _parse(value: str) -> datetime:

@@ -54,12 +54,18 @@ def _semaine_iso(dt: datetime) -> tuple[int, int]:
 
 
 class Fenetre:
-    """Une fenetre de mesure : etique, borne de debut incluse, fin exclue."""
+    """Une fenetre de mesure : etique, borne de debut incluse, fin exclue.
 
-    def __init__(self, etiquette: str, debut: date, fin: date) -> None:
+    `cours` vaut None pour une fenetre globale (semaines civiles) ou le
+    nom du cours pour une fenetre active v1.1, propre a ce cours : une
+    semaine active pour un cours ne s'applique pas aux autres.
+    """
+
+    def __init__(self, etiquette: str, debut: date, fin: date, cours: str | None = None) -> None:
         self.etiquette = etiquette
         self.debut = debut
         self.fin = fin
+        self.cours = cours
 
     def contient(self, dt: datetime) -> bool:
         d = dt.astimezone(timezone.utc).date()
@@ -75,7 +81,9 @@ def fenetres_civiles(dates: Iterable[datetime]) -> list[Fenetre]:
     fenetres: list[Fenetre] = []
     for annee, semaine in semaines:
         debut = date.fromisocalendar(annee, semaine, 1)
-        fenetres.append(Fenetre(f"S{semaine}", debut, debut + timedelta(days=7)))
+        # L'annee fait partie de l'etiquette : deux annees ne partagent
+        # jamais la meme etiquette (S1 2025 et S1 2026 sont distinctes).
+        fenetres.append(Fenetre(f"S{annee}-{semaine:02d}", debut, debut + timedelta(days=7)))
     return fenetres
 
 
@@ -83,25 +91,35 @@ def fenetres_actives(
     enregistrements: Sequence[dict[str, Any]],
     seuil: int = SEUIL_MIN_GROUPES,
 ) -> list[Fenetre]:
-    """v1.1 : semaines ou au moins `seuil` groupes distincts ont rendu.
+    """v1.1 : semaines ou au moins `seuil` groupes distincts DU COURS ont rendu.
 
-    La mesure porte sur la date de depot (created_at). Les semaines
-    actives sont triees chronologiquement et renumerotees A1, A2, ...
-    dans l'ordre, pour ne pas exposer le calendrier civil.
+    La mesure porte sur la date de depot (created_at) et est calculee
+    par cours : les groupes de cours differents ne se cumulent pas pour
+    ouvrir une fenetre. Chaque cours renumerote ses propres semaines
+    actives A1, A2, ... dans l'ordre chronologique, pour ne pas exposer
+    le calendrier civil. La liste retournee trie par (debut, cours).
     """
-    groupes_par_semaine: dict[tuple[int, int], set[str]] = defaultdict(set)
+    groupes_par_cle: dict[tuple[str, int, int], set[str]] = defaultdict(set)
     for rec in enregistrements:
-        groupes_par_semaine[_semaine_iso(_parse_date(rec["created_at"]))].add(rec["group"])
-    actives = sorted(s for s, g in groupes_par_semaine.items() if len(g) >= seuil)
+        annee, semaine = _semaine_iso(_parse_date(rec["created_at"]))
+        groupes_par_cle[(rec["course"], annee, semaine)].add(rec["group"])
+    par_cours: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for (cours, annee, semaine), groupes in groupes_par_cle.items():
+        if len(groupes) >= seuil:
+            par_cours[cours].append((annee, semaine))
     fenetres: list[Fenetre] = []
-    for i, (annee, semaine) in enumerate(actives, start=1):
-        debut = date.fromisocalendar(annee, semaine, 1)
-        fenetres.append(Fenetre(f"A{i}", debut, debut + timedelta(days=7)))
+    for cours, semaines in par_cours.items():
+        for i, (annee, semaine) in enumerate(sorted(semaines), start=1):
+            debut = date.fromisocalendar(annee, semaine, 1)
+            fenetres.append(Fenetre(f"A{i}", debut, debut + timedelta(days=7), cours=cours))
+    fenetres.sort(key=lambda f: (f.debut, f.cours or ""))
     return fenetres
 
 
-def _fenetre_de(dt: datetime, fenetres: Sequence[Fenetre]) -> Fenetre | None:
+def _fenetre_de(dt: datetime, fenetres: Sequence[Fenetre], cours: str | None = None) -> Fenetre | None:
     for fenetre in fenetres:
+        if fenetre.cours is not None and fenetre.cours != cours:
+            continue
         if fenetre.contient(dt):
             return fenetre
     return None
@@ -142,7 +160,7 @@ def calculer_m1(
     rendus: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     # (fenetre, cours, carnet) -> groupes
     for rec in enregistrements:
-        fenetre = _fenetre_de(_parse_date(rec["created_at"]), fenetres)
+        fenetre = _fenetre_de(_parse_date(rec["created_at"]), fenetres, cours=rec["course"])
         if fenetre is None:
             continue
         rendus[(fenetre.etiquette, rec["course"], rec["notebook"])].add(rec["group"])
@@ -159,15 +177,19 @@ def calculer_m1(
             g for (et, c, _), groupes in rendus.items() if et == etiquette and c == cours for g in groupes
         }
         partition = _publier_partition(carnets, total=len(groupes_fenetre))
+        # Meme seuil que M2 (document sections 1 et 4) : sous 3 groupes
+        # distincts, la cellule cours x fenetre n'est pas publiee.
+        publie = len(groupes_fenetre) >= SEUIL_MIN_GROUPES
         lignes.append(
             {
                 "metrique": "M1",
                 "version": version,
                 "fenetre": etiquette,
                 "cours": cours,
-                "numerateur": len(groupes_fenetre),
-                "denominateur": groupes_declares,
-                "taux": round(len(groupes_fenetre) / groupes_declares, 4) if groupes_declares else None,
+                "numerateur": len(groupes_fenetre) if publie else None,
+                "denominateur": groupes_declares if publie else None,
+                "taux": round(len(groupes_fenetre) / groupes_declares, 4) if publie and groupes_declares else None,
+                "masquee": not publie,
                 "par_carnet": partition,
             }
         )
@@ -188,28 +210,49 @@ def calculer_m2(
     """
     sans_exercice = set(seances_sans_exercice or [])
     rendus_par_fenetre: dict[tuple[str, str], set[str]] = defaultdict(set)
-    dernier_carnet: dict[tuple[str, str], str] = {}
+    # Dernier carnet rendu par groupe et par cours : le carnet de date de
+    # depot la plus recente, independamment de l'ordre de lecture des
+    # enregistrements. A date egale, le chemin lexicographiquement le
+    # plus grand gagne (regle deterministe, sans dependre du payload).
+    dernier: dict[tuple[str, str], tuple[datetime, str]] = {}
     for rec in enregistrements:
-        fenetre = _fenetre_de(_parse_date(rec["created_at"]), fenetres)
+        dt = _parse_date(rec["created_at"])
+        fenetre = _fenetre_de(dt, fenetres, cours=rec["course"])
         if fenetre is None:
             continue
         cle = (fenetre.etiquette, rec["course"])
         rendus_par_fenetre[cle].add(rec["group"])
-        dernier_carnet[(rec["group"], rec["course"])] = rec["notebook"]
+        candidat = (dt, rec["notebook"])
+        if candidat > dernier.get((rec["group"], rec["course"]), (datetime.min.replace(tzinfo=timezone.utc), "")):
+            dernier[(rec["group"], rec["course"])] = candidat
+    dernier_carnet = {cle: carnet for cle, (_, carnet) in dernier.items()}
+
+    # La censure et les fenetres suivantes se mesurent par cours : les
+    # fenetres actives d'un cours ne comptent pas pour les autres. Les
+    # fenetres globales (semaines civiles) sont mesurees une fois par
+    # cours present dans les rendus.
+    par_cle: dict[str | None, list[Fenetre]] = defaultdict(list)
+    for fenetre in fenetres:
+        par_cle[fenetre.cours].append(fenetre)
+    sequences: list[tuple[str | None, list[Fenetre]]] = []
+    for cle, sequence in par_cle.items():
+        sequence.sort(key=lambda f: f.debut)
+        if cle is not None:
+            sequences.append((cle, sequence))
+        else:
+            for cours_nom in sorted({c for (_, c) in rendus_par_fenetre}):
+                sequences.append((cours_nom, sequence))
 
     lignes: list[dict[str, Any]] = []
-    derniere_observable = len(fenetres) - FENETRES_CENSUREES
-    for i, fenetre in enumerate(fenetres[:derniere_observable]):
-        fenetres_suivantes = fenetres[i + 1 : i + 1 + K_DECOCHAGE]
-        cours = sorted({c for (et, c) in rendus_par_fenetre if et == fenetre.etiquette})
-        for cours_nom in cours:
+    for cours_nom, sequence in sequences:
+        derniere_observable = len(sequence) - FENETRES_CENSUREES
+        for i, fenetre in enumerate(sequence[:derniere_observable]):
             if (cours_nom, fenetre.etiquette) in sans_exercice:
                 continue
-            ancre = rendus_par_fenetre[(fenetre.etiquette, cours_nom)]
-            if any(
-                (cours_nom, f.etiquette) in sans_exercice for f in fenetres_suivantes
-            ):
+            fenetres_suivantes = sequence[i + 1 : i + 1 + K_DECOCHAGE]
+            if any((cours_nom, f.etiquette) in sans_exercice for f in fenetres_suivantes):
                 continue
+            ancre = rendus_par_fenetre[(fenetre.etiquette, cours_nom)]
             decrochages = [
                 g
                 for g in ancre
@@ -236,6 +279,7 @@ def calculer_m2(
                     "dernier_carnet_avant_decrochage": partition,
                 }
             )
+    lignes.sort(key=lambda l: (l["cours"] or "", l["fenetre"]))
     return lignes
 
 
@@ -247,10 +291,13 @@ def calculer(
     seances_sans_exercice: Iterable[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Rapport complet M1 + M2, sans aucun identifiant de groupe."""
+    par_cle: dict[str | None, list[str]] = {}
+    for fenetre in fenetres:
+        par_cle.setdefault(fenetre.cours, []).append(fenetre.etiquette)
     return {
         "version": version,
         "groupes_declares": groupes_declares,
-        "fenetres": [f.etiquette for f in fenetres],
+        "fenetres": par_cle,
         "M1": calculer_m1(enregistrements, fenetres, groupes_declares, version),
         "M2": calculer_m2(enregistrements, fenetres, version, seances_sans_exercice),
     }
