@@ -113,7 +113,7 @@ def gate_twin_index_collision(args: argparse.Namespace) -> int:
             # Deux PR paralleles qui prennent le meme ordinal passent toutes deux
             # la porte de base (#24010 x #23832). L'API illisible ne bloque pas :
             # la porte de base reste appliquee, et le motif est affiche.
-            claims = run(organ(_NBTOOLS / "twin_open_claims.py", "--json"))
+            claims = run(organ(_NBTOOLS / "jumeaux" / "twin_open_claims.py", "--json"))
             if claims.returncode == 0 and claims.stdout.strip():
                 claims_file = Path(tmp) / "twin_open_claims.json"
                 claims_file.write_text(claims.stdout, encoding="utf-8")
