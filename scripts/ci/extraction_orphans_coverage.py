@@ -273,6 +273,12 @@ GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
         "tail": ("MyIA.AI.Notebooks/Other/my_archive/README.md",)},
     "scripts/notebook_tools/tests/test_detect_manifest_field.py": {
         "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
+    # #31806 : ce test lit un carnet a un commit fondateur
+    # (`git show <sha>:<chemin>`). Le chemin est celui de l'epoque, anterieur
+    # au dossier `Integrations-DotNet/` : seul ce nom existe a ce commit, le
+    # reecrire vers le nom canonique casserait la lecture.
+    "scripts/notebook_tools/tests/test_detect_degraded_mode.py": {
+        "tail": ("MyIA.AI.Notebooks/GenAI/Aspire/02-Aspire-GenAiStack-Reel.ipynb",)},
     "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py": {
         "basename": ("SL-01-LogicalLearning-Python.ipynb",
                      "SL-02-KnowledgeBasedLearning-Python.ipynb")},
