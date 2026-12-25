@@ -37,18 +37,14 @@ TOOLS = SCRIPTS / "notebook_tools"
 MODULE_PUR = TOOLS / "jumeaux" / "twin_alignment_gaps.py"
 ORGANE = TOOLS / "check_twin_alignment.py"
 
-# Le module pur est chargé EN PREMIER et enregistré dans `sys.modules` :
-# l'organe fait `from jumeaux import twin_alignment_gaps as _gaps`, il doit
-# trouver CETTE instance (une seule pour les deux) -- enregistrement sous le
-# nom QUALIFIE, sinon un second module est charge et le monkeypatch du test
-# ne touche pas celui que l'organe appelle (#32982 fournee 1).
+# Le module pur s'importe par le même chemin que dans l'organe
+# (`from jumeaux import twin_alignment_gaps`). Un second chargement à la main
+# laisserait l'attribut du paquet `jumeaux` sur l'instance d'un autre test du
+# même processus, et le monkeypatch ne toucherait pas celle que l'organe appelle.
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-_SPEC_PUR = importlib.util.spec_from_file_location("jumeaux.twin_alignment_gaps", MODULE_PUR)
-gaps = importlib.util.module_from_spec(_SPEC_PUR)
-sys.modules["jumeaux.twin_alignment_gaps"] = gaps
-_SPEC_PUR.loader.exec_module(gaps)
+from jumeaux import twin_alignment_gaps as gaps  # noqa: E402
 
 _SPEC_ORGANE = importlib.util.spec_from_file_location("check_twin_alignment", ORGANE)
 organ = importlib.util.module_from_spec(_SPEC_ORGANE)
