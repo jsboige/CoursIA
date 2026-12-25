@@ -135,7 +135,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | Companion **natif** (kernel Lean) : le programme Erdős et le pattern conjecture-as-sorry — EGZ importé de Mathlib (`#print axioms` = `[propext, Classical.choice, Quot.sound]`), équation d'Erdős–Moser restatée (`[sorryAx]` visible), témoin calculé dans `ZMod 3` | 25 min |
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | Tau Ceti en kernel : lecture d'une feuille de route réelle et de son rapport généré (couches et états), paquet épinglé Tau Ceti + Mathlib dont le noyau vérifie un énoncé, boucle proposition de modèle → verdict du noyau → grille de relecture écrite, témoin négatif refusé par le noyau | 2 h |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Agent Framework (Microsoft), orchestration multi-agents | 45 min |
-| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) | LeanDojo: tracing, theorems, Dojo interactif | 45 min |
+| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) · [jumeau C#](Lean-10-LeanDojo-Lean-CSharp.ipynb) | LeanDojo: tracing, theorems, Dojo interactif ; port pédagogique .NET à données citées, sans exécution Lean en C# | 45 min |
 | 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) · [jumeau C#](Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb) | LeanDojo-**v2** : base dynamique (`DynamicDatabase`, curriculum random/novel_premises), serveur RPC **Pantograph** (but → tactique → état, pas à pas et preuve entière `check_compile`), pipeline « tracage → politique → vérification Lean » qui réalise l'exercice 3 de Lean-10 ; port pédagogique .NET à données citées, sans exécution Lean en C# | 40 min |
 | 11 | [Lean-11-TorchLean-Lean](Lean-11-TorchLean-Lean.ipynb) | TorchLean: réseaux de neurones vérifiés, IBP, CROWN | 1h30-2h |
 | 11b | [Lean-11b-TorchLean-Python](Lean-11b-TorchLean-Python.ipynb) | Implémentation Python des algorithmes de vérification (IBP, CROWN) | 1h30-2h |
@@ -598,6 +598,7 @@ Lean/
 ├── Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb # Python kernel (python3-lean) - Tau Ceti : feuille de route lue, paquet épinglé, boucle noyau/grille, témoin négatif
 ├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python kernel - Agent Framework
 ├── Lean-10-LeanDojo-Lean-Python.ipynb          # Python kernel - LeanDojo
+├── Lean-10-LeanDojo-Lean-CSharp.ipynb          # .NET C# - port pédagogique ; traces LeanDojo/REPL citées, filtres et formatage recalculés localement
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb # Python kernel (WSL venv leandojo-v2) - LeanDojo-v2 : DynamicDatabase + serveur RPC Pantograph
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb # .NET C# - port pédagogique ; traces LeanDojo/Pantograph citées, agrégats recalculés localement
 ├── Lean-11-TorchLean-Lean.ipynb         # Lean4 kernel - NN verification
