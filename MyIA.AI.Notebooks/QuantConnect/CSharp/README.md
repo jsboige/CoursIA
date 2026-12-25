@@ -76,6 +76,6 @@ Dans le carnet sur les tests historiques, modifiez le nombre de variantes en con
 
 ## Ressources
 
-- Les fiches du registre `scripts/notebook_tools/twin_pairs.d/` documentent le niveau de parité et les différences connues entre les langages : [valorisation des dérivés](../../../scripts/notebook_tools/twin_pairs.d/qc-06b-valorisation-derives.yaml) et [validité des backtests](../../../scripts/notebook_tools/twin_pairs.d/qc-12b-validite-backtests.yaml).
+- Les fiches du registre `scripts/notebook_tools/twin_pairs.d/` documentent le niveau de parité et les différences connues entre les langages : [valorisation des dérivés](../../../scripts/notebook_tools/twin_pairs.d/QuantConnect/qc-06b-valorisation-derives.yaml) et [validité des backtests](../../../scripts/notebook_tools/twin_pairs.d/QuantConnect/qc-12b-validite-backtests.yaml).
 - Le jumeau Python se lit d'abord : la version C# reprend son contrat et ses mesures. Outre le langage, elle n'ajoute que ce qui se lit dans une source citée, notamment le seuil de référence du moteur dans QC-12b.
 - [Poursuivre vers les contrats à terme et le marché des changes](../Python/QC-Py-07-Futures-Forex-Python.ipynb) après l'étude des options.
