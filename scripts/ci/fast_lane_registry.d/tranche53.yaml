@@ -13,3 +13,37 @@ guards:
     warn_rc:
       -
         2
+  -
+    # Le DISCOURS DE PARITE des carnets portes : le carnet ne parle ni de son
+    # propre controle de conformite, ni d'un numero de cellule de sa source
+    # (motif reintroduit par un port C#, CoursIA#30919). L'organe mesure l'ARBRE,
+    # dans les DEUX directions (Rust et C#) : le harnais nb_coder ne le mesurait
+    # que sur les carnets que le tapis produit (`jsboige-mcp-servers`, PR #2425).
+    #
+    # CONSULTATIF d'abord, comme la porte C# du harnais
+    # (`CSHARP_HYGIENE_BLOCKING = False`, PR `jsboige-mcp-servers` #2425) : la
+    # regle n'a jamais ete appliquee a l'arbre, qui porte **1710 constats sur
+    # les 1005 ports**, repartis sur 450 carnets (mesure du 24/12 sur
+    # `origin/main` 3471a4f24e, organe en rc 1, 0 erreur). Un garde bloquant
+    # rougirait toute PR qui touche un de ces carnets, et corriger une phrase
+    # dans une cellule de code impose la re-execution du carnet (C.2). Passer
+    # la porte en bloquant tient a deux lignes : `blocking` ci-dessous, puis la
+    # regeneration du temoin
+    # (`FAST_LANE_REGEN_SNAPSHOT=1 python -m pytest scripts/tests/test_fast_lane_registry_data.py`).
+    #
+    # Le verdict est borne au diff (argv `--diff {base_ref}...HEAD`, comme la
+    # porte voisine) : une PR qui touche un port le mesure avec son jumeau
+    # Python, une PR qui touche un jumeau mesure ses ports. rc 2 = l'organe n'a
+    # PU mesurer (carnet illisible, diff illisible) : neutre (`warn_rc`), jamais
+    # un echec -- un instrument qui n'a pas mesure ne peut pas rougir une PR.
+    name: "Twin parity talk (Rust and CSharp twins, advisory)"
+    argv: ["python", "scripts/notebook_tools/check_twin_parity_talk.py", "--diff", "{base_ref}...HEAD"]
+    source: "native"
+    paths: ["MyIA.AI.Notebooks/**/*-Rust.ipynb", "MyIA.AI.Notebooks/**/*-CSharp.ipynb", "MyIA.AI.Notebooks/**/*-Python.ipynb", "scripts/notebook_tools/check_twin_parity_talk.py", "scripts/notebook_tools/tests/test_check_twin_parity_talk.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        2

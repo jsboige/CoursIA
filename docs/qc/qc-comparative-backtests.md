@@ -1,10 +1,11 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # QC Comparative Backtests — Strategy Catalog
 
 **Issue** : See #1630
 **Generated** : 2026-06-04 (automated catalog, pending live backtests)
 **Updated** : 2026-06-11 — +3 baselines (MeanReversion v5.2 IBKR, AdaptiveAssetAllocation, PairsTrading). MeanReversion promoted Tier 2 → Tier 1 (0.29 → 0.81). AAA promoted Tier 4 → Tier 1 (untested → 0.509).
+**Updated** : 2026-12-24 — rang 62 (`ETF-Pairs`) : les valeurs publiées (-0,71) ne correspondaient à aucun code ; mesuré QC Cloud 2015-01-01 → 2024-12-31 sur le code livré (dispatch du modèle alpha corrigé, run `a8a6c9656af8fcde2c52026261f89562`) : Sharpe -0,568 / CAGR -0,900 % / MaxDD 14,3 % / gain net -8,65 % / PSR 0,000 %. Le contre-exemple reste un contre-exemple, mais pour la bonne raison : la règle écrite s'exécute et perd de l'argent. See #34379 / #34461.
 **Updated** : 2026-10-22 — rang 17 vérifié post-#2801 et dégradé historique (0.69 → 0.467, re-run natif MCP qc-mcp) ; rang 31b dédoublonné avec le rang 31 (re-exécution native : runtime error). See #21852.
 **Post-#2801 verification** : 2026-06-14 — campaign started. The remediation #2801 (brokerage
 model on 52 strategies via Lot 1 #2812, real fees via Lot 2 #2823/#2864, fixed end-dates via
@@ -26,6 +27,8 @@ pre-remediation catalog values and need re-backtest before comparative conclusio
 | **Type** | `IND` = indicator, `ML` = machine learning, `DL` = deep learning, `RL` = reinforcement learning, `RISK` = risk-parity/vol-targeting, `OPT` = options, `COMP` = composite/multi-alpha |
 | **Class** | Asset class |
 | **Status** | `robuste` = Sharpe > 0.5, backtested; `historique` = Sharpe 0-0.5; `exploratoire` = negative Sharpe; `untested` = no backtest yet |
+
+**Fenêtres de mesure** : les valeurs de ce tableau n'ont pas toutes été mesurées sur la même période. La **période commune** du document est **2018-01-01 → 2024-12-31** (US equities/multi-asset) et **2020-01-01 → 2024-12-31** (crypto), voir « Methodology » en tête de document ; les lignes marquées `✓post-#2801` ont été re-mesurées par le #2801, la plupart sur la période commune, les autres sur leur fenêtre d'origine — par exemple la fenêtre catalogue d'un an, la fenêtre 2015-2024 des re-mesures de dix ans, ou la fenêtre 2018-2025 de la section « #1630 Aligned Baselines » (la section #1630 mesure jusqu'à 2025-12-31, sauf deux lignes à 2018-2024). **La fenêtre est écrite en clair dans la colonne *Status*** quand elle diffère de la période commune : c'est là qu'il faut la lire. Une ligne dont la fenêtre diffère **ne compare pas terme à terme** avec les lignes alignées : comparer un Sharpe de dix ans à un Sharpe de la période commune compare deux recours, pas deux stratégies.
 
 ***
 
@@ -273,7 +276,7 @@ Negative Sharpe — either failed strategies or market conditions unfavorable.
 | 59 | TrendFilteredMeanReversion | IND | Equities (SPY) | -0.02 | — | exploratoire |
 | 60 | ForexCarry | IND | FX | -1.11 | -0.5 | exploratoire |
 | 61 | PairsTrading | STAT | Equities | -0.36 | — | exploratoire |
-| 62 | ETF-Pairs | STAT | ETF | -0.71 | — | exploratoire |
+| 62 | ETF-Pairs | STAT | Equities (10 constituants de l'ETF IYM) | -0.568 | -0.9 | exploratoire — mesuré QC Cloud **2015-01-01 → 2024-12-31** (fenêtre de dix ans), hors de la période commune **2018-01-01 → 2024-12-31** : valeurs non comparables terme à terme avec les lignes alignées du #1630 |
 
 ***
 

@@ -935,6 +935,90 @@ fn aic_grille_reelle_controlee_par_la_solution_unique() {
     }
 }
 
+// Sue de Coq
+
+fn sdc_motif() -> State {
+    motif(
+        &[],
+        &[
+            ((0, 0), &[1, 2, 3]),
+            ((0, 1), &[2, 3, 4]),
+            ((0, 5), &[1, 2]),
+            ((1, 1), &[3, 4]),
+        ],
+    )
+}
+
+#[test]
+fn sue_de_coq_elimine_ligne_et_bloc() {
+    let mut state = sdc_motif();
+    let step = state.sue_de_coq().expect("motif attendu");
+    assert_eq!(
+        step.premises,
+        "intersection (0,0) (0,1) = [1, 2, 3, 4], ligne (0,5) = [1, 2], bloc (1,1) = [3, 4]"
+    );
+    let mut expected = Vec::new();
+    for c in [3, 4, 6, 7, 8] {
+        for v in [1, 2] {
+            expected.push((0, c, v));
+        }
+    }
+    for r in 1..=2 {
+        for c in 0..3 {
+            if (r, c) != (1, 1) {
+                for v in [3, 4] {
+                    expected.push((r, c, v));
+                }
+            }
+        }
+    }
+    for v in 1..=4 {
+        expected.push((0, 2, v));
+    }
+    expected.sort_unstable();
+    assert_eq!(step.eliminations, expected);
+    assert_eq!(state.candidates[0][5], mask(&[1, 2]));
+    assert_eq!(state.candidates[1][1], mask(&[3, 4]));
+}
+
+#[test]
+fn sue_de_coq_motifs_rompus_ne_modifient_rien() {
+    for (r, c, values) in [
+        (1, 1, &[1, 4][..]),
+        (1, 1, &[3, 7]),
+        (0, 5, &[7, 8]),
+        (0, 1, &[1, 2, 3]),
+    ] {
+        let mut state = sdc_motif();
+        state.candidates[r][c] = mask(values);
+        silent(state, State::sue_de_coq);
+    }
+}
+
+#[test]
+fn sue_de_coq_top95_rang_30_verifie_et_rejoue() {
+    let puzzle = include_str!("../../../Puzzles/Sudoku_top95.txt")
+        .lines()
+        .nth(30)
+        .unwrap();
+    let trace = inference_trace::Trace::solve(puzzle).unwrap();
+    let steps: Vec<_> = trace
+        .steps
+        .iter()
+        .filter(|s| s.rule == "sue_de_coq")
+        .collect();
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].premises, "intersection (6,0) (7,0) (8,0) = [2, 4, 5, 6, 8, 9], colonne (4,0) = [5, 9], bloc (7,1) (8,2) = [4, 6, 8]");
+    assert_eq!(steps[0].eliminations, vec![(8, 1, 4), (8, 1, 6)]);
+    assert!(trace.stalled && !trace.solved);
+    assert!(inference_trace::verify_trace(&trace).unwrap().accepted);
+    inference_trace::replay_trace(&trace).unwrap();
+    let mut prematurely_stalled = trace.clone();
+    assert_eq!(prematurely_stalled.steps.pop().unwrap().rule, "sue_de_coq");
+    let error = inference_trace::replay_trace(&prematurely_stalled).unwrap_err();
+    assert!(error.reason.contains("sue_de_coq"), "{error}");
+}
+
 // ALS-XZ
 
 /// A = (0,0) (0,1) = {1,2,5}, B = (4,0) (4,4) = {1,5,7}. Le 1 est restreint

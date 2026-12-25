@@ -17,7 +17,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | Chap. | Titre (4e) | Série porteuse | Organe exécutant | Notebooks |
 |---|---|---|---|---:|
 | 1 | Introduction | — | — (chapitre de cadrage, pas d'organe par nature) | — |
-| 2 | Intelligent Agents | `ML/DataScienceWithAgents/07-Orchestration-d-Agents` | Google ADK (Agent Development Kit), p. ex. `OA-08-ADK-Introduction-Python` | 101 |
+| 2 | Intelligent Agents | `ML/OrchestrationAgents` | Google ADK (Agent Development Kit), p. ex. `OA-08-ADK-Introduction-Python` | 101 |
 | 3 | Solving Problems by Searching | `Search/Part1-Foundations` | A*, heuristiques (implémentations C#/Python + `Search/MetaGeneticSharp`) | 156 (série Search entière) |
 | 4 | Search in Complex Environments | `Search/Part4-Metaheuristics` | métaheuristiques, algos évolutionnaires (`MetaGeneticSharp`, sous-module) | idem |
 | 5 | Adversarial Search and Games | `GameTheory` | OpenSpiel (`pyspiel`), minimax/CFR/MCTS + miroirs C# | 109 |
@@ -40,7 +40,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 22 | Reinforcement Learning | `RL` · `QuantConnect/projects` (ML-Training-Pipeline) | PPO/Decision Transformer/LSTM du pipeline QC (multi-seed, DM) | 36+220 |
 | 23 | Natural Language Processing | `NLP` | n-grammes, CRF, PCFG/CYK (`01`–`05`) | 5 |
 | 24 | Deep Learning for NLP | `GenAI/Texte` · `GenAI/Integrations-DotNet` · `GenAI/RAG-et-Memoire-Semantique` | Semantic Kernel (`Microsoft.SemanticKernel`), vLLM/Qwen locaux, function calling, RAG | 41 |
-| 25 | Computer Vision | `ML/DataScienceWithAgents/04-Vision` · `GenAI/Image` · `GenAI/Video` | classifieurs vision (04-Vision), génération ComfyUI/Qwen-VL | 101 (série) + 24 |
+| 25 | Computer Vision | `ML/Vision` · `GenAI/Image` · `GenAI/Video` | classifieurs vision (`ML/Vision`), génération ComfyUI/Qwen-VL | 101 (série) + 24 |
 | 26 | Robotics | **aucun** | — | 0 |
 | 27 | Philosophy, Ethics, and Safety of AI | `GenAI/Security` (`Control`, `Oversight`) + [singapore-consensus-self-audit.md](singapore-consensus-self-audit.md) | wargames d'oversight (`Oversight-Scaling-Laws-Wargames-Python`), statistiques d'escalade — l'audit Singapore est un document, pas un exécutant | 6 |
 | 28 | The Future of AI | **aucun** | — (chapitre prospectif, pas d'organe attendu) | 0 |
@@ -86,10 +86,14 @@ Le motif commun : chaque gate rend **visible** une classe de dégradation (perte
 # Citations AIMA (mesuré : 56 au 2026-10-02)
 grep -rlE "Modern Approach|Russell.{0,30}Norvig" MyIA.AI.Notebooks --include="*.ipynb" | wc -l
 
-# Comptes par série (colonnes « Notebooks » de la carte, exclus _archive/ et .lake/)
+# Comptes par série (colonnes « Notebooks » de la carte, exclus _archive/ et .lake/ ;
+# depuis l'éclatement #17417, l'ex-DataScienceWithAgents compte par sous-série,
+# le hub résiduel ne portant plus que les chapitres 02/03 reportés)
 for d in Search Sudoku SymbolicAI/Planners SymbolicAI/Lean SymbolicAI/Tweety \
          SymbolicAI/SemanticWeb SymbolicAI/SMT SymbolicAI/ArgumentAnalysis \
-         Probas ML/ML.Net ML/DataScienceWithAgents NLP RL GameTheory IIT \
+         Probas ML/ML.Net ML/PythonDonnees ML/Vision ML/AgentsDonnees \
+         ML/OrchestrationAgents ML/DataScienceWithAgents \
+         NLP RL GameTheory IIT \
          GenAI/Texte GenAI/Image GenAI/Security QuantConnect Complexity; do
   printf '%4d  %s\n' $(find "MyIA.AI.Notebooks/$d" -name "*.ipynb" \
     -not -path "*_archive*" -not -path "*.lake*" | wc -l) "$d"

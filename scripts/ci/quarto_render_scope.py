@@ -198,6 +198,12 @@ CI_MACHINERY = (
     # `mode=full (scripts/ci/quarto_navigation.py changed (pre-processing
     # script))`, twice in a row, cut at 60 min.
     "scripts/ci/quarto_navigation.py",
+    # The resource sync (#31958): it copies added/modified non-render files
+    # into the cached _site after a render, it never changes how a document
+    # renders. Its `scripts/ci/quarto_` prefix would otherwise force a full
+    # render -- measured on this PR: code 137 at page ~300 of 3 941.
+    "scripts/ci/quarto_sync_resources.py",
+    "scripts/tests/test_quarto_sync_resources.py",
     # The navigation scope (#29497): this module decides WHICH documents a
     # navigation delta renders -- it never changes HOW a document renders, so
     # a scoped render exercises it exactly as a full one would. It would
@@ -212,6 +218,14 @@ CI_MACHINERY = (
 # `*.qmd` glob, README.md literally) and both are landing pages, i.e. the pages
 # with the most inbound links to break.
 SMOKE_DOCUMENTS = ("index.qmd", "README.md")
+
+# The prerequisite map (#27556): docs/curriculum/prerequis.qmd is GENERATED
+# from docs/curriculum/taxonomy/*.json before the scope is decided, so a
+# taxonomy-only delta would otherwise fall through to `empty` and publish
+# the stale page. A taxonomy JSON change therefore pulls the generated
+# page into the render scope.
+TAXONOMY_PREFIX = "docs/curriculum/taxonomy/"
+PREREQ_PAGE = "docs/curriculum/prerequis.qmd"
 
 _ENTRY_RE = re.compile(r'^\s*-\s*"(?P<path>[^"]+)"\s*$')
 _RENDER_KEY_RE = re.compile(r"^\s{2}render:\s*$")
@@ -689,10 +703,14 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
 
     smoke = False
     nav_changed = False
+    taxonomy_changed = False
     for row in rows:
         status, path = row[0], row[1]
         old_path = row[2] if len(row) > 2 else ""
         score = row[3] if len(row) > 3 else ""
+        if path.startswith(TAXONOMY_PREFIX) and path.endswith(".json"):
+            taxonomy_changed = True
+            continue  # data for the generated prerequisite map, not a document
         if path in CI_MACHINERY:
             smoke = True
             continue  # exempt: changes the check, never a document's rendering
@@ -743,6 +761,15 @@ def decide(rows: list[tuple[str, ...]], entries: list[str],
             return "full", [], "navigation changed and nothing renderable was selected"
         return "scoped", files, ("navigation delta: %d smoke document(s) + %d navigation target(s)"
                                  % (len(smoke_docs), len(extra) - len(smoke_docs)))
+
+    if taxonomy_changed:
+        # The generated prerequisite map was rebuilt from the new taxonomy
+        # before this decision; it must be rendered, or the published page
+        # stays stale while the check reports success.
+        if not covered(PREREQ_PAGE):
+            return "full", [], "taxonomy changed but %s is not in the render list" % PREREQ_PAGE
+        files = _dedup(files + [PREREQ_PAGE])
+        return "scoped", files, "taxonomy changed: prerequisite map %s" % PREREQ_PAGE
 
     if smoke and not files:
         # The machinery changed and no document did. Rendering nothing would

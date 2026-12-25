@@ -4033,7 +4033,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb,
 3. **The shape of the eval curve** — it is still descending at the end of the run: five epochs have not exhausted the dataset, but the slope is slowing; this is the classic trade-off that early stopping (stop when the eval ceases to descend) formalizes.
 
 **Written verdict**: at 205 training examples (31.8 min on an 8 GB GPU, VRAM ~1.45 GB), the disjoint eval loss descending from 1.34 to 0.38 demonstrates a generalization — a real one — of the formulation -> fact mapping. What the old configuration (20 examples) produced — a descending loss + gibberish generations — was not this signal: it was format memorization without substance. The difference comes from the dataset's **formulation diversity**, not from training duration.",,,,,,,15235e01a4685842,16afd8472991e508,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,3fc218c8,markdown,fr,333bfaeb74b09bb7,"# FT-05 : Fusion et Routage de Modèles -- Combiner les Expertises
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,3fc218c8,markdown,fr,043701a0cc33e48b,"# FT-05 : Fusion et Routage de Modèles -- Combiner les Expertises
 **Navigation** : [Index](README.md) | [<< 04 — RLHF/DPO](FT-04-RLHF-DPO-Python.ipynb) | [06 — Vision-langage >>](FT-06-Vision-Language-LoRA-Python.ipynb)
 
 **Version anglaise** : [FT-05 — Fusion et routage (en)](FT-05-ModelMerging-Routing-Python_en.ipynb)
@@ -4073,7 +4073,7 @@ hyperparamètre ou d'implémenter une variante.
 plus petit (pré-requis complet en tête de notebook).
 
 **Coût-bénéfice** : le notebook est committé avec ses sorties produites par une
-**GPU 8 Go** (`NVIDIA GeForce RTX 3070 Laptop GPU, 8.6 GB VRAM`, cf. cellule #1).
+**GPU 8 Go** (`NVIDIA GeForce RTX 4060 Laptop GPU, 8.6 GB VRAM`, cf. cellule #1).
 Le coût réel porte sur le fine-tuning des adaptateurs (FT-02/03/04) ; le **merge**
 des task vectors est une addition vectorielle homogène (~3.1M params) qui tient
 sur le portatif de la sortie committée — ni serveur ni GPU dédiée.
@@ -4118,11 +4118,11 @@ hyperparameter or implement a variant.
 model (full prerequisites at the top of the notebook).
 
 **Cost-benefit**: this notebook is committed with outputs produced
-on an **8 GB GPU** (`NVIDIA GeForce RTX 3070 Laptop GPU, 8.6 GB
+on an **8 GB GPU** (`NVIDIA GeForce RTX 4060 Laptop GPU, 8.6 GB
 VRAM`, cf. cell #1). The real cost sits in fine-tuning the adapters
 (FT-02/03/04); the **merge** of the task vectors is a homogeneous
 vector addition (~3.1M params) that fits on the laptop of the
-committed output — no server or dedicated GPU needed.",,,,,,,333bfaeb74b09bb7,bf2554105e05c5ec,,,,,,,,,,,,,,
+committed output — no server or dedicated GPU needed.",,,,,,,043701a0cc33e48b,c5fa9dcbe7cafc70,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,7975df42,markdown,fr,eb041477c7e67436,"## 1. Pourquoi fusionner des modèles ?
 
 Après avoir fine-tuné plusieurs adaptateurs LoRA spécialisés (FT-02 →
@@ -4327,7 +4327,7 @@ subtraction).
 - `θ_base + τ_A − projection(τ_B, τ_A)` ≈ subtracting the cooking signal (negation).
 
 It is this algebra that underlies sections §3-§5.",,,,,,,a41002922747f2ee,5cf9fd6ee3d5247f,,,,,,,a41002922747f2ee,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,595ecced,markdown,fr,9f37725e6d5552c0,"### Interpretation : Task Vectors
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,595ecced,markdown,fr,660c68c3a65a1fe2,"### Interpretation : Task Vectors
 
 **Sortie obtenue** : Les normes et statistiques des poids LoRA pour chaque adaptateur.
 
@@ -4356,7 +4356,7 @@ aléatoirement).
 
 **Implication pour la fusion** : le signal appris est faible et
 homogène — rien ne privilégie une couche plutôt qu'une autre pour la
-fusion. La cosine similarity mesurée (0.0006) montre des task vectors
+fusion. La cosine similarity mesurée (0.0011) montre des task vectors
 quasi orthogonaux : deux compétences indépendantes, condition
 favorable au merge. **TIES** (§5) résout les conflits entre task
 vectors qui modifient les mêmes poids dans des directions opposées.
@@ -4385,7 +4385,7 @@ epochs, no per-layer profile stands out: this minimal fine-tuning
 produced no localizable specialization. The only visible gap
 separates the two LoRA matrices themselves: lora_B (zero-initialized,
 therefore entirely learned) remains small next to lora_A (randomly
-initialized).",,,,,,,9f37725e6d5552c0,c32af34e7f034899,,,,,,,9f37725e6d5552c0,,,,,,,
+initialized).",,,,,,,660c68c3a65a1fe2,c32af34e7f034899,,,,,,,660c68c3a65a1fe2,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,93cfbebe,markdown,fr,74da23dee462f28f,"## 3. Interpolation Linéaire (LERP)
 
 La méthode la plus simple : **moyenne pondérée** des task vectors.
@@ -4812,7 +4812,7 @@ saved for the forward pass).
 **Simplified implementation**: cell #26 uses the base model's mean
 embeddings as features for the classifier. It is a lightweight
 proxy (not a production classifier).",,,,,,,befb6f2add5931b9,cf6e4c0e60f0e943,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,75aa5a19,markdown,fr,425601cc5a39bfcb,"### Interpretation : Routeur — et l'arbitrage contre la baseline
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,75aa5a19,markdown,fr,bfb4de93eb14fb64,"### Interpretation : Routeur — et l'arbitrage contre la baseline
 
 L'arbitrage leave-one-out parle par lui-même : **routeur appris 13/14 (92,9 %) vs
 centroïde trivial 12/14 (85,7 %)** — le classifieur entraîné apporte **+7,1 points
@@ -4827,8 +4827,8 @@ classifieur — un vrai cas d'usage où le routing appris creuse l'écart exige 
 domaines qui se *chevauchent* dans l'espace d'embeddings et des dizaines à
 centaines de requêtes. Gardez ce réflexe d'audit pour toute démo de classifieur :
 **toujours exiger la baseline triviale et l'évaluation hors échantillon** — ici,
-sans elle, le notebook affichait 92,9 % (le score in-sample du commit précédent
-était 100 %) sans qu'aucun lecteur puisse dire si un centroïde aurait suffi.
+sans elle, le notebook n'afficherait que le score in-sample, 100 %, et aucun lecteur
+ne pourrait dire si un centroïde aurait suffi.
 ","### Interpretation: Router — and the arbitration against the baseline
 
 The leave-one-out arbitration speaks for itself: **learned router 13/14 (92.9 %) vs
@@ -4843,12 +4843,11 @@ expert selection) far more than the classifier's superiority — a real use case
 where learned routing opens a gap requires domains that *overlap* in embedding
 space and tens to hundreds of queries. Keep this audit reflex for any classifier
 demo: **always demand the trivial baseline and out-of-sample evaluation** — here,
-without it, the notebook displayed 92.9 % (the previous commit's in-sample score
-was 100 %) without any reader being able to tell whether a centroid would have
-sufficed.",,,,,,,425601cc5a39bfcb,a4edad480b3317b8,,,,,,,425601cc5a39bfcb,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,bf51c29a,markdown,fr,3173fda3dfbc2b26,"### Comparaison : Merging vs Routing
+without it, the notebook would only show the in-sample score, 100 %, and no reader
+could tell whether a centroid would have sufficed.",,,,,,,bfb4de93eb14fb64,dc60d9075ab6a78d,,,,,,,bfb4de93eb14fb64,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,bf51c29a,markdown,fr,cca2fecac87c97b4,"### Comparaison : Merging vs Routing
 
-Les cinq approches des sections 3 à 6 sont implémentées ; comparons-les sur les
+Les quatre approches des sections 3 à 6 sont implémentées ; comparons-les sur les
 critères qui décident en production — ce qu'elles coûtent, ce qu'elles préservent
 et ce qu'elles laissent faire évoluer.
 
@@ -4902,7 +4901,7 @@ Rien dans ce carnet ne classe les trois merges entre eux : c'est un choix de
 littérature, à revalider sur un benchmark avec perplexité.
 ","### Comparison: Merging vs Routing
 
-All five approaches of sections 3 to 6 are implemented; let us compare them on
+All four approaches of sections 3 to 6 are implemented; let us compare them on
 the criteria that decide in production — what they cost, what they preserve and
 what they let you change later.
 
@@ -4953,7 +4952,7 @@ the domains, not the number of experts:**
 
 Nothing in this notebook ranks the three merges against each other: that is a
 literature choice, to be revalidated on a benchmark with perplexity.
-",,,,,,,3173fda3dfbc2b26,f23092be77e1e421,,,,,,,3173fda3dfbc2b26,,,,,,,
+",,,,,,,cca2fecac87c97b4,3985335e0d7e3384,,,,,,,cca2fecac87c97b4,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,095833db,markdown,fr,671380ffe72bc3ea,"### Interpretation : Comparaison finale
 
 **Résultats attendus (hypothèses qualitatives — aucun classement mesuré, cf. Hypothèse à tester ci-dessous)** :
