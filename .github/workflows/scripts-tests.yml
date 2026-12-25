@@ -203,6 +203,8 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
       # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
@@ -1086,6 +1088,8 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
