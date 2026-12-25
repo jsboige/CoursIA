@@ -857,15 +857,18 @@ def _is_pure_fence(cell: dict) -> bool:
 
 # #34563 : ce qu'une barre de navigation peut porter en plus de ses liens. La
 # liste est CLOSE : tout autre mot fait de la cellule une prose, qui compte.
+# Le `(?<!!)` ecarte les images `![...](...)`, qui ne sont pas des liens.
 _MD_LINK_RE = re.compile(
-    r"\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)"
+    r"(?<!!)\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)"
 )
 # Le carnet courant, nomme sans lien dans sa propre barre : `**02 (ce
 # notebook)**`, `**LINEAR-02**`, et le nom de serie `**Serie GenAI Texte**`.
+# Un nom de serie est fait de mots a majuscule : une phrase en gras qui
+# commence par « Serie » porte des mots en minuscules et reste une lecture.
 _NAV_SELF_LABEL_RE = re.compile(
     r"\*\*[^*|]{0,40}\(ce (?:notebook|carnet)\)\*\*"
     r"|\*\*[A-Z][A-Z0-9]*-\d+[a-z]?\*\*"
-    r"|\*\*(?:Sous-)?[Ss][eé]rie [^*|]{1,40}\*\*"
+    r"|\*\*(?:Sous-)?[Ss][eé]rie(?: (?:[A-ZÀ-Ý.][\w.+#-]*|/)){0,4}(?: ?:)?\*\*"
 )
 _NAV_WORDS_RE = re.compile(
     r"\b(?:navigation|notebook|carnet|sommaire|index|accueil|retour|au|"

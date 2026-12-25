@@ -207,6 +207,16 @@ def test_detect_added_readings_exempte_la_transition_d_etape():
 
 # --- #34563 : une barre de navigation n'est pas une lecture ------------------
 
+# Barre reelle (SC-23-Cross-Chain-Python, cellule 29). Elle depasse les 80
+# caracteres au-dela desquels une cellule sans titre compte apres un exercice.
+BARRE_LONGUE = (
+    "***\n\n[<< Solana & Anchor]"
+    "(../05-Alternative-Chains/SC-22-Solana-Anchor-Python.ipynb) | "
+    "[Testnet Deploy >>](SC-24-Testnet-Deploy-Python.ipynb) | "
+    "[jumeau Rust](SC-23-Cross-Chain-Rust.ipynb) | "
+    "[jumeau C#](SC-23-Cross-Chain-CSharp.ipynb)"
+)
+
 # Formes relevees sur le corpus.
 BARRES = [
     "[Retour au sommaire](README.md)",
@@ -219,6 +229,7 @@ BARRES = [
     "***\n\n**Série GenAI Texte** | Précédent : [A](a.ipynb) | Suivant : [C](c.ipynb)",
     "**Retour** : [Série (mise en oeuvre)](README.md)",
     "<hr>\n\n[Sommaire](README.md) | [Suite (partie 2)](suite_(v2).ipynb)",
+    BARRE_LONGUE,
 ]
 
 # Une phrase, meme courte et suivie d'un lien, reste une lecture.
@@ -228,6 +239,10 @@ PHRASES_AVEC_LIEN = [
     "**Navigation** : [A](a.ipynb)\n\nLe solveur converge en trois pas.",
     "***\n\n[A](a.ipynb) montre le meme ecart.",
     "Retour du solveur : voir [A](a.ipynb)",
+    # Une phrase en gras qui commence par « Serie » n'est pas un nom de serie.
+    "**Série de tirages : la moyenne converge** [A](a.ipynb)",
+    # Une image n'est pas un lien de navigation.
+    "![Le solveur plafonne apres trois pas](courbe.png)",
 ]
 
 
@@ -263,8 +278,11 @@ def test_une_barre_ajoutee_devant_un_code_n_est_pas_signalee():
 
 
 def test_une_barre_ajoutee_apres_un_exercice_n_est_pas_signalee():
+    """La barre depasse 80 caracteres : sans l'exemption elle serait une
+    EXERCISE_READING."""
+    assert len(BARRE_LONGUE) > 80
     base = nb(md("## Titre\n"))
-    tete = nb(md("## Titre\n"), stub(), md(BARRES[1]))
+    tete = nb(md("## Titre\n"), stub(), md(BARRE_LONGUE))
     assert srd.detect_added_readings(tete, base) == []
 
 
