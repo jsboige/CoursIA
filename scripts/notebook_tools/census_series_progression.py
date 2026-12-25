@@ -178,7 +178,7 @@ def all_ipynb(repo: Path) -> list[str]:
 # avance entre deux appels re-mesure, un repo stable ne paie le passage
 # qu'une fois.
 
-_Entry = namedtuple("_Entry", ["sha", "date", "subject", "status", "old"])
+_Entry = namedtuple("_Entry", ["sha", "date", "subject", "status", "old", "seq"])
 
 
 class _History:
@@ -193,7 +193,10 @@ class _History:
     def load(self) -> None:
         out = _git(self.repo, "-c", "core.quotePath=false", "log", "-M",
                    "--name-status", "--format=COMMIT%x09%H%x09%cI%x09%s")
-        for block in out.split("COMMIT\t")[1:]:
+        # `seq` : numero du bloc dans `git log` (0 = HEAD, croissant vers
+        # l'ancien) — c'est l'ordre total des commits, distinct de la date,
+        # et c'est ce qui borne un segment d'ancien nom au renommage.
+        for seq, block in enumerate(out.split("COMMIT\t")[1:]):
             lines = block.splitlines()
             if not lines:
                 continue
@@ -205,22 +208,33 @@ class _History:
                 parts = line.split("\t")
                 if len(parts) == 3 and parts[0][0] in "RC":
                     self.by_path[parts[2]].append(
-                        _Entry(sha, date, subject, parts[0], parts[1]))
+                        _Entry(sha, date, subject, parts[0], parts[1], seq))
                 elif len(parts) == 2 and parts[0][0] in "AMD":
                     self.by_path[parts[1]].append(
-                        _Entry(sha, date, subject, parts[0], None))
+                        _Entry(sha, date, subject, parts[0], None, seq))
         self.loaded = True
 
     def history_for(self, path: str) -> list[_Entry]:
-        """Entrées du carnet, du plus récent au plus ancien, renames suivis."""
+        """Entrées du carnet, du plus récent au plus ancien, renames suivis.
+
+        Un segment d'ancien nom est borné au commit de renommage : après un
+        `R`, seules les entrées plus anciennes que ce commit (`seq` supérieur)
+        sont retenues. Sans la borne, un nom réutilisé après le renommage
+        (nouveau carnet au même chemin) prêterait ses modifications au
+        carnet suivi et ferait avancer `last_content_commit` à tort.
+        """
         out: list[_Entry] = []
         name = path.replace("\\", "/")
         seen: set[str] = set()
+        borne = -1  # seq du dernier rename suivi : retenir seq > borne
         while name and name not in seen:
             seen.add(name)
             for entry in self.by_path.get(name, []):
+                if entry.seq <= borne:
+                    continue
                 out.append(entry)
                 if entry.status.startswith("R") and entry.old:
+                    borne = entry.seq
                     name = entry.old
                     break
             else:
@@ -248,13 +262,26 @@ def _history(repo: Path) -> _History:
 def rename_origin(repo: Path, path: str) -> str | None:
     """Chemin d'origine d'un carnet rename (le plus ancien `from` de la chaine).
 
+    Changement de sens par rapport a l'ancienne implementation (fournée 2,
+    #32982) : `git log --follow` rendait le nom precedent immediat, ce qui
+    ne suffisait pas pour les chaînes de renommages multiples (954 carnets
+    au moins deux renommages sur `main`). La fonction rend desormais le
+    premier `from` de la chaîne, c'est-à-dire le chemin sous lequel le
+    carnet a été créé. Les consommateurs, via `find_capstones` : `origin_path`
+    decide `nee_d_une_descente` (renommage hors du chemin principal) et
+    `origin_number` (numero porté par le nom d'origine). Pour un carnet
+    renommé une seule fois, les deux sémantiques coïncident ; pour une
+    chaîne de deux renommages ou plus, l'origine remonte jusqu'au nom de
+    création.
+
     Un `git log --follow --diff-filter=R` par carnet coutait 16 s en moyenne
     sur le depot reel (mesure 2026-12-25 : 239,9 s pour 15 carnets) ; le
     passage unique de `_history` le remplace. Le passage global calcule les
     renames sur tout l'arbre : `history_for` ne visite que les lignes dont la
     **destination** est le carnet interroge, ce qui preserve le garde-fou
     d'origine — un carnet cree en place ne doit pas heriter l'origine d'un
-    voisin renomme dans le meme commit.
+    voisin renomme dans le meme commit. Les copies (`C`) ne sont jamais
+    suivies : une copie n'est pas un renommage et ne rend pas d'origine.
     """
     origin: str | None = None
     for entry in _history(repo).history_for(path):

@@ -74,7 +74,7 @@ import sys
 # garde les effets (lecture, écriture, parcours du dépôt, ligne de commande).
 if __package__:
     try:
-        from ..probe_banner_detect import (
+        from ..probe_banner_detect import (  # noqa: E402 -- re-export des noms historiques
             BANNER_SIGNATURES,
             PROBE_SIGNATURES,
             DISCOVERY_VARIANT_SIGNATURES,
@@ -91,24 +91,14 @@ if __package__:
         )
     except ImportError:  # racine environnement. : notebook_tools sur sys.path
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        from probe_banner_detect import (
-            BANNER_SIGNATURES,
-            PROBE_SIGNATURES,
-            DISCOVERY_VARIANT_SIGNATURES,
-            VARIANTS,
-            _drop_empty_envelopes,
-            _find_text_html_list_bounds,
-            _is_single_div_block,
-            _json_array_bodies,
-            _json_top_level_spans,
-            has_banner,
-            has_discovery_variant,
-            is_empty_envelope,
-            variant_steps,
-        )
+        _repli_absolu = True
+    else:
+        _repli_absolu = False
 else:  # invocation en script (`python scripts/notebook_tools/environnement/strip_probe_banner.py`, hook pre-commit)
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from probe_banner_detect import (
+    _repli_absolu = True
+if _repli_absolu:
+    from probe_banner_detect import (  # noqa: E402 -- re-export des noms historiques
         BANNER_SIGNATURES,
         PROBE_SIGNATURES,
         DISCOVERY_VARIANT_SIGNATURES,
@@ -775,7 +765,7 @@ def main():
             print("[%s] %s  (%s%s)" % (tag, rel, detail, ", %d banner fixed" % fixed))
             if defects_left:
                 print("    [hint] %d defect(s) remain: "
-                      "python scripts/notebook_tools/strip_probe_banner.py "
+                      "python scripts/notebook_tools/environnement/strip_probe_banner.py "
                       "--variant both --apply %s" % (defects_left, rel))
             if not ok:
                 skipped.append(rel)

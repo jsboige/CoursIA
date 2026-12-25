@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -532,3 +533,63 @@ def test_rename_de_voisin_dans_le_meme_commit_ne_leaque_pas(tmp_path: Path) -> N
     _commit_at(repo, "double rename", "2026-01-02T12:00:00+00:00")
     assert mod.rename_origin(repo, "nouveau-a.ipynb") == "ancien-a.ipynb"
     assert mod.rename_origin(repo, "nouveau-b.ipynb") == "ancien-b.ipynb"
+
+
+def test_nom_reutilise_apres_rename_ne_fait_pas_avancer_la_date_de_contenu(
+        tmp_path: Path) -> None:
+    """Un ancien nom recree apres le rename ne doit pas prêter ses
+    modifications au carnet suivi : l'historique du segment d'ancien nom
+    est borne au commit de renommage."""
+    repo = tmp_path / "reutilisation"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+
+    def write(source: str) -> None:
+        (repo / "ancien.ipynb").write_text(
+            json.dumps({"cells": [{"cell_type": "code", "source": [source]}]}))
+
+    write("print(1)")
+    _commit_at(repo, "creation", "2026-01-01T12:00:00+00:00")
+    write("print(2)")
+    _commit_at(repo, "une lecon", "2026-01-02T12:00:00+00:00")
+    _git(repo, "mv", "ancien.ipynb", "nouveau.ipynb")
+    _commit_at(repo, "renommage", "2026-01-03T12:00:00+00:00")
+    # Nouveau carnet, meme ancien chemin, contenu different.
+    write("print(99)")
+    _commit_at(repo, "creation d un nouveau carnet au vieux chemin",
+               "2026-01-04T12:00:00+00:00")
+    write("print(100)")
+    _commit_at(repo, "modification du nouveau carnet",
+               "2026-01-05T12:00:00+00:00")
+    assert last_content_commit(repo, "nouveau.ipynb").startswith("2026-01-02T12:00:00")
+
+
+def test_copie_ne_rend_pas_d_origine_et_ne_prete_pas_l_historique(
+        tmp_path: Path) -> None:
+    """Une copie n'est pas un renommage : pas d'origine, et les
+    modifications ulterieures de la source ne font pas avancer la date
+    de contenu de la copie."""
+    import census_series_progression as mod
+
+    repo = tmp_path / "copie"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+
+    def write(name: str, source: str) -> None:
+        (repo / name).write_text(
+            json.dumps({"cells": [{"cell_type": "code", "source": [source]}]}))
+
+    write("source.ipynb", "print(1)")
+    _commit_at(repo, "creation", "2026-01-01T12:00:00+00:00")
+    shutil.copyfile(repo / "source.ipynb", repo / "copie.ipynb")
+    _commit_at(repo, "copie", "2026-01-02T12:00:00+00:00")
+    write("source.ipynb", "print(2)")
+    _commit_at(repo, "modification de la source", "2026-01-03T12:00:00+00:00")
+    write("copie.ipynb", "print(3)")
+    _commit_at(repo, "modification de la copie", "2026-01-04T12:00:00+00:00")
+    assert mod.rename_origin(repo, "copie.ipynb") is None
+    assert last_content_commit(repo, "copie.ipynb").startswith("2026-01-04T12:00:00")
