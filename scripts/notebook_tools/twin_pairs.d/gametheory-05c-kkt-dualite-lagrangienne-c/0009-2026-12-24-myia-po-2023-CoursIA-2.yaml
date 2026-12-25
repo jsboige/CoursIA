@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 97a04dadf2a5c762c8e5df65397ed476304c5bf9
+csharp_sha: ac9ca6677f266493ec070d31e1631bbe04068200
+content_python_sha: 227116c7ddfbf9591f4734ffc74a410d5209f1486664093f31fcff1cacfe00d1
+content_csharp_sha: b3f5f37e677e803523bba820cfdf080883098ef34e3fa8e3b18e7ffb609b0a78
+rust_sha: b730735a720e722d9626c71671075fb3aae0bb66
+content_rust_sha: 54f8b8a5d0caa91236d46ceb93f0a11310b1ca10ad01909bb96760028ed5a5b3
+reason: 'strip probeAddresses 9 carnets C#, #34317'
+audit_kind: manual

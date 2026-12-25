@@ -28,8 +28,13 @@ INVARIANTS
   I2  carnets : seules les cellules markdown changent. Apres reecriture, les
       cellules de code (source et sorties) sont comparees a l'original ; un
       carnet dont une cellule de code changerait est refuse et liste.
-  I3  fichiers generes (catalogue, `_quarto.yml`) et fixtures de test : exclus.
-      `_quarto.yml` se regenere par `scripts/ci/regen_quarto_render.py`.
+  I3  fichiers generes (catalogue, `_quarto.yml`) et fichiers qui citent le
+      chemin a dessein : exclus. Un test, un ledger ou un document historique
+      (`docs/reference/*-detail.md`) nomme le chemin deplace comme donnee ou
+      comme trace : le reecrire transformerait l'assertion ou l'histoire
+      (#34585). Le plan les liste : un test peut aussi OUVRIR le fichier
+      deplace, et ce cas-la se corrige a la main. `_quarto.yml` se regenere par
+      `scripts/ci/regen_quarto_render.py`.
   I4  dry-run par defaut ; `--apply` fait le `git mv` (index : renommages purs)
       puis ecrit les reecritures dans l'arbre de travail, NON indexees. Deux
       commits en sortent naturellement : `git commit` (renommages seuls), puis
@@ -76,7 +81,28 @@ EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
 })
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_PREFIXES = (
+    "scripts/tests/fixtures/",
+    # Tests : le chemin nomme est une donnee ou une assertion, pas un
+    # consommateur du deplacement (#34585).
+    "scripts/tests/",
+    "scripts/notebook_tools/tests/",
+    # Ledgers : le journal enregistre ce qui s'est passe, il ne suit pas.
+    "docs/ledgers/",
+)
+
+
+def is_excluded(path: str) -> bool:
+    """Fichier jamais reecrit : genere, test, ledger ou document historique.
+
+    Les `docs/reference/*-detail.md` deportent le detail d'une decision ou
+    d'un incident : ils citent l'ancien chemin comme trace (#34585), alors
+    que les documents vivants de `docs/reference/` continuent de consommer
+    le chemin et suivent le deplacement.
+    """
+    if path in EXCLUDED_FILES or path.startswith(EXCLUDED_PREFIXES):
+        return True
+    return path.startswith("docs/reference/") and path.endswith("-detail.md")
 
 #: Un fichier qui se declare genere dans ses premieres lignes n'est pas edite :
 #: il est liste pour etre regenere par son organe (sinon sa garde de fraicheur
@@ -312,6 +338,8 @@ class Plan:
     rewrites: dict[str, tuple[str, str, int]] = field(default_factory=dict)
     refused: list[str] = field(default_factory=list)
     generated: list[str] = field(default_factory=list)
+    #: Fichiers exclus qui nomment le chemin deplace : laisses en place, a relire.
+    cited: list[str] = field(default_factory=list)
 
 
 def build_plan(repo: Path, src: str, dst: str) -> Plan:
@@ -321,7 +349,7 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         if under(p, src):
             plan.moves.append((p, transport(p, src, dst)))
     for p in files:
-        if p in EXCLUDED_FILES or p.startswith(EXCLUDED_PREFIXES):
+        if p in EXCLUDED_FILES:
             continue
         if Path(p).suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -336,6 +364,9 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         new_path = transport(p, src, dst)
         out, n = rewrite_text(raw, p, new_path, src, dst)
         if n == 0 or out == raw:
+            continue
+        if is_excluded(p):
+            plan.cited.append(p)
             continue
         if GENERATED_MARK_RE.search(raw[:GENERATED_HEAD]):
             plan.generated.append(p)
@@ -383,6 +414,11 @@ def report(plan: Plan, src: str, dst: str) -> None:
         print(f"== fichiers generes NON edites, a regenerer par leur organe : "
               f"{len(plan.generated)}")
         for p in plan.generated:
+            print(f"   {p}")
+    if plan.cited:
+        print(f"== citations laissees en place (test, registre, historique), "
+              f"a relire : {len(plan.cited)}")
+        for p in plan.cited:
             print(f"   {p}")
     if plan.refused:
         print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "
