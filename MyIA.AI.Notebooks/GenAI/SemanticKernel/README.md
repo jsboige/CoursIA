@@ -63,7 +63,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 ### Autour de 08 — MCP
 
-Ces carnets approfondissent le palier 08 (MCP) sans être des étapes requises. Le carnet 08 branche un serveur MCP **local** via le transport `stdio` ; le carnet 08a consomme un serveur MCP **public distant** via le transport **Streamable HTTP** — branché à la session Jupyter par le réseau dans ce carnet — sur le serveur data.gouv.fr, sans clé API.
+Ces carnets approfondissent le palier 08 (MCP) sans être des étapes requises. Le carnet 08 branche un serveur MCP **local** via le transport `stdio` ; le carnet 08a consomme un serveur MCP **public distant** via le transport **Streamable HTTP** — le seul qui traverse un Jupyter sous Windows — sur le serveur data.gouv.fr, sans clé API.
 
 | Notebook | Apport | Prérequis | Durée |
 |----------|--------|-----------|-------|

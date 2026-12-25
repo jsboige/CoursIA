@@ -39,7 +39,7 @@ L’heure de départ est relevée juste avant l’appel. Le filtre admet deux se
 
 ### Préparer le tableau de bord
 
-Sur un poste de développement isolé, prévoyez le SDK .NET 10 (10.0.110 ou ultérieur dans cette série) et la CLI Aspire. Si nécessaire, installez cette dernière avec `dotnet tool install --global aspire.cli`. Vérifiez les options de votre version avec `aspire dashboard run --help`.
+Sur un poste de développement isolé, prévoyez le SDK .NET 10 (10.0.110 ou ultérieur dans cette série) et la CLI Aspire. Si nécessaire, installez cette dernière avec `dotnet tool install --global aspire.cli` : elle fournit la commande `aspire`, et l’ancienne « charge de travail » (workload) Aspire est dépréciée sous .NET 10. Vérifiez les options de votre version avec `aspire dashboard run --help`.
 
 La configuration suivante ouvre le tableau de bord et son API **sans authentification**. Réservez-la à la boucle locale, sans publication de port ni tunnel. Travaillez sur des données fictives. Les diagnostics sensibles sont activés dans le carnet. Le filtrage de ce qu’il imprime à l’écran ne limite pas les données transmises par l’exportateur.
 
@@ -72,7 +72,9 @@ Pour explorer le mode orchestré séparément, depuis `aspire-otel/`, lancez la 
 aspire run --apphost SkOtel.AppHost/apphost.cs
 ```
 
-Le [programme](SkOtel.AppHost/apphost.cs) utilise `Aspire.AppHost.Sdk` 13.4.6 et n’ajoute aucune ressource. Comparez les [profils de lancement](SkOtel.AppHost/apphost.run.json) aux adresses et conditions d’accès annoncées par la CLI. Celle-ci peut gérer elle-même l’authentification OTLP. Le client Python de l’exercice envoie ses traces sans clé OTLP et suppose que l’API de lecture est accessible sur 18888.
+Le [programme](SkOtel.AppHost/apphost.cs) est une application *file-based* .NET 10 : un seul fichier, sans projet, dont la directive `#:sdk` charge `Aspire.AppHost.Sdk` 13.4.6 et, par lui, le paquet `Aspire.Hosting.AppHost` 13.4.6. Il n’ajoute aucune ressource. Son seul rôle est d’exposer au démarrage le tableau de bord et un point de collecte OTLP (`http://localhost:4317` en gRPC, `4318` en HTTP).
+
+Comparez les [profils de lancement](SkOtel.AppHost/apphost.run.json) aux adresses et conditions d’accès annoncées par la CLI. Dans ce mode géré par la CLI (*CLI-managed*), le point de collecte OTLP est automatiquement protégé par une clé d’API et les variables `ASPIRE_DASHBOARD_OTLP_*` sont ignorées. Cela convient aux ressources .NET de l’AppHost, pas à un client Python externe qui n’a reçu aucune clé. Le client Python de l’exercice envoie ses traces sans clé OTLP et suppose que l’API de lecture est accessible sur 18888 : pour le carnet, gardez le tableau de bord autonome.
 
 ## Pour aller plus loin — Recherche
 
@@ -83,3 +85,5 @@ Démarrez un noyau neuf avec le tableau de bord arrêté. Prévoyez ce que vous 
 - Le [carnet 03 sur les agents](../SemanticKernel-03-Agents-Python.ipynb) fournit un autre exemple de chaîne d’invocations.
 - La [documentation OpenTelemetry sur les traces](https://opentelemetry.io/docs/concepts/signals/traces/) relie les spans entre eux.
 - Les [considérations de sécurité du tableau de bord](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/security-considerations) détaillent les protections à prévoir hors de cette démonstration locale.
+- L’issue [#10474](https://github.com/jsboige/CoursIA/issues/10474) porte ce grain, la section 6 du carnet 04. Elle décrit ici sa forme de parité la plus forte : un outil .NET, le tableau de bord Aspire, rend service à une chaîne Python sans que celle-ci change de langage. La frontière est le protocole OTLP.
+- L’Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473) porte la série *The Unexpected AI Stack: C#/.NET* dont ce dossier fait partie.
