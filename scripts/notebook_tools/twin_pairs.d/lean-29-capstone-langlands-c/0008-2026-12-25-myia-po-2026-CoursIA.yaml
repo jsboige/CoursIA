@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 293e78f11d2823c0bf2a8def1b0dc984e93b7f79
+csharp_sha: ea4980e7eef1ecaea69c4c72ca7ae3b1f5e38151
+content_python_sha: fce69293983faf972b13f760c527611f2444ea069f977005ccd367ccc2c53166
+content_csharp_sha: 8fac37e3f5b2a0f87466ed93710ae84e6aafcb354283e975d9175e2afe9d9821
+reason: 'Deplacement de la sous-serie Grothendieck (SymbolicAI/Lean/Grothendieck ->
+  SciencesCalcul/Mathematiques/Grothendieck, #29533) : liens croises des cellules
+  markdown renommes des deux cotes ; memes lignes de source de chaque cote, la seule
+  difference etant le lien vers le jumeau dans la Navigation. GROTH-03 : les deux
+  carnets re-executes (18 cellules code, 0 erreur ; meme etat du lac : CategoryAndSites
+  252 lignes, total 5829). Ecarts d''alignement de structure mesures identiques a
+  main (pre-existants, inchanges).'
+audit_kind: manual
