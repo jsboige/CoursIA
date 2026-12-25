@@ -464,6 +464,8 @@ Le dossier [Metajeux/](Metajeux/README.md) descend des extensions 18-20c de la r
 
 **Descentes vers d'autres séries** : des extensions nées ici ont rejoint leur série d'organe — [ReglesDeDecision-01b](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) (ex-04f, théories de la décision, série Probas), [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) (ex-15d, décomposition de Möbius, sous-série SocialChoice) et [GOL-08 / GOL-09](../SymbolicAI/Lean/JeuDeLaVie/README.md) (ex-20d/20e, sous-série GOL de la série Lean, réorg #20204).
 
+**Le numéro 21** : aucun carnet, aucun descendant. Le parcours principal s'arrête au 17 ; les numéros 18 à 20 sont descendus ci-dessus, et 22, 23, 18c et 06i sont des extensions restées en racine. Le 21 est un numéro laissé vacant — ni carnet prévu à écrire, ni numérotation à resserrer (pas de permutation, décision #15615) ; il ne correspond à aucun artefact de la série.
+
 ### Extensions restées en racine
 
 Leur numéro nu reste un héritage de leur livraison, pas une étape du parcours. Leur gradation passe désormais par les blocs « Prérequis » et les liens de navigation — sans permutation ni renommage de fichiers (décision du coordinateur, #15615) ; les tranches posent ces blocs carnet par carnet (18c et 11f par cette passe).
