@@ -1,0 +1,2644 @@
+- name: "Search-04 LocalSearch"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Rust.ipynb
+  measures:
+    - id: c01_l01
+      description: "Environnement pret."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m)^.*?(Environnement\\ pret\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(?m)^.*?(Environnement\\ pret\\.)\\s*$"
+          transform: "text"
+    - id: c03_l01
+      description: "Obstacles de la recherche locale :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^.*?(Obstacles\\ de\\ la\\ recherche\\ locale\\ :)\\s*$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^.*?(Obstacles\\ de\\ la\\ recherche\\ locale\\ :)\\s*$"
+          transform: "text"
+    - id: c03_l02
+      description: "- Optima locaux : sommets sous-optimaux ou l'algorithme peut rester coince"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Optima\\ locaux\\ :\\ sommets\\ sous\\-optimaux\\ ou\\ l'algorithme\\ peut\\ rester\\ coince)\\s*$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Optima\\ locaux\\ :\\ sommets\\ sous\\-optimaux\\ ou\\ l'algorithme\\ peut\\ rester\\ coince)\\s*$"
+          transform: "text"
+    - id: c03_l03
+      description: "- Plateaux : regions plates sans gradient pour guider la recherche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Plateaux\\ :\\ regions\\ plates\\ sans\\ gradient\\ pour\\ guider\\ la\\ recherche)\\s*$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Plateaux\\ :\\ regions\\ plates\\ sans\\ gradient\\ pour\\ guider\\ la\\ recherche)\\s*$"
+          transform: "text"
+    - id: c03_l04
+      description: "- Cretes : zones etroites difficiles a naviguer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Cretes\\ :\\ zones\\ etroites\\ difficiles\\ a\\ naviguer)\\s*$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^.*?(\\ \\ \\-\\ Cretes\\ :\\ zones\\ etroites\\ difficiles\\ a\\ naviguer)\\s*$"
+          transform: "text"
+    - id: c06_l01
+      description: "Hill Climbing - Steepest Ascent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ \\-\\ Steepest\\ Ascent)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ \\-\\ Steepest\\ Ascent)\\s*$"
+          transform: "text"
+    - id: c06_l02
+      description: "=================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(==================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(==================================================)\\s*$"
+          transform: "text"
+    - id: c06_l03
+      description: "Depart x=2.0 : arrivee x=2.80, f(x)=2.489"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(Depart\\ x=2\\.0\\ :\\ arrivee\\ x=2\\.80,\\ f\\(x\\)=2\\.489)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(Depart\\ x=2\\.0\\ :\\ arrivee\\ x=2\\.80,\\ f\\(x\\)=2\\.489)\\s*$"
+          transform: "text"
+    - id: c06_l04
+      description: "-> 9 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(\\ \\ \\->\\ 9\\ etapes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(\\ \\ \\->\\ 9\\ etapes)\\s*$"
+          transform: "text"
+    - id: c06_l05
+      description: "Depart x=7.0 : arrivee x=8.40, f(x)=6.257"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(Depart\\ x=7\\.0\\ :\\ arrivee\\ x=8\\.40,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(Depart\\ x=7\\.0\\ :\\ arrivee\\ x=8\\.40,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+    - id: c06_l06
+      description: "-> 15 etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(\\ \\ \\->\\ 15\\ etapes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(\\ \\ \\->\\ 15\\ etapes)\\s*$"
+          transform: "text"
+    - id: c06_l07
+      description: "Difference : le depart determine le resultat !"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?(Difference\\ :\\ le\\ depart\\ determine\\ le\\ resultat\\ !)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?(Difference\\ :\\ le\\ depart\\ determine\\ le\\ resultat\\ !)\\s*$"
+          transform: "text"
+    - id: c11_l01
+      description: "Random-Restart Hill Climbing (20 redemarrages)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(Random\\-Restart\\ Hill\\ Climbing\\ \\(20\\ redemarrages\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(Random\\-Restart\\ Hill\\ Climbing\\ \\(20\\ redemarrages\\))\\s*$"
+          transform: "text"
+    - id: c11_l02
+      description: "======================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+    - id: c11_l03
+      description: "Meilleur resultat : x=8.406, f(x)=6.257"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(Meilleur\\ resultat\\ :\\ x=8\\.406,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(Meilleur\\ resultat\\ :\\ x=8\\.406,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+    - id: c11_l04
+      description: "Details par run :"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(Details\\ par\\ run\\ :)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(Details\\ par\\ run\\ :)\\s*$"
+          transform: "text"
+    - id: c11_l05
+      description: "Run   Depart     Arrivee    f(x)       Etapes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(Run\\ \\ \\ Depart\\ \\ \\ \\ \\ Arrivee\\ \\ \\ \\ f\\(x\\)\\ \\ \\ \\ \\ \\ \\ Etapes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(Run\\ \\ \\ Depart\\ \\ \\ \\ \\ Arrivee\\ \\ \\ \\ f\\(x\\)\\ \\ \\ \\ \\ \\ \\ Etapes)\\s*$"
+          transform: "text"
+    - id: c11_l06
+      description: "-------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c11_l07
+      description: "1     5.673      8.373      6.255      28"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ 5\\.673\\ \\ \\ \\ \\ \\ 8\\.373\\ \\ \\ \\ \\ \\ 6\\.255\\ \\ \\ \\ \\ \\ 28)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ 5\\.673\\ \\ \\ \\ \\ \\ 8\\.373\\ \\ \\ \\ \\ \\ 6\\.255\\ \\ \\ \\ \\ \\ 28)\\s*$"
+          transform: "text"
+    - id: c11_l08
+      description: "2     -1.700     -2.800     2.489      12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\-1\\.700\\ \\ \\ \\ \\ \\-2\\.800\\ \\ \\ \\ \\ 2\\.489\\ \\ \\ \\ \\ \\ 12)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\-1\\.700\\ \\ \\ \\ \\ \\-2\\.800\\ \\ \\ \\ \\ 2\\.489\\ \\ \\ \\ \\ \\ 12)\\s*$"
+          transform: "text"
+    - id: c11_l09
+      description: "3     1.300      0.000      2.000      14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ 1\\.300\\ \\ \\ \\ \\ \\ 0\\.000\\ \\ \\ \\ \\ \\ 2\\.000\\ \\ \\ \\ \\ \\ 14)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ 1\\.300\\ \\ \\ \\ \\ \\ 0\\.000\\ \\ \\ \\ \\ \\ 2\\.000\\ \\ \\ \\ \\ \\ 14)\\s*$"
+          transform: "text"
+    - id: c11_l10
+      description: "4     0.679      -0.021     1.999      8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ 0\\.679\\ \\ \\ \\ \\ \\ \\-0\\.021\\ \\ \\ \\ \\ 1\\.999\\ \\ \\ \\ \\ \\ 8)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ 0\\.679\\ \\ \\ \\ \\ \\ \\-0\\.021\\ \\ \\ \\ \\ 1\\.999\\ \\ \\ \\ \\ \\ 8)\\s*$"
+          transform: "text"
+    - id: c11_l11
+      description: "5     6.838      8.438      6.256      17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ 6\\.838\\ \\ \\ \\ \\ \\ 8\\.438\\ \\ \\ \\ \\ \\ 6\\.256\\ \\ \\ \\ \\ \\ 17)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ 6\\.838\\ \\ \\ \\ \\ \\ 8\\.438\\ \\ \\ \\ \\ \\ 6\\.256\\ \\ \\ \\ \\ \\ 17)\\s*$"
+          transform: "text"
+    - id: c11_l12
+      description: "6     6.120      8.420      6.257      24       <-- best"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ 6\\.120\\ \\ \\ \\ \\ \\ 8\\.420\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ 6\\.120\\ \\ \\ \\ \\ \\ 8\\.420\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 24\\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+    - id: c11_l13
+      description: "7     8.706      8.406      6.257      4        <-- best"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ 8\\.706\\ \\ \\ \\ \\ \\ 8\\.406\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ 8\\.706\\ \\ \\ \\ \\ \\ 8\\.406\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+    - id: c11_l14
+      description: "8     -0.957     0.043      1.994      11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\-0\\.957\\ \\ \\ \\ \\ 0\\.043\\ \\ \\ \\ \\ \\ 1\\.994\\ \\ \\ \\ \\ \\ 11)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\-0\\.957\\ \\ \\ \\ \\ 0\\.043\\ \\ \\ \\ \\ \\ 1\\.994\\ \\ \\ \\ \\ \\ 11)\\s*$"
+          transform: "text"
+    - id: c11_l15
+      description: "9     3.063      2.863      2.485      3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ 3\\.063\\ \\ \\ \\ \\ \\ 2\\.863\\ \\ \\ \\ \\ \\ 2\\.485\\ \\ \\ \\ \\ \\ 3)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ 3\\.063\\ \\ \\ \\ \\ \\ 2\\.863\\ \\ \\ \\ \\ \\ 2\\.485\\ \\ \\ \\ \\ \\ 3)\\s*$"
+          transform: "text"
+    - id: c11_l16
+      description: "10    -1.642     -2.842     2.490      13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\-1\\.642\\ \\ \\ \\ \\ \\-2\\.842\\ \\ \\ \\ \\ 2\\.490\\ \\ \\ \\ \\ \\ 13)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\-1\\.642\\ \\ \\ \\ \\ \\-2\\.842\\ \\ \\ \\ \\ 2\\.490\\ \\ \\ \\ \\ \\ 13)\\s*$"
+          transform: "text"
+    - id: c11_l17
+      description: "11    0.624      0.024      1.998      7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ 0\\.624\\ \\ \\ \\ \\ \\ 0\\.024\\ \\ \\ \\ \\ \\ 1\\.998\\ \\ \\ \\ \\ \\ 7)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ 0\\.624\\ \\ \\ \\ \\ \\ 0\\.024\\ \\ \\ \\ \\ \\ 1\\.998\\ \\ \\ \\ \\ \\ 7)\\s*$"
+          transform: "text"
+    - id: c11_l18
+      description: "12    4.064      2.864      2.484      13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ 4\\.064\\ \\ \\ \\ \\ \\ 2\\.864\\ \\ \\ \\ \\ \\ 2\\.484\\ \\ \\ \\ \\ \\ 13)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ 4\\.064\\ \\ \\ \\ \\ \\ 2\\.864\\ \\ \\ \\ \\ \\ 2\\.484\\ \\ \\ \\ \\ \\ 13)\\s*$"
+          transform: "text"
+    - id: c11_l19
+      description: "13    -1.682     -2.782     2.483      12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\-1\\.682\\ \\ \\ \\ \\ \\-2\\.782\\ \\ \\ \\ \\ 2\\.483\\ \\ \\ \\ \\ \\ 12)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\-1\\.682\\ \\ \\ \\ \\ \\-2\\.782\\ \\ \\ \\ \\ 2\\.483\\ \\ \\ \\ \\ \\ 12)\\s*$"
+          transform: "text"
+    - id: c11_l20
+      description: "14    0.386      -0.014     1.999      5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ 0\\.386\\ \\ \\ \\ \\ \\ \\-0\\.014\\ \\ \\ \\ \\ 1\\.999\\ \\ \\ \\ \\ \\ 5)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ 0\\.386\\ \\ \\ \\ \\ \\ \\-0\\.014\\ \\ \\ \\ \\ 1\\.999\\ \\ \\ \\ \\ \\ 5)\\s*$"
+          transform: "text"
+    - id: c11_l21
+      description: "15    5.799      8.399      6.257      27       <-- best"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ 5\\.799\\ \\ \\ \\ \\ \\ 8\\.399\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 27\\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ 5\\.799\\ \\ \\ \\ \\ \\ 8\\.399\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 27\\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+    - id: c11_l22
+      description: "16    4.539      2.839      2.491      18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ 4\\.539\\ \\ \\ \\ \\ \\ 2\\.839\\ \\ \\ \\ \\ \\ 2\\.491\\ \\ \\ \\ \\ \\ 18)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ 4\\.539\\ \\ \\ \\ \\ \\ 2\\.839\\ \\ \\ \\ \\ \\ 2\\.491\\ \\ \\ \\ \\ \\ 18)\\s*$"
+          transform: "text"
+    - id: c11_l23
+      description: "17    0.645      0.045      1.994      7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ 0\\.645\\ \\ \\ \\ \\ \\ 0\\.045\\ \\ \\ \\ \\ \\ 1\\.994\\ \\ \\ \\ \\ \\ 7)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ 0\\.645\\ \\ \\ \\ \\ \\ 0\\.045\\ \\ \\ \\ \\ \\ 1\\.994\\ \\ \\ \\ \\ \\ 7)\\s*$"
+          transform: "text"
+    - id: c11_l24
+      description: "18    5.071      8.371      6.254      34"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ 5\\.071\\ \\ \\ \\ \\ \\ 8\\.371\\ \\ \\ \\ \\ \\ 6\\.254\\ \\ \\ \\ \\ \\ 34)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ 5\\.071\\ \\ \\ \\ \\ \\ 8\\.371\\ \\ \\ \\ \\ \\ 6\\.254\\ \\ \\ \\ \\ \\ 34)\\s*$"
+          transform: "text"
+    - id: c11_l25
+      description: "19    7.713      8.413      6.257      8        <-- best"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ 7\\.713\\ \\ \\ \\ \\ \\ 8\\.413\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ 7\\.713\\ \\ \\ \\ \\ \\ 8\\.413\\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ <\\-\\-\\ best)\\s*$"
+          transform: "text"
+    - id: c11_l26
+      description: "20    -1.922     -2.822     2.492      10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\-1\\.922\\ \\ \\ \\ \\ \\-2\\.822\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ 10)\\s*$"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\-1\\.922\\ \\ \\ \\ \\ \\-2\\.822\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ 10)\\s*$"
+          transform: "text"
+    - id: c16_l01
+      description: "Optimum global mesure : x=8.4093, f(x)=6.2575"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(Optimum\\ global\\ mesure\\ :\\ x=8\\.4093,\\ f\\(x\\)=6\\.2575)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(Optimum\\ global\\ mesure\\ :\\ x=8\\.4093,\\ f\\(x\\)=6\\.2575)\\s*$"
+          transform: "text"
+    - id: c16_l02
+      description: "p, departs uniformes : 0.165  (1/p = 6.1 redemarrages)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(p,\\ departs\\ uniformes\\ :\\ 0\\.165\\ \\ \\(1/p\\ =\\ 6\\.1\\ redemarrages\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(p,\\ departs\\ uniformes\\ :\\ 0\\.165\\ \\ \\(1/p\\ =\\ 6\\.1\\ redemarrages\\))\\s*$"
+          transform: "text"
+    - id: c16_l03
+      description: "p, departs chauds    : 0.033  (1/p = 30.8 redemarrages)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(p,\\ departs\\ chauds\\ \\ \\ \\ :\\ 0\\.033\\ \\ \\(1/p\\ =\\ 30\\.8\\ redemarrages\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(p,\\ departs\\ chauds\\ \\ \\ \\ :\\ 0\\.033\\ \\ \\(1/p\\ =\\ 30\\.8\\ redemarrages\\))\\s*$"
+          transform: "text"
+    - id: c16_l04
+      description: "k | echec uniforme | (1-p_uni)^k | echec chaud | (1-p_chaud)^k"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ k\\ \\|\\ echec\\ uniforme\\ \\|\\ \\(1\\-p_uni\\)\\^k\\ \\|\\ echec\\ chaud\\ \\|\\ \\(1\\-p_chaud\\)\\^k)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ k\\ \\|\\ echec\\ uniforme\\ \\|\\ \\(1\\-p_uni\\)\\^k\\ \\|\\ echec\\ chaud\\ \\|\\ \\(1\\-p_chaud\\)\\^k)\\s*$"
+          transform: "text"
+    - id: c16_l05
+      description: "----------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c16_l06
+      description: "1 |          0.830 |       0.835 |       0.950 |         0.968"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ 1\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.830\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.835\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.950\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.968)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ 1\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.830\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.835\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.950\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.968)\\s*$"
+          transform: "text"
+    - id: c16_l07
+      description: "5 |          0.400 |       0.406 |       0.810 |         0.848"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ 5\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.400\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.406\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.810\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.848)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\ \\ 5\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.400\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.406\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.810\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.848)\\s*$"
+          transform: "text"
+    - id: c16_l08
+      description: "20 |          0.020 |       0.027 |       0.470 |         0.516"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\ 20\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.020\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.027\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.470\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.516)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\ 20\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.020\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.027\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.470\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.516)\\s*$"
+          transform: "text"
+    - id: c16_l09
+      description: "80 |          0.000 |       0.000 |       0.110 |         0.071"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(\\ 80\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.110\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.071)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(\\ 80\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.000\\ \\|\\ \\ \\ \\ \\ \\ \\ 0\\.110\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.071)\\s*$"
+          transform: "text"
+    - id: c16_l10
+      description: "k pour 99 % de succes, departs uniformes : 26"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(k\\ pour\\ 99\\ %\\ de\\ succes,\\ departs\\ uniformes\\ :\\ 26)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(k\\ pour\\ 99\\ %\\ de\\ succes,\\ departs\\ uniformes\\ :\\ 26)\\s*$"
+          transform: "text"
+    - id: c16_l11
+      description: "k pour 99 % de succes, departs chauds    : 140"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^.*?(k\\ pour\\ 99\\ %\\ de\\ succes,\\ departs\\ chauds\\ \\ \\ \\ :\\ 140)\\s*$"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^.*?(k\\ pour\\ 99\\ %\\ de\\ succes,\\ departs\\ chauds\\ \\ \\ \\ :\\ 140)\\s*$"
+          transform: "text"
+    - id: c19_l01
+      description: "Simulated Annealing (depart x=2.0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ \\(depart\\ x=2\\.0\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ \\(depart\\ x=2\\.0\\))\\s*$"
+          transform: "text"
+    - id: c19_l02
+      description: "============================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(=============================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(=============================================)\\s*$"
+          transform: "text"
+    - id: c19_l03
+      description: "Meilleur resultat : x=8.409, f(x)=6.257"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Meilleur\\ resultat\\ :\\ x=8\\.409,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Meilleur\\ resultat\\ :\\ x=8\\.409,\\ f\\(x\\)=6\\.257)\\s*$"
+          transform: "text"
+    - id: c19_l04
+      description: "Iterations         : 1001"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Iterations\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 1001)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Iterations\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 1001)\\s*$"
+          transform: "text"
+    - id: c19_l05
+      description: "Mouvements degradants acceptes : 423"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Mouvements\\ degradants\\ acceptes\\ :\\ 423)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Mouvements\\ degradants\\ acceptes\\ :\\ 423)\\s*$"
+          transform: "text"
+    - id: c19_l06
+      description: "Rappel Hill Climbing (meme depart) : x=2.800, f(x)=2.489"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Rappel\\ Hill\\ Climbing\\ \\(meme\\ depart\\)\\ :\\ x=2\\.800,\\ f\\(x\\)=2\\.489)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Rappel\\ Hill\\ Climbing\\ \\(meme\\ depart\\)\\ :\\ x=2\\.800,\\ f\\(x\\)=2\\.489)\\s*$"
+          transform: "text"
+    - id: c19_l07
+      description: "Amelioration SA vs HC : +3.768"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m)^.*?(Amelioration\\ SA\\ vs\\ HC\\ :\\ \\+3\\.768)\\s*$"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?m)^.*?(Amelioration\\ SA\\ vs\\ HC\\ :\\ \\+3\\.768)\\s*$"
+          transform: "text"
+    - id: c24_l01
+      description: "Comparaison des programmes de refroidissement"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(Comparaison\\ des\\ programmes\\ de\\ refroidissement)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(Comparaison\\ des\\ programmes\\ de\\ refroidissement)\\s*$"
+          transform: "text"
+    - id: c24_l02
+      description: "============================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(============================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(============================================================)\\s*$"
+          transform: "text"
+    - id: c24_l03
+      description: "Programme       Meilleur f(x)   Mouvements pires   x final"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(Programme\\ \\ \\ \\ \\ \\ \\ Meilleur\\ f\\(x\\)\\ \\ \\ Mouvements\\ pires\\ \\ \\ x\\ final)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(Programme\\ \\ \\ \\ \\ \\ \\ Meilleur\\ f\\(x\\)\\ \\ \\ Mouvements\\ pires\\ \\ \\ x\\ final)\\s*$"
+          transform: "text"
+    - id: c24_l04
+      description: "------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c24_l05
+      description: "linear          6.257           350                8.409"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(linear\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 350\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.409)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(linear\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.257\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 350\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.409)\\s*$"
+          transform: "text"
+    - id: c24_l06
+      description: "exponential     2.492           265                2.825"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(exponential\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 265\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.825)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(exponential\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 265\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.825)\\s*$"
+          transform: "text"
+    - id: c24_l07
+      description: "logarithmic     2.492           314                2.821"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^.*?(logarithmic\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 314\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.821)\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^.*?(logarithmic\\ \\ \\ \\ \\ 2\\.492\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 314\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.821)\\s*$"
+          transform: "text"
+    - id: c27_l01
+      description: "TSP a 6 villes - Simulated Annealing"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m)^.*?(TSP\\ a\\ 6\\ villes\\ \\-\\ Simulated\\ Annealing)\\s*$"
+          transform: "text"
+        rust:
+          cell: 27
+          pattern: "(?m)^.*?(TSP\\ a\\ 6\\ villes\\ \\-\\ Simulated\\ Annealing)\\s*$"
+          transform: "text"
+    - id: c27_l02
+      description: "============================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m)^.*?(=============================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 27
+          pattern: "(?m)^.*?(=============================================)\\s*$"
+          transform: "text"
+    - id: c27_l03
+      description: "Circuit optimal : F -> A -> E -> B -> C -> D -> F"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m)^.*?(Circuit\\ optimal\\ :\\ F\\ \\->\\ A\\ \\->\\ E\\ \\->\\ B\\ \\->\\ C\\ \\->\\ D\\ \\->\\ F)\\s*$"
+          transform: "text"
+        rust:
+          cell: 27
+          pattern: "(?m)^.*?(Circuit\\ optimal\\ :\\ F\\ \\->\\ A\\ \\->\\ E\\ \\->\\ B\\ \\->\\ C\\ \\->\\ D\\ \\->\\ F)\\s*$"
+          transform: "text"
+    - id: c27_l04
+      description: "Distance totale : 241.07"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m)^.*?(Distance\\ totale\\ :\\ 241\\.07)\\s*$"
+          transform: "text"
+        rust:
+          cell: 27
+          pattern: "(?m)^.*?(Distance\\ totale\\ :\\ 241\\.07)\\s*$"
+          transform: "text"
+    - id: c33_l01
+      description: "Etat aleatoire : [1, 0, 4, 3, 3, 2, 1, 1]"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^.*?(Etat\\ aleatoire\\ :\\ \\[1,\\ 0,\\ 4,\\ 3,\\ 3,\\ 2,\\ 1,\\ 1\\])\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^.*?(Etat\\ aleatoire\\ :\\ \\[1,\\ 0,\\ 4,\\ 3,\\ 3,\\ 2,\\ 1,\\ 1\\])\\s*$"
+          transform: "text"
+    - id: c33_l02
+      description: "Conflits : 10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?m)^.*?(Conflits\\ :\\ 10)\\s*$"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "(?m)^.*?(Conflits\\ :\\ 10)\\s*$"
+          transform: "text"
+    - id: c35_l01
+      description: "Hill Climbing sur 8-Reines (20 essais)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ sur\\ 8\\-Reines\\ \\(20\\ essais\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ sur\\ 8\\-Reines\\ \\(20\\ essais\\))\\s*$"
+          transform: "text"
+    - id: c35_l02
+      description: "======================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+    - id: c35_l03
+      description: "Essai    Conflits finaux    Iterations   Succes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(Essai\\ \\ \\ \\ Conflits\\ finaux\\ \\ \\ \\ Iterations\\ \\ \\ Succes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(Essai\\ \\ \\ \\ Conflits\\ finaux\\ \\ \\ \\ Iterations\\ \\ \\ Succes)\\s*$"
+          transform: "text"
+    - id: c35_l04
+      description: "-------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c35_l05
+      description: "1        1                  4            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l06
+      description: "2        0                  5            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c35_l07
+      description: "3        2                  2            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l08
+      description: "4        1                  2            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l09
+      description: "5        0                  4            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c35_l10
+      description: "6        1                  3            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l11
+      description: "7        2                  1            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l12
+      description: "8        1                  3            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l13
+      description: "9        1                  4            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l14
+      description: "10       2                  2            Non"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Non)\\s*$"
+          transform: "text"
+    - id: c35_l15
+      description: "-------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c35_l16
+      description: "Taux de succes : 2/20 (10%)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 2/20\\ \\(10%\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 2/20\\ \\(10%\\))\\s*$"
+          transform: "text"
+    - id: c35_l17
+      description: "Iterations moyennes : 3.1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m)^.*?(Iterations\\ moyennes\\ :\\ 3\\.1)\\s*$"
+          transform: "text"
+        rust:
+          cell: 35
+          pattern: "(?m)^.*?(Iterations\\ moyennes\\ :\\ 3\\.1)\\s*$"
+          transform: "text"
+    - id: c37_l01
+      description: "Tabu Search sur 8-Reines (20 essais, tenure=7)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(Tabu\\ Search\\ sur\\ 8\\-Reines\\ \\(20\\ essais,\\ tenure=7\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(Tabu\\ Search\\ sur\\ 8\\-Reines\\ \\(20\\ essais,\\ tenure=7\\))\\s*$"
+          transform: "text"
+    - id: c37_l02
+      description: "======================================================="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(=======================================================)\\s*$"
+          transform: "text"
+    - id: c37_l03
+      description: "Essai    Conflits finaux    Iterations   Succes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(Essai\\ \\ \\ \\ Conflits\\ finaux\\ \\ \\ \\ Iterations\\ \\ \\ Succes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(Essai\\ \\ \\ \\ Conflits\\ finaux\\ \\ \\ \\ Iterations\\ \\ \\ Succes)\\s*$"
+          transform: "text"
+    - id: c37_l04
+      description: "-------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c37_l05
+      description: "1        0                  8            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l06
+      description: "2        0                  5            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l07
+      description: "3        0                  84           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 84\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 84\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l08
+      description: "4        0                  4            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l09
+      description: "5        0                  4            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l10
+      description: "6        0                  30           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l11
+      description: "7        0                  4            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l12
+      description: "8        0                  7            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l13
+      description: "9        0                  11           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l14
+      description: "10       0                  4            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l15
+      description: "11       0                  13           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l16
+      description: "12       0                  5            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l17
+      description: "13       0                  10           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l18
+      description: "14       0                  9            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l19
+      description: "15       0                  13           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l20
+      description: "16       0                  9            Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l21
+      description: "17       0                  10           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l22
+      description: "18       0                  11           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l23
+      description: "19       0                  34           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 34\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 34\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l24
+      description: "20       0                  42           Oui"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Oui)\\s*$"
+          transform: "text"
+    - id: c37_l25
+      description: "-------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c37_l26
+      description: "Taux de succes : 20/20 (100%)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 20/20\\ \\(100%\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 20/20\\ \\(100%\\))\\s*$"
+          transform: "text"
+    - id: c37_l27
+      description: "Iterations moyennes : 15.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m)^.*?(Iterations\\ moyennes\\ :\\ 15\\.8)\\s*$"
+          transform: "text"
+        rust:
+          cell: 37
+          pattern: "(?m)^.*?(Iterations\\ moyennes\\ :\\ 15\\.8)\\s*$"
+          transform: "text"
+    - id: c39_l01
+      description: "Resultat final : 0 conflit(s) apres 10 iterations"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?m)^.*?(Resultat\\ final\\ :\\ 0\\ conflit\\(s\\)\\ apres\\ 10\\ iterations)\\s*$"
+          transform: "text"
+        rust:
+          cell: 39
+          pattern: "(?m)^.*?(Resultat\\ final\\ :\\ 0\\ conflit\\(s\\)\\ apres\\ 10\\ iterations)\\s*$"
+          transform: "text"
+    - id: c39_l02
+      description: "Solution trouvee : [3, 6, 2, 7, 1, 4, 0, 5]"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?m)^.*?(Solution\\ trouvee\\ :\\ \\[3,\\ 6,\\ 2,\\ 7,\\ 1,\\ 4,\\ 0,\\ 5\\])\\s*$"
+          transform: "text"
+        rust:
+          cell: 39
+          pattern: "(?m)^.*?(Solution\\ trouvee\\ :\\ \\[3,\\ 6,\\ 2,\\ 7,\\ 1,\\ 4,\\ 0,\\ 5\\])\\s*$"
+          transform: "text"
+    - id: c42_l01
+      description: "Simulated Annealing pour N-Reines defini."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ pour\\ N\\-Reines\\ defini\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ pour\\ N\\-Reines\\ defini\\.)\\s*$"
+          transform: "text"
+    - id: c44_l01
+      description: "Comparaison sur 20-Reines (30 essais par algorithme)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(Comparaison\\ sur\\ 20\\-Reines\\ \\(30\\ essais\\ par\\ algorithme\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(Comparaison\\ sur\\ 20\\-Reines\\ \\(30\\ essais\\ par\\ algorithme\\))\\s*$"
+          transform: "text"
+    - id: c44_l02
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+    - id: c44_l03
+      description: "---------------------------------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c44_l04
+      description: "Hill Climbing              0/30       0%         2.4             8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0/30\\ \\ \\ \\ \\ \\ \\ 0%\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(Hill\\ Climbing\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0/30\\ \\ \\ \\ \\ \\ \\ 0%\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c44_l05
+      description: "Simulated Annealing       25/30       83%        0.2             4269"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ \\ \\ \\ \\ \\ \\ 25/30\\ \\ \\ \\ \\ \\ \\ 83%\\ \\ \\ \\ \\ \\ \\ \\ 0\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4269)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(Simulated\\ Annealing\\ \\ \\ \\ \\ \\ \\ 25/30\\ \\ \\ \\ \\ \\ \\ 83%\\ \\ \\ \\ \\ \\ \\ \\ 0\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4269)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c44_l06
+      description: "Tabu Search               30/30       100%       0.0             30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(Tabu\\ Search\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30/30\\ \\ \\ \\ \\ \\ \\ 100%\\ \\ \\ \\ \\ \\ \\ 0\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(Tabu\\ Search\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30/30\\ \\ \\ \\ \\ \\ \\ 100%\\ \\ \\ \\ \\ \\ \\ 0\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 30)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c48_l01
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+    - id: c48_l02
+      description: "Benchmark sur 20-Reines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(\\ \\ Benchmark\\ sur\\ 20\\-Reines)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(\\ \\ Benchmark\\ sur\\ 20\\-Reines)\\s*$"
+          transform: "text"
+    - id: c48_l03
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+    - id: c48_l04
+      description: "Algorithme                Temps (ms)   Noeuds     Solution   Optimal"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(Algorithme\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Temps\\ \\(ms\\)\\ \\ \\ Noeuds\\ \\ \\ \\ \\ Solution\\ \\ \\ Optimal)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(Algorithme\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Temps\\ \\(ms\\)\\ \\ \\ Noeuds\\ \\ \\ \\ \\ Solution\\ \\ \\ Optimal)\\s*$"
+          transform: "text"
+    - id: c48_l05
+      description: "----------------------------------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c48_l09
+      description: "======================================================================"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^.*?(======================================================================)\\s*$"
+          transform: "text"
+    - id: c52_l01
+      description: "Run    Conflits   Redemarrages   Temps (ms)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(Run\\ \\ \\ \\ Conflits\\ \\ \\ Redemarrages\\ \\ \\ Temps\\ \\(ms\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(Run\\ \\ \\ \\ Conflits\\ \\ \\ Redemarrages\\ \\ \\ Temps\\ \\(ms\\))\\s*$"
+          transform: "text"
+    - id: c52_l02
+      description: "------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c52_l03
+      description: "1      0          7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(1\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l04
+      description: "2      0          8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(2\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l05
+      description: "3      0          14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(3\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l06
+      description: "4      0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(4\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l07
+      description: "5      0          0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(5\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l08
+      description: "6      0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(6\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l09
+      description: "7      0          12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 12)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(7\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 12)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l10
+      description: "8      0          8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(8\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l11
+      description: "9      0          6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(9\\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l12
+      description: "10     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(10\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l13
+      description: "11     0          7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(11\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l14
+      description: "12     0          0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(12\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l15
+      description: "13     0          4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(13\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l16
+      description: "14     0          7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(14\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l17
+      description: "15     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(15\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l18
+      description: "16     0          15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(16\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l19
+      description: "17     0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(17\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l20
+      description: "18     0          14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(18\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l21
+      description: "19     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(19\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l22
+      description: "20     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(20\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l23
+      description: "21     0          5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(21\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(21\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l24
+      description: "22     0          6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(22\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(22\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l25
+      description: "23     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(23\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(23\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l26
+      description: "24     0          33"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(24\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(24\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l27
+      description: "25     0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(25\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(25\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l28
+      description: "26     0          9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(26\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(26\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l29
+      description: "27     0          0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(27\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(27\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l30
+      description: "28     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(28\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(28\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l31
+      description: "29     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(29\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(29\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l32
+      description: "30     0          10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(30\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(30\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l33
+      description: "31     0          13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(31\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(31\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l34
+      description: "32     0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(32\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(32\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l35
+      description: "33     0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(33\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(33\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l36
+      description: "34     0          0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(34\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(34\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l37
+      description: "35     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(35\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(35\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l38
+      description: "36     0          3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(36\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(36\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l39
+      description: "37     0          7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(37\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(37\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l40
+      description: "38     0          0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(38\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(38\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l41
+      description: "39     0          13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(39\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(39\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l42
+      description: "40     0          8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(40\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(40\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l43
+      description: "41     0          11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(41\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(41\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l44
+      description: "42     0          17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(42\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(42\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l45
+      description: "43     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(43\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(43\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l46
+      description: "44     0          6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(44\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(44\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l47
+      description: "45     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(45\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(45\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l48
+      description: "46     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(46\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(46\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l49
+      description: "47     0          5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(47\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(47\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l50
+      description: "48     0          6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(48\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(48\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l51
+      description: "49     0          1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(49\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(49\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l52
+      description: "50     0          2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(50\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(50\\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l53
+      description: "------------------------------------------"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)\\s*$"
+          transform: "text"
+    - id: c52_l54
+      description: "Moy.   0.00       5.80"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(Moy\\.\\ \\ \\ 0\\.00\\ \\ \\ \\ \\ \\ \\ 5\\.80)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(Moy\\.\\ \\ \\ 0\\.00\\ \\ \\ \\ \\ \\ \\ 5\\.80)(?:\\s+\\d+(?:[.,]\\d+)?)?(?:\\s+(?:True|False))?\\s*$"
+          transform: "text"
+    - id: c52_l55
+      description: "Taux de succes : 50/50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 50/50)\\s*$"
+          transform: "text"
+        rust:
+          cell: 52
+          pattern: "(?m)^.*?(Taux\\ de\\ succes\\ :\\ 50/50)\\s*$"
+          transform: "text"
+    - id: c58_l01
+      description: "Exercice a completer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+        rust:
+          cell: 58
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+    - id: c60_l01
+      description: "Solution : [4, 1, 9, 17, 15, 3, 16, 19, 2, 6, 11, 14, 18, 5, 0, 8, 12, 7, 13, 10]"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 60
+          pattern: "(?m)^.*?(Solution\\ :\\ \\[4,\\ 1,\\ 9,\\ 17,\\ 15,\\ 3,\\ 16,\\ 19,\\ 2,\\ 6,\\ 11,\\ 14,\\ 18,\\ 5,\\ 0,\\ 8,\\ 12,\\ 7,\\ 13,\\ 10\\])\\s*$"
+          transform: "text"
+        rust:
+          cell: 60
+          pattern: "(?m)^.*?(Solution\\ :\\ \\[4,\\ 1,\\ 9,\\ 17,\\ 15,\\ 3,\\ 16,\\ 19,\\ 2,\\ 6,\\ 11,\\ 14,\\ 18,\\ 5,\\ 0,\\ 8,\\ 12,\\ 7,\\ 13,\\ 10\\])\\s*$"
+          transform: "text"
+    - id: c60_l02
+      description: "Conflits finaux : 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 60
+          pattern: "(?m)^.*?(Conflits\\ finaux\\ :\\ 0)\\s*$"
+          transform: "text"
+        rust:
+          cell: 60
+          pattern: "(?m)^.*?(Conflits\\ finaux\\ :\\ 0)\\s*$"
+          transform: "text"
+    - id: c60_l03
+      description: "Iterations : 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 60
+          pattern: "(?m)^.*?(Iterations\\ :\\ 15)\\s*$"
+          transform: "text"
+        rust:
+          cell: 60
+          pattern: "(?m)^.*?(Iterations\\ :\\ 15)\\s*$"
+          transform: "text"
+    - id: c60_l04
+      description: "Solution trouvee : 20 reines sans conflit !"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 60
+          pattern: "(?m)^.*?(Solution\\ trouvee\\ :\\ 20\\ reines\\ sans\\ conflit\\ !)\\s*$"
+          transform: "text"
+        rust:
+          cell: 60
+          pattern: "(?m)^.*?(Solution\\ trouvee\\ :\\ 20\\ reines\\ sans\\ conflit\\ !)\\s*$"
+          transform: "text"
+    - id: c63_l01
+      description: "Exercice a completer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+        rust:
+          cell: 63
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+    - id: c65_l01
+      description: "Exercice a completer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+        rust:
+          cell: 65
+          pattern: "(?m)^.*?(Exercice\\ a\\ completer)\\s*$"
+          transform: "text"
+    - id: c68_l01
+      description: "Exercice 5 a completer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 68
+          pattern: "(?m)^.*?(Exercice\\ 5\\ a\\ completer)\\s*$"
+          transform: "text"
+        rust:
+          cell: 68
+          pattern: "(?m)^.*?(Exercice\\ 5\\ a\\ completer)\\s*$"
+          transform: "text"
+    - id: c48_hc
+      description: "Benchmark, Hill Climbing : 8 noeuds, solution Non, optimal Non (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^Hill Climbing\\s+\\d+(?:[.,]\\d+)?\\s+(8\\s+Non\\s+Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^Hill Climbing\\s+\\d+(?:[.,]\\d+)?\\s+(8\\s+Non\\s+Non)\\s*$"
+          transform: "text"
+    - id: c48_sa
+      description: "Benchmark, Simulated Annealing : 4269 noeuds, solution Oui, optimal Non (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^Simulated Annealing\\s+\\d+(?:[.,]\\d+)?\\s+(4269\\s+Oui\\s+Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^Simulated Annealing\\s+\\d+(?:[.,]\\d+)?\\s+(4269\\s+Oui\\s+Non)\\s*$"
+          transform: "text"
+    - id: c48_tabu
+      description: "Benchmark, Tabu Search : 30 noeuds, solution Oui, optimal Non (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 48
+          pattern: "(?m)^Tabu Search\\s+\\d+(?:[.,]\\d+)?\\s+(30\\s+Oui\\s+Non)\\s*$"
+          transform: "text"
+        rust:
+          cell: 48
+          pattern: "(?m)^Tabu Search\\s+\\d+(?:[.,]\\d+)?\\s+(30\\s+Oui\\s+Non)\\s*$"
+          transform: "text"
+    - id: c55_0_succes
+      description: "Comparaison des refroidissements, alpha 0.990 : succes 11/20 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+(11/20)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+(11/20)\\s+"
+          transform: "text"
+    - id: c55_0_taux
+      description: "Comparaison des refroidissements, alpha 0.990 : taux de succes 55.0 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+11/20\\s+(55\\.0)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+11/20\\s+(55\\.0)\\s+"
+          transform: "text"
+    - id: c55_0_conflits
+      description: "Comparaison des refroidissements, alpha 0.990 : conflits moyens 0.45 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+11/20\\s+55\\.0\\s+(0\\.45)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^0\\s+0\\.990\\s+11/20\\s+55\\.0\\s+(0\\.45)\\s+"
+          transform: "text"
+    - id: c55_1_succes
+      description: "Comparaison des refroidissements, alpha 0.995 : succes 6/20 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+(6/20)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+(6/20)\\s+"
+          transform: "text"
+    - id: c55_1_taux
+      description: "Comparaison des refroidissements, alpha 0.995 : taux de succes 30.0 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+6/20\\s+(30\\.0)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+6/20\\s+(30\\.0)\\s+"
+          transform: "text"
+    - id: c55_1_conflits
+      description: "Comparaison des refroidissements, alpha 0.995 : conflits moyens 0.70 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+6/20\\s+30\\.0\\s+(0\\.70)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^1\\s+0\\.995\\s+6/20\\s+30\\.0\\s+(0\\.70)\\s+"
+          transform: "text"
+    - id: c55_2_succes
+      description: "Comparaison des refroidissements, alpha 0.999 : succes 5/20 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+(5/20)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+(5/20)\\s+"
+          transform: "text"
+    - id: c55_2_taux
+      description: "Comparaison des refroidissements, alpha 0.999 : taux de succes 25.0 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+5/20\\s+(25\\.0)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+5/20\\s+(25\\.0)\\s+"
+          transform: "text"
+    - id: c55_2_conflits
+      description: "Comparaison des refroidissements, alpha 0.999 : conflits moyens 0.75 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+5/20\\s+25\\.0\\s+(0\\.75)\\s+"
+          transform: "text"
+        rust:
+          cell: 55
+          pattern: "(?m)^2\\s+0\\.999\\s+5/20\\s+25\\.0\\s+(0\\.75)\\s+"
+          transform: "text"

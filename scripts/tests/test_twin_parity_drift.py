@@ -43,7 +43,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
 
 import twin_parity_drift as tpd  # noqa: E402
-import twin_parity_fingerprint as tpf  # noqa: E402
+from jumeaux import twin_parity_fingerprint as tpf  # noqa: E402
 
 
 # --- fixtures ENREGISTRÉES ---------------------------------------------------

@@ -1,0 +1,269 @@
+# Conformité différentielle de ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c23_text : valeur non comparée, déclarée par la spec (#34615, Tolerances, cellule 23) : forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé -- 10 morceaux mesurés
+- name: "ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant"
+  family: "SymbolicAI/Lean/Analyse"
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text_l1
+      description: "Sortie de la cellule 23, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(Q\\(z\\)\\ =\\ 1\\ \\+\\ z\\^2\\ \\+\\ z\\^4/2\\ \\+\\ z\\^6/6\\ ;\\ \\|racines\\|\\ :\\ \\[1\\.3924\\ 1\\.3924\\ 1\\.3924\\ 1\\.3924\\ 1\\.2634\\ 1\\.2634\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(Q\\(z\\)\\ =\\ 1\\ \\+\\ z\\^2\\ \\+\\ z\\^4/2\\ \\+\\ z\\^6/6\\ ;\\ \\|racines\\|\\ :\\ \\[1\\.3924\\ 1\\.3924\\ 1\\.3924\\ 1\\.3924\\ 1\\.2634\\ 1\\.2634\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l2
+      description: "Sortie de la cellule 23, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(\\|u_j\\|\\ pour\\ 2\\ <=\\ j\\ <=\\ D\\-1\\ :\\ \\[0\\.7182\\ 0\\.7182\\ 0\\.7182\\ 0\\.7182\\ 0\\.7915\\ 0\\.7915\\]\\ \\ \\(sont\\ O\\(1\\),\\ pas\\ O\\(eps\\)\\ :\\ voir\\ la\\ lecture\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(\\|u_j\\|\\ pour\\ 2\\ <=\\ j\\ <=\\ D\\-1\\ :\\ \\[0\\.7182\\ 0\\.7182\\ 0\\.7182\\ 0\\.7182\\ 0\\.7915\\ 0\\.7915\\]\\ \\ \\(sont\\ O\\(1\\),\\ pas\\ O\\(eps\\)\\ :\\ voir\\ la\\ lecture\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l4
+      description: "Sortie de la cellule 23, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(prod_j\\ \\(1\\ \\-\\ u_j\\ z\\)\\ :\\ \\|coeffs\\ z\\^0,\\ z\\^1,\\ z\\^2\\|\\ =\\ \\[1\\.\\ 0\\.\\ 0\\.\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(prod_j\\ \\(1\\ \\-\\ u_j\\ z\\)\\ :\\ \\|coeffs\\ z\\^0,\\ z\\^1,\\ z\\^2\\|\\ =\\ \\[1\\.\\ 0\\.\\ 0\\.\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l5
+      description: "Sortie de la cellule 23, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(\\ \\ \\(1\\ \\+\\ O\\(z\\^3\\)\\ attendu\\ :\\ 1,\\ 0,\\ 0\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(\\ \\ \\(1\\ \\+\\ O\\(z\\^3\\)\\ attendu\\ :\\ 1,\\ 0,\\ 0\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l6
+      description: "Sortie de la cellule 23, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(\\(1\\ \\-\\ z\\^2\\)\\ Q\\(z\\)\\ :\\ \\|coeffs\\ z\\^0,\\ z\\^1,\\ z\\^2\\|\\ =\\ \\[1\\.\\ 0\\.\\ 0\\.\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(\\(1\\ \\-\\ z\\^2\\)\\ Q\\(z\\)\\ :\\ \\|coeffs\\ z\\^0,\\ z\\^1,\\ z\\^2\\|\\ =\\ \\[1\\.\\ 0\\.\\ 0\\.\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l8
+      description: "Sortie de la cellule 23, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(dim\\(Y\\)\\ =\\ \\(24,\\ 24\\)\\ \\ X\\^3\\ =\\ 0\\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(dim\\(Y\\)\\ =\\ \\(24,\\ 24\\)\\ \\ X\\^3\\ =\\ 0\\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l9p1
+      description: "Sortie de la cellule 23, ligne 9, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(\\|\\|Y\\^D\\|\\|_2\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+max\\ \\|Y\\^D\\|\\ =[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(\\|\\|Y\\^D\\|\\|_2\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+max\\ \\|Y\\^D\\|\\ =[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l9p2
+      description: "Sortie de la cellule 23, ligne 9, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^\\|\\|Y\\^D\\|\\|_2\\ =[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(max\\ \\|Y\\^D\\|\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^\\|\\|Y\\^D\\|\\|_2\\ =[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(max\\ \\|Y\\^D\\|\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l10
+      description: "Sortie de la cellule 23, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(Controles\\ :\\ OK)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(Controles\\ :\\ OK)[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_structure
+      description: "Sortie de la cellule 23 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé » (#34615, Tolerances, cellule 23) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*\\s*(Q\\(z\\))[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^2[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^4/2[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^6/6[ \\t\\f\\v]+;[ \\t\\f\\v]+\\|racines\\|[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.2634[ \\t\\f\\v]+1\\.2634\\][ \\t]*\\r?\\n[ \\t]*\\|u_j\\|[ \\t\\f\\v]+pour[ \\t\\f\\v]+2[ \\t\\f\\v]+<=[ \\t\\f\\v]+j[ \\t\\f\\v]+<=[ \\t\\f\\v]+D\\-1[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7915[ \\t\\f\\v]+0\\.7915\\][ \\t\\f\\v]+\\(sont[ \\t\\f\\v]+O\\(1\\),[ \\t\\f\\v]+pas[ \\t\\f\\v]+O\\(eps\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+voir[ \\t\\f\\v]+la[ \\t\\f\\v]+lecture\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*prod_j[ \\t\\f\\v]+\\(1[ \\t\\f\\v]+\\-[ \\t\\f\\v]+u_j[ \\t\\f\\v]+z\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\|coeffs[ \\t\\f\\v]+z\\^0,[ \\t\\f\\v]+z\\^1,[ \\t\\f\\v]+z\\^2\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+0\\.[ \\t\\f\\v]+0\\.\\][ \\t]*\\r?\\n[ \\t]*\\(1[ \\t\\f\\v]+\\+[ \\t\\f\\v]+O\\(z\\^3\\)[ \\t\\f\\v]+attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+1,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)[ \\t]*\\r?\\n[ \\t]*\\(1[ \\t\\f\\v]+\\-[ \\t\\f\\v]+z\\^2\\)[ \\t\\f\\v]+Q\\(z\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\|coeffs[ \\t\\f\\v]+z\\^0,[ \\t\\f\\v]+z\\^1,[ \\t\\f\\v]+z\\^2\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+0\\.[ \\t\\f\\v]+0\\.\\][ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*dim\\(Y\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(24,[ \\t\\f\\v]+24\\)[ \\t\\f\\v]+X\\^3[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*\\|\\|Y\\^D\\|\\|_2[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+max[ \\t\\f\\v]+\\|Y\\^D\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*Controles[ \\t\\f\\v]+:[ \\t\\f\\v]+OK\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*\\s*(Q\\(z\\))[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^2[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^4/2[ \\t\\f\\v]+\\+[ \\t\\f\\v]+z\\^6/6[ \\t\\f\\v]+;[ \\t\\f\\v]+\\|racines\\|[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.3924[ \\t\\f\\v]+1\\.2634[ \\t\\f\\v]+1\\.2634\\][ \\t]*\\r?\\n[ \\t]*\\|u_j\\|[ \\t\\f\\v]+pour[ \\t\\f\\v]+2[ \\t\\f\\v]+<=[ \\t\\f\\v]+j[ \\t\\f\\v]+<=[ \\t\\f\\v]+D\\-1[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7182[ \\t\\f\\v]+0\\.7915[ \\t\\f\\v]+0\\.7915\\][ \\t\\f\\v]+\\(sont[ \\t\\f\\v]+O\\(1\\),[ \\t\\f\\v]+pas[ \\t\\f\\v]+O\\(eps\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+voir[ \\t\\f\\v]+la[ \\t\\f\\v]+lecture\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*prod_j[ \\t\\f\\v]+\\(1[ \\t\\f\\v]+\\-[ \\t\\f\\v]+u_j[ \\t\\f\\v]+z\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\|coeffs[ \\t\\f\\v]+z\\^0,[ \\t\\f\\v]+z\\^1,[ \\t\\f\\v]+z\\^2\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+0\\.[ \\t\\f\\v]+0\\.\\][ \\t]*\\r?\\n[ \\t]*\\(1[ \\t\\f\\v]+\\+[ \\t\\f\\v]+O\\(z\\^3\\)[ \\t\\f\\v]+attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+1,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)[ \\t]*\\r?\\n[ \\t]*\\(1[ \\t\\f\\v]+\\-[ \\t\\f\\v]+z\\^2\\)[ \\t\\f\\v]+Q\\(z\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\|coeffs[ \\t\\f\\v]+z\\^0,[ \\t\\f\\v]+z\\^1,[ \\t\\f\\v]+z\\^2\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+0\\.[ \\t\\f\\v]+0\\.\\][ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*dim\\(Y\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(24,[ \\t\\f\\v]+24\\)[ \\t\\f\\v]+X\\^3[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*\\|\\|Y\\^D\\|\\|_2[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+max[ \\t\\f\\v]+\\|Y\\^D\\|[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*Controles[ \\t\\f\\v]+:[ \\t\\f\\v]+OK\\s*\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

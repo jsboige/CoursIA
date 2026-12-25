@@ -25,7 +25,7 @@ from rdflib.namespace import RDFS, SKOS
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 import curriculum_taxonomy as organ
 import curriculum_taxonomy_survey as survey
-import query_curriculum as reader
+from curriculum import query_curriculum as reader
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "curriculum_taxonomy"
 SCHEMA = Path(__file__).resolve().parents[2] / "docs" / "curriculum" / "taxonomy" / "schema.json"
