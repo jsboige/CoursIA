@@ -466,9 +466,9 @@ def test_citations_in_tests_history_and_ledgers_stay_put(tmp_path):
 
 
 def test_is_excluded_detail_suffix_only_under_docs_reference():
-    assert ms.is_excluded("docs/reference/notebook-renumbering-detail.md")
+    assert ms.is_excluded("docs/reference/exemple-renumerotation-detail.md")
     assert ms.is_excluded("docs/reference/foo-detail.md")
-    assert not ms.is_excluded("docs/reference/claude-code-config.md")
+    assert not ms.is_excluded("docs/reference/exemple-config.md")
     assert not ms.is_excluded("MyIA.AI.Notebooks/GameTheory/foo-detail.md")
     assert ms.is_excluded("scripts/tests/anything.py")
     assert ms.is_excluded("docs/ledgers/x.md")
