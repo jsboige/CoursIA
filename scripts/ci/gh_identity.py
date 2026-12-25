@@ -485,9 +485,23 @@ def _app_id_fiche(slug: str, key_dir: Path | None = None) -> str | None:
 #: le perdre ne coute que l'identite nominative, pas une capacite.
 COFFRE_LECTURE_S = 10.0
 
+#: Memoire des lectures du coffre partage, par slug : `(App ID ou None,
+#: expiration, muet)`. Seule la premiere lecture d'un coffre muet est payee ;
+#: sans elle le tirage de lane rendait en 120 s (#28114 I6, mesure du 24/12).
+_APP_ID_MEMO: dict[str, tuple[str | None, float, bool]] = {}
+
+#: Verdict NEGATIF transmis par l'ENVIRONNEMENT : le coffre de ce siege est
+#: muet, les sous-processus ne le rouvrent pas. Un etat, jamais un secret.
+APP_ABSENT_ENV = "COURSIA_GH_APP_ABSENT"
+
+#: TTL de cette memoire (secondes), comme le cache d'echec de `lecture_token`.
+APP_ABSENT_TTL_S = 300.0
+
 
 def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     """L'App ID, lu dans l'entree du coffre partage (`github-app <slug>`).
+
+    La lecture est **memorisee** par slug (`_APP_ID_MEMO`, 300 s).
 
     La lecture est BORNEE (`timeout`, 10 s par defaut) : elle tourne dans un
     fil, et la fonction rend `None` -- donc l'identite de base -- si le coffre
@@ -503,6 +517,10 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     qui n'ont ni `pykeepass` ni besoin de l'App.
     """
     resultat: dict[str, object] = {}
+
+    memo = _APP_ID_MEMO.get(slug)
+    if memo is not None and memo[1] > time.time():
+        return memo[0]
 
     def _lire() -> None:
         try:
@@ -528,16 +546,27 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     if fil.is_alive():
         print(f"GH-IDENTITY (INFO): coffre muet au-dela de {timeout:.0f} s pour "
               f"l'App {slug} -- identite de base", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, True)
         return None
     erreur = resultat.get("erreur")
     if erreur is not None:
         print(f"GH-IDENTITY (INFO): coffre illisible pour l'App {slug} : "
               f"{type(erreur).__name__}", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
     entree = resultat.get("entree")
     if entree is None:
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
-    return (entree.username or "").strip() or None
+    app_id = (entree.username or "").strip() or None
+    _APP_ID_MEMO[slug] = (app_id, time.time() + APP_ABSENT_TTL_S, False)
+    return app_id
+
+
+def _app_id_muet(slug: str) -> bool:
+    """Vrai si la derniere lecture du coffre a depasse son delai."""
+    memo = _APP_ID_MEMO.get(slug)
+    return bool(memo is not None and memo[2])
 
 
 def _forge_depuis_le_coffre(slug: str, app_id: str, repo: str) -> str | None:
@@ -591,6 +620,9 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
     slug = slug or app_slug()
     if not slug:
         return None
+    if os.environ.get(APP_ABSENT_ENV):
+        # Coffre deja connu muet dans cet arbre de commande : identite de base.
+        return None
     memorise = _LECTURE_JETON.get((slug, repo))
     if memorise and memorise[1] > time.time():
         return memorise[0] or None
@@ -618,6 +650,10 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
         app_id = app_id or _app_id_coffre(slug)
         if app_id:
             jeton = _forge_depuis_le_coffre(slug, app_id, repo)
+        if not jeton and _app_id_muet(slug):
+            # Coffre muet : le verdict negatif est pose dans l'ENVIRONNEMENT,
+            # donc les sous-processus ne repayent pas l'attente (#28114 I6).
+            os.environ[APP_ABSENT_ENV] = "1"
     _LECTURE_JETON[(slug, repo)] = (jeton or "", time.time() + (3000 if jeton else 300))
     return jeton
 
@@ -634,6 +670,9 @@ def read_env(base: dict | None = None) -> dict:
         env["GH_TOKEN"] = jeton
     else:
         _annonce_repli_lecture()
+    if os.environ.get(APP_ABSENT_ENV):
+        # Le sous-processus herite du verdict et ne rouvre pas le coffre muet.
+        env[APP_ABSENT_ENV] = "1"
     return env
 
 
