@@ -75,7 +75,7 @@ Construisez sur papier deux groupes de même taille. Surestimez l’effet de deu
 
 ## Ressources — Tous niveaux
 
-Le défi d’origine décrit vingt conditions. Ce sous-ensemble rassemble les scénarios 1, 5 et 10 et leur table commune de caractéristiques. La présente notice en propose une lecture en français. Les données sont conservées à l’identique.
+Le paquet d’origine livre vingt simulations. Ce sous-ensemble rassemble les scénarios 1, 5 et 10 et leur table commune de caractéristiques. La présente notice en propose une lecture en français. Les données sont conservées à l’identique.
 
 - [Source du sous-ensemble dans causallib](https://github.com/BiomedSciAI/causallib/tree/master/causallib/datasets/data/acic_challenge_2016) et [générateur du défi](https://github.com/vdorie/aciccomp)
 - [Article de référence et attribution complète](https://doi.org/10.1214/18-STS667), *Automated versus Do-It-Yourself Methods for Causal Inference*, *Statistical Science*, 34(1), 43–68, 2019. [Notice bibliographique d’origine au format BibTeX](https://github.com/jsboige/CoursIA/blob/f8939b71f7218cc3fa7fe0ff4df139e38a7caa25/MyIA.AI.Notebooks/Probas/Causalite/data/acic2016/README.md#cite)

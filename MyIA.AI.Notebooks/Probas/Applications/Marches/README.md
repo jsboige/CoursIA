@@ -19,7 +19,7 @@ Comment reconnaître la différence entre une attente très longue et un départ
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | Retour de Pólya et intégrale de Watson · [Python](Marches-01-Retour-Polya-Watson-Python.ipynb) · [C#](Marches-01-Retour-Polya-Watson-CSharp.ipynb) | Déduire la probabilité de retour du nombre moyen de visites, puis modifier le poids des axes. | Licence avancée | [Compter les visites](#autour-de-01--compter-les-visites) |
-| 02 | Temps de premier retour · [Python](Marches-02-TempsRetour-PremierRetour-Python.ipynb) | Calculer la part des marcheurs encore absents et reconnaître trois régimes d’attente. | Après 01 | [Lire les courbes](#autour-de-02--attendre-le-premier-retour) |
+| 02 | Temps de premier retour · [Python](Marches-02-TempsRetour-PremierRetour-Python.ipynb) · [Rust](Marches-02-TempsRetour-PremierRetour-Rust.ipynb) | Calculer la part des marcheurs encore absents et reconnaître trois régimes d’attente. | Après 01 | [Lire les courbes](#autour-de-02--attendre-le-premier-retour) |
 
 ## Approfondissements — Licence avancée
 
@@ -47,7 +47,7 @@ Dans l’espace, à 4 096 pas, la courbe bleue est à 0,663946 et le trait rouge
 
 ## Installation — tous niveaux
 
-Depuis la racine du dépôt, dans un environnement Python isolé, ajoutez `mpmath` aux dépendances usuelles de la [série](../../requirements.txt).
+Depuis la racine du dépôt, dans un environnement Python isolé, installez les paquets ci-dessous. `mpmath` figure aussi dans les dépendances de la [série](../../requirements.txt).
 
 ```bash
 python -m pip install jupyterlab ipykernel numpy mpmath matplotlib
