@@ -85,6 +85,7 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 44 | [Agent de trading multi-LLM](QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. | Après 43 ; clé API ; semantic-kernel. | Rejeu depuis journal ci-dessous. |
 | 45 | [Noyau de risque déterministe](QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. | Après 44 ; réseau. | Détail des six variantes ci-dessous. |
 | 46 | [Étalon externe FinanceBench](QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. | Après 45 ; clé API ; dataset hors dépôt. | Protocole des trois bras ci-dessous. |
+| 47 | [Écologie de marché](QC-Py-47-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. | Après 45 ; QC-Py-12b, QC-Py-14b. | Les numéros 36 à 39 restent des trous historiques. |
 
 Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les trous historiques du fil plutôt que de les combler après coup.
 
@@ -266,6 +267,7 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-44-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 45 greffé — verdicts §C `INCONCLUSIVE` |
 | QC-Py-45-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
 | QC-Py-46-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
+| QC-Py-47-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
 
 **Politique** : un carnet NON EXÉCUTÉ qui porte du code réel vaut mieux qu'un carnet aux outputs théâtraux. Les motifs suivants sont détectés comme erreurs par [`scripts/validate_qc_notebooks.py`](../scripts/validate_qc_notebooks.py) : `print("Algorithme charge : {len(qc_code)} caracteres")` (métadonnée d'une chaîne), `print("Workflow de deploiement...")` (workflow imprimé comme texte), `print("Placeholder pour les resultats")` (résultats codés en dur), `print("Resultats sync depuis QC Cloud projet XXXX")` (sans récupération réelle). Un carnet NON EXÉCUTÉ doit être exécuté — kernel local pour les indépendants, QC Cloud pour ceux qui exigent un `QuantBook` — avant de pouvoir être marqué EXÉCUTÉ. Aucun raccourci n'est toléré.
 
