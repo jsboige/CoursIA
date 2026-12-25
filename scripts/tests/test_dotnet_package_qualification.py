@@ -276,5 +276,44 @@ class TestSorties:
         ]
 
 
+class TestMetadonneesDeBuild:
+    """Les metadonnees `+...` ne cassent pas le tri des versions."""
+
+    def test_une_version_avec_build_metadata_ne_leve_pas(self):
+        assert dpq.version_la_plus_recente_stable(["1.0.0", "1.0.0+build"]) == "1.0.0"
+        assert dpq._cle_version("1.0.0+build") == dpq._cle_version("1.0.0")
+
+    def test_le_build_metadata_ne_domine_pas_le_coeur(self):
+        assert dpq.version_la_plus_recente_stable(["1.0.0+build", "2.0.0"]) == "2.0.0"
+
+
+class TestPointEntree:
+    """`main()` distingue un registre injoignable d'une mesure faite."""
+
+    def test_registre_injoignable_rend_un_message_et_le_code_3(self, monkeypatch, capsys):
+        import urllib.error
+
+        def _leve(demande):
+            raise urllib.error.HTTPError(
+                "https://api.nuget.org/", 503, "Service Unavailable", {}, None
+            )
+
+        monkeypatch.setattr(dpq, "mesurer", _leve)
+        assert dpq.main(["--paquets", "Exemple", "--sans-demande"]) == 3
+        erreur = capsys.readouterr().err
+        assert erreur.count("\n") == 1 and "injoignable" in erreur
+
+    def test_paquet_absent_rend_zero_et_la_motif(self, monkeypatch, capsys):
+        monkeypatch.setattr(
+            dpq,
+            "mesurer",
+            lambda demande: dpq.Mesure(
+                paquet=demande.nom, trouve=False, motif="paquet absent du registre NuGet"
+            ),
+        )
+        assert dpq.main(["--paquets", "Inconnu", "--sans-demande"]) == 0
+        assert "introuvable" in capsys.readouterr().out
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

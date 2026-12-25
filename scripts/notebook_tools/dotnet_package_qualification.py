@@ -20,9 +20,9 @@ Il lit le registre NuGet, **sans jamais restaurer ni executer** le paquet :
 Il ne rend **aucun verdict** : la qualification au sens de #34786 (amorce
 executee sous `.net-csharp` sur un siege nomme) est une preuve d'execution,
 pas une lecture de registre. La sortie dit ce qui est mesure ; la carte
-`docs/reference/dotnet-ecosystem-map.md` tranche.
+de l'ecosysteme .NET tranche.
 
-Sorties : texte (`--markdown` pour le tableau), JSON (`--json`).
+Sorties : tableau markdown par defaut, JSON avec `--json`.
 
 Usage :
 
@@ -44,8 +44,6 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
-from urllib.parse import quote
-
 NUGET_FLAT = "https://api.nuget.org/v3-flatcontainer"
 NUGET_REGISTRATION = "https://api.nuget.org/v3/registration5-semver1"
 USER_AGENT = "CoursIA-dotnet-package-qualification (repos jsboige/CoursIA)"
@@ -139,6 +137,9 @@ def _cle_version(version: str) -> tuple[Any, ...]:
     (`5.0.0` apres `5.0.0-beta1`) ; les suffixes de prerelease se comparent
     comme des chaines. Seul l'ordre compte, pas la fidelite semver complete.
     """
+    # Les metadonnees de build (`+...`) ne portent pas de sens d'ordre semver :
+    # elles sont ecartees avant toute comparaison.
+    version, _, _ = version.partition("+")
     coeur, sep, suffixe = version.partition("-")
     morceaux: list[Any] = []
     for morceau in coeur.split("."):
@@ -464,7 +465,6 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="liste nom ou nom=version, separee par des virgules (ex : MathNet.Numerics,ScottPlot=5.0.0)",
     )
-    parseur.add_argument("--markdown", action="store_true", help="rend le tableau markdown")
     parseur.add_argument("--json", action="store_true", help="rend la mesure en JSON")
     parseur.add_argument(
         "--sans-demande",
@@ -484,11 +484,18 @@ def main(argv: list[str] | None = None) -> int:
         print("aucun paquet demande", file=sys.stderr)
         return 2
 
-    mesures = [mesurer(d) for d in demandes]
-    if not args.sans_demande:
-        demande = demande_du_corpus({d.nom for d in demandes})
-        for mesure in mesures:
-            mesure.demande_carnets = demande.get(mesure.paquet, 0)
+    try:
+        mesures = [mesurer(d) for d in demandes]
+        if not args.sans_demande:
+            demande = demande_du_corpus({d.nom for d in demandes})
+            for mesure in mesures:
+                mesure.demande_carnets = demande.get(mesure.paquet, 0)
+    except urllib.error.URLError as erreur:
+        # Registre injoignable ou reponse autre que 404 : rien n'a ete
+        # mesure. Message d'une ligne et code distinct de celui d'une
+        # mesure faite (0) ou d'une demande vide (2).
+        print(f"registre NuGet injoignable : {erreur}", file=sys.stderr)
+        return 3
     if args.json:
         print(json.dumps([mesure_json(m) for m in mesures], indent=2, ensure_ascii=False))
     else:
