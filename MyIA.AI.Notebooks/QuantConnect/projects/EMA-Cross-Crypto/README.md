@@ -80,6 +80,27 @@ Pour 25/55, le carnet donne 0,436 de Sharpe, 8,4 % de croissance et −19,0 % de
 
 </details>
 
+### Retrouver chaque mesure dans les carnets
+
+Le rang est la position de la cellule dans le fichier, comptée à partir de zéro. L’identifiant et le numéro d’exécution permettent de la retrouver si une cellule s’ajoute.
+
+| Mesure citée ici | Carnet | Cellule |
+|---|---|---|
+| Référence 20/50 à 95 % : 0,939, 30,5 %, −47,3 % | [`research.ipynb`](research.ipynb) | rang 7, `0b025f92`, exécution 3 |
+| Périodes des moyennes (H1) | `research.ipynb` | rang 9, `29f5aff1`, exécution 4 |
+| Montant investi (H2) | `research.ipynb` | rang 14, `df3153bb`, exécution 6 |
+| Stops (H3) | `research.ipynb` | rang 17, `e48bf0f2`, exécution 7 |
+| Filtre SMA200 (H4) : 1,016, 31,7 %, −41,7 % | `research.ipynb` | rang 22, `f9dcb7b2`, exécution 9 |
+| Vente d’une partie de la position (H5) | `research.ipynb` | rang 27, `198653c8`, exécution 11 |
+| Neuf combinaisons, dont 20/50 avec filtre, plafond et stop : 0,983, 25,6 %, −34,1 % | `research.ipynb` | rang 30, `b899b4a0`, exécution 12 |
+| Baisses des deux portefeuilles et réduction de 13,1 points | `research.ipynb` | rang 34, `6942510e`, exécution 14 |
+| Quatre sous-périodes | `research.ipynb` | rang 36, `d83d6dfa`, exécution 15 |
+| Périodes des moyennes sur SPY, dont 25/55 : 0,436, 8,4 %, −19,0 % | [`quantbook.ipynb`](quantbook.ipynb) | rang 12, exécution 6 |
+| Trois tailles au même résultat | `quantbook.ipynb` | rang 16, exécution 8 |
+| Comparaison avec le fonds détenu : 0,377, 7,6 %, −22,1 % | `quantbook.ipynb` | rang 20, exécution 10 |
+
+Les cellules du QuantBook n’ont pas d’identifiant.
+
 ## Choisir les périodes et la taille
 
 La recherche sur BTC-USD commence avec 95 % du capital et les moyennes 20/50. Elle teste cinq moyens de réduire la plus forte baisse : changer les périodes des moyennes (H1), moduler le montant investi (H2), ajouter un stop (H3), filtrer les achats avec la SMA200 (H4), vendre une partie de la position (H5). Elle combine ensuite les règles et les relit sur quatre sous-périodes. Le carnet s’ouvre sur un avertissement `[DATA-ONLY]` : son moteur de backtest a connu des erreurs d’accès aux données (`KeyError close`) sur certains régimes de marché. Les chiffres cités ici sont ceux des sorties enregistrées dans le carnet. Lire les figures comme des comparaisons sur un seul historique. Les dates effectivement chargées se terminent en décembre 2025, même lorsque le titre du graphique indique 2026.
