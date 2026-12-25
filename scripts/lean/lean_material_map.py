@@ -125,9 +125,11 @@ ACCRETION_VERDICTS = [
         "asymmetric_information_lean",
         "(3) compagnon d'arc",
         "legitime-documente",
-        "Arc 17b-17e : `GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb`"
-        " importe `AsymmetricInformation.Lemons`, `GameTheory-17d-Lean-"
-        "Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non"
+        "Sous-serie MultiAgentRL-01 a MultiAgentRL-04 :"
+        " `MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb`"
+        " importe `AsymmetricInformation.Lemons`,"
+        " `MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb` en importe 4"
+        " modules. Path dep non"
         " negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait"
         " ce pont a tous les modules de `game_theory_lean`."
         " Zero import croise.",

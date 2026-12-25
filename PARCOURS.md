@@ -103,7 +103,7 @@ toutes les autres tournent sans clé.
 Avant d'ouvrir le premier notebook d'un parcours, exécuter le préflight :
 
 ```bash
-python scripts/notebook_tools/learner_preflight.py --parcours <local|dotnet|genai>
+python scripts/notebook_tools/curriculum/learner_preflight.py --parcours <local|dotnet|genai>
 ```
 
 Le script vérifie la présence (jamais la valeur) de Python, Jupyter, des
