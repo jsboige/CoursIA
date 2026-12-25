@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet et modules du depot", entry: "ict.free_coordinates, ict.order_interaction, numpy"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (PCG64, Shapley et Bondareva-Shapley ecrits dans le carnet)"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "La source calcule sur de petits jeux finis avec ict/free_coordinates.py, ict/order_interaction.py et numpy. Le jumeau C# réécrit les mêmes fonctions en BCL seule, sans pont ni NuGet : tirages PCG64 de numpy (random, choice pondéré, integers), Shapley par permutations, cœur par le théorème de Bondareva-Shapley à la place de scipy.optimize.linprog. Les mêmes graines rejouent les mêmes tirages, et les valeurs affichées par la version Python sont assertées."
   known_differences:
