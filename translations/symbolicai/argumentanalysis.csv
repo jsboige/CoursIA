@@ -3739,10 +3739,10 @@ l'**idéale** (Dung, Mancarella & Toni 2007) fournit le verdict unique sceptique
 $\text{grounded} \subseteq \text{idéale} \subseteq \bigcap\text{preferred}$, celui
 qu'exige un pipeline qui doit trancher.
 ",,,,,,,,9d31d7fd0585571b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,10996590,markdown,fr,08579b81be0bb4ff,"# Analyse rhétorique collaborative par agents IA — exécuteur principal
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,10996590,markdown,fr,04a2b4c6d994d4d8,"# Analyse rhétorique collaborative par agents IA — exécuteur principal
 
 
-[Retour au README](../../README.md) | [Précédent : Orchestration](../Argumentation-07-Orchestration-Python.ipynb) | [Suivant : Restitution en 3 actes](./Argumentation-08d-Restitution-3-Actes-Python.ipynb)
+[Retour au README](../../README.md) | [Précédent : Orchestration](../Argumentation-07-Orchestration-Python.ipynb)
 
 **Objectif:** Ce notebook orchestre et exécute une analyse rhétorique multi-agents sur un texte donné. Il sert de point d'entrée principal pour lancer le processus.
 
@@ -3757,7 +3757,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 * Un environnement Java Development Kit (JDK >= 11) correctement installé et configuré (`JAVA_HOME`).
 * Les dépendances Python installées (`ipywidgets`, `requests`, `jupyter-ui-poll`, `python-dotenv`, `semantic-kernel`, `pandas`, `jpype1`, `cryptography`).
 * Les JARs Tweety placés dans le dossier `libs/`.
-* Le fichier `extract_sources.json.gz.enc` (s'il existe déjà) contenant les définitions des sources.",,,,,,,,08579b81be0bb4ff,,,,,,,,,,,,,,,
+* Le fichier `extract_sources.json.gz.enc` (s'il existe déjà) contenant les définitions des sources.",,,,,,,,04a2b4c6d994d4d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,63m99jijcx4,markdown,fr,7b6470b15f317c33,"## Présentation générale du système
 
 ### Objectifs pédagogiques
