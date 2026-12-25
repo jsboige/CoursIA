@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 02dc0a3ed0b5d3b338ce15cbe9610915ba2215f0
+csharp_sha: cb09cc760537f0c5accc1efe002678f75af5f325
+content_python_sha: 5141451cd738bb980a4354536e2cad2269e7040c63bb1927638bc5f9a226de75
+content_csharp_sha: cb472da73fc221b2ed6eb016fb44f3d23b436d518f5e6951151f2eff793aa85d
+reason: 'correction review 6501408226: ordre des blocs + reponses repliees, apres
+  fusion main'
+audit_kind: measured
