@@ -19,6 +19,7 @@
 #   - c13: figure côté Python, aucune ligne chiffrée à comparer
 #   - c18: figure côté Python, aucune ligne chiffrée à comparer
 #   - c20: figure côté Python, 9 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « raie 50 Hz -- notch spectral : 6.4e-16 »
+# Corrigé à la main le 25/12 : le résidu de la cellule 16 est du bruit machine (e-16), borné et non comparé chiffre à chiffre.
 - name: "SignalProcessing-02-Convolution-Et-Filtrage"
   family: "SciencesCalcul/Informatique/SignalProcessing"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
@@ -76,18 +77,33 @@
           cell: 11
           pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c16_text
-      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+    - id: c16_residu
+      description: "Résidu temporel/fréquentiel : bruit machine, comparé par sa borne (< 1e-9 des deux côtés, fiche : résidu ≤ 1e-10) et la mention « (identiques) » (corrigé à la main)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Max \\|y_temporel - y_frequence\\| = \\d\\.\\d+e-1\\d[ \\t]+(\\(identiques\\))"
           transform: text
         rust:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Max \\|y_temporel - y_frequence\\| = \\d\\.\\d+e-1\\d[ \\t]+(\\(identiques\\))"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « …el - y_frequence| = 1.110e-15   (identiques) » contre « …el - y_frequence| = 5.551e-16   (identiques) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_conclusion
+      description: "Phrase de conclusion de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(Filtrer en fréquence[^\\r\\n]*))"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(Filtrer en fréquence[^\\r\\n]*))"
           transform: text
         csharp:
           absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « …el - y_frequence| = 1.110e-15   (identiques) » contre « …el - y_frequence| = 5.551e-16   (identiques) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
