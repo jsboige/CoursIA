@@ -23,11 +23,11 @@ Votre mission consiste à utiliser deux sources de données pour préparer la g�
 
 ## 3. Le Script d'Aide à la Préparation
 
-Pour vous assister, un script Python a été mis à votre disposition : `preparer_donnees.py`.
+Le script [`preparer_donnees.py`](preparer_donnees.py) charge les deux CSV avec pandas (`Nom` et `Poste` pour la base consultants, `Titre` pour les fiches de poste), demande le consultant puis la fiche de poste, et affiche les deux sélections. La base consultants contient 55 profils, les fiches de poste 40 offres : le choix se fait par le **numéro de ligne** (à partir de 0) ou par le **nom** du consultant / le **titre** de la fiche.
 
 Ce script vous permet de :
 - Charger les deux fichiers CSV.
-- Sélectionner facilement un consultant et une fiche de poste (par leur nom ou leur ID).
+- Sélectionner un consultant et une fiche de poste (par leur numéro de ligne, ou par le nom du consultant / le titre de la fiche).
 - Afficher à l'écran les informations consolidées des deux sélections.
 
 Une fois les informations affichées, vous pouvez simplement les copier-coller dans le prompt de votre LLM favori pour réaliser la génération du Dossier de Compétences.
