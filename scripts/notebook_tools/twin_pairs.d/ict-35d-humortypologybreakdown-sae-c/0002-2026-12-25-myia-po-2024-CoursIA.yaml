@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA
+python_sha: 3c507f0cb731fafbbc5cc02ed6740b45b965f86e
+csharp_sha: 18c5909d048c52099c30aab41be68553fde20c3f
+content_python_sha: c976b0a2bb8040b0bddc87fedd6364e91fd92495f0989aff7f7d74199e10bb5d
+content_csharp_sha: 0b6b9795e3821639839edbb37e2eaf3cf4862edb4954a4f9ba24fb6e3f9a3cbe
+reason: 'Portage du jumeau C# vers la source corrigee (#34745) : chaque jambe ''par
+  type'' est desormais mesuree sur les paires de son type (13 pun / 12 topical / 5
+  sociale, ordre du banc). Les deux cotes ont ete re-executes (13 cellules de code
+  cote C#, 0 erreur ; 12 cellules de code cote Python, 0 erreur) et les 366 valeurs
+  affichees ont ete reconfrontees bit a bit a la sortie Python commitee ; la structure
+  des deux carnets est inchangee (31 cellules cote C#, 27 cote Python, compteurs contigus).'
+audit_kind: manual
