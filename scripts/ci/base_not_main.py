@@ -19,8 +19,8 @@ re-runs (synchronize events) update the marker-guarded comment, never spam.
 
 Usage::
 
-    python scripts/base_not_main.py --pr 10770 --dry-run
-    python scripts/base_not_main.py --pr 10770          # apply (CI)
+    python scripts/ci/base_not_main.py --pr 10770 --dry-run
+    python scripts/ci/base_not_main.py --pr 10770          # apply (CI)
 
 Exit code is always 0 (advisory).
 """
