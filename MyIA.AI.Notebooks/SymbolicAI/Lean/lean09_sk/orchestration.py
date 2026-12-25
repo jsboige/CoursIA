@@ -115,9 +115,9 @@ class ProofAgentGroupChat:
             nest_asyncio.apply()
             try:
                 loop = asyncio.get_event_loop()
-                return loop.run_until_complete(self._run_sk(initial_message, verbose))
             except RuntimeError:
                 return asyncio.run(self._run_sk(initial_message, verbose))
+            return loop.run_until_complete(self._run_sk(initial_message, verbose))
         else:
             # Mode simulation - sync
             return self._run_fallback(initial_message, verbose)
@@ -145,12 +145,12 @@ class ProofAgentGroupChat:
         chat_history = ChatHistory()
         chat_history.add_user_message(initial_message)
         failed_turns = 0
+        attempted_turns = 0
 
         current_message = initial_message
         agent_order = ["SearchAgent", "TacticAgent", "VerifierAgent", "CriticAgent", "CoordinatorAgent"]
 
         for i in range(self.state.max_iterations):
-            self.state.iteration = i + 1
             self.state.increment_iteration()
             iter_start = datetime.now()
 
@@ -172,6 +172,7 @@ class ProofAgentGroupChat:
                 print(f"{'─' * 70}")
 
             # Invoquer l'agent SK de maniere asynchrone
+            attempted_turns += 1
             try:
                 response_text = ""
 
@@ -185,6 +186,12 @@ class ProofAgentGroupChat:
                             if hasattr(item, 'text'):
                                 response_text += item.text
 
+                # La facade peut transmettre cette erreur sous forme de texte,
+                # plutot que lever une exception. Ne pas l'ajouter au dialogue.
+                if response_text.strip().startswith(
+                    "[Error: The model returned an empty response"
+                ):
+                    raise RuntimeError(response_text.strip())
                 if not response_text:
                     response_text = f"[{agent_name}] Pas de reponse"
 
@@ -237,12 +244,11 @@ class ProofAgentGroupChat:
 
             current_message = response_text
 
-        # Un fournisseur qui refuse chaque tour (cle desactivee, quota epuise) ne
-        # doit pas se lire comme une session terminee : la cellule echoue.
-        if failed_turns == self.state.iteration_count:
+        # Une session dont tous les appels ont echoue ne doit pas se lire
+        # comme une conversation achevee, meme si aucun diagnostic n'a ete affiche.
+        if attempted_turns and failed_turns == attempted_turns:
             raise RuntimeError(
-                f"aucun tour n'a repondu : le fournisseur LLM a refuse les {failed_turns} appels "
-                "(voir la premiere trace ci-dessus)"
+                f"aucun tour n'a repondu : les {failed_turns} appels de l'agent ont echoue"
             )
         if verbose:
             print("\n" + "=" * 70)
