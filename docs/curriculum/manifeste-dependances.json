@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "generated_from": "6889fd169d91dbe2f433008844cbe67fe9ee001c",
+  "generated_from": "6818ff5aa7d0cbde8b3017708cb844e3385e4d86",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26525,
+    "tracked_files": 26539,
     "notebooks": 2981,
     "dependency_files": 64,
     "curriculum_dependency_files": 56,
     "infra_dependency_files": 8,
-    "groups": 310,
+    "groups": 311,
     "series": 13,
     "included": 81,
     "conflicts": 58,
@@ -22374,12 +22374,12 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 14,
-        "coursia-argumentanalysis": 36,
-        "python3": 3,
+        "coursia-argumentanalysis": 29,
+        "python3": 2,
         "python3-wsl": 1,
-        "rust": 15
+        "rust": 14
       },
-      "notebook_count": 69,
+      "notebook_count": 60,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -22390,14 +22390,13 @@
       "needs": {
         "gpu": false,
         "gpu_notebooks": [],
-        "api_key_count": 2,
+        "api_key_count": 1,
         "network_services": [],
         "local_endpoints": [
-          "127.0.0.1:5002",
           "localhost:11434"
         ],
-        "service_call_count": 12,
-        "dynamic_service_calls": 12,
+        "service_call_count": 6,
+        "dynamic_service_calls": 6,
         "companion_files": [
           "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
           "MyIA.AI.Notebooks/IIT/ICT-Series/ict/collective_adoption.py",
@@ -22422,7 +22421,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6"
         }
       ],
       "gaps": [],
@@ -22511,6 +22510,86 @@
           "origin": "mesure",
           "policy": "dynamic_service_calls",
           "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 5"
+        }
+      ],
+      "gaps": [],
+      "packages": [
+        "ipykernel",
+        "ipywidgets",
+        "jpype1",
+        "jupyter-ui-poll",
+        "matplotlib",
+        "nest-asyncio",
+        "networkx",
+        "numba",
+        "openai",
+        "pandas",
+        "pytest",
+        "python-dotenv",
+        "python-sat",
+        "rdflib",
+        "requests",
+        "scikit-learn",
+        "semantic-kernel",
+        "spacy",
+        "torch",
+        "torchvision"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete",
+      "series": "SymbolicAI",
+      "subseries": "ArgumentAnalysis",
+      "kernel_families": [
+        "autre",
+        "Python",
+        "Rust"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "coursia-argumentanalysis": 7,
+        "python3": 1,
+        "rust": 1
+      },
+      "notebook_count": 9,
+      "dependency_files": [],
+      "package_count": 21,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 2,
+        "network_services": [],
+        "local_endpoints": [
+          "127.0.0.1:5002"
+        ],
+        "service_call_count": 6,
+        "dynamic_service_calls": 6,
+        "companion_files": [
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_paths.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_runner.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/ai_shield/layers/llm_validator.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/ai_shield/layers/output_filter.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/budget_variance_study.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/sat_handler.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/orchestration_modes.py",
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/workflow_levels.py"
+        ]
+      },
+      "verdict": "exclu",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision)"
+        },
+        {
+          "origin": "mesure",
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 6"
         }
       ],
       "gaps": [],
@@ -25372,7 +25451,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=6.0",
@@ -25416,7 +25495,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=8.0.0",
@@ -25458,7 +25537,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=1.4",
@@ -25593,7 +25672,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 8
+          "occurrences": 10
         },
         {
           "spec": ">=3.5",
@@ -25687,7 +25766,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=1.6.0",
@@ -25722,7 +25801,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=3.0",
@@ -25853,7 +25932,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
-          "occurrences": 9
+          "occurrences": 10
         },
         {
           "spec": ">=1.0",
@@ -26013,7 +26092,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=2.0",
@@ -26200,7 +26279,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=7.0.0",
@@ -26242,7 +26321,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=1.0",
@@ -26278,7 +26357,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=0.1",
@@ -26363,7 +26442,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=7.0",
@@ -26406,7 +26485,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=2.28",
@@ -26461,7 +26540,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=1.2",
@@ -26588,7 +26667,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=1.0.0",
@@ -26640,7 +26719,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         }
       ],
       "resolution": {
@@ -26767,7 +26846,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/Vision/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/Vision",
-          "occurrences": 6
+          "occurrences": 7
         },
         {
           "spec": ">=2.0",
@@ -26847,7 +26926,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt",
           "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
-          "occurrences": 4
+          "occurrences": 5
         },
         {
           "spec": ">=0.15.0",
