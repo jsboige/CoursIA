@@ -1,6 +1,6 @@
 - name: "MGS-29 GA vs mealpy (Rust)"
   family: MGS-vs-mealpy
-  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb
   measures:
     - id: lcg_witness_seed1

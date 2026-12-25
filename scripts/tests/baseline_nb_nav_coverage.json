@@ -63,9 +63,9 @@
       "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
       "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
     ],
-    "ML/DataScienceWithAgents/04-Vision": [
-      "ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
-      "ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
+    "ML/Vision": [
+      "ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
     ],
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
@@ -132,13 +132,13 @@
       "Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb"
     ],
     "Search/Part4-Metaheuristics/MGS-vs-mealpy": [
-      "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb"
+      "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy-CSharp.ipynb"
     ],
     "Sudoku": [
       "Sudoku/Sudoku-14-BDD-Rust.ipynb"
     ],
     "SymbolicAI/ArgumentAnalysis": [
-      "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
+      "SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"

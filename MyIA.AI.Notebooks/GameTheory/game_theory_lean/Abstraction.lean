@@ -20,10 +20,9 @@
   Ce fichier existe parce que le `lean_lib Abstraction` du lakefile
   déclare `globs := #[`Abstraction.*]` : Lake résout la racine
   `Abstraction` de la bibliothèque, et son absence rend
-  « error: Abstraction: some modules have bad imports ». Les cinq
+  « error: Abstraction: some modules have bad imports ». Les
   bibliothèques sœurs du même package suivent cette convention
-  (`SocialChoice.lean`, `CooperativeGames.lean`, `RepeatedGames.lean`,
-  `StableMarriage.lean`, `Swaps.lean`).
+  (`CooperativeGames.lean`, `StableMarriage.lean`, `Swaps.lean`).
 
   Comme `Swaps`, ce module est VOLONTAIREMENT sans Mathlib : tout est
   certifié par réduction du noyau (`decide`/`rfl`) sur des littéraux

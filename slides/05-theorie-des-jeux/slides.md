@@ -506,8 +506,8 @@ layout: dense
 
 ## Ce que Lean établit pour le dilemme du prisonnier
 
-- [`grim_trigger_sustains_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/GrimTrigger.lean) compare le flux coopératif au flux après défection.
-- [`grim_isSPE_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Perfect.lean) établit l’équivalence entre le même seuil et l’équilibre parfait en sous-jeux du profil grim trigger.
+- [`grim_trigger_sustains_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/GrimTrigger.lean) compare le flux coopératif au flux après défection.
+- [`grim_isSPE_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Perfect.lean) établit l’équivalence entre le même seuil et l’équilibre parfait en sous-jeux du profil grim trigger.
 
 ## Au-delà du dilemme : le résultat général
 
@@ -1565,7 +1565,7 @@ layout: dense
   - L’interprète est total : budget nul, action immédiate ; budget épuisé, arrêt. La terminaison est garantie par construction.
   - Simuler l’adversaire coûte des pas de calcul : chaque borne `MAX_DEPTH` ou `STEP_BUDGET` déplace l’équilibre atteignable.
 - **Équilibre par simulation** : deux adversaires au comportement identique sont traités de la même façon ; l’inspection syntaxique du code, elle, se trompe.
-- **Compagnon formel** : le module `ProgramGames.Bounded` du projet Lean `game_theory_lean` (code public, budget, interprète `act`).
+- **Compagnon formel** : le module `ProgramGames.Bounded` du projet Lean `dynamics_lean` (code public, budget, interprète `act`).
 - **Oracles réflexifs** (Fallenstein, Taylor, Christiano 2015) : décider en raisonnant sur sa propre décision, sans paradoxe.
 
 *Notebooks : [Dynamics-04-Open-Source-Game-Theory-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb) · [Dynamics-05-Agents-Bornes-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb) · [Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) (preuves bornées) · [Dynamics-05-Agents-Bornes-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Lean.ipynb) · [Dynamics-07-Equilibres-par-Simulation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb) · [GameTheory-04e-Reflective-Oracles-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb).*

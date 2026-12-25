@@ -15,6 +15,8 @@ Le **numéro** d'un carnet ne change pas lors d'une migration : `AgentFramework-
 | Carnet Agent Framework | Origine Semantic Kernel | Lang | Ce qui change |
 |---|---|---|---|
 | [AgentFramework-14-Fort-Boyard-Python](AgentFramework-14-Fort-Boyard-Python.ipynb) | [SemanticKernel-14-Fort-Boyard-Python](../SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | `Kernel` + `OpenAIChatCompletion` → `OpenAIChatCompletionClient` ; `ChatCompletionAgent` → `Agent` ; `AgentGroupChat` → `GroupChatBuilder` + `selection_func` ; `TerminationStrategy` (une classe) → `termination(messages) -> bool` ; la portée du critère (`agents=[laurent_jalabert]`) devient un test sur `author_name` |
+| [AgentFramework-14-Fort-Boyard-CSharp](AgentFramework-14-Fort-Boyard-CSharp.ipynb) | [SemanticKernel-14-Fort-Boyard-CSharp](../SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# | `Kernel` + `AddOpenAIChatCompletion` → `OpenAIClient` + `OpenAIClientOptions.Endpoint` (vLLM local) ; `ChatCompletionAgent` → `ChatClientAgent` (`chatClient.AsAIAgent(instructions:, name:)`) ; `AgentGroupChat` → `AgentWorkflowBuilder.CreateGroupChatBuilderWith` + `RoundRobinGroupChatManager` — l'alternance est **native** ; `TerminationStrategy` (une classe) → un **délégué** de terminaison passé au manager, qui porte aussi le garde-fou `maxTours` ; exécution `RunAsync` → `InProcessExecution.RunStreamingAsync` + `TurnToken(emitEvents: true)` + `WatchStreamAsync()` |
+| [AgentFramework-08-MCP-Python](AgentFramework-08-MCP-Python.ipynb) | [SemanticKernel-08-MCP-Python](../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) | Python | `semantic_kernel.connectors.mcp.MCPStdioPlugin` → `agent_framework.MCPStdioTool` sur le SDK `mcp` 2.2.0 ; `kernel.invoke` → `await outil.call_tool` ; `FunctionChoiceBehavior.Auto()` → `tool_choice={"mode": "auto"}` (`ToolMode` est un `TypedDict`, pas un enum) ; `KernelArguments` → **pas d'équivalent** : les arguments voyagent dans le dictionnaire `arguments` de `call_tool` (`RunContext` est le contexte d'exécution d'un *workflow*, pas le porteur d'arguments) ; `kernel.as_mcp_server()` → `Agent.as_mcp_server()`, qui existe mais expose l'agent comme **un seul outil** (`agent_framework/_agents.py:2016`) |
 
 ## Carnets sans équivalent Agent Framework
 
@@ -29,7 +31,7 @@ Certains carnets de la série Semantic Kernel n'ont **pas d'équivalent Agent Fr
 | [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](../SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | idem — routage multi-connecteurs du sous-module `semantic-fleet` |
 | [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](../SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | idem — routage multi-modèles via la passerelle `claudish` du sous-module |
 
-Pour les autres carnets de la série (01 à 09, 11, 12, 13 et le 14 en C#), l'équivalence **n'est pas encore tranchée** : la table de correspondance ne porte que les migrations livrées et vérifiées.
+Pour les autres carnets de la série (01 à 09, 11, 12 et 13), l'équivalence **n'est pas encore tranchée** : la table de correspondance ne porte que les migrations livrées et vérifiées.
 
 ## Environnement
 
@@ -48,4 +50,8 @@ conda activate coursia-maf
 python -c "import agent_framework; print(agent_framework.__version__)"
 ```
 
-La cible de chat est le service **vLLM** du cluster, lu dans l'environnement depuis `COURSIA_VLLM_URL` (ou `VLLM_URL`) et exposé en API compatible OpenAI ; les carnets [SemanticKernel-08-MCP-Python](../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) et [SemanticKernel-08a-MCP-Remote-HTTP-Python](../SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) documentent le branchement MCP côté serveur.
+**Côté C# (.NET Interactive)**, l'environnement conda n'intervient pas : le carnet charge ses paquets **NuGet** dans la cellule (`#r "nuget: Microsoft.Agents.AI, 1.26.0"`, `Microsoft.Agents.AI.OpenAI`, `Microsoft.Agents.AI.Workflows` en 1.26.0, `Microsoft.Extensions.AI` en 10.10.0, `OpenAI` en 2.14.0) ; il lui faut le kernel `.net-csharp`, et les mêmes variables que le jumeau Python (`VLLM_API_KEY`, `COURSIA_VLLM_URL`, `COURSIA_VLLM_MODEL`) lues dans le `.env` de `GenAI/`.
+
+La cible de chat est le service **vLLM** du cluster, lu dans l'environnement depuis `COURSIA_VLLM_URL` (ou `VLLM_URL`) et exposé en API compatible OpenAI ; le carnet [AgentFramework-08-MCP-Python](AgentFramework-08-MCP-Python.ipynb) documente le branchement MCP côté serveur (serveur local en sous-processus `stdio`, échange réel `initialize` / `tools/list` / `tools/call`). Les carnets [SemanticKernel-08-MCP-Python](../SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) et [SemanticKernel-08a-MCP-Remote-HTTP-Python](../SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) restent sur Semantic Kernel.
+
+Le kernel Jupyter de l'environnement est `coursia-maf` (nom d'affichage **CoursIA MAF**) ; l'inventaire des environnements du dépôt est dans [kernels-runtime.md](../../../docs/reference/kernels-runtime.md).

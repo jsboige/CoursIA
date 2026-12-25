@@ -1,0 +1,17 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 57ba74605d9155c40e9a9f84ba4a7d443ba318de
+csharp_sha: 864dc5dbbe6a3162e43ad8c6980f1ca2b89e7015
+content_python_sha: d665b4a945e506d77e86b87c0294d6b13ffc61d2462b09142e6b4f272fb7a09b
+content_csharp_sha: 4c77b97170f1bf227e0709b1eee0dc5a67a70d10c66560f143ffe683b086b209
+reason: 'Compression-07 Python : lecture de la cellule 17 reaccordee a la trace affichee.
+  Cette execution n''a produit aucun refus ; le harnais ne s''execute pas quand une
+  operation ne s''applique pas au contenu, la raison repart vers le modele ; le jumeau
+  C# montre deux refus dans sa propre trace (f1.hdr, f2.k_mesures, chacun suivi d''une
+  reprise). Markdown seul, aucune re-execution ; C# inchange. Revue firsthand des
+  34 cellules des deux cotes : structure, exercices et lectures alignes ; l''annonce
+  d''ecart negatif de la cellule 23 du C# ne correspond pas a son tableau (740 ->
+  737) et preexistait deja sur main, hors scope #33244. Remplace l''attestation 0006
+  de la PR au meme index (seul le blob et l''empreinte de contenu Python changent
+  ; C# inchange).'
+audit_kind: manual
