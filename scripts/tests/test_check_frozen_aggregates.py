@@ -432,6 +432,48 @@ def test_formes_relatives_limitees_a_la_racine_des_carnets():
     assert w.attested_new_to_old({(ancien, nouveau)}) == {nouveau: ancien}
 
 
+def test_deux_anciens_vers_un_meme_nouveau_refuse():
+    """TEMOIN NEGATIF (#34586) : un registre attestant deux anciens
+    distincts vers un même nouveau est contradictoire ; la table refuse
+    (_DuplicateNew) au lieu de garder un des deux selon l'ordre du set,
+    qui change d'un processus à l'autre (PYTHONHASHSEED)."""
+    with pytest.raises(w._DuplicateNew):
+        w.attested_new_to_old({("Foo/ancien.ipynb", "Foo/nouveau.ipynb"),
+                               ("Bar/ancien.ipynb", "Foo/nouveau.ipynb")})
+
+
+def test_chaine_deux_temps_remonte_a_la_racine():
+    """TEMOIN POSITIF : un déplacement en deux temps (racine -> intermédiaire
+    -> nouveau) atteste deux paires vers le même nouveau ; la table retient
+    la racine, l'ancien qui n'est le nouveau d'aucune paire (rejeu réel
+    6dc3b89d6b5, fichiers Complexity-03k)."""
+    racine, inter, nouveau = "A/Foo.ipynb", "B/Foo.ipynb", "C/Foo.ipynb"
+    assert w.attested_new_to_old({(racine, inter), (inter, nouveau)}) == {
+        inter: racine, nouveau: racine}
+
+
+def test_deux_branches_vers_un_meme_nouveau_une_seule_racine():
+    """TEMOIN POSITIF : le registre atteste racine -> final ET la chaine
+    racine -> intermediaire -> final (cas réel Complexity-03k du rejeu
+    6dc3b89d6b5) : les deux branches remontent à la même racine, la
+    table est déterminée."""
+    racine, inter, nouveau = "A/Foo.ipynb", "B/Foo.ipynb", "C/Foo.ipynb"
+    assert w.attested_new_to_old(
+        {(racine, inter), (inter, nouveau), (racine, nouveau)}) == {
+            inter: racine, nouveau: racine}
+
+
+def test_deux_anciens_vers_un_meme_nouveau_forme_relative_refuse():
+    """Même doublon, en forme relative : deux anciens sous la racine des
+    carnets vers un même nouveau relatif."""
+    with pytest.raises(w._DuplicateNew):
+        w.attested_new_to_old(
+            {(f"{w.NOTEBOOKS_ROOT}Foo/ancien.ipynb",
+              f"{w.NOTEBOOKS_ROOT}Foo/nouveau.ipynb"),
+             (f"{w.NOTEBOOKS_ROOT}Bar/ancien.ipynb",
+              f"{w.NOTEBOOKS_ROOT}Foo/nouveau.ipynb")})
+
+
 def test_cle_ajoutee_a_cote_de_la_carte_reste_rouge(tmp_path):
     """TEMOIN NEGATIF : sur un deplacement de dossier (carte excusable), une
     cle AJOUTEE a cote de la carte n'est pas couverte par la preuve par les
