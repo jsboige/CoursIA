@@ -73,7 +73,7 @@ La table : chaque choix se juge sur la statistique aval.
 - *Noyau* : python3 (Pandas). *Dataset* : les clients et leurs commandes, des notes d'élèves, puis des ventes datées.
 - *Mesure* : la jointure rend 2 appariements en `inner`, 3 en `left`, 3 en `right`, 4 en `outer` ; `dropna` garde les notes observées et tire la moyenne à 17,33 quand `fillna` à la médiane (12,0) l'abaisse à 15,20 ; `resample('ME')` agrège les ventes mensuelles en 200, 200 puis 240.
 - *Version C#* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) — jumeau standard sur `Microsoft.Data.Analysis` (NuGet) : construction, filtrage, `merge` par `how`, manquants, `resample` mensuel et `read_csv` ; mêmes valeurs, assertions exécutables, figure en SVG inline.
-- *Accrétion from scratch* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-BCL](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-BCL.ipynb) — réimplémentation BCL (aucun NuGet) d'un `DataFrame`, pour lire le contrat d'un tableau de données.
+- *Accrétion from scratch* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-BCL](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-From-Scratch-CSharp.ipynb) — réimplémentation BCL (aucun NuGet) d'un `DataFrame`, pour lire le contrat d'un tableau de données.
 
 ### Autour de 1.4
 
