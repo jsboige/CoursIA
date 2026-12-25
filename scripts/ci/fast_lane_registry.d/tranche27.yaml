@@ -27,7 +27,7 @@ guards:
     name: "Markdown table syntax advisory (label, non-blocking)"
     argv: ["python", "scripts/notebook_tools/scan_md_table_syntax.py", "--json", "{changed_paths}"]
     source: "markdown-table-guard.yml"
-    paths: ["**/*.ipynb", "**/*.md", "**/*README*", ".github/workflows/markdown-table-guard.yml", "scripts/notebook_tools/scan_md_table_syntax.py", "scripts/notebook_tools/md_table_sweep_comment.py"]
+    paths: ["**/*.ipynb", "**/*.md", "**/*README*", ".github/workflows/markdown-table-guard.yml", "scripts/notebook_tools/scan_md_table_syntax.py", "scripts/notebook_tools/prose/md_table_sweep_comment.py"]
     blocking: false
     iterates_paths: true
     absorbed: true

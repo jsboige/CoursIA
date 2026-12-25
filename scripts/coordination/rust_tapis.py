@@ -39,7 +39,7 @@ Usage
 
 Publication : un commentaire a marqueur **par station**, rafraichi en place
 (modele `GRAIN-ORPHANS-SWEEP` de #13086, voir
-`scripts/notebook_tools/md_table_sweep_comment.py`), sur l'issue de la station
+`scripts/notebook_tools/prose/md_table_sweep_comment.py`), sur l'issue de la station
 quand elle existe (#32244, #32245, #32246 pour les stations 1 a 3), sinon sur
 #32251. Une synthese par station est publiee sur #32251.
 

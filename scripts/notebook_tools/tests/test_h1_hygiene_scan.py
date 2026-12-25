@@ -1,4 +1,4 @@
-"""Tests de `scripts/notebook_tools/h1_hygiene_scan.py` (#29469).
+"""Tests de `scripts/notebook_tools/prose/h1_hygiene_scan.py` (#29469).
 
 L'organe est branche en CI en mode advisory (code de sortie toujours 0,
 `.github/workflows/h1-hygiene-advisory.yml`) : une regression de sa detection
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import h1_hygiene_scan  # noqa: E402
+from prose import h1_hygiene_scan  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
