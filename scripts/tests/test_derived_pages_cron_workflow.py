@@ -61,6 +61,7 @@ ARTEFACTS = (
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+    "MyIA.AI.Notebooks/GameTheory/README.md",
 )
 
 GENERATEURS = (
@@ -69,6 +70,7 @@ GENERATEURS = (
     "scripts/lean/lean_material_map.py",
     "scripts/lean/lean_series_maturity.py",
     "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/lean_gametheory_lakes.py",
 )
 
 ORGANES = (
