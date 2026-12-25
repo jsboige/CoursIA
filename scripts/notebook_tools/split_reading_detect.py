@@ -855,6 +855,49 @@ def _is_pure_fence(cell: dict) -> bool:
     return bool(_PURE_FENCE_RE.match(src))
 
 
+# #34563 : ce qu'une barre de navigation peut porter en plus de ses liens. La
+# liste est CLOSE : tout autre mot fait de la cellule une prose, qui compte.
+# Le `(?<!!)` ecarte les images `![...](...)`, qui ne sont pas des liens.
+_MD_LINK_RE = re.compile(
+    r"(?<!!)\[(?:[^\[\]]|\[[^\[\]]*\])*\]\((?:[^()]|\([^()]*\))*\)"
+)
+# Le carnet courant, nomme sans lien dans sa propre barre : `**02 (ce
+# notebook)**`, `**LINEAR-02**`, et le nom de serie `**Serie GenAI Texte**`.
+# Un nom de serie est fait de mots a majuscule : une phrase en gras qui
+# commence par « Serie » porte des mots en minuscules et reste une lecture.
+_NAV_SELF_LABEL_RE = re.compile(
+    r"\*\*[^*|]{0,40}\(ce (?:notebook|carnet)\)\*\*"
+    r"|\*\*[A-Z][A-Z0-9]*-\d+[a-z]?\*\*"
+    r"|\*\*(?:Sous-)?[Ss][eé]rie(?: (?:[A-ZÀ-Ý.][\w.+#-]*|/)){0,4}(?: ?:)?\*\*"
+)
+_NAV_WORDS_RE = re.compile(
+    r"\b(?:navigation|notebook|carnet|sommaire|index|accueil|retour|au|"
+    r"precedente?|suivante?|readme)\b"
+)
+
+
+def _is_pure_navigation(cell: dict) -> bool:
+    """Vrai si la cellule markdown n'est qu'une barre de navigation (#34563).
+
+    Au moins un lien, et rien d'autre que des liens, des separateurs
+    (``|``, ``·``, fleches, filet ``***``) et les mots d'une barre
+    (« Navigation », « Precedent », « Suivant », « Retour au sommaire »).
+    Une telle cellule ne commente aucune sortie. Des qu'elle porte une phrase,
+    elle redevient une lecture : un lien au milieu d'une lecture ne l'efface
+    pas. Une barre titree (``## Navigation``) est deja ecartee par son titre.
+    """
+    if cell.get("cell_type") != "markdown":
+        return False
+    src = cell_source(cell)
+    if not _MD_LINK_RE.search(src):
+        return False
+    rest = _MD_LINK_RE.sub(" ", src)
+    rest = re.sub(r"<(?:hr|br)\s*/?>|<a\s[^>]*>\s*</a>", " ", rest)
+    rest = _NAV_SELF_LABEL_RE.sub(" ", rest)
+    rest = _NAV_WORDS_RE.sub(" ", deaccent(rest).lower())
+    return not any(ch.isalnum() for ch in rest)
+
+
 def _output_key_above(cells: list[dict], idx: int) -> str | None:
     """Source de la cellule de code dont ``cells[idx]`` commente la sortie.
 
@@ -893,6 +936,9 @@ def readings_by_output(nb: dict) -> Counter[str]:
     counts: Counter[str] = Counter()
     for i, c in enumerate(cells):
         if not is_reading_or_prose(c) or _is_pure_fence(c):
+            continue
+        # #34563 : une barre de navigation ne commente aucune sortie.
+        if _is_pure_navigation(c):
             continue
         # Meme carve-out que la boucle principale (ligne ~832) : un enonce
         # d'exercice n'est PAS une lecture. Sans lui, un enonce place entre une
@@ -1096,6 +1142,12 @@ def detect_added_readings(head_nb: dict, base_nb: dict | None,
             base_counter[src] += 1
             continue
 
+        # #34563 : une barre de navigation n'est ni une lecture ni une cellule
+        # mal placee, quel que soit son voisinage.
+        if _is_pure_navigation(cell):
+            base_counter[src] += 1
+            continue
+
         # Carve-out meta-notes #18606 (garde 2) : le tag ne blanchit qu'une
         # cellule AJOUTEE -- on est ici apres les exemptions de revision et
         # l'enonce d'exercice, donc une reecriture ou un deplacement est deja
@@ -1208,6 +1260,9 @@ def detect_added_readings(head_nb: dict, base_nb: dict | None,
         attached = [
             i for i, c in enumerate(head_cells)
             if i not in reported and i not in pend and i not in exempted_idx
+            # #34563 : ne jamais nommer une barre de navigation a la place
+            # de la lecture qui a fait monter le compte.
+            and not _is_pure_navigation(c)
             and _output_key_above(head_cells, i) == key
         ]
         # Carve-out #18602 : si une lecture de tete est attribuee a cette sortie
