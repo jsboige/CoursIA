@@ -1,9 +1,9 @@
 """Scellement de la comparaison des recherches (#30417, tranches 4-5).
 
 Meme discipline que les tests voisins : les proprietes de l'instrument sont
-verifiees **avant** toute mesure, et les valeurs publiees de la tranche 3
-(plancher 14/186 a 400 evals, evolution 49/186 a 69 evals, ecart +35) sont
-rejouees par la ligne de commande sur le corpus complet, pas fixees ici.
+verifiees **avant** toute mesure, et la mesure annoncee de la tranche 3
+(plancher 14/186 a 400 evals, evolution 51/186 a 104 evals, ecart +37) est
+rejouee par la ligne de commande sur le corpus complet, pas fixee ici.
 
 Ce que ces tests prouvent, dans l'ordre :
 
@@ -93,7 +93,7 @@ def tables() -> re.GeneTables:
 # --------------------------------------------------------------------------- #
 
 def test_protocol_defaults_are_the_published_ones() -> None:
-    """Le protocole par defaut est celui de la tranche 3 publiee."""
+    """Le protocole par defaut est celui de la tranche 3 annoncee."""
     assert rc.DEFAULT_SEED == 42
     assert rc.PUBLISHED_BUDGET == 400
     assert rc.PUBLISHED_FITNESS_GRIDS == 8
@@ -103,9 +103,31 @@ def test_protocol_defaults_are_the_published_ones() -> None:
     assert target["grids"] == 186
     assert target["reference_evaluations"] == 400
     assert target["reference_solved"] == 14
-    assert target["evolution_evaluations"] == 69
-    assert target["evolution_solved"] == 49
-    assert target["gap"] == target["evolution_solved"] - target["reference_solved"] == 35
+    assert target["evolution_evaluations"] == 104
+    assert target["evolution_solved"] == 51
+    assert target["gap"] == target["evolution_solved"] - target["reference_solved"] == 37
+
+
+def test_announced_measure_is_the_replayed_one_and_keeps_the_former() -> None:
+    """La mesure annoncee est celle du code actuel ; l'ancienne reste lisible.
+
+    La mesure de #32206 (evolution 49/186 a 69 evals) datait d'avant la
+    canonicalisation #32473. Le commentaire coordinateur du 2026-12-24
+    09:06Z sur #30417 demande d'annoncer celle du code actuel : elle est la
+    valeur principale, l'ancienne est conservee comme provenance, et le
+    plancher n'a pas bouge entre les deux.
+    """
+    target = rc.PUBLISHED_TARGET
+    former = target["superseded"]
+    assert isinstance(former, dict)
+    assert former["evolution_evaluations"] == 69
+    assert former["evolution_solved"] == 49
+    assert former["gap"] == 35
+    assert target["evolution_solved"] > former["evolution_solved"]
+    assert target["evolution_evaluations"] > former["evolution_evaluations"]
+    assert target["evolution_evaluations"] < target["budget"]
+    assert target["reference_solved"] == former["reference_solved"]
+    assert target["reference_evaluations"] == former["reference_evaluations"]
 
 
 def test_normalise_budgets_sorts_dedups_and_rejects_bad_input() -> None:
@@ -394,6 +416,11 @@ def test_render_markdown_lists_curves_disagreement_limits_and_ilp(
     assert "Limites declarees" in text
     assert "Confrontation ILP" in text
     assert "Statut : run" in text
+    assert "Mesure annoncee" in text
+    # La ligne de la mesure annoncee est derivee de ``PUBLISHED_TARGET`` : les
+    # chiffres ne sont jamais ecrits deux fois.
+    assert "plancher 14/186 a 400 evals ; evolution 51/186 a 104 evals ; ecart +37." in text
+    assert "49/186" not in text
     assert f"{len(subset)}" in text
 
 

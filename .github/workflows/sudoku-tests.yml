@@ -77,7 +77,9 @@ name: Sudoku-DLX-Tests
 # mesure sur les douze cibles : 433 a la tete fusionnee (revue ai-01 du
 # 22/12 : la suite comptait 21 tests et non 20 ; un 22e scelle le chemin du
 # moteur ILP ; la fusion de main apporte des tests, le plancher se releve de
-# la mesure).
+# la mesure). Un 23e est ajoute le 25/12 avec #30417 point 1 : il scelle la
+# mesure annoncee (celle du code actuel) et la conservation de l'ancienne
+# comme provenance.
 #
 # Treizieme cible : `test_recipe_ilp.py` entre avec #30417 point 1
 # (confrontation des recettes au moteur ILP, `scripts/recipe_ilp.py`, 23
@@ -166,7 +168,7 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (507 collected)
+    name: Sudoku DLX certificates pytest (508 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -221,12 +223,13 @@ jobs:
       # mesure, pas la somme.
       #
       # #30417 point 1 : `test_recipe_ilp.py` ajoute 23 tests (confrontation
-      # au moteur ILP). Mesure locale du 2026-12-25 (pytest 9.1.1, Windows,
-      # moteur Prolog absent) sur les TREIZE cibles : 507 tests collectes
-      # (505 passes + 2 sautes, les deux tests live) ; meme compte dans WSL
-      # avec le moteur, 507 passes. Les douze cibles precedentes comptent
-      # deja 484 sur cette base (le socle a monte sur main depuis le 433 du
-      # 22/12) ; plancher 507.
+      # au moteur ILP) et `test_recipe_compare.py` un 23e (la mesure annoncee
+      # est celle du code actuel, l'ancienne reste lisible comme provenance).
+      # Mesure locale du 2026-12-25 (pytest 9.1.1, Windows, moteur Prolog
+      # absent) sur les TREIZE cibles : 508 tests collectes (506 passes + 2
+      # sautes, les deux tests live) ; meme compte dans WSL avec le moteur,
+      # 508 passes. Les douze cibles precedentes comptent deja 484 sur cette
+      # base (le socle a monte sur main depuis le 433 du 22/12) ; plancher 508.
       #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
       # locale du 2026-12-15 (pytest 9.1.1, Windows) sur les DIX cibles,
@@ -246,7 +249,7 @@ jobs:
       # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
       # le compte CI a chaque run. Si des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 507
+      SUDOKU_DLX_TEST_FLOOR: 508
 
     steps:
       - uses: actions/checkout@v4
@@ -307,9 +310,10 @@ jobs:
       # #32086 : test_recipe_trace_bridge.py ajoute 13 tests (387 -> 400).
       # #30417 : test_recipe_compare.py ajoute 22 tests ; fusion de main du
       # 2026-12-22 : plancher releve a la mesure, 433.
-      # #30417 point 1 : test_recipe_ilp.py ajoute 23 tests ; plancher releve a
-      # la mesure du 2026-12-25 sur les treize cibles, 507.
-      - name: Collection floor-guard (507)
+      # #30417 point 1 : test_recipe_ilp.py ajoute 23 tests et
+      # test_recipe_compare.py un 23e ; plancher releve a la mesure du
+      # 2026-12-25 sur les treize cibles, 508.
+      - name: Collection floor-guard (508)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_evolution.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_trace_bridge.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_compare.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_ilp.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
