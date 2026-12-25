@@ -224,12 +224,14 @@ adapters et séries complètes hors dépôt (`D:/Dev/probe15099_runs`).
 | 1 | 0,0625 | 0,14375 | 1026,82 → 511,68 | 18 228,8 s | `qwen3_8b_seed1.json` |
 | 7 | 0,0375 | 0,05 | 1020,33 → 1001,84 | 19 793,8 s | `qwen3_8b_seed7.json` |
 
-Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) ne produit aucun signal :
-loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
+Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) mesure un coût, pas un
+signal : trois pas à gradient nul ne disent rien, les graines complètes du bras
+8B n'ayant leur premier gradient qu'aux pas 4 à 14. Loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
 32 générations), saturation partielle et fluctuante (clipped_ratio
-1,0/1,0/0,78125), 1 061 s/step (3 183 s / 3 steps) soit ~29,5 h par graine de
-100 steps. Graines 42 et 99 : runs interrompus sans agrégat, motifs dans
-#1454, non chiffrées. Détail dans `docs/P15293_GRPO_8B_14B.md`.
+1,0/1,0/0,78125), 1 061 s/step évaluations comprises (3 183 s / 3 steps), mais ~535 s/step
+d'entraînement seul, soit ~14,9 h par graine de 100 steps. Graines 42 et 99 :
+premiers essais interrompus sans agrégat, motifs dans #1454 ; la 42 a depuis été
+rejouée en entier, la 99 est décrite dans la section du 2026-12-24. Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 ## P15293 outillage — garde d'entrée contre les graines nées mortes (2026-11-03) — issue #15293
 
@@ -241,10 +243,11 @@ l'entraînement si **aucun** des N premiers pas ne porte de gradient
 (`grad_norm` nul sur ses 12 pas tracés), tuée après 6 h 30 de GPU sans produire
 rien ; la graine 7 a perdu son gradient en cours de route (3 pas porteurs sur
 les 20 premiers, 0 sur les 20 derniers) ; rien dans le pré-eval n'annonçait
-cela (reward 0,05, longueur 1 033). La garde peut arrêter ce type de run en
-quelques minutes — mais son seuil est un **seuil de protocole**, pas un réglage
-au jugé (voir la section du 2026-12-24 : une garde trop courte arrête aussi
-des graines saines).
+cela (reward 0,05, longueur 1 033). La garde borne la perte à ses N premiers
+pas, elle ne la supprime pas : au seuil de 20, elle n'aurait pas arrêté ce
+run-là, tué à son 12e pas. Son seuil est un **seuil de protocole**, pas un
+réglage au jugé (voir la section du 2026-12-24 : une garde trop courte arrête
+aussi des graines saines).
 
 Désactivée par défaut (`--abort-if-no-signal 0`) : le protocole des runs déjà
 mesurés est inchangé — même dataset, même protocole, seuls les backbones

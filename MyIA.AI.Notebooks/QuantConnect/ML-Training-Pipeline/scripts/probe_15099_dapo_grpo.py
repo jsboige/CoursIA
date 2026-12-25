@@ -615,9 +615,10 @@ def build_no_signal_guard(threshold: int) -> Any:
     #15293 (« une garde d'entree sur les premiers pas : seule la mesure
     permet de distinguer une graine morte d'une graine sous pression de
     budget ») — c'est un ajout a l'outillage, donc une PR, pas un geste de
-    regie. Mesure d'economie : sur la graine 42, la garde aurait arrete le
-    run en quelques minutes au lieu de 6 h 30 de GPU, pour un resultat
-    equivalent (zero gradient porte).
+    regie. Portee : la garde borne la perte aux `threshold` premiers pas.
+    Au seuil de protocole (20), elle n'aurait pas arrete le premier essai
+    de la graine 42, tue a son 12e pas apres 6 h 30 de GPU ; elle arrete un
+    run qui irait au-dela sans jamais porter de gradient.
 
     L'arret passe par `control.should_training_stop` : arret PROPRE, sans
     exception -- le run se termine normalement, l'artefact est ecrit, et il
