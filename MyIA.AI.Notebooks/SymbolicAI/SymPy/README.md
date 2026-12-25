@@ -6,7 +6,7 @@ pagetitle: "SymPy — apprendre le calcul formel"
 
 [↑ IA symbolique](../README.md) · [Parcours des carnets](../../README.md) · [Calcul numérique](../../SciencesCalcul/Physique/Numerique/README.md) · [Preuve en Lean](../Lean/README.md)
 
-Combien vaut $(x-1)^7$ pour $x=1{,}001$ ? De tête, on trouve $10^{-21}$. Le [premier carnet](SymPy-01-Expressions-Symboles-Python.ipynb) développe le polynôme, remplace $x$ par la même valeur en virgule flottante et obtient environ $8{,}88 \times 10^{-15}$. En gardant la parenthèse, il retrouve un résultat voisin de celui du calcul mental. D'où viennent ces six ordres de grandeur d'écart ?
+Combien vaut $(x-1)^7$ pour $x=1{,}001$ ? De tête, on trouve $10^{-21}$. Le [premier carnet](SymPy-01-Expressions-Symboles-Python.ipynb) développe le polynôme, remplace $x$ par la même valeur en virgule flottante et obtient environ $8{,}88 \times 10^{-15}$. En gardant la parenthèse, il retrouve un résultat voisin de celui du calcul mental. D'où vient cet écart de près de sept ordres de grandeur ?
 
 Dans la somme développée, huit termes se compensent presque parfaitement. Les erreurs d'arrondi de chacun subsistent. Pour séparer l'effet de l'algèbre de celui de l'arrondi, SymPy permet de refaire le calcul en substituant la fraction exacte $1001/1000$. Les deux formes donnent alors le même rationnel.
 
@@ -34,7 +34,7 @@ Le premier carnet se décline en Python et en C#. Les étapes suivantes s'appuie
 | 02 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser ou changer de fonctions selon la propriété que l'on veut lire. | Polynômes et trigonométrie | [Une égalité et son domaine](#une-égalité-et-son-domaine) |
 | 03 | [Résolution](SymPy-03-Resolution-Python.ipynb) | Lire un ensemble de solutions, une condition sur un paramètre et les cas qu'une formule laisse de côté. | Équations et systèmes | [Le sens d'une réponse vide](#le-sens-dune-réponse-vide) |
 | 04 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | Vérifier une dérivée par une limite et une primitive par dérivation. Mesurer l'erreur d'une série tronquée. | Analyse à une variable | [Un second calcul](#un-second-calcul) |
-| 05 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Construire une solution exacte, l'utiliser pour évaluer un solveur et distinguer stabilité et précision. | Après 04 | [Un refroidissement modulé](#un-refroidissement-modulé) |
+| 05 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Construire une solution exacte, l'utiliser pour évaluer un solveur et distinguer stabilité et précision. | Équations différentielles du premier ordre | [Un refroidissement modulé](#un-refroidissement-modulé) |
 | 06 | [Algèbre linéaire exacte](SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb) | Relier pivots, rang et noyau. Vérifier une diagonalisation et comprendre pourquoi elle peut échouer. | Calcul matriciel | [Une matrice comme témoin](#une-matrice-comme-témoin) |
 | 07 | [Du symbole au nombre](SymPy-07-Passage-Au-Numerique-Lambdify-Python.ipynb) | Transformer une expression avec `lambdify` et retrouver les hypothèses qu'un appel numérique devra respecter. | Fonctions Python et NumPy | [Le retour de la racine](#le-retour-de-la-racine) |
 | 08 | [Dialogue avec Lean](SymPy-08-Dialogue-Avec-Lean-Python.ipynb) | Conjecturer une formule, chercher le cas oublié, puis lire l'énoncé qui couvre toutes les tailles. | Récurrence et ensembles | [Deux droites dans une grille](#deux-droites-dans-une-grille) |
@@ -103,7 +103,7 @@ Pour $k_0=C_0=1$, $\varepsilon=0{,}5$ et $\omega=3$, la formule donne une réfé
 | `1e-6` | `1,372 × 10⁻⁵` | 380 |
 | `1e-10` | `2,297 × 10⁻⁹` | 1 700 |
 
-Pourquoi l'écart peut-il dépasser la tolérance ? Le solveur ajuste son pas en fonction d'une estimation locale de l'erreur. Le tableau compare la trajectoire accumulée à la solution exacte. La distinction devient sensible quand la solution approche de zéro et que la tolérance absolue pèse davantage.
+Pourquoi l'écart peut-il dépasser la tolérance ? Le solveur ajuste son pas en fonction d'une estimation locale de l'erreur. Le tableau compare la trajectoire accumulée à la solution exacte. Les erreurs de chaque pas se cumulent d'un bout à l'autre de l'intervalle, et aucune ligne du tableau ne descend sous la tolérance demandée.
 
 **Exercice.** Sur le cas plus raide du carnet, étudiez le schéma d'Euler explicite. Pour $y'=-\lambda y$ avec $\lambda>0$, chaque pas multiplie la valeur précédente par $1-h\lambda$. Pour quelles valeurs de $h$ ce facteur reste-t-il entre −1 et 1 ? Parmi ces pas, lesquels préservent aussi la positivité ? Revenez enfin au coefficient modulé du cas de base. Sur l'intervalle de 0 à 10, cherchez le plus grand pas testé qui maintient l'écart relatif maximal à la solution exacte sous un pour cent. Vous venez de poser trois exigences différentes.
 

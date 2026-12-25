@@ -25,7 +25,7 @@ Lancez les commandes depuis ce dossier avec Python 3. Les deux utilitaires emplo
 python extract_notebook_content.py
 ```
 
-Le script part de son dossier parent, `SymbolicAI/`. Il écrit sur la sortie standard un rapport par répertoire puis des tableaux Markdown. Vous pouvez les lire dans le terminal ou les rediriger vers un fichier de travail. Les carnets restent fermés à l’exécution et les README du cours restent inchangés.
+Le script part de son dossier parent, `SymbolicAI/`. Il écrit sur la sortie standard un rapport par répertoire puis des tableaux Markdown. Vous pouvez les lire dans le terminal ou les rediriger vers un fichier de travail. Sous Windows, la redirection vers un fichier demande la variable d’environnement `PYTHONUTF8=1` : le rapport contient un caractère que l’encodage par défaut ne sait pas écrire. Les carnets restent fermés à l’exécution et les README du cours restent inchangés.
 
 Imaginez un fichier `exemple.ipynb` contenant une cellule Markdown avec `# Grille`, `## Indices` et `## Vérification`, puis une cellule de code. Dans le rapport détaillé, cherchez le titre « Grille », le nom du noyau et la répartition des cellules. Dans le tableau, vous lirez le nom de fichier sans extension, suivi de la valeur 2 et des rubriques « Indices, Vérification ». Pour connaître le résultat de la vérification, il faut ouvrir le carnet.
 

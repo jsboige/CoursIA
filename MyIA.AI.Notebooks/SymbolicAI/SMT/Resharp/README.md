@@ -36,7 +36,7 @@ Le carnet interroge `Matches` et vérifie s’il existe une correspondance. Ses 
 
 Z3 propose `987654321` comme témoin d’une contrainte de chaîne. RE# le reconnaît. Plus loin, le carnet soumet au même motif les neuf lignes d’une grille produite par Z3. Toutes passent. On peut mesurer la portée exacte de ce contrôle en répétant neuf fois la première ligne. Chaque copie serait acceptée, et chaque colonne contiendrait neuf fois le même chiffre. La [modélisation de la grille](../Z3-API/Z3-02-Sudoku-Python.ipynb) ajoute les contraintes de colonnes, de blocs et d’indices.
 
-Pour pousser l’expérience, reprenez l’exercice « 5 avant 7 ». Dans la sortie C# enregistrée, `987654321` passe encore alors qu’elle devrait être rejetée. Le motif de départ sait que 5 et 7 sont présents. Quelle condition permettrait de contrôler leur ordre, sans imposer qu’ils soient voisins ?
+Pour pousser l’expérience, reprenez l’exercice « 5 avant 7 ». Dans la sortie C# enregistrée, `987654321` passe encore alors qu’elle devrait être rejetée. Le motif à compléter n’exige encore que neuf chiffres. La contrainte de ligne valide, elle, garantit déjà que 5 et 7 sont présents. Quelle condition permettrait de contrôler leur ordre, sans imposer qu’ils soient voisins ?
 
 ## Chargement dans le noyau C#
 
