@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1733** carnets Python, **719** eligibles, **1014** refuses.
+Census : **1735** carnets Python, **721** eligibles, **1014** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -70,40 +70,40 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 00-GenAI-Environment | 10 | 2 | 8 | 1 | 4 | 7 | 1 | 7 |
 | 3D | 12 | 3 | 9 | 9 | 0 | 1 | 1 | 2 |
-| AgentFramework | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 1 |
+| AgentFramework | 2 | 0 | 2 | 0 | 1 | 1 | 2 | 2 |
 | AgentSystems | 6 | 4 | 2 | 0 | 0 | 2 | 0 | 2 |
 | AgentsDonnees | 7 | 2 | 5 | 0 | 3 | 0 | 0 | 5 |
 | Applications | 13 | 11 | 2 | 2 | 0 | 0 | 2 | 0 |
 | ApprentissageParRenforcement | 42 | 11 | 31 | 23 | 1 | 0 | 4 | 22 |
 | ApprentissageSymbolique | 22 | 7 | 15 | 7 | 2 | 2 | 6 | 8 |
-| ArgumentAnalysis | 47 | 19 | 28 | 1 | 8 | 11 | 14 | 20 |
-| Audio | 53 | 2 | 51 | 29 | 21 | 18 | 20 | 49 |
+| ArgumentAnalysis | 47 | 19 | 28 | 1 | 8 | 10 | 14 | 20 |
+| Audio | 53 | 2 | 51 | 29 | 21 | 17 | 20 | 49 |
 | Audit-Algorithme | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | Biologie | 20 | 10 | 10 | 1 | 0 | 1 | 5 | 7 |
-| CLIPS | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | CaseStudies | 4 | 0 | 4 | 0 | 4 | 0 | 0 | 4 |
 | Causalite | 13 | 2 | 11 | 2 | 0 | 1 | 0 | 10 |
+| Clips | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
 | Coalitions | 6 | 4 | 2 | 0 | 0 | 0 | 1 | 1 |
-| DataScienceWithAgents | 69 | 24 | 45 | 35 | 0 | 0 | 17 | 9 |
+| DataScienceWithAgents | 71 | 24 | 47 | 37 | 0 | 0 | 17 | 9 |
 | DecisionTheory | 17 | 3 | 14 | 0 | 0 | 0 | 0 | 14 |
 | Diagnostic-Medical | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 2 |
-| Droit | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Droit | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Dynamics | 11 | 10 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Evaluation-Livraison | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | FallacyDetection | 5 | 2 | 3 | 0 | 0 | 1 | 1 | 1 |
 | FineTuning | 11 | 0 | 11 | 11 | 0 | 0 | 4 | 8 |
 | Fondations | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | GameTheory-17-MultiAgent-RL | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Geographie | 3 | 1 | 2 | 0 | 0 | 2 | 2 | 0 |
+| Geographie | 5 | 1 | 4 | 0 | 0 | 4 | 3 | 0 |
 | HumorDetection | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ICT-Series | 114 | 88 | 26 | 9 | 1 | 3 | 1 | 20 |
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Informatique | 83 | 68 | 15 | 2 | 0 | 1 | 7 | 7 |
-| Lean | 132 | 100 | 32 | 1 | 6 | 6 | 19 | 21 |
+| Informatique | 85 | 69 | 16 | 2 | 0 | 1 | 7 | 8 |
+| Lean | 122 | 92 | 30 | 1 | 6 | 6 | 19 | 19 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
-| Mathematiques | 46 | 42 | 4 | 0 | 0 | 1 | 1 | 3 |
+| Mathematiques | 55 | 49 | 6 | 0 | 0 | 1 | 1 | 5 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
 | MyIA.AI.Notebooks/CaseStudies | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | MyIA.AI.Notebooks/GameTheory | 66 | 44 | 22 | 2 | 3 | 3 | 8 | 12 |
@@ -118,7 +118,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 55 | 46 | 9 | 6 | 0 | 0 | 2 | 2 |
+| Physique | 56 | 47 | 9 | 6 | 0 | 0 | 2 | 2 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
 | Planners | 16 | 3 | 13 | 1 | 2 | 4 | 4 | 10 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
@@ -132,14 +132,14 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Security | 12 | 4 | 8 | 3 | 3 | 6 | 0 | 2 |
 | SemanticKernel | 20 | 2 | 18 | 0 | 11 | 10 | 3 | 17 |
 | SemanticWeb | 24 | 1 | 23 | 0 | 4 | 7 | 2 | 22 |
-| SmartContracts | 34 | 9 | 25 | 0 | 3 | 17 | 20 | 20 |
+| SmartContracts | 32 | 9 | 23 | 0 | 3 | 17 | 20 | 18 |
 | SocialChoice | 15 | 8 | 7 | 0 | 0 | 1 | 5 | 1 |
 | SymPy | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Texte | 54 | 5 | 49 | 22 | 21 | 25 | 5 | 37 |
 | Tweety | 19 | 0 | 19 | 0 | 0 | 2 | 18 | 15 |
 | Vibe-Coding | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Video | 23 | 3 | 20 | 16 | 11 | 14 | 6 | 19 |
-| Vision | 21 | 0 | 21 | 19 | 3 | 4 | 8 | 14 |
+| Vision | 17 | 0 | 17 | 15 | 1 | 2 | 6 | 10 |
 | _research | 1 | 0 | 1 | 1 | 1 | 1 | 0 | 1 |
 | docker-configurations/notebook-runner | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | gateway | 2 | 0 | 2 | 0 | 0 | 0 | 1 | 1 |
@@ -160,8 +160,8 @@ par classe :
 
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
-| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 22 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 44 |
+| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 20 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 45 |
 | `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 192 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
@@ -171,7 +171,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 966 | 719 |
+| Carnets eligibles | 967 | 721 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -286,6 +286,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb` | Droit | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb` | Droit | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-04-Reouverture-Revision-Probatoire-Python.ipynb` | Droit | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-05-Prescription-Extinctive-Compter-Des-Delais-Python.ipynb` | Droit | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb` | Dynamics | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb` | Dynamics | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb` | Dynamics | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -404,6 +405,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-03-AutomatesPile-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-04-MachinesDeTuring-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-05-TransducteursPonderes-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02-P-NP-Reduction-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
@@ -441,7 +443,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | Informatique | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
@@ -486,13 +487,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Lean | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` | Lean | python3-lean | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb` | Lean | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb` | Lean | python3-lean | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb` | Lean | python3 | pandas==3.0.2 | - |
@@ -603,6 +597,13 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | Mathematiques | python3 | numpy==2.4.6, sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, mpmath==1.4.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -791,6 +792,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb` | Physique | python3 | numpy==2.4.6, pandas==3.0.2, scipy==1.18.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-19-FFT-Vibrations-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb` | Planners | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb` | Planners | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb` | Planners | python3 | - | unified_planning |
@@ -908,7 +910,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 |---|---|---|
 | 00-GenAI-Environment | cle, gpu, import_absent, reseau, suffisance | psutil (1) |
 | 3D | gpu, import_absent, reseau, suffisance | lpips (1) |
-| AgentFramework | cle, import_absent, reseau, suffisance | agent_framework (1), agent_framework.openai (1), agent_framework.orchestrations (1) |
+| AgentFramework | cle, import_absent, reseau, suffisance | agent_framework (2), agent_framework.openai (1), agent_framework.orchestrations (1) |
 | AgentSystems | reseau, suffisance | - |
 | AgentsDonnees | cle, suffisance | - |
 | Applications | gpu, import_absent | botorch (1), botorch.acquisition.analytic (1), botorch.fit (1), botorch.models (1), gpytorch (1), gpytorch.mlls (1) |
@@ -918,9 +920,9 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Audio | cle, gpu, import_absent, reseau, suffisance | torchaudio (8), audiocraft.models (3), chatterbox.tts (2), MIDI (1), TTS.api (1), acestep.pipeline_ace_step (1) |
 | Audit-Algorithme | import_absent | lime.lime_tabular (2), shap (2) |
 | Biologie | gpu, import_absent, reseau, suffisance | Bio (2), Bio.Align (1), Bio.Seq (1), Bio.motifs.matrix (1), brian2 (1), dit (1) |
-| CLIPS | import_absent | clips (2) |
 | CaseStudies | cle, suffisance | - |
 | Causalite | gpu, reseau, suffisance | - |
+| Clips | import_absent | clips (2) |
 | Coalitions | import_absent, suffisance | z3 (1) |
 | DataScienceWithAgents | gpu, import_absent, suffisance | torchvision (10), cvxpy (4), lime.lime_tabular (2), shap (2), lime (1), umap (1) |
 | DecisionTheory | suffisance | - |
@@ -930,7 +932,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | FallacyDetection | import_absent, reseau, suffisance | fallacy_detection (1) |
 | FineTuning | gpu, import_absent, suffisance | torchvision (4), bitsandbytes (1) |
 | GameTheory-17-MultiAgent-RL | suffisance | - |
-| Geographie | import_absent, reseau | mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
+| Geographie | import_absent, reseau | folium (1), mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
 | Informatique | gpu, import_absent, reseau, suffisance | pywt (3), OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.models (1), pulp (1), stim (1) |
@@ -970,7 +972,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Tweety | import_absent, reseau, suffisance | jpype (16), jpype.types (14), java.util (10), org.tweetyproject.arg.dung.syntax (8), org.tweetyproject.logics.pl.syntax (8), org.tweetyproject.arg.dung.reasoner (7) |
 | Vibe-Coding | suffisance | - |
 | Video | cle, gpu, import_absent, reseau, suffisance | basicsr.archs.rrdbnet_arch (2), bitsandbytes (2), decord (2), ffmpeg (1), imageio_ffmpeg (1) |
-| Vision | cle, gpu, import_absent, reseau, suffisance | torchvision.datasets (6), torchvision (4), torchvision.models (2), torchvision.models.detection (1), torchvision.transforms (1) |
+| Vision | cle, gpu, import_absent, reseau, suffisance | torchvision (4), torchvision.datasets (4), torchvision.models (2), torchvision.models.detection (1), torchvision.transforms (1) |
 | _research | cle, gpu, reseau, suffisance | - |
 | gateway | import_absent, suffisance | kernel_gateway (1) |
 | partner-course-quant-trading | import_absent, suffisance | AlgorithmImports (5) |
