@@ -1,0 +1,19 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: b1a1f6c1e2b57dda01e35ecb70d5ae7653fb14c8
+csharp_sha: b74dcc684cc32fc9290b00895dca78b48f183554
+content_python_sha: 8cb0c7b0b93dc806c20f58f2d39f3255c67cf2336fa223dc099a12f2f26e4034
+content_csharp_sha: 05ea75a8db057da0ec882c0563964009861700535a4e719b274262fabfb5424b
+reason: 'Les deux cotes ont ete relus. Le Python 35b a bouge : ligne « Jumeau C# »
+  ajoutee au Markdown (lien entrant du jumeau C# dans sa serie, check-nav-chain passe
+  de rouge a OK), coquille « attends » corrigee en « attendus » dans la f-string de
+  la cellule 8, carnet re-execute sur kernel python3 (9 cellules de code, 0 erreur,
+  65 s) — les 21 cellules comparees avant/apres : toutes les sorties sont identiques
+  a l''octet pres, la seule ligne qui bouge est celle corrigee, les compteurs restent
+  1..9. Le jumeau C# n''a pas besoin de bouger : sa reference citee « 90 prompts (90
+  attendus), 1868 tokens au total » etait la transcription corrigee du manifeste Python
+  — elle est desormais litteralement vraie face a la sortie reelle du Python, et son
+  assertion de la cellule 9 compare son manifeste calcule a cette reference. Les deux
+  cotes gardent le meme protocole (meme corpus, memes 30 paires, memes traces committes,
+  meme graine 42) et les memes valeurs affichees.'
+audit_kind: manual
