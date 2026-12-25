@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: c1bd57fda27a4cf835bad4476345bd5040a81729
+csharp_sha: 8bdeaa879bdbef08cf3aea98b5eb9852f7fd2fb5
+content_python_sha: d9a9de3aee50bbcff0c51572b3f8ba92bfd97d302680d948107e530f402f5002
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: 1852eef9e4d0acd86ab0abff611d5fa4fe42bb14
+content_rust_sha: 2d18e4a1e379ce07f9074c6e86aa34e0f2034a3e82194959bbd4d6e2057e893d
+reason: 'Manual post-merge inspection: the Python and Rust References blocks were
+  moved to the notebook ends; the changed fingerprints reflect those markdown relocations
+  only, with no executable cell or output changes. Targeted Rust conformance passed
+  1/1 with zero divergences.'
+audit_kind: manual
