@@ -30,7 +30,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 | 6 | [Parler au chatbot en visiteur](03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-Python.ipynb) | La face navigateur : une conversation sans compte, amorcée par un nonce. Un nonce n'est pas une authentification. | Développeur front, auditeur | [Chatbots](03-1-Chatbots/README.md) |
 | 7 | [Obtenir des données structurées](03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb) | La case JSON que le rang 5 a laissée vide dans la matrice : la remplir, obtenir un JSON exploitable, puis mesurer l'honnêteté du résultat. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
 | 8 | [Le serveur MCP et son autorisation](03-4-MCP-Server/AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb) | La question laissée par le rang 4 : comment un client tiers se connecte-t-il sans les clés de l'administrateur ? Le parcours OAuth complet, du premier refus à la révocation. | Administrateur, auditeur | [Serveur MCP](03-4-MCP-Server/README.md) |
-| 9 | [L'assistant de l'éditeur](03-1-Chatbots/AIEngine-09-Assistant-de-lediteur-Python.ipynb) | La quatrième face, celle de qui rédige : une route dont le contrat se découvre par les refus, et dont la réponse porte elle-même la frontière de la version gratuite. | Développeur d'extension | [Chatbots](03-1-Chatbots/README.md) |
+| 9 | [L'assistant de l'éditeur](03-1-Chatbots/AIEngine-09-Assistant-de-l-editeur-Python.ipynb) | La quatrième face, celle de qui rédige : une route dont le contrat se découvre par les refus, et dont la réponse porte elle-même la frontière de la version gratuite. | Développeur d'extension | [Chatbots](03-1-Chatbots/README.md) |
 | 10 | [Les fichiers du chatbot — une mémoire éphémère](03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb) | La surface des pièces jointes : dépôt, fiche, expiration, propriété par utilisateur, suppression. Le stockage est acquis ; reste son usage. | Intégrateur, auditeur | [Chatbots](03-1-Chatbots/README.md) |
 | 11 | [Joindre un fichier au chatbot](03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-Python.ipynb) | Ce qu'une complétion fait d'un fichier joint : ignoré, annoté puis écarté, ou réellement vu. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
 
@@ -58,7 +58,7 @@ Au terme de la chaîne, le plugin apparaît sous quatre faces qui ne partagent n
 
 ### Autour de 9 — la dérive d'une chaîne de réécritures
 
-[Mesurer la dérive d'un copilot](03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb) montre qu'une validation humaine à chaque étape ne protège pas une chaîne de transformations : la dérive est cumulative. Modèle déterministe d'abord, mesure sur l'instance ensuite. Prérequis en plus : pour la dernière section, un moteur local qui sert la réécriture et les embeddings.
+[Mesurer la dérive d'un copilot](03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb) montre qu'une validation humaine à chaque étape ne protège pas une chaîne de transformations : la dérive est cumulative. Modèle déterministe d'abord, mesure sur l'instance ensuite. Prérequis en plus : pour la dernière section, un moteur local qui sert la réécriture et les embeddings.
 
 ### Hors chaîne — préparer et cloisonner un corpus
 

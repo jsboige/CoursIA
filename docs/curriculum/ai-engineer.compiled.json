@@ -506,7 +506,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb",
           "title": "Mesurer la dérive d'un copilot — le gate par étape ne protège pas la chaîne",
           "duration_minutes": 30,
           "kernel": "Python 3",

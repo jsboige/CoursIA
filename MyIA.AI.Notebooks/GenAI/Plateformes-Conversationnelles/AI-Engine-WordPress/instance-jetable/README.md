@@ -32,7 +32,7 @@ carnets y créent eux-mêmes — et elle se détruit d'une commande
   `VALMONT_LLM_BASE_URL` donne son adresse ;
 - Python 3.10 ou plus récent, avec `requests` et `python-dotenv`, pour exécuter
   les carnets ;
-- pour le carnet `AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb`, un **modèle
+- pour le carnet `AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb`, un **modèle
   d'embeddings** servi par le même moteur (`/v1/embeddings`) —
   `ollama pull bge-m3`. Sans lui, la partie du carnet qui rejoue la chaîne sur
   l'instance se met d'elle-même en retrait (ses cellules le signalent) et le
@@ -156,7 +156,7 @@ Deux précisions sur les trois dernières lignes.
 par `127.0.0.1`. D'où deux variables pour un seul service. Les carnets qui
 s'adressent au moteur directement — pour le comparer à ce que rend le plugin,
 l'évaluer seul ou calculer des embeddings — lisent la seconde.
-`AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb` est de ceux-là : il mesure la dérive sur
+`AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb` est de ceux-là : il mesure la dérive sur
 les embeddings du **même** moteur que celui qui réécrit le texte, et il lui
 faut donc un modèle d'embeddings déjà tiré.
 

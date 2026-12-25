@@ -105,7 +105,7 @@ catalogue), pas pour le cœur éditorial.
 > la valeur dans un déploiement donné. Cartographier les *flux de
 > texte réels* avant de choisir les modules à activer.
 
-> **Notebook compagnon.** [`AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb)
+> **Notebook compagnon.** [`AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb)
 > creuse le **gate humain** du Copilot (« valide ou rejette »). Les six
 > transformations n'ont pas le même effet informationnel : certaines
 > ajoutent (image, alt text), d'autres réécrivent sans perdre (enhancement,
@@ -133,7 +133,7 @@ catalogue), pas pour le cœur éditorial.
 > [`verification-verte-systeme-casse.md`](../../../../../docs/reference/verification-verte-systeme-casse.md).
 
 > **Notebook compagnon (série « par son API »).**
-> [`AIEngine-09-Assistant-de-lediteur-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09-Assistant-de-lediteur-Python.ipynb)
+> [`AIEngine-09-Assistant-de-l-editeur-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09-Assistant-de-l-editeur-Python.ipynb)
 > ouvre la face API de ce Copilot : la route `mwai-ui/v1/editor/submit`,
 > partagée avec le namespace visiteur mais séparée de lui par la paire
 > cookie de session + nonce `wp_rest` (le nonce visiteur de
