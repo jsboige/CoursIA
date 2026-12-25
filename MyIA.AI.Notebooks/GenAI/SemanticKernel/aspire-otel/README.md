@@ -41,6 +41,8 @@ L’heure de départ est relevée juste avant l’appel. Le filtre admet deux se
 
 Sur un poste de développement isolé, prévoyez le SDK .NET 10 (10.0.110 ou ultérieur dans cette série) et la CLI Aspire. Si nécessaire, installez cette dernière avec `dotnet tool install --global aspire.cli` : elle fournit la commande `aspire`, et l’ancienne « charge de travail » (workload) Aspire est dépréciée sous .NET 10. Vérifiez les options de votre version avec `aspire dashboard run --help`.
 
+Le tableau de bord Aspire a un mode autonome (*standalone*), conçu pour recevoir la télémétrie d’applications externes, ici le carnet Python. C’est le mode recommandé pour le carnet.
+
 La configuration suivante ouvre le tableau de bord et son API **sans authentification**. Réservez-la à la boucle locale, sans publication de port ni tunnel. Travaillez sur des données fictives. Les diagnostics sensibles sont activés dans le carnet. Le filtrage de ce qu’il imprime à l’écran ne limite pas les données transmises par l’exportateur.
 
 ```bash
@@ -66,7 +68,7 @@ Arrêtez le tableau de bord après l’essai. Gardez les journaux détaillés pr
 
 ### Étudier le rôle de l’AppHost
 
-Pour explorer le mode orchestré séparément, depuis `aspire-otel/`, lancez la commande suivante.
+Le dossier [`SkOtel.AppHost/`](SkOtel.AppHost/) contient l’AppHost minimal, que la CLI lance par `aspire run`. Pour explorer ce mode orchestré séparément, depuis `aspire-otel/`, lancez la commande suivante.
 
 ```bash
 aspire run --apphost SkOtel.AppHost/apphost.cs
