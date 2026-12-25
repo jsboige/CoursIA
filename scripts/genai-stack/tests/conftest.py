@@ -58,6 +58,30 @@ def bind_genai_core() -> None:
         setattr(core, name, module)
 
 
+def _is_genai_config(module: object) -> bool:
+    """Vrai si `module` est le `config.py` de genai-stack."""
+    file = getattr(module, "__file__", None)
+    return bool(file) and Path(file).resolve() == _GENAI_ROOT / "config.py"
+
+
+def bind_genai_config() -> None:
+    """Attache a `sys.modules` le module `config` de genai-stack, charge par chemin.
+
+    Plusieurs modules du depot portent le nom nu `config` (par exemple
+    `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/config.py`). En suite
+    complete sous xdist, un autre `config` pouvait occuper `sys.modules`
+    avant qu'un test de ce dossier fasse `import config` : `load_env` /
+    `ENV_FILE` y sont absents et le test echouait (main-red #34737). Meme
+    remede que `bind_genai_core` : charger par chemin, une seule fois.
+    """
+    module = sys.modules.get("config")
+    if module is None or not _is_genai_config(module):
+        spec = importlib.util.spec_from_file_location("config", _GENAI_ROOT / "config.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["config"] = module
+        spec.loader.exec_module(module)
+
+
 def _under_genai_tests(node: object) -> bool:
     """Vrai pour un module de test ou un cas de ce dossier."""
     path = getattr(node, "path", None)
@@ -68,9 +92,11 @@ def pytest_collectstart(collector: object) -> None:
     """Avant l'import d'un module de test : `from core import ...` en tete de fichier."""
     if getattr(collector, "path", None) is not None and collector.path.suffix == ".py" and _under_genai_tests(collector):
         bind_genai_core()
+        bind_genai_config()
 
 
 def pytest_runtest_setup(item: object) -> None:
     """Avant chaque cas : les imports paresseux `from core.<nom> import ...`."""
     if _under_genai_tests(item):
         bind_genai_core()
+        bind_genai_config()
