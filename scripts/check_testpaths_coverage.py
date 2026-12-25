@@ -238,6 +238,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
         # quantités, câblé des trois côtés dans la même PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
+        # Paradox46Correlation/tests (#34552) : dossier neuf apporté avec le test
+        # du rééquilibrage mensuel, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un
