@@ -8024,7 +8024,7 @@ L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observa
 **L'angle ICT (emergence causale).** Le quatrieme paradigme, [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), deplace la question : au lieu d'intervenir sur une **variable** (`do(X=x)`), il intervient sur l'**échelle de description** (`do_coarse_grain`) et mesure quelle partition (micro vs macro) maximise l'**information effective**. C'est le même opérateur d'intervention de Pearl, applique a la granularite du modèle plutot qu'a la valeur d'un noeud -- d'ou l'expression *emergence causale* (la macro peut être causalement plus forte que la micro).
 
 **Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**échelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilités déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne échelle de description.",,,,,,,,f48764f48b5a1815,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,markdown,fr,15820cc664aafefa,"## 12. Synthese
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,markdown,fr,48263b97950b6c42,"## 12. Synthese
 
 | Niveau | Question | Opérateur | Méthode Infer.NET |
 |--------|----------|-----------|-------------------|
@@ -8052,8 +8052,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,mark
 
 ***
 
-[← DecInfer-08-Thompson-Sampling](../DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Retour a la série](README.md)
-",,,,,,,,15820cc664aafefa,,,,,,,,,,,,,,,
+[← DecInfer-08-Thompson-Sampling-CSharp](../DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) | [Retour a la série](README.md)
+",,,,,,,,48263b97950b6c42,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,acede045,markdown,fr,dd06f4c23f4a3c7d,"# Infer-06-Skills-IRT : Évaluation de Competences et Psychometrie
 
 **Série** : Programmation Probabiliste avec Infer.NET (6/18)  
