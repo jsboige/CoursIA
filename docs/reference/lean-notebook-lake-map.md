@@ -32,8 +32,8 @@ Mesure : 81 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb` | `lean4-wsl` | `GameTheory/minimax_lean` (3) | `import` | `v4.33.0` |
 | `GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb` | `lean4-wsl` | `GameTheory/conway_cgt_lean` (1) | `import` | `v4.33.0-rc1` |
 | `GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb` | `lean4-wsl` | `GameTheory/game_theory_lean` | `nom` | `v4.33.0` |
-| `GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb` | `lean4-wsl` | `GameTheory/asymmetric_information_lean` (1) | `import` | `v4.33.0` |
-| `GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb` | `lean4-wsl` | `GameTheory/asymmetric_information_lean` (4) | `import` | `v4.33.0` |
+| `GameTheory/MultiAgentRL/MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb` | `lean4-wsl` | `GameTheory/asymmetric_information_lean` (1) | `import` | `v4.33.0` |
+| `GameTheory/MultiAgentRL/MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb` | `lean4-wsl` | `GameTheory/asymmetric_information_lean` (4) | `import` | `v4.33.0` |
 | `GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb` | `lean4-wsl` | `GameTheory/SocialChoice/social_choice_core_lean` | `nom` | `v4.33.0` |
 | `IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
