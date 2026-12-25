@@ -691,12 +691,12 @@
       "target": "scripts/compare_orchestration_modes.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/run_capstone_c1.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/run_capstone_c1.py"
     },

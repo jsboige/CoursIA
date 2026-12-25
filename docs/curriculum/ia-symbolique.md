@@ -110,9 +110,9 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 35 | [Matrice de richesse formelle — évaluer honnêtement ce…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | BETA | Oui |
 | 36 | [Matrice de richesse formelle — évaluer honnêtement ce…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb) | BETA | Oui |
 | 37 | [Quatre bras pour un même problème de logique : direct,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05d-Quatre-Bras-LLM-Solveur-Python.ipynb) | ALPHA | Non |
-| 38 | [Maintenir des croyances avec un JTMS en C#](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb) | BETA | Oui |
-| 39 | [Truth Maintenance System (JTMS) déterministe](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb) | BETA | Oui |
-| 40 | [Truth Maintenance System (JTMS) déterministe (Rust /…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb) | BETA | Oui |
+| 38 | [Maintenir des croyances avec un JTMS en C#](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb) | BETA | Oui |
+| 39 | [Truth Maintenance System (JTMS) déterministe](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) | BETA | Oui |
+| 40 | [Truth Maintenance System (JTMS) déterministe (Rust /…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb) | BETA | Oui |
 | 41 | [ATMS et résolution de conflits en C#](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb) | BETA | Oui |
 | 42 | [ATMS et résolution de conflits — les environnements et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) | BETA | Oui |
 | 43 | [ATMS et résolution de conflits — les environnements et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb) | BETA | Oui |
@@ -131,7 +131,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 56 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb) | BETA | Oui |
 | 57 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb) | BETA | Oui |
 | 58 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb) | BETA | Oui |
-| 59 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
+| 59 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
 | 60 | [Analyse rhétorique collaborative par agents IA —…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | BETA | Non |
 | 61 | [Interface de configuration et préparation du texte](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) | BETA | Oui |
 | 62 | [Restitution en 3 actes — scaffold déterministe,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) | BETA | Non |
