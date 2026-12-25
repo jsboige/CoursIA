@@ -40,8 +40,11 @@
 //! - [`isotonic`] : regression isotonique (PAVA, interpolation lineaire) ;
 //! - [`sha256`] : SHA-256 en Rust standard, pour les empreintes d'exercice ;
 //! - [`skdata`] : jeux de donnees embarques dans la crate.
+//! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
+//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
 
 pub mod isotonic;
+pub mod pyrandom;
 pub mod sha256;
 pub mod skdata;
 pub mod skforest;

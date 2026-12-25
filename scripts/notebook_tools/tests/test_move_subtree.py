@@ -426,3 +426,49 @@ def test_moved_literal_components_in_code_and_scanner(tmp_path):
     assert (repo / DST / book).read_text(encoding='utf-8') == nb
     assert [(t.source, t.target) for t in ms.cited.scan(repo).non_resolus] == [
         (f'{DST}/{book}', target)]
+
+
+def test_citations_in_tests_history_and_ledgers_stay_put(tmp_path):
+    """#34585 : un chemin cite comme donnee, trace ou journal ne se reecrit
+    pas. Le cas fondateur : l'assertion que le dossier
+    `GameTheory-17-MultiAgent-RL` n'est plus canonique et la demande
+    d'origine du renommage citee dans le detail de renumerotation."""
+    files = _base_files()
+    files["scripts/tests/test_census_series_progression.py"] = (
+        'assert "MyIA.AI.Notebooks/Physique" not in canonical_dirs\n')
+    files["scripts/notebook_tools/tests/test_autre.py"] = (
+        'SRC = "MyIA.AI.Notebooks/Physique"\n')
+    files["docs/reference/historique-detail.md"] = (
+        "Demande d'origine : deplacer `MyIA.AI.Notebooks/Physique/` "
+        "vers `MyIA.AI.Notebooks/SciencesCalcul/Physique/`.\n")
+    files["docs/ledgers/2026-12-25-tranche.md"] = (
+        "MyIA.AI.Notebooks/Physique -> MyIA.AI.Notebooks/SciencesCalcul/Physique\n")
+    # controle positif : un document vivant de docs/reference/ suit le lien
+    files["docs/reference/vivant.md"] = (
+        "[physique](MyIA.AI.Notebooks/Physique/README.md)\n")
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    olds = {old for old, _o, _n in plan.rewrites.values()}
+    assert "scripts/tests/test_census_series_progression.py" not in olds
+    assert "scripts/notebook_tools/tests/test_autre.py" not in olds
+    assert "docs/reference/historique-detail.md" not in olds
+    assert "docs/ledgers/2026-12-25-tranche.md" not in olds
+    assert "docs/reference/vivant.md" in olds
+    # laisses en place, mais nommes : un test peut aussi ouvrir le fichier
+    assert sorted(plan.cited) == [
+        "docs/ledgers/2026-12-25-tranche.md",
+        "docs/reference/historique-detail.md",
+        "scripts/notebook_tools/tests/test_autre.py",
+        "scripts/tests/test_census_series_progression.py",
+    ]
+    out = plan.rewrites["docs/reference/vivant.md"][1]
+    assert "(MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)" in out
+
+
+def test_is_excluded_detail_suffix_only_under_docs_reference():
+    assert ms.is_excluded("docs/reference/exemple-renumerotation-detail.md")
+    assert ms.is_excluded("docs/reference/foo-detail.md")
+    assert not ms.is_excluded("docs/reference/exemple-config.md")
+    assert not ms.is_excluded("MyIA.AI.Notebooks/GameTheory/foo-detail.md")
+    assert ms.is_excluded("scripts/tests/anything.py")
+    assert ms.is_excluded("docs/ledgers/x.md")
