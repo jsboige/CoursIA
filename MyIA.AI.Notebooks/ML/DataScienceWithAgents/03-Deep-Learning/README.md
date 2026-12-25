@@ -1,6 +1,6 @@
 # 03-Deep-Learning — Le deep learning from scratch : ouvrir la boîte noire couche par couche
 
-[← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (prérequis)](../02-ML-Cours/README.md)
+[← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (prérequis)](../02-ML-Cours/README.md) | [PythonDonnees (01, fondations) →](../../PythonDonnees/README.md)
 
 **Kernel** : Python 3 (`coursia-ml-training` pour 3.4c, 3.7, 3.9, 3.9d, 3.12 et 3.13) · **Bibliothèques** : NumPy (implémentations from scratch), matplotlib, torch (moteur principal de 3.6b à 3.13 ; parité ailleurs), torchvision, diffusers (3.10) · **Niveau** : intermédiaire (post socle ML) · **CPU** : oui (exceptions : famille compression 3.9b/3.9d/3.9e/3.9g, recette complète ResNet-20 sur GPU, recette CPU de 6 époques sinon — 3.9, formats flottants, s'exécute entièrement sur CPU ; [3.7](3.7-Distillation-Maitre-Eleve.ipynb), dont la recette complète (40 époques, 3 graines, balayage de température) tourne sur GPU et la recette CPU compte 6 époques sur 1 graine ; 3.6c tourne sur CPU ; 3.13b : deux cartes CUDA et conteneur Linux requis — `nccl` n'existe pas sous Windows, exécution via l'image PyTorch officielle, dite comme tel dans le carnet)
 
@@ -203,7 +203,7 @@ Le socle feedforward se referme sur le diagnostic : reconnaître lequel des méc
   gradient)](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
   ce notebook confronte)](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
   [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)
-- NumPy niveau [1.2](../01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
+- NumPy niveau [1.2](../../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)
 
 ## Installation — pratique, tous niveaux
@@ -273,11 +273,11 @@ Cette série ancre ses carnets dans la **référence canonique du deep learning*
 | ch. 6 (6.5) | Réseaux feedforward, backprop | [3.1-Rétropropagation Python](DL-01-Retropropagation-Python.ipynb) · [C#](DL-01-Retropropagation-CSharp.ipynb) — gradients manuels et témoin autograd TorchSharp ; données et baseline sklearn via Python.NET en C# |
 | ch. 7 (5.2.2, 7.5, 7.8) | Régularisation | [3.3-Régularisation](DL-03-Regularisation-Python.ipynb) |
 | ch. 8 (8.1-8.3) | Optimisation pour le deep learning | [MLC-02-Descente-de-gradient-Python](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) (carnet 02, ancrage par [#19329](https://github.com/jsboige/CoursIA/pull/19329)) |
-| ch. 9 | Réseaux convolutifs | [CV-01-Conv-NumPy-Torch-Allclose-Python](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) |
+| ch. 9 | Réseaux convolutifs | [CV-01-Conv-NumPy-Torch-Allclose-Python](../../Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) |
 | ch. 10 (10.7, 10.10.1, 10.10.2) | Réseaux récurrents, dépendances à long terme, cellules à portes | [3.15-Reseau-Recurrent-a-la-Main](3.15-Reseau-Recurrent-a-la-Main.ipynb) |
 | ch. 14 | Autoencodeurs | (passerelle vers [3.6](3.6-Modeles-Generatifs.ipynb) / [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), ch. 20) |
 | ch. 20 (20.10.3, 20.10.4, 20.10.5) | Modèles génératifs profonds (VAE, GAN, débruitage) | [3.6 — Modèles génératifs](3.6-Modeles-Generatifs.ipynb), [3.6b-Modeles-Generatifs-PyTorch](3.6b-Modeles-Generatifs-PyTorch.ipynb) |
 
-**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](DL-01-Retropropagation-Python.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) et [3.2](DL-02-Optimisateurs-Python.ipynb)), ch. 9 (pour [4.1](../04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb)), ch. 10 (pour [3.15](3.15-Reseau-Recurrent-a-la-Main.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](DL-02-Optimisateurs-Python.ipynb) et son [jumeau C#](DL-02-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
+**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](DL-01-Retropropagation-Python.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) et [3.2](DL-02-Optimisateurs-Python.ipynb)), ch. 9 (pour [4.1](../../Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb)), ch. 10 (pour [3.15](3.15-Reseau-Recurrent-a-la-Main.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](DL-02-Optimisateurs-Python.ipynb) et son [jumeau C#](DL-02-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
 
 **Survey unificateur** (à lire en complément pour la série 3.6) : Luo, C. (2022), *Understanding Diffusion Models: A Unified Perspective* — démontre dans « Three Equivalent Interpretations » (p. 15-17, éq. 115-118) que prédire $\epsilon$, prédire $x_0$ et régresser le score sont trois réparamétrisations du même objectif ; c'est l'arc de fond des carnets 3.6, 3.6c, 3.6d, 3.6e. Ancré par le [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb) (passerelle vers le score) et le [3.10-Modeles-Generatifs-Diffusion-SOTA](3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) (librerie `diffusers`).

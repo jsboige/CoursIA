@@ -279,6 +279,13 @@ def renamed_pairs(base: str, head: str, repo: Path, changed: Sequence[str],
     return pairs
 
 
+class _DuplicateNew(Exception):
+    """Deux anciens distincts attestés vers un même nouveau : le registre
+    est contradictoire (un chemin ne peut pas hériter de deux origines) --
+    en garder un seul masquerait l'autre, et le choix dépendrait de
+    l'ordre d'itération du ``set`` d'attestations."""
+
+
 def attested_new_to_old(attested: set[tuple[str, str]]) -> dict[str, str]:
     """Table ``nouveau -> ancien`` des renommages attestés, sous les deux
     FORMES de chemin dont un agregat gele designe un carnet.
@@ -291,12 +298,52 @@ def attested_new_to_old(attested: set[tuple[str, str]]) -> dict[str, str]:
 
     Une chaine dont le nouveau nom ne correspond a aucun renommage atteste
     n'est jamais remappee.
+
+    Un nouveau attesté par deux anciens distincts n'est pas forcement
+    contradictoire : un déplacement fait en deux temps (renommage puis
+    déménagement, ou l'inverse) atteste la chaine ``racine -> intermédiaire
+    -> nouveau`` -- l'ancien retenu est alors la racine, l'ancien qui
+    n'est le nouveau d'aucune autre paire. Deux racines distinctes vers
+    un même nouveau restent contradictoires : :class:`_DuplicateNew` est
+    levée, en forme complète ou en forme relative -- le cas symétrique
+    de :class:`_InversionAmbigue`, refuse au lieu d'un choix arbitraire
+    (l'ordre d'un ``set`` change d'un processus à l'autre).
     """
-    new_to_old = {new: old for old, new in attested}
+    def _racines(cle: str, par_nouveau: dict[str, set[str]],
+                 vu: frozenset[str]) -> set[str]:
+        """Les anciens racines de ``cle`` : on remonte, par tous les
+        anciens qui sont eux-mêmes des nouveaux attestés, jusqu'aux
+        anciens qui n'en sont le nouveau d'aucune paire. Une boucle
+        rend la chaine indécidable : _DuplicateNew."""
+        if cle in vu:
+            raise _DuplicateNew(cle)
+        candidats = par_nouveau.get(cle)
+        if not candidats:
+            return {cle}
+        racines: set[str] = set()
+        for candidat in candidats:
+            racines |= _racines(candidat, par_nouveau, vu | {cle})
+        return racines
+
+    def _racine(cle: str, par_nouveau: dict[str, set[str]]) -> str:
+        racines = _racines(cle, par_nouveau, frozenset())
+        if len(racines) != 1:
+            raise _DuplicateNew(cle)
+        return next(iter(racines))
+
+    par_nouveau: dict[str, set[str]] = {}
+    for old, new in attested:
+        par_nouveau.setdefault(new, set()).add(old)
+    new_to_old = {new: _racine(new, par_nouveau) for new in par_nouveau}
+    par_nouveau_rel: dict[str, set[str]] = {}
     for old, new in attested:
         if old.startswith(NOTEBOOKS_ROOT) and new.startswith(NOTEBOOKS_ROOT):
-            new_to_old.setdefault(new[len(NOTEBOOKS_ROOT):],
-                                  old[len(NOTEBOOKS_ROOT):])
+            par_nouveau_rel.setdefault(new[len(NOTEBOOKS_ROOT):], set()).add(
+                old[len(NOTEBOOKS_ROOT):])
+    for rel_new in par_nouveau_rel:
+        choisi = _racine(rel_new, par_nouveau_rel)
+        if new_to_old.setdefault(rel_new, choisi) != choisi:
+            raise _DuplicateNew(rel_new)
     return new_to_old
 
 
@@ -413,7 +460,11 @@ def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
         head_obj = json.loads(head_text)
     except json.JSONDecodeError:
         return False
-    return _retablit_la_base(head_obj, base_obj, attested_new_to_old(attested))
+    try:
+        table = attested_new_to_old(attested)
+    except _DuplicateNew:
+        return False
+    return _retablit_la_base(head_obj, base_obj, table)
 
 
 def verdict(base: str, head: str, repo: Path,
@@ -514,6 +565,21 @@ def self_test() -> int:
         pass
     else:
         failures.append("inversion : une collision de cles ne fait pas echouer la preuve")
+    # Deux anciens distincts attestes vers le meme nouveau : la table refuse
+    # au lieu de garder un des deux selon l'ordre du set (forme complete,
+    # puis forme relative).
+    for paires in (
+        {("Foo/ancien.ipynb", "Foo/nouveau.ipynb"),
+         ("Bar/ancien.ipynb", "Foo/nouveau.ipynb")},
+        {(f"{NOTEBOOKS_ROOT}Foo/ancien.ipynb", f"{NOTEBOOKS_ROOT}Foo/nouveau.ipynb"),
+         (f"{NOTEBOOKS_ROOT}Bar/ancien.ipynb", f"{NOTEBOOKS_ROOT}Foo/nouveau.ipynb")},
+    ):
+        try:
+            attested_new_to_old(paires)
+        except _DuplicateNew:
+            pass
+        else:
+            failures.append(f"doublon nouveau : {paires} n'est pas refuse")
     if failures:
         print("self-test: ECHEC")
         for line in failures:
