@@ -1180,8 +1180,9 @@ _deps/
 
 # Livecoding video pipeline (#15604) : artefacts capture/PoC -- media regenerable, local only
 # Ancree a la racine (#34816) : la regle non ancree masquait aussi tout
-# dossier `out/` imbrique ; aucun producteur d'`out/` imbrique n'est
-# trouve dans le code, et les temoins sont testes dans
+# dossier `out/` imbrique ; les seuls producteurs d'`out/` imbriques trouves
+# sont les projets Foundry de `SymbolicAI/SmartContracts/`, couverts par le
+# `.gitignore` de ce dossier, et les temoins sont testes dans
 # scripts/ci/tests/test_gitignore_witnesses.py.
 /out/
 # Claude Code session scratchpads (per-machine, per-cycle dashboard drafts, PR body drafts, notebook backups)
