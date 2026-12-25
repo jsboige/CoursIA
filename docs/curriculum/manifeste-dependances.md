@@ -1,8 +1,8 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `4a0abd822d74a85092b9d0f7170fa1de657d64f4`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) sur `7d605525d514b6b15bfab33cb9ba0a7f7832e0d5`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
-Mesure : 2990 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 311 groupes de repertoires, 81 groupes inclus dans l'image CPU, 58 conflits de versions.
+Mesure : 2992 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 311 groupes de repertoires, 81 groupes inclus dans l'image CPU, 58 conflits de versions.
 
 **Origine des motifs** : `mesure` = deduit d'une lecture du depot ; `declaration` = regle ecrite dans la politique versionnee, contestable.
 
@@ -145,7 +145,7 @@ Mesure : 2990 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/QuantConnect` | QuantConnect | - | .NET, Python, Rust, autre | MyIA.AI.Notebooks/QuantConnect/requirements.txt | 0 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
 | `MyIA.AI.Notebooks/QuantConnect/CSharp` | QuantConnect | CSharp | .NET | aucun | 2 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) ; mesure : noyau non-Python (.NET) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline` | QuantConnect | ML-Training-Pipeline | Python | aucun | 18 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
-| `MyIA.AI.Notebooks/QuantConnect/Python` | QuantConnect | Python | Python, Rust | aucun | 83 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 11 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
+| `MyIA.AI.Notebooks/QuantConnect/Python` | QuantConnect | Python | Python, Rust | aucun | 84 | oui | 2 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 11 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
 | `MyIA.AI.Notebooks/QuantConnect/Python/research` | QuantConnect | Python | Python | aucun | 2 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | torch |
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean` | QuantConnect | kelly_lean | .NET, autre, Python, Rust | aucun | 16 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
 | `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal` | QuantConnect | partner-course-quant-trading | Python | aucun | 4 | non | - | - | **exclu** | non | declaration : taille : distribution(s) lourde(s) hors image CPU legere (TensorFlow) | - |
@@ -268,7 +268,7 @@ Mesure : 2990 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales` | SciencesCalcul | Physique | .NET, Python | aucun | 9 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge` | SciencesCalcul | Physique | .NET, Python, Rust | aucun | 15 | non | - | - | **inclus** | non | - | torch |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique` | SciencesCalcul | Physique | .NET, Python | aucun | 5 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 1 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML` | SciencesCalcul | Physique | Python | aucun | 11 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie | torch |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML` | SciencesCalcul | Physique | Python | aucun | 12 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie | torch |
 | `MyIA.AI.Notebooks/Search` | Search | - | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Search/requirements.txt | 0 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/Search/Part1-Foundations` | Search | Part1-Foundations | .NET, Python, Rust, autre | MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt | 84 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 2 carnet(s) de la serie | - |
 | `MyIA.AI.Notebooks/Search/Part2-CSP` | Search | Part2-CSP | .NET, Python, Rust | aucun | 29 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | - |
