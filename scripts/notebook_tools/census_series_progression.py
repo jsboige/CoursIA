@@ -9,7 +9,7 @@ sous-serie (sous-dossier), il rend :
 
 1. les **capstones** de sous-serie : chemin, numero courant, et numero
    d'origine dans le parcours principal quand la sous-serie vient d'une
-   descente (lu dans `git log --follow --diff-filter=R`) ;
+   descente (lu dans le passage unique `git log -M` de `_history`) ;
 2. les **sequences d'accrétions** de plus de quatre lettres sur un meme
    numero (`07b`..`07h`) ;
 3. les **trous** de numerotation du parcours principal ;
@@ -48,7 +48,7 @@ import json
 import re
 import subprocess
 import sys
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from pathlib import Path
@@ -165,26 +165,101 @@ def all_ipynb(repo: Path) -> list[str]:
     return sorted(p for p in out.splitlines() if p.strip().lower().endswith(".ipynb"))
 
 
+# --- historique git en passage unique ---------------------------------------
+#
+# Avant : un `git log --follow` par carnet interrogé — 30,4 s en moyenne pour
+# `last_content_commit`, 16,0 s pour `rename_origin` (mesure 2026-12-25, 15
+# carnets de GameTheory), soit ~38 h extrapolées sur l'arbre entier. Un seul
+# `git log -M --name-status` sur tout l'arbre prend 93,5 s (10 969 commits,
+# 6,5 Mo) et rend la même information : les entrées sont rangées par chemin
+# tel qu'il apparaît dans chaque commit, et `history_for` reconstitue la
+# chaîne de renames comme `--follow` (le segment suivant est le `from` du
+# dernier `R` rencontré). Le cache est clé par le SHA de HEAD : un repo qui
+# avance entre deux appels re-mesure, un repo stable ne paie le passage
+# qu'une fois.
+
+_Entry = namedtuple("_Entry", ["sha", "date", "subject", "status", "old"])
+
+
+class _History:
+    """Historique complet du repo, chargé en un seul `git log -M`."""
+
+    def __init__(self, repo: Path, head: str) -> None:
+        self.repo = repo
+        self.head = head
+        self.by_path: dict[str, list[_Entry]] = defaultdict(list)
+        self.loaded = False
+
+    def load(self) -> None:
+        out = _git(self.repo, "-c", "core.quotePath=false", "log", "-M",
+                   "--name-status", "--format=COMMIT%x09%H%x09%cI%x09%s")
+        for block in out.split("COMMIT\t")[1:]:
+            lines = block.splitlines()
+            if not lines:
+                continue
+            fields = lines[0].split("\t", 2)
+            if len(fields) != 3:
+                continue
+            sha, date, subject = fields
+            for line in lines[1:]:
+                parts = line.split("\t")
+                if len(parts) == 3 and parts[0][0] in "RC":
+                    self.by_path[parts[2]].append(
+                        _Entry(sha, date, subject, parts[0], parts[1]))
+                elif len(parts) == 2 and parts[0][0] in "AMD":
+                    self.by_path[parts[1]].append(
+                        _Entry(sha, date, subject, parts[0], None))
+        self.loaded = True
+
+    def history_for(self, path: str) -> list[_Entry]:
+        """Entrées du carnet, du plus récent au plus ancien, renames suivis."""
+        out: list[_Entry] = []
+        name = path.replace("\\", "/")
+        seen: set[str] = set()
+        while name and name not in seen:
+            seen.add(name)
+            for entry in self.by_path.get(name, []):
+                out.append(entry)
+                if entry.status.startswith("R") and entry.old:
+                    name = entry.old
+                    break
+            else:
+                break
+        return out
+
+
+_HISTORY_CACHE: dict[str, _History] = {}
+
+
+def _history(repo: Path) -> _History:
+    """L'historique du repo, mis en cache tant que HEAD ne bouge pas."""
+    head = _git(repo, "rev-parse", "HEAD").strip()
+    if head:
+        cached = _HISTORY_CACHE.get(str(repo))
+        if cached is not None and cached.head == head and cached.loaded:
+            return cached
+    hist = _History(repo, head)
+    hist.load()
+    if head:
+        _HISTORY_CACHE[str(repo)] = hist
+    return hist
+
+
 def rename_origin(repo: Path, path: str) -> str | None:
     """Chemin d'origine d'un carnet rename (le plus ancien `from` de la chaine).
 
-    `--follow` est **indispensable** : le pathspec seul exclut le fichier source
-    du diff, si bien que la detection de rename ne voit que l'ajout et ne rend
-    aucun `R`. Mais combine a `--name-status`, `--follow` n'est PAS borne au
-    pathspec : le commit de descente emet aussi les autres renames du meme
-    commit. On ne retient donc que la ligne `R` dont la **destination** est le
-    fichier interroge — sinon un carnet cree en place heriterait l'origine d'un
-    voisin (capstone fantome).
+    Un `git log --follow --diff-filter=R` par carnet coutait 16 s en moyenne
+    sur le depot reel (mesure 2026-12-25 : 239,9 s pour 15 carnets) ; le
+    passage unique de `_history` le remplace. Le passage global calcule les
+    renames sur tout l'arbre : `history_for` ne visite que les lignes dont la
+    **destination** est le carnet interroge, ce qui preserve le garde-fou
+    d'origine — un carnet cree en place ne doit pas heriter l'origine d'un
+    voisin renomme dans le meme commit.
     """
-    norm = path.replace("\\", "/")
-    out = _git(repo, "log", "--follow", "--diff-filter=R",
-               "--name-status", "--format=", "--", path)
     origin: str | None = None
-    for line in out.splitlines():
-        parts = line.split("\t")
-        if parts and parts[0].startswith("R") and len(parts) >= 3 \
-                and parts[2] == norm:
-            origin = parts[1]  # git log est du plus recent au plus ancien
+    for entry in _history(repo).history_for(path):
+        if entry.status.startswith("R") and entry.old:
+            origin = entry.old  # l'historique est du plus recent au plus ancien
     return origin
 
 
@@ -247,26 +322,11 @@ def last_content_commit(repo: Path, path: str) -> str | None:
     Les campagnes de densité identifiées sont ignorées uniquement si elles
     ne modifient aucun code. L'historique incomplet ou illisible reste inconnu.
     """
-    history = _git(repo, "-c", "core.quotePath=false", "log", "--follow",
-                   "--format=COMMIT%x09%H%x09%cI%x09%s",
-                   "--name-status", "--", path)
-    current = path
-
-    blocks = history.split("COMMIT\t")[1:]
-    for block in blocks:
-        lines = block.splitlines()
-        fields = lines[0].split("\t", 2)
-        if len(fields) != 3:
-            return None
-        sha, date, subject = fields
-        old = current
-        added = False
-        for line in lines[1:]:
-            parts = line.split("\t")
-            if len(parts) == 3 and parts[0].startswith("R") and parts[2] == current:
-                old = parts[1]
-            elif len(parts) == 2 and parts[0] == "A" and parts[1] == current:
-                added = True
+    current = path.replace("\\", "/")
+    for entry in _history(repo).history_for(current):
+        sha, date, subject, status = entry.sha, entry.date, entry.subject, entry.status
+        old = entry.old if status.startswith("R") and entry.old else current
+        added = status == "A"
         after = _notebook_sources(repo, sha, current)
         if after is None:
             return None
@@ -415,12 +475,12 @@ def census(repo: Path, only: set[str] | None = None) -> list[SeriesReport]:
     """Les series de l'arbre, triees par severite (desc) puis nom.
 
     `only` borne la **mesure**, pas seulement l'affichage : les prefixes non
-    demandes ne sont jamais mesures. Le cout du recensement est un
-    `git log --follow` par carnet de sous-serie ; mesurer tout l'arbre pour
-    n'en garder qu'une serie rendait `--series` inutilisable (mesure du
-    2026-12-09, #30722 : trente minutes sans une ligne de sortie, arbre
-    toujours parcouru). Les prefixes demandes qui n'existent pas sont rendus
-    vides, ce que l'appelant signale.
+    demandes ne sont jamais mesures. Le cout du recensement est un seul
+    passage `git log -M` sur tout l'arbre (voir `_history`) ; mesurer tout
+    l'arbre pour n'en garder qu'une serie rendait `--series` inutilisable
+    (mesure du 2026-12-09, #30722 : trente minutes sans une ligne de sortie,
+    arbre toujours parcouru). Les prefixes demandes qui n'existent pas sont
+    rendus vides, ce que l'appelant signale.
     """
     paths = all_ipynb(repo)
     by_prefix: dict[str, list[str]] = defaultdict(list)

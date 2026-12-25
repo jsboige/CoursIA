@@ -485,3 +485,50 @@ def test_la_sortie_json_porte_la_severite_et_les_capstones_en_defaut(
     assert alpha["capstones_defauts"] == ["Alpha/Deep/Alpha-06.ipynb"]
     assert series["Beta"]["severity"] == 0
     assert series["Beta"]["capstones_defauts"] == []
+
+
+# --- passage unique de l'historique (#34140, mesure 2026-12-25) ------------
+#
+# `rename_origin` et `last_content_commit` lisent desormais le meme `git log
+# -M` unique, range par chemin puis reconstitue en suivant la chaine de
+# renames. Ces tests verrouillent les deux gardes que le `--follow` par
+# carnet portait : l'origine est le plus ancien `from`, et un rename de
+# voisin dans le meme commit ne leaque pas son origine.
+
+
+def test_origine_est_le_plus_ancien_from_d_une_chaine(tmp_path: Path) -> None:
+    import census_series_progression as mod
+
+    repo = tmp_path / "chaine"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    (repo / "debut").mkdir()
+    (repo / "debut" / "lecon.ipynb").write_text("contenu unique assez long")
+    _commit_at(repo, "creation", "2026-01-01T12:00:00+00:00")
+    (repo / "milieu").mkdir()
+    _git(repo, "mv", "debut/lecon.ipynb", "milieu/lecon.ipynb")
+    _commit_at(repo, "premier rename", "2026-01-02T12:00:00+00:00")
+    (repo / "fin").mkdir()
+    _git(repo, "mv", "milieu/lecon.ipynb", "fin/lecon.ipynb")
+    _commit_at(repo, "second rename", "2026-01-03T12:00:00+00:00")
+    assert mod.rename_origin(repo, "fin/lecon.ipynb") == "debut/lecon.ipynb"
+
+
+def test_rename_de_voisin_dans_le_meme_commit_ne_leaque_pas(tmp_path: Path) -> None:
+    import census_series_progression as mod
+
+    repo = tmp_path / "voisin"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "test@example.com")
+    _git(repo, "config", "user.name", "Test")
+    (repo / "ancien-a.ipynb").write_text("carnet a, contenu assez distinct")
+    (repo / "ancien-b.ipynb").write_text("carnet b, contenu assez distinct")
+    _commit_at(repo, "creation", "2026-01-01T12:00:00+00:00")
+    _git(repo, "mv", "ancien-a.ipynb", "nouveau-a.ipynb")
+    _git(repo, "mv", "ancien-b.ipynb", "nouveau-b.ipynb")
+    _commit_at(repo, "double rename", "2026-01-02T12:00:00+00:00")
+    assert mod.rename_origin(repo, "nouveau-a.ipynb") == "ancien-a.ipynb"
+    assert mod.rename_origin(repo, "nouveau-b.ipynb") == "ancien-b.ipynb"
