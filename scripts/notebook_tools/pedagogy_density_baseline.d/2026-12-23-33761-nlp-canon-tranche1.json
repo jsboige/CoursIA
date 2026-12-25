@@ -1,0 +1,8 @@
+{
+  "_comment": "Fragment #33761 - re-mesure fraiche des 3 carnets NLP renommes par le renommage canonique tranche 1. Le gele porte le deplacement pur de cle (cles anciennes -> nouvelles, valeurs d'origine) ; ce fragment porte les valeurs fraiches mesurees sur le contenu courant. L'union lit ceci (fragments gagnent).",
+  "notebooks": {
+    "MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb": 1505.571,
+    "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb": 1625.167,
+    "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb": 1762.353
+  }
+}
