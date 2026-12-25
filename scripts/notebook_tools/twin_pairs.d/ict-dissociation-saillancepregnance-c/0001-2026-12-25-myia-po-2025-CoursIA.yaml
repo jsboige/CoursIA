@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 34487889c01e0800606a1d4a697d13ab4692a52d
+csharp_sha: 583d76793feb826d18408a64136679a8c61c0ca0
+content_python_sha: 7dd01f0c31b47b9dcbc5460c1fa469d90ee7a8e2a06f38b05c0488802ab5c8b3
+content_csharp_sha: 444a9723aa77468225c998e3d8ae7d03a09ac5ff181529d49aa60330f8266569
+reason: 'Premiere attestation : carnet C# execute sur .net-csharp, sorties comparees
+  a celles du carnet Python cellule par cellule, valeurs identiques a la precision
+  imprimee.'
+audit_kind: manual
