@@ -6,7 +6,7 @@
 
 Cette question accompagne le calcul des intégrales qui apparaissent dans les corrections radiatives en physique des particules. On commence par un triangle à une boucle. La valeur obtenue à 60° servira de repère dans un diagramme à deux boucles, le *sunrise*. Entre deux visites à ce diagramme, une intégrale en apparence plus simple, la bulle, oblige à préciser ce qu’on veut calculer quand le résultat diverge.
 
-Des intégrales multiples et des changements de variables suffisent pour entrer dans la série. Le premier carnet construit la représentation de Feynman sans supposer de cours préalable de théorie quantique des champs. Python permet de régler la précision du calcul. Les jumeaux C# donnent l’occasion de repérer les étapes où le choix de l’arithmétique devient décisif.
+Des intégrales multiples et des changements de variables suffisent pour entrer dans la série. Le premier carnet construit la représentation de Feynman sans supposer de cours préalable de théorie quantique des champs. Python permet de régler la précision du calcul. Les carnets numérotés de 01 à 04 ont chacun un jumeau C# qui n’utilise que la bibliothèque de base .NET. Selon les étapes, il calcule avec des entiers `BigInteger` à échelle fixe ou en double précision : l’occasion de repérer où le choix de l’arithmétique devient décisif.
 
 ## Comment lire ce README — Découverte
 
@@ -27,6 +27,14 @@ Des intégrales multiples et des changements de variables suffisent pour entrer 
 
 ## Approfondissements — Master
 
+Le palier 01b prolonge le carnet 01 par des bornes d’erreur certifiées. Les autres approfondissements suivent des sections des carnets.
+
+| # | Notebook | Ce qu'on y apprend | Public |
+|---|---|---|---|
+| 01b | [Intégrales-01b — Certifier l'intégrale triangle : arithmétique de boules](Integrales-01b-Triangle-Certification-Boules-Python.ipynb) | Le même $J$, cette fois avec un rayon d'erreur garanti. La formule des racines du carnet 01 est fausse dès le troisième chiffre en double précision près de $u = 0$, sans aucun avertissement ; une récriture exacte supprime l'annulation. La quadrature certifiée de FLINT/Arb, complétée par une borne de queue démontrée, est ensuite confrontée à la formule des trois angles de Davydychev et Delbourgo, hors de la famille isocèle comprise. Des formules fausses sont réfutées, jusqu'à un décalage de $10^{-40}$, et le carnet montre un test « contient zéro » qui ne peut pas échouer. | Master : le carnet 01. Outil : python-flint. |
+
+Les exercices du palier demandent de certifier une cinématique nouvelle, de mesurer ce qui limite le rayon (coupure ou précision de travail) et de réfuter une formule juste en un seul point.
+
 ### Autour de 01 — Choisir un angle
 
 Dans cette représentation, les paramètres de Feynman sont positifs ou nuls et leur somme vaut un. Fixer $x_2$ et $x_3$ détermine donc $x_1$. La figure montre le dénominateur $\Delta$ en échelle logarithmique. Aux sommets, il s’annule. C’est là que son inverse, la fonction à intégrer, demande le plus de soin.
@@ -35,15 +43,17 @@ Dans cette représentation, les paramètres de Feynman sont positifs ou nuls et 
 
 Sur le triangle de gauche, la quadrature directe, le passage à un rectangle et l’intégration analytique d’une variable donnent toutes trois `1.3427652838373602509494` en Python. Elles partagent la même expression de $\Delta$. Une faute dans cette expression pourrait donc survivre aux trois calculs.
 
-La famille isocèle apporte un autre contrôle. On vérifie que `clsin(2, π/2)` rend la constante de Catalan $G$. On peut alors tester sur six angles la relation suivante.
+Le carnet ajoute alors des contrôles d’une autre nature. La famille isocèle en fournit un. On vérifie que `clsin(2, π/2)` rend la constante de Catalan $G$. On peut alors tester sur six angles la relation suivante.
 
 $$J(1,1,2-2\cos\psi)=2\,\mathrm{Cl}_2(\psi)/\sin\psi$$
 
 À 90°, le membre de droite vaut $2G$. Remplacer le signe moins par un plus à gauche laisse ce test intact puisque le cosinus s’annule. À 60°, la même erreur change le dernier argument de 1 en 3. L’écart relatif atteint alors 33,33 %. Le carnet C# reprend ce test avec des entiers `BigInteger` à échelle fixe de 112 décimales. L’exercice sur les limites de la famille isocèle permet de poursuivre l’enquête aux angles extrêmes.
 
+La section 7 du carnet fixe la portée du mot « certifié ». La précision arbitraire n’est pas une arithmétique à bornes d’erreur garanties : c’est le pas que franchit le palier 01b. La forme fermée est identifiée numériquement ; sa dérivation analytique n’est pas donnée.
+
 ### Autour de 02 — Retrouver la moitié manquante
 
-En dimension deux, sur le simplexe, le sunrise à masses égales ajoute au dénominateur du triangle équilatéral un terme $s x_1 x_2 x_3$. À $s=0$, ce terme s’efface. On connaît donc déjà la réponse, $I(0)=J(1,1,1)\simeq 2{,}343907238689459$. La voie hyperbolique permet de voir ce qui manque quand on ne parcourt que les valeurs positives de la coordonnée hyperbolique. À $s=16$, elle livre alors environ 0,720 pour une intégrale de 1,440. La symétrie du domaine restitue l’autre moitié.
+En dimension deux, sur le simplexe, le sunrise à masses égales ajoute au dénominateur du triangle équilatéral un terme $s x_1 x_2 x_3$. Ce diagramme compte deux boucles, et son polynôme $\mathcal{U}$ a la même expression que le $\Delta$ du triangle. À $s=0$, ce terme s’efface. On connaît donc déjà la réponse, $I(0)=J(1,1,1)\simeq 2{,}343907238689459$. La voie hyperbolique permet de voir ce qui manque quand on ne parcourt que les valeurs positives de la coordonnée hyperbolique. À $s=16$, elle livre alors environ 0,720 pour une intégrale de 1,440. La symétrie du domaine restitue l’autre moitié. La voie hyperbolique ramène alors le calcul à une seule intégrale ; la nature elliptique de l’objet s’établit au carnet 04, et sa valeur fermée n’est pas établie.
 
 De retour à $s=0$, les deux premières voies coïncident aux chiffres affichés en Python. Les écarts absolus des voies de Cheng–Wu et hyperbolique à la première valent respectivement $1{,}37\times10^{-20}$ et $8{,}94\times10^{-16}$. La quadrature de Gauss–Legendre en double précision du jumeau C# donne ses propres écarts. Comparez-les avant de reprendre en exercice le calcul du jacobien.
 
@@ -63,16 +73,16 @@ Pour $p^2=1$, soustraire $\pi^2\ln(\Lambda^2/\mu^2)$ laisse à la limite $B_R(\m
 
 Dans le sunrise, l’intégration intérieure se fait en fonctions élémentaires. Sous la racine qui subsiste, un polynôme de degré quatre définit la courbe elliptique. On peut en mesurer deux périodes par quadrature et calculer leur rapport d’une seconde manière, à l’aide de l’intégrale elliptique complète $K$.
 
-À $s=9$, les racines donnent **le carré du module** $k^2\simeq 0{,}00806504495005$. Le candidat essayé en 02 donnait 0,5. Avec le paramètre de la quartique, le rapport des périodes vaut environ 2,415577. L’écart relatif entre les deux voies vaut $6{,}61\times10^{-18}$ en Python et $1{,}10\times10^{-15}$ en C#.
+À $s=9$, les racines donnent **le carré du module** $k^2\simeq 0{,}00806504495005$. Le candidat essayé en 02 donnait 0,5. Ce module n’était qu’une hypothèse sans dérivation : les deux familles ne dégénèrent pas pour les mêmes valeurs de $s$. Avec le paramètre de la quartique, le rapport des périodes vaut environ 2,415577. L’écart relatif entre les deux voies vaut $6{,}61\times10^{-18}$ en Python et $1{,}10\times10^{-15}$ en C#.
 
-Quand $s$ décroît vers zéro, une racine s’éloigne à l’infini et le triangle réapparaît. À l’autre extrémité, deux racines se rapprochent et $k^2$ se comporte comme $16/s^3$. À $s=10^4$, l’écart absolu du rapport calculé en double à la référence atteint déjà $2{,}76\times10^{-4}$. Pour examiner cette perte de précision, reprenez l’exercice sur les racines à $s=10^8$.
+Quand $s$ tend vers 0, deux racines partent à l’infini et l’intégrale rejoint la valeur d’ancrage du carnet 01 : le triangle réapparaît. À l’autre extrémité, deux racines se rapprochent et $k^2$ se comporte comme $16/s^3$. À $s=10^4$, l’écart absolu du rapport calculé en double à la référence atteint déjà $2{,}76\times10^{-4}$. Pour examiner cette perte de précision, reprenez l’exercice sur les racines à $s=10^8$.
 
 ## Installation — tous niveaux
 
-Depuis la racine du dépôt, dans un environnement Python dédié, lancez le premier carnet sur le noyau `python3`. Le calcul se fait sur processeur. `mpmath` règle la précision, NumPy et Matplotlib servent à la carte du triangle et pandas aux tableaux de la bulle, dont la mise en forme demande Jinja2.
+Depuis la racine du dépôt, dans un environnement Python dédié, lancez le premier carnet sur le noyau `python3`. Le calcul se fait sur processeur. `mpmath` règle la précision, NumPy et Matplotlib servent à la carte du triangle et pandas aux tableaux de la bulle, dont la mise en forme demande Jinja2. Le palier 01b utilise `python-flint`, l’interface Python de FLINT et Arb.
 
 ```bash
-python -m pip install jupyterlab ipykernel mpmath numpy matplotlib pandas jinja2
+python -m pip install jupyterlab ipykernel mpmath numpy matplotlib pandas jinja2 python-flint
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
 ```
 
@@ -86,7 +96,7 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-T
 
 ## Pour aller plus loin — Recherche
 
-**De l’accord à la preuve.** Les essais du triangle isocèle suggèrent une identité. La substitution trigonométrique essayée dans le carnet aboutit à 60° et laisse la dérivation générale à faire. Pour garantir les décimales d’une valeur particulière, il faudrait encore borner les erreurs de quadrature et d’arrondi. Augmenter la précision de travail permet d’étudier leur stabilité.
+**De l’accord à la preuve.** La forme fermée du triangle isocèle est vérifiée numériquement, avec des bornes au palier 01b. Sa dérivation analytique reste ouverte dans les carnets : le carnet 01 consigne une tentative par substitution trigonométrique, qui réussit à 60° et échoue ailleurs. Ces bornes valent pour le triangle seul. Les accords des autres carnets restent des accords sans bornes d’erreur : certifier le sunrise et la bulle reste un prolongement.
 
 **Des périodes à l’intégrale.** Le rapport des périodes décrit la courbe sous-jacente. Exprimer le sunrise entier en dilogarithmes elliptiques est une étape supplémentaire, traitée dans les références ci-dessous. Le passage au régime de type temps et l’étude de ses seuils prolongeraient le calcul.
 
@@ -94,10 +104,14 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-T
 
 ## Ressources — tous niveaux
 
-- *Scalar one-loop integrals*, Nuclear Physics B **153**, 365 (1979), pour les intégrales à une boucle.
-- *Polylogarithms and Associated Functions* (1981), pour la fonction de Clausen.
-- [The two-loop sunrise graph with arbitrary masses](https://arxiv.org/abs/1302.7004) et [sa représentation en dilogarithmes elliptiques](https://arxiv.org/abs/1405.5640).
-- [BootLoops](https://github.com/BootLoops-ai), pour le protocole de reconnaissance de constantes et les contrôles négatifs.
+- G. 't Hooft, M. Veltman, *Scalar one-loop integrals*, Nucl. Phys. B **153**, 365 (1979).
+- G. Passarino, M. Veltman, *One-loop corrections for $e^+e^-$ annihilation into $\mu^+\mu^-$ in the Weinberg model*, Nucl. Phys. B **160**, 151 (1979).
+- L. Lewin, *Polylogarithms and Associated Functions*, North-Holland (1981) : la fonction de Clausen.
+- A. I. Davydychev, R. Delbourgo, *A geometrical angle on Feynman integrals*, J. Math. Phys. **39** (1998) 4299, [arXiv:hep-th/9709216](https://arxiv.org/abs/hep-th/9709216) : la formule des trois angles confrontée au palier 01b.
+- F. Johansson, *Numerical integration in arbitrary-precision ball arithmetic*, [arXiv:1802.07942](https://arxiv.org/abs/1802.07942) : la quadrature certifiée employée au palier 01b.
+- L. Adams, C. Bogner, S. Weinzierl, *The two-loop sunrise graph with arbitrary masses*, [arXiv:1302.7004](https://arxiv.org/abs/1302.7004), et *The two-loop sunrise graph in two space-time dimensions with arbitrary masses in terms of elliptic dilogarithms*, [arXiv:1405.5640](https://arxiv.org/abs/1405.5640).
+- M. D. Schwartz, *Claude-shaped science* (2026) : l'essai qui rapporte la famille d'intégrales dont ces objets sont tirés ; article associé [arXiv:2601.02484](https://arxiv.org/abs/2601.02484).
+- [BootLoops](https://github.com/BootLoops-ai) (MIT / CC-BY-4.0) : l'outillage d'intégrales certifiées d'où viennent les trois règles de méthode. Les carnets re-dérivent leurs calculs et n'en importent aucun code.
 - [Provenance de la figure du triangle](assets/readme/MANIFEST.md).
 
 [↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
