@@ -106,8 +106,7 @@ l'intersection des unites de couverture et du bloc de l'aileron --, qui est
 donc eliminee sans supposer la solution unique. Les deux regles se jouent
 apres les trois poissons ordinaires et avant les motifs a liens forts.
 Portee declaree : chaque unite de base porte au moins deux positions,
-ailerons compris ; la variante sashimi (une seule position dans les
-couvertures, les autres en ailerons) est donc jouee. Une base a une seule
+ailerons compris -- la variante sashimi est donc jouee ; une base a une seule
 position au total est un singleton cache. Meme discipline : definition
 mathematique, aucune copie de code des depots sources, noms geles.
 
