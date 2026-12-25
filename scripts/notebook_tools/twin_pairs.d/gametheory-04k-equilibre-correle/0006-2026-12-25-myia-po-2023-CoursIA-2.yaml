@@ -6,6 +6,6 @@ content_python_sha: b832039d0cf92fdaea025f430dc6002441c571443fc3709002e2091fe1bc
 content_csharp_sha: 5d78e138c126599e21e9feac467f751fe3684cdf370314e2ab0be9d418fdf476
 rust_sha: acc1d3c087dfb235d636baca56cd5f8499b34d0d
 content_rust_sha: 2932b4084020a6bdabaf52bfdd442b88104516f8c0db2d886f4c37e2f6447723
-reason: 'rebaseline nav: lien 04l restaure depuis origin/main dans la nav 04k (reparation
+reason: 'rebaseline nav: lien 04l ajoute par cette PR dans la nav 04k (origin/main ne le porte pas) (reparation
   #34580)'
 audit_kind: manual
