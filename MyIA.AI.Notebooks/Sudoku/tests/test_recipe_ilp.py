@@ -12,7 +12,8 @@ Ce que ces tests prouvent, dans l'ordre :
    construites ;
 2. la transcription d'une clause induite redonne la **cle canonique** de la
    regle publiee pour les trois regles que le moteur retrouve a l'identique,
-   et un **ecart nomme** (la borne) pour celle qu'il retrouve plus etroite ;
+   et un **ecart nomme** (la borne) pour celle dont la cle differe par la
+   borne haute, qui est equivalente sous ``IN`` ;
 3. un litteral hors du vocabulaire du noyau est **refuse avec un motif**,
    jamais approche en silence ;
 4. la connaissance de fond est bien la semantique du noyau : le nombre de
@@ -39,6 +40,7 @@ rapport de la tranche.
 from __future__ import annotations
 
 import ast
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -237,6 +239,49 @@ def test_output_parsing_ignores_a_theory_without_rule() -> None:
     assert total == 0
 
 
+def _fake_proc(returncode: int, stdout: str, stderr: str = "") -> object:
+    """Remplit le role de ``CompletedProcess`` pour ``run_aleph``."""
+    class _Proc:
+        pass
+    proc = _Proc()
+    proc.returncode = returncode
+    proc.stdout = stdout
+    proc.stderr = stderr
+    return proc
+
+
+def test_run_aleph_raises_on_an_unreadable_output(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sortie sans section [theory] : erreur, jamais un succes a zero clause."""
+    monkeypatch.setattr(
+        ri.subprocess, "run",
+        lambda *a, **k: _fake_proc(0, "Unknown procedure aleph:induce/0\n"))
+    with pytest.raises(RuntimeError, match="illisible"):
+        ri.run_aleph("p.", swipl="swipl-factice")
+
+
+def test_run_aleph_raises_when_the_counter_is_missing(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sortie sans compteur de clauses construites : illisible aussi."""
+    output = "[theory]\n\n[Training set performance]\nAccuracy = 0\n"
+    monkeypatch.setattr(ri.subprocess, "run",
+                        lambda *a, **k: _fake_proc(0, output))
+    with pytest.raises(RuntimeError, match="illisible"):
+        ri.run_aleph("p.", swipl="swipl-factice")
+
+
+def test_run_aleph_accepts_a_well_formed_output(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """Controle positif : une sortie complete rend clauses et compteur."""
+    monkeypatch.setattr(
+        ri.subprocess, "run",
+        lambda *a, **k: _fake_proc(0, ALEPH_OUTPUTS["naked_single"]))
+    clauses, total, raw = ri.run_aleph("p.", swipl="swipl-factice")
+    assert len(clauses) == 1
+    assert total == 2
+    assert "[theory]" in raw
+
+
 # --------------------------------------------------------------------------- #
 # 2. Transcription d'une clause en recette du noyau
 # --------------------------------------------------------------------------- #
@@ -254,13 +299,14 @@ def test_transcription_gives_the_published_canonical_key() -> None:
 
 
 def test_transcription_names_the_bound_that_differs() -> None:
-    """La regle des points croises est induite plus etroite : l'ecart est nomme.
+    """La regle des points croises : seule la borne haute differe dans la cle.
 
     Le moteur trouve ``SPOTS[2,3]`` la ou la regle publiee porte
-    ``SPOTS[2,9]`` : les deux sont compatibles avec les donnees de
-    entrainement, qui ne contiennent aucun bloc portant plus de trois places
-    d'une valeur dans une meme ligne. L'ecart est donc dans les bornes, et
-    il est visible sur la cle canonique.
+    ``SPOTS[2,9]``. Sous le premisse ``IN(b, v, l)``, les spots de v du bloc
+    b sont dans la ligne l, et un bloc croise une ligne en exactement trois
+    cases : la borne 9 est inatteignable et les deux regles sont equivalentes
+    sur toute grille. L'ecart est donc dans la borne, visible sur la cle
+    canonique, et non une regle plus etroite.
     """
     spec = _spec("pointing_pair")
     clauses, _total = ri.parse_aleph_output(ALEPH_OUTPUTS["pointing_pair"])
@@ -272,6 +318,36 @@ def test_transcription_names_the_bound_that_differs() -> None:
     assert "SPOTS[2,3]" in induced
     assert "SPOTS[2,9]" in published
     assert induced.replace("SPOTS[2,3]", "SPOTS[2,9]") == published
+
+
+def test_bound_three_and_nine_are_equivalent_under_in(puzzles: list[str]) -> None:
+    """Sous IN, ``SPOTS[2,3]`` et ``SPOTS[2,9]`` reconnaissent les memes liaisons.
+
+    IN(b, v, l) place tous les spots de v du bloc b dans la ligne l ; un
+    bloc et une ligne se croisent en exactement trois cases, le comptage ne
+    depasse donc jamais 3. L'equivalence est verifiee en comparant les
+    liaisons des deux motifs sur les huit grilles du corpus : le motif
+    elargi a la borne 9 et le motif induit a la borne 3 rendent le meme
+    ensemble de liaisons.
+    """
+    spec = _spec("pointing_pair")
+    motif = tuple(
+        rk.Atom(term.pred, term.args, 2, 3)
+        if isinstance(term, rk.Atom) and term.pred == "SPOTS" and term.hi == 9
+        else term
+        for term in spec.published.motif)
+    narrower = dataclasses.replace(spec.published, motif=motif)
+    assert narrower != spec.published
+    total_wide = 0
+    for puzzle in puzzles[:8]:
+        state = rk.State.from_puzzle(puzzle)
+        wide = {tuple(sorted(b.items()))
+                for b in rk.match(spec.published, state)}
+        narrow = {tuple(sorted(b.items()))
+                  for b in rk.match(narrower, state)}
+        assert narrow == wide
+        total_wide += len(wide)
+    assert total_wide > 0
 
 
 def test_transcription_refuses_a_predicate_outside_the_kernel() -> None:
@@ -522,8 +598,8 @@ def test_live_induced_rules_match_the_published_screen(
 
     Meme statut, memes eliminations et memes placements sur l'echantillon de
     fitness : la regle induite est behavioralement la regle publiee sur le
-    corpus, y compris celle des points croises, dont la borne est plus
-    etroite.
+    corpus, y compris celle des points croises, dont la borne haute declaree
+    differe mais est equivalente sous ``IN``.
     """
     for task in live_result.tasks:
         reference = rs.screen([task.spec.published], puzzles, solutions,

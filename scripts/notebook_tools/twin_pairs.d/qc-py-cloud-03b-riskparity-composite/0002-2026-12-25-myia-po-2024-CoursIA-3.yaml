@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 69f81d2e785c64d92bc92064862acc7e2a63a1c4
+content_python_sha: 92df55cde03807ff7697215a791e5c53500e11643d35c5302980176e3e80ad07
+rust_sha: c6ee723107b247f54dd03c2a40b098c4f645bdd6
+content_rust_sha: 1a7d6e921f7b95f4dd9dd4df637ef677beaa0af9db9e378cbb976fcc05340f25
+reason: 'Issue #34647, fiche #34158 : cote Python, cellule 18, la phrase dit deux
+  melanges comme le code (melange 1, melange 2) et comme le jumeau Rust. Aucun code
+  ni sortie change.'
+audit_kind: manual
