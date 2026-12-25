@@ -16,7 +16,7 @@
 #   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34588 comment 8056692571, Tolerances, cellule 6) : invariants, pas le committé
 #   - c11: figure côté Python, aucune ligne chiffrée à comparer
 #   - c15: figure côté Python, 1 ligne(s) de son texte mesurée(s), 7 absente(s) ou différente(s) côté Rust : « 0.2% 524 22.41 dB 6.00 dB +16.40 »
-#   - c18_text: côté Rust déclaré absent -- ecart declare par la spec (#34588 comment 8056692571, Tolerances, cellule 18), seule difference entre les deux textes : écart déclaré : `64 12.2%` au lieu de `63 12.0%`, 1 ligne concernée ; le reste de la cellule reste égal ; la valeur est calculée, jamais écrite en dur ; la ligne de même rang
+#   - c18, ligne du budget 0.2 % : non comparée, écart déclaré par la spec (#34588 comment 8056692571, Tolerances, cellule 18) : `64 12.2%` au lieu de `63 12.0%`. Les lignes 1.0 %, 5.0 %, 25.0 % et la taille de l'approximation seule sont mesurées (corrigé à la main)
 #
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
@@ -103,17 +103,58 @@
           cell: 15
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(budget\\ \\ \\ \\ coefs\\ \\ \\ db4\\ PSNR\\ \\ \\ \\ DCT\\ 8x8\\ \\ \\ \\ ecart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
-    - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+    - id: c18_budget_1
+      description: "Cellule 18, ligne du budget 1.0 %, identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^[ \\t]*(1\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          absent: "ecart declare par la spec (#34588 comment 8056692571, Tolerances, cellule 18), seule difference entre les deux textes : écart déclaré : `64        12.2%` au lieu de `63        12.0%`, 1 ligne concernée ; le reste de la cellule reste égal ; la valeur est calculée, jamais écrite en dur ; la ligne de même rang"
+          cell: 18
+          pattern: "(?m:^[ \\t]*(1\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_budget_5
+      description: "Cellule 18, ligne du budget 5.0 %, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(5\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(5\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_budget_25
+      description: "Cellule 18, ligne du budget 25.0 %, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(25\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(25\\.0%[^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_approx
+      description: "Cellule 18, taille de l'approximation seule, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(taille de l'approximation seule : [^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(taille de l'approximation seule : [^\\r\\n]*?)[ \\t]*\\r?$)"
+          transform: text
     - id: c21_text
       description: "Sortie de la cellule 21, texte identique au jumeau Python"
       tolerance: 0
