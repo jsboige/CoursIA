@@ -188,9 +188,9 @@ def update_internal_references(filepath, old_to_new_map):
     return modified
 
 def get_gametheory_dir():
-    """Repertoire GameTheory : scripts/ -> ../MyIA.AI.Notebooks/GameTheory."""
+    """Repertoire GameTheory : scripts/notebook_tools/ -> ../../MyIA.AI.Notebooks/GameTheory."""
     return os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), os.pardir,
+        os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir,
         'MyIA.AI.Notebooks', 'GameTheory',
     )
 
