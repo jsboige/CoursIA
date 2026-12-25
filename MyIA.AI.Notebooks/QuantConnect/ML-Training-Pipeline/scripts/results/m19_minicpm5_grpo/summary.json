@@ -5,6 +5,7 @@
     "qwen3_8b_seed42",
     "qwen3_8b_seed7",
     "qwen3_8b_seed99",
+    "qwen3_8b_seed99",
     "minicpm5_seed0",
     "minicpm5_seed1",
     "qwen35_9b_seed42",
@@ -38,33 +39,35 @@
   "per_model": {
     "qwen3_8b": {
       "label": "Qwen3-8B",
-      "n_seeds": 4,
-      "pre_mean": 0.0484375,
-      "post_mean": 0.0984375,
-      "delta_mean": 0.05,
-      "delta_std": 0.02538762001448737,
+      "n_seeds": 5,
+      "pre_mean": 0.045,
+      "post_mean": 0.09125,
+      "delta_mean": 0.04625,
+      "delta_std": 0.023913908087136233,
       "deltas": [
         0.0625,
         0.08124999999999999,
         0.04375,
-        0.012500000000000004
+        0.012500000000000004,
+        0.03125
       ],
       "saturation": {
         "verdict": "SIGNAL_PARTIEL",
-        "n_seeds": 4,
+        "n_seeds": 5,
         "graines_ids": [
           0,
           1,
           7,
-          42
+          42,
+          99
         ],
-        "frac_steps_satures": 0.645,
-        "frac_steps_sans_gradient": 0.775,
+        "frac_steps_satures": 0.65,
+        "frac_steps_sans_gradient": 0.79,
         "frac_steps_sans_signal": 0.48,
-        "frac_steps_recompense_nulle": 0.435,
-        "gain_eval_par_step_avec_gradient": 0.001985,
+        "frac_steps_recompense_nulle": 0.43,
+        "gain_eval_par_step_avec_gradient": 0.001645,
         "gain_eval_par_step_comparable": true,
-        "steps_avec_gradient": 22.5,
+        "steps_avec_gradient": 21,
         "graines": [
           {
             "graine": 0,
@@ -101,14 +104,23 @@
             "frac_steps_sans_signal": 0.48,
             "frac_steps_recompense_nulle": 0.42,
             "steps_avec_gradient": 32
+          },
+          {
+            "graine": 99,
+            "verdict": "SIGNAL_PARTIEL",
+            "frac_steps_satures": 0.8,
+            "frac_steps_sans_gradient": 0.81,
+            "frac_steps_sans_signal": 0.45,
+            "frac_steps_recompense_nulle": 0.43,
+            "steps_avec_gradient": 19
           }
         ],
         "organe": {
           "verdict": "SIGNAL_PARTIEL",
-          "frac_steps_satures": 0.645,
-          "frac_steps_sans_gradient": 0.775,
-          "steps_avec_gradient": 22.5,
-          "gain_eval_par_step_avec_gradient": 0.001985
+          "frac_steps_satures": 0.65,
+          "frac_steps_sans_gradient": 0.79,
+          "steps_avec_gradient": 21,
+          "gain_eval_par_step_avec_gradient": 0.001645
         },
         "concordant": true
       }
@@ -236,20 +248,21 @@
     "par_bras": {
       "qwen3_8b": {
         "verdict": "SIGNAL_PARTIEL",
-        "n_seeds": 4,
+        "n_seeds": 5,
         "graines_ids": [
           0,
           1,
           7,
-          42
+          42,
+          99
         ],
-        "frac_steps_satures": 0.645,
-        "frac_steps_sans_gradient": 0.775,
+        "frac_steps_satures": 0.65,
+        "frac_steps_sans_gradient": 0.79,
         "frac_steps_sans_signal": 0.48,
-        "frac_steps_recompense_nulle": 0.435,
-        "gain_eval_par_step_avec_gradient": 0.001985,
+        "frac_steps_recompense_nulle": 0.43,
+        "gain_eval_par_step_avec_gradient": 0.001645,
         "gain_eval_par_step_comparable": true,
-        "steps_avec_gradient": 22.5,
+        "steps_avec_gradient": 21,
         "graines": [
           {
             "graine": 0,
@@ -286,14 +299,23 @@
             "frac_steps_sans_signal": 0.48,
             "frac_steps_recompense_nulle": 0.42,
             "steps_avec_gradient": 32
+          },
+          {
+            "graine": 99,
+            "verdict": "SIGNAL_PARTIEL",
+            "frac_steps_satures": 0.8,
+            "frac_steps_sans_gradient": 0.81,
+            "frac_steps_sans_signal": 0.45,
+            "frac_steps_recompense_nulle": 0.43,
+            "steps_avec_gradient": 19
           }
         ],
         "organe": {
           "verdict": "SIGNAL_PARTIEL",
-          "frac_steps_satures": 0.645,
-          "frac_steps_sans_gradient": 0.775,
-          "steps_avec_gradient": 22.5,
-          "gain_eval_par_step_avec_gradient": 0.001985
+          "frac_steps_satures": 0.65,
+          "frac_steps_sans_gradient": 0.79,
+          "steps_avec_gradient": 21,
+          "gain_eval_par_step_avec_gradient": 0.001645
         },
         "concordant": true
       },
@@ -505,11 +527,11 @@
           "qwen3_8b"
         ],
         "n_models": 1,
-        "n_seeds": 4,
-        "delta_mean": 0.05,
-        "delta_std": 0.02538762001448737,
+        "n_seeds": 5,
+        "delta_mean": 0.04625,
+        "delta_std": 0.023913908087136233,
         "per_model_delta_mean": {
-          "qwen3_8b": 0.05
+          "qwen3_8b": 0.04625
         },
         "courbes_saines": {
           "qwen3_8b": false
@@ -519,20 +541,21 @@
           "par_bras": {
             "qwen3_8b": {
               "verdict": "SIGNAL_PARTIEL",
-              "n_seeds": 4,
+              "n_seeds": 5,
               "graines_ids": [
                 0,
                 1,
                 7,
-                42
+                42,
+                99
               ],
-              "frac_steps_satures": 0.645,
-              "frac_steps_sans_gradient": 0.775,
+              "frac_steps_satures": 0.65,
+              "frac_steps_sans_gradient": 0.79,
               "frac_steps_sans_signal": 0.48,
-              "frac_steps_recompense_nulle": 0.435,
-              "gain_eval_par_step_avec_gradient": 0.001985,
+              "frac_steps_recompense_nulle": 0.43,
+              "gain_eval_par_step_avec_gradient": 0.001645,
               "gain_eval_par_step_comparable": true,
-              "steps_avec_gradient": 22.5,
+              "steps_avec_gradient": 21,
               "graines": [
                 {
                   "graine": 0,
@@ -569,19 +592,28 @@
                   "frac_steps_sans_signal": 0.48,
                   "frac_steps_recompense_nulle": 0.42,
                   "steps_avec_gradient": 32
+                },
+                {
+                  "graine": 99,
+                  "verdict": "SIGNAL_PARTIEL",
+                  "frac_steps_satures": 0.8,
+                  "frac_steps_sans_gradient": 0.81,
+                  "frac_steps_sans_signal": 0.45,
+                  "frac_steps_recompense_nulle": 0.43,
+                  "steps_avec_gradient": 19
                 }
               ],
               "organe": {
                 "verdict": "SIGNAL_PARTIEL",
-                "frac_steps_satures": 0.645,
-                "frac_steps_sans_gradient": 0.775,
-                "steps_avec_gradient": 22.5,
-                "gain_eval_par_step_avec_gradient": 0.001985
+                "frac_steps_satures": 0.65,
+                "frac_steps_sans_gradient": 0.79,
+                "steps_avec_gradient": 21,
+                "gain_eval_par_step_avec_gradient": 0.001645
               },
               "concordant": true
             }
           },
-          "frac_satures_moyenne_bras": 0.645
+          "frac_satures_moyenne_bras": 0.65
         }
       }
     },
@@ -591,9 +623,9 @@
       "tier_haut": "8-14B",
       "n_seeds": {
         "0.8-2B": 4,
-        "8-14B": 4
+        "8-14B": 5
       },
-      "delta_intervals_disjoint": true,
+      "delta_intervals_disjoint": false,
       "beats": false,
       "regle": "comparaison inter-etage : deux etages, >= 2 graines chacun, delta moyen de l'etage haut > etage bas avec intervalles +-1 std disjoints, et courbes saines des deux cotes"
     }
