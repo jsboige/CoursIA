@@ -22,17 +22,17 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Présenter AI Engine par son API](03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb) | Le tour du plugin en quelques appels : routes par famille, chatbots, une première complétion réelle, outils MCP, formulaires. | Tout lecteur | [Multi-provider](03-5-Multi-Provider/README.md) |
-| 2 | [Configurer et interroger des chatbots](03-1-Chatbots/configurer-chatbots-par-l-api.ipynb) | Le chatbot est un document JSON : le lire, le dupliquer, l'écrire sans écraser les autres, et mesurer ce que les instructions d'un persona changent réellement. | Administrateur, intégrateur | [Chatbots](03-1-Chatbots/README.md) |
-| 3 | [Administrer les formulaires par l'API](03-2-Forms/administrer-les-formulaires-par-l-api.ipynb) | L'autre style d'API du plugin : le formulaire est un contenu WordPress, de la coquille en brouillon au rendu public, avec la frontière de la version gratuite mesurée sur ce rendu. | Administrateur, intégrateur | [Formulaires](03-2-Forms/README.md) |
-| 4 | [Piloter WordPress par MCP](03-4-MCP-Server/piloter-wordpress-par-mcp.ipynb) | La face agent : WordPress comme serveur MCP, son catalogue d'outils, des appels réels en lecture puis en écriture, et le refus de tout appel non authentifié. | Développeur d'agents | [Serveur MCP](03-4-MCP-Server/README.md) |
-| 5 | [Brancher plusieurs providers](03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb) | La régie des moteurs : environnements, matrice des usages, déclaration d'un moteur de secours, bascule et rétablissement. Et le piège de la série : une mise à jour partielle des réglages remplace tout. | Administrateur, intégrateur | [Multi-provider](03-5-Multi-Provider/README.md) |
-| 6 | [Parler au chatbot en visiteur](03-1-Chatbots/parler-au-chatbot-en-visiteur-par-l-api.ipynb) | La face navigateur : une conversation sans compte, amorcée par un nonce. Un nonce n'est pas une authentification. | Développeur front, auditeur | [Chatbots](03-1-Chatbots/README.md) |
-| 7 | [Obtenir des données structurées](03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb) | La case JSON que le rang 5 a laissée vide dans la matrice : la remplir, obtenir un JSON exploitable, puis mesurer l'honnêteté du résultat. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
-| 8 | [Le serveur MCP et son autorisation](03-4-MCP-Server/autour-du-consent-oauth-du-serveur-mcp.ipynb) | La question laissée par le rang 4 : comment un client tiers se connecte-t-il sans les clés de l'administrateur ? Le parcours OAuth complet, du premier refus à la révocation. | Administrateur, auditeur | [Serveur MCP](03-4-MCP-Server/README.md) |
-| 9 | [L'assistant de l'éditeur](03-1-Chatbots/interroger-lassistant-de-lediteur-par-l-api.ipynb) | La quatrième face, celle de qui rédige : une route dont le contrat se découvre par les refus, et dont la réponse porte elle-même la frontière de la version gratuite. | Développeur d'extension | [Chatbots](03-1-Chatbots/README.md) |
-| 10 | [Les fichiers du chatbot — une mémoire éphémère](03-1-Chatbots/donner-une-memoire-ephemere-au-chatbot-par-l-api.ipynb) | La surface des pièces jointes : dépôt, fiche, expiration, propriété par utilisateur, suppression. Le stockage est acquis ; reste son usage. | Intégrateur, auditeur | [Chatbots](03-1-Chatbots/README.md) |
-| 11 | [Joindre un fichier au chatbot](03-1-Chatbots/joindre-un-fichier-au-chatbot-par-l-api.ipynb) | Ce qu'une complétion fait d'un fichier joint : ignoré, annoté puis écarté, ou réellement vu. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
+| 1 | [Présenter AI Engine par son API](03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb) | Le tour du plugin en quelques appels : routes par famille, chatbots, une première complétion réelle, outils MCP, formulaires. | Tout lecteur | [Multi-provider](03-5-Multi-Provider/README.md) |
+| 2 | [Configurer et interroger des chatbots](03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) | Le chatbot est un document JSON : le lire, le dupliquer, l'écrire sans écraser les autres, et mesurer ce que les instructions d'un persona changent réellement. | Administrateur, intégrateur | [Chatbots](03-1-Chatbots/README.md) |
+| 3 | [Administrer les formulaires par l'API](03-2-Forms/AIEngine-03-Administrer-les-formulaires-par-l-API-Python.ipynb) | L'autre style d'API du plugin : le formulaire est un contenu WordPress, de la coquille en brouillon au rendu public, avec la frontière de la version gratuite mesurée sur ce rendu. | Administrateur, intégrateur | [Formulaires](03-2-Forms/README.md) |
+| 4 | [Piloter WordPress par MCP](03-4-MCP-Server/AIEngine-04-Piloter-WordPress-par-MCP-Python.ipynb) | La face agent : WordPress comme serveur MCP, son catalogue d'outils, des appels réels en lecture puis en écriture, et le refus de tout appel non authentifié. | Développeur d'agents | [Serveur MCP](03-4-MCP-Server/README.md) |
+| 5 | [Brancher plusieurs providers](03-5-Multi-Provider/AIEngine-05-Brancher-plusieurs-providers-par-l-API-Python.ipynb) | La régie des moteurs : environnements, matrice des usages, déclaration d'un moteur de secours, bascule et rétablissement. Et le piège de la série : une mise à jour partielle des réglages remplace tout. | Administrateur, intégrateur | [Multi-provider](03-5-Multi-Provider/README.md) |
+| 6 | [Parler au chatbot en visiteur](03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-par-l-API-Python.ipynb) | La face navigateur : une conversation sans compte, amorcée par un nonce. Un nonce n'est pas une authentification. | Développeur front, auditeur | [Chatbots](03-1-Chatbots/README.md) |
+| 7 | [Obtenir des données structurées](03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb) | La case JSON que le rang 5 a laissée vide dans la matrice : la remplir, obtenir un JSON exploitable, puis mesurer l'honnêteté du résultat. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
+| 8 | [Le serveur MCP et son autorisation](03-4-MCP-Server/AIEngine-08-Autour-du-consent-OAuth-du-serveur-MCP-Python.ipynb) | La question laissée par le rang 4 : comment un client tiers se connecte-t-il sans les clés de l'administrateur ? Le parcours OAuth complet, du premier refus à la révocation. | Administrateur, auditeur | [Serveur MCP](03-4-MCP-Server/README.md) |
+| 9 | [L'assistant de l'éditeur](03-1-Chatbots/AIEngine-09-Interroger-lassistant-de-lediteur-par-l-API-Python.ipynb) | La quatrième face, celle de qui rédige : une route dont le contrat se découvre par les refus, et dont la réponse porte elle-même la frontière de la version gratuite. | Développeur d'extension | [Chatbots](03-1-Chatbots/README.md) |
+| 10 | [Les fichiers du chatbot — une mémoire éphémère](03-1-Chatbots/AIEngine-10-Donner-une-memoire-ephemere-au-chatbot-par-l-API-Python.ipynb) | La surface des pièces jointes : dépôt, fiche, expiration, propriété par utilisateur, suppression. Le stockage est acquis ; reste son usage. | Intégrateur, auditeur | [Chatbots](03-1-Chatbots/README.md) |
+| 11 | [Joindre un fichier au chatbot](03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-par-l-API-Python.ipynb) | Ce qu'une complétion fait d'un fichier joint : ignoré, annoté puis écarté, ou réellement vu. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
 
 Au terme de la chaîne, le plugin apparaît sous quatre faces qui ne partagent ni leurs routes ni leurs clés : l'administrateur prouve une identité, l'agent prouve une délégation, le visiteur ne prouve rien et se trouve borné autrement, le rédacteur passe par la session de l'éditeur. Trois gestes reviennent d'un carnet à l'autre et valent au-delà de ce plugin : écrire par lecture-modification-écriture, découvrir un contrat par ses refus, mesurer par l'effet observable plutôt que par le code de retour.
 
@@ -42,27 +42,27 @@ Au terme de la chaîne, le plugin apparaît sous quatre faces qui ne partagent n
 
 ### Autour de 3 — la logique d'un formulaire
 
-[Auditer un formulaire conditionnel](03-2-Forms/auditer-un-formulaire-conditionnel.ipynb) traite un formulaire dont les champs dépendent des réponses comme une machine à états : il en énumère les chemins, repère ceux qui appellent un modèle et détecte les champs qu'aucun chemin n'atteint. Il ne dépend d'aucun service, et déclare que la logique conditionnelle relève de l'offre payante du plugin.
+[Auditer un formulaire conditionnel](03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb) traite un formulaire dont les champs dépendent des réponses comme une machine à états : il en énumère les chemins, repère ceux qui appellent un modèle et détecte les champs qu'aucun chemin n'atteint. Il ne dépend d'aucun service, et déclare que la logique conditionnelle relève de l'offre payante du plugin.
 
 ### Autour de 4 — la qualité d'un catalogue d'outils
 
-[Auditer un serveur MCP](03-4-MCP-Server/auditer-un-serveur-mcp.ipynb) mesure si un serveur expose les verbes du métier ou les tables de la base, sur le catalogue réel de l'instance et sur un catalogue d'atelier. Bibliothèque standard seule ; hors ligne sur le catalogue d'atelier.
+[Auditer un serveur MCP](03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb) mesure si un serveur expose les verbes du métier ou les tables de la base, sur le catalogue réel de l'instance et sur un catalogue d'atelier. Bibliothèque standard seule ; hors ligne sur le catalogue d'atelier.
 
 ### Autour de 5 — le choix du moteur
 
-[Choisir le modèle derrière son chatbot](03-5-Multi-Provider/eval-choisir-son-modele.ipynb) remplace l'essai à la main par un banc de conformité rejouable : scénarios à assertion vérifiable, répétitions, verdicts. Prérequis en plus : un endpoint compatible OpenAI, par défaut le moteur de l'instance.
+[Choisir le modèle derrière son chatbot](03-5-Multi-Provider/AIEngine-05b-Eval-choisir-son-modele-Python.ipynb) remplace l'essai à la main par un banc de conformité rejouable : scénarios à assertion vérifiable, répétitions, verdicts. Prérequis en plus : un endpoint compatible OpenAI, par défaut le moteur de l'instance.
 
 ### Autour de 8 — deux serveurs devant un même agent
 
-[Consommer et exposer le MCP](03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb) fusionne le catalogue du site et celui d'un second serveur réel, puis mesure sur un modèle réel, avec répétitions et intervalles de confiance, quel outil l'agent choisit pour une tâche située à la frontière. Prérequis en plus : Node.js, le paquet Python `mcp`, deux moteurs locaux.
+[Consommer et exposer le MCP](03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb) fusionne le catalogue du site et celui d'un second serveur réel, puis mesure sur un modèle réel, avec répétitions et intervalles de confiance, quel outil l'agent choisit pour une tâche située à la frontière. Prérequis en plus : Node.js, le paquet Python `mcp`, deux moteurs locaux.
 
 ### Autour de 9 — la dérive d'une chaîne de réécritures
 
-[Mesurer la dérive d'un copilot](03-1-Chatbots/mesurer-la-derive-dun-copilot.ipynb) montre qu'une validation humaine à chaque étape ne protège pas une chaîne de transformations : la dérive est cumulative. Modèle déterministe d'abord, mesure sur l'instance ensuite. Prérequis en plus : pour la dernière section, un moteur local qui sert la réécriture et les embeddings.
+[Mesurer la dérive d'un copilot](03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb) montre qu'une validation humaine à chaque étape ne protège pas une chaîne de transformations : la dérive est cumulative. Modèle déterministe d'abord, mesure sur l'instance ensuite. Prérequis en plus : pour la dernière section, un moteur local qui sert la réécriture et les embeddings.
 
 ### Hors chaîne — préparer et cloisonner un corpus
 
-Deux compagnons ne se rattachent à aucun rang, parce que la version gratuite du plugin n'ouvre aucune route pour indexer ou chercher des vecteurs. [Ingestion RAG d'un corpus long structuré](03-3-RAG-et-Embeddings/ingestion-corpus-long-rag.ipynb) montre que le découpage du corpus détermine la qualité de la recherche, quel que soit le modèle d'embeddings. [Séparer les environnements de vecteurs](03-3-RAG-et-Embeddings/separer-les-environnements-de-vecteurs.ipynb) montre que la séparation des vecteurs par environnement est un contrôle d'accès, et mesure sur un modèle déclaré la fuite et l'écrasement qu'entraîne son oubli.
+Deux compagnons ne se rattachent à aucun rang, parce que la version gratuite du plugin n'ouvre aucune route pour indexer ou chercher des vecteurs. [Ingestion RAG d'un corpus long structuré](03-3-RAG-et-Embeddings/AIEngine-12-Ingestion-corpus-long-RAG-Python.ipynb) montre que le découpage du corpus détermine la qualité de la recherche, quel que soit le modèle d'embeddings. [Séparer les environnements de vecteurs](03-3-RAG-et-Embeddings/AIEngine-13-Separer-les-environnements-de-vecteurs-Python.ipynb) montre que la séparation des vecteurs par environnement est un contrôle d'accès, et mesure sur un modèle déclaré la fuite et l'écrasement qu'entraîne son oubli.
 
 ## Sous-séries
 
@@ -84,7 +84,7 @@ Deux compagnons ne se rattachent à aucun rang, parce que la version gratuite du
 | Un moteur de langage local compatible OpenAI | Rangs 1, 2, 6, 7, 9 et 11 ; le banc d'évaluation ; la dernière section de la mesure de dérive |
 | Un modèle capable de lire une image | Rang 11, pour l'état « réellement vu » |
 | Un moteur d'embeddings compatible OpenAI | La comparaison sur embeddings réels du carnet d'ingestion ; la dernière section de la mesure de dérive |
-| Deux moteurs locaux, Node.js, le paquet `mcp` | [Consommer et exposer le MCP](03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb) |
+| Deux moteurs locaux, Node.js, le paquet `mcp` | [Consommer et exposer le MCP](03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb) |
 | `openai` et `pandas` | Le banc d'évaluation |
 | `numpy`, `scikit-learn` | Les carnets RAG ; `numpy` pour la mesure de dérive |
 | Aucun service | L'audit de formulaire conditionnel ; l'audit de serveur MCP sur son catalogue d'atelier ; les parties déterministes des carnets RAG et de la mesure de dérive |

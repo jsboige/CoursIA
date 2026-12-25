@@ -4,7 +4,7 @@
 
 Un WordPress local, monté sous Docker, sur lequel s'exécutent les carnets qui
 présentent **AI Engine par son API** — à commencer par
-[`presenter-ai-engine-par-son-api.ipynb`](../03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb) —
+[`AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb) —
 et d'où proviennent les captures du [tour de la plateforme](../00-Tour-Plateforme/README.md).
 
 Pourquoi une instance dédiée : ces carnets appellent une API réelle, et leurs
@@ -32,7 +32,7 @@ carnets y créent eux-mêmes — et elle se détruit d'une commande
   `VALMONT_LLM_BASE_URL` donne son adresse ;
 - Python 3.10 ou plus récent, avec `requests` et `python-dotenv`, pour exécuter
   les carnets ;
-- pour le carnet `mesurer-la-derive-dun-copilot.ipynb`, un **modèle
+- pour le carnet `AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb`, un **modèle
   d'embeddings** servi par le même moteur (`/v1/embeddings`) —
   `ollama pull bge-m3`. Sans lui, la partie du carnet qui rejoue la chaîne sur
   l'instance se met d'elle-même en retrait (ses cellules le signalent) et le
@@ -156,7 +156,7 @@ Deux précisions sur les trois dernières lignes.
 par `127.0.0.1`. D'où deux variables pour un seul service. Les carnets qui
 s'adressent au moteur directement — pour le comparer à ce que rend le plugin,
 l'évaluer seul ou calculer des embeddings — lisent la seconde.
-`mesurer-la-derive-dun-copilot.ipynb` est de ceux-là : il mesure la dérive sur
+`AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb` est de ceux-là : il mesure la dérive sur
 les embeddings du **même** moteur que celui qui réécrit le texte, et il lui
 faut donc un modèle d'embeddings déjà tiré.
 
@@ -177,7 +177,7 @@ curl http://localhost:8093/wp-json/    # répond {name: "Maison Valmont", ...}
 ```
 
 Pour vérifier l'accès authentifié (chatbots, completions), exécuter
-`presenter-ai-engine-par-son-api.ipynb` : c'est exactement ce que font ses
+`AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb` : c'est exactement ce que font ses
 premières cellules de code, avec le mot de passe d'application lu dans `.env`.
 
 ## Maintenance

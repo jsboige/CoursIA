@@ -45,7 +45,7 @@ AI Engine est une extension de WordPress, distribuée en version gratuite sous l
 
 - **Ce plugin plutôt qu'une plateforme autonome ?** Le [comparatif avec Open WebUI](../02-Comparatif/comparatif-owui-vs-ai-engine.md) aligne les deux produits critère par critère — [fonctionnalités](../02-Comparatif/comparatif-owui-vs-ai-engine.md#fonctionnalités-cœur), [RAG](../02-Comparatif/comparatif-owui-vs-ai-engine.md#rag-et-embeddings), [MCP](../02-Comparatif/comparatif-owui-vs-ai-engine.md#mcp-model-context-protocol), [coût](../02-Comparatif/comparatif-owui-vs-ai-engine.md#coût) — sans chercher à les classer : ils visent des usages différents et cohabitent souvent.
 - **Ce qu'une installation réelle fait de cette carte** : le [cas d'usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) suit plusieurs fonctions du plugin sur une installation observée, à un niveau architectural.
-- **Les deux sens du MCP devant un même agent** : le carnet [Consommer et exposer le MCP](../03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb) mesure ce qui arrive quand un agent reçoit deux catalogues à la fois.
+- **Les deux sens du MCP devant un même agent** : le carnet [Consommer et exposer le MCP](../03-Functional/03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb) mesure ce qui arrive quand un agent reçoit deux catalogues à la fois.
 
 ## Ressources
 
