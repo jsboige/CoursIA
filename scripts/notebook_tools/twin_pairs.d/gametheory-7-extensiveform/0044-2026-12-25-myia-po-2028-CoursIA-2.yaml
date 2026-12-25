@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 25d3b5868aa0af304768ba534690efc68e2a62a1
+csharp_sha: c0a69d692726174e0700d2e776212d42f65e76fb
+content_python_sha: a748b6462b544fc25a0dc322a69b8b6825662977a33e35f998f2a7533dab4e84
+content_csharp_sha: 740bc90b24a3165a6eaf7312a0c35359053662e66d7134fd221bf3c210cdd12d
+rust_sha: 3c3349fa0c7599cfdc0519e04047887dcce99fad
+content_rust_sha: 09c7d0196a6242732673d0cfbee2286b6b016e7de665dbf5944a792ee95a3368
+reason: 'Relecture des trois cotes : Python et C# corrigent les gains de Kuhn a somme
+  nulle et la construction documentee de l''arbre a 15 noeuds ; Python a aussi des
+  libelles d''etapes uniques. Le Rust conserve ses differences de gains deja documentees.
+  Arbre extensif, infosets et CFR restent le socle commun, parity semantic.'
+audit_kind: manual
