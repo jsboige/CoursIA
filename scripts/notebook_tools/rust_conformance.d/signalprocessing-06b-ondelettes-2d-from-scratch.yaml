@@ -1,0 +1,155 @@
+# Conformité différentielle de SignalProcessing-06b-Ondelettes-2D-From-Scratch (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: lignes d'environnement (versions) en tête, non mesurées (1 côté Python, 1 côté Rust)
+#   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34588 comment 8056692571, Tolerances, cellule 6) : invariants, pas le committé
+#   - c11: figure côté Python, aucune ligne chiffrée à comparer
+#   - c15: figure côté Python, 1 ligne(s) de son texte mesurée(s), 7 absente(s) ou différente(s) côté Rust : « 0.2% 524 22.41 dB 6.00 dB +16.40 »
+#   - c18_text: côté Rust déclaré absent -- ecart declare par la spec (#34588 comment 8056692571, Tolerances, cellule 18), seule difference entre les deux textes : écart déclaré : `64 12.2%` au lieu de `63 12.0%`, 1 ligne concernée ; le reste de la cellule reste égal ; la valeur est calculée, jamais écrite en dur ; la ligne de même rang
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c13_text : lignes déclarées par la spec (#34588 comment 8056692571, Tolerances, cellule 13) : réconciliation de séquences -- absent côté Rust : « accord pywt », « 2.04e-10 », « 6.55e-11 », « 3.64e-12 », « avec pywt » (5 ligne(s) retirée(s) côté Python) ; propres à Rust : « accord direct », « 2.91e-11 », « 4.21e-12 », « 7.28e-12 », « banc 2D direct » (5 ligne(s) retirée(s) côté Rust) ; 2 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absent côté Rust : la bibliothèque de référence n'existe pas ici ; propres au jumeau Rust : contrôle par un banc écrit dans le carnet -- 1 mesure de séquence
+- name: "SignalProcessing-06b-Ondelettes-2D-From-Scratch"
+  family: "SciencesCalcul/Informatique/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A(?:[ \\t]*\\r?\\n)*(?:(?:\\bPython[^\\S\\r\\n]+3\\.\\d+|\\bversion\\b[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*v?\\d+\\.\\d+|(?m:^[^\\S\\r\\n]*[\\w.-]+[^\\S\\r\\n]*[:=][^\\S\\r\\n]*v?\\d+\\.\\d+\\.\\d+[^\\S\\r\\n]*\\r?$)|(?m:^[^\\S\\r\\n]*configuration[^\\S\\r\\n]+(?:termin[ée]e?|charg[ée]e?|pr[êe]te?|ok)\\b)|[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+|(?im:^(?=[^\\n]*\\b(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python)\\b)(?=[^\\n]*(?:\\d\\.\\d+\\.\\d|\\bimport|\\bcharg|\\bversion|\\bloaded|\\bconfiguration|\\benvironne?ment[^\\S\\r\\n]+pr[êe]t|\\bpython[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*3\\.))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$)|(?im:^(?=[^\\n]*\\b(?:rust|rustc|evcxr)\\b)(?=[^\\n]*(?:))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$))[^\\n]*(?:\\r?\\n|\\Z)(?:[ \\t]*\\r?\\n)*){0,6}\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A(?:[ \\t]*\\r?\\n)*(?:(?:\\bPython[^\\S\\r\\n]+3\\.\\d+|\\bversion\\b[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*v?\\d+\\.\\d+|(?m:^[^\\S\\r\\n]*[\\w.-]+[^\\S\\r\\n]*[:=][^\\S\\r\\n]*v?\\d+\\.\\d+\\.\\d+[^\\S\\r\\n]*\\r?$)|(?m:^[^\\S\\r\\n]*configuration[^\\S\\r\\n]+(?:termin[ée]e?|charg[ée]e?|pr[êe]te?|ok)\\b)|[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+|(?im:^(?=[^\\n]*\\b(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python)\\b)(?=[^\\n]*(?:\\d\\.\\d+\\.\\d|\\bimport|\\bcharg|\\bversion|\\bloaded|\\bconfiguration|\\benvironne?ment[^\\S\\r\\n]+pr[êe]t|\\bpython[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*3\\.))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$)|(?im:^(?=[^\\n]*\\b(?:rust|rustc|evcxr)\\b)(?=[^\\n]*(?:))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$))[^\\n]*(?:\\r?\\n|\\Z)(?:[ \\t]*\\r?\\n)*){0,6}\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34588 comment 8056692571, Tolerances, cellule 6) : invariants, pas le committé"
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13 : séquence identique au jumeau Python après réconciliation des lignes déclarées (2 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34588 comment 8056692571, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\Aondelette\\ \\ niveaux\\ \\ reconstruction\\ \\ \\ accord\\ pywt\\ \\ allclose[ \\t]*(?:\\r\\n|\\r|\\n)haar\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ 9\\.66e\\-13\\ \\ \\ \\ \\ \\ 2\\.04e\\-10\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)D4\\ \\(db2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ 1\\.19e\\-12\\ \\ \\ \\ \\ \\ 6\\.55e\\-11\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)db4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ 5\\.40e\\-13\\ \\ \\ \\ \\ \\ 3\\.64e\\-12\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)allclose\\(atol=1e\\-09\\)\\ :\\ les\\ trois\\ ondelettes\\ s'accordent\\ avec\\ pywt\\ sur\\ TOUTES\\ les\\ bandes[ \\t]*(?:\\r\\n|\\r|\\n)(image\\ aleatoire\\ 256x256\\ \\(db4,\\ 5\\ niveaux\\)\\ :\\ reconstruction\\ 1\\.78e\\-15)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ allclose\\(rec,\\ original\\)\\ :\\ True[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\Aondelette\\ \\ niveaux\\ \\ reconstruction\\ accord\\ direct\\ \\ allclose[ \\t]*(?:\\r\\n|\\r|\\n)haar\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ 9\\.66e\\-13\\ \\ \\ \\ \\ \\ 2\\.91e\\-11\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)D4\\ \\(db2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ 1\\.22e\\-12\\ \\ \\ \\ \\ \\ 4\\.21e\\-12\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)db4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ 4\\.83e\\-13\\ \\ \\ \\ \\ \\ 7\\.28e\\-12\\ \\ True[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)allclose\\(atol=1e\\-09\\)\\ :\\ les\\ trois\\ ondelettes\\ s'accordent\\ avec\\ le\\ banc\\ 2D\\ direct\\ sur\\ TOUTES\\ les\\ bandes[ \\t]*(?:\\r\\n|\\r|\\n)(image\\ aleatoire\\ 256x256\\ \\(db4,\\ 5\\ niveaux\\)\\ :\\ reconstruction\\ 1\\.78e\\-15)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ allclose\\(rec,\\ original\\)\\ :\\ True[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c15_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(budget\\ \\ \\ \\ coefs\\ \\ \\ db4\\ PSNR\\ \\ \\ \\ DCT\\ 8x8\\ \\ \\ \\ ecart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(budget\\ \\ \\ \\ coefs\\ \\ \\ db4\\ PSNR\\ \\ \\ \\ DCT\\ 8x8\\ \\ \\ \\ ecart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#34588 comment 8056692571, Tolerances, cellule 18), seule difference entre les deux textes : écart déclaré : `64        12.2%` au lieu de `63        12.0%`, 1 ligne concernée ; le reste de la cellule reste égal ; la valeur est calculée, jamais écrite en dur ; la ligne de même rang"
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
