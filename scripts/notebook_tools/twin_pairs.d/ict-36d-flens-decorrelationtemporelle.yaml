@@ -17,3 +17,5 @@
     - "La figure a barres d'erreur est un SVG dessine dans le carnet au lieu de matplotlib ; les valeurs tracees sont imprimees et controlees."
     - "La cellule A retenir de la source ecrit que la LZC monte aussi (0,99 vers environ 1,05) alors que sa section 5 la classe NON_SEPARE et que sa courbe redescend a 1,00 : le jumeau C# ecrit la courbe mesuree. Le carnet Python n'est pas modifie sur ce point."
     - "Les valeurs de reference asserties viennent d'un rejeu de la source (NumPy 2.5.4, antropy 0.2.3) dont les sorties concordent avec celles commitees."
+    - "Section propre au C# : « Le générateur de NumPy, reproduit » (la source appelle NumPy, le jumeau l'écrit)."
+    - "Section propre au C# : « Algèbre linéaire et mesures, écrites à la main » (la source appelle NumPy et antropy, le jumeau écrit la factorisation QR, les valeurs propres, la HFD et la LZC)."
