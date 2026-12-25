@@ -642,10 +642,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python_en.ipynb",
-   "sha1_fr": "8c0e0fb270176b40a001a60e3bbc98ceb82c246c",
-   "sha1_en": "d0fcc68547097d6d5c3e4cfceb525f81b943ba9e",
-   "sources_sha1_fr": "b96333377d6d5cce71e7123b6c962bb048c0543c",
-   "sources_sha1_en": "3aadfa588f97d3f13a500f6ad5cebb269579a269"
+   "sha1_fr": "db55d1fd039535ef069c92d07d532ad84201de36",
+   "sha1_en": "abc820b8c023a1aec8179989f57eb765a42ff41d",
+   "sources_sha1_fr": "f08da2fac29c53b215305d35a1d40794f528c004",
+   "sources_sha1_en": "e295acf1f7d70a1b6255c476da2e1666ac914da7"
   },
   {
    "kind": "notebook",
@@ -727,8 +727,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow_en.lean",
-   "sha1_fr": "fa13f0988488655280c817954a023ae5f346651f",
-   "sha1_en": "c6a8082bdd47129d76d0738cf6869ce248512461"
+   "sha1_fr": "8d1b51c2cf3756641455700e57053e1559f9879d",
+   "sha1_en": "2176028c28aaac8b5db8dde36cd558233627478e"
   },
   {
    "kind": "lean",
@@ -2339,8 +2339,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "8aaf5f445efa14c4c527743f7d88f115e39bfa85",
-   "sha1_en": "4e2727d2bc55843ad329784fc67ba1ab6b290bb2"
+   "sha1_fr": "88afdb5eead06764879dcf39f205d945193e03a9",
+   "sha1_en": "db0c29aae3c63e4884e91b10fe1c24d1a574c26b"
   },
   {
    "kind": "lean",
@@ -3541,8 +3541,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean/README.en.md",
-   "sha1_fr": "aca47740eac7fe38536f984457cc40e2efa13e7a",
-   "sha1_en": "8039c0c997491a27f9224ff4a716a1392694292e"
+   "sha1_fr": "80d3b66c2969d3c71ba7355c5e85288f6779c255",
+   "sha1_en": "5d55f048dcd7bad624b43853e93c5d9056dd5c03"
   },
   {
    "kind": "lean",
