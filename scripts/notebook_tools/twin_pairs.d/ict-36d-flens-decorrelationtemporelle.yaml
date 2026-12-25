@@ -1,0 +1,19 @@
+- name: "ICT-36d FLens DecorrelationTemporelle"
+  family: ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Terrain synthetique sans GPU ni poids des deux cotes. Python : NumPy pour les tirages et la covariance, antropy pour la HFD et la LZC, organe ict.flens_traces pour NC@95. C# : BCL .NET seule, sans paquet NuGet ; chaque valeur affichee par la source est controlee par une assertion."
+  engines:
+    python: {engine: "numpy + antropy", entry: "measure_flens (ict.flens_traces) ; antropy.higuchi_fd ; antropy.lziv_complexity"}
+    csharp: {engine: "code du carnet", entry: "PartsDeVariance / NcAt ; Higuchi ; LzcNormalisee"}
+  implementation_independence: distinct-engines
+  known_differences:
+    - "2026-12-25 (myia-po-2028:claudish, issue #31077) : jumeau C# ecrit en BCL seule. Les tirages reproduisent le generateur de NumPy (SeedSequence, PCG64, ziggurat a 256 couches) : etat apres amorcage et apres un million de tirages identique, tirages controles egaux a 1e-12 pres. Les terrains sont donc les memes que cote Python, ce que les assertions sur les residus et les vingt terrains du balayage verifient."
+    - "La factorisation QR est ecrite en reflexions de Householder avec la convention de signe de LAPACK ; les valeurs propres de la covariance sont obtenues par rotations de Jacobi au lieu de numpy.linalg.eigh."
+    - "La HFD et la LZC sont transcrites du code d'antropy 0.2.3 : leur accord avec la source prouve une transcription fidele, pas une seconde verification independante de ces deux mesures."
+    - "L'organe Python calcule aussi des alignements entre prompts et une hypothese nulle par bases aleatoires, que la source n'affiche pas : ils ne sont pas portes."
+    - "La figure a barres d'erreur est un SVG dessine dans le carnet au lieu de matplotlib ; les valeurs tracees sont imprimees et controlees."
+    - "La cellule A retenir de la source ecrit que la LZC monte aussi (0,99 vers environ 1,05) alors que sa section 5 la classe NON_SEPARE et que sa courbe redescend a 1,00 : le jumeau C# ecrit la courbe mesuree. Le carnet Python n'est pas modifie sur ce point."
+    - "Les valeurs de reference asserties viennent d'un rejeu de la source (NumPy 2.5.4, antropy 0.2.3) dont les sorties concordent avec celles commitees."
