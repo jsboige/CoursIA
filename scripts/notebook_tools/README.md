@@ -19,7 +19,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Versions de bibliothèques** | `notebook_lib_versions.py`, `lib_version_manifest.json` | Recense les littéraux de version des cellules de code (`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety) et classe chaque site contre les canoniques du manifeste (#23073) |
 | **Manifeste des dépendances** | `dependances/dependency_manifest.py`, `dependency_manifest_policy.json` | Table des dépendances par famille de noyau (verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé) — Epic #27543 pli 1 (#27544) |
 | **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
-| **Anti-banner / hygiene** | `strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
+| **Anti-banner / hygiene** | `environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
 | **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `curriculum/query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
 | **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
 | **Census Semantic Kernel** | `sk_surface_census.py` | Surface Semantic Kernel **reellement utilisee** par les cellules de code de chaque carnet, et correspondance Microsoft Agent Framework **verifiee par introspection** du paquet installe (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) — cartographie de la migration SK → MAF (#34061) |
@@ -534,7 +534,7 @@ Le merge-gate d'une conversion #6927 (Plotly-CDN -> SVG inline) est une
 2. `detect_svg_decimal_commas.py == 0` (pas de virgule-coord fr-FR)
 3. `detect_blank_figures.py == 0` (pas de PNG degenere)
 4. `check_plotly_static_risk.py == 0` (plus de `<script src=cdn.plot.ly>`)
-5. banniere probeAddresses strippee (`strip_probe_banner.py --apply` post re-exec)
+5. banniere probeAddresses strippee (`environnement/strip_probe_banner.py --apply` post re-exec)
 
 **Design-gate tranche (ai-01 2026-07-17)** : ces gates deterministes SONT
 le merge-gate. Comma + blanc -- les deux seuls defauts vision-only -- sont
@@ -588,13 +588,13 @@ python scripts/notebook_tools/check_twin_parity.py --json
 > **Ordre des outils** (#8957) : `--update` ecrit le **git blob SHA** courant des
 > jumeaux. Toute edition du notebook deplace ce blob -- y compris une
 > normalisation outillee qui ne touche aucun contenu calcule
-> (`strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`).
+> (`environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`).
 > Le rebaseline va donc **en dernier**, apres toute mutation du notebook, sinon
 > l'attestation est invalidee par le strip qui suit et le gate `--per-pair` sort
 > DRIFT-INTRO :
 >
 >     1. re-exec locale (.net-csharp / papermill)
->     2. normalisations outillees (strip_probe_banner.py --apply, ...)
+>     2. normalisations outillees (environnement/strip_probe_banner.py --apply, ...)
 >     3. check_twin_parity.py --update   <-- TOUJOURS en dernier
 >
 > Inverser les etapes 2 et 3 (attester la parite PUIS stripper le banner) est le
@@ -682,7 +682,7 @@ exemple un fix doc-honesty sur un seul cote), le worker doit :
 
 1. **Re-auditer la paire firsthand** (lecture cellule-par-cellule des deux
    jumeaux, verdict ecrit dans `known_differences` du registre).
-2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
+2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`environnement/strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
 3. Committer le registre rebaseline **dans la meme PR** que l'edit du cote
    modifie (le PR porte a la fois le diff du notebook et le diff du
    registre).
@@ -741,7 +741,7 @@ progressive pedagogique.
 
 ## Anti-banner / hygiene (Stop & Repair, secrets-hygiene §6)
 
-### `strip_probe_banner.py` (#6309, #6312)
+### `environnement/strip_probe_banner.py` (#6309, #6312)
 
 Le banner `probeAddresses` du kernel .NET Interactive est injecte dans
 le PREMIER output `text/html` d'un notebook et embed les **interfaces
@@ -761,7 +761,7 @@ blob SHA : rebaselinez la parite (`check_twin_parity.py --update`) **apres**
 le strip, jamais avant -- sinon le strip invalide l'attestation et le gate
 sort DRIFT-INTRO (#8957).
 
-### `strip_machine_paths.py`, `scrub_papermill_paths.py`
+### `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`
 
 Normalisent les chemins absolus machine dans les outputs :
 `metadata.papermill.input/output_path` au `basename` (autorise par

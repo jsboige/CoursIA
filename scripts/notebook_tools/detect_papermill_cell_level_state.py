@@ -188,7 +188,7 @@ def _read_notebook(nb_path: Path) -> dict | None:
 
 
 # Directories skipped during recursive scans. Mirrors the conventions in
-# ``scrub_papermill_paths.py``, ``detect_papermill_path_leak.py`` and
+# ``environnement/scrub_papermill_paths.py``, ``detect_papermill_path_leak.py`` and
 # ``detect_papermill_failed_state.py``.
 # Marcheur canonique centralise dans notebook_walk (#8650) : SKIP_DIRS canonique
 # (sur-ensemble strict de l'ancien ``_SKIP_DIR_NAMES`` local -- ajoute ``.lake``,

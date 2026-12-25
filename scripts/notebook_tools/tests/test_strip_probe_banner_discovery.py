@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from strip_probe_banner import (
+from environnement.strip_probe_banner import (
     BANNER_SIGNATURES,
     DISCOVERY_VARIANT_SIGNATURES,
     PROBE_SIGNATURES,
@@ -27,7 +27,8 @@ from strip_probe_banner import (
 )
 from test_strip_probe_banner import _code, _write_nb
 
-ORGAN = Path(__file__).resolve().parent.parent / "strip_probe_banner.py"
+ORGAN = (Path(__file__).resolve().parent.parent / "environnement"
+         / "strip_probe_banner.py")
 
 
 # ---------------------------------------------------------------------------

@@ -97,8 +97,8 @@ Usage
     python check_twin_parity.py --update --pair "Probas-4 Bayesian-Networks" \
         --by "myia-po-2024:CoursIA-2"
     # ORDRE (#8957) : --update ecrit le git blob SHA courant du notebook ; toute
-    # mutation POSTERIEURE (strip_probe_banner.py --apply, strip_machine_paths.py,
-    # scrub_papermill_paths.py) deplace ce blob et invalide l'attestation. Donc
+    # mutation POSTERIEURE (environnement/strip_probe_banner.py --apply, environnement/strip_machine_paths.py,
+    # environnement/scrub_papermill_paths.py) deplace ce blob et invalide l'attestation. Donc
     # --update va EN DERNIER, apres toute normalisation outillee. Inverser
     # l'ordre (attester PUIS stripper) laisse le gate --per-pair sortir DRIFT-INTRO
     # sur une parite pourtant vraie.

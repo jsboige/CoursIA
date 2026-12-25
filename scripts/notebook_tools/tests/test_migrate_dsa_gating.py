@@ -30,7 +30,7 @@ import pytest
 # site-packages -- le projet n'est pas installe en editable.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import migrate_dsa_mlpython as migration  # noqa: E402
+from nommage import migrate_dsa_mlpython as migration  # noqa: E402
 
 PLAN_A = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01/a.ipynb"
 PLAN_B = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01/b.py"

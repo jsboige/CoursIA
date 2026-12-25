@@ -28,7 +28,7 @@ ré-exposé ici sous ses noms historiques — les gardes voisines
 (`scripts/ci/creation_budget.py`) et les tests d'inventaire continuent de lire
 `_classify`, `_suffix` et `_index_zero_padded` ici, sans changement.
 
-Le parseur partage sa grammaire avec `naming_canon.py` (centralisé par #15503
+Le parseur partage sa grammaire avec `nommage/naming_canon.py` (centralisé par #15503
 depuis `check_duplicate_notebook_index`) : `INDEX_RE`, `LANG_SUFFIXES`,
 `index_key`, `strip_lang` y sont définis. Aucune duplication de regex.
 
@@ -69,10 +69,10 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 # Grammaire importée du canon de nommage (#15503 a centralisé LANG_SUFFIXES +
-# INDEX_RE dans naming_canon.py partagé entre gardes). Le parseur reste UNIQUE
+# INDEX_RE dans nommage/naming_canon.py partagé entre gardes). Le parseur reste UNIQUE
 # dans le dépôt (cf #15488 body). Si l'import échoue, message d'erreur lisible.
 try:
-    from scripts.notebook_tools.naming_canon import index_key
+    from scripts.notebook_tools.nommage.naming_canon import index_key
 except ImportError as e:
     sys.stderr.write(
         "error: inventory_notebook_names.py depends on naming_canon "
@@ -905,7 +905,7 @@ def _instrument_identity() -> dict:
                    l'identité se redéclare alors sur le commit de `main` ;
       `blob`     — empreinte du contenu du script tel que git le committerait :
                    stable à travers un squash, à contenu égal ;
-      `grammar`  — même couple pour `naming_canon.py` : la mesure dépend de
+      `grammar`  — même couple pour `nommage/naming_canon.py` : la mesure dépend de
                    sa grammaire (`INDEX_RE`, `LANG_SUFFIXES`, `SERIES_NUM_RE`)
                    autant que du script.
 
@@ -944,7 +944,7 @@ def _instrument_identity() -> dict:
     out["dirty"] = bool(out["commit"] and out["blob"] != blob_commit)
     out["identity"] = (None if out["dirty"] or not out["commit"]
                        else "%s@%s" % (out["path"], out["commit"]))
-    out["grammar"] = _identite("scripts/notebook_tools/naming_canon.py")
+    out["grammar"] = _identite("scripts/notebook_tools/nommage/naming_canon.py")
     return out
 
 

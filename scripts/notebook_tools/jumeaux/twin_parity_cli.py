@@ -32,8 +32,8 @@ def build_parser(default_registry, description):
     p.add_argument("--update", action="store_true",
                    help="Rebaseline : ecrit les SHAs courants comme nouveau last_audit "
                         "(a lancer APRES une audit firsthand d'une paire, ET EN DERNIER : "
-                        "toute normalisation outillee ulterieure -- strip_probe_banner.py, "
-                        "strip_machine_paths.py, scrub_papermill_paths.py -- deplace le "
+                        "toute normalisation outillee ulterieure -- environnement/strip_probe_banner.py, "
+                        "environnement/strip_machine_paths.py, environnement/scrub_papermill_paths.py -- deplace le "
                         "blob SHA sans toucher le contenu calcule et invaliderait cette "
                         "attestation, cf #8957). Depuis #9399 critere 2, --update "
                         "REFUSE par defaut d'ecrire une nouvelle entree d'audit si "

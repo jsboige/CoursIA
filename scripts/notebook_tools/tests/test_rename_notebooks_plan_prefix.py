@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests de la construction de cible prefixe (#31801 livrable 3).
 
-Le module `scripts/notebook_tools/rename_notebooks_plan.py` est PUR. Ces tests
+Le module `scripts/notebook_tools/nommage/rename_notebooks_plan.py` est PUR. Ces tests
 couvrent `prefix_target` (cible `<P>-<NN><lettre>-<Titre>-<Noyau>` pour un index
 nu ou decimal) et son integration dans `propose_table` sous `prefix_build` :
 le filtre de serie c0337 est conserve, la lettre traverse, le majeur decimal
@@ -20,7 +20,7 @@ _OUTILS = Path(__file__).resolve().parent.parent
 if str(_OUTILS) not in sys.path:
     sys.path.insert(0, str(_OUTILS))
 
-import rename_notebooks_plan as plan  # noqa: E402
+from nommage import rename_notebooks_plan as plan  # noqa: E402
 
 
 def _nb(kernelspec: str = "python3", cells: list | None = None) -> dict:

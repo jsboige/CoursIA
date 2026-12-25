@@ -416,7 +416,7 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
-    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/nommage/migrate_dsa_mlpython.py",
     "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",

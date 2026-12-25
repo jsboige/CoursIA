@@ -3,7 +3,7 @@
 
 La couche de DÉTECTION des bandeaux de sonde (#26364, tranche T7).
 
-`scripts/notebook_tools/strip_probe_banner.py` (l'organe) lit les carnets,
+`scripts/notebook_tools/environnement/strip_probe_banner.py` (l'organe) lit les carnets,
 réécrit les fichiers réparés, parcourt le dépôt et rend les codes de sortie.
 Ce module ne lit RIEN : il reçoit du texte ou des structures DÉJÀ lues et
 rend des structures.

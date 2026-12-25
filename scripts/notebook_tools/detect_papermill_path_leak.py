@@ -2,7 +2,7 @@
 """
 Detect machine-local path leaks in Jupyter notebooks.
 
-This is the read-only companion of ``scrub_papermill_paths.py``. It scans a
+This is the read-only companion of ``environnement/scrub_papermill_paths.py``. It scans a
 notebook (or every notebook in a directory tree) and reports two defect
 classes that are **content-based anti-patterns** (cf
 [secrets-hygiene.md Stop & Repair rule 6](../../docs/reference/secrets-and-coord-detail.md#1-secrets-hygiene--content-based-pas-path-based)):
@@ -24,7 +24,7 @@ lines, and ``tempfile`` paths in user messages all leak the contributor's
 home directory. Re-executing them regenerates a fresh leak each run, so
 they are non-portable by construction.
 
-**Scope vs ``scrub_papermill_paths.py``.** That script *fixes* defects in
+**Scope vs ``environnement/scrub_papermill_paths.py``.** That script *fixes* defects in
 place (text-level surgical edit, preserving cell structure). This detector
 is **read-only** and CI-friendly: it returns a structured JSON report and
 proper exit codes (``0`` clean, ``1`` defects found, ``2`` usage error) so
@@ -64,7 +64,7 @@ concern.
   ``/home/``, ``/Users/`` macOS, ``/root/``, ``/tmp/ipykernel``) and a
   separator (``\\`` or ``/``) — single ``C:\\`` alone is too noisy (any
   Windows error message contains it). This matches the leak patterns
-  documented in ``scrub_papermill_paths.py`` docstring §1.6.
+  documented in ``environnement/scrub_papermill_paths.py`` docstring §1.6.
 - **Class B output scan** walks ``cell.outputs[*].text`` (stdout/stderr)
   and ``data['text/plain']`` only. Image and HTML data is skipped (binary
   / non-text). ``stream`` outputs (stderr) and ``display_data`` with
@@ -181,7 +181,7 @@ LEAK_PATTERNS: tuple[re.Pattern[str], ...] = (
 # contributor-machine path outside any home directory — typically a git
 # worktree like ``D:\Dev\CoursIA-0411-audiobooks\...`` or
 # ``C:\dev\CoursIA-8892-infer6ep\...`` — is therefore invisible to both this
-# detector and the ``strip_machine_paths.py`` pre-commit hook (same PII
+# detector and the ``environnement/strip_machine_paths.py`` pre-commit hook (same PII
 # anchor). Founding case: PR #11234 merged
 # ``Output directory: D:\Dev\CoursIA-0411-audiobooks\...`` into
 # ``Audio-04-11-Generation-TTS-Python.ipynb`` outputs (#11044 T1 correction, issue #11278).
@@ -311,7 +311,7 @@ def _collect_leaks(
 # --- Scanner glue ---
 
 # Directories skipped during recursive scans. Mirrors the conventions in
-# ``scrub_papermill_paths.py`` and the other detectors.
+# ``environnement/scrub_papermill_paths.py`` and the other detectors.
 # Marcheur canonique centralise dans notebook_walk (#8650) : SKIP_DIRS canonique
 # (sur-ensemble strict de l'ancien ``_SKIP_DIR_NAMES`` local -- ajoute ``.lake``,
 # ``archive``, ``_archive``, ``foundry-lib``, ``.ipynb_checkpoints``, etc., donc
@@ -391,7 +391,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         prog="detect_papermill_path_leak.py",
         description=(
             "Detect machine-local path leaks in Jupyter notebooks "
-            "(read-only companion of scrub_papermill_paths.py)."
+            "(read-only companion of environnement/scrub_papermill_paths.py)."
         ),
     )
     mode = p.add_mutually_exclusive_group(required=True)

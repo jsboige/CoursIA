@@ -48,7 +48,7 @@ from dataclasses import dataclass
 
 try:  # la grammaire de nom #5081 est UNIQUE et partagée : l'organe et ce
     # module lisent le MEME module, jamais deux copies du même motif.
-    from naming_canon import (
+    from nommage.naming_canon import (
         LANG_SUFFIXES,
         _IPYNB_RE,
         index_key,
@@ -56,7 +56,7 @@ try:  # la grammaire de nom #5081 est UNIQUE et partagée : l'organe et ce
         strip_lang,
     )
 except ImportError:  # pragma: no cover - même repli que l'organe
-    from scripts.notebook_tools.naming_canon import (
+    from scripts.notebook_tools.nommage.naming_canon import (
         LANG_SUFFIXES,
         _IPYNB_RE,
         index_key,

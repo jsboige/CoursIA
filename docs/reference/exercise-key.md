@@ -94,6 +94,6 @@ Les outils de réservation restent privés (dossier de cohorte) : seuls l'organe
 ## Voir aussi
 
 - [`scripts/notebook_tools/notebook_ids.py`](../../scripts/notebook_tools/notebook_ids.py) — identifiants stables des carnets
-- [`scripts/notebook_tools/rename_ledger_io.py`](../../scripts/notebook_tools/rename_ledger_io.py) — registre des renommages (résolution d'un chemin périmé)
+- [`scripts/notebook_tools/nommage/rename_ledger_io.py`](../../scripts/notebook_tools/nommage/rename_ledger_io.py) — registre des renommages (résolution d'un chemin périmé)
 - Issue #31232 — conception dans le fil de l'issue
 - [`reference/kernels-runtime.md`](kernels-runtime.md) — environnements des séries (issue #31231)

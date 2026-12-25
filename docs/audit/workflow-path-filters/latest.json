@@ -125,7 +125,7 @@
       "paths_count": 3,
       "paths_list": [
         "**.ipynb",
-        "scripts/notebook_tools/strip_probe_banner.py",
+        "scripts/notebook_tools/environnement/strip_probe_banner.py",
         ".github/workflows/banner-guard.yml"
       ],
       "pr_target_filter_excludes_main": false

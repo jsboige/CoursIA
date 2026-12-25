@@ -144,10 +144,10 @@ def _blank_other_tranches(monkeypatch, keep=()):
     ("scripts/foo.py", "**/*.ipynb", False),
     ("a.ipynbx", "**/*.ipynb", False),
     # chemin exact
-    ("scripts/notebook_tools/strip_probe_banner.py",
-     "scripts/notebook_tools/strip_probe_banner.py", True),
+    ("scripts/notebook_tools/environnement/strip_probe_banner.py",
+     "scripts/notebook_tools/environnement/strip_probe_banner.py", True),
     ("scripts/notebook_tools/other.py",
-     "scripts/notebook_tools/strip_probe_banner.py", False),
+     "scripts/notebook_tools/environnement/strip_probe_banner.py", False),
     # segment `**/` MEDIAN : chez GitHub il matche aussi zero repertoire --
     # `MyIA.AI.Notebooks/GradeBook.ipynb` vit exactement ce cas, et la
     # tranche 1 (exercise-leak) porte ce pattern : sans la variante repliee,
