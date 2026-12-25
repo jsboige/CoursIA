@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-2
+python_sha: 77d1038de90f3506ba9479347b905bac321c6ac9
+csharp_sha: b4757092a7abffb13cb880c7bf957c986b4f388d
+content_python_sha: ef049bf66957afb3f989bcfda09dd65212ef0a06c5c5af6e1e49b210177ec150
+content_csharp_sha: e2ed39e792511a83f9522b8b70608349c7d4e1f1dfb7fdc8ec0a3e360cf507d0
+reason: 'Re-execution complete apres fix culture invariante (DefaultThreadCurrentCulture)
+  : 16/16 cellules, 0 erreur, sorties a virgule invariante ; relecture humaine des
+  sorties re-executees'
+audit_kind: manual
