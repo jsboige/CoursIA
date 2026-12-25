@@ -7,8 +7,6 @@ content_csharp_sha: 3c67026e1b4352e6d2f30f983c87fe66bf0ccc69e103e0a5af2227f677ec
 reason: 'Deplacement de la sous-serie Grothendieck (SymbolicAI/Lean/Grothendieck ->
   SciencesCalcul/Mathematiques/Grothendieck, #29533) : liens croises des cellules
   markdown renommes des deux cotes ; memes lignes de source de chaque cote, la seule
-  difference etant le lien vers le jumeau dans la Navigation. GROTH-03 : les deux
-  carnets re-executes (18 cellules code, 0 erreur ; meme etat du lac : CategoryAndSites
-  252 lignes, total 5829). Ecarts d''alignement de structure mesures identiques a
-  main (pre-existants, inchanges).'
+  difference etant le lien vers le jumeau dans la Navigation. Ecarts d''alignement
+  de structure mesures identiques a main (pre-existants, inchanges).'
 audit_kind: manual
