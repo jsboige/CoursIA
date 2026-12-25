@@ -200,7 +200,7 @@ jobs:
       # ------------------------------------------------------------------
       # ORGANE 1 (advisory) : base-not-main. Porte depuis
       # base-not-main-advisory.yml (partie (a) de #10918). Ne lit QUE l'API
-      # `gh pr` (baseRefName + title a scripts/base_not_main.py:358, puis les
+      # `gh pr` (baseRefName + title a scripts/ci/base_not_main.py:358, puis les
       # chemins modifies via fetch_changed_files, pour mesurer la couverture CI
       # perdue sur une base empilee -- #16194), plus .github/workflows du
       # checkout -- jamais l'arbre de travail. Skip quand base == main (~95 %).
@@ -217,7 +217,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/base_not_main.py --pr "${{ github.event.pull_request.number }}"
+        run: python scripts/ci/base_not_main.py --pr "${{ github.event.pull_request.number }}"
 
       # ------------------------------------------------------------------
       # ORGANE 2 (advisory) : stale-base-warning. Porte verbatim depuis

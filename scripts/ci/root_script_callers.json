@@ -87,73 +87,73 @@
       "static_status": "reference-only"
     },
     {
-      "path": "scripts/base_not_main.py",
-      "reference_count": 12,
-      "invocation_candidate_count": 5,
+      "path": "scripts/audit_consolidation_orphans.py",
+      "reference_count": 8,
+      "invocation_candidate_count": 3,
       "surfaces": {
-        "python-source": 4,
-        "test": 3,
-        "workflow": 5
+        "documentation": 4,
+        "python-source": 3,
+        "test": 1
       },
       "examples": [
         {
-          "source": ".github/workflows/always-on-guards-edited.yml",
-          "line": 234,
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 7,
           "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": true
-        },
-        {
-          "source": ".github/workflows/always-on-metadata-guards.yml",
-          "line": 203,
-          "match": "explicit-root-path",
-          "surface": "workflow",
+          "surface": "documentation",
           "invocation_shaped": false
         },
         {
-          "source": ".github/workflows/always-on-metadata-guards.yml",
-          "line": 220,
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 186,
           "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": true
-        },
-        {
-          "source": ".github/workflows/base-not-main-advisory.yml",
-          "line": 30,
-          "match": "explicit-root-path",
-          "surface": "workflow",
+          "surface": "documentation",
           "invocation_shaped": false
         },
         {
-          "source": ".github/workflows/base-not-main-advisory.yml",
-          "line": 73,
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 198,
           "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/audit/check_orphan_merged_pr.py",
-          "line": 16,
-          "match": "basename-only",
-          "surface": "python-source",
+          "surface": "documentation",
           "invocation_shaped": false
         },
         {
-          "source": "scripts/audit/check_orphan_merged_pr.py",
-          "line": 473,
+          "source": "docs/reference/scripts-reference.md",
+          "line": 408,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit_consolidation_orphans.py",
+          "line": 54,
           "match": "explicit-root-path",
           "surface": "python-source",
-          "invocation_shaped": false
+          "invocation_shaped": true
         },
         {
-          "source": "scripts/audit/tests/test_check_orphan_merged_pr.py",
-          "line": 5,
+          "source": "scripts/audit_consolidation_orphans.py",
+          "line": 55,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/audit_consolidation_orphans.py",
+          "line": 56,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/tests/test_audit_consolidation_orphans.py",
+          "line": 2,
           "match": "basename-only",
           "surface": "test",
           "invocation_shaped": false
         }
       ],
-      "examples_truncated": true,
+      "examples_truncated": false,
       "static_status": "invocation-candidate"
     },
     {
@@ -2467,14 +2467,14 @@
         },
         {
           "source": "scripts/tests/test_base_not_main.py",
-          "line": 88,
+          "line": 90,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false
         },
         {
           "source": "scripts/tests/test_base_not_main.py",
-          "line": 151,
+          "line": 153,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false

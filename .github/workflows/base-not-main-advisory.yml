@@ -27,7 +27,7 @@ name: Base-not-main advisory
 on:
   workflow_dispatch:
     # #12773 tranche 1a + ai-01 decision 2026-08-27 : l'organe lit UNIQUEMENT
-    # l'API `gh pr` (cf scripts/base_not_main.py:143 -- baseRefName + title),
+    # l'API `gh pr` (cf scripts/ci/base_not_main.py:143 -- baseRefName + title),
     # pas l'arbre. Son verdict depend des METADONNEES de la PR, pas du DIFF.
     # Aucune surface de paths: ne le reduit sans le rendre muet sur tout PR
     # qui ne touche pas exactement ces 3 chemins. Surface nominale = toutes
@@ -70,4 +70,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/base_not_main.py --pr "${{ github.event.pull_request.number }}"
+          python scripts/ci/base_not_main.py --pr "${{ github.event.pull_request.number }}"

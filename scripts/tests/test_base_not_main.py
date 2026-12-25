@@ -11,6 +11,8 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# base_not_main.py vit dans scripts/ci/ (#13737, tranche 9).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
 
 from base_not_main import build_comment, MARKER_START, MARKER_END  # noqa: E402
 
