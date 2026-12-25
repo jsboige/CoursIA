@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="452" viewBox="0 0 470 226" role="img" aria-labelledby="titre desc">
+<title id="titre">Grille 4 par 3 et modele de transition</title>
+<desc id="desc">A gauche, une grille de 4 colonnes et 3 lignes : depart en (1,1), mur en (2,2), etats terminaux +1 en (4,3) et -1 en (4,2). A droite, l'action vers le haut : 0,8 vers le haut, 0,1 vers la gauche, 0,1 vers la droite.</desc>
+<rect x="34" y="12" width="240" height="180" fill="#ffffff" stroke="#2C3E50" stroke-width="4"/>
+<line x1="94" y1="12" x2="94" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="154" y1="12" x2="154" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="214" y1="12" x2="214" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="34" y1="72" x2="274" y2="72" stroke="#2C3E50" stroke-width="3"/>
+<line x1="34" y1="132" x2="274" y2="132" stroke="#2C3E50" stroke-width="3"/>
+<rect x="94" y="72" width="60" height="60" fill="#7F8C8D"/>
+<rect x="223" y="28" width="42" height="28" rx="2" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="244" y="49" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#2C3E50" text-anchor="middle">+1</text>
+<rect x="223" y="88" width="42" height="28" rx="2" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="244" y="109" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#2C3E50" text-anchor="middle">−1</text>
+<text x="64" y="167" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#8B1A1A" text-anchor="middle">Départ</text>
+<text x="64" y="216" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">1</text>
+<text x="124" y="216" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">2</text>
+<text x="184" y="216" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">3</text>
+<text x="244" y="216" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">4</text>
+<text x="16" y="168" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">1</text>
+<text x="16" y="108" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">2</text>
+<text x="16" y="48" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">3</text>
+<rect x="342" y="84" width="66" height="66" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<path d="M0,-2.6 L37.24,-2.6 L37.24,-7.17 L48,0 L37.24,7.17 L37.24,2.6 L0,2.6 Z" fill="#7F8C8D" transform="translate(375,117) rotate(180)"/>
+<path d="M0,-2.6 L37.24,-2.6 L37.24,-7.17 L48,0 L37.24,7.17 L37.24,2.6 L0,2.6 Z" fill="#7F8C8D" transform="translate(375,117) rotate(0)"/>
+<path d="M0,-6.5 L53.1,-6.5 L53.1,-13.93 L74,0 L53.1,13.93 L53.1,6.5 L0,6.5 Z" fill="#8B1A1A" transform="translate(375,131) rotate(270)"/>
+<text x="375" y="50" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#8B1A1A" text-anchor="middle">0,8</text>
+<text x="307" y="123" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">0,1</text>
+<text x="443" y="123" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#2C3E50" text-anchor="middle">0,1</text>
+<text x="375" y="176" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#2C3E50" text-anchor="middle">action « haut »</text>
+</svg>

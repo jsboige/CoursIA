@@ -7,7 +7,7 @@ breakdown: ML.Net=31
 maturity: BETA=29, ALPHA=2
 -->
 
-[← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
+[← ML (série parente)](../README.md) | [AgentsDonnees (06, Python) →](../AgentsDonnees/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
 
 ML.NET — la bibliothèque open-source de Microsoft — apporte le machine learning **nativement dans l'écosystème .NET** : on entraîne et on consomme des modèles directement en C#, sans quitter sa stack applicative ni dépendre d'un runtime Python. C'est un choix pensé pour les développeurs autant que pour les data scientists — l'AutoML abaisse la barrière d'entrée, et les modèles s'exécutent *in-process* dans des applications existantes (API web, services, desktop). L'interopérabilité **ONNX** permet d'importer des modèles entraînés ailleurs (scikit-learn, PyTorch, Hugging Face) et de les servir côté .NET : ML.NET devient ainsi un pont concret entre la recherche en Python et la production en entreprise.
 
@@ -566,7 +566,7 @@ Cette série vous a fait passer du **premier pipeline ML en C#** ([ML-01](ML-01-
 ### Prochaines étapes
 
 - **Approfondir l'incertitude** — le [TP capstone](ML-10-Prevision-Ventes-CSharp.ipynb) introduit la régression bayésienne via Infer.NET ; la série [Probas/Infer](../../Probas/Infer/README.md) en est le prolongement natural (même moteur probabiliste, même stack .NET).
-- **Aller plus loin en ML appliqué** — *Hands-On AI Trading* (cité en Ressources) montre ML.NET en production sur un pipeline de trading réel ; les notebooks [DataScienceWithAgents](../DataScienceWithAgents/README.md) (Python) donnent le contrepoint agentique du même métier.
+- **Aller plus loin en ML appliqué** — *Hands-On AI Trading* (cité en Ressources) montre ML.NET en production sur un pipeline de trading réel ; les notebooks [AgentsDonnees (06)](../AgentsDonnees/README.md) et [OrchestrationAgents (07)](../OrchestrationAgents/README.md) (Python) donnent le contrepoint agentique du même métier.
 - **Déployer des LLM/NLP** — [ML-06 ONNX](ML-06-ONNX-CSharp.ipynb) ouvre la voie : servir BERT, Whisper ou d'autres modèles Hugging Face dans une appli .NET via ONNX Runtime, sans dépendance Python.
 
 ### Le fil rouge

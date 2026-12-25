@@ -140,19 +140,19 @@
       "notebooks": 33
     },
     {
-      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
+      "series": "MyIA.AI.Notebooks/ML/Vision",
       "notebooks": 15
     },
     {
-      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+      "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
       "notebooks": 2
     },
     {
-      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star",
+      "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day6-MLE-Star",
       "notebooks": 3
     },
     {
-      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production",
+      "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production",
       "notebooks": 2
     },
     {
