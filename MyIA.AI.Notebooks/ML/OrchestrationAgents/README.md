@@ -1,6 +1,6 @@
-# Orchestration d’agents — qui peut garantir le chiffre du rapport ?
+# OrchestrationAgents (07) — Agents IA pour la data science avec Google ADK
 
-[↑ DataScienceWithAgents](../README.md) · [Jours 1 à 3 · Agents de données](../06-Agents-de-Donnees/README.md) · [Poursuivre en C# avec ML.NET →](../../ML.Net/README.md)
+[← ML (famille parente)](../README.md) | [AgentsDonnees (06, prérequis)](../AgentsDonnees/README.md) | [ML.NET (C#) →](../ML.Net/README.md)
 
 Le projet final livre un rapport. Quelques lignes plus haut, le planificateur annonce zéro étape, l’exécuteur répond `OK` et le vérificateur demande une révision. Si vous deviez transmettre ce rapport, quelle partie signeriez-vous ?
 
@@ -12,7 +12,7 @@ Les premiers ateliers apprennent à poser une question à un agent qui sait cons
 
 ## Parcours principal — Licence avancée
 
-Les jours reprennent la numérotation des [ateliers de données](../06-Agents-de-Donnees/README.md). Il est utile de savoir écrire un regroupement avec pandas, lire une fonction Python et suivre un appel asynchrone. Les sorties enregistrées permettent de commencer sans service de modèle. Avant de relancer des cellules qui exécutent du code généré, lisez les [précautions d’exécution](#installation-et-exécution--pratique).
+Les jours reprennent la numérotation des [ateliers de données](../AgentsDonnees/README.md). Il est utile de savoir écrire un regroupement avec pandas, lire une fonction Python et suivre un appel asynchrone. Les sorties enregistrées permettent de commencer sans service de modèle. Avant de relancer des cellules qui exécutent du code généré, lisez les [précautions d’exécution](#installation-et-exécution--pratique).
 
 ### Du fichier à la question
 
@@ -24,7 +24,7 @@ Les jours reprennent la numérotation des [ateliers de données](../06-Agents-de
 
 Dans l’atelier 09, la région Est arrive en tête avec un revenu de 44 451,45. Relevez le nom de la colonne, l’opération d’agrégation et la trace d’appel. Pouvez-vous retrouver le chiffre si vous masquez la réponse rédigée par le modèle ?
 
-L’atelier 10 permet de poser la question un peu plus tôt. Le fichier contient 100 enregistrements et cinq colonnes, avec 6 % de valeurs absentes dans `price`. Six ventes sont donc privées de prix. Pour les classer selon le produit du prix par la quantité, faudrait-il les exclure, rechercher les prix ou les estimer ? Le profil indique combien de ventes dépendent de ce choix. La formule laisse la décision ouverte.
+L’atelier 10 permet de poser la question un peu plus tôt. Le fichier contient 100 enregistrements et cinq colonnes, avec 6 % de valeurs absentes dans `price`. Six produits sont donc privés de prix. Pour les classer selon le produit du prix par la quantité, faudrait-il les exclure, rechercher les prix ou les estimer ? Le profil indique combien de produits dépendent de ce choix. La formule laisse la décision ouverte.
 
 ### Du plan au contrôle indépendant
 
@@ -35,7 +35,7 @@ L’atelier 10 permet de poser la question un peu plus tôt. Le fichier contient
 
 Cette fois c’est l’Ouest qui arrive en tête, avec environ 2 800,62. Avant d’accuser l’agent de se contredire, comparez les énoncés. L’atelier 11 demande le revenu **moyen** sur un nouvel échantillon de 200 ventes. L’atelier 09 portait sur un total régional. Le changement de grandeur suffirait à rendre les classements incomparables.
 
-Dans l’atelier 12, sur 150 ventes synthétiques, le calcul indépendant avec pandas attribue un revenu total de 59 242,44 à Gadget X. Reprenez ensuite la question mensuelle. Comparez les périodes retenues et les montants mois par mois. Deux séries qui donnent le même total annuel peuvent répartir les ventes différemment.
+Dans l’atelier 12, sur 150 ventes synthétiques, le calcul indépendant avec pandas attribue un revenu total de 59 242,44 à Gadget X. Reprenez ensuite la question mensuelle. Comparez les périodes retenues et les montants mois par mois. Deux séries qui donnent le même total sur la période peuvent répartir les ventes différemment.
 
 ## Approfondissements — Master
 
@@ -82,7 +82,7 @@ Avant de diffuser le rapport, reprenez chaque affirmation chiffrée, retrouvez l
 
 ## Installation et exécution — Pratique
 
-**Les ateliers 11, 12, 15 et 17 utilisent `exec`.** Dans le 15, le mode déterministe fournit un programme prédéfini. En quittant ce mode, on peut y exécuter du Python écrit par un modèle, comme dans les trois autres ateliers. Inspectez le programme avant exécution. Utilisez un environnement isolé et jetable, avec des données d’essai, sans secrets ni accès aux fichiers personnels et avec des permissions limitées. Séparez l’appel au modèle de l’exécution du code proposé. Un environnement virtuel Python isole les bibliothèques. La capture de la sortie standard et la restriction du dictionnaire de variables laissent au programme des possibilités d’action sur la machine.
+**Les ateliers 11, 12, 15 et 17 utilisent `exec`.** Dans le 15, le programme exécuté est un modèle prédéfini rempli avec les noms de colonnes, y compris hors du mode déterministe. Dans les autres ateliers, le programme peut être écrit par un modèle. Inspectez le programme avant exécution. Utilisez un environnement isolé et jetable, avec des données d’essai, sans secrets ni accès aux fichiers personnels et avec des permissions limitées. Séparez l’appel au modèle de l’exécution du code proposé. Un environnement virtuel Python isole les bibliothèques. La capture de la sortie standard et la restriction du dictionnaire de variables laissent au programme des possibilités d’action sur la machine.
 
 Le [contrat d’environnement](pyproject.toml) demande Python 3.13 ou supérieur. Depuis ce dossier, sous Linux ou macOS, préparez un noyau dédié.
 
@@ -94,15 +94,19 @@ python -m pytest -q config utils
 python -m jupyter lab
 ```
 
-Pour solliciter un modèle, copiez le [modèle de configuration](.env.example) dans un fichier local `.env` si vous n’en avez pas encore. Le [module de configuration](config/providers.py) le cherche à la racine de cette série. Choisissez `ACTIVE_PROVIDER`, puis réglez le modèle et l’adresse du service correspondant. Le choix initial `vllm` suppose un serveur déjà accessible. Pour un service distant, renseignez uniquement les variables nécessaires et gardez les clés hors des sorties et du dépôt.
+Depuis la racine du dépôt, la commande équivalente pour les dépendances est `python -m pip install -r MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt`.
+
+Pour solliciter un modèle, copiez le [modèle de configuration](.env.example) dans un fichier local `.env` à côté du dossier `config/` si vous n’en avez pas encore. Le [module de configuration](config/providers.py) le cherche à la racine de cette série. Choisissez `ACTIVE_PROVIDER`, puis réglez le modèle et l’adresse du service correspondant. Le choix initial `vllm` suppose un serveur déjà accessible. Pour un service distant, renseignez uniquement les variables nécessaires et gardez les clés hors des sorties et du dépôt.
 
 ### Diagnostiquer une exécution
 
-- **Import impossible ou erreur de contexte dans 12d.** Vérifiez `sys.executable` et `sys.version` dans le noyau. Les [dépendances](requirements.txt) fixent ensemble `google-adk==2.8.0`, `litellm==1.100.4`, `openai==2.54.0` et `pydantic==2.12.5`. L’atelier 09 utilise aussi `nest-asyncio`.
+- **Import impossible ou erreur de contexte dans 12d.** Vérifiez `sys.executable` et `sys.version` dans le noyau. Les [dépendances](requirements.txt) fixent ensemble `google-adk==2.17.1`, `litellm==1.109.0`, `openai==2.54.0` et `pydantic==2.12.5`. L’atelier 09 utilise aussi `nest-asyncio`.
 - **Service indisponible ou réponse 429.** Vérifiez l’adresse, le modèle et les quotas du service choisi sans afficher les clés. Respectez le délai indiqué avant une nouvelle tentative.
 - **Verdict absent.** Quand [le moteur de tour](utils/adk_runtime.py) détecte un préambule de raisonnement dans la réponse finale, `run_agent_turn` écarte la réponse et peut rejouer le tour deux fois par défaut. Si le défaut persiste, il lève `AdkReasoningLeak`. Vérifiez les appels déjà effectués avant de relancer une action qui modifie des données.
 - **Scores vides dans 15.** Vérifiez que le noyau importe `xgboost` et consultez les erreurs de l’évaluateur avant de comparer les scores.
 
 ## Ressources — Recherche
+
+Pour prolonger le parcours, explorez [SymbolicAI](../../SymbolicAI/), [GameTheory](../../GameTheory/), [GenAI](../../GenAI/) et [PyMC](../../Probas/PyMC/). La série [AgentSystems](../../cross-series/AgentSystems/README.md) propose un autre regard sur les systèmes d’agents. Le [bilan de migration ADK](../../../docs/transients/2026-09-13-adk-migration-2-eval.md) documente la transition de la série.
 
 Les présentations de [DS-STAR](https://research.google/blog/ds-star-a-state-of-the-art-versatile-data-science-agent/) et de [MLE-STAR](https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/) situent les deux démarches. Pour étudier les mécanismes des ateliers, rapprochez les [exemples ADK](https://github.com/google/adk-samples) de la [documentation LiteLLM](https://docs.litellm.ai/) et des [tests de session, d’outils et de budget](utils/test_adk_runtime_contracts.py).

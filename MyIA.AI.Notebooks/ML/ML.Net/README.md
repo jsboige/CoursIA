@@ -7,7 +7,7 @@ breakdown: ML.Net=31
 maturity: BETA=29, ALPHA=2
 -->
 
-[← Apprentissage automatique](../README.md) · [DataScienceWithAgents](../DataScienceWithAgents/README.md) · [Inférence probabiliste](../../Probas/Infer/README.md)
+[← Apprentissage automatique](../README.md) · [AgentsDonnees (06, Python) →](../AgentsDonnees/README.md) · [Inférence probabiliste](../../Probas/Infer/README.md)
 
 Sur un enregistrement de 128 001 mesures, deux points sont marqués comme anormaux. Une simple règle de surveillance les retrouve tous les deux. Elle déclenche aussi 1 567 fausses alertes. Et pourtant, le score qui sert à les classer frôle la perfection, avec une aire sous la courbe ROC de 0,998. Si vous deviez examiner ces alertes une à une, quel chiffre voudriez-vous connaître avant de mettre le détecteur en service ?
 
@@ -80,7 +80,7 @@ Pour la forêt aléatoire face aux arbres renforcés par gradient, la sortie Pyt
 
 Placez-vous sur le trait rouge. Vous disposez de 365 jours de ventes. Devez-vous annoncer d’un coup les 366 valeurs de l’année suivante ou refaire chaque matin la prévision de la semaine à venir ? Dans le second cas, les ventes de janvier pourront déjà aider à prévoir celles de février.
 
-**05b · Séries temporelles classiques** · [C#](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb) · [Python](ML-05b-Series-Temporelles-Classiques-Python.ipynb). Prévoyez 60 à 75 minutes pour ce préalable au parcours avancé de 05. À partir de la notion de corrélation, examinez les dépendances à différents retards, puis ce qu’il en reste après différenciation. Les fonctions d’autocorrélation simple et partielle guident le choix des termes d’un modèle autorégressif. Le test de racine unitaire aide à examiner la stabilité de la série. Les deux langages appellent ici statsmodels.
+**05b · Séries temporelles classiques** · [C#](ML-05b-Series-Temporelles-Classiques-CSharp.ipynb) · [Python](ML-05b-Series-Temporelles-Classiques-Python.ipynb). Prévoyez environ 90 minutes pour ce préalable au parcours avancé de 05. À partir de la notion de corrélation, examinez les dépendances à différents retards, puis ce qu’il en reste après différenciation. Les fonctions d’autocorrélation simple et partielle guident le choix des termes d’un modèle autorégressif. Le test de racine unitaire aide à examiner la stabilité de la série. Les deux langages appellent ici statsmodels.
 
 ![Sur les ventes de 2023, la décomposition STL isole une tendance montante, une oscillation de période sept jours et un résidu irrégulier.](assets/readme/ml-ts-stl.png)
 
@@ -88,11 +88,11 @@ Retirez la tendance et le cycle hebdomadaire comme dans cette décomposition de 
 
 Sur douze fenêtres d’apprentissage de plus en plus longues, on prévoit chaque fois les sept jours suivants. Répéter la dernière vente donne une erreur absolue moyenne en pourcentage de 15,98 %. Le lissage saisonnier et SARIMA donnent tous deux 5,82 % après arrondi. Ouvrez le détail par semaine avant de les déclarer interchangeables.
 
-**Revenez à 05.** En Python, répéter la dernière semaine de 2023 pendant toute l’année 2024 donne une RMSE de 28,60 ventes, contre 10,60 pour SARIMA. En C#, `ForecastBySsa` extrait des motifs de la série par analyse spectrale singulière. Sur 2 534 couples formés d’une date de prévision et d’un horizon d’un à sept jours, sa RMSE vaut 13,29 contre 32,97 pour la dernière observation reportée. Pour départager SSA et SARIMA, il faudrait d’abord leur poser la même question aux mêmes dates.
+**Revenez à 05.** En Python, répéter la dernière semaine de 2023 pendant toute l’année 2024 donne une RMSE de 28,60 ventes, contre 10,60 pour SARIMA. En C#, `ForecastBySsa` extrait des motifs de la série par analyse spectrale singulière. Sur 2 534 couples formés d’une date de prévision et d’un horizon d’un à sept jours, son erreur absolue moyenne vaut 10,44 contre 26,86 pour la dernière observation reportée. Pour départager SSA et SARIMA, il faudrait d’abord leur poser la même question aux mêmes dates.
 
 ![Sur les 90 premiers jours de 2024, les ventes en bleu s’écartent par endroits de la prévision orange et de la bande tracée autour d’elle.](assets/readme/ml-ts-forecast.png)
 
-Ces figures de ventes illustrent une exécution antérieure. Pour contrôler la couverture de la bande à 95 %, comptez les observations qui y tombent à chaque horizon dans votre propre exécution. Dans l’exercice de simulation en fin de carnet C#, les erreurs initialisées à zéro attendent encore le calcul du modèle.
+En 05 C#, l’évaluation compare l’erreur par horizon à la persistance et à la recopie de la semaine précédente ; elle mesure aussi la couverture des intervalles et compare les configurations `windowSize` et `seriesLength`. Ces figures de ventes illustrent une exécution antérieure. Pour contrôler la couverture de la bande à 95 %, comptez les observations qui y tombent à chaque horizon dans votre propre exécution. Dans l’exercice de simulation en fin de carnet C#, les erreurs initialisées à zéro attendent encore le calcul du modèle.
 
 ### Autour de 06 — Deux fichiers Iris
 
@@ -106,7 +106,7 @@ En Python, la forêt entraînée sur 105 fleurs est exportée dans `iris_model_p
 
 Une case vide peut signifier que le client n’a jamais vu le produit. Dans la petite matrice Python, cette case est remplie par un zéro qui participe à la factorisation non négative. Les deux notes reconstituées aux emplacements vides sont proches de zéro. Comment l’expliquer alors que la RMSE annoncée est de 0,297 ? Cette erreur porte sur les 23 notes connues qui ont déjà servi à ajuster le modèle.
 
-En C#, une demande portant sur un film inconnu renvoie `NaN`. Sur les [notes de produits](product-ratings.csv), la factorisation atteint une RMSE de 0,388 contre 0,613 pour la moyenne sur le découpage du carnet. Réservez maintenant toutes les interactions d’un article. Quelles informations restent disponibles le jour de son arrivée au catalogue ?
+En C#, une demande portant sur un film inconnu renvoie `NaN`. Sur les [notes de produits](product-ratings.csv), la factorisation atteint une RMSE de 0,384 contre 0,613 pour la moyenne sur le découpage du carnet. Réservez maintenant toutes les interactions d’un article. Quelles informations restent disponibles le jour de son arrivée au catalogue ?
 
 **07b · Identifiants sémantiques** · [C#](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) · [Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb). Avec des notions de projection et de distance, partez du texte qui décrit un article. Après réduction de dimension, on code le vecteur par un premier prototype, puis on code ce qu’il reste à décrire. Trois choix parmi 32 prototypes coûtent idéalement 15 bits par article, hors dictionnaires. Des articles nouveaux peuvent ainsi partager des codes avec des articles déjà appréciés.
 
@@ -178,7 +178,15 @@ python -m pip install onnx skl2onnx onnxruntime  # échange de modèles
 python -m pip install stumpy            # profils matriciels
 ```
 
-Les carnets C# 04b, 05b, 07b, 09b et 09c utilisent aussi CPython via Python.NET. Installez les bibliothèques de l’expérience dans l’interpréteur correspondant. Pour le désigner explicitement, faites pointer `PYTHONNET_PYDLL` vers sa bibliothèque partagée (`libpython…so`, `libpython…dylib` ou `python…dll`) avant de démarrer le noyau. Le carnet 09c en C# exige cette variable. Vérifiez aussi sa valeur avant de lancer 07b. Le [chargeur commun](../../Config/PythonNetLoader.cs) aide à localiser l’interpréteur en 04b, 05b et 09b.
+Depuis la racine du dépôt, installez aussi les dépendances déclarées des jumeaux Python :
+
+```bash
+python -m pip install -r MyIA.AI.Notebooks/ML/ML.Net/requirements.txt
+```
+
+Sous Debian ou Ubuntu, si `ForecastBySsa` signale l’absence de `libiomp5`, installez `libomp-dev` avec `sudo apt install libomp-dev`. Le calcul utilise Intel MKL ; le carnet signale aussi son absence sur ARM64.
+
+Les carnets C# 04b, 05b, 07b, 09b et 09c utilisent aussi CPython via Python.NET. Installez les bibliothèques de l’expérience dans l’interpréteur correspondant. Pour le désigner explicitement, faites pointer `PYTHONNET_PYDLL` vers sa bibliothèque partagée (`libpython…so`, `libpython…dylib` ou `python…dll`) avant de démarrer le noyau. Le [chargeur commun](../../Config/PythonNetLoader.cs), utilisé par ces cinq carnets, prend cette variable en priorité si elle désigne un fichier ; sinon, il cherche un interpréteur compatible qui importe le module demandé.
 
 ### Retrouver les données
 
@@ -204,5 +212,5 @@ printf '%s  %s\n' '7945053060b903642a2ca5484a7edd0457ab4c01b4c9ac8f7d9df18d7bfd1
 ## Ressources — tous niveaux
 
 - [Documentation ML.NET](https://learn.microsoft.com/dotnet/machine-learning/) · [Exemples exécutables](https://github.com/dotnet/machinelearning-samples) · [Référence des API](https://learn.microsoft.com/dotnet/api/microsoft.ml)
-- [DataScienceWithAgents](../DataScienceWithAgents/README.md) pour orchestrer une analyse en Python · [IA générative](../../GenAI/README.md) pour prolonger la génération de candidats
+- [AgentsDonnees (06)](../AgentsDonnees/README.md) pour les agents de données · [OrchestrationAgents (07)](../OrchestrationAgents/README.md) pour orchestrer une analyse en Python · [IA générative](../../GenAI/README.md) pour prolonger la génération de candidats
 - [Hands-On AI Trading](https://www.hands-on-ai-trading.com/) pour les applications financières · [Licence du dépôt](../../../LICENSE)
