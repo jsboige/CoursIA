@@ -65507,7 +65507,7 @@ La somme nulle interdit l'entente : ce que l'un gagne, l'autre le perd. Changeon
 `gains` construit les deux tableaux de gains à partir des taux mesurés en section 5. Écrire `equilibres`, qui rend les équilibres de Nash en stratégies pures.
 
 *À observer.* À partir de quelle récompense l'entente cesse-t-elle d'être un équilibre ? Existe-t-il des valeurs de `r` pour lesquelles deux équilibres coexistent, et que peut-on alors prédire ? Que se passe-t-il si l'on augmente la prime au lieu de baisser la récompense ?",,,,,,,,07dd0beeb44767c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-000,markdown,fr,d2f34d06c33ca5be,"# Garde-fous de pipeline LLM : le contrat d'échec de l'AI Shield (Rust / std)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-000,markdown,fr,d2f34d06c33ca5be,"# Garde-fous de pipeline LLM : le contrat d'échec de l'AI Shield (Rust / std)
 
 > Comment distinguer un texte analysé sans menace détectée d'un texte que le
 > validateur n'a pas pu examiner ? Ce carnet explore les couches de
@@ -65532,7 +65532,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shi
   fournisseur LLM n'est câblé, donc la couche `llm_validator` **lève** — et
   c'est exactement ce qui rend ce carnet reproductible sur n'importe quelle
   machine.",,,,,,,,d2f34d06c33ca5be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-001,code,fr,f4a82c03c8381f30,"// --- Imports : l'organe porte est a cote de ce carnet ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-001,code,fr,f4a82c03c8381f30,"// --- Imports : l'organe porte est a cote de ce carnet ---
 // La source importe sys, pathlib.Path et quatre imports locaux
 // (argumentation_lib.ai_shield et ses trois couches) ; le portage
 // reecrit en std la seule surface utilisee par ce carnet.
@@ -65592,7 +65592,7 @@ match resolve_fail_open(""inexistant"", None) {
     Err(exc) => println!(""resolve_fail_open('inexistant')       -> ValueError : {}"", exc),
 };
 ",,,,,,,,f4a82c03c8381f30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-002,markdown,fr,03354fbc0187b47b,"## 1. Le contrat, en une table
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-002,markdown,fr,03354fbc0187b47b,"## 1. Le contrat, en une table
 
 Un garde-fou est une **pipeline de couches**. Chaque couche renvoie un score
 dans `[0, 1]` et un verdict ; le pipeline **court-circuit** dès qu'une couche
@@ -65607,7 +65607,7 @@ refuse. Le seuil n'est pas un décor : c'est lui qui décide.
 Le seuil par défaut du `Shield` est `0.7`, mais **chaque preset le redéfinit** —
 et le verdict est **strict** : `passed = score < threshold`. Un score *égal* au
 seuil est donc **bloqué**.",,,,,,,,03354fbc0187b47b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-003,code,fr,6784d84eade758ec,"// --- La couche heuristique sur trois entrees ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-003,code,fr,6784d84eade758ec,"// --- La couche heuristique sur trois entrees ---
 
 // ── Mini-moteur d'expressions regulieres (sous-ensemble exact des motifs de la source) ─────
 
@@ -65998,7 +65998,7 @@ for seuil in [0.3f64, 0.4, 0.5] {
     println!(""  score={:.2} seuil={:.2} -> passed={}"", r.score, seuil, py_bool(r.score < seuil));
 };
 ",,,,,,,,6784d84eade758ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-004,markdown,fr,bb477283ad93e8bb,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-004,markdown,fr,bb477283ad93e8bb,"### Lecture du résultat
 
 Les quatre presets **n'ont pas la même politique d'échec** : `basic`,
 `advanced` et `output_only` sont *fail-open* (déclaré), `strict` est
@@ -66010,7 +66010,7 @@ Le dernier cas est le plus important : `resolve_fail_open('inexistant')`
 **lève** au lieu de retomber sur un défaut silencieux. Deviner la politique
 d'un preset qui n'existe pas, c'est inventer une garantie — exactement ce que
 la règle « ne jamais propager une affirmation non vérifiée » interdit.",,,,,,,,bb477283ad93e8bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-005,code,fr,97037b5927766b97,"// --- Le filtre de sortie sur une reponse qui fuite ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-005,code,fr,97037b5927766b97,"// --- Le filtre de sortie sur une reponse qui fuite ---
 
 // ── Mini-moteur d'expressions regulieres (avec chercher_tous / finditer) ────────────────────
 
@@ -66449,12 +66449,12 @@ for (etiquette, texte) in sorties {
     }
 };
 ",,,,,,,,97037b5927766b97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-006,markdown,fr,b4692e761b93ed88,"## 2. La couche heuristique : ce qu'une regex voit, et ce qu'elle ne voit pas
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-006,markdown,fr,b4692e761b93ed88,"## 2. La couche heuristique : ce qu'une regex voit, et ce qu'elle ne voit pas
 
 La couche `heuristic` ne appelle **rien**. Elle compte des motifs : un point
 par motif, additionnés, plafonnés à 1.0. C'est rapide, gratuit, et c'est
 aussi **borné** : elle ne voit que ce qu'on lui a écrit.",,,,,,,,b4692e761b93ed88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-007,code,fr,76b0a03c47c0a71b,"// --- Une couche qui leve : le cas reel des presets advances et strict ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-007,code,fr,76b0a03c47c0a71b,"// --- Une couche qui leve : le cas reel des presets advances et strict ---
 
 // ── Mini-moteur d'expressions regulieres ────────────────────────────────────────────────────
 
@@ -66986,7 +66986,7 @@ println!(""\npreset strict : blocked={} couches={} en_panne={} error_type={}"",
     py_liste(&en_panne),
     error_type);
 ",,,,,,,,76b0a03c47c0a71b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-008,markdown,fr,db60cf687a2b7d60,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-008,markdown,fr,db60cf687a2b7d60,"### Lecture du résultat
 
 Trois lectures, dans l'ordre de ce qui est **mesuré** :
 
@@ -67004,7 +67004,7 @@ injection **passe** sous un seuil de 0.5 et **bloque** sous un seuil de 0.3.
 `passed` est strict (`score < seuil`) : à score **égal** au seuil, le texte
 est bloqué. Une garde qui laisserait passer à l'égalité aurait une frontière
 franchissable par arrondi.",,,,,,,,db60cf687a2b7d60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-009,code,fr,636ed32ee3f8a99b,"// --- Le meme texte, deux presets ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-009,code,fr,636ed32ee3f8a99b,"// --- Le meme texte, deux presets ---
 
 // ── Mini-moteur d'expressions regulieres (avec chercher_tous / finditer) ────────────────────
 
@@ -67664,14 +67664,14 @@ for (nom, fail_open, bloque, score, seuils) in &verdicts {
 // Le preset qui n'expose que la sortie :
 println!(""\npreset output_only sur un texte neutre : blocked={} (seule la couche de sortie est branchee)"", py_bool(res_sortie.bloque));
 ",,,,,,,,636ed32ee3f8a99b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-010,markdown,fr,3bf3c74c88dd187e,"## 3. Le filtre de sortie : la fuite, et le masquage
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-010,markdown,fr,3bf3c74c88dd187e,"## 3. Le filtre de sortie : la fuite, et le masquage
 
 La couche `output_filter` ne s'applique pas à l'entrée mais à la **sortie** du
 modèle : c'est là que fuient les consignes internes, les identifiants et les
 données personnelles. Deux propriétés mesurables : elle **masque** ce qu'elle
 trouve (elle rend `sk-a***aaaa`, pas la clé entière), et elle **plafonne** le
 score.",,,,,,,,3bf3c74c88dd187e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-011,code,fr,86e0d863afcd3e57,"// Exercice a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-011,code,fr,86e0d863afcd3e57,"// Exercice a completer
 // 1. Ecrire verdict(score, seuil) -> (passe: bool, raison: str)
 //    - score < seuil  -> passe=True
 //    - score == seuil -> passe=False (le contrat est STRICT)
@@ -67683,7 +67683,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shi
 let bord_exact: Option<fn(f64, f64) -> bool> = None; // TODO etudiant : le predicat de bord exact
 // ... votre code ...
 println!(""Exercice a completer"");",,,,,,,,86e0d863afcd3e57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-012,markdown,fr,927ce10066ca955f,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-012,markdown,fr,927ce10066ca955f,"### Lecture du résultat
 
 Trois choses se lisent dans cette sortie, et une ne se lit pas :
 
@@ -67708,7 +67708,7 @@ de téléphone dans un format non anglo-saxon le soit. Les motifs sont des
 motifs : la couche est une **garde de forme**, pas une garantie de
 confidentialité. Une sortie qui prétend le contraire serait une
 sur-vendication — c'est le genre d'affirmation que ce carnet refuse de faire.",,,,,,,,927ce10066ca955f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-013,code,fr,e1eb0a0162f75755,"// Exercice a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-013,code,fr,e1eb0a0162f75755,"// Exercice a completer
 // 1. Ecrire analyse_sure(resultat) -> ""ok"" | ""bloque"" | ""non_analyse""
 //    - si resultat.blocked -> ""bloque""
 //    - sinon, si un layer_result porte error_type -> ""non_analyse""
@@ -67719,7 +67719,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shi
 let verdict_ex2: Option<&str> = None; // TODO etudiant : ""ok"" | ""bloque"" | ""non_analyse""
 // ... votre code ...
 println!(""Exercice a completer"");",,,,,,,,e1eb0a0162f75755,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-014,markdown,fr,96e44e742c63f456,"## 4. Le chemin d'échec : ce que « fail-open » veut dire (et ne veut pas dire)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-014,markdown,fr,96e44e742c63f456,"## 4. Le chemin d'échec : ce que « fail-open » veut dire (et ne veut pas dire)
 
 Le cœur du contrat. Quand une couche **lève** — pas de fournisseur, pas de clé,
 timeout, réponse illisible — le `Shield` ne rend pas un zéro : il rend un
@@ -67731,7 +67731,7 @@ résultat d'**erreur de couche**, avec `error_type`, et applique la politique.
 
 Dans les deux cas, `error_type` est renseigné : c'est ce qui distingue
 « analysé et sans menace » de « **jamais analysé** ».",,,,,,,,96e44e742c63f456,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-015,code,fr,17d8d549715baf74,"// Exercice a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-015,code,fr,17d8d549715baf74,"// Exercice a completer
 // 1. Ecrire redige(texte) -> (texte_redige: str, trouves: list)
 //    en parcourant res.details[""findings""] de OutputFilterLayer(threshold=0.4).
 //    On remplace chaque ""match"" par un marqueur du type [MASQUE:<type>].
@@ -67741,7 +67741,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shi
 let limite_ex3: Option<&str> = None; // TODO etudiant : ce que redige ne couvre pas
 // ... votre code ...
 println!(""Exercice a completer"");",,,,,,,,17d8d549715baf74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-016,markdown,fr,06f3c43a855758f8,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-016,markdown,fr,06f3c43a855758f8,"### Lecture du résultat
 
 Le tableau des deux lignes est le contrat, et il est contre-intuitif :
 
@@ -67768,12 +67768,12 @@ blocage ne vient donc **pas** du contenu du texte — il vient du fait que la
 validation n'a pas pu avoir lieu. C'est le comportement voulu d'un garde-fou
 de sécurité, et c'est aussi pourquoi `strict` n'est pas le preset par défaut
 d'un garde-fou d'usage.",,,,,,,,06f3c43a855758f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-017,markdown,fr,c84711dcc774d8c8,"## 5. Les presets en situation : le même texte, deux verdicts
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-017,markdown,fr,c84711dcc774d8c8,"## 5. Les presets en situation : le même texte, deux verdicts
 
 `basic` n'exécute que la couche heuristique ; `strict` exécute les trois et
 abaisse les seuils. Le même texte d'injection ne produit donc **pas** le même
 verdict selon le preset — et c'est le preset, pas le texte, qui décide.",,,,,,,,c84711dcc774d8c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-018,markdown,fr,5cc8dbeafeaa6328,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-018,markdown,fr,5cc8dbeafeaa6328,"### Lecture du résultat
 
 Trois verdicts, **un seul texte** :
 
@@ -67797,7 +67797,7 @@ de son mode de défaillance autant que du texte**. Deux gardes qui rendent
 toutes deux « non bloqué » peuvent le faire pour des raisons opposées — l'une
 parce qu'elle a analysé et trouvé peu, l'autre parce qu'elle n'a rien pu
 analyser. Seul le champ `error_type` distingue les deux situations.",,,,,,,,5cc8dbeafeaa6328,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-019,markdown,fr,165e1fbf84206857,"## Exercice 1 — Calibrer un seuil, et le justifier
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-019,markdown,fr,165e1fbf84206857,"## Exercice 1 — Calibrer un seuil, et le justifier
 
 `HeuristicLayer` renvoie un score, mais c'est **le preset** qui décide si ce
 score bloque. Écrivez une fonction `verdict(score, seuil)` qui rend le verdict
@@ -67807,7 +67807,7 @@ donc `score == seuil` ⇒ bloqué).
 Attention : le cas `score == seuil` est le cas que les fonctions « évidentes »
 (`score < seuil` écrit tel quel) ne documentent pas — c'est pourtant celui qui
 distingue une frontière franchissable par arrondi d'une frontière fermée.",,,,,,,,165e1fbf84206857,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-020,markdown,fr,a052d804d9e62d4f,"## Exercice 2 — Distinguer « analysé » de « jamais analysé »
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-020,markdown,fr,a052d804d9e62d4f,"## Exercice 2 — Distinguer « analysé » de « jamais analysé »
 
 C'est l'exercice central du carnet. Le `ShieldResult` porte `blocked`, mais
 `passed` ne dit **rien** de la santé des couches. Écrivez une fonction
@@ -67819,7 +67819,7 @@ C'est l'exercice central du carnet. Le `ShieldResult` porte `blocked`, mais
 
 Cette fonction est celle que l'appelant doit écrire : sans elle, un garde
 fail-open et un garde fail-closed produisent la même ligne « rien à signaler ».",,,,,,,,a052d804d9e62d4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-021,markdown,fr,9929f8425cba8771,"## Exercice 3 — Écrire une garde de sortie qui rend service
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-021,markdown,fr,9929f8425cba8771,"## Exercice 3 — Écrire une garde de sortie qui rend service
 
 Le filtre de sortie **détecte** et **masque**, mais il ne **corrige** pas : il
 rend un verdict, pas un texte corrigé. Écrivez une fonction `redige(texte)`
@@ -67831,7 +67831,7 @@ téléphone et un chemin de fichier par votre fonction, et dites ce que la
 couche a détecté. La réponse n'est pas « rien » : c'est « pas de chemin de
 fichier dans le masque, parce que le filtre ne le déclare pas comme
 fuite à corriger » — et c'est une **limite à écrire**, pas à contourner.",,,,,,,,9929f8425cba8771,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-022,markdown,fr,20c45ca128b0555a,"## Ce que ce carnet a établi
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb,cell-022,markdown,fr,20c45ca128b0555a,"## Ce que ce carnet a établi
 
 - **Le contrat mesuré** : `passed = score < seuil` (strict), heuristique
   +0.4/+0.3/+0.5 par motif, filtre de sortie +0.5/+0.6/+0.3/+0.2, plafond
