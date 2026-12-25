@@ -48,11 +48,16 @@ Variants (``--variant``):
   the output, not lines inside it.
 - ``both`` — the two sets together.
 
-The sets are deliberately **disjoint**: the guard is calibrated against the
-committed corpus, so folding the discovery signature into
-``BANNER_SIGNATURES`` would report the inherited residue (177 notebooks
-measured on 2026-10-30) as new defects. The guard may only widen once the
-residue is swept (#23530).
+The sets were deliberately **disjoint** until the residue was swept: the
+guard is calibrated against the committed corpus, so folding the discovery
+signature into ``BANNER_SIGNATURES`` would report the inherited residue
+(177 notebooks measured on 2026-10-30) as new defects. The sweep (#23530)
+stripped the last 24 carriers on 2026-12-24, so ``BANNER_SIGNATURES`` now
+includes the discovery token and the default guard flags both banners. The
+*stripper* stays split: the probe step drops only signature-bearing lines
+and restricts itself to ``PROBE_SIGNATURES`` (dropping the div line of a
+discovery output would leave a broken bootstrap behind); discovery outputs
+are removed whole by the ``discovery`` step.
 """
 
 import argparse
@@ -71,6 +76,7 @@ if __package__:
     try:
         from ..probe_banner_detect import (
             BANNER_SIGNATURES,
+            PROBE_SIGNATURES,
             DISCOVERY_VARIANT_SIGNATURES,
             VARIANTS,
             _drop_empty_envelopes,
@@ -87,6 +93,7 @@ if __package__:
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         from probe_banner_detect import (
             BANNER_SIGNATURES,
+            PROBE_SIGNATURES,
             DISCOVERY_VARIANT_SIGNATURES,
             VARIANTS,
             _drop_empty_envelopes,
@@ -103,6 +110,7 @@ else:  # invocation en script (`python scripts/notebook_tools/environnement/stri
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from probe_banner_detect import (
         BANNER_SIGNATURES,
+        PROBE_SIGNATURES,
         DISCOVERY_VARIANT_SIGNATURES,
         VARIANTS,
         _drop_empty_envelopes,
@@ -117,7 +125,7 @@ else:  # invocation en script (`python scripts/notebook_tools/environnement/stri
     )
 
 
-def count_banner_lines(nb_path):
+def count_banner_lines(nb_path, signatures=BANNER_SIGNATURES):
     """Count the total banner-bearing list elements across the notebook.
 
     Each ``text/html`` output can contain multiple lines that embed a banner
@@ -153,11 +161,11 @@ def count_banner_lines(nb_path):
             if isinstance(html, list):
                 for line in html:
                     # One banner-bearing list element = +1, regardless of how
-                    # many of the 3 signatures it embeds.
-                    if any(sig in line for sig in BANNER_SIGNATURES):
+                    # many of the signatures it embeds.
+                    if any(sig in line for sig in signatures):
                         n += 1
             elif isinstance(html, str):
-                if any(sig in html for sig in BANNER_SIGNATURES):
+                if any(sig in html for sig in signatures):
                     n += 1
     return n
 
@@ -166,8 +174,9 @@ def count_discovery_outputs(nb_path):
     """Count the outputs carrying the "this cell" discovery bootstrap.
 
     The unit is the OUTPUT (not a line inside it): the bootstrap occupies a
-    whole ``display_data`` output -- measured on the 177 inherited notebooks,
-    one output each, ``data`` keys exactly ``["text/html"]``.
+    whole ``display_data`` output -- measured on the inherited corpus
+    (177 carriers on 2026-10-30, 24 on 2026-12-24), one output each,
+    ``data`` keys exactly ``["text/html"]``.
 
     An output carrying the bootstrap AND other mime keys is counted here
     but REFUSED by the strip (blanking it would destroy a real result).
@@ -206,6 +215,30 @@ def count_banner_units(nb_path, variant="probe"):
         if step == "discovery":
             total += count_discovery_outputs(nb_path)
         else:
+            # Apply units: probe-only signatures. The probe stripper never
+            # touches discovery outputs (see _strip_probe_banner_in_place),
+            # so counting discovery lines here would break the
+            # FIXED == pre invariant. Detection (what --check flags) is
+            # count_defects below, which uses the full BANNER_SIGNATURES.
+            total += count_banner_lines(nb_path, PROBE_SIGNATURES)
+    return total
+
+
+def count_defects(nb_path, variant="probe"):
+    """Detection count for the selected variant (what ``--check`` flags).
+
+    Unlike ``count_banner_units`` (the units the strip will remove), the
+    ``probe`` variant counts banner-bearing lines under the full
+    ``BANNER_SIGNATURES`` — including the discovery token since the
+    #23530 sweep — so a discovery-only notebook is a defect for the
+    default guard even though the probe *stripper* leaves it to the
+    discovery step.
+    """
+    total = 0
+    for step in variant_steps(variant):
+        if step == "discovery":
+            total += count_discovery_outputs(nb_path)
+        else:
             total += count_banner_lines(nb_path)
     return total
 
@@ -225,7 +258,7 @@ def count_empty_envelopes(nb_path):
     return n
 
 
-def find_banner_outputs(nb_path):
+def find_banner_outputs(nb_path, signatures=BANNER_SIGNATURES):
     """Return list of (cell_index, output_index) for banner outputs.
 
     Only inspects code-cell ``outputs[].data["text/html"]``. Markdown cells and
@@ -247,7 +280,7 @@ def find_banner_outputs(nb_path):
             if not isinstance(data, dict):
                 continue
             html = data.get("text/html")
-            if has_banner(html):
+            if has_banner(html, signatures):
                 hits.append((ci, oi))
     return hits
 
@@ -283,8 +316,13 @@ def _strip_probe_banner_in_place(nb_path):
     replacements performed (case 2, always 1 per output) — envelope removals
     are not counted, so the caller's ``FIXED == pre`` invariant (banner
     count) still holds.
+
+    Probe-only: outputs bearing a discovery token but no probe signature
+    are NOT hits here. Dropping only their signature-bearing line would
+    leave a broken bootstrap behind; the discovery step removes the whole
+    output (``--variant discovery`` or ``--variant both``).
     """
-    hits = find_banner_outputs(nb_path)
+    hits = find_banner_outputs(nb_path, PROBE_SIGNATURES)
 
     with open(nb_path, encoding="utf-8") as f:
         text = f.read()
@@ -324,7 +362,7 @@ def _strip_probe_banner_in_place(nb_path):
         if oi >= len(outs):
             continue
         html = outs[oi].get("data", {}).get("text/html")
-        if isinstance(html, str) and has_banner(html):
+        if isinstance(html, str) and has_banner(html, PROBE_SIGNATURES):
             str_targets.append((ci, oi, html))
         # list-form is handled by the bracket-scanner below; we don't need
         # to rebuild it.
@@ -362,7 +400,7 @@ def _strip_probe_banner_in_place(nb_path):
                 decoded = json.loads('"' + em.group(1) + '"')
             except json.JSONDecodeError:
                 continue
-            if has_banner(decoded):
+            if has_banner(decoded, PROBE_SIGNATURES):
                 banner_block_bounds.append((body_start, body_end))
                 break
     # Process list-form banner blocks: drop each banner-bearing element AND its
@@ -392,7 +430,7 @@ def _strip_probe_banner_in_place(nb_path):
                 decoded = json.loads('"' + em.group(1) + '"')
             except json.JSONDecodeError:
                 continue
-            if not has_banner(decoded):
+            if not has_banner(decoded, PROBE_SIGNATURES):
                 continue
             replaced_here += 1
             after = em.end()
@@ -697,8 +735,13 @@ def main():
         # summary). Two defects are counted: the banner itself, and the empty
         # ``display_data`` envelope a previous strip left behind (#20190) —
         # the second one carries no banner, so a banner-only count skips the
-        # notebook and the residue becomes permanent.
-        found = count_banner_units(p, args.variant)
+        # notebook and the residue becomes permanent. `found` is the
+        # DETECTION count (count_defects, full BANNER_SIGNATURES) — what
+        # --check flags. The post-strip re-measurement below (count_defects
+        # again) decides FIXED / PARTIAL / SKIP; no pre-strip apply-unit
+        # count is compared, because detection and apply use different
+        # bases (#34317 point 3).
+        found = count_defects(p, args.variant)
         envelopes = count_empty_envelopes(p)
         fixed = 0
         if do_apply and (found or envelopes):
@@ -720,9 +763,20 @@ def main():
         if envelopes:
             detail += ", %d empty envelope(s)" % envelopes
         if do_apply:
-            ok = fixed == found and envelopes_left == 0
+            # FIXED requires a post-strip re-measurement: detection counts
+            # (lines, full set) and apply units (probe-only lines + outputs)
+            # are different bases, so comparing them flags nothing. A
+            # discovery-only notebook under --variant probe keeps
+            # count_defects == 1 after the strip and must not report a
+            # repair it did not make (#34317 point 3).
+            defects_left = count_defects(p, args.variant) if (found or envelopes) else 0
+            ok = defects_left == 0 and envelopes_left == 0
             tag = "FIXED" if ok else ("PARTIAL" if (fixed or envelopes_left < envelopes) else "SKIP")
             print("[%s] %s  (%s%s)" % (tag, rel, detail, ", %d banner fixed" % fixed))
+            if defects_left:
+                print("    [hint] %d defect(s) remain: "
+                      "python scripts/notebook_tools/strip_probe_banner.py "
+                      "--variant both --apply %s" % (defects_left, rel))
             if not ok:
                 skipped.append(rel)
         else:

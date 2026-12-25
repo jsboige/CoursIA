@@ -1,0 +1,11 @@
+bibliotheque: cvxpy
+cote: python
+cibles:
+  - type: crate
+    description: Programmes quadratiques et cône du second ordre.
+    crate: clarabel
+    version: 0.11.1
+    amorce: :dep clarabel = "=0.11.1"
+    preuve: docs/reference/rust-ecosystem-amorces.md#clarabel
+    source: docs/reference/rust-ecosystem-map.md
+note: Le cône semi-défini (Search-09b) demande la feature `sdp` et une BLAS, non essayées.

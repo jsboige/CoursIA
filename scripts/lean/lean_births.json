@@ -30,12 +30,12 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean": "2026-11-16",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean": "2026-11-02",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean": "2026-10-18",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean": "2026-09-19",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean": "2026-09-19",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream": "2026-05-16",
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean": "2026-11-20",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean": "2026-05-29",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean": "2026-11-13",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean": "2026-11-26",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean": "2026-11-26",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean": "2026-09-06",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean": "2026-10-07",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean": "2026-11-30",
@@ -50,6 +50,8 @@
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean": "2026-06-24",
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/argumentation_lean": "2026-06-24",
     "docs/lean/darksnail/build-evidence-2026-10-31": "2026-10-31",
-    "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean": "2026-11-08"
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean": "2026-11-08",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean": "2026-12-22",
+    "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean": "2026-12-24"
   }
 }

@@ -63,9 +63,9 @@ guards:
     name: "Exercice-solution HIGH delta guard (#8053)"
     argv: ["python", "scripts/notebook_tools/detect_solution_leaks.py", "--scan-all"]
     source: "exercise-leak-ci.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/detect_solution_leaks.py", "scripts/notebook_tools/exercise_leak_delta.py", ".github/workflows/exercise-leak-ci.yml"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/detect_solution_leaks.py", "scripts/notebook_tools/curriculum/exercise_leak_delta.py", ".github/workflows/exercise-leak-ci.yml"]
     blocking: true
     needs_base: true
-    delta_argv: ["python", "scripts/notebook_tools/exercise_leak_delta.py", "{base_json}", "{head_json}"]
+    delta_argv: ["python", "scripts/notebook_tools/curriculum/exercise_leak_delta.py", "{base_json}", "{head_json}"]
     swap_paths: ["MyIA.AI.Notebooks"]
     absorbed: true

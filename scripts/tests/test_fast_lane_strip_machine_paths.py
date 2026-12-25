@@ -97,7 +97,7 @@ def test_un_carnet_absent_ne_rougit_pas_la_pr(tmp_path):
 
 def test_le_garde_est_selectionne_par_un_carnet_modifie(monkeypatch):
     """Le garde doit etre declenche par le bon evenement : un carnet modifie."""
-    change = ["MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb"]
+    change = ["MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands-CSharp.ipynb"]
     assert fast_lane.guard_applies(GARDE, change)
     assert not fast_lane.guard_applies(
         GARDE, ["docs/reference/procedures-recurrentes.md"])

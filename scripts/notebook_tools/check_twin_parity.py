@@ -174,22 +174,22 @@ except ImportError:  # pragma: no cover
     yaml = None
 
 # L'organe des revendications d'ordinal portees par les PRs ouvertes vit a cote
-# de ce fichier (`twin_open_claims.py`) : on l'**importe**, on ne le
+# de ce fichier (`jumeaux/twin_open_claims.py`) : on l'**importe**, on ne le
 # reimplemente pas (#22299, constat du coordinateur du 2026-11-09 22:50Z).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from twin_open_claims import GhError as OpenClaimsError  # noqa: E402
-from twin_open_claims import collect_open_claims, repo_slug  # noqa: E402
+from jumeaux.twin_open_claims import GhError as OpenClaimsError  # noqa: E402
+from jumeaux.twin_open_claims import collect_open_claims, repo_slug  # noqa: E402
 
 # Tranche T7 (#26364) : la couche CLI et les corps de modes de `_main`
 # vivent dans des modules freres, charges par le meme sys.path que
 # twin_open_claims ci-dessus. Ils n'importent PAS cet organe (injection
 # en parametre) : aucun cycle d'import, aucune double identite.
-import twin_parity_attest  # noqa: E402
-import twin_parity_base  # noqa: E402
-import twin_parity_census  # noqa: E402
-import twin_parity_cli  # noqa: E402
-import twin_parity_fingerprint  # noqa: E402
-import twin_parity_probe  # noqa: E402
+from jumeaux import twin_parity_attest  # noqa: E402
+from jumeaux import twin_parity_base  # noqa: E402
+from jumeaux import twin_parity_census  # noqa: E402
+from jumeaux import twin_parity_cli  # noqa: E402
+from jumeaux import twin_parity_fingerprint  # noqa: E402
+from jumeaux import twin_parity_probe  # noqa: E402
 
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
@@ -376,7 +376,7 @@ def validate_pair_fields(pair: dict) -> list[str]:
             f"(booleen/entier/champ vide refuses) -- documenter POURQUOI la paire "
             f"sort de la convention de numerotation, ou supprimer le champ (#12933)"
         )
-    return errs
+    return errs + twin_parity_base.erreurs_moteurs(pair)  # #34219
 
 
 def _slug(name: str) -> str:
@@ -1781,7 +1781,7 @@ def _open_claim_floors(repo_root: Path) -> dict[str, int]:
     qu'apres le push. Le plancher de la ref ne voit pas une PR encore
     ouverte : il faut aussi lire les **revendications** des PRs ouvertes.
 
-    L'organe natif de cette lecture est `twin_open_claims.py` : on l'appelle,
+    L'organe natif de cette lecture est `jumeaux/twin_open_claims.py` : on l'appelle,
     on ne reimplemente ni le parsing du nom de fichier ni le controle de
     troncature. Rend `{<dossier de paire>: <ordinal le plus haut revendique>}`.
 

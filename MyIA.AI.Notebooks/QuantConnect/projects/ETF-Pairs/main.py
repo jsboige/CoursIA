@@ -72,13 +72,18 @@ class ETFPairsTrading(QCAlgorithm):
             self.pcm.handle_corporate_actions(self, slice)
 
     def RebalancePairs(self):
+        # Une rebalance qui ne retient aucune paire doit *vider* l'alpha :
+        # sans cela, il conserve les paires de la semaine precedente et
+        # continue de negocier un signal qui n'a plus de fondement.
         symbols = [s.Symbol for s in self.ActiveSecurities.Values]
         if len(symbols) < 2:
             self.Log("Not enough active securities for pair analysis.")
+            self.filteredAlpha.update_pairs([], {})
             return
         history = self.History(symbols, 1638, self.resolution)
         if history.empty:
             self.Log("No historical data available for these symbols.")
+            self.filteredAlpha.update_pairs([], {})
             return
         prices = history.close.unstack(level=0)
         results = []
@@ -118,6 +123,9 @@ class ETFPairsTrading(QCAlgorithm):
                     results.append((etf1, etf2, pvalue, corr, vol, half_life))
         if not results:
             self.Log("No valid cointegrated pairs found with HL < 30 days.")
+            # Semaine sans paire qualifiee : l'alpha est vide, il ne garde
+            # pas les paires de la semaine precedente.
+            self.filteredAlpha.update_pairs([], {})
             return
         results.sort(key=lambda x: x[2])
         top_pairs = [(etf1, etf2) for etf1, etf2, _, _, _, _ in results[:3]]

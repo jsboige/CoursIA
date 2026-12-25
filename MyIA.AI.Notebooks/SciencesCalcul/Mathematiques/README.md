@@ -40,18 +40,19 @@ comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
 | 01 | [Espaces vectoriels et dimension finie](AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | Sommes directes, bases, dimension finie, critères de bonne taille, Grassmann (Axler ch. 1-2) | Licence / Master |
 | 02 | [Applications linéaires](AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | Noyau, image, théorème du rang, isomorphismes (Axler ch. 3) | Licence / Master |
 
-Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire`,
+Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire-Lean`,
 reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
 
 ## La carte des théories — ce que contient le dossier, mesuré
 
-Le parcours principal ci-dessus et la sous-série LINEAR ne sont qu'une part du dossier. `Mathematiques` est la destination des sous-séries mathématiques délestées de [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md) (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001), délestage [#29533](https://github.com/jsboige/CoursIA/issues/29533)) : **six sous-séries y ont leur répertoire**, une par sous-dossier. Cinq y sont descendues de `SymbolicAI/Lean` par le délestage #29533 ; la sixième, `Nombres`, y est née pour occuper un palier vide ([#31296](https://github.com/jsboige/CoursIA/issues/31296)). Les escaliers par palier — P0 à P3, prérequis, carnets existants placés, paliers vides — sont dans la [carte des théories du hub](../README.md#carte-des-théories) ; cette section donne le compte par répertoire et l'état mesuré de chacun.
+Le parcours principal ci-dessus et la sous-série LINEAR ne sont qu'une part du dossier. `Mathematiques` est la destination des sous-séries mathématiques délestées de [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md) (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001), délestage [#29533](https://github.com/jsboige/CoursIA/issues/29533)) : **sept sous-séries y ont leur répertoire**, une par sous-dossier. Cinq y sont descendues de `SymbolicAI/Lean` par le délestage #29533 ; `Nombres` y est née pour occuper un palier vide ([#31296](https://github.com/jsboige/CoursIA/issues/31296)) ; `Analyse` y est ouverte pour les parents Python de la série Analyse, écrits directement à destination. Les escaliers par palier — P0 à P3, prérequis, carnets existants placés, paliers vides — sont dans la [carte des théories du hub](../README.md#carte-des-théories) ; cette section donne le compte par répertoire et l'état mesuré de chacun. Les deux mesures datées qui suivent ont été prises sur `main` avant l'ouverture du répertoire `Analyse` de ce dossier : elles comptent encore six sous-séries, et l'`Analyse` qu'elles disent restée sous `SymbolicAI/Lean` y est toujours.
 
 ### Une théorie par répertoire
 
 | Répertoire | Classe (EPIC #30001) | Titre du README de la sous-série | Carnets |
 |---|---|---|---:|
 | [AlgebreLineaire](AlgebreLineaire/README.md) | théorie | Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean | 2 |
+| [Analyse](Analyse/README.md) | théorie | Analyse — le théorème des résidus et les intégrales de contour | 1 |
 | [Galois](Galois/README.md) | théorie | GALOIS — le problème inverse de Galois, M₂₃ refermé | 5 |
 | [Geometry](Geometry/README.md) | théorie | Série Geometry — la preuve automatique en géométrie, de la figure à la preuve | 14 |
 | [Nombres](Nombres/README.md) | théorie | Nombres — la branche élémentaire de la théorie des nombres | 3 |
@@ -64,7 +65,7 @@ La colonne « Classe » suit l'EPIC : son chantier 4 nomme Serre100, Riemann200 
 
 Mesure du 2026-12-22 (UTC) sur `origin/main` = `01e91e77627acff9a33110afb265e2ebe0b1d4fd`, produite par l'organe de recensement [`check_subseries_descent.py`](../../../scripts/notebook_tools/check_subseries_descent.py) (lecture seule) : **55 carnets** — 3 à la racine et **52 dans les six sous-séries**. Sur les six effectifs, la moyenne vaut **8,67**, l'écart-type de population **6,42** et l'étendue **18** (Riemann200 : 20 carnets ; AlgebreLineaire : 2). La racine est hors de cette distribution.
 
-Le déséquilibre que l'EPIC #30001 veut corriger n'est donc pas fermé. Riemann200, série hommage, pèse à elle seule 20 des 55 carnets du dossier. Et [Serre100](../../SymbolicAI/Lean/Serre100/README.md) **manque à la destination** : 35 carnets à la même révision, soit plus que les deux plus grosses sous-séries réunies (Riemann200 et Geometry : 34), et deux issues ouvertes lui sont encore consacrées — [#29835](https://github.com/jsboige/CoursIA/issues/29835) (« Serre100 : partitions et identités de Rogers–Ramanujan formalisées ») et [#29827](https://github.com/jsboige/CoursIA/issues/29827) (« Serre100 : de la borne de Deligne à la formalisation Ramanujan–Petersson »). C'est un **manque nommé**, pas une théorie d'effectif zéro : une série encore absente ne reçoit pas de zéro artificiel dans la mesure ci-dessus. `Analyse` (35 carnets), `Grothendieck` (19) et `Noeuds` (14) restent de même sous `SymbolicAI/Lean`.
+Le déséquilibre que l'EPIC #30001 veut corriger n'est donc pas fermé. Riemann200, série hommage, pèse à elle seule 20 des 55 carnets du dossier. Et [Serre100](Serre100/README.md) **manque à la destination** : 35 carnets à la même révision, soit plus que les deux plus grosses sous-séries réunies (Riemann200 et Geometry : 34), et deux issues ouvertes lui sont encore consacrées — [#29835](https://github.com/jsboige/CoursIA/issues/29835) (« Serre100 : partitions et identités de Rogers–Ramanujan formalisées ») et [#29827](https://github.com/jsboige/CoursIA/issues/29827) (« Serre100 : de la borne de Deligne à la formalisation Ramanujan–Petersson »). C'est un **manque nommé**, pas une théorie d'effectif zéro : une série encore absente ne reçoit pas de zéro artificiel dans la mesure ci-dessus. `Analyse` (35 carnets), `Grothendieck` (19) et `Noeuds` (14) restent de même sous `SymbolicAI/Lean`.
 
 ### État mesuré de chaque répertoire
 

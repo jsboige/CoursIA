@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 4f670da5f1f9692f358de76c71d1f60d17307d33
+csharp_sha: 9bc1c4a1a1628edb9a837d99cab6e01b39e79861
+content_python_sha: 7b917cf3877de2acacb684e38b77af06eb907782d2fd7347706333e736450c2d
+content_csharp_sha: c91753a26c89e7a2ca1871d6c33c6f348cc4d42a91064c2b30e433a6044ba5e1
+reason: Rebase sur main ; cellule 0 des deux faces relue, prerequis et duree conserves,
+  joueur borne distingue des voies sans futur ; code et sorties inchanges.
+audit_kind: manual

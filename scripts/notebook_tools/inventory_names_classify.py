@@ -207,7 +207,7 @@ def family(path: str) -> str:
 def subseries(path: str) -> tuple[str, str]:
     """(famille, sous-serie) = 2 premiers segments apres `MyIA.AI.Notebooks/`.
 
-    Pour `MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb` :
+    Pour `MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` :
         famille = `GenAI`, sous-serie = `Texte`.
     Pour les fichiers a la racine de la famille (`MyIA.AI.Notebooks/GenAI/x.ipynb`) :
         sous-serie = '' (racine de famille).
@@ -556,8 +556,15 @@ def build_entries(paths: list[str], specs: dict[str, str | None],
 # exception plateforme, suffix ambigu.
 #
 # (filename, classification_attendue, kernelspec_attendu, index_attendu)
+#
+# Ces fixtures gardent des stems SANS prefixe de serie : la grammaire lit
+# l'index en TETE du nom, et une serie a prefixe sans lettre d'accretion rend
+# `None` (base implicite, #20316). Les renommer avec le canon `Texte-NN-...`
+# changerait ce qu'elles mesurent -- elles epinglent le parseur, pas les noms
+# du depot. Les noms `*_Fixture_SelfTest` sont SYNTHETIQUES : ils n'ont jamais
+# existe dans le depot, donc un deplacement de carnets ne peut pas les perimer.
 CASES = (
-    ("01_OpenAI_Intro.ipynb", CLASSIF_CONFORME, "python3", "1"),
+    ("01_Fixture_SelfTest.ipynb", CLASSIF_CONFORME, "python3", "1"),
     ("00_Introduction.ipynb", CLASSIF_CONFORME, "python3", "0"),
     # Base implicite `a` : « Foo.ipynb » sans index = conforme, pas ambigu
     # (le garde voisin ne le classe pas comme collision car pas d'index).
@@ -565,10 +572,10 @@ CASES = (
     # Variante b/c : « 2.3b-... » est conforme (lettre accolee, cf convention §1).
     ("2.3b-Naive-Bayes.ipynb", CLASSIF_CONFORME, "python3", "2.3b"),
     ("2.8c-Borne-Temoin.ipynb", CLASSIF_CONFORME, "python3", "2.8c"),
-    # Sous-serie : `Texte/03_Structured_Outputs.ipynb` (idx=3, sous-serie `Texte`).
+    # Sous-serie : `Texte/03_Fixture_SelfTest.ipynb` (idx=3, sous-serie `Texte`).
     # La classification regarde l'idx + le kernelspec -- pas la sous-serie.
     # Le test verifie donc juste que le filename sous-serie est bien parse.
-    ("03_Structured_Outputs.ipynb", CLASSIF_CONFORME, "python3", "3"),
+    ("03_Fixture_SelfTest.ipynb", CLASSIF_CONFORME, "python3", "3"),
     # Variant multi-kernel : suffix Csharp (.NET Interactive).
     # le kernelspec simule doit etre un nom CONNU de
     # `KERNEL_FAMILIES` (`dotnet-interactive`, `python`, etc.) --
@@ -592,7 +599,7 @@ CASES = (
     ("Search-08-JumpPointSearch-Python.ipynb", CLASSIF_AMBIGU,
      "kernel-inconnu-xyz", None),
     # Index a 1 chiffre sans zero-pad = rename_proposed.
-    ("1_OpenAI_Intro.ipynb", CLASSIF_RENAME, "python3", "1"),
+    ("1_Fixture_SelfTest.ipynb", CLASSIF_RENAME, "python3", "1"),
     ("9_Production_Patterns.ipynb", CLASSIF_RENAME, "python3", "9"),
     # Exception plateforme : QuantConnect/projects/.
     # `INDEX_RE` matche un stem qui commence par un chiffre -- `path` n'est
@@ -611,7 +618,7 @@ CASES = (
     ("MGS-26-Equilibrium.ipynb", CLASSIF_AMBIGU, None, None),
     # Ambigu : kernel LU et explicitement hors liste connue (signal
     # exige par body #15488 -- distinct du kernel None).
-    ("22_Evaluating_Generated_Text.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
+    ("22_Fixture_SelfTest.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
     # Ambigu : suffixe de langue non reconnu ET kernel LU inconnu.
     # la conjonction est necessaire -- un suffixe non
     # pair (`-Rust`) seul peut signaler un single-rendering sans twin.

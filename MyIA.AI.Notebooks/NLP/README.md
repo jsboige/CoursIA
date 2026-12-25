@@ -22,11 +22,12 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | Observer tokens, lemmes, catégories grammaticales, dépendances et entités avec spaCy ; examiner leurs erreurs sur de courts textes français. | Découverte ; Python. | Comparer mots, lemmes et unités de tokenisation. |
-| 02 | [N-grammes et modèles de langue](02_NGrammes_Modeles_De_Langue.ipynb) | Estimer les probabilités de suites de mots, comprendre les probabilités nulles et comparer les lissages par la perplexité. | Licence ; probabilités conditionnelles. | Distinguer perplexité d'entraînement et de test. |
+| 01 | [Du mot aux dépendances](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) | Observer tokens, lemmes, catégories grammaticales, dépendances et entités avec spaCy ; examiner leurs erreurs sur de courts textes français. | Découverte ; Python. | Comparer mots, lemmes et unités de tokenisation. |
+| 02 | [N-grammes et modèles de langue](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) | Estimer les probabilités de suites de mots, comprendre les probabilités nulles et comparer les lissages par la perplexité. | Licence ; probabilités conditionnelles. | Distinguer perplexité d'entraînement et de test. |
 | 03 | [HMM et Viterbi](03-HMM-Viterbi.ipynb) · [C#](03-HMM-Viterbi-CSharp.ipynb) | Modéliser des étiquettes cachées et leurs observations ; voir comment le contexte change une décision locale. | Licence ; probabilités de 02 et décodage de séquences. | Comparer des implémentations à paramètres identiques. |
-| 04 | [Grammaires probabilistes et CYK : Python](04_PCFG_CYK_Parsing.ipynb) · [C#](04_PCFG_CYK_Parsing-CSharp.ipynb) | Convertir une grammaire en forme normale de Chomsky, reconstruire un arbre syntaxique et quantifier une ambiguïté. | Licence ; grammaires et programmation dynamique. | Témoins NLTK (Python.NET en C#) et effet des règles non observées. |
+| 04 | [Grammaires probabilistes et CYK : Python](NLP-04-PCFG_CYK_Parsing-Python.ipynb) · [C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | Convertir une grammaire en forme normale de Chomsky, reconstruire un arbre syntaxique et quantifier une ambiguïté. | Licence ; grammaires et programmation dynamique. | Témoins NLTK (Python.NET en C#) et effet des règles non observées. |
 | 05 | [CRF et étiquetage séquentiel](05_CRF_Etiquetage_Sequentiel.ipynb) | Apprendre conjointement les étiquettes d'une séquence ; calculer la normalisation et décoder avec Viterbi. | Licence ; étiquettes de 01, probabilités et gradients. | Contrôle numérique du gradient, ablation et comparaison à CRFsuite. |
+| 05b | [CRF et génération jointe en diffusion discrète](05b-Joint-Discrete-Diffusion-Python.ipynb) | Approfondissement facultatif : distinguer marginales et loi jointe, mesurer ce qu'on perd en ne révélant que certains jetons, comparer table dense et facteurs de rang faible. | Master ; après 05, divergence KL. | Étendre l'énumération des masques à trois positions. |
 | 06 | [Recherche d'information : TF-IDF et BM25](06-Recherche-Information-TFIDF-BM25.ipynb) · [C#](06-Recherche-Information-TFIDF-BM25-CSharp.ipynb) | Classer des documents pour une requête en pondérant rareté des termes, répétition et longueur. | Licence ; fréquences et logarithmes. | Interpréter la mesure de rappel choisie. |
 | 07 | [Cooccurrences, PPMI et SVD](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb) | Construire des vecteurs de mots à partir de leurs contextes, corriger l'effet des fréquences et réduire la dimension. | Licence ; matrices et produit scalaire. | Passage aux vecteurs appris en 08. |
 | 08 | [Word2vec : CBOW et skip-gram](08-Word2Vec-CBOW-SkipGram.ipynb) | Apprendre des vecteurs par prédiction du contexte ; entraîner CBOW et comprendre le coût de l'échantillonnage négatif. | Licence ; après 07, dérivation et gradient. | Entraînement de skip-gram proposé en exercice. |
@@ -64,13 +65,13 @@ Créer un environnement Python 3.10 ou ultérieur et le sélectionner comme noya
 | Étiquetage de 05 | `scikit-learn`, `sklearn-crfsuite`, `seqeval` |
 | Classification de 10–11 | `scikit-learn` |
 
-Installer le modèle français dans l'environnement du noyau avec `python -m spacy download fr_core_news_sm`. Commencer par [01](01_TAL_Du_Mot_Aux_Dependances.ipynb), lire les annotations d'une phrase, puis comparer aux annotations attendues. Les téléchargements de paquets et du modèle nécessitent un accès réseau ; les expériences linguistiques utilisent ensuite les corpus embarqués.
+Installer le modèle français dans l'environnement du noyau avec `python -m spacy download fr_core_news_sm`. Commencer par [01](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb), lire les annotations d'une phrase, puis comparer aux annotations attendues. Les téléchargements de paquets et du modèle nécessitent un accès réseau ; les expériences linguistiques utilisent ensuite les corpus embarqués.
 
 ## Pour aller plus loin — Recherche
 
 ### Lire une expérience au bon niveau
 
-Les petits corpus servent à isoler un mécanisme. En 02 ([Python](02_NGrammes_Modeles_De_Langue.ipynb) · [C#](02_NGrammes_Modeles_De_Langue-CSharp.ipynb)), Laplace rend les probabilités positives sur le test, tandis que Kneser–Ney conserve des zéros pour des inconnus ; les deux versions invoquent les modèles NLTK. Ces mesures sur un seul petit corpus ne suffisent pas à choisir un modèle général.
+Les petits corpus servent à isoler un mécanisme. En 02 ([Python](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) · [C#](NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb)), Laplace rend les probabilités positives sur le test, tandis que Kneser–Ney conserve des zéros pour des inconnus ; les deux versions invoquent les modèles NLTK. Ces mesures sur un seul petit corpus ne suffisent pas à choisir un modèle général.
 
 En 05, le CRF pédagogique obtient un F1 par entité de 0,947 sur le petit test, contre 1,000 pour CRFsuite. L'accord avec `seqeval` porte sur le **calcul de la métrique appliqué aux mêmes prédictions**, pas sur l'identité des prédictions de ces modèles. C'est un exemple utile de deux validations différentes : contrôler l'évaluation et comparer les systèmes.
 
@@ -80,7 +81,7 @@ De même, le rappel `Recall@3` de 06 mesure les documents pertinents retrouvés 
 
 Le carnet 09 ([Python](09-FastText-Subword-Vectors.ipynb) · [C#](09-FastText-Subword-Vectors-CSharp.ipynb)) illustre une somme pédagogique de sous-mots sans hachage. La comparaison des unités textuelles de 01 se prolonge dans [RAG-04 — Tokenisation](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb). La recherche lexicale de 06 prépare [RAG-02 — Recherche avancée](../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb), tandis que les vecteurs de 07–09 donnent des repères pour [RAG-03 — Embeddings](../GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb).
 
-La série [GenAI/Texte](../GenAI/Texte/README.md) étudie ensuite l'usage des LLM : prompts, génération, outils et évaluation. [Texte-22 — Évaluer le texte généré](../GenAI/Texte/22_Evaluating_Generated_Text.ipynb) prolonge la question commune de ce parcours : quelle observation autorise réellement la conclusion annoncée ?
+La série [GenAI/Texte](../GenAI/Texte/README.md) étudie ensuite l'usage des LLM : prompts, génération, outils et évaluation. [Texte-22 — Évaluer le texte généré](../GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) prolonge la question commune de ce parcours : quelle observation autorise réellement la conclusion annoncée ?
 
 ## Ressources — tous niveaux
 

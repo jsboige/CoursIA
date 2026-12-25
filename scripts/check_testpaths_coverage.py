@@ -235,6 +235,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # le module de regles `payoff_rules` (stdlib + pytest, zero reseau ;
         # 13 tests). Cable des trois cotes dans la meme PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests",
+        # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
+        # quantités, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
+        # Paradox46Correlation/tests (#34552) : dossier neuf apporté avec le test
+        # du rééquilibrage mensuel, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un
@@ -258,13 +264,13 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # test_prover_guards, test_prover_forensic_guards, ...) sont tous dans ce
         # dossier — les garder en plus les collecterait deux fois.
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
+        "MyIA.AI.Notebooks/ML/PythonDonnees/tests",
         # 04-Vision/tests (#32352) : dossier de tests de la serie 04-Vision --
         # temoins des lectures ancrees des sorties d'amont (module partage
         # dswa_amont.py), stdlib + pytest, zero reseau. Cable des trois cotes
         # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
         # scripts-tests.yml, ce dict), sinon le cliquet T4 refuse le dossier.
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests",
+        "MyIA.AI.Notebooks/ML/Vision/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
         # bloc pytest litteral de ce workflow, ce dict) ; dowhy installe par
@@ -435,6 +441,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # cibles : 400.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",

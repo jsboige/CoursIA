@@ -11,8 +11,8 @@ TROIS EXIGENCES, TROIS ÉCARTS
 Le canon strict exige d'un carnet :
 
   1. un PRÉFIXE de série alphabétique (`PyDS-01-…`, pas `2.1-…`) ;
-  2. un NUMÉRO PADDÉ — deux chiffres au moins, trois dès que la série
-     dépasse 99 carnets ;
+  2. un NUMÉRO PADDÉ — deux chiffres au moins, trois dès que le plus grand
+     numéro de la série atteint 100 ;
   3. un SUFFIXE de noyau (`-Python` / `-CSharp` / `-Lean` / `-Lean-Python` /
      `-Rust`) à la CASSE canonique, toujours en dernier — seul un suffixe de
      langue `_<langue>` (jumeau traduit, `-Python_en`) peut le suivre.
@@ -26,9 +26,11 @@ strict ne réinvente aucune grammaire, il COMPOSE les jugements existants.
   * suffixe et casse  → `check_kernel_suffix_canon.raw_kernel_suffix` et
     `KERNEL_CANONICAL`, le MÊME juge que le garde de casse (un carnet sans
     suffixe y est l'état `no_kernel_suffix`, un `-Csharp` y est hors canon) ;
-  * largeur de padding → la règle générale de #31801 (2 chiffres ; 3 au-delà
-    de 99 carnets de la série), appliquée à la série telle que MESURÉE sur le
-    corpus.
+  * largeur de padding → la règle générale de #31801 (2 chiffres ; 3 quand
+    la numérotation atteint 100), appliquée au plus grand NUMÉRO de la série
+    tel que MESURÉ sur le corpus. Le nombre de carnets n'entre pas en compte :
+    jumeaux de noyau, traductions et annexes font dépasser 100 carnets à une
+    série dont les numéros restent à deux chiffres.
 
 Ce que le mode strict n'ajoute pas : il ne décide ni du renommage (l'outil
 `rename_notebooks.py` propose), ni du merge (le coordinateur merge), ni du
@@ -77,7 +79,7 @@ GAP_SUFFIX_CASE = "suffix_case"
 GAPS = (GAP_PREFIX, GAP_PADDING, GAP_SUFFIX, GAP_SUFFIX_CASE)
 
 # Largeur de padding exigée (#31801) : deux chiffres par défaut, trois dès
-# que la série compte 100 carnets ou plus (le numéro atteint alors 100).
+# qu'un numéro de la série atteint 100.
 WIDTH_DEFAULT = 2
 WIDTH_WIDE = 3
 WIDE_THRESHOLD = 100
@@ -191,18 +193,20 @@ def strict_gaps(filename: str, width: int = WIDTH_DEFAULT) -> list[str]:
 def series_widths(paths: list[str]) -> dict[str, int]:
     """Largeur de padding exigée par préfixe de série, MESURÉE sur le corpus.
 
-    Deux chiffres par défaut ; trois dès que la série compte 100 carnets ou
-    plus. La mesure est faite sur les chemins déjà lus (une fonction pure du
-    corpus), jamais sur l'arbre local.
+    Deux chiffres par défaut ; trois dès que le plus grand numéro de la série
+    atteint `WIDE_THRESHOLD`. Un carnet sans numéro ne pèse pas. La mesure est
+    faite sur les chemins déjà lus (une fonction pure du corpus), jamais sur
+    l'arbre local.
     """
-    counts: dict[str, int] = {}
+    highest: dict[str, int] = {}
     for path in paths:
         parsed = parse_name(os.path.basename(path))
-        if parsed.series is None:
+        if parsed.series is None or parsed.number is None:
             continue
-        counts[parsed.series] = counts.get(parsed.series, 0) + 1
-    return {serie: (WIDTH_WIDE if n >= WIDE_THRESHOLD else WIDTH_DEFAULT)
-            for serie, n in counts.items()}
+        highest[parsed.series] = max(highest.get(parsed.series, 0),
+                                     int(parsed.number))
+    return {serie: (WIDTH_WIDE if number >= WIDE_THRESHOLD else WIDTH_DEFAULT)
+            for serie, number in highest.items()}
 
 
 def strict_summary(entries: list[dict], exceptions: list[dict] | None = None) -> dict:

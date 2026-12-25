@@ -2,8 +2,10 @@
   family: GameTheory
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb
   csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les familles de poids et la simulation pédagogique sont calculées explicitement ; NumPy et la BCL .NET exécutent les mêmes expériences et budgets."
   known_differences:
     - "Tirages normaux NumPy et Box-Muller avec Random .NET : mêmes paramètres et 200 instances, valeurs et comptes pseudo-aléatoires distincts."
+    - "2026-12-24 (myia-po-2028:claudish, #32246) : troisième côté ajouté à la paire, Rust evcxr, porté depuis le jumeau Python (bibliothèque standard et crate locale myia_nb). fractions.Fraction est réécrit sur des i128 et np.random.default_rng(13313) est reproduit (SeedSequence, PCG64, ziggurat) : les comptes des 200 perturbations sont ceux du Python, pas ceux du C#. Le Rust ajoute la reproduction du générateur et une section à 200 000 instances, où la famille endogène ne reproduit plus le contre-exemple à tous les coups. Écarts assumés avec la prose Python : le témoin exact imprime l'écart à la fraction en notation scientifique à partir des flottants calculés ; la bascule émancipe les trois composantes externes ensemble (et non une par une) et le signe de D_B - D_A change entre t = 0.6 et t = 0.8. Les exercices restent des squelettes à compléter. Mesures : rust_conformance.d/gametheory-04d-marchandage-asymetrique.yaml."

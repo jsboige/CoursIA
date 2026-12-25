@@ -15,7 +15,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous découvrez** : lisez [Marches-01 en Python](Marches-01-Retour-Polya-Watson-Python.ipynb). C'est le départ qui demande le moins de prérequis parmi les carnets d'[Applications](../README.md).
 - **Vous codez en C#** : la [version C#](Marches-01-Retour-Polya-Watson-CSharp.ipynb) suit le même plan, section par section.
 - **Vous creusez** : « Approfondissements » présente les deux protocoles que les carnets pratiquent et leurs exercices ; « Pour aller plus loin » dit ce qu'ils laissent ouvert, et « Plan de la sous-série » quel carnet vient ensuite.
-- **Vous voulez la suite** : [Marches-02 — le temps de premier retour](Marches-02-TempsRetour-PremierRetour-Python.ipynb) reprend exactement ce que le carnet 01 constate sans l'expliquer : la loi du temps d'attente, sa queue, et le nombre de visites à l'origine.
+- **Vous voulez la suite** : [Marches-02 — le temps de premier retour](Marches-02-TempsRetour-PremierRetour-Python.ipynb) · [jumeau Rust](Marches-02-TempsRetour-PremierRetour-Rust.ipynb) reprend exactement ce que le carnet 01 constate sans l'expliquer : la loi du temps d'attente, sa queue, et le nombre de visites à l'origine.
 
 ## Parcours principal — Licence avancée et Master
 

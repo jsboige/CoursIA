@@ -182,6 +182,11 @@ from lane_claim_lint import (
 # deux organes ; l'import est dans la forme que la fermeture statique voit.
 from coordination import plafond_epic
 from coordination import claim_line_ranges, lane_claim_state
+from coordination import lane_claim_closing_ref
+
+# #24883 -- un MERGE n'est une RESOLUTION que si le body de la PR ferme
+# l'issue ; regle et cache des bodies lus dans `lane_claim_closing_ref`.
+_PR_BODY_CACHE = lane_claim_closing_ref._PR_BODY_CACHE
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -792,6 +797,8 @@ def _scope_universe(tracked: list[str] | None,
 def compute_active_claims(
     events: list[ClaimEvent],
     pr_states: dict[int, str] | None = None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> tuple[dict, list[ClaimEvent]]:
     """Reduce events, resolving delivered markers at their original position."""
 
@@ -799,11 +806,14 @@ def compute_active_claims(
         for ev in events:
             action = None
             if ev.lane is not None and not ev.is_override and not ev.is_open and ev.is_delivered:
-                action = _resolve_delivered_v2(ev, pr_states)
+                action = _resolve_delivered_v2(
+                    ev, pr_states, pr_bodies, issue_number)
                 if action == "open_locked":
                     ev["locked"] = True
+                elif ev.get("pr_body_read") is False:
+                    # #24883 -- body illisible : pas l'etat « non resolu » #13336.
+                    ev.pop("pr_state_error", None)
             yield ev, action
-
     return lane_claim_state.compute_active_claims(
         annotated_events(),
         claim_scope_effectively_epic_wide=_claim_scope_effectively_epic_wide,
@@ -943,6 +953,12 @@ def set_snapshot(snapshot: dict | None) -> None:
     """
     global _SNAPSHOT
     _SNAPSHOT = snapshot if isinstance(snapshot, dict) else None
+    # #24883 -- l'instantane sert aussi les bodies deja lus (entree `prs[N]`
+    # en dict portant un `body` textuel = body LU), cache REINITIALISE avec.
+    _PR_BODY_CACHE.clear()
+    for ref, entry in ((_SNAPSHOT or {}).get("prs") or {}).items():
+        if isinstance(entry, dict) and isinstance(entry.get("body"), str):
+            _PR_BODY_CACHE[int(ref)] = entry["body"]
 
 
 def _snapshot_comments_list(issue: str) -> list | None:
@@ -1115,25 +1131,19 @@ def _sort_events(payload: dict,
 #                      arriving at this issue MUST NOT re-claim -- this closes
 #                      the 10 h 24 window measured on #12213 where the deliverer
 #                      released the lock and another lane re-shipped the same work.
-#   - PR MERGED      -> DELIVERED is re-marked as `action: open` AND the event
-#                      carries `locked: True`. Re-claiming demands a written
-#                      `[OVERRIDE]` from a coordinator; the substance has been
-#                      accepted by main and the issue is considered resolved.
-#   - PR CLOSED (not merged) -> legacy v1 behaviour: DELIVERED pops the lane.
-#                      The attempt failed, the lane is free.
+#   - PR MERGED      -> `locked: True` only if the PR body CLOSES the issue
+#                      (`Closes #N` / `Fixes #N` / `Resolves #N`), then a
+#                      re-claim demands a coordinator `[OVERRIDE]`. #24883: a
+#                      weak ref (`See #N`, `Part of #N`, bare `#N`) is a PARTIAL
+#                      tranche -- merge RELEASES the lane (v2 #22445); an
+#                      UNREADABLE body keeps the lock (fail-CLOSED, rule in
+#                      `coordination/lane_claim_closing_ref.py`).
+#   - PR CLOSED (not merged) -> legacy v1: DELIVERED pops the lane (attempt failed).
 #
-# The reducer was deliberately built without side effects (#12320 in the v1
-# docstring: "the fetch itself (state of PR N) is left to consumers: the
-# reducer stays pure"). v2 walks that line by passing an injected `pr_states`
-# map (testability + opt-out) -- the default path reads from `gh` lazily, only
-# for `[DELIVERED]` events that carry a `pr_ref`. Callers that already know the
-# state (replay of an audit log, an offline test) can pass the map directly.
-#
-# Failures are surfaced as `pr_state: None` (the reducer falls back to legacy
-# v1 close-on-DELIVERED). The previous v1 semantics are PRESERVED on a fetch
-# failure -- an unreachable `gh` MUST NOT cause a `[DELIVERED]` to suddenly
-# start blocking. The failure is visible in `delivered_claims_failed` so an
-# operator can see which lookups were silently degraded.
+# The reducer stays side-effect-light (#12320): `pr_states` and #24883 `pr_bodies`
+# are injectable maps; otherwise `gh` is read lazily for `[DELIVERED]` with a
+# `pr_ref` (body only when MERGED). A failure surfaces as `pr_state: None` and
+# stays in `delivered_claims_failed`: an unreachable `gh` MUST NOT start blocking.
 #
 # #13336 -- that fail-open is now scoped to TRANSIENT failures only. A gh
 # schema break (`Unknown JSON field`) is PERMANENT: while it lasts, every
@@ -1172,13 +1182,13 @@ _PREFETCHED_PR_REFS: dict[int, tuple[str, str]] = {}
 
 
 def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
-    """Etats de PR pour plusieurs PRs, en UN appel GraphQL.
+    """Etats de PR (et bodies, #24883) pour plusieurs PRs, en UN appel GraphQL.
 
     #22983 -- le lecteur lisait l'etat de chaque PR livree par son propre
-    `gh pr view` : mesure du 2026-11-05 (profil sur la voie en
-    processus, 40 numeros), **17 appels seriels pour 9,6 s**, soit la
-    moitie du cout du batch. Une seule requete GraphQL rend le meme
-    etat pour toute la fenetre.
+    `gh pr view` (17 appels seriels, 9,6 s pour 40 numeros au 2026-11-05) :
+    une seule requete GraphQL rend l'etat de toute la fenetre. Le body est
+    demande dans la MEME requete : il decide du verrou d'une PR MERGEE
+    (#24883), sans appel supplementaire.
 
     Rend les etats **lus** (`OPEN` / `CLOSED` / `MERGED`). Une PR que
     GraphQL ne rend pas (inconnue, noeud muet) est ABSENTE du resultat :
@@ -1190,8 +1200,7 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
     """
     wanted = [n for n in dict.fromkeys(pr_refs) if n > 0]
     if len(wanted) < 2:
-        # Un seul numero : l'appel unitaire est plus simple et evite un
-        # aller-retour GraphQL pour une seule PR.
+        # Un seul numero : l'appel unitaire evite un aller-retour GraphQL.
         return {}
     try:
         slug = _repo_slug()
@@ -1206,14 +1215,13 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
         _PREFETCHED_PR_REFS.pop(number, None)
     for start in range(0, len(wanted), 50):
         chunk = wanted[start:start + 50]
-        # Alias par PR : `p0: pullRequest(number: 123) { ... }`. Un alias
-        # evite le calcul du node id global (base64 du type et du
-        # numero), qui depend du depot et evolue avec l'API.
+        # Alias par PR (`p0: pullRequest(number: 123) {...}`) : evite le
+        # calcul du node id global, qui depend du depot et evolue avec l'API.
         parts = []
         for i, number in enumerate(chunk):
             parts.append(
                 f'p{i}: pullRequest(number: {number}) '
-                f'{{ number state mergedAt headRefOid baseRefName }}'
+                f'{{ number state mergedAt body headRefOid baseRefName }}'
             )
         query = ("query($owner:String!,$name:String!){"
                  "repository(owner:$owner,name:$name){" + " ".join(parts) + "}}")
@@ -1225,9 +1233,9 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
         for i, number in enumerate(chunk):
             node = data.get(f"p{i}")
             if not isinstance(node, dict):
-                # PR non rendue (inconnue, noeud muet) : elle reste au
-                # chemin historique.
-                continue
+                continue  # PR non rendue : elle reste au chemin historique.
+            if isinstance(node.get("body"), str):  # #24883
+                _PR_BODY_CACHE[number] = node["body"]
             # Meme traduction que `_fetch_pr_state` : `mergedAt` non nul
             # => MERGED, sinon l'etat GraphQL.
             if node.get("mergedAt") is not None or node.get("state") == "MERGED":
@@ -1417,12 +1425,14 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
         return result
     if pr_ref in _PR_STATE_CACHE:
         return _PR_STATE_CACHE[pr_ref]
+    # #24883 -- body demande dans la MEME requete que l'etat (aucun appel en
+    # plus) : il decide du verrou MERGEE. `merged` (mort #13336) reste ABSENT.
     try:
         # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             [
                 "gh", "pr", "view", str(pr_ref),
-                "--json", "state,mergedAt",
+                "--json", "state,mergedAt,body",
             ],
             capture_output=True, text=True, shell=False, env=_read_env(),
             encoding="utf-8", errors="replace",  # #12811
@@ -1441,6 +1451,8 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
         result = (None, f"gh pr view {pr_ref} non-JSON: {exc}")
         _PR_STATE_CACHE[pr_ref] = result
         return result
+    if isinstance(d.get("body"), str):  # #24883 -- body verse pour le verrou
+        lane_claim_closing_ref._PR_BODY_CACHE[pr_ref] = d["body"]
     # GH field model (#13336): `state` in {OPEN, CLOSED, MERGED}, `mergedAt`
     # is an ISO timestamp (null until merged). The bool field `merged` was
     # REMOVED from `gh pr view --json` (gh 2.83+): querying it exits 1 on the
@@ -1464,32 +1476,16 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
 def _resolve_delivered_v2(
     ev: ClaimEvent,
     pr_states: dict[int, str] | None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> str:
-    """Compute the effective action for a `[DELIVERED]` event under the v2 semantics.
-
-    Returns one of:
-      - "open"          : the PR is OPEN; the substance is in flight; the lane
-                          MUST stay blocked. Equivalent to re-marking the event
-                          as a `[CLAIMED]`.
-      - "open_locked"   : the PR is MERGED; the substance has been accepted;
-                          the lane MUST stay blocked AND cannot be re-claimed
-                          without a coordinator `[OVERRIDE]`.
-      - "close"         : the PR is CLOSED without merge, OR the PR state could
-                          not be resolved, OR the event carries no `pr_ref`.
-                          Equivalent to legacy v1 behaviour (lane pops from state).
-
-    Side effect (#12386, JSON summary): when a `pr_ref` is present, the resolved
-    state is attached to the event as `ev["pr_state"]` so the JSON summary can
-    surface it to consumers (the `delivered_claims_pr_states` map and the
-    per-active-claim `pr_state` field both read this attribute). On a
-    `pr_ref is None` event, no `pr_state` is attached -- the legacy v1 path
-    is unchanged for unreferenced deliveries.
-
-    `pr_states` is an optional injection map (testable): if supplied, the
-    reducer does NOT call `gh`. If absent or the pr_ref is unknown to the map,
-    the reducer calls `gh pr view` via `_fetch_pr_state`. The map and the live
-    fetch are mutually exclusive -- a test that provides the map can run
-    offline, an end-to-end test can omit it.
+    """Effective action of a `[DELIVERED]` event under the v2 semantics.
+    "open" (PR OPEN: the lane stays blocked), "open_locked" (PR MERGED whose
+    body CLOSES the issue -- #24883), "close" (PR CLOSED without merge, state
+    unresolved, no `pr_ref`, OR a merged tranche carrying only a weak
+    reference). `ev["pr_state"]` is attached for the JSON summary. `pr_states`
+    and `pr_bodies` are optional injection maps (offline tests): without them
+    the reducer calls `gh` (state and body in the same `pr view` query).
     """
     pr_ref = ev.get("pr_ref")
     if pr_ref is None:
@@ -1499,15 +1495,16 @@ def _resolve_delivered_v2(
         err = None
     else:
         st, err = _fetch_pr_state(pr_ref)
-    # Attach the resolved state to the event for the JSON summary. On a None
-    # state (lookup failed) we still attach None so the consumer sees that we
-    # TRIED -- the absence of the key would otherwise be indistinguishable from
-    # a non-DELIVERED event.
+    # The resolved state is attached even when None (failed lookup): the
+    # consumer sees we TRIED (not a non-DELIVERED event).
     ev["pr_state"] = st
     if st == "OPEN":
         return "open"
     if st == "MERGED":
-        return "open_locked"
+        # #24883 -- MERGE = RESOLUTION seulement si le body ferme l'issue ;
+        # un `See #N` (tranche partielle) libere, un body illisible verrouille.
+        return lane_claim_closing_ref.resolve_merged_delivery(
+            ev, pr_ref, issue_number, pr_bodies)
     if (st is None and pr_states is None
             and err is not None and not _is_transient_error(err)):
         # #13336 -- PERMANENT lookup failure (gh schema break, non-JSON
@@ -4710,7 +4707,8 @@ class _IssueClaimCheck:
         self.my_paths = my_paths
 
     def read_claims(self, pr_files: dict[int, list[str]] | None,
-                    pr_states: dict[int, str] | None) -> None:
+                    pr_states: dict[int, str] | None,
+                    pr_bodies: dict[int, str | None] | None = None) -> None:
         """Read markers and resolve scopes against tracked and in-flight files."""
         tracked = _git_tracked_files()
         self.has_tracked_tree = tracked is not None
@@ -4750,7 +4748,8 @@ class _IssueClaimCheck:
                     if g not in bucket:
                         bucket.append(g)
         self.active, self.unattributed = compute_active_claims(
-            self.events, pr_states=pr_states
+            self.events, pr_states=pr_states, pr_bodies=pr_bodies,
+            issue_number=self.payload.get("number"),
         )
         self.others = {
             lane: event for lane, event in self.active.items()
@@ -5191,6 +5190,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
                my_paths: list[str] | None = None,
                pr_states: dict[int, str] | None = None,
                pr_files: dict[int, list[str]] | None = None,
+               pr_bodies: dict[int, str | None] | None = None,
                check_open_pr_paths: bool = False,
                epic_cap: bool = False,
                epic_cap_probe=None,
@@ -5210,7 +5210,7 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
         return verdict.exit_code
 
     check = _IssueClaimCheck(payload, my_lane, now, my_paths)
-    check.read_claims(pr_files, pr_states)
+    check.read_claims(pr_files, pr_states, pr_bodies)
     check.check_open_prs(check_open_pr_paths)
     check.filter_claims(stale_threshold)
     check.check_implicit_occupation(check_open_pr_paths)
@@ -6465,9 +6465,9 @@ def main(argv: list[str] | None = None) -> int:
                         "blocked (#11064). Coordinator arbitration only -- "
                         "the reading side still honours [OVERRIDE] markers.")
     args = p.parse_args(argv)
+    if pr_provenance.is_shallow_repo(): return pr_provenance.shallow_clone_refusal()
     # #23720 -- the caller's own scope (`--paths`) is compared with the
-    # claims' scopes: both sides must be spelled the same way, otherwise the
-    # intersection is computed between two spellings of one path and yields
+    # claims' scopes: both sides must be spelled the same way, or it yields
     # nothing. The reader normalizes the claims' side; the caller's side is
     # normalized here, at the boundary.
     if args.paths is not None:

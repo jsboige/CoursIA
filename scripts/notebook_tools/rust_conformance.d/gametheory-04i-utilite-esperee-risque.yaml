@@ -39,11 +39,11 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 4
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 4
+          cell: 3
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -54,15 +54,15 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 4
           pattern: "(?m:^L1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 4
+          cell: 3
           pattern: "(?m:^L1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 4
+          cell: 3
           pattern: "(?m:^L1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c4_l2
@@ -71,15 +71,15 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 4
           pattern: "(?m:^L2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 4
+          cell: 3
           pattern: "(?m:^L2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 4
+          cell: 3
           pattern: "(?m:^L2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c6_text
@@ -88,11 +88,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 6
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -103,11 +103,11 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 9
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -118,11 +118,11 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -133,15 +133,15 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "(?m:^U\\(o1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c12_u_o2
@@ -150,15 +150,15 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "(?m:^U\\(o2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c12_u_o3
@@ -167,15 +167,15 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "(?m:^U\\(o3\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o3\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o3\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c12_u_o5
@@ -184,15 +184,15 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "(?m:^U\\(o5\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o5\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 12
+          cell: 11
           pattern: "(?m:^U\\(o5\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c15_text
@@ -201,15 +201,15 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 15
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c17_text
@@ -218,11 +218,11 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 17
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -233,15 +233,15 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: "(?m:^[ \\t]*(L_mix\\ =\\ \\(\\$3\\ @\\ 0\\.24,\\ \\$2\\ @\\ 0\\.24,\\ \\$0\\ @\\ 0\\.52\\)\\ \\ \\ E\\[L_mix\\]\\ =\\ \\$1\\.20)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 20
+          cell: 19
           pattern: "(?m:^[ \\t]*(L_mix\\ =\\ \\(\\$3\\ @\\ 0\\.24,\\ \\$2\\ @\\ 0\\.24,\\ \\$0\\ @\\ 0\\.52\\)\\ \\ \\ E\\[L_mix\\]\\ =\\ \\$1\\.20)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 19
           pattern: "(?m:^[ \\t]*(L_mix\\ =\\ \\(\\$3\\ @\\ 0\\.24,\\ \\$2\\ @\\ 0\\.24,\\ \\$0\\ @\\ 0\\.52\\)\\ \\ \\ E\\[L_mix\\]\\ =\\ \\$1\\.20)[ \\t]*\\r?$)"
           transform: text
     - id: c20_fig2
@@ -250,11 +250,11 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: "(?m:^[ \\t]*(gain\\ espere\\ en\\ euros\\ \\ \\ \\ \\ \\ E\\[L_mix\\]\\ =\\ \\$1\\.200\\ \\ \\(le\\ carnet\\ 04\\ affiche\\ 1\\.2\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 20
+          cell: 19
           pattern: "(?m:^[ \\t]*(gain\\ espere\\ en\\ euros\\ \\ \\ \\ \\ \\ E\\[L_mix\\]\\ =\\ \\$1\\.200\\ \\ \\(le\\ carnet\\ 04\\ affiche\\ 1\\.2\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -265,11 +265,11 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: "(?m:^[ \\t]*(equivalent\\ certain\\ \\(sqrt\\)\\ \\ CE\\ \\ \\ \\ \\ \\ =\\ \\$0\\.570\\ \\ \\ prime\\ de\\ risque\\ =\\ \\$0\\.630)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 20
+          cell: 19
           pattern: "(?m:^[ \\t]*(equivalent\\ certain\\ \\(sqrt\\)\\ \\ CE\\ \\ \\ \\ \\ \\ =\\ \\$0\\.570\\ \\ \\ prime\\ de\\ risque\\ =\\ \\$0\\.630)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -280,11 +280,11 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: "(?m:^[ \\t]*(equivalent\\ certain\\ \\(log\\)\\ \\ \\ CE\\ \\ \\ \\ \\ \\ =\\ \\$0\\.816\\ \\ \\ prime\\ de\\ risque\\ =\\ \\$0\\.384)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 20
+          cell: 19
           pattern: "(?m:^[ \\t]*(equivalent\\ certain\\ \\(log\\)\\ \\ \\ CE\\ \\ \\ \\ \\ \\ =\\ \\$0\\.816\\ \\ \\ prime\\ de\\ risque\\ =\\ \\$0\\.384)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -295,15 +295,15 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 23
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 23
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c25_text_l1
@@ -312,11 +312,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^(Dilemme\\ du\\ Prisonnier\\ du\\ palier\\ 04\\ sous\\ trois\\ utilites)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^(Dilemme\\ du\\ Prisonnier\\ du\\ palier\\ 04\\ sous\\ trois\\ utilites)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -327,11 +327,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^(============================================================)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^(============================================================)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -342,11 +342,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -357,11 +357,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -372,11 +372,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -387,11 +387,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -402,11 +402,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^(aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^(aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|)[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -417,11 +417,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "(?m:^aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "(?m:^aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ Defaire\\ domine\\ Cooperer\\ \\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+(:\\ 1\\ \\->\\ \\(Defaire,\\ Defaire\\)\\ present\\ :\\ True)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -432,11 +432,11 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: "\\A\\s*\\s*(Dilemme)[ \\t\\f\\v]+du[ \\t\\f\\v]+Prisonnier[ \\t\\f\\v]+du[ \\t\\f\\v]+palier[ \\t\\f\\v]+04[ \\t\\f\\v]+sous[ \\t\\f\\v]+trois[ \\t\\f\\v]+utilites[ \\t]*\\r?\\n[ \\t]*============================================================[ \\t]*\\r?\\n[ \\t]*neutre[ \\t\\f\\v]+U=m[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*averse[ \\t\\f\\v]+U=sqrt\\(m\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*aimant[ \\t\\f\\v]+U=m\\^1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True\\s*\\s*\\Z"
           transform: text
         rust:
-          cell: 25
+          cell: 24
           pattern: "\\A\\s*\\s*(Dilemme)[ \\t\\f\\v]+du[ \\t\\f\\v]+Prisonnier[ \\t\\f\\v]+du[ \\t\\f\\v]+palier[ \\t\\f\\v]+04[ \\t\\f\\v]+sous[ \\t\\f\\v]+trois[ \\t\\f\\v]+utilites[ \\t]*\\r?\\n[ \\t]*============================================================[ \\t]*\\r?\\n[ \\t]*neutre[ \\t\\f\\v]+U=m[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*averse[ \\t\\f\\v]+U=sqrt\\(m\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*aimant[ \\t\\f\\v]+U=m\\^1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+Defaire[ \\t\\f\\v]+domine[ \\t\\f\\v]+Cooperer[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:equilibres\\ \\(supports\\)|equilibres\\ nashpy))[ \\t\\f\\v]+:[ \\t\\f\\v]+1[ \\t\\f\\v]+\\->[ \\t\\f\\v]+\\(Defaire,[ \\t\\f\\v]+Defaire\\)[ \\t\\f\\v]+present[ \\t\\f\\v]+:[ \\t\\f\\v]+True\\s*\\s*\\Z"
           transform: text
         csharp:
@@ -447,11 +447,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(Battle\\ of\\ the\\ Sexes\\ \\(palier\\ 04\\ :\\ A\\ =\\ \\[\\[3,0\\],\\[0,2\\]\\],\\ B\\ =\\ \\[\\[2,0\\],\\[0,3\\]\\]\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(Battle\\ of\\ the\\ Sexes\\ \\(palier\\ 04\\ :\\ A\\ =\\ \\[\\[3,0\\],\\[0,2\\]\\],\\ B\\ =\\ \\[\\[2,0\\],\\[0,3\\]\\]\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -462,11 +462,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(============================================================)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(============================================================)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -477,11 +477,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(utilite\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ p\\*\\ \\(Row=Opera\\)\\ \\|\\ q\\*\\ \\(Col=Opera\\)\\ \\|)[ \\t\\f\\v]+(?:(?:verif\\ supports|verif\\ nashpy))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(utilite\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ p\\*\\ \\(Row=Opera\\)\\ \\|\\ q\\*\\ \\(Col=Opera\\)\\ \\|)[ \\t\\f\\v]+(?:(?:verif\\ supports|verif\\ nashpy))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -492,11 +492,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6000\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4000\\ \\|\\ \\(0\\.6000,\\ 0\\.4000\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6000\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4000\\ \\|\\ \\(0\\.6000,\\ 0\\.4000\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -507,11 +507,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.5505\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4495\\ \\|\\ \\(0\\.5505,\\ 0\\.4495\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.5505\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.4495\\ \\|\\ \\(0\\.5505,\\ 0\\.4495\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -522,11 +522,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6475\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.3525\\ \\|\\ \\(0\\.6475,\\ 0\\.3525\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(aimant\\ \\ U=m\\^1\\.5\\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.6475\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.3525\\ \\|\\ \\(0\\.6475,\\ 0\\.3525\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -537,11 +537,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "(?m:^(deplacement\\ de\\ p\\*\\ sous\\ aversion\\ \\(sqrt\\)\\ :\\ 0\\.600\\ \\->\\ 0\\.551\\ \\(soit\\ 8\\.2%\\ de\\ baisse,\\ vers\\ 50/50\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "(?m:^(deplacement\\ de\\ p\\*\\ sous\\ aversion\\ \\(sqrt\\)\\ :\\ 0\\.600\\ \\->\\ 0\\.551\\ \\(soit\\ 8\\.2%\\ de\\ baisse,\\ vers\\ 50/50\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -552,11 +552,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 27
           pattern: "\\A\\s*\\s*(Battle)[ \\t\\f\\v]+of[ \\t\\f\\v]+the[ \\t\\f\\v]+Sexes[ \\t\\f\\v]+\\(palier[ \\t\\f\\v]+04[ \\t\\f\\v]+:[ \\t\\f\\v]+A[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\[3,0\\],\\[0,2\\]\\],[ \\t\\f\\v]+B[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\[2,0\\],\\[0,3\\]\\]\\)[ \\t]*\\r?\\n[ \\t]*============================================================[ \\t]*\\r?\\n[ \\t]*utilite[ \\t\\f\\v]+\\|[ \\t\\f\\v]+p\\*[ \\t\\f\\v]+\\(Row=Opera\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+q\\*[ \\t\\f\\v]+\\(Col=Opera\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:verif\\ supports|verif\\ nashpy))[ \\t]*\\r?\\n[ \\t]*neutre[ \\t\\f\\v]+U=m[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.6000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.4000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.6000,[ \\t\\f\\v]+0\\.4000\\)[ \\t]*\\r?\\n[ \\t]*averse[ \\t\\f\\v]+U=sqrt\\(m\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.5505[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.4495[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.5505,[ \\t\\f\\v]+0\\.4495\\)[ \\t]*\\r?\\n[ \\t]*aimant[ \\t\\f\\v]+U=m\\^1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.6475[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3525[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.6475,[ \\t\\f\\v]+0\\.3525\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*deplacement[ \\t\\f\\v]+de[ \\t\\f\\v]+p\\*[ \\t\\f\\v]+sous[ \\t\\f\\v]+aversion[ \\t\\f\\v]+\\(sqrt\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.600[ \\t\\f\\v]+\\->[ \\t\\f\\v]+0\\.551[ \\t\\f\\v]+\\(soit[ \\t\\f\\v]+8\\.2%[ \\t\\f\\v]+de[ \\t\\f\\v]+baisse,[ \\t\\f\\v]+vers[ \\t\\f\\v]+50/50\\)\\s*\\s*\\Z"
           transform: text
         rust:
-          cell: 27
+          cell: 26
           pattern: "\\A\\s*\\s*(Battle)[ \\t\\f\\v]+of[ \\t\\f\\v]+the[ \\t\\f\\v]+Sexes[ \\t\\f\\v]+\\(palier[ \\t\\f\\v]+04[ \\t\\f\\v]+:[ \\t\\f\\v]+A[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\[3,0\\],\\[0,2\\]\\],[ \\t\\f\\v]+B[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\[2,0\\],\\[0,3\\]\\]\\)[ \\t]*\\r?\\n[ \\t]*============================================================[ \\t]*\\r?\\n[ \\t]*utilite[ \\t\\f\\v]+\\|[ \\t\\f\\v]+p\\*[ \\t\\f\\v]+\\(Row=Opera\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+q\\*[ \\t\\f\\v]+\\(Col=Opera\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:(?:verif\\ supports|verif\\ nashpy))[ \\t]*\\r?\\n[ \\t]*neutre[ \\t\\f\\v]+U=m[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.6000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.4000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.6000,[ \\t\\f\\v]+0\\.4000\\)[ \\t]*\\r?\\n[ \\t]*averse[ \\t\\f\\v]+U=sqrt\\(m\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.5505[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.4495[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.5505,[ \\t\\f\\v]+0\\.4495\\)[ \\t]*\\r?\\n[ \\t]*aimant[ \\t\\f\\v]+U=m\\^1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.6475[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3525[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\(0\\.6475,[ \\t\\f\\v]+0\\.3525\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*deplacement[ \\t\\f\\v]+de[ \\t\\f\\v]+p\\*[ \\t\\f\\v]+sous[ \\t\\f\\v]+aversion[ \\t\\f\\v]+\\(sqrt\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.600[ \\t\\f\\v]+\\->[ \\t\\f\\v]+0\\.551[ \\t\\f\\v]+\\(soit[ \\t\\f\\v]+8\\.2%[ \\t\\f\\v]+de[ \\t\\f\\v]+baisse,[ \\t\\f\\v]+vers[ \\t\\f\\v]+50/50\\)\\s*\\s*\\Z"
           transform: text
         csharp:
@@ -567,11 +567,11 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 29
           pattern: "(?m:^[ \\t]*(Stag\\ Hunt\\ \\(palier\\ 04\\ :\\ A\\ =\\ \\[\\[4,0\\],\\[3,3\\]\\],\\ B\\ =\\ \\[\\[4,3\\],\\[0,3\\]\\]\\))[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 29
+          cell: 28
           pattern: "(?m:^[ \\t]*(Stag\\ Hunt\\ \\(palier\\ 04\\ :\\ A\\ =\\ \\[\\[4,0\\],\\[3,3\\]\\],\\ B\\ =\\ \\[\\[4,3\\],\\[0,3\\]\\]\\))[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -582,11 +582,11 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 29
           pattern: "(?m:^[ \\t]*(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ seuil\\ p\\*\\ \\(proba\\ Stag\\ de\\ l'adversaire\\ rendant\\ indifferent\\)\\ =\\ 0\\.7500)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 29
+          cell: 28
           pattern: "(?m:^[ \\t]*(neutre\\ \\ U=m\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ seuil\\ p\\*\\ \\(proba\\ Stag\\ de\\ l'adversaire\\ rendant\\ indifferent\\)\\ =\\ 0\\.7500)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -597,11 +597,11 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 29
           pattern: "(?m:^[ \\t]*(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ seuil\\ p\\*\\ \\(proba\\ Stag\\ de\\ l'adversaire\\ rendant\\ indifferent\\)\\ =\\ 0\\.8660)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 29
+          cell: 28
           pattern: "(?m:^[ \\t]*(averse\\ \\ U=sqrt\\(m\\)\\ \\ \\|\\ seuil\\ p\\*\\ \\(proba\\ Stag\\ de\\ l'adversaire\\ rendant\\ indifferent\\)\\ =\\ 0\\.8660)[ \\t]*\\r?$)"
           transform: text
         csharp:
@@ -612,14 +612,14 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 32
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 32
+          cell: 31
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 32
+          cell: 31
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
