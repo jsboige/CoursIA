@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA
+python_sha: ff08f14cc8e2e25dcc741564905b29cd3f396f0f
+csharp_sha: fc3e3703fffeb0793f4eec9cf813f94a81939345
+content_python_sha: a659620a2d1afe312986741bf924bd74e604a53c6da7bbbb7a26fde3d7fda83d
+content_csharp_sha: 020d190816718f9eaf654ff9bbb5742cc11eef2ca48abc53061c53f85cc8150d
+reason: 'Portage C# du carnet ICT-35d (issue #30835, lane myia-po-2024:CoursIA) :
+  carnet C# neuf execute sur kernel .net-csharp (13 cellules de code, 0 erreur, Papermill
+  en place), chaque valeur affichee par la source recalculee et confrontee a la sortie
+  commitee du jumeau Python a l''egalite exacte ; cote Python change d''une seule
+  ligne markdown (lien vers le jumeau). Premiere attestation de la paire.'
+audit_kind: manual
