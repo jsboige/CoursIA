@@ -1470,6 +1470,36 @@
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
       "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/VALIDATION_TEXTE_FINAL.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/datasets/panier/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/AllWeather/config.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/measures/bab_legs.csv",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
+      "resolution": "racine"
     }
   ]
 }
