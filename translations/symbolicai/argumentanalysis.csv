@@ -34777,7 +34777,7 @@ Un raisonneur monotone conserve une conclusion lorsqu’on ajoute des prémisses
 **Provenance** · Le moteur pédagogique conserve les instruments de trace et d’explication distillés du JTMS du tronc EPITA, projet 1.4.1-JTMS de Thomas Leguere. La première partie s’appuie sur la bibliothèque standard C#. Le dernier exemple verse les croyances dans le véritable état partagé du cursus avec Python.NET.
 
 **Prérequis** · Graphe orienté, implication et raisonnement propositionnel. Run local sous .NET Interactive et CPython embarqué.",,,,,,,,221280e2d280c578,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,f2087fefb883,code,fr,f003cc308054ccec,"#r ""nuget: pythonnet,3.1.0""
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,f2087fefb883,code,fr,3a3deaea166fccf1,"#r ""nuget: pythonnet,3.1.0""
 #load ""../../../Config/PythonNetLoader.cs""
 #nullable enable
 using System;
@@ -34794,6 +34794,7 @@ static void RequireArgument(bool ok, string message)
 
 // Le carnet vit dans Argumentation-06-JTMS/ ; `argumentation_lib` reside dans le dossier parent.
 // Ajouter au chemin du CPython embarque le premier dossier parent qui porte argumentation_lib/__init__.py.
+// Si aucun parent ne le porte, l'import qui suit echoue de lui-meme, de facon lisible.
 if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""json"")is not null)
     PythonEngine.BeginAllowThreads();
 using (Py.GIL())
@@ -34808,13 +34809,11 @@ for _ in range(8):
         sys.path.insert(0, str(dossier))
         break
     dossier = dossier.parent
-else:
-    raise RuntimeError(""argumentation_lib/ introuvable depuis %r"" % Path.cwd())
 """""");
     using var package = Py.Import(""argumentation_lib"");
     using var version = package.GetAttr(""__version__"");
     Console.WriteLine($""argumentation_lib {version.As<string>()} via Python.NET 3.1.0, .NET {Environment.Version}."");
-}",,,,,,,,f003cc308054ccec,,,,,,,,,,,,,,,
+}",,,,,,,,3a3deaea166fccf1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-pont,markdown,fr,7c989581ea325d87,"**Lecture du résultat.** Le résumé d’installation du paquet et la ligne de confirmation montrent que le pont Python.NET est opérationnel : `argumentation_lib` s’importe depuis C#, ce qui servira en fin de carnet à verser les croyances du JTMS dans l’état partagé Python.",,,,,,,,7c989581ea325d87,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,9df51ae453d3,markdown,fr,ce4b4e42081ec4b7,"## 1. Déterminer si une justification est active
 
@@ -43966,8 +43965,9 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 La cascade ci-dessus répond à « que se passe-t-il **une fois** la prémisse retirée ? ». Un analyste pose souvent la question **avant** de retirer quoi que ce soit : *si cette prémisse tombait, quelles conclusions perdraient leur seule justification ?* C'est un **contrefactuel** — la question posée sur une copie du réseau, le réseau lui-même restant intact.
 
 Le module `argumentation_lib._jtms_counterfactual` (adaptation locale déclarée du tronc EPITA-IS) répond à cette question sur tout réseau qui expose la surface du moteur de ce carnet : `beliefs`, `justifications`, `label()`, `retract()`.",,,,,,,,03f62fb7ec1c41fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,e381403e,code,fr,1adcba861f11a52f,"# Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,e381403e,code,fr,0cc6fb5ce7ca1a01,"# Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
 # Le carnet vit dans Argumentation-06-JTMS/ ; argumentation_lib reside a la racine de la serie.
+# Si aucun parent ne le porte, l'import qui suit echoue de lui-meme, de facon lisible.
 import sys
 from pathlib import Path
 
@@ -43977,8 +43977,6 @@ for _ in range(8):
         if str(_candidat) not in sys.path:
             sys.path.insert(0, str(_candidat))
         break
-    if len(_candidat.parts) <= 1:
-        raise RuntimeError(""argumentation_lib/ introuvable depuis %r"" % Path.cwd())
     _candidat = _candidat.parent
 
 from argumentation_lib._jtms_counterfactual import (
@@ -44012,7 +44010,7 @@ seul = JTMS()
 seul.add_premise(""A"")
 seul.add_justification(""B"", in_list=[""A""])
 unique, _, _ = counterfactual_withdrawals(seul, text_of=textes.get)
-print(""\nReseau a deux croyances :"", counterfactual_sentence(unique[0]))",,,,,,,,1adcba861f11a52f,,,,,,,,,,,,,,,
+print(""\nReseau a deux croyances :"", counterfactual_sentence(unique[0]))",,,,,,,,0cc6fb5ce7ca1a01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,560438b8,markdown,fr,716dfbd4d13c0a7d,"### Lecture du résultat
 
 - **Deux prémisses sont interrogées** : `A` et `B`, les deux croyances qui soutiennent une règle. `D` ne soutient rien : elle n'a aucune question à laquelle répondre, et elle ne figure jamais parmi les chutes.
