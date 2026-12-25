@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: f5e8ad5ab44c2e09e32e7d9f7a905e3bbd3013ed
+csharp_sha: 2fdecca8a46aedba97f45dd6be53489377fd2c20
+content_python_sha: 4351100a5acba6dd8ad399dec8f349146f47694c3b6ac849f0f23ccf72df499a
+content_csharp_sha: d49046f7fcfc6ab1f14154669a675de84b7cc960f5f73f45a701c3ab41baeab2
+rust_sha: 324326961c272887e553669232111e0815ffaeed
+content_rust_sha: b890abb51eb8e2455a13c81cc74332391fee587be0d47e293b1382fb736c44d1
+reason: 'PR #34509 (#33472 lot 2) : phrases de transition et numerotation continue
+  des exercices cotes Python et Rust ; commentaires de code Rust des cellules 29,
+  39, 41 et 43 alignes sur les titres. Cote C# inchange. Aucun calcul modifie : les
+  sorties sont les memes, le mecanisme et le bridge_verdict sont inchanges.'
+audit_kind: manual

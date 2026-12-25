@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 MODULE_PATH = (
-    Path(__file__).resolve().parents[1] / "emit_learning_requirements.py"
+    Path(__file__).resolve().parents[1] / "curriculum" / "emit_learning_requirements.py"
 )
 SPEC = importlib.util.spec_from_file_location("emit_learning_requirements", MODULE_PATH)
 assert SPEC and SPEC.loader

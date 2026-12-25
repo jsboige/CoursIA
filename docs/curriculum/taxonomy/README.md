@@ -1,6 +1,6 @@
 # Taxonomie pédagogique
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Cette taxonomie matérialise le nœud de série et les carnets de Compression, jumeaux C# compris (le carnet compagnon Lean reste dans sa sous-série distincte). Les carnets Python et leurs jumeaux C# n'ont pas de sous-série dans le catalogue. Elle part des concepts nommés dans les cellules de titre et d'exposé ; chaque rattachement pointe vers le chemin du carnet et son identifiant de cellule. Les UUID des concepts sont opaques et ne changent pas lorsque leurs chemins taxonomiques évoluent. La tranche pilote en déclarait sept ; la couverture de la série entière est décrite dans « Série Compression — tranche 4 ».
 
@@ -34,7 +34,7 @@ Trois règles ont guidé la densification. **Les 18 concepts du pilote sont inta
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py --density --json
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
   concepts --notebook MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb
 ```
 
@@ -241,8 +241,8 @@ L'export porte chaque pont :
 `query_curriculum.py` lit ces liens dans l'export réuni :
 
 ```bash
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
   concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb
 ```
 

@@ -44,6 +44,7 @@ import json
 import posixpath
 import re
 from datetime import date
+from typing import Any, Mapping, NamedTuple
 
 
 # Artefacts regeneres par l'automatisation au merge : une PR de renommage les
@@ -122,183 +123,141 @@ NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
 
 
 # Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur
-# move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement
+# move_subtree.py (EXCLUDED_PREFIXES + registre `excluded_files`, mesure du deplacement
 # de Physique, #28764) : des fixtures de test figes et l'organe + son test,
 # qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
 # consommateurs vivants -- les exposer bloquerait tout deplacement.
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_PREFIXES = (
+    "scripts/tests/fixtures/",
+    # Le DOSSIER des registres de cette garde (#34505) : un registre
+    # d'exemptions cite par construction des chemins RETIRES (c'est son
+    # objet) ; le signaler comme un consommateur vivant bloquerait tout
+    # deplacement. Meme classe que `rename-ledger.d/` (cf. la regle de
+    # ci-dessus) : on ne reecrit pas l'historique pour apaiser un linter,
+    # on declare qu'un registre n'est pas un consommateur.
+    #
+    # Exemption par PREFIXE et non par chemin exact : chaque fichier du
+    # dossier porte ses propres exemptions, et les inscrire une a une
+    # recreerait le point de conflit que le dossier supprime (deux PR de
+    # renommage editant le meme registre). Mesure du 2026-12-24 : le
+    # renommage temoin de `scripts/notebook_tools/tests/test_rename_notebooks.py`
+    # drape 5 consommateurs sur `main` et 6 sur la branche (le fichier de
+    # registre en sus) ; apres l'exemption, la branche drape les MEMES 5.
+    "scripts/ci/extraction_orphans.d/",
+)
 
 
-EXCLUDED_FILES = frozenset({
-    "scripts/notebook_tools/move_subtree.py",
-    "scripts/notebook_tools/tests/test_move_subtree.py",
-    # Le test de l'outil de renommage, et lui seul (l'outil reste un
-    # consommateur vivant) : ses fixtures ecrivent, dans un depot temporaire,
-    # des carnets qui n'ont jamais existe dans le depot (D2, #24807), par ex.
-    # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
-    # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
-    "scripts/notebook_tools/tests/test_rename_notebooks.py",
-    # Le docstring d'un test qui cite, comme mesure HISTORIQUE datee
-    # (2026-08-31), un chemin que le renommage SemanticKernel (#31806, PR
-    # #32265) deplace : `Créateur de mail personnalisé.ipynb` en forme `tail`.
-    # La citation est la preuve du test (48 orphelins -> 47), pas un lien
-    # vivant : meme classe que `test_rename_notebooks.py` ci-dessus.
-    "scripts/notebook_tools/tests/test_pedagogy_density_orphans.py",
-    # Script one-shot ARCHIVE (son en-tete dit `main()` abandonne), pas un
-    # consommateur vivant : il nomme `10_LocalLlama.ipynb`, renomme par la
-    # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
-    # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
-    "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
-    # Deux TRACES d'une passe du prouveur du 2026-12-02 : le journal et le
-    # resultat JSON nomment le lac et le module tels qu'ils etaient ce jour-la.
-    # Les reecrire apres le deplacement du lac (#24183) fausserait la mesure.
-    # Chemins exacts : une trace future reste un consommateur vivant.
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_panel_local.log",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_result.json",
-    # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
-    # et le plan de reallocation) : le registre d'exemptions de cette garde,
-    # dont les commentaires nomment les chemins des faux positifs MESURES (la
-    # citation y est la preuve, pas un lien), et la baseline des citations
-    # tolerees, qui enumere par construction des cibles NON RESOLUES (un
-    # jeton casse fige n'est pas un lien vivant). Les signaler ferait porter a
-    # tout deplacement le poids des chemins cites par la garde elle-meme.
-    # Faux positif mesure sur #31902 (forme `tail`, 2 constats).
-    "scripts/ci/extraction_orphans_coverage.py",
-    "scripts/tests/baseline_cited_paths.json",
-    # Geste C de #17417 (22/12) : l'eclatement du hub DataScienceWithAgents
-    # retire a l'outil de migration Phase 2 (`migrate_dsa_mlpython.py`) les
-    # chapitres qu'il decrivait dans NOTEBOOK_MAP. Cette table est un PLAN de
-    # reallocation (« ancien chemin relatif au hub -> destination ») : sa cle
-    # est PAR DEFINITION le chemin source du hub, comme le plan de
-    # REALLOCATION_PLANS. Reecrire ses cles vers les destinations du geste C
-    # ferait mentir le plan sur ce qu'il ordonne d'executer. Meme classe que
-    # move_subtree.py et son test (un organe et son temoin qui nomment un
-    # sous-arbre source) ; le test construit ses plans avec un git simule
-    # (_fake_git) sur ces memes sources. Faux positif mesure sur le geste C :
-    # 20 constats forme `tail` (migrate_dsa_mlpython.py) + 2 (son test).
-    "scripts/notebook_tools/migrate_dsa_mlpython.py",
-    "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
-})
-
-
-# MENTIONS GENERIQUES d'une queue partagee, constatees une a une (mesure
-# #17417, deplacement de SymbolicAI/SymbolicLearning : 25 constats sur 24
-# fichiers, plus le fichier de temoins de la regle). La queue `readme/MANIFEST.md`
-# (ou `_archive/README.md`) est portee par plusieurs fichiers de l'arbre ; ces
-# consommateurs la citent SANS designer le fichier deplace : glob
-# `**/assets/readme/MANIFEST.md`, etiquette d'un lien dont la CIBLE resout,
-# commentaire ou exemple de doc et de test, MANIFEST d'une serie voisine,
-# script d'archive, rapport d'audit. Aucune edition honnete ne les fait resoudre.
+# Les trois REGISTRES d'exemptions ne sont PLUS des litteraux de ce module
+# (#34505) : ils vivent dans le dossier `scripts/ci/extraction_orphans.d/`, un
+# fichier par PR ou par serie, chaque entree portant sa raison. Deux PR de
+# renommage qui ajoutent chacune une exemption ne se bloquent plus sur le
+# meme fichier. L'organe charge le dossier (cf.
+# `scripts/ci/extraction_orphans_data.py`) et passe les registres a ce module,
+# qui reste PUR : il ne lit aucun fichier, comme il ne lit pas l'horloge.
 #
-# CLE = le consommateur ; VALEUR = par FORME d'aiguille, les JETONS EXACTS
-# (aiguille etendue vers la gauche sur les caracteres de chemin). Seul le
-# jeton inscrit est neutralise : le fichier reste un consommateur VIVANT, et
-# un chemin plus long qui porte la queue -- un lien complet vers la cible
-# retiree -- reste signale (temoins mixtes :
-# scripts/tests/test_extraction_orphans_mentions.py).
-#
-# Revue #32518 : une premiere version classait ces fichiers entiers comme des
-# registres d'historique, `MyIA.AI.Notebooks/README.md` compris, et les
-# retirait des consommateurs AVANT la recherche des occurrences.
-#
-# Deux formes, et deux seulement : `tail` (la queue partagee) et, pour un
-# seul test a arbre synthetique dont les carnets jouets empruntent des noms
-# reels, `basename` (cible de lien dans une chaine, jamais un fichier du
-# depot). `path` et `relpath` ne s'y inscrivent jamais : un chemin complet qui
-# ne resout pas est un orphelin. Chaque jeton doit rester PRESENT dans son
-# fichier (un temoin le relit) : une mention qui disparait desarme son entree.
-GENERIC_MENTIONS: dict[str, dict[str, tuple[str, ...]]] = {
-    ".github/workflows/manifest-description-visuelle-gate.yml": {
-        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
-    "MyIA.AI.Notebooks/GenAI/Video/assets/readme/MANIFEST.md": {
-        "tail": ("01-Foundation/assets/readme/MANIFEST.md",)},
-    "MyIA.AI.Notebooks/Probas/assets/readme/MANIFEST.md": {
-        "tail": ("DecisionTheory/DecPyMC/assets/readme/MANIFEST.md",)},
-    "MyIA.AI.Notebooks/README.md": {
-        "tail": ("SocialChoice/assets/readme/MANIFEST.md",
-                 "ICT-Series/assets/readme/MANIFEST.md")},
-    "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/assets/readme/MANIFEST.md": {
-        "tail": ("Part1-Foundations/assets/readme/MANIFEST.md",)},
-    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/README.md": {
-        "tail": ("_archive/README.md",)},
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6003.md": {
-        "tail": ("assets/readme/MANIFEST.md",
-                 "GenAI/Image/03-Orchestration/assets/readme/MANIFEST.md")},
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6008.md": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6014.md": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    "docs/audit/workflow-path-filters/latest.json": {
-        "tail": ("/assets/readme/MANIFEST.md",)},
-    "docs/ict/ict14-freenergy-note-de-conception.md": {
-        "tail": ("ICT-Series/assets/readme/MANIFEST.md",)},
-    "scripts/ci/check_extraction_orphans.py": {
-        "tail": ("d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md",
-                 "readme/MANIFEST.md")},
-    "scripts/notebook_tools/README.md": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    # #31804 (PR #32085, renommage au canon de la serie GenAI/Texte) :
-    # `MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb`
-    # est le nom canonique. Le self-test du garde d'index duplique cite l'ANCIEN nom comme un
-    # carnet JOUET : le scenario epingle la FORME a index nu (`22`), forme que
-    # le nom canonique ne peut pas porter (l'INDEX_RE exige un chiffre en
-    # tete). La citation ne designe donc pas le fichier deplace -- elle est
-    # neutralisee au jeton exact, le fichier reste un consommateur vivant et
-    # les autres formes restent signalees.
-    "scripts/notebook_tools/check_duplicate_notebook_index.py": {
-        "tail": ("g/Texte/22_Evaluating_Generated_Text.ipynb",)},
-    # #17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement
-    # retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue
-    # `gateway/...` est aussi portee par des mentions generiques :
-    # - series-environment.md cite `gateway/requirements.txt` de SymbolicAI/SMT ;
-    # - naming_canon_exceptions.json cite GameTheory/gateway/README.md dans sa note.
-    "docs/reference/series-environment.md": {
-        "tail": ("gateway/requirements.txt",)},
-    "scripts/notebook_tools/naming_canon_exceptions.json": {
-        "tail": ("GameTheory/gateway/README.md",)},
-    "scripts/notebook_tools/_archive/c786_insert_lean_descvisuelle.py": {
-        "tail": ("C:/dev/CoursIA-2-c786/MyIA.AI.Notebooks/SymbolicAI/Lean/"
-                 "assets/readme/MANIFEST.md",)},
-    "scripts/notebook_tools/check_prose_quantitative_claims.py": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    "scripts/notebook_tools/detect_cjk_residue.py": {
-        "tail": ("GenAI/Image/02-Advanced/assets/readme/MANIFEST.md",)},
-    "scripts/notebook_tools/detect_manifest_field.py": {
-        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
-    "scripts/notebook_tools/detect_paragraph_length.py": {
-        "tail": ("assets/readme/MANIFEST.md",)},
-    "scripts/notebook_tools/tests/test_check_readme_series_form.py": {
-        "tail": ("MyIA.AI.Notebooks/Other/my_archive/README.md",)},
-    "scripts/notebook_tools/tests/test_detect_manifest_field.py": {
-        "tail": ("assets/readme/MANIFEST.md", "/assets/readme/MANIFEST.md")},
-    "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py": {
-        "basename": ("SL-01-LogicalLearning-Python.ipynb",
-                     "SL-02-KnowledgeBasedLearning-Python.ipynb")},
-    "scripts/tests/test_check_extraction_orphans.py": {
-        "tail": ("readme/MANIFEST.md", "d3/readme/MANIFEST.md")},
-    "scripts/tests/test_extraction_orphans_coverage.py": {
-        "tail": ("d1/readme/MANIFEST.md", "d2/readme/MANIFEST.md",
-                 "readme/MANIFEST.md")},
-    # Le fichier de temoins de la regle : ses fixtures citent la queue.
-    "scripts/tests/test_extraction_orphans_mentions.py": {
-        "tail": ("/assets/readme/MANIFEST.md", "assets/readme/MANIFEST.md")},
-    # Citation mot pour mot de la review de #13935 : elle garde l'ancien nom.
-    "scripts/tests/test_check_unaddressed_nits.py": {
-        "tail": ("_research/e2e_quant_validation.ipynb",)},
-}
+# - `excluded_files` : les CHEMINS EXACTS qui ne sont pas des consommateurs
+#   vivants (fixtures figes, l'organe et son test, un script archive, des
+#   traces datees, le registre d'exemptions de cette garde et la baseline des
+#   citations tolerees) ;
+# - `generic_mentions` : par consommateur, par FORME d'aiguille, les JETONS
+#   EXACTS d'une MENTION GENERIQUE d'une queue partagee -- le fichier reste un
+#   consommateur VIVANT, seule l'occurrence inscrite est neutralisee ;
+# - `reallocation_plans` : les CHEMINS EXACTS des registres d'historique
+#   (plan de reallocation, rapport d'audit gele).
+REGISTRY_KEYS = ("excluded_files", "generic_mentions", "reallocation_plans")
+
+# Les formes d'aiguille que l'organe sait chercher : une entree de registre
+# qui porte une autre forme ne neutraliserait jamais rien -- elle serait
+# silencieuse, ce que le chargement refuse.
+REGISTRY_FORMS = ("path", "relpath", "tail", "basename")
 
 
-def neutralised_mentions(consumer: str, form: str) -> frozenset[str]:
+class Registries(NamedTuple):
+    """Les trois REGISTRES d'exemptions, passes au module pur par l'organe.
+
+    `excluded_files` et `reallocation_plans` sont des ensembles de chemins
+    EXACTS ; `generic_mentions` associe un consommateur, une FORME d'aiguille
+    et les JETONS EXACTS neutralises pour cette forme.
+    """
+
+    excluded_files: frozenset[str]
+    generic_mentions: dict[str, dict[str, tuple[str, ...]]]
+    reallocation_plans: frozenset[str]
+
+
+def _required_str(name: str, entry: object, field: str) -> str:
+    """Champ texte non vide d'une entree de registre ; `ValueError` sinon."""
+    if not isinstance(entry, dict):
+        raise ValueError(f"{name} : entree attendue (objet), "
+                         f"obtenu {type(entry).__name__}")
+    value = entry.get(field)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} : champ {field!r} absent ou vide")
+    return value
+
+
+def registries_from_documents(documents: Mapping[str, Any]) -> Registries:
+    """Construit les REGISTRES depuis des documents JSON deja PARSES.
+
+    Le module pur ne LIT aucun fichier : il recoit les documents (doubles
+    json, un par fichier du dossier) et rend les trois registres. Un document
+    mal forme est refuse par une `ValueError` qui NOMME le fichier fautif --
+    l'organe la transforme en panne d'instrument (rc=2), jamais en silence.
+
+    Chaque entree porte une raison NON VIDE : une exemption sans motif
+    n'est pas une exemption, c'est une exemption fantome.
+    """
+    excluded: set[str] = set()
+    generic: dict[str, dict[str, tuple[str, ...]]] = {}
+    plans: set[str] = set()
+    for name, document in sorted(documents.items()):
+        if not isinstance(document, dict):
+            raise ValueError(f"{name} : document JSON attendu (objet), "
+                             f"obtenu {type(document).__name__}")
+        for key in REGISTRY_KEYS:
+            if key not in document:
+                raise ValueError(f"{name} : cle absente {key!r}")
+            if not isinstance(document[key], list):
+                raise ValueError(f"{name} : {key!r} doit etre une liste")
+        for entry in document["excluded_files"]:
+            path = _required_str(name, entry, "path")
+            _required_str(name, entry, "reason")
+            if path in excluded:
+                raise ValueError(f"{name} : {path!r} deja inscrit")
+            excluded.add(path)
+        for entry in document["generic_mentions"]:
+            consumer = _required_str(name, entry, "consumer")
+            form = _required_str(name, entry, "form")
+            _required_str(name, entry, "reason")
+            if form not in REGISTRY_FORMS:
+                raise ValueError(f"{name} : forme inconnue {form!r} "
+                                 f"pour {consumer!r}")
+            tokens = entry.get("tokens")
+            if (not isinstance(tokens, list)
+                    or not all(isinstance(t, str) and t for t in tokens)):
+                raise ValueError(f"{name} : jetons illisibles pour {consumer!r}")
+            if form in generic.get(consumer, {}):
+                raise ValueError(f"{name} : {consumer!r} ({form!r}) deja inscrit")
+            generic.setdefault(consumer, {})[form] = tuple(tokens)
+        for entry in document["reallocation_plans"]:
+            path = _required_str(name, entry, "path")
+            _required_str(name, entry, "reason")
+            if path in plans:
+                raise ValueError(f"{name} : {path!r} deja inscrit")
+            plans.add(path)
+    return Registries(frozenset(excluded), generic, frozenset(plans))
+
+
+def neutralised_mentions(consumer: str, form: str,
+                          registries: Registries) -> frozenset[str]:
     """Jetons de `form`, dans `consumer`, constates comme mentions GENERIQUES.
 
     Une mention generique cite une queue partagee sans designer le fichier
-    deplace (motifs dans GENERIC_MENTIONS). L'organe ne la passe a
-    `occurrence_uncovered` que pour la forme concernee : un jeton inscrit pour
-    `tail` ne neutralise ni `path`, ni `relpath`, ni `basename`.
+    deplace (motifs dans le registre `generic_mentions`). L'organe ne la
+    passe a `occurrence_uncovered` que pour la forme concernee : un jeton
+    inscrit pour `tail` ne neutralise ni `path`, ni `relpath`, ni `basename`.
     """
-    return frozenset(GENERIC_MENTIONS.get(consumer, {}).get(form, ()))
+    return frozenset(registries.generic_mentions.get(consumer, {}).get(form, ()))
 
 
 # Deux REFERENCES D'HISTORIQUE mesurees sur la tete 3325c6e87c de #33709
@@ -372,7 +331,7 @@ def strip_historical_values(consumer: str, blob: str) -> str:
 # pas lever honnetement :
 #
 # - le PLAN DE REALLOCATION (livrable de la PR 1 de #29533 ; chemin exact,
-#   voir REALLOCATION_PLANS)
+#   voir le registre `reallocation_plans`)
 #   est une table « ancien chemin, destination, motif ». Sa premiere colonne
 #   est PAR DEFINITION l'ancien chemin : la reecrire vers la destination ferait
 #   mentir le plan sur ce qu'il ordonne d'executer -- c'est le rename-ledger
@@ -394,17 +353,6 @@ def strip_historical_values(consumer: str, blob: str) -> str:
 # - la date d'un artefact de resultat doit etre une date de CALENDRIER valide
 #   et pas dans le futur : `x_2026-13-99.json` n'est pas une mesure d'un jour
 #   donne.
-REALLOCATION_PLANS = frozenset({
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
-    "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
-    # Rapport d'audit GELE de la tranche 4 du canon GenAI (#32085) : il cite
-    # deux carnets deplaces par la tranche (`03d_JEPA`, `13_Agentic`). Meme
-    # classe que le rapport ci-dessus -- chemin exact, on ne reecrit pas un
-    # document date pour apaiser un linter.
-    "docs/transients/2026-12-07-18220-couverture-independante.md",
-})
-
-
 DATED_RESULTS_PREFIX = "scripts/results/"
 
 
@@ -509,7 +457,8 @@ def is_dated_results_artifact(path: str, today: date) -> bool:
     return day <= today
 
 
-def is_historical_record(path: str, today: date) -> bool:
+def is_historical_record(path: str, today: date,
+                         registries: Registries) -> bool:
     """Vrai pour un registre d'HISTORIQUE, qui n'est pas un consommateur vivant.
 
     Un rename-ledger enregistre PAR DEFINITION les anciens chemins (c'est son
@@ -526,20 +475,20 @@ def is_historical_record(path: str, today: date) -> bool:
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus, ni, par chemin exact,
     le test de l'outil de renommage, le registre d'exemptions de cette garde
-    et la baseline des citations tolerees (motifs dans EXCLUDED_FILES).
+    et la baseline des citations tolerees (registre `excluded_files`).
 
     Un fichier porteur d'une MENTION GENERIQUE d'une queue partagee n'est
     PAS un registre : il reste un consommateur vivant, seule l'occurrence
     est neutralisee (cf. neutralised_mentions, revue #32518).
 
-    Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
+    Records nommes (registre `reallocation_plans`) et artefact de resultat date
     (cf. is_dated_results_artifact, qui recoit le jour courant -- injecte
     par l'organe, jamais lu ici). Voir les constantes et leur motif.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name or path.startswith("docs/reference/rename-ledger.d/"):
         return True
-    if path in REALLOCATION_PLANS:
+    if path in registries.reallocation_plans:
         return True
     if is_dated_results_artifact(path, today):
         return True
@@ -547,7 +496,7 @@ def is_historical_record(path: str, today: date) -> bool:
         return True
     if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
         return True
-    return path in EXCLUDED_FILES
+    return path in registries.excluded_files
 
 
 def notebook_living_text(blob: str) -> str:
@@ -706,7 +655,7 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
 
     neutralised (mentions generiques, revue #32518) : jetons de CETTE forme,
     dans CE consommateur, constates comme cites sans designer le fichier
-    deplace (cf. GENERIC_MENTIONS). Une occurrence non couverte dont le jeton
+    deplace (registre `generic_mentions`). Une occurrence non couverte dont le jeton
     y figure ne compte pas -- et lui seul : un jeton plus long qui porte la
     queue (un lien complet vers la cible retiree) n'y figure pas et reste
     signale. Le fichier n'est pas retire des consommateurs ; les autres
