@@ -333,7 +333,7 @@ Leçons transverses d'un audit de cinq stratégies QuantConnect mesurées cassé
 
 ### Optimiser les paramètres ne répare pas une hypothèse fausse
 
-- **Symptôme :** une stratégie reste à Sharpe négatif après plusieurs itérations, chacune changant fenêtres, seuils ou cadre.
+- **Symptôme :** une stratégie reste à Sharpe négatif après plusieurs itérations, chacune changeant fenêtres, seuils ou cadre.
 - **Cause :** l'hypothèse elle-même est fausse pour l'univers choisi. Exemple mesuré : `PairsTrading` et `ETF-Pairs-Researcher` testaient les trois mêmes paires d'ETF (GLD/SLV, TLT/IEF, EWA/EWC) ; 11 itérations cumulées, balayages de paramètres et changements de cadre confondus, aucune n'a tenu un Sharpe positif. La seule façon de réduire les pertes était de trader moins (seuils plus larges), ce qui supprime aussi la chance de gagner.
 - **Geste :** quand plusieurs itérations indépendantes échouent sur la même hypothèse, arrêter le balayage de paramètres ; changer d'approche (filtre de cointégration en temps réel, données horaires, paires sectorielles) ou classer la stratégie comme contre-exemple pédagogique.
 - **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08) ; état mesuré dans `MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/README.md`.
@@ -355,6 +355,6 @@ Leçons transverses d'un audit de cinq stratégies QuantConnect mesurées cassé
 ### Comparer à un témoin toujours investi : le coût des liquidités
 
 - **Symptôme :** la stratégie gagne plus souvent qu'elle ne perd et pourtant son rendement reste sous celui de l'indice.
-- **Cause :** elle n'est investie qu'une minorité du temps. Exemple mesuré : `TrendFilteredMeanReversion` (RSI(2) < 10 sur SPY) passait environ 85 % des séances en liquidités sur 2015-2026 ; le gain par opération est positif mais le calendrier vide coûte l'essentiel du rendement.
+- **Cause :** elle n'est investie qu'une minorité du temps. Exemple mesuré : `TrendFilteredMeanReversion` (RSI(2) < 10 sur SPY) passe environ 90 % du temps en liquidités sur la fenêtre QC mesurée 2015-01-01 → 2024-12-31 ; le gain par opération est positif mais le calendrier vide coûte l'essentiel du rendement.
 - **Geste :** comparer à un témoin toujours investi sur la même fenêtre ; une stratégie partiellement investie doit compter le coût d'opportunité des liquidités.
 - **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08) ; mesure QC et comparaison à SPY détenu en continu dans `TrendFilteredMeanReversion/README.md`.
