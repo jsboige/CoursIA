@@ -336,6 +336,66 @@ class TestSolutionLeak:
         ]
         assert scan_solution_leak(cells) == []
 
+    def test_sorry_theorem_inside_a_python_string_is_not_an_exercise(self):
+        """#34727, forme Lean-07 : un théorème à `sorry` dans une chaîne
+        Python est une DONNEE de prompt (le template qu'on envoie au LLM),
+        pas un placeholder d'exercice. La cellule n'est donc pas un
+        exercice, et les exemples few-shot qui la précèdent ne sont pas
+        une solution fuitee.
+
+        Les cellules sont celles de Lean-07 (cellules 27 et 28), recopiées."""
+        cells = [
+            _md("#### 3. Few-shot learning : Exemples similaires\n\n"
+                "```\n"
+                "Exemple 1:\n"
+                "theorem add_comm (a b : Nat) : a + b = b + a := by\n"
+                "  exact Nat.add_comm a b\n\n"
+                "Exemple 2:\n"
+                "theorem mul_comm (a b : Nat) : a * b = b * a := by\n"
+                "  exact Nat.mul_comm a b\n"
+                "```\n"),
+            _code('theorem = "theorem add_comm_example (a b : Nat) : a + b = b + a := by sorry"\n'
+                  "prompt = LeanProofPrompt.build_initial_prompt(theorem)\n"
+                  "print(prompt[:300] + \"...\")\n"
+                  "llm_response = \"\"\"Voici la preuve:\n"
+                  "```lean\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  exact Nat.add_comm a b\n"
+                  "```\n"
+                  "\"\"\"\n"
+                  "extracted = LeanProofPrompt.extract_lean_code(llm_response)\n"
+                  "print(f\"Code extrait: {extracted}\")\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_sorry_placeholder_after_a_python_string_is_still_seen(self):
+        """Le jumeau positif : le même couple (exemple few-shot, cellule de
+        code), mais le `sorry` est en position de code Lean -- la cellule
+        reste un exercice, l'exemple qui la précède reste une fuite."""
+        cells = [
+            _md("#### 3. Few-shot learning : Exemples similaires\n\n"
+                "```\n"
+                "Exemple 1:\n"
+                "theorem add_comm (a b : Nat) : a + b = b + a := by\n"
+                "  exact Nat.add_comm a b\n"
+                "```\n"),
+            _code('theorem = "theorem add_comm_example (a b : Nat) : a + b = b + a := by sorry"\n'
+                  "prompt = LeanProofPrompt.build_initial_prompt(theorem)\n"
+                  "print(prompt[:300] + \"...\")\n"
+                  "llm_response = \"\"\"Voici la preuve:\n"
+                  "```lean\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  exact Nat.add_comm a b\n"
+                  "```\n"
+                  "\"\"\"\n"
+                  "extracted = LeanProofPrompt.extract_lean_code(llm_response)\n"
+                  "print(f\"Code extrait: {extracted}\")\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
     def test_sorry_after_a_lean_block_comment_is_still_seen(self):
         """The counterpart: a real placeholder AFTER the closing of a Lean
         block comment still marks the cell as an exercise."""
