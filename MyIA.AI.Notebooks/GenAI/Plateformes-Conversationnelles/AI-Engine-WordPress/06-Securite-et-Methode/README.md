@@ -29,7 +29,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Auditer la conformité visuelle](auditer-la-conformite-visuelle.ipynb) | Écrire une charte graphique comme des données, puis montrer sur des pages publiques de l'instance qu'un test de structure — la page répond, son contenu principal n'est pas vide, un élément d'action existe — reste vert sur des pages au rendu cassé. Bâtir un détecteur par classe de défaut, sur le style que le navigateur calcule réellement, et croiser les sondes dans une matrice : quelle sonde voit quel défaut. | Intégrateur, testeur, relecteur de pages générées par un assistant | [Parcours QA — ce que l'API ne voit pas](../05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb) |
+| 1 | [Auditer la conformité visuelle](auditer-la-conformite-visuelle.ipynb) | Écrire une charte graphique comme des données, puis montrer sur des pages publiques de l'instance qu'un test de structure — la page répond, son contenu principal n'est pas vide, un élément d'action existe — reste vert sur des pages au rendu cassé. Bâtir un détecteur par classe de défaut, sur le style que le navigateur calcule réellement, et croiser les sondes dans une matrice : quelle sonde voit quel défaut. | Intégrateur, testeur, relecteur de pages générées par un assistant | [Parcours QA — ce que l'API ne voit pas](../05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) |
 
 La question du carnet n'est pas « ces pages sont-elles conformes ? » : leur conformité est connue d'avance. C'est la sonde qui est la variable, et la leçon tient en une phrase : un test de structure mesure le contenant, pas la conformité du rendu.
 

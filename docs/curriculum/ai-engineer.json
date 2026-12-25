@@ -146,7 +146,7 @@
       "description": "Detour QA : parcours Playwright sur AI Engine et Open WebUI. Tester une application conversationnelle n'est pas tester une API : le detour montre la methode d'audit d'une plateforme deploiee, viewport par viewport.",
       "branch": "plateformes-copilots",
       "notebooks": [
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/01-Decouverte-QA-OWUI.ipynb",
         "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb"
       ]

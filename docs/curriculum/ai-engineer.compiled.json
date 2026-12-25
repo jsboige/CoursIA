@@ -798,7 +798,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb",
           "title": "Parcours QA — ce que l'API ne voit pas",
           "duration_minutes": 30,
           "kernel": "Python 3",

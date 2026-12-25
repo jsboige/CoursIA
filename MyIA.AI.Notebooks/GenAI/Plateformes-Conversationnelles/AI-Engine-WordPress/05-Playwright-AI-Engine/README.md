@@ -20,7 +20,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Parcours QA — ce que l'API ne voit pas](00-Parcours-QA-AI-Engine.ipynb) | Suivre un indicateur témoin, `module_workspace`, sur un escalier où chaque palier ajoute un acteur : lire l'état par l'API ; l'écrire par l'API et obtenir une relecture concordante ; ouvrir une page de réglages dans un vrai navigateur sans rien toucher, et écouter ce qu'elle envoie ; relire ce que le serveur a gardé. Rejouer la manipulation, compter, puis dater les requêtes pour comprendre ce qui décide de l'issue. | Testeur, intégrateur, administrateur | [Auditer la conformité visuelle](../06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb) |
+| 1 | [Parcours QA — ce que l'API ne voit pas](AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) | Suivre un indicateur témoin, `module_workspace`, sur un escalier où chaque palier ajoute un acteur : lire l'état par l'API ; l'écrire par l'API et obtenir une relecture concordante ; ouvrir une page de réglages dans un vrai navigateur sans rien toucher, et écouter ce qu'elle envoie ; relire ce que le serveur a gardé. Rejouer la manipulation, compter, puis dater les requêtes pour comprendre ce qui décide de l'issue. | Testeur, intégrateur, administrateur | [Auditer la conformité visuelle](../06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb) |
 
 Les paliers du carnet, et ce que chacun établit :
 
@@ -60,7 +60,7 @@ Prérequis en plus : aucun au-delà de ceux du carnet ; la lecture gagne à avoi
 Depuis ce dossier, le carnet s'exécute en place par :
 
 ```bash
-python -m nbconvert --execute --to notebook --inplace 00-Parcours-QA-AI-Engine.ipynb
+python -m nbconvert --execute --to notebook --inplace AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb
 ```
 
 Le carnet pilote un vrai processus navigateur. Un noyau Jupyter tourne déjà dans une boucle asynchrone ; le pilotage est donc confié à un fil dédié par la fonction `en_arriere_plan()` de la cellule de configuration, qui rétablit le réglage d'origine en sortant.
@@ -76,7 +76,7 @@ Ce dossier vit dans un dépôt public. La cible est unique : l'instance jetable 
 git check-ignore -v ../instance-jetable/.env
 
 # aucune valeur sensible dans le notebook
-grep -nE "Bearer |password|localhost:80(8|9)[0-9]" 00-Parcours-QA-AI-Engine.ipynb
+grep -nE "Bearer |password|localhost:80(8|9)[0-9]" AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb
 ```
 
 ## Pour aller plus loin
