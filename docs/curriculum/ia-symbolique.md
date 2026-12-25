@@ -131,7 +131,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 56 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb) | BETA | Oui |
 | 57 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb) | BETA | Oui |
 | 58 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb) | BETA | Oui |
-| 59 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
+| 59 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
 | 60 | [Analyse rhétorique collaborative par agents IA —…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | BETA | Non |
 | 61 | [Interface de configuration et préparation du texte](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) | BETA | Oui |
 | 62 | [Restitution en 3 actes — scaffold déterministe,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) | BETA | Non |

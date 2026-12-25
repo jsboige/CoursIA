@@ -135,7 +135,7 @@ SMOKE_OK = entails_wet and not entails_not_wet
 # charger les classes Tweety sans JVM demarree -- le mode degrade reste interdit.
 print(f"""")
 print(f""SMOKE_OK = {SMOKE_OK} : socle formel operationnel pour les rungs suivants."")",,,,,,,,662c73c864c1768f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb,10fccb75,markdown,fr,23ea55af1076913e,"## 6. Recapitulatif de l'environnement
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb,10fccb75,markdown,fr,09d928bfd7409e30,"## 6. Recapitulatif de l'environnement
 
 | Composant | Rôle | Etat |
 |-----------|------|------|
@@ -150,11 +150,11 @@ L'environnement formel est **pret**. Les rungs suivants peuvent maintenant invoq
 - [1-informal](./Argumentation-02-Fallacies-Detection-Python.ipynb) : detection de sophismes (pur Python, n'a pas besoin de la JVM mais s'inscrit dans la même serie).
 - [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) : verifications PL / FOL / modale / Dung avec le vrai Tweety (reutilise ce socle).
 - [3-orchestration](./Argumentation-07-Orchestration-Python.ipynb) : deux paradigmes de composition.
-- [4-capstone](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) : capstone d'integration avec value-gates.
+- [4-capstone](./Argumentation-08-Capstone-Python.ipynb) : capstone d'integration avec value-gates.
 
 ### Le mode degrade est interdit
 
-Si un jour ce notebook echoue au smoke test (les classes Tweety sont introuvables via JPype, signe que la JVM ou les jars sont absents), **ne contournez pas** en simulant le solveur avec un LLM. La valeur pedagogique de la serie repose sur le fait que le formel est REEL. Reinstallez le JDK portable et les jars, puis re-executez ce notebook jusqu'a `SMOKE_OK = True`.",,,,,,,,23ea55af1076913e,,,,,,,,,,,,,,,
+Si un jour ce notebook echoue au smoke test (les classes Tweety sont introuvables via JPype, signe que la JVM ou les jars sont absents), **ne contournez pas** en simulant le solveur avec un LLM. La valeur pedagogique de la serie repose sur le fait que le formel est REEL. Reinstallez le JDK portable et les jars, puis re-executez ce notebook jusqu'a `SMOKE_OK = True`.",,,,,,,,09d928bfd7409e30,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb,b6607392,markdown,fr,0fa2eed0d5d751b7,"### Exercice (optionnel) : etendre le smoke test a la logique du premier ordre
 
 Le smoke test ci-dessus couvre la logique propositionnelle (PL). Etendez-le a un syllogisme en **logique du premier ordre (FOL)** avec le vrai `SimpleFolReasoner` : par exemple « Tous les oiseaux volent ; Tweety est un oiseau ; donc Tweety vole ». Reutilisez le pattern FOL du rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) (pre-declaration de signature obligatoire : `parser.setSignature(sig)`). Ajoutez un flag `FOL_SMOKE_OK` et verifiez qu'il vaut `True`.
@@ -1891,9 +1891,9 @@ Ce rung a **distille les deux paradigmes d'orchestration** de la production EPIT
 ***
 
 > Carnet issu de l'EPIC #2137.",,,,,,,,8793de353585486d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,b12f518a,markdown,fr,b4e960cf282eb3fb,"# Capstone d'intégration (baseline 0-shot vs pipeline)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,b12f518a,markdown,fr,cdcc17225e2704ea,"# Capstone d'intégration (baseline 0-shot vs pipeline)
 
-**Navigation** : [<< 3-orchestration](../Argumentation-07-Orchestration-Python.ipynb) | [README](../README.md) | [UI_configuration >>](./Argumentation-08c-UI-Configuration-Python.ipynb)
+**Navigation** : [<< 3-orchestration](./Argumentation-07-Orchestration-Python.ipynb) | [README](./README.md) | [UI_configuration >>](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb)
 
 | Champ | Valeur |
 |-------|--------|
@@ -1914,13 +1914,13 @@ A la fin de ce notebook, vous saurez :
 
 ### Prérequis
 
-- Rung [1-informal](../Argumentation-02-Fallacies-Detection-Python.ipynb) (detection de sophismes) et [3-orchestration](../Argumentation-07-Orchestration-Python.ipynb) (composition de phases).
+- Rung [1-informal](./Argumentation-02-Fallacies-Detection-Python.ipynb) (detection de sophismes) et [3-orchestration](./Argumentation-07-Orchestration-Python.ipynb) (composition de phases).
 - Python intermediaire (dict, regex, décomposition en phrases).
 
 > **Note anti-theatre** : ce capstone distille deux concepts REELS de la production EPITA — les `ConvergentVerdict` (Track DD #637, `agents/core/synthesis/deep_synthesis_models.py`) et les value-gates VG-1..VG-4 (FB-18, `validate_value_gates` dans `agents/core/synthesis/deep_synthesis_agent.py`). La logique déterministe des gates est reproduite fidelement (comptage de citations, mots, paragraphes). En production, la *prose* de synthese est generee par un LLM via `semantic_kernel` ; ici elle est produite deterministiquement pour rester executable sans LLM ni sous-module.
 
-> **Note confidentialite** : le texte analyse est **entièrement synthetique** et neutre (comite abstrait, pas d'entité réelle). Aucun corpus EPITA n'est utilise. Le dépôt est public.",,,,,,,,b4e960cf282eb3fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,aa15fef6,markdown,fr,a2732a4233cfe087,"## 1. Introduction : pourquoi un capstone d'integration ?
+> **Note confidentialite** : le texte analyse est **entièrement synthetique** et neutre (comite abstrait, pas d'entité réelle). Aucun corpus EPITA n'est utilise. Le dépôt est public.",,,,,,,,cdcc17225e2704ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,aa15fef6,markdown,fr,a2732a4233cfe087,"## 1. Introduction : pourquoi un capstone d'integration ?
 
 Les rungs précédents ont construit des briques isolees : un detecteur de sophismes (rung 1), un solveur formel Tweety (rung 2), deux paradigmes d'orchestration (rung 3). Le capstone pose la question qui donne son sens a l'ensemble :
 
@@ -1936,11 +1936,11 @@ La réponse courte : la valeur d'un pipeline d'analyse argumentative ne se mesur
 - **Fait** : 3 lectures lexicales déterministes aux declencheurs disjoints sur un texte synthetique, calcul de convergence, 4 value-gates, comparaison baseline vs pipeline.
 - **Ne fait pas** : appel LLM (la prose de synthese est déterministe), solveur formel Tweety (rung 2 couvre cela), réseau d'agents `semantic_kernel` (rung 3 couvre l'orchestration).
 ",,,,,,,,a2732a4233cfe087,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,63e9b72d,markdown,fr,491c3f69b086b7d8,"## 2. Le texte synthetique de référence
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,63e9b72d,markdown,fr,491c3f69b086b7d8,"## 2. Le texte synthetique de référence
 
 Texte argumentatif neutre (comite abstrait, pas d'entité réelle) contenant plusieurs sophismes detectables : appel a l'autorite, attaque ad hominem, generalisation hative, appel a la peur, appel a la conformite. Il sert de **terrain commun** aux méthodes, a la baseline et au pipeline.
 ",,,,,,,,491c3f69b086b7d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,24f0af5d,code,fr,ec25ce56f6dc1614,"# Texte synthetique neutre (privacy : aucune entite reelle).
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,24f0af5d,code,fr,ec25ce56f6dc1614,"# Texte synthetique neutre (privacy : aucune entite reelle).
 TEXT = (
     ""Le comite affirme que le nouveau reglement est necessaire pour la securite. ""
     ""En effet, tout le monde sait que les reglements previennent les accidents. ""
@@ -1963,7 +1963,7 @@ print(f""{len(SENTENCES)} phrases :"")
 for i, s in enumerate(SENTENCES, 1):
     print(f""  S{i}: {s}"")
 ",,,,,,,,ec25ce56f6dc1614,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,585cca0c,markdown,fr,9a7db08824f75ef1,"## 3. Trois lectures lexicales du même texte
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,585cca0c,markdown,fr,9a7db08824f75ef1,"## 3. Trois lectures lexicales du même texte
 
 Chaque lecture produit une liste de *findings*, chacun rattache a l'index de la phrase concernee (`sentence_index`) et porte un `artifact_id`. Ce rattachement est la cle : c'est ce qui permet ensuite de détecter la **convergence** (plusieurs lectures sur la même phrase).
 
@@ -1975,7 +1975,7 @@ Les trois lectures sont **lexicales** : chacune cherche des chaînes dans le tex
 
 > **Propriété des declencheurs partages, arbitree ici.** `certaine` appartient a **M3** (marqueur de certitude), `tout le monde` a **M1** (generalisation hative), `forcement` a **M3**, `bonne` a **M2**, `tous les autres` a **M1** (conformite). Les listes précédentes portaient `certaine` dans les trois lectures a la fois et `tout le monde` dans deux : une phrase contenant un seul de ces mots obtenait une convergence de force 2 ou 3 **par construction**.
 ",,,,,,,,9a7db08824f75ef1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,24b738c5,code,fr,20fac0f49f23cd77,"# M1 : detecteur de sophismes par lexique (rung 1 style).
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,24b738c5,code,fr,20fac0f49f23cd77,"# M1 : detecteur de sophismes par lexique (rung 1 style).
 # Propriete des declencheurs (cf §3) : ceux partages avec M2/M3 ont ete retires,
 # pour qu'aucun mot ne serve deux lectures. Sont partis ""certaine"" et
 # ""forcement bonne"" -- ""certaine"" et ""forcement"" appartiennent a M3, ""bonne"" a M2.
@@ -2014,7 +2014,7 @@ print(f""M1 : {len(m1_results)} findings"")
 for f in m1_results:
     print(f""  S{f['sentence_index']+1} [{f['family']}] evidence='{f['evidence']}' ({f['artifact_id']})"")
 ",,,,,,,,20fac0f49f23cd77,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,630e174d,code,fr,45390dbe6c5cc821,"# M2 : analyse structurelle -- affirmation forte SANS connecteur de premisse.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,630e174d,code,fr,45390dbe6c5cc821,"# M2 : analyse structurelle -- affirmation forte SANS connecteur de premisse.
 # ""certaine"" a ete retire : le mot appartient a M3 (marqueur d'absolutisme),
 # le garder ici faisait converger M2 et M3 sur le meme declencheur (cf §3).
 CLAIM_WORDS = [""necessaire"", ""bonne"", ""urgent""]
@@ -2046,7 +2046,7 @@ print(f""M2 : {len(m2_results)} findings (affirmations sans premisse)"")
 for f in m2_results:
     print(f""  S{f['sentence_index']+1} assertion sur '{f['evidence']}' ({f['artifact_id']})"")
 ",,,,,,,,45390dbe6c5cc821,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,e45123b8,code,fr,560cf4a37af350e0,"# M3 : detecteur d'absolutisme (certitude exageree).
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,e45123b8,code,fr,560cf4a37af350e0,"# M3 : detecteur d'absolutisme (certitude exageree).
 # ""tout le monde"" appartient a M1 (generalisation hative) et ""tous les"" est une
 # sous-chaine de ""tous les autres"" (M1, conformite) : les deux ont ete retires,
 # sans quoi M1 et M3 se declenchaient ensemble sur le meme mot (cf §3).
@@ -2078,26 +2078,26 @@ print(f""M3 : {len(m3_results)} findings (marqueurs d'absolutisme)"")
 for f in m3_results:
     print(f""  S{f['sentence_index']+1} marqueur='{f['evidence']}' ({f['artifact_id']})"")
 ",,,,,,,,560cf4a37af350e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,f93b1f12,code,fr,c0dc3dae0447f110,"# Smoke test : les 3 methodes tournent et produisent des findings sur le MEME texte.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,f93b1f12,code,fr,c0dc3dae0447f110,"# Smoke test : les 3 methodes tournent et produisent des findings sur le MEME texte.
 METHODS = {""M1_keyword"": m1_results, ""M2_structural"": m2_results, ""M3_absolutism"": m3_results}
 total = sum(len(v) for v in METHODS.values())
 print(f""Total findings (3 methodes) : {total}"")
 for name, findings in METHODS.items():
     print(f""  {name}: {len(findings)}"")
 ",,,,,,,,c0dc3dae0447f110,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,1b0c6e85,markdown,fr,498066e33c10db9d,"### Interprétation : trois lectures lexicales, pas trois perspectives indépendantes
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,1b0c6e85,markdown,fr,498066e33c10db9d,"### Interprétation : trois lectures lexicales, pas trois perspectives indépendantes
 
 Chaque lecture regarde le texte sous un angle différent : lexicale (M1), structurelle (M2), stylistique (M3). Aucune n'est exhaustive. La question devient : **ou ces lectures se recoupent-elles ?** Ce recoupement est exactement ce que capture le `ConvergentVerdict`.
 
 Ce que le recoupement **ne** dit pas : il ne mesure pas l'indépendance des lectures. Deux lectures qui partageraient un declencheur signaleraient la même phrase deux fois pour le même mot — une convergence de forme, pas de fond. C'est pourquoi les declencheurs ont ete partitionnes en §3, et pourquoi la garde ci-dessus le verifie.
 ",,,,,,,,498066e33c10db9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,448ddfc7,markdown,fr,baa31ed512b82edb,"## 4. ConvergentVerdict : la convergence multi-lecture (Track DD #637)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,448ddfc7,markdown,fr,baa31ed512b82edb,"## 4. ConvergentVerdict : la convergence multi-lecture (Track DD #637)
 
 Un finding signale par **au moins 2 lectures distinctes** sur la même phrase devient un *verdict convergent* : sa confiance est haute parce que deux lectures distinctes l'ont signale. La `convergence_strength` = nombre de lectures distinctes qui convergent ; les verdicts sont tries par force decroissante (les plus convergents d'abord).
 
 > Distillation fidele de `ConvergentVerdict` (`agents/core/synthesis/deep_synthesis_models.py:111`). En production, la convergence s'opere sur des findings produits par des agents LLM, dont les instruments ne partagent pas de lexique ; ici sur trois lectures lexicales dont les declencheurs sont disjoints (§3). **La force 3 suppose donc trois declencheurs distincts dans trois lectures distinctes** — elle n'est plus atteignable par un seul mot.
 ",,,,,,,,baa31ed512b82edb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,f963734a,code,fr,cab297d6649278ad,"from collections import defaultdict
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,f963734a,code,fr,cab297d6649278ad,"from collections import defaultdict
 
 
 def compute_convergent_verdicts(methods_results):
@@ -2137,13 +2137,13 @@ for v in convergent_verdicts:
     print(f""  [{v['verdict_id']}] force={v['convergence_strength']} | {v['statement']}"")
     print(f""        phrase : \""{v['sentence']}\"""")
 ",,,,,,,,cab297d6649278ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,346aba37,markdown,fr,019bcbb7993997b2,"### Interprétation : ce que la force de convergence mesure — et ce qu'elle ne mesure pas
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,346aba37,markdown,fr,019bcbb7993997b2,"### Interprétation : ce que la force de convergence mesure — et ce qu'elle ne mesure pas
 
 Après partition des declencheurs (§3), une phrase n'atteint la force maximale que si **trois lectures différentes** se declenchent sur **trois mots différents**. Avant cette partition, `certaine` figurait dans les trois listes : toute phrase le contenant obtenait une force 3 **par construction**, sans qu'aucune lecture n'ajoute d'information. La force mesure donc un recoupement de lectures, pas le nombre de fois qu'un mot a ete compte.
 
 Les findings d'une seule lecture restent des hypotheses faibles, non elevees au rang de verdict.
 ",,,,,,,,019bcbb7993997b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,f8f763b9,markdown,fr,5d2cef04d06a1448,"## 5. Value-gates VG-1 a VG-4 (FB-18, `validate_value_gates`)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,f8f763b9,markdown,fr,5d2cef04d06a1448,"## 5. Value-gates VG-1 a VG-4 (FB-18, `validate_value_gates`)
 
 Les value-gates mesurent la qualité de la **synthese generee** (le rapport final). Elles distinguent une synthese *groundee* — qui cite explicitement les artefacts qu'elle invoque via des citations `[artifact:champ:id]` — d'un *boilerplate* (template vide). Reproduction fidele de la logique déterministe EPITA :
 
@@ -2154,7 +2154,7 @@ Les value-gates mesurent la qualité de la **synthese generee** (le rapport fina
 | **VG-3** no_boilerplate | synthese non vide ET >= 1 citation ET les 4 sections requises presentes | template sans contenu réel |
 | **VG-4** transversal_insight | >= 1 paragraphe cite >= 2 champs artefact DISTINCTS | enumeration sans vraie synthese cross-artefact |
 ",,,,,,,,5d2cef04d06a1448,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,ef88addf,code,fr,2c33efd9e83b694c,"import re
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,ef88addf,code,fr,2c33efd9e83b694c,"import re
 
 # Pattern de citation fidele a EPITA : [artifact:<champ>:<id>]
 CITATION_RE = re.compile(r""\[artifact:([a-z_]+):?(\d*)\]"")
@@ -2212,7 +2212,7 @@ for k in (""vg1_citation_density"", ""vg2_state_guard"", ""vg3_no_boilerplate"",
     print(f""  {k}: pass={_demo_vg[k]['pass']}"")
 print(f""  all_pass={_demo_vg['all_pass']} (VG-2 attendu ECHOUC : 2 < 3 champs)"")
 ",,,,,,,,2c33efd9e83b694c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,ecca414f,markdown,fr,262bf98d33f2065a,"## 6. Baseline 0-shot vs pipeline integral
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,ecca414f,markdown,fr,262bf98d33f2065a,"## 6. Baseline 0-shot vs pipeline integral
 
 C'est le coeur du capstone, et la question qu'il doit poser honnetement : **que gagne-t-on a orchestrer des instruments, par rapport a un seul appel au même modèle ?** (issue #18394, point 1.)
 
@@ -2223,7 +2223,7 @@ Deux syntheses sont generees pour le même texte :
 
 L'asymetrie a lire honnetement : la baseline écrit généralement mieux que le pipeline (c'est un LLM contre un gabarit), mais elle ne construit **aucun artefact** — ses citations eventuelles ne pointent rien de verifiable. Les value-gates mesurent la tracabilite, pas l'eloquence.
 ",,,,,,,,262bf98d33f2065a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,97289e58,code,fr,ebfc7e419c148751,"# Baseline 0-shot REELLE (issue #18394, point 1) : un seul appel au modele de
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,97289e58,code,fr,ebfc7e419c148751,"# Baseline 0-shot REELLE (issue #18394, point 1) : un seul appel au modele de
 # la serie, reponse conservee integralement, pas de repli silencieux.
 # ZEROSHOT_PROMPT vendore du tronc EPITA : scripts/run_capstone_c1.py,
 # commit ecfd9b9c31d299ad9e08ee0e7a726d436f4ebd8e (verbatim).
@@ -2271,7 +2271,7 @@ for k in (""vg1_citation_density"", ""vg2_state_guard"", ""vg3_no_boilerplate"",
     print(f""  {k}: pass={baseline_vg[k]['pass']}"")
 print(f""  all_pass={baseline_vg['all_pass']}"")
 ",,,,,,,,ebfc7e419c148751,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,7a54c9f3,code,fr,3deee8ca4bec8b0c,"def pipeline_synthesis(sentences, methods_results, verdicts):
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,7a54c9f3,code,fr,3deee8ca4bec8b0c,"def pipeline_synthesis(sentences, methods_results, verdicts):
     """"""Pipeline integral : synthese GROUNDEE qui cite les artefacts.'""""""
     # Extraction simple : chaque phrase est un candidat-argument.
     arguments = [{""id"": f""arg_{i+1}"", ""text"": s} for i, s in enumerate(sentences)]
@@ -2315,7 +2315,7 @@ for k in (""vg1_citation_density"", ""vg2_state_guard"", ""vg3_no_boilerplate"",
     print(f""  {k}: pass={pipeline_vg[k]['pass']}"")
 print(f""  all_pass={pipeline_vg['all_pass']}"")
 ",,,,,,,,3deee8ca4bec8b0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,cfb0a8ca,code,fr,6d490c3a29a5a480,"# Tableau comparatif baseline vs pipeline.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,cfb0a8ca,code,fr,6d490c3a29a5a480,"# Tableau comparatif baseline vs pipeline.
 print(f""{'Gate':<28} {'Baseline 0-shot':<18} {'Pipeline integral':<18}"")
 print(""-"" * 64)
 order = (""vg1_citation_density"", ""vg2_state_guard"", ""vg3_no_boilerplate"", ""vg4_transversal_insight"")
@@ -2336,7 +2336,7 @@ print()
 print(f""Cout : {LLM_CALL_COUNT} appel(s) LLM au total dans ce carnet ""
       f""(hors echantillon + 0-shot) ; pipeline lexical : 0 appel, ""
       f""3 lexiques ecrits a la main."")",,,,,,,,6d490c3a29a5a480,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,f068425e,markdown,fr,405685591a6dd022,"### Interprétation : la valeur se mesure au grounding
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,f068425e,markdown,fr,405685591a6dd022,"### Interprétation : la valeur se mesure au grounding
 
 La baseline n'est pas un epouvantail : c'est une **vraie sortie de modèle** (gpt-5.6-luna, ~14 600 caractères, finish=stop, ~3 800 tokens) — une analyse souvent plus lisible que celle du pipeline, qui identifie les sophismes du texte avec des justifications pertinentes. Et elle echoue quand même aux quatre gates :
 
@@ -2346,47 +2346,47 @@ La baseline n'est pas un epouvantail : c'est une **vraie sortie de modèle** (gp
 - **VG-4** : aucun paragraphe ne croise 2 champs distincts — pas de synthese transversale verifiable.
 
 La leçon en sort durcie : **une analyse eloquente n'est pas une analyse auditable**. Le pipeline lexical n'écrit pas mieux — mais chaque phrase de sa synthese pointe un artefact construit, verifiable et rejouable. C'est la que se paie l'orchestration : la baseline produit du texte, le pipeline produit une **chaîne de tracabilite**. Et la section 4bis a mesure l'autre face : la ou les trois lectures restent muettes, un seul appel agent lit le texte — chaque approche paye ce que l'autre ne sait pas faire (des appels LLM d'un cote, des entrees de lexique de l'autre).",,,,,,,,405685591a6dd022,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,2f1238b4,markdown,fr,48ea77528b85252a,"### Exercice 1 : ajouter une 5e value-gate (convergence floor)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,2f1238b4,markdown,fr,48ea77528b85252a,"### Exercice 1 : ajouter une 5e value-gate (convergence floor)
 
 Ajoutez **VG-5 convergence_floor** : `pass = au moins un ConvergentVerdict de force >= 2`. Integrez-la dans `validate_value_gates` (ou une fonction derivee) et executez-la sur la baseline (état sans verdicts) et le pipeline. Que conclure sur la capacity d'une baseline a ""passer"" cette gate ?
 ",,,,,,,,48ea77528b85252a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,8ee2b962,code,fr,2ad5ba0662bcd8f6,"# Exercice 1 -- a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,8ee2b962,code,fr,2ad5ba0662bcd8f6,"# Exercice 1 -- a completer
 # TODO etudiant : definir vg5_convergence_floor et l'evaluer sur baseline + pipeline.
 # Indice : la baseline n'a pas de verdicts ; le pipeline a `convergent_verdicts`.
 # Etape 1 : ecrire la fonction prenant (synthesis_md, populated_fields, verdicts).
 # Etape 2 : l'appliquer aux deux syntheses.
 pass
 print(""Exercice 1 a completer : definir vg5_convergence_floor et evaluer sur baseline + pipeline"")",,,,,,,,2ad5ba0662bcd8f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,ed5dd3d0,markdown,fr,7a0e403578e78a37,"### Exercice 2 : diagnostic des gates qui echouent
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,ed5dd3d0,markdown,fr,7a0e403578e78a37,"### Exercice 2 : diagnostic des gates qui echouent
 
 Ecrivez une fonction `diagnose_failures(vg_result)` qui retourne, pour chaque gate en échec, une **ligne de diagnostic** explicant pourquoi (ex. ""VG-1 : 0 citations pour 60 mots, seuil 1""). Testez-la sur la baseline.
 ",,,,,,,,7a0e403578e78a37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,47ee47db,code,fr,240551e1a9fad23b,"# Exercice 2 -- a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,47ee47db,code,fr,240551e1a9fad23b,"# Exercice 2 -- a completer
 # TODO etudiant : ecrire diagnose_failures(vg_result) -> List[str].
 # Indice : chaque gate porte dans vg_result les compteurs (citations, words, required_citations, fields...).
 # Etape 1 : iterer sur vg1..vg4.
 # Etape 2 : pour chaque gate not pass, formater un message utilisant ses compteurs.
 result = None  # TODO etudiant
 print(""Exercice 2 a completer : ecrire diagnose_failures(vg_result) -> List[str]"")",,,,,,,,240551e1a9fad23b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,5d53cfc4,markdown,fr,617ef6e8721bfe22,"### Exercice 3 : synthese adversariale (citation-stuffing)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,5d53cfc4,markdown,fr,617ef6e8721bfe22,"### Exercice 3 : synthese adversariale (citation-stuffing)
 
 Construisez une synthese **adversariale** qui tente de ""tromper"" les gates en bourrant des citations `[artifact:...]` **sans analyse réelle** (un seul champ artefact repete). Observez quelles gates passent et lesquelles echouent encore. Conclusion : pourquoi VG-4 (transversal insight) est-elle essentielle pour completer VG-1 ?
 ",,,,,,,,617ef6e8721bfe22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,3cc00a38,code,fr,99c3a3ec8ae03001,"# Exercice 3 -- a completer
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,3cc00a38,code,fr,99c3a3ec8ae03001,"# Exercice 3 -- a completer
 # TODO etudiant : construire adversarial_synth qui bourre des citations d'UN seul champ.
 # Indice : VG-1 compte les citations brutes, VG-4 exige >= 2 champs DISTINCTS par paragraphe.
 # Etape 1 : ecrire la synthese avec beaucoup de [artifact:arguments:N] mais jamais 2 champs differents.
 # Etape 2 : la soumettre a validate_value_gates et observer.
 pass
 print(""Exercice 3 a completer : construire adversarial_synth (citations d'un seul champ)"")",,,,,,,,99c3a3ec8ae03001,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,c77b64ab,markdown,fr,c06bc95251faec89,"## 7. Pont vers l'état partagé
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,c77b64ab,markdown,fr,c06bc95251faec89,"## 7. Pont vers l'état partagé
 
 Les verdicts convergents et les findings des trois méthodes alimentent le même **conteneur partagé** — l'objet `RhetoricalAnalysisState` du module `argumentation_lib` — que **tous les rungs** enrichissent. Le rung 1 y écrit ses détections informelles, le rung 2 y ajoute les verdicts formels de Tweety, le rung 3 y dépose le résultat de l'orchestration, et ce capstone y verse ses **verdicts convergents** : le signal le plus riche de la série.
 
 Cette section montre le geste d'intégration final : on mappe les findings canoniques du pipeline (sophismes de M1) et la force de convergence vers le conteneur partagé. C'est l'objet qu'une UI ou un rapport de production lirait pour combiner informel (rung 1), formel (rung 2), orchestration (rung 3) et convergence capstone (rung 4).
 
 > Le conteneur est **déterministe** (un dictionnaire typé sans logique LLM). Le remplir ne coûte aucun appel API : on réutilise les `convergent_verdicts` et les `m1_results` déjà calculés ci-dessus. En production, c'est ce même conteneur que `conversational_orchestrator.py` (Semantic Kernel) remplit via des agents LLM — la forme de l'objet est identique, seuls les producteurs changent.",,,,,,,,c06bc95251faec89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,73affc93,code,fr,861ca0f07ad2f45a,"# Pont vers l'etat partage : on verse les verdicts convergents du capstone
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,73affc93,code,fr,5897d171bbfe5b09,"# Pont vers l'etat partage : on verse les verdicts convergents du capstone
 # dans RhetoricalAnalysisState, le conteneur commun a tous les rungs. Rung 1 y
 # ecrit ses detections informelles, rung 2 y ajoute les verdicts formels de
 # Tweety, rung 3 y depose le resultat orchestre, et ce capstone (4) y verse
@@ -2394,24 +2394,12 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 # requis : on reutilise les sorties deja calculees ci-dessus.
 
 import logging
-import sys
-from pathlib import Path
 
-# Le carnet vit dans Argumentation-08-ExecutionRestitutionSurete/ ; le package
-# argumentation_lib reside a la racine de la serie. Rendre importable le premier
-# dossier parent qui porte argumentation_lib/__init__.py (modele 06c/08b). La shim
+# Le package argumentation_lib vit a cote du notebook ; il est importable
+# directement (le dossier du notebook est sur sys.path au runtime). La shim
 # resout ses ressources (data/, libs/) via _paths.py (__file__-relative, donc
-# cwd-independant).
-_candidat = Path.cwd().resolve()
-for _ in range(8):
-    if (_candidat / ""argumentation_lib"" / ""__init__.py"").is_file():
-        if str(_candidat) not in sys.path:
-            sys.path.insert(0, str(_candidat))
-        break
-    if len(_candidat.parts) <= 1:
-        raise RuntimeError(""argumentation_lib/ introuvable depuis %r"" % Path.cwd())
-    _candidat = _candidat.parent
-
+# cwd-independant). Aucun guard de path ni raise dans la cellule (regle C.1) :
+# la robustesse cwd est portee par la shim, comme aux rungs 1/2/3.
 from argumentation_lib import RhetoricalAnalysisState
 
 logging.getLogger(""RhetoricalAnalysisState"").setLevel(logging.WARNING)
@@ -2449,8 +2437,8 @@ print(f""arguments dans l etat : {snapshot['argument_count']}"")
 print(f""sophismes dans l etat : {snapshot['fallacy_count']}"")
 print(f""verdicts convergents   : {len(convergent_verdicts)} (force max {max((v['convergence_strength'] for v in convergent_verdicts), default=0)})"")
 print(f""texte brut (extrait)   : {snapshot['raw_text_snippet'][:60]}..."")
-print(""Ce conteneur combine informel (rung 1), formel (rung 2), orchestration (rung 3) et convergence (rung 4)."")",,,,,,,,861ca0f07ad2f45a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,bfe74e47,markdown,fr,cb665fb05fef424b,"## 8. Conclusion et recapitulatif
+print(""Ce conteneur combine informel (rung 1), formel (rung 2), orchestration (rung 3) et convergence (rung 4)."")",,,,,,,,5897d171bbfe5b09,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,bfe74e47,markdown,fr,3cab6e24f4a723f4,"## 8. Conclusion et recapitulatif
 
 Ce capstone ferme la série en montrant que l'intérêt d'un pipeline d'analyse argumentative **se mesure**, pas se se declame. Deux instruments EPITA rendent la mesure executable :
 
@@ -2475,13 +2463,13 @@ En production EPITA, la prose de synthese est generee par un LLM via `semantic_k
 
 ### Prochaines étapes
 
-- Le rung [0-init](../Argumentation-00-Setup-Tweety-Python.ipynb) couvre la configuration de l'environnement (JVM Tweety, fail-loud) pour qui veut brancher les vrais solveurs.
-- Pour aller plus loin sur la confiance multi-lecture : explorer les sémantiques de Dung dans le rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb) (acceptabilite graduee).
+- Le rung [0-init](./Argumentation-00-Setup-Tweety-Python.ipynb) couvre la configuration de l'environnement (JVM Tweety, fail-loud) pour qui veut brancher les vrais solveurs.
+- Pour aller plus loin sur la confiance multi-lecture : explorer les sémantiques de Dung dans le rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) (acceptabilite graduee).
 
 ***
 
 > Carnet issu de l'EPIC #2137.
-",,,,,,,,cb665fb05fef424b,,,,,,,,,,,,,,,
+",,,,,,,,3cab6e24f4a723f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,5b9ec6d8,markdown,fr,7afb6fc652e07d5f,"# Truth Maintenance System (JTMS) déterministe
 
 **Navigation** : [<< 4-capstone](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
@@ -8149,7 +8137,7 @@ Les imports se divisent en plusieurs catégories fonctionnelles :
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,114cc29b,markdown,fr,9ee08e3d52c03f3f,"## 2. Configuration, Constantes et Données Sources
 
 Définition des constantes (URLs des services, chemins des fichiers), chargement de la clé de chiffrement depuis `.env`, définition de la structure des sources prédéfinies (`EXTRACT_SOURCES`), et création du répertoire de cache.",,,,,,,,9ee08e3d52c03f3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,e0468acb118586b1,"# --- Chargement et Dérivation Clé de Chiffrement ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,b3c141a725050d19,"# --- Chargement et Dérivation Clé de Chiffrement ---
 load_dotenv(find_dotenv())
 PASSPHRASE_VAR_NAME = ""TEXT_CONFIG_PASSPHRASE""
 passphrase = os.getenv(PASSPHRASE_VAR_NAME)
@@ -8211,7 +8199,7 @@ CONFIG_FILE = _racine_serie / ""extract_sources.json.gz.enc""
 # --- Création Cache Dir ---
 try:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f""Cache répertoire assuré : {CACHE_DIR.relative_to(_racine_serie)}"")
+    print(f""Cache répertoire assuré : {CACHE_DIR.resolve()}"")
 except Exception as e:
     print(f""Erreur création répertoire cache {CACHE_DIR}: {e}"")
 
@@ -8268,7 +8256,7 @@ EXTRACT_SOURCES = [
 # Sera mise à jour par load_extract_definitions lors de l'appel à configure_analysis_task
 current_extract_definitions = []
 
-print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,e0468acb118586b1,,,,,,,,,,,,,,,
+print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,b3c141a725050d19,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,p0gm92tr7jp,markdown,fr,1f761d38f10dcadc,"### Analyse des résultats de configuration
 
 **Résultats observés** :
@@ -12582,7 +12570,7 @@ La trace montre aussi le **comportement d'échec honnête** de la stratégie : s
 
 A comparer au paradigme simule de la section 3 : sa règle de routage déterministe produit la même sequence pour les deux textes. C'est précisément ce que la sélection deleguee change. Exécutions LLM reelles : rejouer la cellule peut donner des traces legerement différentes (les decisions du PM sont stochastiques), mais le mécanisme -- deux contenus différents, deux routages différents -- ne depend pas d'un tirage.
 ",,,,,,,,69d895d661fd77c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-md,markdown,fr,7afe5dff85e35ded,"### Garde : les trois lectures ne partagent aucun declencheur
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-md,markdown,fr,7afe5dff85e35ded,"### Garde : les trois lectures ne partagent aucun declencheur
 
 La convergence ne vaut que si les lectures sont disjointes. Le test porte sur **deux** formes de partage, parce que l'egalite seule ne suffit pas :
 
@@ -12591,7 +12579,7 @@ La convergence ne vaut que si les lectures sont disjointes. Le test porte sur **
 
 Le partage **a l'interieur** d'une même lecture n'est pas fautif (M1 porte `tout le monde` et `tout le monde sait`) : il n'ajoute pas de lecture a la convergence.
 ",,,,,,,,7afe5dff85e35ded,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-code,code,fr,11483e538e000823,"# Garde de disjonction : les declencheurs des trois lectures doivent etre
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-code,code,fr,11483e538e000823,"# Garde de disjonction : les declencheurs des trois lectures doivent etre
 # distincts, a l'egalite ET par containment.
 LENS_TRIGGERS = {
     ""M1"": [kw for kws in FALLACY_KEYWORDS.values() for kw in kws],
@@ -12619,13 +12607,13 @@ assert not shared_contained, f""declencheur d'une lecture contenu dans une autre
 print()
 print(""OK : aucun declencheur n'est partage par deux lectures."")
 ",,,,,,,,11483e538e000823,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-lecture,markdown,fr,270b2898e24daf4c,"**Lecture du résultat.** Les trois `assert` passent : aucune chaîne n'appartient a deux lectures, et aucune n'est contenue dans une chaîne d'une autre lecture. La convergence mesure donc des lectures distinctes, et non le nombre de fois qu'un mot a ete compte.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,garde-declencheurs-lecture,markdown,fr,270b2898e24daf4c,"**Lecture du résultat.** Les trois `assert` passent : aucune chaîne n'appartient a deux lectures, et aucune n'est contenue dans une chaîne d'une autre lecture. La convergence mesure donc des lectures distinctes, et non le nombre de fois qu'un mot a ete compte.
 ",,,,,,,,270b2898e24daf4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-md,markdown,fr,250cabac692ca7a6,"## 4bis. Texte hors echantillon : ce que les trois lectures ne voient pas
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-md,markdown,fr,250cabac692ca7a6,"## 4bis. Texte hors echantillon : ce que les trois lectures ne voient pas
 
 Les lexiques ci-dessus ont ete constitues sur le texte de référence. Un texte **hors echantillon**, portant des sophismes qu'un lecteur humain identifie sans effort, mesure ce que la table laisse passer. Les trois lectures tournent sur le même instrument que ci-dessus : seules les phrases changent.
 ",,,,,,,,250cabac692ca7a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-code,code,fr,b2d231d345f9d78d,"# Texte hors echantillon : deux sophismes lisibles par un humain, aucun
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-code,code,fr,b2d231d345f9d78d,"# Texte hors echantillon : deux sophismes lisibles par un humain, aucun
 # declencheur des trois lectures -- l'assert le verifie plutot que de le supposer.
 TEXT_HORS_ECHANTILLON = (
     ""Notre solution est la meilleure du marche. ""
@@ -12656,7 +12644,7 @@ assert sum(len(f) for f in hors.values()) == 0, (
 print(""Aucune des trois lectures ne se declenche : appel a l'autorite sans"")
 print(""'directeur', superlatif sans 'bonne', totalite sans 'tous les'."")
 ",,,,,,,,b2d231d345f9d78d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-agent,code,fr,ddd4c56da24fe1e0,"# Producteur agentique sur le texte hors echantillon (issue #18394, point 3) :
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-agent,code,fr,fe168ae597127ff1,"# Producteur agentique sur le texte hors echantillon (issue #18394, point 3) :
 # la ou les trois lectures rendent 0 finding, un agent LLM lit le texte.
 # Un seul appel, comptabilise ; pas de repli silencieux si la cle manque.
 import os
@@ -12667,18 +12655,10 @@ from openai import OpenAI
 def _trouver_env_argumentanalysis(start: Path, max_up: int = 6) -> Path:
     """"""Localise ArgumentAnalysis/.env en remontant depuis start (pattern 08b-Executor).""""""
     marker = ""Argumentation-08-Capstone-Python.ipynb""
-    sous_dossier = ""Argumentation-08-ExecutionRestitutionSurete""
     candidate = start.resolve()
     for _ in range(max_up):
-        # Le carnet vit dans le sous-dossier 08 : la racine de serie (.env, libs/, data/) est son parent.
-        if (candidate / sous_dossier / marker).exists():
-            return candidate / "".env""
         if (candidate / marker).exists():
-            if candidate.parent.name == ""ArgumentAnalysis"":
-                return candidate.parent / "".env""
             return candidate / "".env""
-        if (candidate / ""ArgumentAnalysis"" / sous_dossier / marker).exists():
-            return candidate / ""ArgumentAnalysis"" / "".env""
         if (candidate / ""ArgumentAnalysis"" / marker).exists():
             return candidate / ""ArgumentAnalysis"" / "".env""
         if len(candidate.parts) > 1:
@@ -12734,8 +12714,9 @@ print()
 print(agent_findings_hors)
 print()
 _lignes = [l for l in agent_findings_hors.strip().splitlines() if l.strip()]
-print(f""Reponse agent : {len(_lignes)} lignes non vides, a confronter aux 0 finding des trois lectures."")",,,,,,,,ddd4c56da24fe1e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-lecture,markdown,fr,ecce4bcbcbd42c64,"**Lecture du résultat.** Les trois lectures rendent **0 finding** sur ce texte : aucune ne se declenche, et aucun verdict convergent n'en sort. Ce silence ne dit pas que le texte est sain — il dit que les declencheurs sont absents.
+print(f""Reponse agent : {len(_lignes)} lignes non vides, a confronter aux 0 finding des trois lectures."")
+",,,,,,,,fe168ae597127ff1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,hors-echantillon-lecture,markdown,fr,ecce4bcbcbd42c64,"**Lecture du résultat.** Les trois lectures rendent **0 finding** sur ce texte : aucune ne se declenche, et aucun verdict convergent n'en sort. Ce silence ne dit pas que le texte est sain — il dit que les declencheurs sont absents.
 
 C'est la limite structurelle d'une analyse par lexique : elle mesure la presence de **mots**, pas la presence de **sophismes**. Un appel a l'autorite sans le mot « directeur », un superlatif sans « bonne », une totalite sans « tous les » passent la table sans être vus, alors qu'un lecteur les identifie immediatement.
 
@@ -14623,19 +14604,19 @@ debat — le bus est le premier.
 
 > Carnet issu de l'EPIC #4960.
 ",,,,,,,,d8ce9e4a15e81df8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,81fb48cb,markdown,fr,6868580e71bf2245,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,81fb48cb,markdown,fr,6868580e71bf2245,"### Lecture du résultat
 
 M1 lit le texte par lexique : cinq sophismes détectés, chacun ancré sur un mot déclencheur distinct — généralisation hâtive (« tout le monde sait »), appel à l'autorité (« directeur »), ad hominem (« comprennent rien »), appel à la peur (« catastrophe »), appel à la conformité (« tous les autres »). Le point de conception à retenir est la **partition des déclencheurs** : les mots que M1 partage avec M2 et M3 (« certaine », « forcement bonne ») en ont été retirés, si bien qu'aucun mot ne sert deux lectures. C'est ce qui rendra les compteurs de M1, M2 et M3 comparables plus bas, sans double-comptage.",,,,,,,,6868580e71bf2245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,e89cdac7,markdown,fr,78c7687dc73d99a2,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,e89cdac7,markdown,fr,78c7687dc73d99a2,"### Lecture du résultat
 
 M2 ne lit pas le lexique mais la **structure** : une affirmation forte (« nécessaire », « urgent ») qui n'est appuyée par aucun connecteur de prémisse (« donc », « car », « puisque »…) est signalée comme assertion non fondée. Deux cas ici, sur S1 et S5. Le contraste avec M1 est instructif : M1 répond au *mot*, M2 répond à la *forme* de la phrase — un texte peut échapper à l'un en évitant le mot déclencheur, tout en conservant la forme d'assertion. Les deux lectures sont donc complémentaires, pas redondantes.",,,,,,,,78c7687dc73d99a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,cbed6354,markdown,fr,b51618314a0cd581,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,cbed6354,markdown,fr,b51618314a0cd581,"### Lecture du résultat
 
 C'est la **limite honnête** de l'approche par lexique et structure. Le texte ci-dessus est bien truffé de sophismes aux yeux d'un lecteur humain — superlatif (« la meilleure du marché »), faux appel à l'autorité (« les utilisateurs expérimentés le disent »), rejet par totalisation (« tout le reste est une perte de temps ») — et pourtant **aucune** des trois lectures ne se déclenche : pas de « directeur », pas de « bonne », pas de « tous les ». Le détecteur est borné à ses déclencheurs ; une simple reformulation le fait passer à côté. C'est précisément le cas que la baseline LLM (cellule suivante) est censée saisir, et il mesure l'écart entre une lecture mécanique et une lecture sensée.",,,,,,,,b51618314a0cd581,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,39690207,markdown,fr,7a075f7d13f34162,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,39690207,markdown,fr,7a075f7d13f34162,"### Lecture du résultat
 
 Voici la **baseline 0-shot réelle** : un seul appel au modèle de la série (`gpt-5.6-luna`), réponse conservée intégralement (14 586 caractères, `finish=stop`, 3 767 tokens), sans repli silencieux — c'est un appel réel, pas un stub. Le modèle produit une analyse rhétorique complète : thèse, prémisses explicites et implicites, pour chaque argument. Son rôle dans le carnet est d'oracle de référence : c'est contre cette lecture « sensée » que l'on mesure plus bas ce que les trois détecteurs lexicaux/structuraux capturent, et ce qu'ils manquent (le cas hors-échantillon plus haut). La longueur de la réponse fait aussi office de contraste de coût : une analyse aussi fine coûte un appel complet, là où M1–M3 sont des lectures locales et gratuites.",,,,,,,,7a075f7d13f34162,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,def4db58,markdown,fr,2ee0f714bb6bdbe8,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,def4db58,markdown,fr,2ee0f714bb6bdbe8,"### Lecture du résultat
 
 La synthèse intégrale est **grondée** : elle cite les artefacts (les findings de M1–M3 et la baseline) plutôt que de les paraphraser, et quatre portes de vérification la contrôlent avant qu'elle soit retenue — densité de citation, garde d'état, absence de boilerplate, présence d'une insight transversale. `all_pass=True` signifie que les quatre portes sont franchies : la synthèse n'est ni un récapitulatif vide ni un texte générique, elle est vérifiée comme portant un lien réel entre les lectures. C'est le point d'arrivée du capstone : trois lectures locales et un oracle LLM, agrégés en une synthèse contrôlée.",,,,,,,,2ee0f714bb6bdbe8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb,prov6ce37d,markdown,fr,8666497fd4149412,"## Références et provenance
@@ -17888,7 +17869,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 | Stabilite | dix appels identiques rendent **une seule** sortie distincte |
 
 **Ce que le carnet ne pretend pas** : le port porte une unique adaptation declaree (validation de la methode, `NOTICE-EPITA`) et le reste de son contenu reste byte-identique a l'amont ; la stabilite observee n'est pas une garantie, et la frontiere de la surface de chaines est une propriete de la version de Tweety embarquee, pas une loi de la logique AGM.",,,,,,,,70834f73a7261a51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb,d5c0456a,markdown,fr,ce86ab6fc796dfb1,"# Orchestration d'un debat : arbitrer entre sept architectures par le budget
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb,d5c0456a,markdown,fr,475574b29173cb80,"# Orchestration d'un debat : arbitrer entre sept architectures par le budget
 
 Ce carnet n'enseigne pas une capacite mais un **instrument** : comment comparer
 des architectures qui font toutes « la meme chose » — ici, sept modes
@@ -17915,10 +17896,10 @@ budget. Le meme instrument, le meme texte, les memes modes, un budget calibre
 runs, nomme les trois registres d'arret qui les composent, et derive la regle
 qui evite le piege — calibrer l'instrument avant de comparer.
 
-**Série Argumentation** | | Précédent : [07b-Communication-Channels-Python](./Argumentation-07b-Communication-Channels-Python.ipynb) | Suivant : [08-Capstone-Python](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md) | [ouvrir le carnet Rust](Argumentation-07c-Orchestration-Modes-Rust.ipynb)
+**Série Argumentation** | | Précédent : [07b-Communication-Channels-Python](./Argumentation-07b-Communication-Channels-Python.ipynb) | Suivant : [08-Capstone-Python](./Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md) | [ouvrir le carnet Rust](Argumentation-07c-Orchestration-Modes-Rust.ipynb)
 
 **Version C#** : [ouvrir le carnet C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb)
-",,,,,,,,ce86ab6fc796dfb1,,,,,,,,,,,,,,,
+",,,,,,,,475574b29173cb80,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb,5c49ddca,markdown,fr,ac2f8a961f272f91,"**L'organe est deterministe** : stdlib pure, aucune dependance, aucun aleatoire.
 Les 14 records embarques (7 modes x 2 budgets) portent chacun leur perimetre
 de travail (`scope_of_work`) ; la table d'asymetrie structurelle (`DEPTH_PARITY`)
@@ -37249,18 +37230,18 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Pyt
 3. Dans `_run_deux_textes`, pourquoi les deux textes produisent-ils deux séquences d'agents différentes ? *(réponse : la stratégie de sélection lit le contenu ; la séquence devient une propriété du texte, pas du code)*
 4. À quoi sert `run_conversational_v2` si le paradigme réel reste le LLM ? *(réponse : il montre que la même décision de routage est codable — le témoin qui sépare « le LLM décide » de « la règle décide »)*
 ",,,,,,,,2269a9fd29bef4d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,48dc2c9c92946454,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,4d4c7c4a357baaa5,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](README.md) — la place de ce carnet dans le parcours.
 - [Index de la série SymbolicAI](../README.md) — le fil complet.
 
 - Le rung [7b-Communication-Channels](./Argumentation-07b-Communication-Channels-Python.ipynb) pour le bus qui relie les agents que ce carnet ordonne.
 - Le rung [7c-Orchestration-Modes](./Argumentation-07c-Orchestration-Modes-Python.ipynb) pour l'arbitrage entre sept architectures d'agents par le budget.
-- Le rung [8-Capstone](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) pour ce que la composition produit quand on mesure la convergence.
+- Le rung [8-Capstone](./Argumentation-08-Capstone-Python.ipynb) pour ce que la composition produit quand on mesure la convergence.
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`, `conversational_orchestrator.py`) pour l'orchestrateur amont et ses stratégies de sélection.
 
 **Référence** — A. B. Kahn (1962). « Topological Sorting of Large Networks », Communications of the ACM 5(11) — le tri topologique dont la section 3.1 déroule l'algorithme.
-",,,,,,,,48dc2c9c92946454,,,,,,,,,,,,,,,
+",,,,,,,,4d4c7c4a357baaa5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-CSharp.ipynb,294aa801,markdown,fr,1b15e7ca70198825,"# Le bus de communication multi-agents en C#
 
 **Objectifs :** ordonner, filtrer, router et corréler des messages ; distinguer le contrat local des transports concrets. **Prérequis :** collections et classes C#. **Durée :** 45 minutes.
@@ -37843,13 +37824,13 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Ch
 
 **Référence** — FIPA (2002). « FIPA ACL Message Structure Specification », document SC00061G, Foundation for Intelligent Physical Agents — la structure de message dont la section 1 mesure la version minimale.
 ",,,,,,,,6115241183e3bea5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb,d5c0456a,markdown,fr,0b9d82ca781e08cb,"# Orchestration d’un débat : comparer sept modes par le budget
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb,d5c0456a,markdown,fr,eacec616c1de4e4c,"# Orchestration d’un débat : comparer sept modes par le budget
 
 **Objectifs :** distinguer les registres d’arrêt, comparer les axes compatibles et calculer une projection. **Prérequis :** LINQ et collections C#. **Durée :** 45 minutes.
 
 Ces données sont les 14 observations historiques du 15 septembre 2026 : même modèle et corpus, budgets 180 et 600 secondes. Elles proviennent de `orchestration_modes.py` et de l’instrument EPITA `scripts/compare_orchestration_modes.py`. Coûts observés : 0,5504 et 0,9485 USD. Aucun fournisseur n’est exécuté ici. Le huitième mode `conversation_real` est connu mais non mesuré dans ce snapshot.
 
-**Série Argumentation** | Précédent : [07b-Communication](./Argumentation-07b-Communication-Channels-CSharp.ipynb) | Suivant : [08-Capstone](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md)",,,,,,,,0b9d82ca781e08cb,,,,,,,,,,,,,,,
+**Série Argumentation** | Précédent : [07b-Communication](./Argumentation-07b-Communication-Channels-CSharp.ipynb) | Suivant : [08-Capstone](./Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md)",,,,,,,,eacec616c1de4e4c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb,5c49ddca,markdown,fr,0a0647f7e4bf9f4a,"**Les calculs C# sont déterministes** : stdlib pure, aucune dependance, aucun aleatoire.
 Les 14 observations transcrites (7 modes x 2 budgets) portent chacun leur perimetre
 de travail (`scope_of_work`) ; la table d'asymetrie structurelle (`DEPTH_PARITY`)
@@ -38228,7 +38209,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Mo
 - Le tronc (`2025-Epita-Intelligence-Symbolique`) pour les sept architectures d'agents et les campagnes d'exécution dont les mesures sont embarquées ici.
 
 **Référence** — A. Georges, D. Buytaert et L. Eeckhout (2007). « Statistically Rigorous Java Performance Evaluation », Proceedings of OOPSLA 2007 — coûts fixes de mise en route, échauffement et variance run-to-run dans la mesure de performance.",,,,,,,,786ca9b8f7c9c629,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,bloc-fin-a-retenir,markdown,fr,1b0e6d81a9a38da7,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,bloc-fin-a-retenir,markdown,fr,7df99ef6d8ab5f88,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
 |---|---|---|
@@ -38240,12 +38221,12 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 | Une baseline 0-shot réelle échoue sur les quatre gates | `ZEROSHOT_PROMPT` | ~10 800 caractères, aucune citation traçable (#18394) |
 | Le capstone verse ses verdicts au même conteneur que les autres rungs | section 7 | `RhetoricalAnalysisState` |
 
-Les instruments sont **inchangés** : ce capstone les mesure, il ne les réécrit pas. Pour la composition qui produit les findings comparés ici, voir le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb) ; pour le pipeline qui les exécute en production, le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb).
+Les instruments sont **inchangés** : ce capstone les mesure, il ne les réécrit pas. Pour la composition qui produit les findings comparés ici, voir le rung [7-Orchestration](./Argumentation-07-Orchestration-Python.ipynb) ; pour le pipeline qui les exécute en production, le rung [8b-Executor](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb).
 
 - La convergence est un signal de confiance **sous condition de disjonction** : sans elle, la « force 3 » s'obtient en comptant un seul déclencheur trois fois.
 - Ce que la mesure récompense est la **chaîne de traçabilité**, pas la qualité de la prose — une synthèse plus lisible mais non groundée perd.
-- Une couverture lexicale est une propriété des **lectures**, pas du phénomène : le texte hors échantillon le montre en une cellule.",,,,,,,,1b0e6d81a9a38da7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,bloc-fin-verifiez,markdown,fr,aec7daebfefaee47,"## Vérifiez votre compréhension
+- Une couverture lexicale est une propriété des **lectures**, pas du phénomène : le texte hors échantillon le montre en une cellule.",,,,,,,,7df99ef6d8ab5f88,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,bloc-fin-verifiez,markdown,fr,aec7daebfefaee47,"## Vérifiez votre compréhension
 
 1. Pourquoi la garde de disjonction doit-elle tester l'égalité **et** le containment des déclencheurs ? *(réponse : deux jeux peuvent n'avoir aucune valeur commune et pourtant qu'un déclencheur contienne l'autre ; la convergence compterait alors un seul mot deux fois)*
 2. Que mesure exactement la force d'un `ConvergentVerdict` ? *(réponse : le nombre de lectures distinctes qui atteignent la même phrase — une confiance conditionnée à la disjonction, pas une probabilité)*
@@ -38253,17 +38234,17 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 4. Pourquoi la baseline 0-shot échoue-t-elle alors qu'elle est plus lisible que la synthèse du pipeline ? *(réponse : la valeur mesurée est la traçabilité — sans artefacts construits, aucune citation n'est auditable)*
 5. Que révèle le texte hors échantillon sur la couverture des trois lectures ? *(réponse : deux sophismes lisibles par un humain, zéro déclencheur — la couverture lexicale est une propriété des lectures, pas du phénomène)*
 ",,,,,,,,aec7daebfefaee47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,b5f8eae1a6e16b91,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,8e1b2347af7188df,"## Pour aller plus loin
 
-- [Index de la sous-série ArgumentAnalysis](../README.md) — la place de ce carnet dans le parcours.
-- [Index de la série SymbolicAI](../../README.md) — le fil complet.
+- [Index de la sous-série ArgumentAnalysis](README.md) — la place de ce carnet dans le parcours.
+- [Index de la série SymbolicAI](../README.md) — le fil complet.
 
-- Le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb) pour le pipeline dont ce capstone mesure la valeur.
-- Le rung [8d-Restitution-3-Actes](./Argumentation-08d-Restitution-3-Actes-Python.ipynb) pour ce qu'on fait d'un état d'analyse une fois qu'il est établi.
-- Le rung [7c-Orchestration-Modes](../Argumentation-07c-Orchestration-Modes-Python.ipynb) pour la même exigence de mesure appliquée aux architectures d'agents.
+- Le rung [8b-Executor](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) pour le pipeline dont ce capstone mesure la valeur.
+- Le rung [8d-Restitution-3-Actes](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) pour ce qu'on fait d'un état d'analyse une fois qu'il est établi.
+- Le rung [7c-Orchestration-Modes](./Argumentation-07c-Orchestration-Modes-Python.ipynb) pour la même exigence de mesure appliquée aux architectures d'agents.
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`) : `deep_synthesis_models.py` pour `ConvergentVerdict` (Track DD #637) et `deep_synthesis_agent.py` pour `validate_value_gates` (FB-18).
 
-**Référence** — L. I. Kuncheva et C. J. Whitaker (2003). « Measures of Diversity in Classifier Ensembles and Their Relationship with the Ensemble Accuracy », Machine Learning 51(2) — pourquoi l'accord entre lectures ne vaut que si elles sont diverses.",,,,,,,,b5f8eae1a6e16b91,,,,,,,,,,,,,,,
+**Référence** — L. I. Kuncheva et C. J. Whitaker (2003). « Measures of Diversity in Classifier Ensembles and Their Relationship with the Ensemble Accuracy », Machine Learning 51(2) — pourquoi l'accord entre lectures ne vaut que si elles sont diverses.",,,,,,,,8e1b2347af7188df,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,bloc-fin-a-retenir,markdown,fr,5d2d385404934c32,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
@@ -38326,16 +38307,16 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 4. Que garantit la désactivation des widgets après « Préparer le Texte » ? *(réponse : que le texte analysé est celui qui a été validé — aucune modification accidentelle entre validation et analyse)*
 5. Quand le mode batch est-il nécessaire ? *(réponse : quand un widget bloquant empêcherait l'exécution non interactive — `BATCH_MODE` l'expose explicitement)*
 ",,,,,,,,6d5f026c1a1f7d87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,e1fb36b5d4b60271,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,0c9094895c20fb8f,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de ce carnet dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
 - Le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb) pour l'orchestration qui consomme le texte préparé ici.
-- Le rung [8-Capstone](Argumentation-08-Capstone-Python.ipynb) pour la mesure de valeur qui s'applique en aval.
+- Le rung [8-Capstone](../Argumentation-08-Capstone-Python.ipynb) pour la mesure de valeur qui s'applique en aval.
 - Le tronc (`2025-Epita-Intelligence-Symbolique`) pour le module d'interface et d'acquisition dont ce carnet porte la logique.
 
-**Référence** — B. Kaliski (2000). « PKCS #5: Password-Based Cryptography Specification Version 2.0 », RFC 2898, IETF — la dérivation de clé PBKDF2 employée pour chiffrer la configuration des sources.",,,,,,,,e1fb36b5d4b60271,,,,,,,,,,,,,,,
+**Référence** — B. Kaliski (2000). « PKCS #5: Password-Based Cryptography Specification Version 2.0 », RFC 2898, IETF — la dérivation de clé PBKDF2 employée pour chiffrer la configuration des sources.",,,,,,,,0c9094895c20fb8f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,c504038f,markdown,fr,e162dd1e84c76bb8,"## 3.9. Attribution — distinguer un argument défendu d'un argument rapporté (#18390)
 
 Un texte ne défend pas tout ce qu'il cite : il peut **rapporter** la position d'un tiers pour la
@@ -44622,7 +44603,7 @@ let smoke_ok = entails_wet && !entails_not_wet;
 println!();
 println!(""SMOKE_OK = {} : socle formel operationnel pour les rungs suivants."", py_bool(smoke_ok));
 ",,,,,,,,e7f07e27a94383b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb,cell-010,markdown,fr,80f534ec4c130f5b,"## 6. Recapitulatif de l'environnement
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb,cell-010,markdown,fr,8a344cfcf61fca99,"## 6. Recapitulatif de l'environnement
 
 | Composant | Rôle | Etat |
 |-----------|------|------|
@@ -44637,11 +44618,11 @@ L'environnement formel est **pret**. Les rungs suivants peuvent maintenant invoq
 - [1-informal](./Argumentation-02-Fallacies-Detection-Python.ipynb) : detection de sophismes (pur Python, n'a pas besoin de la JVM mais s'inscrit dans la même serie).
 - [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) : verifications PL / FOL / modale / Dung avec le vrai Tweety (reutilise ce socle).
 - [3-orchestration](./Argumentation-07-Orchestration-Python.ipynb) : deux paradigmes de composition.
-- [4-capstone](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) : capstone d'integration avec value-gates.
+- [4-capstone](./Argumentation-08-Capstone-Python.ipynb) : capstone d'integration avec value-gates.
 
 ### Le mode degrade est interdit
 
-Si un jour ce notebook echoue au smoke test (une formule est illisible, un JAR manque, la JVM ne demarre pas), **ne contournez pas** en simulant le solveur avec un LLM. La valeur pedagogique de la serie repose sur le fait que le formel est REEL. Reinstallez le JDK portable et les jars (`download_tweety_tools.py --jars --jdk`), puis re-executez ce notebook jusqu'a `SMOKE_OK = True`.",,,,,,,,80f534ec4c130f5b,,,,,,,,,,,,,,,
+Si un jour ce notebook echoue au smoke test (une formule est illisible, un JAR manque, la JVM ne demarre pas), **ne contournez pas** en simulant le solveur avec un LLM. La valeur pedagogique de la serie repose sur le fait que le formel est REEL. Reinstallez le JDK portable et les jars (`download_tweety_tools.py --jars --jdk`), puis re-executez ce notebook jusqu'a `SMOKE_OK = True`.",,,,,,,,8a344cfcf61fca99,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb,cell-011,markdown,fr,0c34bfefdf3a1ada,"### Exercice (optionnel) : etendre le smoke test a la logique du premier ordre
 
 Le smoke test ci-dessus couvre la logique propositionnelle (PL). Etendez-le a un syllogisme en **logique du premier ordre (FOL)** : par exemple « Tous les oiseaux volent ; Tweety est un oiseau ; donc Tweety vole ». Comme dans le carnet source, cela passe par le vrai `SimpleFolReasoner` de Tweety, appele ici par j4rs sur la JVM de la section 4 (les fonctions `formule` et `interroge` de la cellule precedente servent de modele). Ajoutez un flag `fol_smoke_ok` et verifiez qu'il vaut `true`.",,,,,,,,0c34bfefdf3a1ada,,,,,,,,,,,,,,,
@@ -62180,7 +62161,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Ch
 - Le tronc (`2025-Epita-Intelligence-Symbolique`) pour les canaux hiérarchique, collaboration, données et pub/sub dont ce carnet distille le contrat commun.
 
 **Référence** — FIPA (2002). « FIPA ACL Message Structure Specification », document SC00061G, Foundation for Intelligent Physical Agents — la structure de message dont la section 1 mesure la version minimale.",,,,,,,,6115241183e3bea5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb,cell-000,markdown,fr,2374f228964dff8d,"# Orchestration d'un debat : arbitrer entre sept architectures par le budget
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb,cell-000,markdown,fr,832df74243a31716,"# Orchestration d'un debat : arbitrer entre sept architectures par le budget
 
 Ce carnet n'enseigne pas une capacite mais un **instrument** : comment comparer
 des architectures qui font toutes « la meme chose » — ici, sept modes
@@ -62208,9 +62189,9 @@ budget. Le meme instrument, le meme texte, les memes modes, un budget calibre
 runs, nomme les trois registres d'arret qui les composent, et derive la regle
 qui evite le piege — calibrer l'instrument avant de comparer.
 
-**Série Argumentation** | | Précédent : [07b-Communication-Channels-Python](./Argumentation-07b-Communication-Channels-Python.ipynb) | Suivant : [08-Capstone-Python](./Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md)
+**Série Argumentation** | | Précédent : [07b-Communication-Channels-Python](./Argumentation-07b-Communication-Channels-Python.ipynb) | Suivant : [08-Capstone-Python](./Argumentation-08-Capstone-Python.ipynb) | [↑ Série Argumentation](README.md)
 
-**Version Python** : [ouvrir le carnet Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) | **Version C#** : [ouvrir le carnet C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb)",,,,,,,,2374f228964dff8d,,,,,,,,,,,,,,,
+**Version Python** : [ouvrir le carnet Python](Argumentation-07c-Orchestration-Modes-Python.ipynb) | **Version C#** : [ouvrir le carnet C#](Argumentation-07c-Orchestration-Modes-CSharp.ipynb)",,,,,,,,832df74243a31716,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb,cell-001,markdown,fr,49c30aae7a1ad215,"**L'organe est deterministe** : std seul, aucune dependance, aucun aleatoire.
 Les 14 records embarques (7 modes x 2 budgets) portent chacun leur perimetre
 de travail (`scope_of_work`) ; la table d'asymetrie structurelle (`DEPTH_PARITY`)
@@ -63367,13 +63348,13 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Mo
 **Référence** — A. Georges, D. Buytaert et L. Eeckhout (2007). « Statistically Rigorous Java Performance Evaluation », Proceedings of OOPSLA 2007 — coûts fixes de mise en route, échauffement et variance run-to-run dans la mesure de performance.
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,00598074a77d7a3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb,title-intro,markdown,fr,d41208ffdf3dce57,"# Argumentation-07d — Enquête Sherlock, Watson et Moriarty
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb,title-intro,markdown,fr,c47e684650c34f12,"# Argumentation-07d — Enquête Sherlock, Watson et Moriarty
 
 **Notebook** : 07d  
 **Série** : [Argument Analysis](README.md)  
-**Navigation** : [07 — Orchestration](Argumentation-07-Orchestration-Python.ipynb) · [07b — Canaux de communication](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c — Modes d’orchestration](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [08 — Capstone](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [jumeau Rust](Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb)
+**Navigation** : [07 — Orchestration](Argumentation-07-Orchestration-Python.ipynb) · [07b — Canaux de communication](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c — Modes d’orchestration](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [08 — Capstone](Argumentation-08-Capstone-Python.ipynb) | [jumeau Rust](Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb)
 
-Ce notebook étudie un cas concret : une suggestion de Cluedo passe par l’orchestrateur, l’oracle local de Moriarty et deux formes d’historique. Il distingue ce parcours du workflow Sherlock Modern fondé sur deux systèmes de maintien de vérité. Le **JTMS** (*Justification-based Truth Maintenance System*) est un système de maintien de vérité qui suit les croyances d’un agent en enregistrant, pour chacune, ses justifications valides ; une croyance reste soutenue tant qu’au moins une justification demeure valide et elle est retirée lorsque plus aucune ne l’est. L’**ATMS** (*Assumption-based Truth Maintenance System*) est un système de maintien de vérité qui conserve en parallèle plusieurs contextes d’hypothèses et note, pour chaque déduction, les hypothèses dont elle dépend.",,,,,,,,d41208ffdf3dce57,,,,,,,,,,,,,,,
+Ce notebook étudie un cas concret : une suggestion de Cluedo passe par l’orchestrateur, l’oracle local de Moriarty et deux formes d’historique. Il distingue ce parcours du workflow Sherlock Modern fondé sur deux systèmes de maintien de vérité. Le **JTMS** (*Justification-based Truth Maintenance System*) est un système de maintien de vérité qui suit les croyances d’un agent en enregistrant, pour chacune, ses justifications valides ; une croyance reste soutenue tant qu’au moins une justification demeure valide et elle est retirée lorsque plus aucune ne l’est. L’**ATMS** (*Assumption-based Truth Maintenance System*) est un système de maintien de vérité qui conserve en parallèle plusieurs contextes d’hypothèses et note, pour chaque déduction, les hypothèses dont elle dépend.",,,,,,,,c47e684650c34f12,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb,objectifs,markdown,fr,619f261cc4d04f6c,"## Objectifs d’apprentissage
 
 À la fin de ce notebook, vous pourrez :
@@ -63770,13 +63751,13 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock
 - Si le code amont est corrigé, exécuter un test d’intégration de l’orchestrateur qui vérifie à la fois l’attente de Moriarty, le destinataire du record et le contenu du transcript partagé.
 
 La reproduction locale de ce notebook ne remplace pas ce test d’intégration et ne prétend pas que le défaut amont a été corrigé.",,,,,,,,e5ec45cd65ccd66d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb,cell-000,markdown,fr,0a42b42771512191,"# Argumentation-07d — Enquête Sherlock, Watson et Moriarty
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb,cell-000,markdown,fr,c64f6788dbf5da75,"# Argumentation-07d — Enquête Sherlock, Watson et Moriarty
 
 **Notebook** : 07d  
 **Série** : [Argument Analysis](README.md)  
-**Navigation** : [07 — Orchestration](Argumentation-07-Orchestration-Python.ipynb) · [07b — Canaux de communication](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c — Modes d’orchestration](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [08 — Capstone](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) · [jumeau Python](Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb)
+**Navigation** : [07 — Orchestration](Argumentation-07-Orchestration-Python.ipynb) · [07b — Canaux de communication](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c — Modes d’orchestration](Argumentation-07c-Orchestration-Modes-Python.ipynb) · [08 — Capstone](Argumentation-08-Capstone-Python.ipynb) · [jumeau Python](Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb)
 
-Ce notebook étudie un cas concret : une suggestion de Cluedo passe par l’orchestrateur, l’oracle local de Moriarty et deux formes d’historique. Il distingue ce parcours du workflow Sherlock Modern fondé sur deux systèmes de maintien de vérité. Le **JTMS** (*Justification-based Truth Maintenance System*) est un système de maintien de vérité qui suit les croyances d’un agent en enregistrant, pour chacune, ses justifications valides ; une croyance reste soutenue tant qu’au moins une justification demeure valide et elle est retirée lorsque plus aucune ne l’est. L’**ATMS** (*Assumption-based Truth Maintenance System*) est un système de maintien de vérité qui conserve en parallèle plusieurs contextes d’hypothèses et note, pour chaque déduction, les hypothèses dont elle dépend.",,,,,,,,0a42b42771512191,,,,,,,,,,,,,,,
+Ce notebook étudie un cas concret : une suggestion de Cluedo passe par l’orchestrateur, l’oracle local de Moriarty et deux formes d’historique. Il distingue ce parcours du workflow Sherlock Modern fondé sur deux systèmes de maintien de vérité. Le **JTMS** (*Justification-based Truth Maintenance System*) est un système de maintien de vérité qui suit les croyances d’un agent en enregistrant, pour chacune, ses justifications valides ; une croyance reste soutenue tant qu’au moins une justification demeure valide et elle est retirée lorsque plus aucune ne l’est. L’**ATMS** (*Assumption-based Truth Maintenance System*) est un système de maintien de vérité qui conserve en parallèle plusieurs contextes d’hypothèses et note, pour chaque déduction, les hypothèses dont elle dépend.",,,,,,,,c64f6788dbf5da75,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb,cell-001,markdown,fr,14582f073af6a202,"## Objectifs d’apprentissage
 
 À la fin de ce notebook, vous pourrez :
