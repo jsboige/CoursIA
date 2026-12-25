@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_revision": "84ffb55c205c73ef9eff95e6ddd9aea8afff45e2",
+  "source_revision": "eb2685da684f3b609f8c20e2e7e70c481bc66e17",
   "tracked_root_python_scripts": 49,
   "limitations": [
     "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
@@ -154,6 +154,76 @@
         }
       ],
       "examples_truncated": false,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/base_not_main.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "python-source": 4,
+        "test": 3,
+        "workflow": 5
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/always-on-guards-edited.yml",
+          "line": 234,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/always-on-metadata-guards.yml",
+          "line": 203,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/always-on-metadata-guards.yml",
+          "line": 220,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/base-not-main-advisory.yml",
+          "line": 30,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/base-not-main-advisory.yml",
+          "line": 73,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/audit/check_orphan_merged_pr.py",
+          "line": 16,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/check_orphan_merged_pr.py",
+          "line": 473,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/tests/test_check_orphan_merged_pr.py",
+          "line": 5,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
       "static_status": "invocation-candidate"
     },
     {
@@ -822,77 +892,6 @@
         {
           "source": "scripts/tests/test_check_pr_perimeter.py",
           "line": 3077,
-          "match": "explicit-root-path",
-          "surface": "test",
-          "invocation_shaped": false
-        }
-      ],
-      "examples_truncated": true,
-      "static_status": "invocation-candidate"
-    },
-    {
-      "path": "scripts/check_factual_mislabel.py",
-      "reference_count": 11,
-      "invocation_candidate_count": 3,
-      "surfaces": {
-        "configuration": 2,
-        "python-source": 1,
-        "test": 4,
-        "workflow": 4
-      },
-      "examples": [
-        {
-          "source": ".github/workflows/markdown-claims-output-advisory.yml",
-          "line": 15,
-          "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": false
-        },
-        {
-          "source": ".github/workflows/markdown-claims-output-advisory.yml",
-          "line": 59,
-          "match": "basename-only",
-          "surface": "workflow",
-          "invocation_shaped": false
-        },
-        {
-          "source": ".github/workflows/markdown-claims-output-advisory.yml",
-          "line": 237,
-          "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": true
-        },
-        {
-          "source": ".github/workflows/markdown-claims-output-advisory.yml",
-          "line": 276,
-          "match": "explicit-root-path",
-          "surface": "workflow",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/ci/fast_lane_commenters.py",
-          "line": 143,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/ci/fast_lane_registry.d/tranche33.yaml",
-          "line": 19,
-          "match": "explicit-root-path",
-          "surface": "configuration",
-          "invocation_shaped": false
-        },
-        {
-          "source": "scripts/ci/fast_lane_registry.d/tranche33.yaml",
-          "line": 33,
-          "match": "explicit-root-path",
-          "surface": "configuration",
-          "invocation_shaped": false
-        },
-        {
-          "source": "scripts/tests/fixtures/fast_lane_registry_snapshot.json",
-          "line": 2199,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false
@@ -2467,14 +2466,14 @@
         },
         {
           "source": "scripts/tests/test_base_not_main.py",
-          "line": 90,
+          "line": 88,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false
         },
         {
           "source": "scripts/tests/test_base_not_main.py",
-          "line": 153,
+          "line": 151,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false
