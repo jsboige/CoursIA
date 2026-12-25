@@ -33,7 +33,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 5, pattern: 'Gains: (T=\d+, R=\d+, P=\d+, S=\d+)', transform: digits}
+        python: {cell: 4, pattern: 'Gains: (T=\d+, R=\d+, P=\d+, S=\d+)', transform: digits}
         csharp: {cell: 3, pattern: 'Matrice : (T=\d+, R=\d+, P=\d+, S=\d+)', transform: digits}
         rust: {cell: 4, pattern: 'Gains : (T=\d+, R=\d+, P=\d+, S=\d+)', transform: digits}
     - id: strategies
@@ -41,119 +41,119 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 8, pattern: ':\s*\n((?:\s*- \S+\n?)+)', transform: labels}
+        python: {cell: 7, pattern: ':\s*\n((?:\s*- \S+\n?)+)', transform: labels}
         rust: {cell: 7, pattern: ':\s*\n((?:\s*- \S+\n?)+)', transform: labels}
     - id: tft_contre_defecteur
       description: "Scores de TitForTat et de Defector sur 100 tours"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 11, pattern: '(TFT: \d+, Defector: \d+)', transform: digits}
+        python: {cell: 10, pattern: '(TFT: \d+, Defector: \d+)', transform: digits}
         rust: {cell: 10, pattern: 'total : (TFT \d+, Defector \d+)', transform: digits}
     - id: tft_miroir
       description: "Score de TitForTat contre lui-même sur 100 tours"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 11, pattern: 'TFT1: (\d+)', transform: int}
+        python: {cell: 10, pattern: 'TFT1: (\d+)', transform: int}
         rust: {cell: 10, pattern: 'TFT1 : (\d+)', transform: int}
     - id: tft_contre_grudger
       description: "Score final TitForTat contre Grudger"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 13, pattern: 'Score final: (TitForTat=\d+, Grudger=\d+)', transform: digits}
+        python: {cell: 12, pattern: 'Score final: (TitForTat=\d+, Grudger=\d+)', transform: digits}
         rust: {cell: 12, pattern: 'Score final : (TitForTat=\d+, Grudger=\d+)', transform: digits}
     - id: tft_contre_suspicious
       description: "Score final TitForTat contre SuspiciousTFT"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 15, pattern: 'Score final: (TitForTat=\d+, SuspiciousTFT=\d+)', transform: digits}
+        python: {cell: 14, pattern: 'Score final: (TitForTat=\d+, SuspiciousTFT=\d+)', transform: digits}
         rust: {cell: 14, pattern: 'Score final : (TitForTat=\d+, SuspiciousTFT=\d+)', transform: digits}
     - id: tournoi_premier
       description: "Vainqueur du tournoi sans bruit"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 19, pattern: '(?m)^1\s+(\S+)', transform: text}
+        python: {cell: 18, pattern: '(?m)^1\s+(\S+)', transform: text}
         rust: {cell: 17, pattern: '(?m)^1\s+(\S+)', transform: text}
     - id: tournoi_deuxieme
       description: "Deuxième du tournoi sans bruit"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 19, pattern: '(?m)^2\s+(\S+)', transform: text}
+        python: {cell: 18, pattern: '(?m)^2\s+(\S+)', transform: text}
         rust: {cell: 17, pattern: '(?m)^2\s+(\S+)', transform: text}
     - id: tournoi_dernier
       description: "Dernier du tournoi sans bruit"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 19, pattern: '(?m)^8\s+(\S+)', transform: text}
+        python: {cell: 18, pattern: '(?m)^8\s+(\S+)', transform: text}
         rust: {cell: 17, pattern: '(?m)^8\s+(\S+)', transform: text}
     - id: tournoi_score_tft
       description: "Score moyen de TitForTat sans bruit"
       tolerance: 6
       reference: python
       sides:
-        python: {cell: 19, pattern: '\d\s+TitForTat\s+([\d.]+)', transform: float}
+        python: {cell: 18, pattern: '\d\s+TitForTat\s+([\d.]+)', transform: float}
         rust: {cell: 17, pattern: '\d\s+TitForTat\s+([\d.]+)', transform: float}
     - id: tournoi_score_defecteur
       description: "Score moyen d'AlwaysDefect sans bruit"
       tolerance: 6
       reference: python
       sides:
-        python: {cell: 19, pattern: '\d\s+AlwaysDefect\s+([\d.]+)', transform: float}
+        python: {cell: 18, pattern: '\d\s+AlwaysDefect\s+([\d.]+)', transform: float}
         rust: {cell: 17, pattern: '\d\s+AlwaysDefect\s+([\d.]+)', transform: float}
     - id: bruit_premier
       description: "Première stratégie du tournoi à 5 % de bruit"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: '(?m)^1\s+(\S+)', transform: text}
+        python: {cell: 20, pattern: '(?m)^1\s+(\S+)', transform: text}
         rust: {cell: 22, pattern: '(?m)^1\s+(\S+)', transform: text}
     - id: bruit_dernier
       description: "Dernière stratégie du tournoi à 5 % de bruit"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: '(?m)^8\s+(\S+)', transform: text}
+        python: {cell: 20, pattern: '(?m)^8\s+(\S+)', transform: text}
         rust: {cell: 22, pattern: '(?m)^8\s+(\S+)', transform: text}
     - id: bruit_score_cooperateur
       description: "Score moyen d'AlwaysCooperate à 5 % de bruit"
       tolerance: 6
       reference: python
       sides:
-        python: {cell: 21, pattern: '\d\s+AlwaysCooperate\s+([\d.]+)', transform: float}
+        python: {cell: 20, pattern: '\d\s+AlwaysCooperate\s+([\d.]+)', transform: float}
         rust: {cell: 22, pattern: '\d\s+AlwaysCooperate\s+([\d.]+)', transform: float}
     - id: ecart_defecteur
       description: "Écart pire-meilleur d'AlwaysDefect"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 27, pattern: '(?m)^AlwaysDefect\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
+        python: {cell: 26, pattern: '(?m)^AlwaysDefect\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
         rust: {cell: 27, pattern: '(?m)^AlwaysDefect\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
     - id: ecart_tft
       description: "Écart pire-meilleur de TitForTat"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 27, pattern: '(?m)^TitForTat\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
+        python: {cell: 26, pattern: '(?m)^TitForTat\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
         rust: {cell: 27, pattern: '(?m)^TitForTat\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
     - id: ecart_pavlov
       description: "Écart pire-meilleur de Pavlov"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 27, pattern: '(?m)^Pavlov\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
+        python: {cell: 26, pattern: '(?m)^Pavlov\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
         rust: {cell: 27, pattern: '(?m)^Pavlov\s+\S+\s+[\d.]+\s+\S+\s+[\d.]+\s+([\d.]+)', transform: float}
     - id: matrice_tft_contre_defecteur
       description: "Gain moyen par tour de TitForTat contre AlwaysDefect (200 tours)"
       tolerance: 0.006
       reference: python
       sides:
-        python: {cell: 33, pattern: '(?m)^TitForTat\s+[\d.]+\s+[\d.]+\s+([\d.]+)', transform: float}
+        python: {cell: 32, pattern: '(?m)^TitForTat\s+[\d.]+\s+[\d.]+\s+([\d.]+)', transform: float}
         csharp: {cell: 9, pattern: 'Gain moyen/tour : TFT=(\d+,\d+)', transform: float}
         rust: {cell: 33, pattern: '(?m)^TitForTat\s+[\d.]+\s+[\d.]+\s+([\d.]+)', transform: float}
     - id: matrice_defecteur_contre_tft
@@ -161,7 +161,7 @@
       tolerance: 0.006
       reference: python
       sides:
-        python: {cell: 33, pattern: '(?m)^AlwaysDefect\s+([\d.]+)', transform: float}
+        python: {cell: 32, pattern: '(?m)^AlwaysDefect\s+([\d.]+)', transform: float}
         csharp: {cell: 9, pattern: 'Gain moyen/tour : TFT=\d+,\d+, AllD=(\d+,\d+)', transform: float}
         rust: {cell: 33, pattern: '(?m)^AlwaysDefect\s+([\d.]+)', transform: float}
     - id: replicateur_equiparti
@@ -169,68 +169,68 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 35, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
+        python: {cell: 34, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
         rust: {cell: 35, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
     - id: replicateur_defecteurs
       description: "Part finale de TitForTat avec 80 % de défecteurs au départ"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 37, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
+        python: {cell: 36, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
         rust: {cell: 37, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
     - id: ess_stricte
       description: "Stratégie déclarée ESS sur la matrice à trois stratégies"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 43, pattern: '(\w+)\s+OUI', transform: text}
+        python: {cell: 42, pattern: '(\w+)\s+OUI', transform: text}
         rust: {cell: 42, pattern: '(?m)^(\w+)\s+ESS\s', transform: text}
     - id: faucon_colombe
       description: "Part finale des faucons quand la ressource dépasse le coût du combat"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 46, pattern: 'replicator depuis 50/50 -> \[Faucon ([\d.]+)%', transform: float}
+        python: {cell: 45, pattern: 'replicator depuis 50/50 -> \[Faucon ([\d.]+)%', transform: float}
         rust: {cell: 45, pattern: 'plicateur depuis 50/50 -> Faucon ([\d.]+) %', transform: float}
     - id: cinq_strategies_tft
       description: "Part finale de TitForTat, réplicateur à cinq stratégies"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 48, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
+        python: {cell: 47, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
         rust: {cell: 51, pattern: 'TitForTat:?\s+([\d.]+)', transform: float}
     - id: cinq_strategies_cooperateur
       description: "Part finale d'AlwaysCooperate, réplicateur à cinq stratégies"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 48, pattern: 'AlwaysCooperate:?\s+([\d.]+)', transform: float}
+        python: {cell: 47, pattern: 'AlwaysCooperate:?\s+([\d.]+)', transform: float}
         rust: {cell: 51, pattern: 'AlwaysCooperate:?\s+([\d.]+)', transform: float}
     - id: repertoire_premier
       description: "Première place du tournoi à six stratégies (classement par la médiane)"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 66, pattern: '1\. (\S+)', transform: text}
+        python: {cell: 65, pattern: '1\. (\S+)', transform: text}
         rust: {cell: 69, pattern: '(?m)^1\s+(\S+)', transform: text}
     - id: repertoire_deuxieme
       description: "Deuxième place du tournoi à six stratégies"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 66, pattern: '2\. (\S+)', transform: text}
+        python: {cell: 65, pattern: '2\. (\S+)', transform: text}
         rust: {cell: 69, pattern: '(?m)^2\s+(\S+)', transform: text}
     - id: maladroits_variation_moyenne
       description: "Variation du score moyen avec 20 % de joueurs maladroits"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 72, pattern: '(?m)^Score moyen\s+[\d.]+\s+[\d.]+\s+(-[\d.]+)', transform: float}
+        python: {cell: 71, pattern: '(?m)^Score moyen\s+[\d.]+\s+[\d.]+\s+(-[\d.]+)', transform: float}
         rust: {cell: 86, pattern: '(?m)^Score moyen\s+[\d.]+\s+[\d.]+\s+(-[\d.]+)', transform: float}
     - id: maladroits_rang_grudger
       description: "Rang de Grudger avec des joueurs maladroits"
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 72, pattern: '(?m)^Grudger\s+\d+\s+[\d.]+\s+(\d+)', transform: int}
+        python: {cell: 71, pattern: '(?m)^Grudger\s+\d+\s+[\d.]+\s+(\d+)', transform: int}
         rust: {cell: 86, pattern: '(?m)^Grudger\s+\d+\s+[\d.]+\s+(\d+)', transform: int}

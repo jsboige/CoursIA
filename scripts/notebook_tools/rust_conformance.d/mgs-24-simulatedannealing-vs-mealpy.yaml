@@ -22,7 +22,7 @@
 #      le marcheur). Le port mesure l'inverse (voir c10_ordre_cout).
 - name: "MGS-24-SimulatedAnnealing-vs-Mealpy"
   family: "Search/Part4-Metaheuristics/MGS-vs-mealpy"
-  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-24-SimulatedAnnealing-vs-Mealpy-Rust.ipynb
   measures:
     - id: c2_grille
