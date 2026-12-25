@@ -160,7 +160,7 @@ DEFAULT_MANIFEST = Path(__file__).resolve().parent / "lib_versions_manifest.json
 
 # Racine des series de carnets. Une canonique **par serie** s'ecrit
 # relative a ce prefixe (`ML/ApprentissageParRenforcement`,
-# `ML/DataScienceWithAgents/04-Vision`) : le lecteur ne repetera pas le long
+# `ML/Vision`) : le lecteur ne repetera pas le long
 # prefixe a chaque entree.
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
@@ -192,6 +192,36 @@ def _series_covers(series_key: str, notebook_relative: str) -> bool:
     if not entry:
         return True
     return key == entry or key.startswith(entry + "/")
+
+
+def _seat_series_value(entry: dict, path: Path) -> tuple[str, ...]:
+    """Normalise le champ `series` d'un siege : chaine ou liste de chaines.
+
+    Une chaine unique reste admise (un siege, une serie) ; une liste etend
+    le siege a des series disjointes -- le cas d'un eclatement qui disperse
+    une serie en sous-series partageant le meme poste d'execution (#17417).
+    Une valeur vide (chaine blanche, liste vide) passe et sera nommee par
+    `seat_errors` (fail-closed rc 2) ; une valeur mal formee (ni chaine, ni
+    liste de chaines non vides) est refusee au chargement.
+    """
+    raw = entry.get("series", "")
+    if isinstance(raw, str):
+        return (raw,) if raw.strip() else ()
+    if isinstance(raw, list) and all(
+        isinstance(item, str) and item.strip() for item in raw
+    ):
+        return tuple(raw)
+    raise ValueError(
+        f"section `seats` invalide ({path}) : siege "
+        f"`{entry.get('id', '(sans id)')}` -- `series` est une chaine ou une "
+        f"liste de prefixes de serie non vides"
+    )
+
+
+def _seat_covers(seat: "Seat", notebook_relative: str) -> bool:
+    """Vrai si l'une des series du siege couvre le carnet."""
+    return any(_series_covers(series, notebook_relative) for series in seat.series)
+
 
 # Un epinglage **sans version** (`#r "nuget: IKVM"`) est un pin flottant : il
 # est reconnu (le groupe version reste vide) et signale comme tel -- cf
@@ -377,10 +407,15 @@ class Seat:
     ses carnets Python sous un environnement dont les versions ne sont pas
     les siennes -- sans cette borne, le verrou de l'un fait des constats
     sur l'autre. Vide : le siege couvre la serie entiere.
+
+    `series` porte les prefixes de series couverts par le siege : une
+    chaine unique reste admise, une liste l'etend a plusieurs series
+    disjointes (un siege .NET commun a plusieurs sous-series issues d'un
+    meme eclatement, #17417). Normalise en tuple de chaines non vides.
     """
 
     id: str
-    series: str
+    series: tuple[str, ...]
     facts: list[SeatFact]
     label: str = ""
     note: str = ""
@@ -471,10 +506,17 @@ def load_manifest(path: Path) -> Manifest:
                 f"`{entry.get('id', '(sans id)')}` -- `languages` est une liste "
                 f"de langages de kernel non vides"
             )
+        # `series` : une chaine (un seul prefixe) ou une liste de chaines non
+        # vides (plusieurs series disjointes partageant le meme siege, #17417).
+        # Une valeur vide reste admissible au chargement : `seat_errors` la
+        # nomme et rend rc 2 (fail-closed), comme avant.
+
+
+
         seats.append(
             Seat(
                 id=str(entry.get("id", "")),
-                series=str(entry.get("series", "")),
+                series=_seat_series_value(entry, path),
                 label=str(entry.get("label", "")),
                 note=str(entry.get("note", "")),
                 languages=list(raw_languages),
@@ -1487,7 +1529,7 @@ def seats_for_notebook(
     language = kernel_language(payload)
     seats: list[Seat] = []
     for seat in manifest.seats:
-        if not _series_covers(seat.series, notebook):
+        if not _seat_covers(seat, notebook):
             continue
         if seat.languages:
             wanted = {_normalize_language(item) for item in seat.languages}
@@ -1498,8 +1540,9 @@ def seats_for_notebook(
 
 
 def _seat_probe(seat: Seat) -> str:
-    """Chemin fictif d'un carnet de la serie, pour resoudre une canonique."""
-    return series_path(seat.series).strip("/") + "/__siege__.ipynb"
+    """Chemin fictif d'un carnet de la premiere serie, pour resoudre une canonique."""
+    prefix = series_path(seat.series[0]).strip("/") if seat.series else ""
+    return prefix + "/__siege__.ipynb"
 
 
 def seat_expected(
@@ -1578,8 +1621,7 @@ def seat_errors(manifest: Manifest, resolver: CanonicalResolver) -> list[str]:
         elif seat.id in seen_seats:
             errors.append(f"{where} : deux sieges portent l'id `{seat.id}`")
         seen_seats.add(seat.id)
-        series = series_path(seat.series).strip("/")
-        if not series:
+        if not seat.series:
             errors.append(f"{where} : aucune `series` declaree")
         if not seat.facts:
             errors.append(f"{where} : aucun fait declare -- le verrou ne verrouille rien")
@@ -1914,7 +1956,7 @@ def empty_seat_report(
     for seat in manifest.seats:
         report[seat.id] = {
             "id": seat.id,
-            "series": series_path(seat.series).strip("/"),
+            "series": [series_path(series).strip("/") for series in seat.series],
             "label": seat.label,
             "note": seat.note,
             "languages": list(seat.languages),
@@ -1944,7 +1986,7 @@ def collect_seat(
 ) -> None:
     """Range un carnet dans le recensement des sieges (la mesure, jamais un jugement)."""
     for seat in manifest.seats:
-        if not _series_covers(seat.series, notebook):
+        if not _seat_covers(seat, notebook):
             continue
         entry = report[seat.id]
         if seat.languages:
@@ -2209,7 +2251,10 @@ def render_census(report: dict) -> str:
         if not seat["notebooks"] and not seat.get("without_language"):
             continue
         title = seat.get("label") or seat["id"]
-        lines.append(f"## Verrou de siege : {title} (serie `{seat['series']}`)")
+        series_names = ", ".join(
+            f"`{series}`" for series in seat.get("series") or []
+        )
+        lines.append(f"## Verrou de siege : {title} (serie {series_names})")
         lines.append("")
         if seat.get("note"):
             lines.append(seat["note"])

@@ -149,6 +149,12 @@ EXCLUDED_FILES = frozenset({
     # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
     # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
     "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
+    # Deux TRACES d'une passe du prouveur du 2026-12-02 : le journal et le
+    # resultat JSON nomment le lac et le module tels qu'ils etaient ce jour-la.
+    # Les reecrire apres le deplacement du lac (#24183) fausserait la mesure.
+    # Chemins exacts : une trace future reste un consommateur vivant.
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_panel_local.log",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/traces/pass28_result.json",
     # Deux REGISTRES, pas des consommateurs (meme classe que le rename-ledger
     # et le plan de reallocation) : le registre d'exemptions de cette garde,
     # dont les commentaires nomment les chemins des faux positifs MESURES (la
@@ -159,6 +165,19 @@ EXCLUDED_FILES = frozenset({
     # Faux positif mesure sur #31902 (forme `tail`, 2 constats).
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+    # Geste C de #17417 (22/12) : l'eclatement du hub DataScienceWithAgents
+    # retire a l'outil de migration Phase 2 (`migrate_dsa_mlpython.py`) les
+    # chapitres qu'il decrivait dans NOTEBOOK_MAP. Cette table est un PLAN de
+    # reallocation (« ancien chemin relatif au hub -> destination ») : sa cle
+    # est PAR DEFINITION le chemin source du hub, comme le plan de
+    # REALLOCATION_PLANS. Reecrire ses cles vers les destinations du geste C
+    # ferait mentir le plan sur ce qu'il ordonne d'executer. Meme classe que
+    # move_subtree.py et son test (un organe et son temoin qui nomment un
+    # sous-arbre source) ; le test construit ses plans avec un git simule
+    # (_fake_git) sur ces memes sources. Faux positif mesure sur le geste C :
+    # 20 constats forme `tail` (migrate_dsa_mlpython.py) + 2 (son test).
+    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 })
 
 

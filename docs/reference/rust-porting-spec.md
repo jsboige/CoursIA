@@ -323,7 +323,7 @@ Le lot 3 ([#27131](https://github.com/jsboige/CoursIA/issues/27131) : `ndarray` 
 | [ChoixSocial-05](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Rust.ipynb) | `ndarray` 0.17.2 | c. 6 | 0.3.7, c. 18 |
 | [MLC-03](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 1 | aucun |
 | [MLC-04](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 7 | aucun |
-| [CV-01](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) (ML) | `ndarray` =0.17.2 | c. 5 | aucun |
+| [CV-01](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) (ML) | `ndarray` =0.17.2 | c. 5 | aucun |
 
 Les versions diffèrent d'un carnet à l'autre : la table constate ce que les carnets écrivent, elle ne fixe pas la version à épingler (voir [Versions à épingler](rust-ecosystem-map.md#versions-à-épingler)). Un carnet qui n'emploie que `plotters` n'entre pas dans cette liste.
 

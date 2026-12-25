@@ -1107,7 +1107,7 @@ class: fig
 - **Attention** : ici, les nœuds sont des **valeurs** de la variable, pas des variables comme dans un réseau bayésien.
 
 <template #visual>
-<img src="./images/img_036.png" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
+<img src="./images/fig_chaine_markov_soleil_pluie.svg" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
 </template>
 
 </TeachingStep>
@@ -1400,9 +1400,9 @@ class: fig
 
 <template #visual>
 <div class="fusion-images">
-<img v-click.hide="1" src="./images/img_054.png" alt="HMM : l'état présent sépare les états passés des états futurs" />
-<img v-click="[1, 2]" src="./images/img_055.png" alt="HMM : l'observation courante ne dépend que de l'état courant" />
-<img v-click="2" src="./images/img_056.png" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+<img v-click.hide="2" src="./images/fig_hmm_passe_futur.svg" alt="HMM : l'état présent sépare les états passés des états futurs" />
+<img v-click="[2, 3]" src="./images/fig_hmm_observation_courante.svg" alt="HMM : l'observation courante ne dépend que de l'état courant" />
+<img v-click="3" src="./images/fig_hmm_quiz.svg" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
 </div>
 </template>
 
@@ -2099,14 +2099,15 @@ class: fig
 <TeachingStep placement="end" size="md">
 
 - **Problèmes de décision séquentiels** : l’utilité dépend d’une séquence de décisions ; la planification en est un cas particulier.
-- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions markoviennes $P(s' \mid s, a)$, récompense $R(s)$.
-- **Grille 4 × 3** (en haut) : états terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs ; l’action voulue réussit avec la probabilité $0{,}8$, et dévie à angle droit avec $0{,}1$ de chaque côté.
-- **Solution** : une politique $\pi(s)$ ; la politique optimale $\pi^*$ maximise l’utilité espérée. En bas : $\pi^*$ pour $-0{,}4278 < R(s) < -0{,}0850$.
+- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions $P(s' \mid s, a)$, récompense $R(s)$.
+- **Grille 4 × 3** : terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs. L’action voulue réussit à $0{,}8$ et dévie à angle droit à $0{,}1$ de chaque côté.
+- **Solution** : une politique $\pi(s)$ ; l’optimale $\pi^*$ maximise l’utilité espérée.
+- **En bas**, à $-0{,}04$ par pas, l’agent en $(3, 1)$ rebrousse chemin pour ne pas longer le $-1$ ; si le pas coûte plus cher, il coupe au plus court.
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_094.png" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
-<img src="./images/img_095.png" alt="Politique optimale sur la grille pour -0,4278 < R(s) < -0,0850" />
+<img src="./images/fig_grille_43_modele.svg" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
+<img src="./images/fig_politiques_grille_43_cout.svg" alt="Politiques optimales sur la grille pour R(s) = -0,04 et pour -0,4526 < R(s) < -0,0850 ; les cases (2,1) et (3,1) changent d’action" />
 </div>
 </template>
 
@@ -2133,7 +2134,7 @@ $$
 - Sinon, récompense moyenne. En figure : $\pi^*$ pour $-0{,}0221 < R(s) < 0$, où vivre coûte si peu que l’agent évite le $-1$ quitte à rallonger.
 
 <template #visual>
-<img src="./images/img_097.png" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
+<img src="./images/fig_politique_optimale_grille_43.svg" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
 </template>
 
 </TeachingStep>
