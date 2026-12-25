@@ -467,7 +467,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb",
           "title": "Configurer et interroger des chatbots — le chatbot est un document JSON",
           "duration_minutes": 15,
           "kernel": "Python 3",
@@ -480,7 +480,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/donner-une-memoire-ephemere-au-chatbot-par-l-api.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-10-Donner-une-memoire-ephemere-au-chatbot-par-l-API-Python.ipynb",
           "title": "Les fichiers du chatbot — une memoire ephemere par l'API",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -493,7 +493,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb",
           "title": "Obtenir des données structurées — la case json, le fallback sans env et le null silencieux",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -506,7 +506,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/mesurer-la-derive-dun-copilot.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-dun-Copilot-Python.ipynb",
           "title": "Mesurer la dérive d'un copilot — le gate par étape ne protège pas la chaîne",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -641,7 +641,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb",
           "title": "Auditer un serveur MCP qu'on n'a pas ecrit",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -654,7 +654,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb",
           "title": "Consommer vs exposer le MCP — sur l'instance reelle",
           "duration_minutes": 45,
           "kernel": "Python 3",
