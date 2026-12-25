@@ -153,9 +153,9 @@ on:
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lean-toolchain'
       # serre100_lean (#17336)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain'
       # percolation_lean (herite du wrapper lean-percolation.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" -- parametres reportes au manifeste)
       - 'MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean/**.lean'
@@ -519,9 +519,9 @@ on:
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lean-toolchain'
       # serre100_lean (#17336)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain'
       # percolation_lean (herite du wrapper lean-percolation.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" -- parametres reportes au manifeste)
       - 'MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean/**.lean'
