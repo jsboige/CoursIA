@@ -3,10 +3,10 @@
 | MiniCPM5-2B | 0.8-2B | 2 | 0.0250 | 0.0469 | +0.0219 | 0.0031 | oui | 0.92 | SIGNAL_PARTIEL | 0.53 | 0.53 | +0.0172 |
 | Qwen3.5-0.8B | 0.8-2B | 2 | 0.0219 | 0.0281 | +0.0063 | 0.0063 | non | 0.97 | SIGNAL_NUL | 0.62 | 0.62 | n.d. |
 | **moyenne etage 0.8-2B** | 0.8-2B | 4 | | | +0.0141 | 0.0092 | non | 0.95 | moyenne sur les bras | | | |
-| Qwen3-8B | 8-14B | 3 | 0.0479 | 0.1000 | +0.0521 | 0.0290 | oui | 0.65 | SIGNAL_PARTIEL | 0.48 | 0.45 | +0.0026 |
-| **moyenne etage 8-14B** | 8-14B | 3 | | | +0.0521 | 0.0290 | oui | 0.65 | moyenne sur les bras | | | |
+| Qwen3-8B | 8-14B | 4 | 0.0484 | 0.0984 | +0.0500 | 0.0254 | non | 0.65 | SIGNAL_PARTIEL | 0.48 | 0.43 | +0.0020 |
+| **moyenne etage 8-14B** | 8-14B | 4 | | | +0.0500 | 0.0254 | non | 0.65 | moyenne sur les bras | | | |
 
-Verdict inter-etage (0.8-2B vs 8-14B) : comparable=True · intervalles disjoints=False · BEATS=False.
+Verdict inter-etage (0.8-2B vs 8-14B) : comparable=True · intervalles disjoints=True · BEATS=False.
 
 Regle : comparaison inter-etage : deux etages, >= 2 graines chacun, delta moyen de l'etage haut > etage bas avec intervalles +-1 std disjoints, et courbes saines des deux cotes
 

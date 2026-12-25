@@ -38,6 +38,7 @@ GLOBAL_SCOPE_PATHS = {
     "scripts/ci/quarto_incremental_render.py",
     "scripts/ci/compare_quarto_sites.py",
     "scripts/ci/quarto_navigation.py",
+    "scripts/ci/quarto_css_delta.py",
     "scripts/ci/quarto_readme_titles.py",
     "scripts/ci/quarto_yaml_safe.py",
     "scripts/ci/quarto_csharp_kernel_fix.py",
