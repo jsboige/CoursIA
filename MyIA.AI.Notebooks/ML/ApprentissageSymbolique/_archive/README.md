@@ -53,6 +53,8 @@ Une table à quatre lignes admet deux choix de sortie par ligne, soit seize port
 
 ## Références
 
-La [veille](https://github.com/jsboige/CoursIA/issues/4653) s’est achevée le 2 juillet 2026. [L’archivage](https://github.com/jsboige/CoursIA/pull/5304) préserve les carnets et leurs sorties. Le [déplacement de la série](https://github.com/jsboige/CoursIA/pull/32518) explique les anciens chemins cités dans les notes historiques.
+La [veille](https://github.com/jsboige/CoursIA/issues/4653) s’est achevée le 2 juillet 2026. [L’archivage](https://github.com/jsboige/CoursIA/pull/5304) préserve les carnets et leurs sorties. Le chemin `SymbolicAI/Neurosymbolic-EML/` que citent encore SL-12 et le carnet Explore est l’emplacement d’avant l’archivage ; la [série a ensuite été déplacée](https://github.com/jsboige/CoursIA/pull/32518) vers ApprentissageSymbolique.
+
+SL-12 s’appuie sur la bibliothèque `difflogic` de Felix Petersen. L’étude de référence est celle de Petersen et al. sur les réseaux de portes logiques différentiables (NeurIPS 2022).
 
 [Convention des archives](../../../../docs/reference/_archive-convention.md) · [Harmonisation des registres](https://github.com/jsboige/CoursIA/issues/13749) · [Réseaux de portes logiques différentiables](https://arxiv.org/abs/2210.08277)

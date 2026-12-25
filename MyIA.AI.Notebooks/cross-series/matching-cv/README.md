@@ -35,17 +35,19 @@ La [mesure du 3 décembre 2026](docs/FAIRNESS.md) retient 27 profils sur 55 pour
 
 Regardez les intervalles de confiance à 95 % et les effectifs avant d’interpréter l’écart. Deux graphies d’un même niveau d’expérience séparent artificiellement deux profils des onze autres. Le [module de calcul](app/fairness.py) montre l’effet du regroupement. Des compétences déclarées peuvent être corrélées à l’expérience ou à la localisation même si ces deux attributs sont absents du score. Les ratios seuls ne suffisent à établir ni l’équité ni une discrimination.
 
+Pour refaire cet audit pas à pas, avec les intervalles de confiance et trois exercices, ouvrez le carnet [Matching-CV-01-Équité-Sous-Groupes-Python](Matching-CV-01-Equite-Sous-Groupes-Python.ipynb). Le parcours métier qui l’encadre est [Matching RH équitable](../../../docs/curriculum/matching-rh.md).
+
 ## Approfondissements — Licence et Master
 
 ### Changer de règle à proximités fixées
 
-Dans les deux modes sémantiques, le [moteur de recherche](app/matching.py) représente les descriptions par des vecteurs et demande jusqu’à cinq profils voisins par poste. Le mode « meilleur score » applique ensuite le choix glouton. Le mode « stable » ordonne les préférences des deux côtés d’après les scores et donne à chaque poste une place. Essayez de changer le côté qui propose.
+Dans les deux modes sémantiques, le [moteur de recherche](app/matching.py) représente les descriptions par des vecteurs `text-embedding-3-small` d’OpenAI, obtenus par Semantic Kernel et conservés par ChromaDB, puis demande jusqu’à cinq profils voisins par poste. Le mode « meilleur score » applique ensuite le choix glouton. Le mode « stable » ordonne les préférences des deux côtés d’après les scores et donne à chaque poste une place : il s’appuie sur la variante Hospital-Resident de l’algorithme de Gale-Shapley, fournie par la bibliothèque `matching`. Essayez de changer le côté qui propose.
 
 Dans une affectation stable, aucun couple admissible ne préférerait se former au détriment de ses affectations actuelles. La propriété porte sur les préférences reconstruites et les couples que la recherche a conservés. Une paire écartée en amont échappe à cette vérification. Revenez au petit exemple et demandez-vous si le couple A et X pourrait remettre en cause la solution de total 4.
 
 ### Lancer et diagnostiquer l’application
 
-Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de démarrage](docs/GETTING_STARTED.md) pour créer un environnement virtuel. Copiez [le modèle de configuration](.env.example) dans `.env` et **ajoutez `VENV_PYTHON_PATH`** avec le chemin absolu de son interpréteur. Les lanceurs attendent cette variable. Les [dépendances de l’application](requirements.txt) incluent les bibliothèques sémantiques même pour ouvrir l’interface en mode simple.
+Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de démarrage](docs/GETTING_STARTED.md) pour créer un environnement virtuel. Copiez [le modèle de configuration](.env.example) dans `.env` et **renseignez `VENV_PYTHON_PATH`** avec le chemin absolu de son interpréteur. Les lanceurs attendent cette variable. Les [dépendances de l’application](requirements.txt) incluent les bibliothèques sémantiques même pour ouvrir l’interface en mode simple.
 
 | Étape | Bash | PowerShell |
 |---|---|---|
@@ -55,8 +57,10 @@ Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de d
 | Tester le parcours dans le navigateur | [run_e2e_tests.sh](scripts/run_e2e_tests.sh) | [run_e2e_tests.ps1](scripts/run_e2e_tests.ps1) |
 | Actualiser l’environnement | [update_venv.sh](scripts/update_venv.sh) | [update_venv.ps1](scripts/update_venv.ps1) |
 
-Dans [l’interface locale](http://127.0.0.1:5000/), utilisez les données proposées ou fournissez les deux CSV ensemble. Travaillez sur des exemples fictifs. La [voie sémantique](main.py) exige une clé de service même si le cache existe déjà. Les nouvelles descriptions peuvent quitter votre machine et le stockage local persiste sous `data/chroma_memory`. Gardez les clés hors du dépôt.
+Dans [l’interface locale](http://127.0.0.1:5000/), utilisez les données proposées ou fournissez les deux CSV ensemble. Travaillez sur des exemples fictifs. La [voie sémantique](main.py) exige une clé de service, `OPENAI_API_KEY`, même si le cache existe déjà. Les nouvelles descriptions peuvent quitter votre machine et le stockage local persiste sous `data/chroma_memory`. Gardez les clés hors du dépôt.
 
 Si le tableau est vide, consultez le journal. Une erreur de lecture peut produire le même écran qu’une absence de correspondance. Si les scores apparaissent sans les libellés, comparez les textes utilisés pour construire les identifiants. Chaque identifiant dépend du texte entier encodé en UTF-8. L’indexation écrit « Compétences » et la restitution « Competences » pour les profils comme pour les postes. Pour les profils, « Expérience » perd aussi son accent. Sur deux couples fictifs, on peut ainsi perdre les quatre libellés, même avec des scores fournis à l’avance.
 
 Pour prolonger l’exercice, reliez [l’architecture](docs/ARCHITECTURE.md) aux [algorithmes](docs/ALGORITHMS.md) et au [protocole de test](docs/TESTING.md). Les [tests de l’audit](tests/unit/test_fairness.py) permettent de faire varier les effectifs sans interroger un service.
+
+L’application prolonge l’exercice initial cité en tête de page, l’atelier `01-matching-cv`. Elle a été développée sous orchestration Roo, dont la trace n’a pas été conservée.

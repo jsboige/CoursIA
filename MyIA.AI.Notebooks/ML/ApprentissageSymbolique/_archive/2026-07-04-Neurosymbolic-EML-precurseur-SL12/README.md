@@ -21,7 +21,7 @@ Les deux expériences conservées ici séparent ces questions. La première ajus
 
 ### Une surface et une table de vérité
 
-Le premier carnet examine la proposition de [*EML Trees Are Universal Approximators*](https://arxiv.org/abs/2606.23179). Il ajuste un atome paramétré à la cible `1 − x·y` sur une grille de 11 × 11 points. Après 30 départs de l’optimisation, la cellule 7 conserve le meilleur vecteur de paramètres et une erreur quadratique moyenne de 0,010016. La cellule 8 donne une erreur absolue maximale de 0,253346.
+Le premier carnet examine la proposition de [*EML Trees Are Universal Approximators*](https://arxiv.org/abs/2606.23179), de Joe Germany, Elie Abdo et Joseph Bakarji (22 juin 2026). Leur résumé décrit la fonction EML (Exp-Minus-Log), récemment introduite, comme « continuous analogue of NAND gates ». Le carnet ajuste un atome paramétré à la cible `1 − x·y` sur une grille de 11 × 11 points. Après 30 départs de l’optimisation, la cellule 7 conserve le meilleur vecteur de paramètres et une erreur quadratique moyenne de 0,010016. La cellule 8 donne une erreur absolue maximale de 0,253346.
 
 La moyenne décrit l’ensemble de la grille. Le maximum suffit à écarter la tolérance de 0,01 exigée sur toute la grille, mais sa valeur seule ne dit pas où il se produit. Pour conclure sur les quatre entrées booléennes, il faudrait examiner ces quatre sorties et préciser la règle qui transforme une valeur continue en bit.
 
@@ -31,7 +31,7 @@ Pour trois bits, on peut écrire en entier la table attendue. La sortie vaut 1 q
 
 | Expérience | Sortie conservée | Ce qu'on y apprend |
 |---|---|---|
-| Explore, chaîne de sept atomes et perceptron témoin | Exactitudes respectives de 0,250 et 0,750 | Le premier assemblage reste en retrait sur cette tâche. La perte quadratique de 0,250 et l’exactitude de 0,250 sont deux mesures distinctes. |
+| Explore, chaîne de sept atomes et perceptron témoin | Exactitudes respectives de 0,250 et 0,750 | Le premier assemblage reste en retrait sur cette tâche. La perte quadratique de 0,250 et l’exactitude de 0,250 sont deux mesures distinctes. La cellule 15 affiche 0,500 pour chacune des huit entrées de l’arbre : l’exactitude se joue sur des écarts au seuil que cet affichage ne montre pas. |
 | Compose, architecture A, cellule 6 | Un essai à 0,250 | Le témoin retrouve le résultat de la première expérience. |
 | Compose, architecture B, cellule 8 | Un essai à 0,625 et neuf à 0,500 | Le mélange aléatoire des opérations franchit une fois le seuil de quatre bonnes réponses. Trois pertes affichent `NaN`. |
 | Compose, architecture C, cellule 10 | Dix essais à 0,500 | La variante à deux flux reste à quatre bonnes réponses dans cette série d’essais. |
@@ -42,8 +42,8 @@ La cellule 12 de Compose qualifie le résultat de « partiellement confirmé ».
 
 Dans [le carnet actuel](../../SL-12-DifferentiableLogicGateNetworks-Python.ipynb), une unité apprend une distribution sur les seize tables de vérité possibles pour deux entrées. À l’évaluation, le choix d’une porte permet d’inspecter ses quatre sorties. La section consacrée aux prédictions explique comment retrouver cette table à partir de l’indice retenu.
 
-L’exécution sur processeur rapporte 8 261 bonnes réponses sur 10 000 images MNIST réduites à 20 × 20 pixels, après 2 000 itérations. On a changé de données et de tâche. Cette exactitude décrit un classifieur d’images. La question de la parité par composition EML garde les résultats du registre. Pour retrouver les conditions de l’étude de référence, consultez la [publication sur les réseaux de portes différentiables](https://arxiv.org/abs/2210.08277).
+L’exécution sur processeur rapporte 8 261 bonnes réponses sur 10 000 images MNIST réduites à 20 × 20 pixels, après 2 000 itérations. On a changé de données et de tâche. Cette exactitude décrit un classifieur d’images. La question de la parité par composition EML garde les résultats du registre. Pour retrouver les conditions de l’étude de référence, consultez la [publication sur les réseaux de portes différentiables](https://arxiv.org/abs/2210.08277) de Petersen et al. (NeurIPS 2022). SL-12 s’appuie sur la bibliothèque `difflogic` de Felix Petersen.
 
 ## Provenance
 
-La [veille expérimentale](https://github.com/jsboige/CoursIA/issues/4653) s’est achevée le 2 juillet 2026. Le [dépôt des carnets en archive](https://github.com/jsboige/CoursIA/pull/5304) a suivi le 4 juillet. Le [réalignement des résultats de Compose](https://github.com/jsboige/CoursIA/pull/20611) explique la distinction entre le témoin et les deux séries d’essais. Le [déplacement vers ApprentissageSymbolique](https://github.com/jsboige/CoursIA/pull/32518) explique les anciens chemins mentionnés dans SL-12. Pour reprendre l’expérience, conservez la référence à ces sorties et décrivez séparément tout nouveau protocole.
+La [veille expérimentale](https://github.com/jsboige/CoursIA/issues/4653) s’est achevée le 2 juillet 2026. Le [dépôt des carnets en archive](https://github.com/jsboige/CoursIA/pull/5304) a suivi le 4 juillet. Le [réalignement des résultats de Compose](https://github.com/jsboige/CoursIA/pull/20611) explique la distinction entre le témoin et les deux séries d’essais. Le chemin `SymbolicAI/Neurosymbolic-EML/` que SL-12 cite encore est l’emplacement d’avant l’archivage ; le dossier a ensuite [suivi la série vers ApprentissageSymbolique](https://github.com/jsboige/CoursIA/pull/32518). Pour reprendre l’expérience, conservez la référence à ces sorties et décrivez séparément tout nouveau protocole.

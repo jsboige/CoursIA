@@ -14,9 +14,11 @@ Ces archives conservent les sorties historiques. Elles sont exclues du rendu, de
 
 | Carnet archivé | Verdict daté | Successeur | Décision et révision |
 |---|---|---|---|
-| [3.9a · Quantification entière](3.9a-Compression-Quantization-INT8.ipynb) | FUSÉ le 2026-10-29 | [3.9 · Précision flottante et entière](../3.9-Compression-Quantization-FP.ipynb), partie II | [PR #22513](https://github.com/jsboige/CoursIA/pull/22513) · [57e5f7cd](https://github.com/jsboige/CoursIA/commit/57e5f7cd6c2cb3427b29be4b482893179a879774) |
+| [3.9a · Quantification entière](3.9a-Compression-Quantization-INT8.ipynb) | FUSÉ le 2026-10-29 | [3.9d · Quantification INT8](../3.9d-Quantization-INT8-Calibration-Python.ipynb) | [PR #22513](https://github.com/jsboige/CoursIA/pull/22513) · [57e5f7cd](https://github.com/jsboige/CoursIA/commit/57e5f7cd6c2cb3427b29be4b482893179a879774) |
 | [3.9d · Distillation](3.9d-Compression-Distillation-from-scratch.ipynb) | ABSORBED le 2026-10-27 | [3.7 · Distillation maître-élève](../3.7-Distillation-Maitre-Eleve.ipynb), expérience sur CIFAR-10 | [PR #22530](https://github.com/jsboige/CoursIA/pull/22530) · [2a39f8ba](https://github.com/jsboige/CoursIA/commit/2a39f8ba623efe1254a09e47702e06ab1a19136c) |
 | [3.9f · Élagage](3.9f-Compression-Pruning-SOTA.ipynb) | FUSÉ le 2026-10-30 | [3.9e · Compression avec les bibliothèques](../3.9e-Compression-SOTA.ipynb), partie B | [PR #22522](https://github.com/jsboige/CoursIA/pull/22522) · [58ca96ec](https://github.com/jsboige/CoursIA/commit/58ca96ec309552fa08f7711ef48bc765b9adf1c4) |
+
+La fusion du 29 octobre avait placé la matière de 3.9a dans la partie II du 3.9. Depuis le 22 décembre 2026, [cette partie II forme son propre carnet](https://github.com/jsboige/CoursIA/pull/33283), numéroté 3.9d. Ce numéro désignait auparavant la distillation archivée ci-dessus : le 3.9d archivé et le 3.9d actuel sont deux carnets différents. Les trois fusions se réclament de [#22395](https://github.com/jsboige/CoursIA/issues/22395).
 
 ## Approfondissements — Licence et Master
 
@@ -28,17 +30,17 @@ Ces archives conservent les sorties historiques. Elles sont exclues du rendu, de
 
 ### Disposition par section — 3.9a
 
-La première partie de 3.9 décrit le passage de FP32 à FP16 ou BF16. La seconde reprend la question de 3.9a. Comment répartir un nombre limité de valeurs entières sur l’intervalle utile à chaque couche du réseau ?
+Le carnet 3.9 décrit le passage de FP32 à FP16 ou BF16. La question de 3.9a se poursuit dans le 3.9d. Comment répartir un nombre limité de valeurs entières sur l’intervalle utile à chaque couche du réseau ?
 
-| Dans 3.9a | Dans 3.9, partie II |
+| Dans 3.9a | Dans 3.9d |
 |---|---|
 | Contrat, équation de quantification et terrain (sections 1 à 2) | Les sections 12 à 14 reprennent le contrat, le choix du pas et du zéro, puis le ResNet-20 sur CIFAR-10. |
 | Poids et activations (sections 3 à 4) | Les sections 15 et 16 séparent la conversion des poids en INT8 et la détermination du pas des activations à la volée. |
 | Calibration (sections 5 à 6) | Les sections 17 et 18 opposent la plage min/max au choix d’un seuil par divergence KL. |
-| INT4 et résumé (section 7 et bilan) | Les sections 19 et 20 mesurent la dégradation quand le nombre de niveaux disponibles diminue. |
+| INT4 et résumé (section 7 et bilan) | La section 19 mesure la dégradation quand le nombre de niveaux disponibles diminue. La section 20 fait le bilan. |
 | Exercices 1, 2 et 3 | La section 21 les reprend dans le même ordre, sous les numéros 5 à 7. On étudie le percentile, la divergence KL à 64 niveaux et la sensibilité par étage. |
 
-En lisant les lignes FP32 puis INT4 pour les poids seuls, on trouve 0,9019 puis 0,8778 dans l’archive et 0,8993 puis 0,8823 dans le cours. Calculez la perte d’exactitude à l’intérieur de chaque exécution. Le rapport théorique de quatre entre les largeurs de FP32 et INT8 concerne les poids convertis. La taille du modèle enregistré et le temps de calcul se mesurent séparément.
+En lisant les lignes FP32 puis INT4 pour les poids seuls, on trouve 0,9019 puis 0,8778 dans l’archive et 0,8984 puis 0,8686 dans le cours. Calculez la perte d’exactitude à l’intérieur de chaque exécution. Le rapport théorique de quatre entre les largeurs de FP32 et INT8 concerne les poids convertis. La taille du modèle enregistré et le temps de calcul se mesurent séparément.
 
 ### Disposition par section — 3.9d
 
@@ -58,13 +60,13 @@ Le carnet 3.7 reprend le terrain de 3.9d. Un ResNet-20 enseigne à un ResNet-8, 
 | Tableau final, lecture et résumé | section 8 et synthèse | Les mesures sont refaites. L’erreur de calibration, la taille sérialisée et la latence rejoignent l’exactitude et le nombre de paramètres. |
 | Étiquettes rares, similarité cosinus et température 16 | Exercices 2, 3 et 4 | Reprise des expériences et adaptation des renvois. |
 
-Deux exceptions expliquent les différences de navigation. La rubrique « Pour aller plus loin » cède la place à la bibliographie et aux liens du carnet commun, ce qui évite de renvoyer le lecteur vers le carnet déjà ouvert. La numérotation change avec l’insertion de la calibration en section 6 et de l’exercice sur le dosage des cibles en première position.
+Deux exceptions expliquent les différences de navigation. La rubrique « Pour aller plus loin » cède la place à la bibliographie et aux liens du carnet commun, ce qui évite de renvoyer le lecteur vers le carnet déjà ouvert. La numérotation change avec l’insertion de la calibration en section 6 et de l’exercice sur le dosage des cibles en première position. La bibliographie du 3.7 cite Hinton, Vinyals et Dean, *Distilling the Knowledge in a Neural Network* (2015), et Romero et al., *FitNets: Hints for Thin Deep Nets* (2015).
 
 #### Ce que conserve la fusion du premier 3.7
 
 L’ancien protocole sur Fashion-MNIST utilisait un perceptron multicouche, 1 500 étiquettes, cinq plis et quatre graines. Le gain sur les pertes par exemple s’accompagnait d’un écart d’exactitude inférieur au seuil retenu de deux écarts types. En passant à CIFAR-10, le cours garde la distinction entre **mieux prédire en moyenne** et **classer correctement davantage d’images**.
 
-On retrouve la vérification numérique du facteur `T²` sur le gradient de la divergence KL (section 1), le test apparié sur les pertes par exemple (section 5), la mesure de l’erreur de calibration attendue, ou ECE (section 6), la taille et la latence (section 8). La section 9 rapproche quantification, distillation et régularisation par divergence KL dans l’apprentissage par retour humain. Les exercices 1 et 5 font varier le poids `α` et la qualité du maître.
+On retrouve la vérification numérique du facteur `T²` sur le gradient de la divergence KL (section 1), le test apparié de Diebold–Mariano sur les pertes par exemple (section 5), la mesure de l’erreur de calibration attendue, ou ECE (section 6), la taille et la latence (section 8). La section 9 rapproche quantification, distillation et régularisation par divergence KL dans l’apprentissage par retour humain. Les exercices 1 et 5 font varier le poids `α` et la qualité du maître.
 
 Dans l’archive, l’exactitude passe de 0,8437 à 0,8642, soit un écart de 12,6 σ selon le calcul du carnet. Dans 3.7, elle passe de 0,8438 à 0,8620, soit 7,3 σ avec le même indicateur. L’ECE augmente de 0,0188 à 0,0526. L’élève classe donc mieux les images alors que ses niveaux de confiance reflètent moins bien ses fréquences de réussite.
 
@@ -80,8 +82,8 @@ L’ancien 3.9e sur la quantification avec `torch.ao` fournit la partie A du car
 | Taille, vitesse et récapitulatif (sections 7 à 8) | Les sections 12 et 13 reprennent les mesures et la comparaison. |
 | Exercices 1 à 3 | Les exercices 4 à 6 reprennent le réentraînement, l’élagage itératif et l’hypothèse du ticket gagnant. |
 
-Attention au taux d’élagage. La démonstration manuelle place 50 % des coefficients à zéro. Le chronométrage utilise un masque global de **75 %**. Dans l’archive, le lot de 64 images prend 30,7 ms sur le modèle dense et 33,8 ms avec le masque. Les tenseurs du `state_dict` passent de 1 071 à 2 129 Ko quand on garde les poids et leur masque. Après `prune.remove`, ils occupent de nouveau 1 071 Ko. Les zéros restent stockés dans des tenseurs denses.
+Attention au taux d’élagage. La démonstration manuelle essaie des masques de 50 %, 75 % et 90 %. Le chronométrage utilise un masque global de **75 %**. Dans l’archive, le lot de 64 images prend 30,7 ms sur le modèle dense et 33,8 ms avec le masque. Les tenseurs du `state_dict` passent de 1 071 à 2 129 Ko quand on garde les poids et leur masque. Après `prune.remove`, ils occupent de nouveau 1 071 Ko. Les zéros restent stockés dans des tenseurs denses.
 
 ## Vérification de la provenance
 
-Pour retrouver un état précis, utilisez la révision du registre. Après l’archivage, [des renvois de 3.9d ont été adaptés](https://github.com/jsboige/CoursIA/pull/22513) et [des identifiants de carnets ont été attribués](https://github.com/jsboige/CoursIA/pull/32242). Certains chemins relatifs conservent le point de départ de l’ancien cours. Pour poursuivre la lecture, utilisez les destinations du registre, en particulier la partie II de 3.9 pour toute ancienne mention de 3.9a.
+Pour retrouver un état précis, utilisez la révision du registre. Après l’archivage, [des renvois de 3.9d ont été adaptés](https://github.com/jsboige/CoursIA/pull/22513) et [des identifiants de carnets ont été attribués](https://github.com/jsboige/CoursIA/pull/32242). Certains chemins relatifs conservent le point de départ de l’ancien cours. Pour poursuivre la lecture, utilisez les destinations du registre, en particulier le 3.9d de quantification pour toute ancienne mention de 3.9a.
