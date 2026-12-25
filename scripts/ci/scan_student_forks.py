@@ -7,13 +7,13 @@ so their submissions are invisible to the grading pipeline.
 
 Usage:
     # Dry-run (default): scan and report
-    python scan_student_forks.py --school epita --output tmp/scan_2026-04-30/
+    python scripts/ci/scan_student_forks.py --school epita --output tmp/scan_2026-04-30/
 
     # Scan all schools
-    python scan_student_forks.py --school all --output tmp/scan_2026-04-30/
+    python scripts/ci/scan_student_forks.py --school all --output tmp/scan_2026-04-30/
 
     # Apply mode: also create PRs for flagged forks (interactive confirmation)
-    python scan_student_forks.py --school epita --apply --output tmp/scan_2026-04-30/
+    python scripts/ci/scan_student_forks.py --school epita --apply --output tmp/scan_2026-04-30/
 """
 
 import argparse
