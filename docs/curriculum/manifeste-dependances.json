@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
-  "generated_from": "d735fce93853041af078715fb68e800513895a89",
+  "generated_from": "2d1e1b063a873201144dec33da9d1954da825548",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26454,
+    "tracked_files": 26456,
     "notebooks": 2973,
-    "dependency_files": 62,
-    "curriculum_dependency_files": 54,
+    "dependency_files": 63,
+    "curriculum_dependency_files": 55,
     "infra_dependency_files": 8,
     "groups": 310,
     "series": 13,
@@ -21280,8 +21280,10 @@
         "python3": 34
       },
       "notebook_count": 35,
-      "dependency_files": [],
-      "package_count": 0,
+      "dependency_files": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/requirements.txt"
+      ],
+      "package_count": 17,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -21299,7 +21301,25 @@
       "service_optionnel": false,
       "motifs": [],
       "gaps": [],
-      "packages": []
+      "packages": [
+        "anthropic",
+        "flipper",
+        "jpype1",
+        "lean-interact",
+        "matplotlib",
+        "mpmath",
+        "nest-asyncio",
+        "networkx",
+        "numpy",
+        "openai",
+        "pandas",
+        "python-dotenv",
+        "scipy",
+        "semantic-kernel",
+        "setreplace",
+        "snappy",
+        "sympy"
+      ]
     },
     {
       "group": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines",
@@ -24823,9 +24843,9 @@
           "equivalent_spellings": [
             ">=0.20.0"
           ],
-          "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt",
-          "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
-          "occurrences": 8
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
+          "occurrences": 9
         },
         {
           "spec": ">=0.21.0",
@@ -25444,9 +25464,9 @@
           "equivalent_spellings": [
             ">=1.4"
           ],
-          "file": "MyIA.AI.Notebooks/Sudoku/requirements.txt",
-          "series": "MyIA.AI.Notebooks/Sudoku",
-          "occurrences": 11
+          "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/requirements.txt",
+          "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
+          "occurrences": 12
         }
       ],
       "resolution": {
@@ -25675,7 +25695,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
-          "occurrences": 13
+          "occurrences": 14
         }
       ],
       "resolution": {
@@ -25710,7 +25730,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GameTheory/requirements.txt",
           "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
-          "occurrences": 34
+          "occurrences": 35
         },
         {
           "spec": ">=3.1",
@@ -25763,7 +25783,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 76
+          "occurrences": 77
         },
         {
           "spec": ">=1.24,<2.5",
@@ -26002,7 +26022,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 64
+          "occurrences": 65
         }
       ],
       "resolution": {
@@ -26515,7 +26535,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 51
+          "occurrences": 52
         },
         {
           "spec": ">=1.11,<1.19",
@@ -26676,7 +26696,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GameTheory/requirements.txt",
           "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
-          "occurrences": 15
+          "occurrences": 16
         },
         {
           "spec": ">=1.14",
@@ -27106,6 +27126,7 @@
         ">=0.25.0"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -27339,6 +27360,7 @@
         ">=0.15"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -27570,6 +27592,7 @@
         ">=1.4"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -27765,6 +27788,7 @@
         ">=0.11"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -27874,6 +27898,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -27939,6 +27964,7 @@
         ">=1.3"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -27990,6 +28016,7 @@
         ">=1.6.0"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -28016,6 +28043,7 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -28081,6 +28109,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -28163,6 +28192,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -28307,6 +28337,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -28744,6 +28775,7 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -28962,6 +28994,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -29018,6 +29051,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -29049,6 +29083,7 @@
         ">=0.2.0"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -29111,6 +29146,7 @@
         ">=3.2"
       ],
       "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
@@ -29197,6 +29233,7 @@
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
