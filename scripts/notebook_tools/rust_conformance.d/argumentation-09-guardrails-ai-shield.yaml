@@ -12,7 +12,7 @@
 - name: "Argumentation-09-Guardrails-AI-Shield"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb
   measures:
     - id: c1_text
       description: "Sortie de la cellule 1, texte identique au jumeau Python"
