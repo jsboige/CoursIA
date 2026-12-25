@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 350b4fe960dd01b28ce525a7c0259ff406de34e8
+csharp_sha: 173a2d6925520ffc2356acfb2d920d8f85c85f3a
+content_python_sha: 9fdff604789ce4d415d49ec6ac0bfe3b9567809ba962a47a9c036e8d4f8fb357
+content_csharp_sha: de21464f3cbd61120093b922341ed57b958484ba869c6dc2a657dfbf859b7aa9
+reason: 'renommage canonique #31803 tranche B : liens de navigation reecrits vers
+  les nouveaux noms (LANGLANDS-*, Lean-12/13/39) ; aucune cellule de code ni sortie
+  modifiee'
+audit_kind: measured
