@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: 93546ee0b754b6107b5c2af5e3e03df5813b14f2
+csharp_sha: 5e2365ad58af78f3365249fa74bcab52cb2fee01
+content_python_sha: 3ecb1065e3834fd8cf67c6f445b45bb8aaf391c835ca9147b37a6085b4b788cf
+content_csharp_sha: fa5b58e77574021b435a990aacf74875127f5182bb6de48d3054645e04355cd8
+reason: Relecture complete des deux notebooks. Une regle fermee exige que chaque variable
+  apparaisse au moins deux fois et peut etre recursive. Python apply_rules reste une
+  passe, tandis que clingo derive 40 paires ancestorOf; C# Saturate reapplique les
+  regles au point fixe mais son KG de demonstration, sans ancestorOf, ne mesure pas
+  cette propagation. Le C# ne fournit pas de contraintes d'integrite ni de repair
+  minimal natifs. Seul le cote C# a change depuis l'audit precedent.
+audit_kind: manual
