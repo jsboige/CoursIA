@@ -1752,7 +1752,7 @@ class TestD01CompletedSolutionWithTodo:
             # in some classifiers, but the whitelist here is short and the
             # cost of an exercise slightly under-counted is much smaller
             # than the cost of falsely counting a worked classifier. See
-            # ``00-Parcours-QA-OWUI.ipynb`` cells 13 (`classer` returning
+            # ``OWUI-00-Parcours-QA-Python.ipynb`` cells 13 (`classer` returning
             # ``"a determiner"``) and 15 (`verdict` returning
             # ``"a trancher"``).
             '# Exercice 1 : determiner la categorie.\n'
