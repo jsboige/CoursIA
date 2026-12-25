@@ -15,7 +15,7 @@ Comme la carte Rust, on part du dépôt, pas de l'écosystème. Ce document met 
 - **la procédure de qualification** : ce qu'une ligne « qualifiée » exige (amorce restaurée, chargée et exécutée sous `.net-csharp` sur un siège nommé, licence lue à la source) ;
 - **la forme de l'accrétion « from scratch »** — la réécriture en BCL seule quand la bibliothèque standard est le seul choix — écrite une seule fois ici.
 
-**Statut honnête au 2026-12-25 : une ligne de cette carte est « qualifiée » — `pandas` → `Microsoft.Data.Analysis` 0.24.0** (licence lue à la source, amorce exécutée sous `.net-csharp` sur `myia-ai-01`, § [Comment qualifier un paquet](#comment-qualifier-un-paquet)). Les **17 autres** sont un inventaire de **candidats** : paquets nommés, versions lues au registre NuGet et écrites par les carnets, licence **déclarée au nuspec** (pas lue au fichier `LICENSE` de la source), aucune amorce exécutée ; chacune porte **« candidat, non qualifié »** tant que sa preuve exécutée n'existe pas.
+**Statut honnête au 2026-12-25 : deux lignes de cette carte sont « qualifiées » — `pandas` → `Microsoft.Data.Analysis` 0.24.0 et `numpy` → `MathNet.Numerics` 5.0.0** (licences lues à la source, amorces exécutées sous `.net-csharp` sur `myia-ai-01`, § [Comment qualifier un paquet](#comment-qualifier-un-paquet)). Les **autres** sont un inventaire de **candidats** : paquets nommés, versions lues au registre NuGet et écrites par les carnets, licence **déclarée au nuspec** (pas lue au fichier `LICENSE` de la source), aucune amorce exécutée ; chacune porte **« candidat, non qualifié »** tant que sa preuve exécutée n'existe pas.
 
 ## Méthode — partir du dépôt, pas de l'écosystème
 
@@ -150,15 +150,15 @@ Deux séries du corpus n'ont **aucun** carnet à NuGet : `CaseStudies` (10 carne
 
 ## Table de correspondance — bibliothèques Python → cible .NET
 
-**Une ligne est « qualifiée » (`pandas` → `Microsoft.Data.Analysis` 0.24.0, statut du 2026-12-25) ; les autres sont « candidat, non qualifié ».** Pour ces lignes, la cible .NET est nommée ; la version candidate est celle du registre NuGet (dernière stable lue le 2026-12-25) et/ou celle qu'écrivent déjà les carnets de `main` ; la licence est celle **déclarée au nuspec** — pas lue à la source —, et aucune amorce n'a été restaurée ni exécutée. Une ligne ne passe à « qualifiée » que par § [Comment qualifier un paquet](#comment-qualifier-un-paquet).
+**Deux lignes sont « qualifiées » (`pandas` → `Microsoft.Data.Analysis` 0.24.0 et `numpy` → `MathNet.Numerics` 5.0.0, statut du 2026-12-25) ; les autres sont « candidat, non qualifié ».** Pour les lignes non qualifiées, la cible .NET est nommée ; la version candidate est celle du registre NuGet (dernière stable lue le 2026-12-25) et/ou celle qu'écrivent déjà les carnets de `main` ; la licence est celle **déclarée au nuspec** — pas lue à la source —, et aucune amorce n'a été restaurée ni exécutée. Une ligne ne passe à « qualifiée » que par § [Comment qualifier un paquet](#comment-qualifier-un-paquet).
 
 « Recensement » = carnets du corpus qui importent la bibliothèque (organe du 2026-12-25). « Issues » = issues de parité C# ouvertes (les 27) dont la source Python importe la bibliothèque.
 
 | Bibliothèque Python | Recensement (carnets ; séries) | Issues ouvertes | Cible .NET candidate | Qualification (version candidate ; licence déclarée) | Précédent sur `main` |
 |---|---:|---:|---|---|---|
-| `numpy` | 1 105 ; QuantConnect 227, ML 171, GenAI 166, IIT 114 | 20 | `MathNet.Numerics` | candidat, non qualifié — 5.0.0 (dernière stable au registre), écrite par 33 carnets ; MIT déclarée | [Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb) |
+| `numpy` | 1 105 ; QuantConnect 227, ML 171, GenAI 166, IIT 114 | 20 | `MathNet.Numerics` | **qualifiée** — 5.0.0 épinglée (dernière stable au registre ; le registre publie aussi des `6.0.0-beta`, qui ne sont pas stables) ; licence MIT lue à la source (`LICENSE.md` du dépôt `mathnet/mathnet-numerics` au commit `84e9432b`, fichier lu en entier) ; verdict : natif ; amorce exécutée sous `.net-csharp` le 2026-12-25 sur `myia-ai-01` (noyau 1.0.712001) : tableau → vecteur `[1, 2, 3, 4]`, `det(m) = -6`, `inv(m)`, tirage de graine `20260822` et statistiques (`moyenne = 2,5`, `L2Norm = 5,4772`). **Écarts à écrire dans la spec** : le générateur n'est pas le PCG64 de `numpy.random.default_rng` (valeurs différentes à graine égale) et `Variance()` est la variance d'échantillon, pas celle de `numpy.var` ; le paquet est écrit par 33 carnets | [Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb) |
 | `pandas` | 418 ; QuantConnect 204, GenAI 47, ML 41 | 7 (30829, 30833, 30834, 30835, 30920, 30923, 30925) | `Microsoft.Data.Analysis` | **qualifiée** — 0.24.0 épinglée ; licence MIT lue à la source (`LICENSE` du dépôt `dotnet/machinelearning` au commit `6eff5cce`) ; verdict : natif ; amorce exécutée sous `.net-csharp` le 2026-12-25 sur `myia-ai-01` (noyau 1.0.712001) : `lignes=3 colonnes=2`, `somme_y=7,5`, `moyenne_y=2,5`, `filtre_x>1=2` (0.23.0 écrite par 3 carnets) | [ML-03-Entrainement-AutoML-CSharp](../../MyIA.AI.Notebooks/ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb), [ML-04-Evaluation-CSharp](../../MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-CSharp.ipynb), [App-18-HyperparameterTuning-CSharp](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb) |
-| `scipy` (dont `scipy.stats`) | 186 ; QuantConnect 36, Probas 30, ML 24 | 1 (30925) | `MathNet.Numerics` | candidat, non qualifié — 5.0.0 ; MIT déclarée | [Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb) |
+| `scipy` (dont `scipy.stats`) | 186 ; QuantConnect 36, Probas 30, ML 24 | 1 (30925) | `MathNet.Numerics` | candidat, non qualifié — le **paquet** `MathNet.Numerics` 5.0.0 est qualifié (ligne `numpy`), mais l'amorce qualifiante ne couvre aucune fonction de `scipy.stats` ; la correspondance reste à établir | [Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb) |
 | `matplotlib` | 934 ; QuantConnect 177, GenAI 138, ML 136 | 14 | tracé : pattern SVG inline `PlotSvg` (zéro NuGet, règle actuelle — [dotnet-plotly-zero-restore.md](dotnet-plotly-zero-restore.md)) ; paquet candidat `ScottPlot` | candidat, non qualifié — ScottPlot 5.0.55 écrite par 18 carnets (dernière stable au registre 5.1.59) ; MIT déclarée. **La carte ne tranche pas le paquet de tracé** (décision de #34786) | [ICT-15-IntegratedComplexity-CSharp](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb) |
 | `seaborn` | 23 ; QuantConnect 14, CaseStudies 4, ML 3 | 1 (30923) | tracé : même cible que `matplotlib` (`PlotSvg` / `ScottPlot`) | candidat, non qualifié — voir `matplotlib` | [ICT-15-IntegratedComplexity-CSharp](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb) |
 | `sympy` | 41 ; SciencesCalcul 22, SymbolicAI 11 | 2 (30830, 30831) | `MathNet.Symbolics` | candidat, non qualifié — 0.25.0 (dernière stable au registre) ; MIT déclarée ; **absent des 85 paquets déjà chargés** | aucun |
@@ -175,7 +175,7 @@ Deux séries du corpus n'ont **aucun** carnet à NuGet : `CaseStudies` (10 carne
 | `antropy` | 8 ; IIT 8 | 1 (31077) | aucun paquet candidat identifié | **à qualifier ou accrétion from scratch** — non qualifié | aucun |
 | `lean_dojo` | 1 ; SymbolicAI 1 | 1 (30968) | aucun paquet NuGet : la cible est la toolchain Lean 4 (processus externe) | **hors paquet NuGet** — forme à écrire dans la spec | aucun |
 
-**Compte des lignes : 18 bibliothèques (ou familles) Python tierces.** **16** ont un paquet NuGet candidat nommé (ou, pour le tracé, le pattern SVG et un paquet candidat) ; **2** n'en ont pas (`antropy`, `lean_dojo`). **1** est qualifiée (`pandas` → `Microsoft.Data.Analysis` 0.24.0) ; **17** restent « candidat, non qualifié ».
+**Compte des lignes : 18 bibliothèques (ou familles) Python tierces.** **16** ont un paquet NuGet candidat nommé (ou, pour le tracé, le pattern SVG et un paquet candidat) ; **2** n'en ont pas (`antropy`, `lean_dojo`). **2** sont qualifiées (`pandas` → `Microsoft.Data.Analysis` 0.24.0, `numpy` → `MathNet.Numerics` 5.0.0) ; **16** restent « candidat, non qualifié ».
 
 Les 13 bibliothèques tierces importées par les 27 issues C# ouvertes sont, par nombre d'issues : `numpy` 20, `matplotlib` 14, `pandas` 7, `sympy` 2, `scipy` 1, `torch` 1, `seaborn` 1, `antropy` 1, `loguru` 1, `pysat` 1, `optuna` 1, `rdflib` 1, `lean_dojo` 1 (mesuré sur la ligne « Dépendances mesurées » de chaque issue, complétée du carnet source pour #26628 et #29806). Les autres lignes de la table couvrent les bibliothèques que `main` emploie déjà, pour que les jumeaux C# existants et futurs y lisent leur cible.
 
@@ -227,6 +227,54 @@ Sortie observée : `lignes=3 colonnes=2` · `somme_y=7,5` · `moyenne_y=2,5` · 
 
 Conséquence : la ligne `pandas` de la carte est **« qualifiée »** (paquet, version épinglée 0.24.0, licence lue à la source, verdict natif, siège et date de l'exécution, sortie observée, précédent sur `main`). La date de publication reste non lue.
 
+**Cas pilote — `MathNet.Numerics` 5.0.0, pour `numpy` (et `scipy`, correspondance à établir).** Deuxième qualification de la carte, demandée par le coordinateur le 2026-12-25 parce que les issues C# ouvertes importent `numpy` :
+
+| Élément | Valeur lue le 2026-12-25 | Statut |
+|---|---|---|
+| Version | 5.0.0 = dernière stable au registre NuGet (le registre publie aussi des `6.0.0-beta`, qui sont des préversions) | **lue** |
+| Écriture des carnets de `main` | 5.0.0 (33 carnets), sans version (1 carnet) | **lue** |
+| Licence déclarée (nuspec) | MIT (expression) ; dépôt déclaré `https://github.com/mathnet/mathnet-numerics` ; le nuspec ne déclare pas de commit | lue au registre |
+| Licence lue à la source (`LICENSE.md` du dépôt du paquet) | MIT standard, « Copyright (c) 2002-2022 Math.NET », **aucune clause additionnelle** (fichier lu en entier, 1 057 octets, au commit `84e9432b` de `master`) | **faite** |
+| Date de publication | — | **non lue** (hors critère de qualification) |
+| Amorce `#r "nuget: MathNet.Numerics, 5.0.0"` + `using` + appels, exécutée sous `.net-csharp` sur un siège nommé | `myia-ai-01`, 2026-12-25, noyau `.net-csharp`, `dotnet interactive --version` = `1.0.712001` ; restore OK, sorties : `tableau -> vecteur : [1, 2, 3, 4]`, `det(m) = -6`, `inv(m)`, tirages `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` (graine `20260822`), `moyenne = 2,5000`, `variance = 1,6667`, `ecart-type = 1,2910`, `L2Norm = 5,4772` | **faite** |
+
+Amorce exécutée (verbatim, cellules code) :
+
+```csharp
+#r "nuget:MathNet.Numerics, 5.0.0"
+using System;
+using MathNet.Numerics;
+using MathNet.Numerics.LinearAlgebra;
+```
+
+```csharp
+using System;
+using MathNet.Numerics;
+var rng = new Random(20260822);
+Console.WriteLine($"tirages (graine 20260822) : {rng.NextDouble():F16}, {rng.NextDouble():F16}, {rng.NextDouble():F16}");
+```
+
+```csharp
+using System;
+using MathNet.Numerics.Statistics;
+using MathNet.Numerics.LinearAlgebra;
+var w = Vector<double>.Build.Dense(new double[] { 1.0, 2.0, 3.0, 4.0 });
+Console.WriteLine($"moyenne = {w.Mean():F4}");
+Console.WriteLine($"variance = {w.Variance():F4}");
+Console.WriteLine($"ecart-type = {w.StandardDeviation():F4}");
+Console.WriteLine($"L2Norm = {w.L2Norm():F4}");
+```
+
+**Écarts mesurés entre `numpy` et `MathNet.Numerics` — à écrire dans la spec** :
+
+- **Le générateur n'est pas le même.** `MathNet.Numerics.Random` est un xoshiro256** (release notes de 5.0.0) ; `numpy.random.default_rng` est un PCG64. À graine `20260822`, `numpy` tire `0,56509611, 0,19699191, 0,75400685` et MathNet tire `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` : un jumeau qui rejoue une suite pseudo-aléatoire doit reproduire le générateur de la source, pas seulement la graine.
+- **`Variance()` est la variance d'échantillon** (divisée par n-1) : sur `[1, 2, 3, 4]`, MathNet donne `1,6667` quand `numpy.var` donne `1,25` (population par défaut). Une assertion de parité sur une variance fixe la convention des deux côtés.
+- **`Mean`, `Variance` et `StandardDeviation` exigent `using MathNet.Numerics.Statistics;`** : sans ce `using`, la compilation échoue sur `CS1061` (« `Vector<double>` ne contient pas de définition pour `Mean` »), message mesuré. `L2Norm`, `Min`, `Max` et `Sum` sont des membres de `Vector<double>`.
+- **Les statistiques ordonnées (médiane, quantiles) sont dans un autre paquet** : `OrderedStatistics()` n'appartient pas à `MathNet.Numerics` 5.0.0 (mesuré : `CS1061`) ; il faut `MathNet.Numerics.Statistics`.
+- **Culture** : comme pour `Microsoft.Data.Analysis`, les nombres sortent en `fr-FR` (virgule décimale).
+
+Conséquence : la ligne `numpy` de la carte est **« qualifiée »** ; la correspondance `scipy` → `MathNet.Numerics` reste candidate, l'amorce qualifiante ne couvrant aucune fonction de `scipy.stats`.
+
 ## Accrétion « from scratch » — la forme, écrite une seule fois
 
 Quand la source Python s'appuie sur une bibliothèque qui a un équivalent .NET reconnu (une ligne de la table de correspondance ci-dessus), le **jumeau C# l'utilise**. Une réécriture en BCL seule n'est pas le jumeau standard. La BCL seule est réservée aux gestes « from scratch » — l'algorithme que le carnet enseigne à nu, ou une bibliothèque sans paquet .NET qualifié — et cette réécriture prend la forme d'une **accrétion**, écrite ici une fois pour tous les carnets :
@@ -242,7 +290,7 @@ Une spec qui écrit « BCL seule » est donc une spec d'**accrétion**, jamais u
 
 ## Ce qui n'est pas fait
 
-- **Une seule qualification exécutée : `pandas` → `Microsoft.Data.Analysis` 0.24.0** (2026-12-25, `myia-ai-01`, `.net-csharp` 1.0.712001 ; licence lue à la source au commit `6eff5cce`). Les **autres** lignes de la table de correspondance restent **candidat, non qualifié** : aucune amorce n'a été restaurée, chargée ni exécutée sous `.net-csharp` pour elles, aucune licence n'a été lue au fichier `LICENSE` de leur source ; la date de publication et les cadres cibles ne sont lus pour aucune. Le critère d'acceptation A de #34786 (« chacune avec sa preuve exécutée ») n'est donc **pas** satisfait pour les autres lignes.
+- **Deux qualifications exécutées : `pandas` → `Microsoft.Data.Analysis` 0.24.0 et `numpy` → `MathNet.Numerics` 5.0.0** (2026-12-25, `myia-ai-01`, `.net-csharp` 1.0.712001 ; licence lue à la source pour les deux — commits `6eff5cce` et `84e9432b`). Les **autres** lignes de la table de correspondance restent **candidat, non qualifié** : aucune amorce n'a été restaurée, chargée ni exécutée sous `.net-csharp` pour elles, aucune licence n'a été lue au fichier `LICENSE` de leur source ; la date de publication et les cadres cibles ne sont lus pour aucune. Le critère d'acceptation A de #34786 (« chacune avec sa preuve exécutée ») n'est donc **pas** satisfait pour les autres lignes.
 - **Les paquets déjà chargés ne sont pas une bibliothèque métier chacun.** Sur 84 identifiants, 16 sont chargés par au moins 5 carnets ; 68 par 1 à 4 carnets (54 par un seul) ; la majorité est de la plomberie d'outillage ou des dépendances d'exécution, et les ponts (`pythonnet`, `IKVM`, `IKVM.Image`) portent à eux seuls 79, 28 et 26 carnets. La carte constate ces présences ; elle ne les qualifie pas.
 - **Le paquet de tracé n'est pas tranché.** Le pattern SVG inline `PlotSvg` ([dotnet-plotly-zero-restore.md](dotnet-plotly-zero-restore.md)) reste la règle ; `ScottPlot` (18 carnets) et `Plotly.NET` (1 carnet) sont des candidats non qualifiés. #34786 laisse la décision ouverte tant qu'aucun paquet de tracé n'est qualifié sur tous les sièges.
 - **Hors de cette page, livrables d'autres lanes.** **C** : l'organe de qualification d'un paquet NuGet, porté par myia-po-2024:CoursIA-2 (§ [CLAIMED] sur #34786) ; **D** : le gabarit `nb_coder_blank_spec.py`, dans un autre dépôt ; **F** : l'inventaire des jumeaux C# sans aucun `#r "nuget:"` à consolider.
