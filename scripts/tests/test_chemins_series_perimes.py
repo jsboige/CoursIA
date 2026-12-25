@@ -31,7 +31,7 @@ REF_RE = re.compile(rb"MyIA\.AI\.Notebooks/([A-Za-z0-9][A-Za-z0-9._-]*)/")
 # f48e6519b57), et une ligne de dette qui ne correspond plus a rien est
 # elle-meme un defaut — le test dedie la signale.
 DETTES_CONNUES: list[tuple[str, str]] = [
-    ("MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb", "Math"),
+    ("MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb", "Math"),
 ]
 
 

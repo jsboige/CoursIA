@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: d8fbb0f28104ae315fc0b9bf3b532267e8122bef
+csharp_sha: e285a68b4933a53a9f098abd43425e4ad75b4a5e
+content_python_sha: 8a8e17c4740d5cb8a2dbd8e481785ff8c62890e2272bafacec594a99053bafab
+content_csharp_sha: a86bb71a18f81e1295356b44d38dcc04988ba349ebcf62cb359d7e8f462b46b4
+reason: 'Relecture firsthand de la paire après correction de navigation pour #34320
+  : la référence Python vers 08e vise le notebook déplacé ; le C# pointe vers la même
+  cible. Le diff ne change aucun code, sortie ni structure de cellule.'
+audit_kind: manual
