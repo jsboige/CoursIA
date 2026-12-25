@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 0b15a4bb7775a02f03e8432d4f55f86ff3f4f88b
+csharp_sha: 33f8ca71d1e3664c69cfdb94cfcf71c8df39682d
+content_python_sha: 2c9dfb7b081117acfe4c97d4e31280096f0f522ea9d6983f5867afb98b4ee9d8
+content_csharp_sha: 5b90ca3bb39918356c0aa27bf29569efc1ae95fcb50133177e22dbc4a68f956e
+reason: 'Cote Python seul modifie (#32431) : jeu fige v2 (muse-glimmer-15-30b), classement
+  des champions arrondi, re-execution integrale sans service (241 reponses du jeu),
+  verdict INCONCLUSIVE ; carnet C# inchange. Relu : sorties des cellules 21, 25, 27
+  et lectures 20 et 28.'
+audit_kind: manual

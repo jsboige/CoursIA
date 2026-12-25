@@ -3,6 +3,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -91,7 +92,17 @@ if os.environ.get("CORRUPT") == "1":
     data[data.index(b"wheel")] = ord("X")
     p.write_bytes(data)
 ''')
-    stub("python3", f'''if [[ "$1" == -m ]]; then
+    # `-c` : lecture de la version native. Les bibliothèques de la fixture sont
+    # factices, leur contenu dit la version (le vrai code est éprouvé plus bas).
+    stub("python3", f'''if [[ "$1" == -c ]]; then
+  case "$(cat "$3")" in
+    wheel) echo "{z3_version}" ;;
+    old-wheel) echo 5.1.0 ;;
+    *) exit 1 ;;
+  esac
+  exit 0
+fi
+if [[ "$1" == -m ]]; then
   echo "$*" >> "{calls}"
   while [[ "$1" != -d ]]; do shift; done
   shift
@@ -299,3 +310,115 @@ def test_missing_pinned_package_does_not_force_a_rebuild(deployment):
     assert result.returncode == 0, result.stdout + result.stderr
     assert "already complete" in result.stdout
     assert "non verifiee" in result.stdout
+    assert "verification incomplete" in result.stdout
+    assert "Microsoft.Z3.dll" in result.stdout.split("Non verifie :")[1]
+    assert "conformes" not in result.stdout
+
+
+# --- attribut Version écrit à la ligne suivante --------------------------------------
+
+def test_version_on_a_following_line_is_read(deployment):
+    sub, run, _nuget = deployment
+    (sub / "solutions/Directory.Packages.props").write_text(
+        f'<PackageVersion Include="Microsoft.Z3"\n    Version="{Z3_PIN}" />\n'
+        f'<PackageVersion\n    Include="MiaPlaza.ExpressionUtils"\n    Version="{EXPR_PIN}" />\n'
+    )
+    result = run("MINGW64_NT", "x86_64", "libz3.dll")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"Pinned deps: Microsoft.Z3 {Z3_PIN}, MiaPlaza.ExpressionUtils {EXPR_PIN}" in result.stdout
+
+
+# --- fraîcheur de la bibliothèque native ---------------------------------------------
+
+@pytest.mark.parametrize("os_name,lib", [("Linux", "libz3.so"), ("Darwin", "libz3.dylib")])
+@pytest.mark.parametrize("stale,shown", [("old-wheel", "5.1.0"), ("truncated", "illisible")])
+def test_stale_native_library_is_replaced_without_rebuilding(deployment, os_name, lib, stale, shown):
+    sub, run, _nuget = deployment
+    assert run(os_name, "x86_64", lib).returncode == 0
+    (sub / ".deploy" / lib).write_text(stale)
+    calls = sub.parent / "calls.log"
+    calls.unlink()
+    result = run(os_name, "x86_64", lib, force="0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"is stale (version {shown}, pinned {Z3_PIN})" in result.stdout
+    assert (sub / ".deploy" / lib).read_text() == "wheel"
+    assert "dotnet" not in calls.read_text()
+
+
+def _windows_native(nuget: Path) -> None:
+    """Le solveur natif du paquet NuGet, identique à la sortie de compilation."""
+    path = nuget / f"microsoft.z3/{Z3_PIN}/runtimes/win-x64/native/libz3.dll"
+    path.parent.mkdir(parents=True)
+    path.write_text("win\n", newline="\n")
+
+
+def test_stale_windows_native_library_forces_a_rebuild(deployment):
+    sub, run, nuget = deployment
+    _windows_native(nuget)
+    assert run("MINGW64_NT", "x86_64", "libz3.dll").returncode == 0
+    (sub / ".deploy/libz3.dll").write_text("old", newline="\n")
+    result = run("MINGW64_NT", "x86_64", "libz3.dll", force="0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"libz3.dll: livree != microsoft.z3 {Z3_PIN}" in result.stdout
+    assert (sub / ".deploy/libz3.dll").read_text() == "win\n"
+    result = run("MINGW64_NT", "x86_64", "libz3.dll", force="0")
+    assert "already complete" in result.stdout and "libz3.dll" not in result.stdout
+
+
+def test_native_version_code_reads_a_real_library():
+    """Le code Python du script, sur une vraie bibliothèque Z3 (paquet z3-solver)."""
+    z3 = pytest.importorskip("z3")
+    libraries = [p for p in Path(z3.__file__).parent.rglob("*")
+                 if p.name in ("libz3.dll", "libz3.so", "libz3.dylib")]
+    if not libraries:
+        pytest.skip("le paquet z3 installé ne porte pas sa bibliothèque")
+    source = SCRIPT.read_text(encoding="utf-8")
+    code = re.search(r"NATIVE_VERSION_PY='(.*?)'", source, re.S).group(1)
+    result = subprocess.run([sys.executable, "-c", code, str(libraries[0])],
+                            encoding="utf-8", capture_output=True, check=True)
+    assert result.stdout.strip() == z3.get_version_string()
+
+
+# --- commit attendu du sous-module ---------------------------------------------------
+
+def _git(directory: Path, *args: str) -> None:
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@invalid",
+                    "-c", "commit.gpgsign=false", "-C", str(directory), *args],
+                   check=True, capture_output=True)
+
+
+def _as_submodule(sub: Path) -> None:
+    """Enregistre le sous-module simulé comme gitlink d'un dépôt parent."""
+    _git(sub, "init", "-q")
+    _git(sub, "add", "solutions")
+    _git(sub, "commit", "-qm", "fork")
+    _git(sub.parent, "init", "-q")
+    _git(sub.parent, "add", "sub")
+
+
+def test_submodule_at_the_expected_commit_is_fully_verified(deployment):
+    sub, run, _nuget = deployment
+    _as_submodule(sub)
+    assert run("Linux", "x86_64", "libz3.so").returncode == 0
+    result = run("Linux", "x86_64", "libz3.so", force="0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "versions conformes aux pins, sous-module au commit attendu" in result.stdout
+
+
+def test_submodule_at_another_commit_is_refused(deployment):
+    sub, run, _nuget = deployment
+    _as_submodule(sub)
+    assert run("Linux", "x86_64", "libz3.so").returncode == 0
+    _git(sub, "commit", "-qm", "autre", "--allow-empty")
+    calls = sub.parent / "calls.log"
+    calls.unlink()
+
+    result = run("Linux", "x86_64", "libz3.so", force="0")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "le depot attend" in result.stdout and "submodule update --init -- \"sub\"" in result.stdout
+    assert "already complete" not in result.stdout
+    assert not calls.exists()
+
+    result = run("Linux", "x86_64", "libz3.so", force="1")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "WARNING: construction depuis le commit" in result.stdout

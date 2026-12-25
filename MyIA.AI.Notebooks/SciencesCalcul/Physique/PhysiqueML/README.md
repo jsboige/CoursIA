@@ -58,7 +58,7 @@ Le tableau ci-dessous cartographie les 21 entrées de la source (00–20) vers d
 | F7 | Régression symbolique et PDE-FIND | — | [#34431](https://github.com/jsboige/CoursIA/issues/34431) |
 | F8 | Assimilation de données (EKF et EnKF) | — | [#32578](https://github.com/jsboige/CoursIA/issues/32578) |
 | F9 | FFT, analyse spectrale et vibrations : alias et repliement, fuite et fenêtres, résolution contre zéro-remplissage, densité spectrale (périodogramme et Welch), puis chaîne à trois masses avec essai au marteau comparé à une formule fermée. | [PhysiqueML-19 — FFT et vibrations](PhysiqueML-19-FFT-Vibrations-Python.ipynb) | [#34432](https://github.com/jsboige/CoursIA/issues/34432) |
-| F10 | Modèles génératifs | — | [#34433](https://github.com/jsboige/CoursIA/issues/34433) |
+| F10 | Modèles génératifs : générateur de Boltzmann sur un double puits en 2D — flot normalisant entraîné par l'énergie seule, par des exemples, puis les deux, repondération et comparaison à Metropolis et à Laplace ; la diffusion et la prévision probabiliste de Lorenz ne sont pas traitées. | [PhysiqueML-20 — Modèles génératifs](PhysiqueML-20-Modeles-Generatifs-Python.ipynb) | [#34433](https://github.com/jsboige/CoursIA/issues/34433) |
 
 Le suivi des familles se fait dans ces issues filles ; leur présence dans la feuille de route ne signifie pas que leurs carnets sont livrés.
 
