@@ -25,7 +25,7 @@ Sommaire, dans l'ordre du fichier d'origine :
 
 ### Cadre — rôle du cron worker, `/coordinate` interdit, `gh auth switch` autorisé
 
-Gestes dans `continue.md` : paragraphe d'ouverture.
+Gestes dans `continue.md` : paragraphe d'ouverture. La cadence d'origine (« 30 min staggered ») a quitté `continue.md` : elle est portée par le cron de session de la lane, que la commande ne fixe pas (`CronList` ; cf. [proactive-coordination-detail.md](proactive-coordination-detail.md) § Cadence).
 
 Lignes 3 à 3 d'origine, verbatim :
 
@@ -70,7 +70,7 @@ Lignes 12 à 18 d'origine, verbatim :
 
 ### Phase 1.5 — pourquoi l'inbox passe avant le dashboard
 
-Gestes dans `continue.md` : `### Phase 1.5 : Tour RooSync`, mêmes numéros.
+Gestes dans `continue.md` : `### Phase 1.5 : Tour RooSync`, mêmes numéros. L'appel d'inbox porte désormais `deep:true` (arbitrage coordinateur ; CLAUDE.md §A le dit) : sans lui, le compte de non-lus peut être un faux zéro.
 
 Lignes 20 à 25 d'origine, verbatim :
 
@@ -158,7 +158,7 @@ Lignes 53 à 56 d'origine, verbatim :
 
 ### P2 et P3 — l'ordre du tapis, la confrontation aux critères, les barrières
 
-Gestes dans `continue.md` : `### Phase 2`, groupes P2 et P3 ; la règle des conteneurs est dans « Un seul geste ouvre le choix ».
+Gestes dans `continue.md` : `### Phase 2`, groupes P2 et P3 ; la règle des conteneurs est dans « Un seul geste ouvre le choix ». La phrase « le tapis ne refuse jamais » date de sa mesure : la voie légère rend 3 ou 4 quand la mesure n'est pas possible ; la clôture d'une issue livrée revient aussi au secrétaire (`DELIVERED_URN_LANES` porte les trois lanes, #24884).
 
 Lignes 58 à 60 d'origine, verbatim :
 
@@ -172,7 +172,7 @@ Lignes 58 à 60 d'origine, verbatim :
 
 ### Phase 2bis — registre des vérifications en attente, watchers
 
-Gestes dans `continue.md` : `### Phase 2bis : Ne jamais bloquer`. Le titre d'origine cite le mandat du 07/10.
+Gestes dans `continue.md` : `### Phase 2bis : Ne jamais bloquer`. Le titre d'origine cite le mandat du 07/10. Le « cycle (30 min) » d'origine se lit à la cadence du cron de session de la lane, que `continue.md` ne fixe pas (`CronList`).
 
 Lignes 62 à 69 d'origine, verbatim :
 

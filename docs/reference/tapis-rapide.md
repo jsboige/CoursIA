@@ -73,11 +73,12 @@ servi, et le message dit quoi faire à la place (porter ses PRs, traiter la file
 grains non vérifiés, et chaque panne réseau y renvoyait toute la flotte. `4` : main local en retard ou organe
 du tirage divergent d'`origin/main` (`git pull --ff-only`, puis re-tirer).
 
-**Lecture de secours** (#26926) : quand la lecture réseau échoue, le tapis tire sur la dernière lecture
-**complète** du cache machine (`%LOCALAPPDATA%/CoursIA/tapis_rapide/lecture-<jours>j.json`) si elle a moins
-de 12 h ; la sortie est alors `0`, et `lecture.fetch_note` dit la panne et la date de la lecture servie.
-Une lecture incomplète n'est jamais mise en cache, donc jamais servie ; un rejeu (`--lecture`) n'a pas de
-secours. Le pool d'une lecture de quelques heures reste juste à la marge, puisque `check_lane_claim.py`
+**Lecture de secours** (#26926, voie lourde seulement) : la voie légère, par défaut depuis #27225, rend `3`
+sans lire aucun cache (`tapis_voie_leger.servir`). C'est la voie lourde (`--voie lourd`) qui, quand la lecture
+réseau échoue, tire sur la dernière lecture **complète** du cache machine
+(`%LOCALAPPDATA%/CoursIA/tapis_rapide/lecture-<jours>j.json`) si elle a moins de 12 h ; la sortie est alors
+`0`, et `lecture.fetch_note` dit la panne et la date de la lecture servie. Une lecture incomplète n'est
+jamais mise en cache, donc jamais servie ; un rejeu (`--lecture`) n'a pas de secours. Le pool d'une lecture de quelques heures reste juste à la marge, puisque `check_lane_claim.py`
 fait autorité avant d'éditer. Il n'y a ni mur de
 temps ni budget de sondes : le nombre d'appels est fixé par construction. Mesure du 2026-11-13 : 14 appels
 (15 depuis la lecture de la pointe `origin/main`, plus un `git fetch` quand elle dépasse 6 h),

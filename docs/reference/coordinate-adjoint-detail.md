@@ -101,7 +101,7 @@ Un outil du poste qui tombe — organe de dossier muet, `gh` saturé, transport 
 
 ### Tournée issues — spécialisation, deux tournées, mesure 7 j, anti-pattern
 
-Gestes dans `SKILL.md` : section `## Tournée issues`. L'adresse de ligne de `QUALIFYING_LANES` et l'état du label `candidate-delivered` datent de la rédaction.
+Gestes dans `SKILL.md` : section `## Tournée issues`. L'adresse de ligne de `QUALIFYING_LANES` et l'état du label `candidate-delivered` datent de la rédaction : depuis, `candidate-delivered` est sur `main` (`candidate-delivered-advisory.yml`), `DELIVERED_URN_LANES` porte trois lanes (coordinateur, adjoint, secrétaire `myia-po-2028:CoursIA-3`, #24884), `merge_ready` n'exige plus de dossier `[ADJOINT PREFLIGHT]` (2026-11-05, [tricephale-circulation.md](tricephale-circulation.md)), et `QUALIFYING_LANES` se lit canoniquement dans `scripts/ci/adjoint_prevalidation_dossier.py` (ré-exporté par `scripts/check_adjoint_prevalidation.py`).
 
 Lignes 52 à 68 d'origine, verbatim :
 
@@ -129,7 +129,7 @@ Lignes 52 à 68 d'origine, verbatim :
 
 ### Ledger de dette — portée, schéma, transport, préconditions
 
-Gestes dans `SKILL.md` : section `## Ledger de dette`. Les adresses de lignes de `debt_ledger.py` datent de leur mesure.
+Gestes dans `SKILL.md` : section `## Ledger de dette`. Les adresses de lignes de `debt_ledger.py` datent de leur mesure : `LEDGERS` vit aujourd'hui à `scripts/coordination/ledger/debt_ledger.py` l.259.
 
 Lignes 70 à 89 d'origine, verbatim :
 
@@ -160,7 +160,7 @@ Le ledger `issue-debt` porte les **issues**, pas les PRs : un `[ADJOINT PREFLIGH
 
 ### Ledger — le spool n'est pas un post, mesure du 26/09 et ses quatre pièges
 
-Gestes dans `SKILL.md` : section `## Ledger de dette`, points « Id », « `append --out-dir` spoole » et « Avant de conclure ». Le « en attendant un `spool --status` » est antérieur à #17939, qui l'a livré.
+Gestes dans `SKILL.md` : section `## Ledger de dette`, points « Id », « `append --out-dir` spoole » et « Avant de conclure ». Le « en attendant un `spool --status` » est antérieur à #17939, qui l'a livré. Le nom du fichier spool se lit désormais via `spool_path` (`debt_ledger.py` l.1337-1344, `f"{observation_id}.json"`) ; l'adresse l.1838 ci-dessous date de sa mesure.
 
 Verbatim hors le nombre de fichiers du spool à la ligne 95 (le titre du bloc le garde) : un compteur d'artefacts ajouté en prose rougit `prose-counts` (#9377), il est remplacé par son prédicat ; le chiffre d'origine se lit dans le `SKILL.md` de la révision `95ecf1cc05`.
 
@@ -185,7 +185,7 @@ Mesure du 2026-09-26 : le spool local portait des fichiers `obs-*.json` du 18/09
 
 ### Ledger — forme CLI d'origine
 
-Gestes dans `SKILL.md` : section `## Ledger de dette`, bloc de commandes.
+Gestes dans `SKILL.md` : section `## Ledger de dette`, bloc de commandes. Le CLI déclare aussi `spool`, `flush`, `publish` et `check_pending` (porte pré-lancement GPU, ledger `gpu-reservation` seul).
 
 Lignes 104 à 124 d'origine, verbatim :
 
@@ -235,7 +235,7 @@ La proposition `act_kind` est donc **mise en attente mesurée**, pas ajoutée au
 
 ### Ledger — erreurs déjà commises
 
-Gestes dans `SKILL.md` : section `## Ledger de dette`, points « Portée », « Avant de conclure » et « Backfill ».
+Gestes dans `SKILL.md` : section `## Ledger de dette`, points « Portée », « Avant de conclure » et « Backfill ». Le CLI déclare aujourd'hui sept sous-commandes (`init`, `append`, `spool`, `flush`, `publish`, `reduce`, `check_pending`) : le compte de quatre date de #17939.
 
 Lignes 134 à 140 d'origine, verbatim :
 
@@ -253,7 +253,7 @@ Lignes 134 à 140 d'origine, verbatim :
 
 ### Émission de dossiers — mesures et raisons des garde-fous
 
-Gestes dans `SKILL.md` : section `## Émission de dossiers`, quatre groupes : mesurer, les quatre organes, poster, lire un refus.
+Gestes dans `SKILL.md` : section `## Émission de dossiers`, quatre groupes : mesurer, les quatre organes, poster, lire un refus. Depuis : `COORDINATOR_IDENTITIES` couvre `jsboige`, `myia-ai-01` et l'App `coursia-coord-ai01[bot]` ; une revue de ces identités ne périme que si elle porte un marqueur de réserve (#17039) ; les poses d'advisory des bots (`_BOT_MARKER_GUARDS`) sont neutralisées par `_is_bot_advisory_pose` (#17818, #18637) — la phrase « toute prose postée après le périme » se lit avec ces garde-fous.
 
 Verbatim hors deux exemples de comptes à la ligne 156 : un compteur d'artefacts ajouté en prose rougit `prose-counts` (#9377), il est remplacé par son prédicat ; le chiffre d'origine se lit dans le `SKILL.md` de la révision `95ecf1cc05`.
 
@@ -286,7 +286,7 @@ Lignes 142 à 161 d'origine, verbatim :
 
 ### Lire un rouge avant de le nommer — mesures
 
-Gestes dans `SKILL.md` : section `## Lire un rouge avant de le nommer`. La phrase sur le workflow non câblé de `update_stale_pr_branches.py` date de sa mesure.
+Gestes dans `SKILL.md` : section `## Lire un rouge avant de le nommer`. La phrase sur le workflow non câblé de `update_stale_pr_branches.py` date de sa mesure : depuis, il est câblé au quotidien par `.github/workflows/stale-pr-branches-sweep.yml`, qui gèle les PRs sous dossier READY (#16924) ; le nom du check arXiv ne porte plus de compteur (`arXiv attributions registry`).
 
 Lignes 163 à 173 d'origine, verbatim :
 
@@ -322,7 +322,7 @@ Lignes 175 à 177 d'origine, verbatim :
 
 ### Ce que l'instrument de dossier ne voit pas — identité et position, six tells du 26/09
 
-Gestes dans `SKILL.md` : section `## Émission de dossiers`, groupes « Poster » et « Lire un refus » ; le tell du tag `Grain:` est dans `## Lire un rouge avant de le nommer`.
+Gestes dans `SKILL.md` : section `## Émission de dossiers`, groupes « Poster » et « Lire un refus » ; le tell du tag `Grain:` est dans `## Lire un rouge avant de le nommer`. Depuis : `COORDINATOR_IDENTITIES` couvre aussi l'App `coursia-coord-ai01[bot]`, et les poses d'advisory des bots (`_BOT_MARKER_GUARDS`) sont neutralisées par `_is_bot_advisory_pose` (#17818, #18637) ; le geste « émettre après le flux de bots » reste dû pour les autres tiers.
 
 Lignes 179 à 188 d'origine, verbatim :
 
