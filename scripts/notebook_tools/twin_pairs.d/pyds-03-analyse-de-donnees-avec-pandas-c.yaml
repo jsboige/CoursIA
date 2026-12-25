@@ -7,7 +7,7 @@
   bridge_verdict_reason: "Solver-free by design : le carnet rejoue en arithmetique exacte les operations que la source pandas calcule (construction depuis un dictionnaire, selection de colonne, filtrage booléen, merge how= inner/left/right/outer, isna/dropna/fillna, mediane et moyenne, dt.year, resample mensuel ME, read_csv avec separateur et parse_dates). Python calcule avec pandas et numpy ; C# reimplemente ces operations en BCL seule (Colonne typée int64/float64/object/datetime64, DataFrame ordonné), sans NuGet ni Python.NET. Les valeurs affichees par la source sont retrouvees par le jumeau et portees par des assertions executees (Verifier leve sur ecart)."
   engines:
     python: {engine: "pandas", entry: "DataFrame, merge, isna/dropna/fillna, resample, read_csv"}
-    csharp: {engine: "code du carnet", entry: "BCL seule : Colonne/DataFrame reimplementes, SVG inline"}
+    csharp: {engine: "Microsoft.Data.Analysis", entry: "DataFrame / DataFrameColumn, Filter, Merge, Median, FillNulls, NullCount"}
   implementation_independence: independent-rewrite
   known_differences:
     - "La mise en page des tables n'est pas byte-identique a la repr pandas (alignements et separateurs approximes) : les valeurs, compteurs, moyennes et dates sont en revanche identiques et asserts sont executes sur les donnees, pas sur le texte."
