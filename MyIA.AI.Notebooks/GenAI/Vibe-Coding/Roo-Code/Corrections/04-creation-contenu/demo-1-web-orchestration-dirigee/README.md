@@ -54,7 +54,7 @@ demo-1-web-orchestration-dirigee/
 
 ### Fonctionnalités techniques
 - **Navigation fluide** avec animations de scroll
-- **Formulaire de contact** avec validation JavaScript complète
+- **Formulaire de contact** avec validation côté navigateur et simulation de l'envoi
 - **Portfolio interactif** avec filtrage par catégories
 - **Animations au scroll** pour améliorer l'expérience utilisateur
 - **Code modulaire** séparé par fonctionnalités
@@ -63,7 +63,8 @@ demo-1-web-orchestration-dirigee/
 - **5 pages complètes** avec contenu professionnel réaliste
 - **Services détaillés** : Marketing Digital, Développement Web, Design UI/UX, etc.
 - **Portfolio showcase** avec projets fictifs mais crédibles
-- **Formulaire de contact** entièrement fonctionnel
+
+Dans [`contact.html`](contact.html), le script [`js/contact.js`](js/contact.js) intercepte la soumission et vérifie les champs. Pour une saisie valide, il simule un délai puis affiche un succès ou une erreur selon un tirage aléatoire. **Aucun message n'est transmis à un service de messagerie.** Pour observer la différence entre validation et envoi simulé, soumettez d'abord un formulaire incomplet, puis remplissez les champs obligatoires avec des données fictives. Le message affiché dans le second cas décrit le résultat de la simulation, pas une livraison.
 
 ## 📚 Processus d'orchestration observé
 
