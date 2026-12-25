@@ -1,34 +1,39 @@
-# Lab 2 : De l'appel d'offres à la proposition de PoC
+# Atelier 2 — D'où vient cette promesse de réduire les stocks ?
 
-**Objectif :** Utiliser un LLM, orchestré par LangChain, pour lire un appel d'offre (RFP), en extraire les points clés et générer une ébauche de proposition technique.
+[← Atelier 1 — Les ventes](../../../Day1-Foundations/Labs/README.md) · [↑ Agents de données](../../../README.md) · [Atelier 3 — Les candidatures →](../Lab3-CV-Screening/README.md)
 
-Ce laboratoire ouvre la **Journée 2** sur l'IA appliquée à la pré-vente. Il ne construit pas encore un agent : il enchaîne deux **chaînes LCEL** (`prompt | llm`), l'une qui extrait les besoins du texte libre, l'autre qui rédige la proposition à partir de cette extraction. Le pas est volontaire. Avant de laisser un modèle choisir ses actions (Labs 6 et 7), on apprend à lui faire produire une sortie structurée et relisible, en gardant l'humain dans la boucle pour la validation finale.
+Le client veut réduire ses surplus de stocks de 15 %. Il demande une livraison avant la fin du quatrième trimestre 2025. La proposition technique prévoit d’« atteindre l’objectif de -15% de surplus avant la fin du T4 2025 ». **À quelle étape la date de livraison est-elle devenue celle du résultat attendu ?**
 
-## Objectifs d'apprentissage
+Cet atelier ouvre la journée consacrée aux documents. Il suffit de savoir lire un dictionnaire Python pour suivre le passage d'un appel d'offres (RFP, *request for proposal*) à un premier brouillon de proposition de preuve de concept (PoC). Une prévision comme celle de [l'atelier 1](../../../Day1-Foundations/Labs/README.md) devient ici un service à concevoir. Encore faut-il savoir ce que le client attend de ce service.
 
-À la fin de ce lab, vous saurez :
+## Comment lire ce README — Découverte
 
-1. Écrire un prompt paramétré (`ChatPromptTemplate`) et le relier au modèle par l'opérateur `|` de LCEL
-2. Extraire automatiquement des informations structurées d'un texte libre
-3. Générer une proposition technique basée sur les besoins identifiés
-4. Chaîner plusieurs appels LLM dans un pipeline reproductible (température nulle)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Lisez d'abord [la demande](appel_offre.txt), puis repérez les mots ajoutés au fil du parcours. Suivez [le passage par le JSON](#ce-que-transmet-la-première-chaîne) pour les expliquer. La dernière expérience porte sur les délais.
 
-Les exercices font estimer un budget, comparer deux appels d'offres et écrire une chaîne d'extraction personnalisée.
+## Parcours principal — Licence
 
-## Données fournies
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 02 | [De l'appel d'offres à la proposition](Lab2-RFP-Analysis.ipynb) | Paramétrer une consigne (`ChatPromptTemplate`), extraire des exigences et les réutiliser dans une seconde consigne. | Python élémentaire ; l'atelier 1 (pandas, Matplotlib, première régression linéaire) est conseillé | [Suivre les champs](#ce-que-transmet-la-première-chaîne) |
 
-- `appel_offre.txt` : exemple d'appel d'offre pour un projet data/IA, format libre représentatif des RFP réels.
+L'appel d'offres est un texte au format libre, représentatif de ceux qu'on reçoit dans la pratique. Le document demande une prévision des ventes par séries temporelles et un tableau de bord interactif. La proposition envisage aussi d'intégrer la météo. Cette idée pourrait améliorer la prévision. Avant de la chiffrer, cherchez qui fournirait les historiques météo et comment les rapprocher des ventes. Le document laisse ces questions ouvertes.
 
-## Prérequis
+## Approfondissements — Licence avancée
 
-- [Lab 1 (Day 1)](../../../Day1-Foundations/Labs/README.md) : bases Pandas et Matplotlib, première régression linéaire
-- Paquets du track : `pip install -r requirements.txt` depuis [`AgentsDonnees (06)`](../../../README.md)
-- Clé API OpenAI dans la variable d'environnement `OPENAI_API_KEY` (le carnet utilise `gpt-5-mini` par défaut) ; ne jamais l'écrire dans le carnet ni la committer
+### Ce que transmet la première chaîne
 
-## Notebook
+`TextLoader` lit le fichier en UTF-8. La première chaîne LangChain, assemblée par `prompt | llm`, demande au modèle de produire trois champs. Dans la sortie enregistrée, `objectif_metier` porte les 15 %, `exigences_techniques` les deux demandes et `date_limite` la date de livraison. La mention des « produits phares » a disparu.
 
-- [Lab2-RFP-Analysis.ipynb](Lab2-RFP-Analysis.ipynb) - notebook étudiant, committé avec les sorties de son exécution (version exécutée de référence)
+`json.loads` vérifie la syntaxe du JSON. Il reste à contrôler la présence des trois champs et leur fidélité au document. Le programme transmet ce dictionnaire à la chaîne qui rédige l'approche, les technologies et les livrables. À ce stade, le modèle n'a plus le texte original sous les yeux. L'ordre des deux appels est fixé dans le code. Le choix d'une action par le modèle arrivera à [l'atelier 6](../../../Day3-Data-Agents/Labs/Lab6-First-Agent/README.md).
 
-## Navigation
+## Installation — tous niveaux
 
-[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 1 (Day 1) <<](../../../Day1-Foundations/Labs/README.md) | [>> Lab 3](../Lab3-CV-Screening/README.md)
+Les sorties sont lisibles sans clé. Pour relancer l'exemple, installez les [dépendances](../../../requirements.txt) dans un environnement Python 3.10 ou plus récent (`pip install -r requirements.txt` depuis le dossier `AgentsDonnees (06)`) et ouvrez Jupyter dans ce dossier. Le carnet utilise `gpt-5-mini` et demande `temperature=0` pour limiter la variation d'une exécution à l'autre, sans garantir des réponses identiques. Définissez `OPENAI_API_KEY` dans l'environnement avant de démarrer le noyau ; la clé ne s'écrit jamais dans le carnet et ne se commite jamais. Les appels transmettent le document au service distant et peuvent être facturés.
+
+## Pour aller plus loin — Recherche
+
+Dans tous les cas, l'humain reste dans la boucle : le brouillon se relit et se valide avant tout envoi. Les exercices à compléter portent sur le budget, la comparaison de deux demandes et la personnalisation de l'extraction. Essayez de séparer la date de livraison de la date de mesure des surplus. Prévoyez la valeur « non précisée » puis vérifiez si le brouillon préserve cette incertitude.
+
+## Ressources — tous niveaux
+
+[Texte fictif à annoter](appel_offre.txt) · [Comparer des documents avec la même consigne](../Lab3-CV-Screening/README.md)

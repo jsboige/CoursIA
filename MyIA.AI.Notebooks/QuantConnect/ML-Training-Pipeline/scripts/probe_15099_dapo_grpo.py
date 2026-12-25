@@ -496,6 +496,19 @@ DATASETS: dict[str, dict[str, Any]] = {
 # ---------------------------------------------------------------------------
 
 
+# Seuil de protocole de la garde d'entree (#15293).
+#
+# Ce qui fixe le seuil, c'est une MESURE, pas une intuition : sur les quatre
+# graines completes du bras 8B, la premiere observation porteuse de gradient
+# arrive au pas 8 (graine 0), 14 (graine 1), 13 (graine 7) et 4 (graine 42) --
+# et 76 a 88 des 100 premiers pas y portent un gradient nul. Une garde a 2 pas
+# arrete donc 4 graines saines sur 4 (faux positifs : `0.78^2 = 61 %` sur un
+# run sain) : c'est exactement ce qui a fait abandonner la graine 99 le
+# 23/12. Le seuil de protocole est 20 : `0.78^20 = 0.7 %`, soit vingt pas
+# nuls consecutifs en tete de run. Tout seuil inferieur est refuse.
+NO_SIGNAL_PROTOCOL_THRESHOLD = 20
+
+
 def grad_norm_carries(g: float) -> bool:
     """Une observation `grad_norm` porte-t-elle un gradient ?
 
@@ -542,15 +555,42 @@ def no_signal_verdict(grad_norms: list[float], threshold: int) -> dict[str, Any]
     observations (ils ont ete traces) mais jamais comme porteuses -- donc un
     run dont les N premieres mesures sont toutes invalides est abandonne
     lui aussi, avec la raison `grad_norm_invalid_on_first_steps`.
+
+    La fenetre est **l'entree du run** : la garde abandonne si AUCUNE des N
+    premieres observations ne porte de gradient. Le seuil de protocole est
+    `NO_SIGNAL_PROTOCOL_THRESHOLD` (20) : vingt pas nuls consecutifs en tete de
+    run, soit `0.78^20 = 0.7 %` de faux positifs sur un run sain. Un seuil
+    inferieur a 20 est refuse a la ligne de commande -- il arreterait des
+    graines saines (mesure : les 4 graines completes du bras 8B ont leur
+    premiere observation porteuse aux pas 8, 14, 13 et 4).
+
+    La decision porte sur la **fenetre** (les `threshold` premieres
+    observations) ; `steps_alive` et `steps_invalid` comptent, eux, toutes les
+    observations vues. Les compteurs de fenetre (`steps_observed_window`,
+    `steps_alive_window`) disent ce que la garde a regarde. Le comportement
+    en cours de run est INCHANGE par cette lecture : au moment ou la
+    `threshold`-ieme observation arrive, la fenetre et l'historique ont la
+    meme longueur, donc la decision de la callback est la meme ; apres, la
+    garde a deja tranche.
     """
     observed = [float(g) for g in grad_norms if g is not None]
     alive = [g for g in observed if grad_norm_carries(g)]
     invalid = [g for g in observed if not grad_norm_carries(g) and g != 0.0]
+    # La FENETRE de la garde : les `threshold` premieres observations. C'est
+    # exactement ce que le callback voit au moment ou la `threshold`-ieme
+    # observation arrive, donc c'est ce qui doit fonder la decision -- sinon
+    # le verdict controle a posteriori (rejoue sur l'historique complet)
+    # dirait autre chose que la garde qui a tranche en cours de run.
+    fenetre = observed[:threshold] if threshold > 0 else []
+    alive_fenetre = [g for g in fenetre if grad_norm_carries(g)]
+    invalid_fenetre = [g for g in fenetre if not grad_norm_carries(g) and g != 0.0]
     verdict: dict[str, Any] = {
         "threshold": threshold,
         "steps_observed": len(observed),
         "steps_alive": len(alive),
         "steps_invalid": len(invalid),
+        "steps_observed_window": len(fenetre),
+        "steps_alive_window": len(alive_fenetre),
         "abort": False,
         "reason": "",
     }
@@ -558,9 +598,9 @@ def no_signal_verdict(grad_norms: list[float], threshold: int) -> dict[str, Any]
         verdict["reason"] = "disabled"
     elif len(observed) < threshold:
         verdict["reason"] = "not_enough_observations"
-    elif not alive:
+    elif not alive_fenetre:
         verdict["abort"] = True
-        verdict["reason"] = ("grad_norm_invalid_on_first_steps" if invalid
+        verdict["reason"] = ("grad_norm_invalid_on_first_steps" if invalid_fenetre
                              else "grad_norm_zero_on_first_steps")
     else:
         verdict["reason"] = "signal_alive"
@@ -575,9 +615,10 @@ def build_no_signal_guard(threshold: int) -> Any:
     #15293 (« une garde d'entree sur les premiers pas : seule la mesure
     permet de distinguer une graine morte d'une graine sous pression de
     budget ») — c'est un ajout a l'outillage, donc une PR, pas un geste de
-    regie. Mesure d'economie : sur la graine 42, la garde aurait arrete le
-    run en quelques minutes au lieu de 6 h 30 de GPU, pour un resultat
-    equivalent (zero gradient porte).
+    regie. Portee : la garde borne la perte aux `threshold` premiers pas.
+    Au seuil de protocole (20), elle n'aurait pas arrete le premier essai
+    de la graine 42, tue a son 12e pas apres 6 h 30 de GPU ; elle arrete un
+    run qui irait au-dela sans jamais porter de gradient.
 
     L'arret passe par `control.should_training_stop` : arret PROPRE, sans
     exception -- le run se termine normalement, l'artefact est ecrit, et il
@@ -939,6 +980,45 @@ def mode_selftest() -> int:
             print(f"FAIL: no_signal_verdict({norms}, {thr}) -> {v} "
                   f"(attendu abort={want_abort}, reason={want_reason})")
     n_guard = len(guard_cases) - len(guard_fails)
+
+    # Rejeu des `log_history` REELS des quatre graines completes du bras 8B
+    # (#15293, revue du 24/12) : au seuil de protocole (20), aucune de ces
+    # graines n doit etre arretee ; au seuil historique (2), les QUATRE
+    # doivent l'etre. C'est le temoin qui a fait passer la graine 99 de
+    # « temoin d'economie » a « faux positif » : la garde a 2 pas arretait
+    # des graines saines (faux positifs : `0.78^2 = 61 %` sur un run sain).
+    replay_fails = []
+    replay_rows = []
+    replay_files = ["c384/qwen3_8b_seed0.json", "c384/qwen3_8b_seed1.json",
+                    "c384/qwen3_8b_seed7.json", "c384/qwen3_8b_seed42.json"]
+    for rel in replay_files:
+        path = REPO_RESULTS / rel
+        if not path.exists():
+            replay_fails.append((rel, "fichier absent"))
+            print(f"FAIL: replay garde, fichier absent : {path}")
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        norms = [e.get("grad_norm") for e in payload.get("log_history", [])
+                 if isinstance(e, dict)]
+        v = no_signal_verdict(norms, NO_SIGNAL_PROTOCOL_THRESHOLD)
+        v2 = no_signal_verdict(norms, 2)
+        # Premier pas porteur de gradient (1-indexe des observations tracees).
+        premier = next((i + 1 for i, g in enumerate(norms)
+                        if g is not None and grad_norm_carries(float(g))), 0)
+        replay_rows.append((rel, len(norms), premier, v["abort"], v2["abort"]))
+        if v["abort"]:
+            replay_fails.append((rel, f"abandonnee au seuil {NO_SIGNAL_PROTOCOL_THRESHOLD}"))
+            print(f"FAIL: replay garde, {rel} arretee au seuil "
+                  f"{NO_SIGNAL_PROTOCOL_THRESHOLD} : {v}")
+        if not v2["abort"]:
+            replay_fails.append((rel, "passe au seuil historique 2 (faux positif)"))
+            print(f"FAIL: replay garde, {rel} passe au seuil historique 2 : "
+                  f"la garde a 2 pas n'arrete pas cette graine saine")
+    n_replay = len(replay_files) - len(replay_fails)
+    for rel, n_obs, premier, aborted20, aborted2 in replay_rows:
+        print(f"  replay garde {rel}: {n_obs} observations | 1er pas porteur "
+              f"{premier} | seuil 20 -> {'ABANDON' if aborted20 else 'passe'} | "
+              f"seuil 2 (historique) -> {'ABANDON' if aborted2 else 'passe'}")
 
     # Le cache HF n'est pas a l'emplacement par defaut sur tous les sieges :
     # la resolution doit suivre HF_HOME / HF_HUB_CACHE, sinon le harness
@@ -1320,6 +1400,8 @@ def mode_selftest() -> int:
 
     total_ok = n_match + n_xlam + n_guard + (2 - len(hub_fails))
     total = len(cases) + len(xlam_cases) + len(guard_cases) + 2
+    total_ok += n_replay
+    total += len(replay_files)
     if not wire_skipped:
         # le cablage compte dans le total : sinon la ligne "25/25" et le
         # "(câblage 3/3)" se contredisent et obligent a une addition mentale.
@@ -1337,10 +1419,11 @@ def mode_selftest() -> int:
         texte_line = f"texte-seul {texte_total - len(texte_fails)}/{texte_total}"
     print(f"selftest: {total_ok}/{total} pass (dapo {n_match}/{len(cases)}, "
           f"xlam {n_xlam}/{len(xlam_cases)}, garde {n_guard}/{len(guard_cases)}, "
+          f"rejeu-garde {n_replay}/{len(replay_files)}, "
           f"cache-hf {2 - len(hub_fails)}/2, {wire_line}, "
           f"etages {tier_total - len(tier_fails)}/{tier_total}, {texte_line})")
     return 1 if (fails or xlam_fails or guard_fails or hub_fails or wire_fails
-                 or tier_fails or texte_fails) else 0
+                 or tier_fails or texte_fails or replay_fails) else 0
 
 
 def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:
@@ -1378,7 +1461,9 @@ def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:
         "max_completion_length": MAX_COMPLETION,
         "model": MODELS[model_key]["label"],
         "model_key": model_key,
-        "model_path": str(model_path),
+        # Pas de chemin de modele dans l'artefact : le snapshot HF porte le
+        # profil de l'utilisateur (chemin Windows). Seul le NOM du modele est
+        # consigne (revue du 24/12).
         "eval": ev,
         "wallclock_s": round(time.time() - t0, 1),
     }
@@ -1486,7 +1571,9 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         "model_key": model_key,
         "seed": seed,
         "max_steps": steps,
-        "model_path": str(model_path),
+        # Pas de chemin de modele dans l'artefact : le snapshot HF porte le
+        # profil de l'utilisateur (chemin Windows). Seul le NOM du modele est
+        # consigne (revue du 24/12).
         "pre_eval": pre,
         "post_eval": post,
         # Verdict de la garde d'entree : `aborted` distingue un run qui a
@@ -1869,7 +1956,11 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     # etait inaccessible sans wrapper qui patche la constante.
     results_dir = (REPO_RESULTS if dataset_key == "dapo"
                    else REPO_RESULTS.parent / f"p15294_{dataset_key}_grpo")
-    runs = sorted(results_dir.glob("*_seed*.json"))
+    # Lecture RECURSIVE : les graines sont rangees par bras (`c384/` pour le
+    # bras 8B). Un glob non recursif ne voyait plus qu'une graine complete et
+    # les deltas du tableau comparatif etaient calcules sur une partie du
+    # bras (revue du 24/12).
+    runs = sorted(results_dir.rglob("*_seed*.json"))
     if not runs:
         print("aucun run trouve dans", results_dir)
         return 1
@@ -2067,10 +2158,23 @@ def main() -> int:
         default=0,
         help="garde d'entree : abandonner l'entrainement si AUCUN des N premiers "
              "pas n'a porte de gradient (grad_norm > 0). 0 = desactive, protocole "
-             "inchange. Option 2 de la decision de protocole (#15293) : une graine "
-             "nee morte coute des heures de GPU sans rien produire -- sur la graine "
-             "42 du bras 8B, la garde aurait arrete le run en quelques minutes au "
-             "lieu de 6 h 30.",
+             "inchange. Le seuil de protocole est "
+             f"{NO_SIGNAL_PROTOCOL_THRESHOLD} (vingt pas nuls consecutifs en tete de "
+             "run, 0.78^20 = 0.7 %% de faux positifs) ; un seuil inferieur est "
+             "refuse. Option 2 de la decision de protocole (#15293) : une graine "
+             "nee morte coute des heures de GPU sans rien produire -- mais une "
+             "garde trop courte arrete aussi des graines SAINES : mesure sur les "
+             "quatre graines completes du bras 8B, la premiere observation "
+             "porteuse arrive aux pas 8, 14, 13 et 4, donc une garde a 2 pas les "
+             "arrete toutes.",
+    )
+    ap.add_argument(
+        "--allow-sub-protocol-threshold",
+        action="store_true",
+        help="autorise un seuil de garde inferieur au seuil de protocole "
+             f"({NO_SIGNAL_PROTOCOL_THRESHOLD}). Reserve a la reproduction du "
+             "temoignage historique (la graine 99, garde a 2 pas) ; un tel seuil "
+             "arrete des graines saines et ne doit pas servir a une mesure.",
     )
     ap.add_argument(
         "--per-device-batch",
@@ -2091,6 +2195,18 @@ def main() -> int:
              "generations a 8 x 4).",
     )
     args = ap.parse_args()
+
+    # Garde d'entree : un seuil sous le seuil de protocole arrete des graines
+    # saines (mesure : 4 graines completes du bras 8B, premiere observation
+    # porteuse aux pas 8, 14, 13 et 4 -- une garde a 2 pas les arrete toutes).
+    if (0 < args.abort_if_no_signal < NO_SIGNAL_PROTOCOL_THRESHOLD
+            and not args.allow_sub_protocol_threshold):
+        raise SystemExit(
+            f"--abort-if-no-signal {args.abort_if_no_signal} est refuse : le seuil "
+            f"de protocole est {NO_SIGNAL_PROTOCOL_THRESHOLD} (0.78^20 = 0.7 % de "
+            "faux positifs sur un run sain). Reproduis le temoignage historique "
+            "avec --allow-sub-protocol-threshold."
+        )
 
     global MAX_COMPLETION
     if not args.thinking:

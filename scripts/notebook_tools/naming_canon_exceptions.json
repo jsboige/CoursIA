@@ -10,8 +10,8 @@
       "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/*",
-      "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
+      "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/*",
+      "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/QuantConnect/Python/*",
