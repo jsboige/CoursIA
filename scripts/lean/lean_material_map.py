@@ -118,7 +118,7 @@ ACCRETION_VERDICTS = [
         "Arc 16f : `GameTheory-16f-Lean-Assignment-Lean.ipynb` importe"
         " `Assignment.KuhnMunkres`. Toolchain et pin Mathlib identiques a"
         " `game_theory_lean` (v4.33.0, db584cd6), zero import croise, theorie"
-        " (affectation hongroise, Kuhn-Munkres) absente des 8 branches du lac"
+        " (affectation hongroise, Kuhn-Munkres) absente des branches du lac"
         " de la serie.",
     ),
     (
@@ -129,8 +129,8 @@ ACCRETION_VERDICTS = [
         " importe `AsymmetricInformation.Lemons`, `GameTheory-17d-Lean-"
         "Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non"
         " negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait"
-        " ce pont aux 31 modules de `game_theory_lean` (42 avant la descente"
-        " SocialChoice #24183 T3). Zero import croise.",
+        " ce pont a tous les modules de `game_theory_lean`."
+        " Zero import croise.",
     ),
 ]
 

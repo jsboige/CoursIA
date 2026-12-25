@@ -155,13 +155,18 @@ def replay(closes: dict[str, pd.Series], start: str, end: str, top: int = TOP,
             "fees": fees}
 
 
+def symbols(canary=CANARY, **_) -> list[str]:
+    """The lines a pass downloads. ``freeze`` checks that each one still quotes (#34206)."""
+    return POCKETS + [WAITING] + list(canary)
+
+
 def fetch_closes(start: str, end: str, folder: Path, canary=CANARY) -> dict[str, pd.Series]:
     """Yahoo closes of the pockets, the waiting line and the canary, from ``HISTORY_DAYS`` before ``start``."""
     from panier_loader import ensure_symbol
 
     first = (pd.Timestamp(start) - pd.Timedelta(days=HISTORY_DAYS)).strftime("%Y-%m-%d")
     closes = {}
-    for sym in POCKETS + [WAITING] + list(canary):
+    for sym in symbols(canary):
         path = ensure_symbol(sym, first, end, panier_dir=folder)
         if path is None:
             raise RuntimeError(f"no data for {sym}")

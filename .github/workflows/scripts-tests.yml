@@ -90,10 +90,13 @@ on:
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
       - '.github/workflows/**'
+      # #29946 : des tests lisent l'action composite lean-elan. Sans ce motif,
+      # une PR qui ne touche que l'action ne declenche pas cette jambe (#31204).
+      - '.github/actions/**'
       # #15058 ADK contracts (mirror of the push path above).
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/**'
       # #25201 : le refactor ADK a déplacé une suite de contrat hors Track2.
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/**'
+      - 'MyIA.AI.Notebooks/ML/OrchestrationAgents/**'
       # #17580 fallacy-detection snapshot guard (mirror of the push path above).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/**'
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/ontologies/**'
@@ -118,10 +121,10 @@ on:
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/app/fairness.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
+      - 'MyIA.AI.Notebooks/ML/PythonDonnees/tests/**'
       # #32352 : temoins des lectures ancrees des sorties d'amont de la serie
       # 04-Vision (module partage dswa_amont.py).
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests/**'
+      - 'MyIA.AI.Notebooks/ML/Vision/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GameTheory/gateway/**'
@@ -171,6 +174,7 @@ on:
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
       - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
@@ -198,6 +202,7 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
       # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
@@ -207,6 +212,17 @@ on:
       # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
+      # #27547 : les tests de `scripts/notebook_tools/tests/test_launch_buttons.py`
+      # et de `scripts/tests/test_check_learning_image_size.py` relisent le
+      # `devcontainer`, les trois pages qui portent le badge Codespaces et la
+      # politique de l'image d'apprentissage. Sans ces declencheurs, une PR qui
+      # ne touche QUE l'un de ces fichiers n'executerait jamais le test qu'elle
+      # casse (motif #10416 / #31204).
+      - '.devcontainer/devcontainer.json'
+      - 'README.md'
+      - 'index.md'
+      - 'docs/parcours.qmd'
+      - 'docker-configurations/notebook-runner/learning_image_policy.json'
   workflow_dispatch:
 
 permissions:
@@ -1069,6 +1085,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
@@ -1089,8 +1106,8 @@ jobs:
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
-            MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests \
-            MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests \
+            MyIA.AI.Notebooks/ML/PythonDonnees/tests \
+            MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
@@ -1450,7 +1467,7 @@ jobs:
 
   adk-contracts:
     name: ADK runtime contracts (18)
-    # #15058: #13572 makes 07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py
+    # #15058: #13572 makes ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py
     # (C1-C7, REAL ADK 2.8 runtime with a scripted LLM -- offline, no key, no
     # network) its measuring organ, but no CI job ran it: portage was
     # established by declaration, exactly what #13572's clause wanted to
@@ -1491,7 +1508,7 @@ jobs:
       # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
-        # Exact pin chain of 07-Orchestration-d-Agents/requirements.txt (the verified
+        # Exact pin chain of ML/OrchestrationAgents/requirements.txt (the verified
         # compatibility chain, #13948): litellm 1.93.2 + openai 2.24.0 +
         # google-adk 2.8.0 + pydantic 2.12.5. Measured firsthand on a clean
         # venv with exactly these pins: 16/16 green in ~10 s, no conflicts.
@@ -1505,7 +1522,7 @@ jobs:
 
       - name: Run ADK runtime contracts
         run: |
-          pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py" --tb=short -q
+          pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py" --tb=short -q
 
       - name: Contracts collection floor (18)
         # Same two-signal semantics as the audit (455) / secrets (148) /
@@ -1517,14 +1534,14 @@ jobs:
         env:
           ADK_CONTRACTS_FLOOR: 18
         run: |
-          N=$(python -m pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
+          N=$(python -m pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
           if [ -z "$N" ] || [ "$N" -eq 0 ]; then echo "::error::--collect-only returned no tests — the collection crashed (distinct from a coverage drop)."; exit 1; fi
           if [ "$N" -lt "$ADK_CONTRACTS_FLOOR" ]; then echo "::error::Coverage regression: $N tests collected, floor=$ADK_CONTRACTS_FLOOR. Removing a contract test is a contract change, not housekeeping."; exit 1; fi
           echo "OK: $N tests collected (floor=$ADK_CONTRACTS_FLOOR)."
 
       - name: Run provider default contracts
         # #20002: config/test_providers.py was run by NO CI leg -- the trigger
-        # above already fired on 07-Orchestration-d-Agents/**, so the surface existed
+        # above already fired on ML/OrchestrationAgents/**, so the surface existed
         # while the collection was silently missing. Host is this job, not the
         # shared scripts-tests list: test_providers.py imports only pytest +
         # pathlib + importlib.util, and config/providers.py only pydantic +
@@ -1538,7 +1555,7 @@ jobs:
         # compared the two (get_provider_config resolves `settings.<p>_model or
         # defaults["model"]`, and the fallback only shows on an empty env var).
         run: |
-          pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/config/test_providers.py" --tb=short -q
+          pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/config/test_providers.py" --tb=short -q
 
       - name: Providers collection floor (30)
         # Two-signal semantics, same as the contracts (18) floor above: 0
@@ -1554,7 +1571,7 @@ jobs:
         env:
           ADK_PROVIDERS_FLOOR: 30
         run: |
-          N=$(python -m pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/config/test_providers.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
+          N=$(python -m pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/config/test_providers.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
           if [ -z "$N" ] || [ "$N" -eq 0 ]; then echo "::error::--collect-only returned no tests — the collection crashed (distinct from a coverage drop)."; exit 1; fi
           if [ "$N" -lt "$ADK_PROVIDERS_FLOOR" ]; then echo "::error::Coverage regression: $N tests collected, floor=$ADK_PROVIDERS_FLOOR."; exit 1; fi
           echo "OK: $N tests collected (floor=$ADK_PROVIDERS_FLOOR)."

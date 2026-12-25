@@ -16,8 +16,8 @@ an action sequence always contains the corresponding real state. Hence every rea
 reaching goal `g` is also a relaxed plan reaching `g`. By optimality of the minimal
 cost, the relaxed cost `h⁺` is at most the real cost `h*`.
 
-This result formally justifies using relaxation heuristics (h_max, h_add, FF) as
-**admissible lower bounds** on the real cost — the foundation of modern planning.
+This result shows that `h⁺` is an **admissible lower bound** on the real cost, and so is `h_max`,
+which never exceeds `h⁺`. `h_add` and FF, from the same relaxation, can overestimate.
 See issue #4053 (Lean roadmap #4038, Tier 2).
 
 ## Open milestone (not sorry-backed)
@@ -25,8 +25,8 @@ See issue #4053 (Lean roadmap #4038, Tier 2).
 The **full machinery of the h_max / h_add heuristics** (the relaxed-reachability
 fixpoint, and the inequality `h_max ≤ h⁺ ≤ h_add`) is not formalized here: it requires
 a recursive definition of the relaxed-reachability fixpoint and a convergence proof,
-which is substantial. The fundamental admissibility `h⁺ ≤ h*` (the result that
-legitimizes the whole family of relaxation heuristics) is proven 0 sorry below.
+which is substantial. The fundamental admissibility `h⁺ ≤ h*` (the result on which the
+admissibility of `h_max` rests) is proven 0 sorry below.
 -/
 
 namespace PlanningLean_en

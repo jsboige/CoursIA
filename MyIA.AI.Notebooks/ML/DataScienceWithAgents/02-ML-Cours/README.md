@@ -1,6 +1,6 @@
 # 02-ML-Cours — Le socle Machine Learning canonique avec scikit-learn
 
-[← DataScienceWithAgents (série parente)](../README.md) | [01-Python-For-Data-Science (prérequis) →](../01-Python-For-Data-Science/README.md)
+[← DataScienceWithAgents (série parente)](../README.md) | [PythonDonnees (01, prérequis) →](../../PythonDonnees/README.md)
 
 **Kernel** : Python 3 · **Bibliothèque** : scikit-learn · **Niveau** : intermédiaire (post NumPy/Pandas)
 
@@ -8,7 +8,7 @@
 
 ## Pourquoi cette série — découverte
 
-La formation `DataScienceWithAgents` saute aujourd'hui un maillon. Après les fondations NumPy/Pandas ([`01-Python-For-Data-Science`](../01-Python-For-Data-Science/README.md)), les *labs agentic* (LangChain, Google ADK) demandent à des agents LLM de produire et d'exécuter du code de data science — y compris du machine learning. Mais entre les deux, **aucun notebook n'enseigne le workflow ML, un modèle ou une métrique comme un sujet en soi** : scikit-learn n'apparaît que comme une séquence magique non expliquée (un `fit()` isolé dans un lab de visualisation, ou cité en litteral dans une chaîne LLM).
+La formation `DataScienceWithAgents` saute aujourd'hui un maillon. Après les fondations NumPy/Pandas ([`PythonDonnees (01)`](../../PythonDonnees/README.md)), les *labs agentic* (LangChain, Google ADK) demandent à des agents LLM de produire et d'exécuter du code de data science — y compris du machine learning. Mais entre les deux, **aucun notebook n'enseigne le workflow ML, un modèle ou une métrique comme un sujet en soi** : scikit-learn n'apparaît que comme une séquence magique non expliquée (un `fit()` isolé dans un lab de visualisation, ou cité en litteral dans une chaîne LLM).
 
 Cette série comble ce socle manquant. Elle pose, **à la main et de façon canonique**, les huit chapitres fondamentaux du machine learning supervisé et non supervisé — le référent qui rend *jugeable* ce qu'un agent produira ensuite. L'arc pédagogique suit la progression classique : le **workflow** d'ensemble, puis on ouvre les boîtes noires (**descente de gradient**, **fonction de lien**), on élargit la famille de modèles (**régression linéaire/logistique**, **arbres et ensembles**, **SVM à noyau et k plus proches voisins**), on formalise l'évaluation (**biais-variance, validation croisée, ROC, calibration des probabilités**), puis l'on bascule en **non supervisé** (**clustering, ACP**), avant de clore par le **cadre théorique** (**théorie PAC, dimension VC**). Chaque notebook rend visible un concept-phare — le surapprentissage, la divergence d'un learning rate, la frontière de décision, la réduction de variance, le coût d'un seuil, le kernel trick, la structure retrouvée sans étiquettes, et le nombre d'exemples suffisant pour généraliser.
 
@@ -33,7 +33,7 @@ Les numéros nus forment le fil de la sous-série : le workflow d'abord, puis l'
 | 2.1 | [MLC-01-Workflow-ML-Python](MLC-01-Workflow-ML-Python.ipynb) | Le workflow ML (split → fit → predict → évaluer) et le surapprentissage rendu visible par un balayage `max_depth` 1 → 25 | Licence. Noyau `python3`. Données synthétiques `make_*`. Point d'entrée : NumPy et Pandas suffisent. | [Autour de 2.1](#autour-de-21) : le carnet en détail. |
 | 2.2 | [MLC-02-Descente-de-gradient-Python](MLC-02-Descente-de-gradient-Python.ipynb) · [C#](MLC-02-Descente-de-gradient-CSharp.ipynb) | Ouvrir la boîte noire de `fit()` : trois learning rates (lent / bon / **divergeant**) sur la même fonction de coût | Licence. Noyau `python3` ; le jumeau C# tourne sous `.net-csharp`. Données synthétiques `make_regression`. | [Autour de 2.2](#autour-de-22) : le carnet et son jumeau C#. |
 | 2.3 | [MLC-03-Regression-lineaire-logistique-Python](MLC-03-Regression-lineaire-logistique-Python.ipynb) · [Rust](MLC-03-Regression-lineaire-logistique-Rust.ipynb) | Régression linéaire (OLS) contre logistique (MLE) : la droite ou la sigmoïde sur les mêmes labels binaires | Licence. Noyau `python3` ; le jumeau Rust tourne sous `rust` (crates `linfa` 0.9.0 : `linfa-linear`, `linfa-logistic` et `ndarray` 0.16.1). Notions de dérivée, de variance et de probabilité. | [Autour de 2.3](#autour-de-23) : [2.3b](#autour-de-23) · [2.3c](#autour-de-23) · [2.3d](#autour-de-23) et le jumeau Rust. |
-| 2.4 | [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | Arbres, forêt aléatoire, gradient boosting : la réduction de variance, frontière en escalier contre frontière lissée | Licence. Noyau `python3`. Jeu réel `load_breast_cancer`. | [Autour de 2.4](#autour-de-24) : [2.4b](#autour-de-24). |
+| 2.4 | [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb) · [Rust](MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) | Arbres, forêt aléatoire, gradient boosting : la réduction de variance, frontière en escalier contre frontière lissée | Licence. Noyau `python3` ; le jumeau Rust tourne sous `rust` (crates `linfa-trees` 0.9.0 et `smartcore` 0.7.0). Jeu réel `load_breast_cancer`. | [Autour de 2.4](#autour-de-24) : [2.4b](#autour-de-24) et le jumeau Rust. |
 | 2.5 | [MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) · [C#](MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | Compromis biais-variance, validation croisée, ROC/AUC et le coût du seuil (faux négatifs contre faux positifs) | Licence. Noyau `python3` ; jumeau C# sous `.net-csharp`. Jeu réel `load_breast_cancer`. | [Autour de 2.5](#autour-de-25) : [2.5b](#autour-de-25) · [2.5c](#autour-de-25) · [2.5d](#autour-de-25). |
 | 2.6 | [MLC-06-Clustering-KMeans-PCA-Python](MLC-06-Clustering-KMeans-PCA-Python.ipynb) · [Rust](MLC-06-Clustering-KMeans-PCA-Rust.ipynb) | Apprentissage non supervisé : KMeans et ACP, la structure retrouvée sans étiquettes (projection 2D et reconstruction) | Licence. Noyau `python3` ; le jumeau Rust tourne sous `rust` (crate `smartcore`). Jeu réel `load_digits`. | [Autour de 2.6](#autour-de-26) : le carnet et son jumeau Rust. |
 | 2.7 | [MLC-07-Modeles-Non-Parametriques-Python](MLC-07-Modeles-Non-Parametriques-Python.ipynb) · [Rust](MLC-07-Modeles-Non-Parametriques-Rust.ipynb) | SVM à noyau et k plus proches voisins : le kernel trick rendu visible (linéaire contre RBF sur les demi-lunes) | Licence. Noyau `python3` ; jumeau Rust sous `rust`. Données `make_moons` et jeu réel `load_breast_cancer`. | [Autour de 2.7](#autour-de-27) : [2.7b](#autour-de-27) · [2.7c](#autour-de-27) et le jumeau Rust. |
@@ -107,15 +107,18 @@ Les carnets suivants approfondissent ce palier.
 
 Au-delà du linéaire : les arbres, l'ensemble, et la réduction de variance rendue géométrique.
 
-**2.4** — [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb)
+**2.4** — [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb) · [Rust](MLC-04-Arbres-Forets-Ensembles-Rust.ipynb)
 
 - *Ce qu'on y apprend* : arbres, forêt aléatoire et gradient boosting — la frontière en escalier d'un arbre seul contre la frontière lissée de l'ensemble.
-- *Noyau* : python3. *Dataset* : réel `load_breast_cancer`.
+- *Noyau* : python3 (jumeau : rust). *Dataset* : réel `load_breast_cancer`.
 
-- **2.4b** — [MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb)
+Le jumeau [2.4 — Arbres, forêts aléatoires et boosting Rust](MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) accompagne la [version Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb). L'arbre seul est ajusté par la crate `linfa-trees` (version 0.9.0), la forêt aléatoire et le boosting par la crate `smartcore` (version 0.7.0), sous le kernel `rust`. Le découpage entraînement / test vient d'un générateur maison (graine 42) et non de `train_test_split` : même effectif (398 / 171), autres exemples, donc d'autres valeurs chiffrées — arbre sans limite 0,918 contre 0,918, forêt 0,947 contre 0,936, boosting 0,936 contre 0,942. L'ordre forêt / boosting s'inverse d'un découpage à l'autre, à un ou deux exemples de test près. La profondeur retenue est 5 des deux côtés. Seule `worst concave points` occupe le rang 1 des importances des deux côtés ; le carnet Rust lit ces importances sur la forêt de régression de `smartcore` (son classifieur ne sert pas ses arbres), avec une contre-épreuve du classifieur dans la même cellule. Les figures deviennent des cartes ASCII et des barres de `#`. Un registre de conformité compare treize grandeurs des deux carnets, et les trois exercices restent à compléter.
+
+- **2.4b** — [MLC-04b-AdaBoost-From-Scratch-Python](MLC-04b-AdaBoost-From-Scratch-Python.ipynb) · [Rust](MLC-04b-AdaBoost-From-Scratch-Rust.ipynb)
   - *Ce qu'on y apprend* : AdaBoost (SAMME) écrit à la main — stump à erreur pondérée, vote α = ½ln((1−ε)/ε), repondération des exemples, borne d'erreur ∏2√(ε(1−ε)) vérifiée.
   - *Noyau* : python3. *Dataset* : réel `load_breast_cancer`.
   - *Mesure* : les poids rendus visibles — la masse migre vers les exemples difficiles, l'escalier du comité émerge des demi-plans pondérés.
+  - *Jumeau Rust* : le [2.4b — AdaBoost from scratch Rust](MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) réécrit l'algorithme entier sous le kernel `rust` — recherche du stump à seuil optimal par sommes cumulées sur les poids courants, coefficient α = ½ln((1−ε)/ε), repondération des exemples, vote pondéré du comité — puis le confronte à `linfa-ensemble` 0.9.0 (`AdaBoostParams`, arbre de profondeur 1, 50 estimateurs, graine 42). Sur le même découpage stratifié du jeu de cancer du sein, les deux comités de 50 stumps atteignent 0,971 en test et s'accordent sur 0,965 des prédictions ; un balayage naïf rejoue les 50 tours et retrouve les mêmes stumps (50/50), ce qui valide la version triée. Deux écarts d'implémentation sont déclarés : la bibliothèque tire des rééchantillonnages pondérés des lignes au lieu de pondérer l'ajustement, et son coefficient α vaut le double du nôtre (même signe de vote). Les figures deviennent des cartes ASCII (l'escalier du comité sur les deux premières variables) ; les trois exercices restent à compléter.
 
 ### Autour de 2.5
 
@@ -497,7 +500,7 @@ Chaque notebook suit les mêmes conventions :
 
 ## Prérequis — découverte
 
-- **NumPy et Pandas** : manipulation de tableaux et DataFrames ([`01-Python-For-Data-Science`](../01-Python-For-Data-Science/README.md)).
+- **NumPy et Pandas** : manipulation de tableaux et DataFrames ([`PythonDonnees (01)`](../../PythonDonnees/README.md)).
 - Notions de base : fonction, dérivée, variance, probabilité.
 
 ## Installation — pratique, tous niveaux
@@ -506,13 +509,13 @@ Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le dé
 
 - **`python3`** : la majorité des carnets. Les dépendances heavier passent par `pip install -r requirements.txt` (scikit-learn, optuna, shap, lime, dice-ml, diffprivlib, cvxpy, imbalanced-learn, umap-learn, statsmodels, torch).
 - **`.net-csharp`** : les jumeaux C# — 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.8c, 2.11b, 2.11d, 2.11e et 2.13.
-- **`rust`** : les jumeaux Rust — 2.3, 2.3b, 2.3c, 2.3d, 2.5b, 2.6 et 2.7 (crates `linfa` 0.9.0 pour 2.3 ; crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; crate du dépôt `myia_nb` pour 2.5b ; 2.3c et 2.3d n'utilisent que la bibliothèque standard).
+- **`rust`** : les jumeaux Rust — 2.3, 2.3b, 2.3c, 2.3d, 2.4, 2.4b, 2.5b, 2.6 et 2.7 (crates `linfa` 0.9.0 pour 2.3 ; crates `linfa-trees` 0.9.0 et `smartcore` 0.7.0 pour 2.4 ; crate `smartcore` 0.7.0 pour 2.3b, 2.6 et 2.7 ; crate du dépôt `myia_nb` pour 2.5b ; 2.3c et 2.3d n'utilisent que la bibliothèque standard ; 2.4b écrit l'algorithme à la main sur des tableaux `ndarray` 0.16.1 et compare ensuite à `linfa-ensemble` 0.9.0).
 - **`lean4-wsl`** : les compagnons formels — 2.8b, 2.8d et 2.9f (le lake `learning_theory_lean` et son module `EffectiveTheory`).
 - **`coursia-ml-training`** : les carnets qui entraînent un vrai modèle — 2.8c, 2.9d, 2.9g, 2.9h et 2.14b. Le noyau **`coursia-drift`** porte 2.5d (détection de dérive).
 
 ## Suite logique — découverte
 
-Cette série est le **référent manuel** des labs agentic qui suivent. Une fois le socle ML posé, le track [06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md) (LangChain) et [07-Orchestration-d-Agents](../07-Orchestration-d-Agents/README.md) (Google ADK) demandent à des agents LLM de produire ce même type de pipeline — la valeur de ce qu'ils génèrent ne se juge qu'au regard de ce socle.
+Cette série est le **référent manuel** des labs agentic qui suivent. Une fois le socle ML posé, le track [AgentsDonnees (06)](../../AgentsDonnees/README.md) (LangChain) et [OrchestrationAgents (07)](../../OrchestrationAgents/README.md) (Google ADK) demandent à des agents LLM de produire ce même type de pipeline — la valeur de ce qu'ils génèrent ne se juge qu'au regard de ce socle.
 
 ## Références transverses — recherche
 
@@ -529,7 +532,7 @@ La série s'ouvrait sur une thèse : *on ne peut juger ce qu'un agent LLM produi
 ### Pour prolonger
 
 - **Approfondir la théorie** : Hastie, Tibshirani & Friedman, *The Elements of Statistical Learning* (2009) reprend et formalise l'ensemble de ces chapitres ; le [guide utilisateur scikit-learn](https://scikit-learn.org/stable/user_guide.html) (Pedregosa et al. 2011) en est le prolongement pratique direct.
-- **Exercer le jugement** : reprenez un notebook des tracks [06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md) ou [07-Orchestration-d-Agents](../07-Orchestration-d-Agents/README.md) et confrontez le pipeline produit par l'agent aux quatre questions ci-dessus — c'est le meilleur exercice de consolidation, car il met le socle au travail.
+- **Exercer le jugement** : reprenez un notebook des tracks [AgentsDonnees (06)](../../AgentsDonnees/README.md) ou [OrchestrationAgents (07)](../../OrchestrationAgents/README.md) et confrontez le pipeline produit par l'agent aux quatre questions ci-dessus — c'est le meilleur exercice de consolidation, car il met le socle au travail.
 - **Vers le deep learning et le RL** : la descente de gradient (2.2) et la notion de capacité d'un modèle (2.8) sont les deux fondations directement réinvesties par les réseaux de neurones ; l'épilogue [2.9](2.9-Grokking-Generalisation.ipynb) fait ce premier pas (un réseau de neurones qui *grokke*, entraîné en quelques minutes sur CPU), et la série [RL](../../ApprentissageParRenforcement/README.md) montre cette même descente de gradient à l'œuvre dans l'apprentissage par renforcement profond (DQN, PPO).
 
 ---

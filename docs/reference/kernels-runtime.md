@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -541,6 +541,7 @@ Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --
 | `pyphi` | 3.9.25 | 1.25.0 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
 | `smartcontracts-win` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/smartcontracts/python.exe` |
 | `coursia-ds-agents` | 3.13.18 | 2.5.5 | `%USERPROFILE%/miniconda3/envs/coursia-ds-agents/python.exe` — **enreg nouveau** (absent du relevé du 25/11) |
+| `coursia-maf` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/coursia-maf/python.exe` — **enreg ajouté hors sonde** (mesure directe de l'interpréteur, 2026-12-23) : environnement **dédié** à Microsoft Agent Framework (`agent-framework-core` 1.26.0, `agent-framework-openai` 1.18.2, `mcp` 2.2.0, `pydantic` 2.14.4). Il est **dédié** parce que `semantic-kernel` exige `mcp>=1.26.0,<2.0` et `agent-framework-core` exige `mcp>=2.2.0,<3` (via son extra `all`) : les deux moteurs ne tiennent pas dans un même environnement conda. Les carnets [AgentFramework-08-MCP-Python](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-08-MCP-Python.ipynb) le portent ; le nom d'affichage du kernel est **CoursIA MAF**. |
 | `python3-wsl` | 3.12.3 | 2.4.6 | `wsl.exe` → `~/.lean4-venv/bin/python3` (Ubuntu) |
 | `leandojo-v2` | 3.12.3 | 2.5.3 | `wsl.exe` → `~/venvs/leandojo-v2/bin/python` (Ubuntu) |
 | `lean4` / `lean4-wsl` / `smartcontracts` | **démarrage en échec** (RuntimeError) | - | `wsl.exe` → wrapper WSL — statut mesuré tel quel |
@@ -570,7 +571,7 @@ python scripts/notebook_tools/measure_kernels_runtime.py --timeout 60 --output <
 
 Les cinq interpréteurs **existaient encore** (l'organe les classe `present`) : ils n'étaient pas morts, ils étaient **éphémères** — et 4 d'entre eux pointaient dans le `.tmp` d'un **checkout** (`D:/CoursIA-2/.tmp`, `D:/CoursIA/.tmp`), que les nettoyages de session purgent : c'est exactement le mécanisme qui a tué `torch2121` sur po-2027. La classe #23997 ne se limite donc pas à `%TEMP%` — **un `.tmp` de dépôt est la même famille de pointeur**.
 
-**Réparation du 2026-12-04 — le geste a été dicté par l'usage, pas par la classe.** Mesuré : `git grep -l -F "<nom>" origin/main -- '*.ipynb'` → **0 carnet** pour chacun des 5 (aucun `metadata.kernelspec.name` ne les porte). Le retrait aurait donc été possible comme `torch2121` sur po-2027 — mais **« pas de consommateur dans le dépôt » ne veut pas dire « sans usage »** : deux de ces enregs sont l'**environnement d'exécution nommé dans la commande de re-exécution** de la PR #25649 (mergée le 2026-11-11 ; `--kernel py313-mpl310` / `--kernel python3-mpl310`). C'est ce couple — Python 3.13.16 / 3.12.13, numpy 2.5.4, **matplotlib 3.10.3** — qui régénère les images de `MyIA.AI.Notebooks/GenAI/Image/05-History/05-0-Generateurs-Symboliques.ipynb` **pixel-identiquement** à celles de la base (différence maximale **0,0** sur les 7 images), alors que le matplotlib **3.11.2** du même siège rend des images **divergentes** (dimensions 418×427 contre 421×426, pixel maximal 255). Les supprimer aurait cassé une re-exécution **dont la preuve est mesurée**. Le geste retenu distingue donc les trois cas :
+**Réparation du 2026-12-04 — le geste a été dicté par l'usage, pas par la classe.** Mesuré : `git grep -l -F "<nom>" origin/main -- '*.ipynb'` → **0 carnet** pour chacun des 5 (aucun `metadata.kernelspec.name` ne les porte). Le retrait aurait donc été possible comme `torch2121` sur po-2027 — mais **« pas de consommateur dans le dépôt » ne veut pas dire « sans usage »** : deux de ces enregs sont l'**environnement d'exécution nommé dans la commande de re-exécution** de la PR #25649 (mergée le 2026-11-11 ; `--kernel py313-mpl310` / `--kernel python3-mpl310`). C'est ce couple — Python 3.13.16 / 3.12.13, numpy 2.5.4, **matplotlib 3.10.3** — qui régénère les images de `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb` **pixel-identiquement** à celles de la base (différence maximale **0,0** sur les 7 images), alors que le matplotlib **3.11.2** du même siège rend des images **divergentes** (dimensions 418×427 contre 421×426, pixel maximal 255). Les supprimer aurait cassé une re-exécution **dont la preuve est mesurée**. Le geste retenu distingue donc les trois cas :
 
 | Kernelspec | Usage réel | Geste (réversible) |
 |---|---|---|

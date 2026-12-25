@@ -9,6 +9,7 @@ factice que la PR n'est chargee que de ce qu'ELLE change (merge-base, pas
 l'avancement de la base apres le branchement).
 """
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -103,15 +104,26 @@ def test_diff_borne_au_merge_base(tmp_path):
     assert w.offending(changed) == ["scripts/tests/baseline_nb_nav_coverage.json"]
 
 
+NOM_GARDE = "No writes to frozen aggregates (#30822)"
+
+
+def _garde_du_registre() -> dict:
+    """La garde des agregats geles telle que le registre de la voie rapide la
+    declare -- c'est cet argv, substitue par ``fast_lane.substitute``, qui est
+    la forme d'appel REELLE de la CI."""
+    yaml = pytest.importorskip("yaml")
+    registre = CI_DIR / "fast_lane_registry.d"
+    gardes = yaml.safe_load((registre / "tranche61.yaml").read_text(encoding="utf-8"))["guards"]
+    (garde,) = [g for g in gardes if g["name"] == NOM_GARDE]
+    return garde
+
+
 def test_garde_cablee_sur_les_trois_geles():
     """Structurelle : la garde de la voie rapide se declenche sur les trois
     geles et invoque le temoin -- un temoin non cable est un temoin absent.
     Sur les PR elle y tourne depuis la tranche 61 de #25510 ; le workflow
     autonome garde la relance manuelle et doit invoquer le meme organe."""
-    yaml = pytest.importorskip("yaml")
-    registre = CI_DIR / "fast_lane_registry.d"
-    gardes = yaml.safe_load((registre / "tranche61.yaml").read_text(encoding="utf-8"))["guards"]
-    (garde,) = [g for g in gardes if g["name"] == "No writes to frozen aggregates (#30822)"]
+    garde = _garde_du_registre()
     for frozen in w.FROZEN_AGGREGATES:
         assert frozen in garde["paths"], f"chemin gele absent des paths: {frozen}"
     assert garde["blocking"] and not garde.get("warn_rc")
@@ -120,6 +132,19 @@ def test_garde_cablee_sur_les_trois_geles():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "check_frozen_aggregates.py" in text
     assert "origin/" in text and "--head HEAD" in text
+
+
+def test_registre_passe_la_tete_de_pr_et_se_rejoue_sur_son_organe():
+    """CABLAGE : le registre passe la TETE DE PR a ``--head`` (jeton
+    ``{head_sha}`` = ``FAST_LANE_HEAD_SHA``), jamais le litteral ``HEAD`` --
+    en CI, ``HEAD`` est le commit de fusion de la PR. Une PR qui touche
+    l'organe ou son test rejoue la garde."""
+    garde = _garde_du_registre()
+    assert garde["argv"][garde["argv"].index("--head") + 1] == "{head_sha}"
+    assert "HEAD" not in garde["argv"]
+    for chemin in ("scripts/ci/check_frozen_aggregates.py",
+                   "scripts/tests/test_check_frozen_aggregates.py"):
+        assert chemin in garde["paths"], f"absent des paths: {chemin}"
 
 
 # ---------------------------------------------------------------------------
@@ -182,6 +207,43 @@ def test_deplacement_atteste_excuse(tmp_path):
     _commit_pr(tmp_path)
     text, rc = w.verdict("main", "pr", tmp_path)
     assert rc == w.EXIT_CLEAN, text
+
+
+def _renomme_sur_pr(tmp_path: Path, nb_old: Path, entree_neuve: bool) -> None:
+    """PR qui renomme le carnet et sa cle, puis ``main`` qui avance : un autre
+    renommage reecrit la meme baseline entre l'ouverture de la PR et la garde."""
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    old_key = nb_old.relative_to(tmp_path).as_posix()
+    nb_new = nb_old.with_name("Foo-01-Renomme-Python.ipynb")
+    _git(tmp_path, "mv", str(nb_old), str(nb_new))
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data[nb_new.relative_to(tmp_path).as_posix()] = data.pop(old_key)
+    if entree_neuve:
+        data["MyIA.AI.Notebooks/Foo/Foo-02-Python.ipynb"] = 55.0
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    _git(tmp_path, "checkout", "-q", "main")
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["MyIA.AI.Notebooks/Bar/Bar-01-Python.ipynb"] = 42.0
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+
+
+def test_deplacement_excuse_quand_main_a_avance(tmp_path):
+    """La preuve se fait contre le point de divergence, pas contre la pointe de
+    ``main`` : un autre renommage fusionne entre-temps ne rougit pas la PR
+    (faux rouge mesure sur #33726 et #33413 a la fusion de #32580)."""
+    _renomme_sur_pr(tmp_path, _make_rename_repo(tmp_path), entree_neuve=False)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_entree_ajoutee_reste_rouge_quand_main_a_avance(tmp_path):
+    """TEMOIN NEGATIF : le point de divergence n'excuse pas une entree ajoutee
+    a cote du renommage atteste."""
+    _renomme_sur_pr(tmp_path, _make_rename_repo(tmp_path), entree_neuve=True)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
 
 
 def test_ecriture_libre_toujours_rouge(tmp_path):
@@ -411,3 +473,253 @@ def test_cle_ajoutee_par_double_attestation_reste_rouge(tmp_path):
     _commit_pr(tmp_path)
     text, rc = w.verdict("main", "pr", tmp_path)
     assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+# ---------------------------------------------------------------------------
+# FORME D'APPEL REELLE DE LA CI (#34073) : l'arbre extrait est le commit de
+# fusion de la PR, et la tete a mesurer est celle de la PR
+# ---------------------------------------------------------------------------
+
+AGG_DENSITE = "scripts/notebook_tools/pedagogy_density_baseline.json"
+CLE_FOO = "MyIA.AI.Notebooks/Foo/Foo-01-Python.ipynb"
+CLE_RENOMME = "MyIA.AI.Notebooks/Foo/Foo-01-Renomme-Python.ipynb"
+CLE_FOO_02 = "MyIA.AI.Notebooks/Foo/Foo-02-Python.ipynb"
+CLE_FOO_03 = "MyIA.AI.Notebooks/Foo/Foo-03-Python.ipynb"
+CLE_BAR = "MyIA.AI.Notebooks/Bar/Bar-01-Python.ipynb"
+#: Deux entrees qui ne bougent jamais : elles tiennent les hunks de la PR et
+#: de ``main`` a distance l'un de l'autre, pour que la fusion soit propre.
+AGG_BASE = {CLE_FOO: 100.0, CLE_FOO_02: 95.0, CLE_FOO_03: 90.0}
+
+
+def _rev(repo: Path, rev: str) -> str:
+    """SHA d'une revision du depot factice."""
+    proc = subprocess.run(["git", "-C", str(repo), "rev-parse", rev],
+                          check=True, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    return proc.stdout.strip()
+
+
+def _ecrire_agg(repo: Path, contenu: dict) -> None:
+    """Ecrit l'agregat gele de densite (une entree par cle)."""
+    agg = repo / AGG_DENSITE
+    agg.parent.mkdir(parents=True, exist_ok=True)
+    agg.write_text(json.dumps(contenu, indent=2), encoding="utf-8")
+
+
+def _depot_de_fusion(tmp_path: Path, ecrit_pr: dict, ecrit_main: dict | None = None,
+                     renomme: bool = False) -> tuple[str, str, str]:
+    """Depot factice sous la FORME du job CI : la PR ecrit dans un agregat
+    gele, ``main`` ecrit de son cote, et la PR est fusionnee dans ``main`` par
+    un commit a DEUX PARENTS -- ce que GitHub met dans ``refs/pull/<N>/merge``
+    et que le job extrait.
+
+    ``renomme`` : la PR renomme en plus le carnet ``Foo-01-Python`` (``git
+    mv``), si bien que le deplacement de sa cle est atteste par le diff.
+    ``ecrit_main`` a ``None`` : ``main`` avance sur un autre fichier et laisse
+    l'agregat gele intact.
+    Renvoie ``(tete de PR, commit de fusion, pointe de main)`` ; ``HEAD`` est
+    le commit de fusion et ``main`` reste a sa pointe (comme ``origin/main``
+    d'un depot ou la PR n'est pas encore fusionnee).
+    """
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "temoin@test")
+    _git(tmp_path, "config", "user.name", "temoin")
+    nb_old = tmp_path / CLE_FOO
+    nb_old.parent.mkdir(parents=True)
+    # contenu suffisant pour que la detection -M de git reconnaisse le renommage
+    nb_old.write_text("cellule-de-contenu-pour-la-similarite " * 20, encoding="utf-8")
+    _ecrire_agg(tmp_path, AGG_BASE)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "checkout", "-q", "-b", "pr")
+    if renomme:
+        _git(tmp_path, "mv", str(nb_old), str(tmp_path / CLE_RENOMME))
+    _ecrire_agg(tmp_path, ecrit_pr)
+    # Les messages different : deux commits de meme contenu, de meme message
+    # et de meme seconde ont le meme SHA, et la fusion n'aurait rien a fusionner.
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "la PR ecrit l'agregat")
+    tete = _rev(tmp_path, "HEAD")
+    _git(tmp_path, "checkout", "-q", "main")
+    if ecrit_main is None:
+        (tmp_path / "autre.md").write_text("x", encoding="utf-8")
+    else:
+        _ecrire_agg(tmp_path, ecrit_main)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "main ecrit l'agregat")
+    pointe = _rev(tmp_path, "main")
+    # La fusion de GitHub : commit a deux parents, sur une tete DETACHEE (la
+    # branche `main` ne bouge pas -- la PR n'est pas fusionnee).
+    _git(tmp_path, "checkout", "-q", "--detach", "main")
+    _git(tmp_path, "merge", "--no-ff", "-q", "-m", "Merge pr into main", "pr")
+    return tete, _rev(tmp_path, "HEAD"), pointe
+
+
+def _assert_commit_de_fusion(tmp_path: Path, tete: str, fusion: str, pointe: str) -> None:
+    """``HEAD`` est un commit a deux parents : la pointe de ``main``, puis la
+    tete de PR -- la forme de ``refs/pull/<N>/merge``."""
+    parents = subprocess.run(["git", "-C", str(tmp_path), "rev-list",
+                              "--parents", "-n", "1", fusion],
+                             check=True, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace").stdout.split()
+    assert parents == [fusion, pointe, tete], "le commit de fusion n'a pas deux parents"
+    assert _rev(tmp_path, "HEAD") == fusion
+
+
+def _comme_le_registre(repo: Path, base: str, head_sha: str) -> tuple[int, str]:
+    """Lance l'organe du depot factice avec l'argv DU REGISTRE, substitue par
+    ``fast_lane.substitute`` comme le fait le moteur de la voie rapide
+    (``head_sha`` = ``FAST_LANE_HEAD_SHA``, vide hors CI).
+
+    L'organe est copie dans le depot factice : sa racine est le parent de son
+    dossier ``scripts/ci``, donc le depot factice lui-meme.
+    """
+    fast_lane = pytest.importorskip("fast_lane")
+    copie = repo / "scripts" / "ci" / ORGAN.name
+    copie.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ORGAN, copie)
+    ctx = {"base_ref": base, "base_sha": "", "head_sha": head_sha,
+           "pr_number": "", "repo": "", "base_json": "", "head_json": "",
+           "merge_base": "", "pr_body_file": "", "name_status_file": ""}
+    argv = fast_lane.substitute(_garde_du_registre()["argv"], ctx)
+    argv = [sys.executable if tok == "python" else tok for tok in argv]
+    proc = subprocess.run(argv, cwd=repo, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def test_forme_ci_mesure_la_pr_pas_l_arbre_de_fusion(tmp_path):
+    """FORME D'APPEL REELLE DE LA CI : ``HEAD`` est le commit de fusion a deux
+    parents que le job extrait.
+
+    La PR ecrit une entree dans un agregat gele que ``main`` porte deja : dans
+    l'arbre de fusion l'agregat est celui de la base et l'ecriture de la PR y
+    est invisible. L'argv du registre doit donc passer la TETE DE PR -- sinon
+    la garde ne voit pas ce que la PR ecrit."""
+    ecrit = {**AGG_BASE, CLE_BAR: 7.0}
+    tete, fusion, pointe = _depot_de_fusion(tmp_path, ecrit_pr=ecrit, ecrit_main=ecrit)
+    _assert_commit_de_fusion(tmp_path, tete, fusion, pointe)
+    # Temoin du defaut : mesure sur le commit de fusion, l'ecriture de la PR
+    # est invisible (l'agregat de la fusion est celui de la base).
+    rc_fusion, sortie_fusion = _comme_le_registre(tmp_path, "main", fusion)
+    assert rc_fusion == w.EXIT_CLEAN, sortie_fusion
+    # La forme du registre : la tete de PR -- l'ecriture de la PR est vue.
+    rc, sortie = _comme_le_registre(tmp_path, "main", tete)
+    assert rc == w.EXIT_FROZEN_WRITE, sortie
+    assert AGG_DENSITE in sortie
+
+
+def test_forme_ci_le_renommage_atteste_reste_vert(tmp_path):
+    """La forme d'appel de la CI (``HEAD`` = fusion, ``--head`` = tete de PR)
+    excuse un renommage atteste : la reference de la preuve est le point de
+    divergence de la PR, imprime dans le verdict."""
+    tete, fusion, pointe = _depot_de_fusion(
+        tmp_path, renomme=True,
+        ecrit_pr={CLE_RENOMME: 100.0, CLE_FOO_02: 95.0, CLE_FOO_03: 90.0},
+        ecrit_main={**AGG_BASE, CLE_BAR: 7.0})
+    _assert_commit_de_fusion(tmp_path, tete, fusion, pointe)
+    rc, sortie = _comme_le_registre(tmp_path, "main", tete)
+    assert rc == w.EXIT_CLEAN, sortie
+    divergence = subprocess.run(["git", "-C", str(tmp_path), "merge-base",
+                                 "--all", "main", tete], check=True,
+                                capture_output=True, text=True,
+                                encoding="utf-8", errors="replace").stdout.split()
+    assert len(divergence) == 1 and divergence[0] not in (pointe, tete)
+    assert f"reference de la preuve : {divergence[0]}" in sortie
+
+
+def test_forme_ci_entree_ajoutee_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF, forme d'appel de la CI : une entree AJOUTEE a cote du
+    renommage atteste reste rouge -- passer la tete de PR n'excuse rien."""
+    tete, fusion, pointe = _depot_de_fusion(
+        tmp_path, renomme=True,
+        ecrit_pr={CLE_RENOMME: 100.0, CLE_FOO_02: 95.0, CLE_FOO_03: 90.0,
+                  CLE_BAR: 7.0},
+        ecrit_main=None)
+    _assert_commit_de_fusion(tmp_path, tete, fusion, pointe)
+    rc, sortie = _comme_le_registre(tmp_path, "main", tete)
+    assert rc == w.EXIT_FROZEN_WRITE, sortie
+
+
+def test_hors_ci_sans_tete_l_organe_lit_head(tmp_path):
+    """Hors CI, ``FAST_LANE_HEAD_SHA`` est vide : le registre retire le
+    drapeau et l'organe lit ``HEAD`` -- la forme de l'appel local."""
+    nb_old = _make_rename_repo(tmp_path)
+    _renomme_sur_pr(tmp_path, nb_old, entree_neuve=False)
+    _git(tmp_path, "checkout", "-q", "--detach", "pr")
+    rc, sortie = _comme_le_registre(tmp_path, "main", "")
+    assert rc == w.EXIT_CLEAN, sortie
+
+
+def test_reference_employee_est_imprimee_dans_le_verdict(tmp_path):
+    """La reference employee (le point de divergence) est IMPRIMEE : un
+    verdict sans sa reference n'est pas auditable."""
+    (tmp_path / "cas_vert").mkdir()
+    (tmp_path / "cas_rouge").mkdir()
+    _renomme_sur_pr(tmp_path / "cas_vert", _make_rename_repo(tmp_path / "cas_vert"),
+                    entree_neuve=False)
+    divergence = subprocess.run(["git", "-C", str(tmp_path / "cas_vert"),
+                                  "merge-base", "--all", "main", "pr"], check=True,
+                                 capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace").stdout.split()
+    assert len(divergence) == 1
+    texte_vert, rc = w.verdict("main", "pr", tmp_path / "cas_vert")
+    assert rc == w.EXIT_CLEAN, texte_vert
+    assert f"reference de la preuve : {divergence[0]}" in texte_vert
+    _renomme_sur_pr(tmp_path / "cas_rouge",
+                    _make_rename_repo(tmp_path / "cas_rouge"), entree_neuve=True)
+    texte_rouge, rc = w.verdict("main", "pr", tmp_path / "cas_rouge")
+    assert rc == w.EXIT_FROZEN_WRITE, texte_rouge
+    assert "reference de la preuve :" in texte_rouge
+
+
+def test_point_de_divergence_illisible_refuse_et_ne_se_rabat_pas(tmp_path):
+    """P2-1 : quand git ne rend aucun point de divergence, la garde REFUSE
+    (EXIT_UNREADABLE) et le dit. Elle ne se rabat pas en silence sur la
+    pointe de la base -- repli qui rougissait la PR sans rien dire."""
+    _renomme_sur_pr(tmp_path, _make_rename_repo(tmp_path), entree_neuve=False)
+
+    def runner_sans_merge_base(cmd, timeout=None):
+        if "merge-base" in cmd:
+            return 1, "", "fatal: Not a valid object name pr"
+        return w.run_subprocess(cmd, timeout=timeout)
+
+    assert w.common_bases("main", "pr", tmp_path, runner_sans_merge_base) is None
+    texte, rc = w.verdict("main", "pr", tmp_path, runner_sans_merge_base)
+    assert rc == w.EXIT_UNREADABLE, texte
+    assert "UNREADABLE" in texte and "merge-base" in texte
+
+
+def test_plusieurs_points_de_divergence_refuses(tmp_path):
+    """P2-2 : un historique croise (les deux branches fusionnees l'une avec
+    l'autre) donne DEUX points de divergence. La garde n'en choisit aucun :
+    elle refuse, et nomme les deux."""
+    nb_old = _make_rename_repo(tmp_path)
+    nb_new = nb_old.with_name("Foo-01-Renomme-Python.ipynb")
+    _git(tmp_path, "mv", str(nb_old), str(nb_new))
+    agg = tmp_path / AGG_DENSITE
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data[nb_new.relative_to(tmp_path).as_posix()] = data.pop(
+        nb_old.relative_to(tmp_path).as_posix())
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    pr1 = _rev(tmp_path, "pr")
+    _git(tmp_path, "checkout", "-q", "main")
+    (tmp_path / "autre.md").write_text("x", encoding="utf-8")
+    _commit_pr(tmp_path)
+    main1 = _rev(tmp_path, "main")
+    # Croise : `main` fusionne la PR, la PR fusionne le commit de `main`.
+    _git(tmp_path, "merge", "--no-ff", "-q", "-m", "main fusionne pr", "pr")
+    croise_main = _rev(tmp_path, "HEAD")
+    _git(tmp_path, "checkout", "-q", "pr")
+    _git(tmp_path, "merge", "--no-ff", "-q", "-m", "pr fusionne main", main1)
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["MyIA.AI.Notebooks/Foo/Foo-02-Python.ipynb"] = 55.0
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    croise_pr = _rev(tmp_path, "HEAD")
+    bases = w.common_bases(croise_main, croise_pr, tmp_path)
+    assert sorted(bases or []) == sorted([pr1, main1])
+    texte, rc = w.verdict(croise_main, croise_pr, tmp_path)
+    assert rc == w.EXIT_UNREADABLE, texte
+    assert "2 points de divergence" in texte

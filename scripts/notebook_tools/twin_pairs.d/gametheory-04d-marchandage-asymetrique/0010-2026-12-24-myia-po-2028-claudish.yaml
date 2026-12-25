@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 719d398c6091059b648350a400ae6bfab4ae1b4f
+csharp_sha: 12005fb065db5a884e5204d26caf385e59bcbe3d
+content_python_sha: 2d3d869b046188ba8f5e3dcb51213eb83c7368be80c13b504e93da6994fc375f
+content_csharp_sha: f02387717da8c4f131ab200e0c4136ef4c5a6837b2a112887b4f5369512b10f0
+rust_sha: 86ff079c9d7fea1200cd8d32e95a7ebd59070d69
+content_rust_sha: 949a5d3b2f75a4dac68b0003947eeadc203f83c013e6523c7b78fa9185519a16
+reason: 'Troisième côté Rust ajouté (#32246) : carnet porté du Python, comptes identiques,
+  conformité 78 mesures sans divergence ; Python et C# ne changent que leur lien de
+  navigation'
+audit_kind: manual

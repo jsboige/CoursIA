@@ -218,7 +218,7 @@ _END_OF_HEADER = {
     "_plaintext_destination.py": None,
     "_quote_fidelity.py": None,
     "_reading_window.py": None,
-    "_taxonomy_local_overrides.py": None,
+    "_taxonomy_local_overrides.py": "upstream source (LF line ends).\n",
     "_taxonomy_name_lookup.py": None,
     "_taxonomy_navigator.py": None,
     "_taxonomy_tree.py": None,
@@ -251,9 +251,19 @@ _ADAPTATION_33678 = (
         "        ``scripts/" "diagnostics/census_confidence_readings_3776.py`` (#3776,\n",
     ),
 )
+#: One docstring line, in the taxonomy overrides copy: the upstream names
+#: the taxonomy integrity guard by a path of its own tree, which this
+#: repository does not have (#26793, lot code-comment).
+_ADAPTATION_26793 = (
+    (
+        "(scripts/fallacy_detection/tests/test_argumentum_taxonomy_integrity.py) holds that\n",
+        "(tests/unit/scripts/test_argumentum_taxonomy_integrity.py) holds that\n",
+    ),
+)
 _ADAPTATIONS = {
     "_exploration_plugin.py": _ADAPTATION_33678,
     "_fallacy_workflow_plugin.py": _ADAPTATION_20135,
+    "_taxonomy_local_overrides.py": _ADAPTATION_26793,
 }
 
 

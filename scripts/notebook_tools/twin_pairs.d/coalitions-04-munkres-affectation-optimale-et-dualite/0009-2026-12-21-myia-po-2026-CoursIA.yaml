@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: c1a4b1ca69022ed4964d1f9d1e508f78bc93c77e
+csharp_sha: f7384b4cae2edd87c9660dd4004ff52b5133a5b6
+content_python_sha: bf1ace143cd34d05712c70fcd40bc5572d597341ba4b4b8d581e6e5b72c1f8fa
+content_csharp_sha: b699069a89b4b6dd96a69ed453a60e51bcd3892af4f3d7b3210c1bd372e07286
+rust_sha: 7b957257f08c1b0daa1bdc5fcfbac918fb68bb9c
+content_rust_sha: 8d53e846b905bdb0f23cda906c81491cdaef2b0f1b3faa89233494c4344f9638
+reason: 'Apres fusion de main 80167384e2 : les cotes Python et Rust portent chacun
+  une seule ligne differente de main, identique des deux cotes (renvoi GOL-08 repointe
+  vers GOL-08-Loi-II-Translateur-Life-Python.ipynb) ; le cote C# est identique a main
+  et ne porte pas ce renvoi ; check_twin_alignment.py --pair : 0 ecart non declare'
+audit_kind: manual
