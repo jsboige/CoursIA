@@ -20,18 +20,18 @@ Pour les lecteurs du Jeu de la Vie, le parcours va de cette expérience à la [q
 |---|---|---|
 | [Jeu de la Vie](../README.md) | Prévoir où sera le planeur, puis contrôler la position que rend un moteur rapide. | [Motifs et calcul](https://github.com/jsboige/CoursIA/issues/1647) et [correction de Hashlife](https://github.com/jsboige/CoursIA/issues/2162) |
 | Portrait de Conway en [Python](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) ou en [C#](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | Retrouver un jour de la semaine, décrire les chiffres d’un entier ou programmer avec des fractions. | [Algorithmes](https://github.com/jsboige/CoursIA/issues/1151) et [guide des modules](#modules) |
-| [Kochen–Specker](../../Lean-13-Kochen-Specker.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../Lean-13d-CHSH-Indeterminisme-Native.ipynb) |
+| [Kochen–Specker](../../Lean-13-Kochen-Specker.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../Lean-13d-CHSH-Indeterminisme-Lean.ipynb) |
 
 ## Parcours principal — De la découverte à l’expérimentation
 
 | Étape | Source | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [La règle de vie](Conway/Life.lean) | Calculer une génération simultanément et reconnaître le retour d’une configuration. | Découverte | [GOL-01](../GOL-01-Regles-Vie-Lean-Python.ipynb) |
-| 02 | [Oscillateurs](Conway/Life/Oscillators.lean) et [vaisseaux](Conway/Life/Spaceships.lean) | Préciser si l’on attend un retour à l’identique ou à une translation près. | Découverte | [GOL-03 en Lean](../GOL-03-Vie-Native.ipynb) |
-| 03 | [Lecture des motifs RLE](Conway/Life/RLE.lean) | Retrouver les cellules vivantes dans un texte qui décrit des suites de cases. | Licence | [GOL-05, visite des motifs](../GOL-05-Pattern-Tour.ipynb) |
+| 02 | [Oscillateurs](Conway/Life/Oscillators.lean) et [vaisseaux](Conway/Life/Spaceships.lean) | Préciser si l’on attend un retour à l’identique ou à une translation près. | Découverte | [GOL-03 en Lean](../GOL-03-Vie-Lean.ipynb) |
+| 03 | [Lecture des motifs RLE](Conway/Life/RLE.lean) | Retrouver les cellules vivantes dans un texte qui décrit des suites de cases. | Licence | [GOL-05, visite des motifs](../GOL-05-Pattern-Tour-Lean.ipynb) |
 | 04 | [Recherche d’un translateur](Conway/Life/Translateur.lean) | Comparer un exemple qui marche à une recherche exhaustive dans une boîte finie. | Licence | [Certificat Lean](../GOL-08b-Certificat-Translateur-Lean.ipynb) |
 | 05 | [MacroCell](Conway/Life/MacroCell.lean) et [Hashlife](Conway/Life/Hashlife.lean) | Découper l’espace en carrés emboîtés, puis avancer de plusieurs générations en un saut. | Master | [Expériences Python](scripts/README.md) |
-| 06 | [Preuves de correction](Conway/Life/HashlifeCorrectness.lean) | Déterminer ce qu’un saut conserve et comment replacer son résultat dans la grille. | Recherche | [GOL-07](../GOL-07-Hashlife-Correctness.ipynb) |
+| 06 | [Preuves de correction](Conway/Life/HashlifeCorrectness.lean) | Déterminer ce qu’un saut conserve et comment replacer son résultat dans la grille. | Recherche | [GOL-07](../GOL-07-Hashlife-Correctness-Lean.ipynb) |
 
 ### De la règle au mouvement
 
@@ -41,19 +41,19 @@ Dans [Life.lean](Conway/Life.lean), lisez `blinker_step`, puis `blinker_period_t
 
 ### Reconnaître ce que l’on vient de charger
 
-Regardez le planeur dans [Golly](../GOL-02-Golly.ipynb), puis ouvrez [RLE.lean](Conway/Life/RLE.lean). Un fichier RLE décrit les suites de cases mortes et vivantes ligne par ligne. On peut en tirer des conclusions de force croissante.
+Regardez le planeur dans [Golly](../GOL-02-Golly-Python.ipynb), puis ouvrez [RLE.lean](Conway/Life/RLE.lean). Un fichier RLE décrit les suites de cases mortes et vivantes ligne par ligne. On peut en tirer des conclusions de force croissante.
 
 1. Le parseur accepte le texte. Les déclarations `glider_parse_ok`, `lwss_parse_ok`, `pulsar_parse_ok` et `gosper_gun_parse_ok` en donnent des exemples.
-2. On peut comparer des cellules. Avec `lwss_rle_roundtrip` et `pulsar_rle_roundtrip`, on retrouve exactement les grilles définies à la main. Pour le [canon de Gosper](../GOL-04-Canons.ipynb), `gosper_gun_cell_count` établit que la population initiale vaut 36. Le seul décompte laisserait passer une cellule déplacée et ne dit rien du rythme d’émission des planeurs.
+2. On peut comparer des cellules. Avec `lwss_rle_roundtrip` et `pulsar_rle_roundtrip`, on retrouve exactement les grilles définies à la main. Pour le [canon de Gosper](../GOL-04-Canons-Python.ipynb), `gosper_gun_cell_count` établit que la population initiale vaut 36. Le seul décompte laisserait passer une cellule déplacée et ne dit rien du rythme d’émission des planeurs.
 3. On peut enfin laisser agir la règle. Dans [Pillars.lean](Conway/Life/Pillars.lean), `pulsar_period3` constate le retour du pulsar au troisième pas. Pourquoi ajouter `pulsar_period1_negative` et `pulsar_period2_negative` ? Essayez de certifier la période d’un bloc immobile à partir du seul retour au troisième pas. Les échecs aux temps intermédiaires sont précisément ce qui fait de trois la **plus petite** période du pulsar.
 
-Refaites l’expérience avec le crapaud, le phare et le pentadécathlon dans [Oscillators](Conway/Life/Oscillators.lean). Pour les vaisseaux léger, moyen et lourd (LWSS, MWSS, HWSS), regardez quelle translation accompagne le retour à la même forme après quatre pas. La [variante sur un tore](Conway/Life/Torus.lean) change encore le sens du retour, puisqu’un motif peut ressortir par le bord opposé.
+Refaites l’expérience avec le crapaud et le phare dans [Life.lean](Conway/Life.lean), puis avec le pentadécathlon dans [Oscillators](Conway/Life/Oscillators.lean). Pour les vaisseaux léger, moyen et lourd (LWSS, MWSS, HWSS), regardez quelle translation accompagne le retour à la même forme après quatre pas. La [variante sur un tore](Conway/Life/Torus.lean) change encore le sens du retour, puisqu’un motif peut ressortir par le bord opposé.
 
 ### Du motif au certificat
 
-Le [carnet de synthèse](../GOL-06-Translateur-Life.ipynb) inverse la question. Fixons le déplacement et le délai. Existe-t-il un motif qui les réalise ? Dans [Translateur.lean](Conway/Life/Translateur.lean), `family 3 5` parcourt les configurations non vides d’au plus cinq cellules dans un carré de trois cases de côté. Le planeur fournit un témoin pour la diagonale en quatre pas. Pour un déplacement de deux cases sur un axe en trois pas, `no_translator_two_thirds_c` exclut toute la famille. La taille de la boîte et la population maximale font partie de la conclusion que l’on peut en tirer.
+Le [carnet de synthèse](../GOL-06-Translateur-Life-Python.ipynb) inverse la question. Fixons le déplacement et le délai. Existe-t-il un motif qui les réalise ? Dans [Translateur.lean](Conway/Life/Translateur.lean), `family 3 5` parcourt les configurations non vides d’au plus cinq cellules dans un carré de trois cases de côté. Le planeur fournit un témoin pour la diagonale en quatre pas. Pour un déplacement de deux cases sur un axe en trois pas, `no_translator_two_thirds_c` exclut toute la famille. La taille de la boîte et la population maximale font partie de la conclusion que l’on peut en tirer.
 
-[GOL-08](../GOL-08-Loi-II-Translateur-Life.ipynb) pousse la recherche Python jusqu’au carré de cinq cases de côté et épuise 68 405 possibilités. Même en accordant un quatrième pas pour avancer de deux cases sur un axe, on ne trouve toujours rien dans cette famille. Or le [vaisseau léger](Conway/Life/Spaceships.lean) réalise ce déplacement. Avec ses neuf cellules vivantes, il échappe d’emblée au filtre sur la population.
+[GOL-08](../GOL-08-Loi-II-Translateur-Life-Python.ipynb) pousse la recherche Python jusqu’au carré de cinq cases de côté et épuise 68 405 possibilités. Même en accordant un quatrième pas pour avancer de deux cases sur un axe, on ne trouve toujours rien dans cette famille. Or le [vaisseau léger](Conway/Life/Spaceships.lean) réalise ce déplacement. Avec ses neuf cellules vivantes, il échappe d’emblée au filtre sur la population.
 
 ### Ce que montrent les grands motifs
 
@@ -106,7 +106,7 @@ Dans le [moteur Python](scripts/hashlife.py), deux appels qui assemblent les mê
 
 Sur les points de mesure allant jusqu’à la génération 2 048, le front du canon de Gosper progresse de 0,243 case par génération, celui du pentomino R de 0,242. Les deux motifs gagnent du terrain presque au même rythme. Pourtant, sur l’intervalle le plus coûteux de chacun, le cache de `join` manque sa cible 483 fois pour le canon, 25 354 fois pour le pentomino. Le canon réutilise les structures qu’il émet. Le pentomino traverse une phase où il faut en construire beaucoup de nouvelles.
 
-Le planeur pousse la distinction plus loin. Sa population reste constante, son front avance d’un quart de case par génération et le cache réutilise fréquemment ses calculs. Consultez [le protocole et les résultats](scripts/README.md) pour les seuils et les fenêtres de mesure. Le [carnet sur la perplexité structurelle](../GOL-09-Perplexite-Structurelle-Hashlife.ipynb) et [Perplexity.lean](Conway/Life/Perplexity.lean) prolongent la question de la répétition à plusieurs échelles.
+Le planeur pousse la distinction plus loin. Sa population reste constante, son front avance d’un quart de case par génération et le cache réutilise fréquemment ses calculs. Consultez [le protocole et les résultats](scripts/README.md) pour les seuils et les fenêtres de mesure. Le [carnet sur la perplexité structurelle](../GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) et [Perplexity.lean](Conway/Life/Perplexity.lean) prolongent la question de la répétition à plusieurs échelles.
 
 ## Installation et prérequis
 
@@ -166,7 +166,7 @@ Le lecteur qui cherche à [reprendre la preuve générale](https://github.com/js
 
 ### Calculer avec des fractions
 
-[GOL-10](../GOL-10-Fractran.ipynb) et [Lean-16b](../../Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) permettent d’apprendre [FRACTRAN](Conway/Fractran.lean) sans avoir étudié les automates cellulaires. Le programme est une liste ordonnée de fractions. Multipliez l’entier courant par la première fraction qui donne encore un entier. Si aucune ne convient, le programme s’arrête.
+[GOL-10](../GOL-10-Fractran-Python.ipynb) et [Lean-16b](../../Lean-16b-Conway-FRACTRAN-Lean.ipynb) permettent d’apprendre [FRACTRAN](Conway/Fractran.lean) sans avoir étudié les automates cellulaires. Le programme est une liste ordonnée de fractions. Multipliez l’entier courant par la première fraction qui donne encore un entier. Si aucune ne convient, le programme s’arrête.
 
 Avec pour seul choix $3/2$, on passe de deux à trois, puis on s’arrête. Recommencez avec douze. Vous obtiendrez dix-huit, puis vingt-sept. Chaque multiplication a retiré un facteur deux et ajouté un facteur trois. C’est en lisant les exposants des nombres premiers comme des registres que l’on passe de ce calcul à l’écriture de programmes.
 
@@ -178,7 +178,7 @@ Dans [FractranLemmas](Conway/FractranLemmas.lean), comparez `fractranStep_empty`
 
 Le [carnet sur le théorème de Conway et Kochen](../../Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) pose alors la question du déterminisme. [FreeWillTheorem.lean](Conway/FreeWillTheorem.lean) traduit cette contradiction en contrainte sur les fonctions de réponse déterministes. SPIN impose la coloration, TWIN relie les réponses des deux observateurs et la forme de la fonction encode MIN. Lisez la preuve finale pour repérer les hypothèses effectivement utilisées. La condition SPIN du côté d’Alice suffit déjà à obtenir la contradiction dans cet encodage.
 
-Une autre voie part du [score CHSH classique](Conway/CHSH.lean), de valeur absolue deux pour les réponses déterministes. Suivez [le mélange de stratégies](Conway/CHSHRandomized.lean), [la borne quantique](Conway/CHSHQuantum.lean) et [le calcul matriciel](Conway/CHSHLandau.lean) avant de revenir au [lien avec les réponses locales](Conway/CHSHFreeWill.lean). Le [carnet de la borne de Tsirelson](../../Lean-13b-CHSH-Tsirelson-Native.ipynb) étudie la borne 2√2, et [celui de la saturation](../../Lean-13c-CHSH-Landau-Saturation.ipynb) cherche quelles mesures permettent de l’atteindre.
+Une autre voie part du [score CHSH classique](Conway/CHSH.lean), de valeur absolue deux pour les réponses déterministes. Suivez [le mélange de stratégies](Conway/CHSHRandomized.lean), [la borne quantique](Conway/CHSHQuantum.lean) et [le calcul matriciel](Conway/CHSHLandau.lean) avant de revenir au [lien avec les réponses locales](Conway/CHSHFreeWill.lean). Le [carnet de la borne de Tsirelson](../../Lean-13b-CHSH-Tsirelson-Lean.ipynb) étudie la borne 2√2, et [celui de la saturation](../../Lean-13c-CHSH-Landau-Saturation-Lean.ipynb) cherche quelles mesures permettent de l’atteindre.
 
 Le [pilote de revue humaine](https://github.com/jsboige/CoursIA/issues/13106) porte d’abord sur CHSH et CHSHQuantum. Aucun avis signé n’est consigné ici. L’acte attendu précise le nom et l’affiliation du relecteur, la date, les modules examinés, les contrôles de structure, de preuve et de traduction, puis le verdict.
 
