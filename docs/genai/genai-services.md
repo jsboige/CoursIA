@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -370,11 +370,11 @@ Six services sur sept ont été recréés depuis le compose mergé (`up -d --for
 
 VRAM au même instant : GPU0 (3080 Ti) **9 365 MiB** occupés sur 16 384 ; GPU1 (3090) **14 356 MiB** occupés sur 24 576.
 
-Trois écarts au tableau et aux composes commités :
+Trois écarts au tableau et aux composes commités, **tels que relevés le 2026-12-12** — les écarts nº 2 et nº 3 sont clos depuis (relevés du 2026-12-17 et du 2026-12-24 plus bas) :
 
 1. **`comfyui-qwen` est sur la 3090 depuis le 2026-12-10**, et sa cible déclarée l'est désormais aussi : l'arbitrage du 2026-12-21 (choix (a)) acte ce placement. Le compose et le `.env.example` commités portent `GPU_PCI_INDEX=1` (au lieu de `0`), le profil `image_default` de `scripts/genai-stack/config.py` place le service sous `gpu_1_usage`, et le tableau ci-dessus le range sur la 3090 — l'écart est donc **clos**. Cause initiale, mesurée : le `.env` du clone `CoursIA` du poste po-2023 (celui qui porte le compose au démarrage, hors dépôt `CoursIA-2`, lu le 2026-12-12) fixait `GPU_PCI_INDEX=1` et le commente « Placement reel du service depuis le 10/12/2026 : RTX 3090 externe (index nvidia-smi 1) ». Le conteneur a été recréé le 2026-12-10T08:32:50Z, soit 25 s après l'arrêt des cinq services de la 3090 (08:31:55Z → 08:32:25Z) ; ces cinq portent encore le masque de leur création, pas celui d'un compose rejoué.
-2. **Le même `.env` garde les trois clés legacy** `GPU_DEVICE_ID=0`, `CUDA_VISIBLE_DEVICES=0`, `NVIDIA_VISIBLE_DEVICES=0`, que le compose ne lit plus depuis #28448. Leur `0` désigne la 3080 Ti alors que le service est sur la 3090 : tout outil qui lit ces clés plutôt que `GPU_PCI_INDEX` conclut à la **mauvaise carte**. C'est la troisième convention d'index du dossier, toujours vivante sur le disque. Le retrait de ces trois lignes relève de la lane qui porte ce `.env` (workspace `myia-po-2023:CoursIA`), pas de cette page.
-3. **`whisper-webui` reste sur un masque `0` sans `CUDA_DEVICE_ORDER`** : il est sur sa carte cible (3090) par l'inversion d'ordre, pas par un masque juste. La re-création qui corrigerait le masque reste bloquée par un diff local (`max_new_tokens` de `docker-configurations/services/whisper-webui/configs/default_parameters.yaml` du clone `CoursIA` du poste po-2023), signalé par la lane Maintenance de `po-2024` le 2026-12-12 10:12Z.
+2. **Le même `.env` gardait les trois clés legacy** `GPU_DEVICE_ID=0`, `CUDA_VISIBLE_DEVICES=0`, `NVIDIA_VISIBLE_DEVICES=0`, que le compose ne lit plus depuis #28448. Leur `0` désignait la 3080 Ti alors que le service est sur la 3090 : tout outil qui lit ces clés plutôt que `GPU_PCI_INDEX` conclut à la **mauvaise carte**. C'était la troisième convention d'index du dossier, encore vivante sur le disque à cette date. Le retrait de ces trois lignes relevait de la lane qui porte ce `.env` (workspace `myia-po-2023:CoursIA`), pas de cette page ; il a été fait le 2026-12-24 (voir plus bas).
+3. **`whisper-webui` restait sur un masque `0` sans `CUDA_DEVICE_ORDER`** : il était sur sa carte cible (3090) par l'inversion d'ordre, pas par un masque juste. La re-création qui corrigeait le masque était bloquée par un diff local (`max_new_tokens` de `docker-configurations/services/whisper-webui/configs/default_parameters.yaml` du clone `CoursIA` du poste po-2023), signalé par la lane Maintenance de `po-2024` le 2026-12-12 10:12Z. Le service a été recréé le 2026-12-24 : l'écart est clos (voir plus bas).
 
 **Les configs de `whisper-webui` ne sont plus un support d'écriture (#31488, 2026-12-17).** L'amont (`jhj0517/Whisper-WebUI`, branche `master`) lit et écrit le *même* fichier : `modules/utils/paths.py` code en dur `CONFIGS_DIR = WEBUI_DIR/configs` et `DEFAULT_PARAMETERS_CONFIG_PATH = CONFIGS_DIR/default_parameters.yaml`, et `modules/whisper/base_transcription_pipeline.py` (`cache_parameters`) le relit au démarrage pour pré-remplir l'interface puis le réécrit à la fin d'une exécution (`save_yaml` sur le même chemin). Monté en bind sur `/Whisper-WebUI/configs`, ce fichier était donc le réceptacle de l'écriture : le fichier suivi par git se recouvrait de l'état de la dernière exécution (`max_new_tokens: null` → `max_new_tokens: 3`), c'est-à-dire une limite de trois jetons neufs par tronc de trente secondes appliquée à tous les utilisateurs suivants. Le diff local du point 3 ci-dessus en est la trace.
 
@@ -526,6 +526,43 @@ wake chosen over reverse-proxy / always-on / native-sleep).
 - `tts-zonos3` — aucun sommeil dans le runtime (ggml) : le modèle reste résident tant que le conteneur tourne. Pas de sidecar `service_idle_monitor.py` non plus : son activité se lit au seul corps de la réponse de santé (`check_service_activity`), qui est constant ici (`{"status":"ok"}`), donc il arrêterait le conteneur au milieu d'une synthèse. Arrêt à la main (`docker compose stop`), démarrage à la demande par l'appelant (`service_wake.ensure_service_up`). Détail : [`docker-configurations/services/tts-zonos3/README.md`](../../docker-configurations/services/tts-zonos3/README.md).
 
 **Routage par la passerelle `tts-multi`** : le service est aussi joignable sous la route `/zonos3/*` de la passerelle TTS (port 8196). La passerelle joint `host.docker.internal:1919` — le port publié sur la boucle locale de l'hôte — et non le réseau `zonos3-network` du service : y faire adhérer le service lierait sa résurrection au projet compose `tts-multi`, ce qui ne va pas avec un service `restart: "no"` démarré à la demande. La route présente le jeton `ZONOS3_ACCESS_TOKEN` à la place de la clé de la passerelle (le serveur rend `403` sur toute route dès que ce jeton est armé) et rend au client l'en-tête `X-Seed`, qui porte la graine réellement utilisée. Mesuré depuis le conteneur de la passerelle (2026-11-30) : `GET /v2/health` → 200, `GET /v2/speakers` → 27 voix. Détail : [`docker-configurations/services/tts-multi/README.md`](../../docker-configurations/services/tts-multi/README.md).
+
+## vLLM de la flotte : un seul moteur de raisonnement, quatre noms
+
+Depuis le 21/12/2026, tous les noms d'alias vLLM de la flotte désignent le même
+moteur de raisonnement, **Muse Glimmer 1.5 30B** (mesuré sur `GET /v1/models`
+le 24/12/2026, 12:57Z : `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b` et
+`muse-glimmer-15-30b` rendent tous un contexte de 262 144 ; le champ `root` de
+`/v1/models` porte le nom du dépôt réellement servi). La réponse de l'API
+reprend le nom demandé dans `model` : un nom dans la prose n'identifie donc
+plus le moteur. Conséquence pour les carnets : ne pas présenter un alias
+(`swift-1.5-27b`, `qwen3.6-35b-a3b`…) comme le modèle servi, et ne pas
+attribuer un résultat à un poids que le catalogue n'a pas prouvé (issue
+#34457, T1 : les carnets ré-exécutés depuis le 21/12 sont re-lus à ce titre ;
+les sorties antérieures au 21/12 restent correctes, ne pas les re-exécuter
+pour ce seul motif).
+
+Le moteur compte le raisonnement dans `max_tokens` : un petit budget renvoie
+`content` vide (`finish_reason: "length"`), ce qui ressemble à une panne et
+n'en est pas une. Mesuré le 24/12/2026, 12:56Z : 16 tokens (défaut ou
+`reasoning_effort: low`) → 16 produits, vide ; 64 par défaut → 64, vide ;
+64 avec `reasoning_effort: low` → 63, réponse ; 256 par défaut → 190,
+réponse ; 256 avec `reasoning_effort: low` → 63, réponse. `enable_thinking:
+false` n'a **aucun** effet ; `reasoning_effort: none` est refusé (HTTP 400) —
+les valeurs admises sont `low`, `medium`, `high`, `xhigh`.
+
+**Recette (T3, à appliquer à la prochaine ré-exécution qui touche un budget)** :
+
+```python
+extra_body={"chat_template_kwargs": {"reasoning_effort": "low"}}
+max_tokens >= 512  # même pour une réponse d'un mot
+```
+
+- Lever sur `content` vide (avec `finish_reason` et `max_tokens` dans le
+  message) : jamais de chaîne vide, jamais de trace de raisonnement rendue
+  comme réponse.
+- Signaler le moteur servi par le champ `root` de `/v1/models` (nom de dépôt
+  uniquement, pas d'adresse ni de clé).
 
 ## Configuration generale
 

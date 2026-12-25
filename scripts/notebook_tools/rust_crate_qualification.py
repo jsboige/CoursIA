@@ -12,10 +12,19 @@ Il mesure, **sans jamais executer ni integrer** le code des projets qualifies :
 - la demande du cluster : nombre de carnets du corpus qui importent la famille Python
   correspondante -- organe natif `rust_ecosystem_census.py`, reutilise tel quel.
 
-Ce qu'il ne qualifie **pas** : l'API reellement exposee. La lecture du code source
-d'un projet qualifie reste reservee aux acteurs que sa licence autorise ; c'est une
-question de droits, pas une limite technique, et elle se mesure sur le texte de la
-licence.
+Ce qu'il ne qualifie **pas** : l'API reellement exposee, et le comportement a
+l'execution. La lecture du code source d'un projet qualifie et son execution
+dependent des droits que sa licence accorde aux acteurs automatises : c'est une
+question de droits, pas une limite technique, et elle se mesure sur le texte
+de la licence. Le temoin d'execution, lui, a son propre outil
+(`scripts/notebook_tools/franken_witness/`).
+
+La porte de droits des projets Franken est **levee depuis le 2026-12-21** par
+la decision du mainteneur (question Z27 ; reponse relevee sur son registre
+vivant le 21/12 a 17:29Z, relayee par le coordinateur `myia-ai-01:CoursIA` le
+21/12, message RooSync `ai01-c0394-ans-z27-ai01c2`) : le rider
+OpenAI/Anthropic n'exclut pas les acteurs de la flotte. L'option
+`--rider-bloquant` rejoue la lecture stricte d'avant cette decision.
 
 Sorties : tableau markdown (`--markdown`), JSON (`--json`).
 
@@ -56,6 +65,15 @@ USER_AGENT = "CoursIA-rust-crate-qualification (repos jsboige/CoursIA)"
 
 #: Familles Python dont la demande est mesuree par le recensement du corpus.
 FAMILLES = ("numpy", "pandas", "scipy", "torch", "sklearn", "ortools", "sympy")
+
+#: Porte de droits des projets Franken : levee par la decision du mainteneur du
+#: 2026-12-21 (question Z27 ; reponse relevee sur son registre vivant le
+#: 21/12 a 17:29Z, relayee par le coordinateur `myia-ai-01:CoursIA` le 21/12,
+#: message RooSync `ai01-c0394-ans-z27-ai01c2`) : le rider OpenAI/Anthropic
+#: n'exclut pas les acteurs de la flotte. Ce n'est pas une appreciation de
+#: l'outil, c'est une decision datee et tracable ; `--rider-bloquant` rejoue
+#: la lecture stricte.
+PORTE_RIDER_LEVEE = True
 
 
 @dataclass
@@ -188,7 +206,7 @@ def detecter_rider(texte: str) -> dict[str, Any]:
     }
 
 
-def decider(mesure: Mesure) -> tuple[str, str]:
+def decider(mesure: Mesure, porte_rider_levee: bool = PORTE_RIDER_LEVEE) -> tuple[str, str]:
     """Rend le verdict motive d'un projet : (verdict, motif).
 
     Les verdicts possibles :
@@ -199,9 +217,12 @@ def decider(mesure: Mesure) -> tuple[str, str]:
       (temoin, temoin negatif) reste a produire au pli suivant ;
     - ``ECARTER`` : aucun interet pour le corpus du cluster.
 
-    Le verdict ne depend que de faits mesures : pas dappreciation.
+    Le verdict ne depend que de faits mesures : pas dappreciation. La seule
+    entree qui ne soit pas une mesure du depot est la porte de droits, une
+    decision datee du mainteneur (``PORTE_RIDER_LEVEE``), que
+    ``porte_rider_levee=False`` rejoue en lecture stricte.
     """
-    if mesure.rider_bloque_acteurs_ia:
+    if mesure.rider_bloque_acteurs_ia and not porte_rider_levee:
         return (
             "REPORT",
             "droits non etablis pour les acteurs automatises : clause de restriction "
@@ -218,6 +239,13 @@ def decider(mesure: Mesure) -> tuple[str, str]:
             "REPORT",
             "aucun crate publie sur crates.io : adoption par dependance git, cout "
             "pedagogique eleve et surface non verifiee",
+        )
+    if mesure.rider:
+        return (
+            "RETESTER",
+            "MIT + rider, porte de droits levee par la decision du mainteneur du 2026-12-21 "
+            "(Z27) : la clause accompagne toute redistribution, avec une ligne dans "
+            "THIRD_PARTY_NOTICES.md ; temoin et temoin negatif a produire",
         )
     return ("RETESTER", "licence standard et distribution presente : temoin et temoin negatif a produire")
 
@@ -360,6 +388,7 @@ def mesurer_tous(
     demande: dict[str, int] | None = None,
     charger_crates: Callable[[set[str]], dict[str, dict[str, Any]]] = demander_crates,
     mesurer_un: Callable[..., Mesure] = mesurer,
+    porte_rider_levee: bool = PORTE_RIDER_LEVEE,
 ) -> list[Mesure]:
     """Mesure une liste de projets et rend leurs verdicts."""
     mesures_brutes = [mesurer_un(projet) for projet in projets]
@@ -378,7 +407,7 @@ def mesurer_tous(
             {str(c["licence_crates_io"]) for c in mesure.crates_publiees}
         )
         mesure.demande_carnets = (demande or {}).get(mesure.famille, 0)
-        mesure.verdict, mesure.motif = decider(mesure)
+        mesure.verdict, mesure.motif = decider(mesure, porte_rider_levee)
         mesures.append(mesure)
     return mesures
 
@@ -409,6 +438,14 @@ def main(argv: list[str] | None = None) -> int:
     parseur.add_argument("--markdown", action="store_true", help="rend le tableau markdown")
     parseur.add_argument("--json", action="store_true", help="rend la mesure en JSON")
     parseur.add_argument("--sans-demande", action="store_true", help="ne mesure pas la demande du corpus")
+    parseur.add_argument(
+        "--rider-bloquant",
+        action="store_true",
+        help=(
+            "rejoue la lecture stricte d'avant la decision du mainteneur du 2026-12-21 : "
+            "le rider bloque alors les acteurs automatises"
+        ),
+    )
     args = parseur.parse_args(argv)
 
     projets = []
@@ -420,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
         projets.append(Projet(depot=depot.strip(), famille=famille.strip()))
 
     demande = {} if args.sans_demande else demande_du_corpus()
-    mesures = mesurer_tous(projets, demande)
+    mesures = mesurer_tous(projets, demande, porte_rider_levee=not args.rider_bloquant)
     if args.json:
         print(json.dumps([asdict(m) for m in mesures], indent=2, ensure_ascii=False))
     else:

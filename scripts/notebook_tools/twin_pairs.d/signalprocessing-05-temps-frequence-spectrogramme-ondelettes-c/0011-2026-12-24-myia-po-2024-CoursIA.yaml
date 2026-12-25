@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 8a790a3f02f4d6bc1cb1fcc956998ded90b34aa4
+csharp_sha: 74f45fd164a9fbf0305c79160156b39ae15547a9
+content_python_sha: 83c98449f3721a8776ec58217e20644c55fb888e46643d518225b20587af23d0
+content_csharp_sha: b6f7783e2ec5616aa14f428f6a2ebc46ec5b7e4075a48863e6895c6ed643126c
+rust_sha: 5150dde63f2ca3b8b0673420bd3b51320ea6e90f
+content_rust_sha: 1f05a1631686815ba97323592088bd0b9b00262fbdbe0bc4a1ce031eaba00e3f
+reason: 'Fusion de origin/main du 24/12 (PR #33726) : le registre porte des attestations
+  plus recentes que le geste C (0010 du 24/12, main), et le cote Rust de la paire
+  (enregistre le 23/12 par #33788) ne portait pas les renvois du geste C -- lockstep
+  applique sur la cellule 30, source identique a celle du jumeau Python, edition markdown
+  seule. Audit firsthand : les trois cotes bougent de facon non structurelle, aucune
+  cellule de code ni sortie modifiee.'
+audit_kind: manual

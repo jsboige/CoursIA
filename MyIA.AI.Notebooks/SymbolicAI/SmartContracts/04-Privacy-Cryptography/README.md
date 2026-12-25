@@ -74,6 +74,7 @@ Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Smar
 ## Ressources
 
 - [SmartContracts — README de la série](../README.md) : le parcours global, les parties suivantes, l'inventaire Lean.
+- [Cryptography — série SciencesCalcul](../../../SciencesCalcul/Informatique/Cryptography/README.md) : les mêmes primitives (`AesGcm`, `Rfc2898DeriveBytes.Pbkdf2`, HMAC) construites from-scratch en BCL .NET, avec tests de propriété sur du code généré.
 - [05 — Alternative Chains](../05-Alternative-Chains/README.md) : la suite — quitter la EVM.
 - [06-Real-World / SC-26](../06-Real-World/SC-26-Final-Project-Python.ipynb) : le capstone qui réutilise ZKP + Paillier.
 - **Schnorr, C.-P. (1991)** — *Efficient Signature Generation by Smart Cards*, Journal of Cryptology 4(3).
