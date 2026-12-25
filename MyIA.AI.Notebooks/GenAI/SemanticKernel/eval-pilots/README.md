@@ -242,8 +242,7 @@ Les versions ci-dessus sont celles de la série (Semantic Kernel 1.41.3, Google 
 ADK **2.17.1** — et **remeasure les faits d'API** sur **les deux versions** de chaque
 moteur, pour distinguer une dérive d'API d'un fait qui était déjà faux.
 
-Les environnements sont **dédiés** (Semantic Kernel exige `mcp<2`, Google ADK exige
-`mcp>=2.2` : les deux moteurs **ne coexistent pas** dans un même env) et **hors du dépôt** :
+Les environnements sont **dédiés** — et la borne `mcp` ne vient pas de Google ADK, qui ne demande `mcp` qu'**en option** (`mcp>=1.24,<3` dans ses extras `all`/`mcp`/`test`, mesuré sur `google-adk` 2.17.1 ; 2.8.0 portait `mcp>=1.24,<2`), mais de `litellm` (`mcp>=2.3.0,<3` dans ses extras `mcp`/`proxy`, mesuré sur `litellm` 1.109.0) et de `semantic-kernel` 1.48.0 (`mcp>=1.26.0,<2`) : ces deux bornes sont incompatibles, les deux moteurs **ne coexistent pas** dans un même env — et les environnements sont **hors du dépôt** :
 
 ```bash
 python -m venv ~/venvs/pilotes-sk148
