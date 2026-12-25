@@ -179,7 +179,7 @@ Les deux représentations se lisent par un pont exact : dans l'OWL du dépôt, c
 
 | Carnet | Ce qu'il apporte | Prérequis en plus | Public |
 |---|---|---|---|
-| [Onto-01 — AIF et OWL2](Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Lire `ontologies/argumentum_fallacies.owl` sans moteur RDF strict : classes, propriétés, annotations, schémas de Walton, relations transverses et attaques AIF, avec un parseur regex tolérant | Taxonomie du 02 ; l'ontologie du dossier `ontologies/` | Recherche |
+| [Onto-01 — AIF et OWL2](Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Lire `ontologies/argumentum_fallacies.owl` sans moteur RDF strict : classes, propriétés, annotations, schémas de Walton, relations transverses et attaques AIF, avec un parseur regex tolérant. Jumeau C# ([Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb](Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb)) : même parcours et mêmes valeurs attestées, parseur regex en BCL pure et figures SVG | Taxonomie du 02 ; l'ontologie du dossier `ontologies/` | Recherche |
 | [Onto-02 — CrossLinks et CSV](Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | Explorer le CSV canonique (familles, couverture multilingue, correspondances AIF vers les schémas de Walton, relations `crossLink_*`) et le confronter à l'OWL du dépôt | Onto-01 ; `pandas`, la copie versionnée de `data/` | Recherche |
 | [Onto-03 — Vertus et SKOS](Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | Explorer le thésaurus SKOS des vertus argumentatives, pôle positif de la taxonomie : hiérarchie, thésaurus bilingue, pont AIF `goodTenorOf` vers les schémas de Walton | Onto-01 ; `rdflib`, `owlready2`, `networkx` pour un exercice | Recherche |
 
