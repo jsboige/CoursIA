@@ -46,6 +46,43 @@ impl Mt19937 {
         Mt19937 { mt, index: 624 }
     }
 
+    /// Amorcage par un tableau de mots (`init_by_array` de la reference
+    /// MT19937). CPython `random.seed(int)` l'emploie avec les mots de 32 bits
+    /// de la graine, du poids faible au poids fort ; `np.random.seed` avec une
+    /// suite l'emploie aussi. Une suite vide vaut `[0]`.
+    pub fn from_key(key: &[u32]) -> Mt19937 {
+        let key: &[u32] = if key.is_empty() { &[0] } else { key };
+        let mut g = Mt19937::new(19_650_218);
+        let mt = &mut g.mt;
+        let mut i = 1usize;
+        let mut j = 0usize;
+        for _ in 0..624usize.max(key.len()) {
+            mt[i] = (mt[i] ^ (mt[i - 1] ^ (mt[i - 1] >> 30)).wrapping_mul(1_664_525))
+                .wrapping_add(key[j])
+                .wrapping_add(j as u32);
+            i += 1;
+            j += 1;
+            if i >= 624 {
+                mt[0] = mt[623];
+                i = 1;
+            }
+            if j >= key.len() {
+                j = 0;
+            }
+        }
+        for _ in 0..623 {
+            mt[i] = (mt[i] ^ (mt[i - 1] ^ (mt[i - 1] >> 30)).wrapping_mul(1_566_083_941))
+                .wrapping_sub(i as u32);
+            i += 1;
+            if i >= 624 {
+                mt[0] = mt[623];
+                i = 1;
+            }
+        }
+        mt[0] = 0x8000_0000;
+        g
+    }
+
     fn regenerate(&mut self) {
         let n = 624usize;
         let m = 397usize;
