@@ -9,8 +9,8 @@
     "Les exemples sont plafonnés par script ; les comptes couvrent toute l'analyse."
   ],
   "summary": {
-    "invocation-candidate": 33,
-    "reference-only": 16
+    "invocation-candidate": 34,
+    "reference-only": 15
   },
   "scripts": [
     {
@@ -574,47 +574,6 @@
       "static_status": "invocation-candidate"
     },
     {
-      "path": "scripts/check_coordinator_identity.py",
-      "reference_count": 4,
-      "invocation_candidate_count": 0,
-      "surfaces": {
-        "documentation": 3,
-        "test": 1
-      },
-      "examples": [
-        {
-          "source": ".claude/skills/coordinate/coordinator-discipline.md",
-          "line": 24,
-          "match": "explicit-root-path",
-          "surface": "documentation",
-          "invocation_shaped": false
-        },
-        {
-          "source": "docs/reference/coordinator-discipline-detail.md",
-          "line": 38,
-          "match": "explicit-root-path",
-          "surface": "documentation",
-          "invocation_shaped": false
-        },
-        {
-          "source": "docs/reference/secrets-and-coord-detail.md",
-          "line": 369,
-          "match": "explicit-root-path",
-          "surface": "documentation",
-          "invocation_shaped": false
-        },
-        {
-          "source": "scripts/tests/test_check_coordinator_identity.py",
-          "line": 2,
-          "match": "basename-only",
-          "surface": "test",
-          "invocation_shaped": false
-        }
-      ],
-      "examples_truncated": false,
-      "static_status": "reference-only"
-    },
-    {
       "path": "scripts/check_docs_links.py",
       "reference_count": 76,
       "invocation_candidate_count": 11,
@@ -892,6 +851,77 @@
         {
           "source": "scripts/tests/test_check_pr_perimeter.py",
           "line": 3077,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_factual_mislabel.py",
+      "reference_count": 11,
+      "invocation_candidate_count": 3,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 1,
+        "test": 4,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 15,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 59,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 237,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 276,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/ci/fast_lane_commenters.py",
+          "line": 143,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/ci/fast_lane_registry.d/tranche33.yaml",
+          "line": 19,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/ci/fast_lane_registry.d/tranche33.yaml",
+          "line": 33,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/fixtures/fast_lane_registry_snapshot.json",
+          "line": 2199,
           "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false

@@ -35,7 +35,7 @@ Lignes 7 à 17 d'origine, verbatim :
 
 ```text
 ## Index des règles (numéros stables, cités par les règles sœurs)
-- **Garde d'identité (HARD)** — avant tout `CronCreate` et tout merge : mesurer machine/workspace/unicité (`python scripts/check_coordinator_identity.py --expect coordinator` ; la 3ᵉ mesure n'est pas automatisable). Table de décision des cadences dans le corps.
+- **Garde d'identité (HARD)** — avant tout `CronCreate` et tout merge : mesurer machine/workspace/unicité (`python scripts/ci/check_coordinator_identity.py --expect coordinator` ; la 3ᵉ mesure n'est pas automatisable). Table de décision des cadences dans le corps.
 - **R0 : production avant digestion (HARD)** — deux pipelines parallèles ; un rouge bloque la candidate, jamais la lane ; deux nombres (inbox `deep:true`, PRs à merger) relevés avant toute lecture de fichier ; aucun message coordinateur n'est un préalable.
 - **R1 : merge actif sous `myia-ai-01`** — jamais `--delete-branch` ; H.4 pour les PRs notebook.
 - **R2 : aucune demande user ne pourrit > 1 cycle** — exécuter, dispatcher, issuer ou reporter avec justification écrite.
