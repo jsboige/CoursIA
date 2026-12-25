@@ -12,9 +12,10 @@ Le temoin doit donc montrer les DEUX etats :
 - **GREEN** : le meme carnet, dont l'echec est LEVE (sortie `error`) -> plus
   rien a signaler, parce qu'un echec leve n'est jamais un masque.
 
-Et l'etat reel du depot : le carnet OA-11 sur `main` a des sorties SAINES
-(aucun masque), mais son SOURCE rend le verdict d'echec en valeur -- c'est le
-diagnostic R2, qui nomme la cellule.
+Les cas OA-11 sont figés dans une fixture de test : elle garde les deux
+extraits de source des cellules 24 et 34, ainsi que les deux sorties masquees
+de la cellule 40. Le test ne lit pas le carnet vivant ; sa correction future
+ne change donc pas les donnees de ce temoin.
 """
 
 from __future__ import annotations
@@ -28,8 +29,6 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ORGANE = REPO_ROOT / "scripts" / "ci" / "check_notebook_masked_failures.py"
-OA11 = (REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "OrchestrationAgents"
-        / "Day5-DS-Star" / "OA-11-Planner-Coder-Loop-Python.ipynb")
 
 sys.path.insert(0, str(ORGANE.parent))
 
@@ -58,6 +57,59 @@ def _ecrire(tmp_path: Path, nom: str, carnet: dict) -> Path:
     chemin = tmp_path / nom
     chemin.write_text(json.dumps(carnet), encoding="utf-8")
     return chemin
+
+
+def _oa11_fixture() -> dict:
+    """Extrait stable des cellules OA-11 24, 34 et 40, sans lire le carnet."""
+    cellules = [
+        {"cell_type": "markdown", "source": [], "outputs": []}
+        for _ in range(41)
+    ]
+    cellules[24] = {
+        "cell_type": "code",
+        "source": [
+            "class DSStarAgent:\n"
+            "    def analyze(self, question):\n"
+            "        return {'success': False, "
+            "'error': 'Max iterations atteint'}\n"
+        ],
+        "outputs": [],
+    }
+    cellules[34] = {
+        "cell_type": "code",
+        "source": [
+            "async def adk_analyze(question):\n"
+            "    return {'success': False, "
+            "'error': last_result.error or 'Max iterations atteint'}\n"
+        ],
+        "outputs": [],
+    }
+    cellules[40] = {
+        "cell_type": "code",
+        "source": ["# Deux verdicts affiches par la cellule guidee.\\n"],
+        "outputs": [
+            {
+                "output_type": "stream",
+                "text": [
+                    "Question 2 : {'success': False, "
+                    "'error': 'Max iterations atteint'}\\n"
+                ],
+            },
+            {
+                "output_type": "stream",
+                "text": [
+                    "Question 3 : {'success': False, "
+                    "'error': 'Max iterations atteint'}\\n"
+                ],
+            },
+        ],
+    }
+    return {
+        "cells": cellules,
+        "metadata": {},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
 
 
 def test_le_marqueur_d_echec_dans_une_sortie_est_un_echec_masque(tmp_path):
@@ -111,32 +163,19 @@ def test_le_echec_leve_n_est_pas_un_verdict_rendu_en_valeur(tmp_path):
     assert constats_diagnostiques(chemin) == []
 
 
-def test_le_carnet_reel_oa11_masque_deux_echecs_dans_ses_sorties():
-    """Etat REEL du depot : `main` commite un echec MASQUE dans OA-11.
-
-    Mesure du 25/12 : la cellule 40 (l'exemple guide, contribution
-    `Caro04lin`, PR #28538) affiche deux verdicts `'success': False` avec
-    `'error': 'Max iterations atteint'`, et le carnet se termine quand meme
-    avec `rc=0` : les deux echecs sont dans la sortie, personne ne les
-    regardait. C'est le RED de l'organe, sur l'artefact reel du depot.
-    """
-    assert OA11.is_file(), OA11
-    constats = constats_masques(OA11)
+def test_la_fixture_oa11_copie_les_deux_sorties_masquees(tmp_path):
+    """Les deux sorties en cellule 40 donnent deux constats R1 stables."""
+    chemin = _ecrire(tmp_path, "oa11_excerpt.ipynb", _oa11_fixture())
+    constats = constats_masques(chemin)
     assert len(constats) == 2, constats
     assert {c.regle for c in constats} == {"R1-MASQUE"}
     assert {c.cellule for c in constats} == {40}
 
 
-def test_le_carnet_reel_oa11_rend_son_verdict_d_echec_en_valeur():
-    """Etat REEL du depot : la source d'OA-11 rend le verdict en VALEUR.
-
-    Deux cellules : la boucle historique (`DSStarAgent.analyze`) et la jambe
-    ADK (`adk_analyze`). C'est le diagnostic qui nomme la fragilite : la
-    leg peut echouer sans que la CI le voie. La correction (lever le
-    verdict) est un second temps, conditionne par une re-execution saine --
-    voir #34653.
-    """
-    constats = constats_diagnostiques(OA11)
+def test_la_fixture_oa11_copie_les_deux_cellules_de_source(tmp_path):
+    """Les cellules 24 et 34 rendent toutes deux le verdict en valeur."""
+    chemin = _ecrire(tmp_path, "oa11_excerpt.ipynb", _oa11_fixture())
+    constats = constats_diagnostiques(chemin)
     assert len(constats) == 2, constats
     assert {c.regle for c in constats} == {"R2-VERDICT-EN-VALEUR"}
     assert {c.cellule for c in constats} == {24, 34}
@@ -160,8 +199,6 @@ def test_l_organe_rend_1_sur_un_masque_et_0_sur_un_carnet_sain(tmp_path):
     ]))
     assert main([str(masque)]) == 1
     assert main([str(sain)]) == 0
-    # OA-11 sur `main` porte deux echecs masques : l'organe le signale.
-    assert main([str(OA11)]) == 1
 
 
 def test_le_marqueur_se_configure(tmp_path):
