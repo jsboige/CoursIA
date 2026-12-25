@@ -163,7 +163,7 @@ L'[extension de validité statistique](App-02-GraphColoring-Statistical-Validity
 
 ### Autour de 5 — HyperparameterTuning
 
-Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (défaut de `best_trial` de la 0.1.0, corrigé en 0.3.1). Prérequis en plus : `rustuna==0.3.1`.
+Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) mesure ce qu'un binding Rust apporte à l'optimisation d'hyperparamètres : Random numpy / Optuna TPE / Rustuna TPE sur l'objectif k-NN CV d'App-18-Python, speedup mesuré sur deux régimes, audit d'une dépendance expérimentale (défaut de `best_trial` de la 0.1.0, corrigé en 0.3.1). Prérequis en plus : `rustuna==0.3.1`. Son [jumeau C#](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-CSharp.ipynb) rejoue le même parcours en BCL pure (un seul moteur TPE à deux flux RNG dérivés de la graine, valeurs Python citées comme données) : mêmes invariants, sans Optuna ni Rustuna.
 
 ---
 

@@ -1,0 +1,12 @@
+- name: "App-18c-HyperparameterTuning-Rustuna-vs-Optuna C#"
+  family: Search/Part3-Cas-pratiques
+  python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Python = numpy + optuna (TPE) + rustuna (portage Rust officiel par l'equipe Optuna). C# = BCL .NET 9 pure, 0 NuGet, 0 reseau : terrain k-NN CV et moteur TPE reimplementes from-scratch, les deux colonnes Optuna/Rustuna reposant sur UN SEUL moteur TPE a deux flux RNG derives de la graine (seed et seed XOR 0x9E3779B9). Les valeurs exactes du jumeau Python (flux PCG64/numpy, temps Rust contre Python) ne sont pas reproductibles en BCL et sont citees comme donnees ; chaque cellule C# est jugee sur des invariants declares (determinisme a graine fixee, convergence, best_trial egal au max sur les trials, 0/150 suggestions identiques, parite des qualites). Aucun speedup Rust/Python n'est simule : les temps du jumeau mesurent un seul code, la parite y est l'invariant."
+  known_differences:
+    - "Un seul moteur TPE BCL (startup uniforme, puis ratio de densites KDE l/g sur le quart superieur, 20 candidats, fenetre 300 trials) pour les deux flux ; le jumeau Python fait tourner optuna et rustuna, deux implementations distinctes."
+    - "Instance TSP du regime C generee par Random(42) BCL (ordre des tirages conserve) au lieu de numpy default_rng(42) : optima differents des valeurs citees Python (-725.81/-767.01 contre -655.53/-653.28), bandes d'invariants elargies en consequence."
+    - "Idiomes framework : Python = numpy + optuna + rustuna ; C# = BCL pure (System.*), helpers statiques App18C/Engine/Harness, assertions Verif.Exiger ; lecture des regimes reecrites en invariants avec donnees Python citees."
+    - "Execution reelle sur kernel .net-csharp (12 cellules code, 0 erreur), bandeaux de probe retires par strip_probe_banner.py --variant both."
