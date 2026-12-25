@@ -25,7 +25,7 @@ Diviser par une volatilité strictement positive peut inverser le classement de 
 | SPY au-dessus de sa moyenne, aucun score positif | Même repli sur USMV. Ce fonds reste exposé aux actions. |
 | SPY au-dessus de sa moyenne, au moins un score positif | Tous les fonds à score positif se partagent également le capital. Un seul peut donc recevoir 100 %. |
 
-Chaque jour, avant la décision mensuelle, `_check_stop_losses` compare les cours des positions détenues aux prix mémorisés lors du dernier rééquilibrage. Pour un prix de référence de 100, un cours observé de 88 déclenche une demande de liquidation. Le prix d’exécution peut être différent. Le programme actualise la référence lors de la rotation, y compris pour un fonds déjà détenu.
+Chaque jour, avant la décision mensuelle, `_check_stop_losses` compare les cours des positions détenues aux prix mémorisés lors du dernier rééquilibrage. Pour un prix de référence de 100, un cours observé de 88 déclenche une demande de liquidation. Le prix d’exécution peut être différent. Le programme actualise la référence lors de la rotation, y compris pour un fonds déjà détenu. Le seuil du programme est de -12 % par position.
 
 ## Fichiers — deux recherches sur les mêmes facteurs
 
@@ -42,7 +42,7 @@ Les deux explorations s’accordent sur le repli et divergent ensuite. Pour loca
 
 ## Résultats — la rotation face à deux témoins
 
-La [comparaison du 11 novembre 2026](https://github.com/jsboige/CoursIA/issues/25615) emploie trois modes du même algorithme, sur le projet Cloud `39232628`. Les témoins détiennent SPY ou rétablissent mensuellement 60 % de SPY et 40 % de BND. Le [calcul statistique](../Paradox46Benchmarks/significance.py) part des valeurs journalières du graphique `shadow`. Il utilise un taux sans risque nul, une annualisation par la racine de 252 et une correction de Holm sur les six valeurs de p de chaque période.
+La [comparaison du 11 novembre 2026](https://github.com/jsboige/CoursIA/issues/25615), issue #25615, emploie trois modes du même algorithme, sur le projet Cloud `39232628`. Les chiffres sont lus sur des simulations terminées (`completed: true`). Les témoins détiennent SPY ou rétablissent mensuellement 60 % de SPY et 40 % de BND. Le [calcul statistique](../Paradox46Benchmarks/significance.py) part des valeurs journalières du graphique `shadow`, trace journalière dont le contrat est #18923. Il utilise un taux sans risque nul, une annualisation par la racine de 252 et une correction de Holm sur les six valeurs de p de chaque période.
 
 ### Du 1er janvier 2018 au 1er janvier 2025
 
@@ -64,7 +64,7 @@ Sur les 395 séances suivantes, les Sharpe valent **0,874** pour la stratégie, 
 | SPY détenu | −0.098 | 0.815 | 1.000 |
 | 60/40 | −0.192 | 0.640 | 1.000 |
 
-La stratégie se situe cette fois en dessous de SPY, d’où le verdict `NO BEATS`. La trace atteint bien le 31 juillet. Sur dix-neuf mois, l’incertitude reste grande et les écarts ne sont pas significatifs.
+La stratégie se situe cette fois en dessous de SPY, d’où le verdict `NO BEATS`. La trace atteint bien le 31 juillet : la fenêtre n’est pas rognée par la coupure de fin des nœuds QC. Sur dix-neuf mois, l’incertitude reste grande et les écarts ne sont pas significatifs ; le protocole annonçait déjà une puissance statistique faible sur cette période.
 
 <details>
 <summary>Retrouver les simulations et comparer les pertes maximales</summary>
@@ -104,9 +104,9 @@ Le mode par défaut est `strategy`. Les paramètres `start_date` et `end_date` u
 <details>
 <summary>Pourquoi le rééquilibrage du 3 juillet pouvait-il manquer ?</summary>
 
-En 2017 et en 2023, le premier jour de cotation de juillet était un lundi avec clôture à 13 h, heure de New York. Une demande d’historique à cette clôture pouvait fournir environ 21 barres de moins que prévu. L’ancien calcul en demandait 257 et en exigeait au moins 252. Avec moins de deux scores exploitables, le mois pouvait passer sans décision.
+En 2017 et en 2023, le premier jour de cotation de juillet était un lundi avec clôture à 13 h, heure de New York. Une demande d’historique (`history()`) à cette clôture pouvait fournir environ 21 barres de moins que prévu (mesuré dans #20286 sur un autre projet). L’ancien calcul en demandait 257 (`lookback + 5`) et en exigeait au moins 252 (`lookback`). Avec moins de deux scores exploitables, le mois pouvait passer sans décision. Aucune ligne du journal ne montre l’historique court : la cause se déduit du code, et le retour des mois manquants avec ce seul changement la confirme.
 
-Le programme demande désormais 514 barres et conserve les 257 dernières au maximum. Sur une séance normale, les bornes du score restent les mêmes. Le [contrôle apparié](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6115594357) compare les simulations suivantes avec frais.
+Le programme demande désormais 514 barres et conserve les 257 dernières au maximum. Sur une séance normale, les bornes du score restent les mêmes. Le [contrôle apparié](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6115594357) compare les simulations suivantes avec frais ; son protocole est fixé avant les simulations, dans #20286.
 
 | Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -117,22 +117,22 @@ Le programme demande désormais 514 barres et conserve les 257 dernières au max
 | 2025-01-01 → 2026-07-10 (hors échantillon) | avant | 19 / 19 | 0.524 | 14.234 % | 14.5 % | 66 | `7da7535966e9266b2a5ba2600dd49d78` |
 | | après | 19 / 19 | 0.524 | 14.234 % | 14.5 % | 66 | `137d3bd124123133eb4d4426e3599d7e` |
 
-Les seuls mois récupérés sont ceux des deux lundis. En 2017, le calcul ne demande aucun ordre. En 2023, il en demande deux sur SIZE et USMV. Avant ces dates, les ordres concordent en date, symbole et quantité malgré un ordre de soumission différent le 1er juillet 2016. La dernière période ne commence aucun mois par une demi-séance et les résultats concordent au centime. L’écart de Sharpe QC est nul au millième, sous le seuil de 0,05 du contrôle de calendrier.
+Les seuls mois récupérés sont ceux des deux lundis. En 2017, le calcul ne demande aucun ordre. En 2023, il en demande deux sur SIZE et USMV. Avant ces dates, les ordres concordent en date, symbole et quantité malgré un ordre de soumission différent le 1er juillet 2016. La dernière période ne commence aucun mois par une demi-séance et les résultats concordent au centime. L’écart de Sharpe QC est nul au millième, sous le seuil de 0,05 du contrôle de calendrier. Les quatre prédictions du contrôle, fixées d’avance, ont tenu. Ce n’est pas un verdict de stratégie : c’est la correction d’un défaut, mesurée sur des fenêtres déjà vues, et les chiffres publiés plus haut ne sont pas réécrits.
 
 </details>
 
 <details>
 <summary>Situer les mesures historiques et la stratégie composite</summary>
 
-La simulation `697e96af` du projet `33251801` couvre les 1 761 dates de la fenêtre 2018–2025. Elle rapporte un Sharpe QC de 0,445, une croissance annualisée de 11,111 %, une pire baisse de 24,100 % et un ratio de Sharpe probabiliste de 11,9 %. Sept ans de capitalisation à ce taux donnent environ +109,07 %.
+La simulation `697e96af` du projet `33251801` est un socle standardisé #1630. Elle couvre les 1 761 dates de la fenêtre 2018–2025. Elle rapporte un Sharpe QC de 0,445, une croissance annualisée de 11,111 %, une pire baisse de 24,100 % et un ratio de Sharpe probabiliste de 11,9 %. Sept ans de capitalisation à ce taux donnent environ +109,07 %. Le classement de l’époque place ce Sharpe en troisième des socles sans apprentissage automatique, près des 0,454 de GlobalMacro-Regime, et cette croissance en deuxième derrière les 14,1 % de HAR-RV-J-Kelly.
 
-Un ancien relevé de la version 3.0 mentionne +258 %, un Sharpe de 0,540, une croissance de 12,1 % et une pire baisse de 24,2 %. Il donne deux fins de période, 2024 et 2026, pour un départ en 2015. Faute d’identifiant de simulation, sa fenêtre exacte reste incertaine.
+Un ancien relevé de la version 3.0 mentionne +258 %, un Sharpe de 0,540, une croissance de 12,1 % et une pire baisse de 24,2 %. Il donne deux fins de période, 2024 et 2026, pour un départ en 2015. Faute d’identifiant de simulation, sa fenêtre exacte reste incertaine. Ce relevé vient du commentaire de [`main.py`](main.py), qui s’intitule `v3.0`. Le même commentaire porte un `Net +109%` pour la fenêtre alignée 2018-2025 : les deux chiffres décrivent des fenêtres différentes, ils ne se contredisent pas. Ces chiffres historiques portent sur des périodes différentes qui se chevauchent : ils ne démontrent ni la robustesse de la stratégie ni l’absence de surajustement à une période.
 
-Le Sharpe de 0,684 autrefois associé au composite ne permet pas d’isoler l’effet de cette rotation. La [comparaison avec AllWeather](../Framework_Composite_FamaFrenchAllWeather/README.md#mesure-19621--no-beats) examine directement la poche factorielle dans son portefeuille et conclut à `NO BEATS`. Le [registre historique](../../../../docs/qc/qc-strategies-status.md) rassemble des mesures de périodes différentes.
+Le Sharpe de 0,684 autrefois associé au composite ne permet pas d’isoler l’effet de cette rotation. La [comparaison avec AllWeather](../Framework_Composite_FamaFrenchAllWeather/README.md#mesure-19621--no-beats) examine directement la poche factorielle dans son portefeuille et conclut à `NO BEATS`. Le [registre historique](../../../../docs/qc/qc-strategies-status.md) rassemble des mesures de périodes différentes. Il classait la rotation *Needs-improvement* sur une seule mesure (Sharpe QC 0,445 sur 2018-2025) ; le verdict de ligue l’affine : la rotation ne bat pas SPY détenu sur la fenêtre codée, l’écart de Sharpe est de l’ordre du bruit, et elle reste en deçà en hors-échantillon. Le filtre SMA200 et le repli sur USMV améliorent la pire baisse (24,2 % contre 33,6 % en fenêtre 1), pas le Sharpe. Ce n’est pas un verdict de suppression : c’est la mesure manquante, posée sur les deux fenêtres du protocole et contre les deux références de la ligue. La promotion Tier 4 → 2 (Historique) rappelle le classement antérieur.
 
 </details>
 
 ## Références
 
-- *Common risk factors in the returns on stocks and bonds* (1993), pour la notion de facteur.
-- *Momentum has its moments* (2015), pour le lien entre tendance et volatilité.
+- *Common risk factors in the returns on stocks and bonds*, Fama & French (1993), pour la notion de facteur.
+- *Momentum has its moments*, Barroso & Santa-Clara (2015), pour le lien entre tendance et volatilité.

@@ -14,7 +14,9 @@ Ce cas révèle deux raisons de limiter l’exposition. Le marché américain pe
 
 Le premier jour de bourse du mois, [`main.py`](main.py) examine SPY, EFA, EEM, TLT, GLD et DBC. Ces fonds exposent le portefeuille aux actions américaines, aux autres marchés développés, aux marchés émergents, aux obligations longues, à l’or et aux matières premières. TLT concourt au classement. BND reçoit ce que le classement laisse disponible.
 
-Pour être retenu, chaque fonds doit clôturer au-dessus de sa propre moyenne mobile simple sur 200 séances et avoir progressé sur les 126 dernières clôtures. Le programme classe ensuite les élus selon leur progression sur 252 clôtures. Le premier de trois fonds reçoit trois parts, le deuxième deux et le dernier une. L’amplitude des écarts de rendement ne modifie pas ces proportions.
+Le programme s’appelle `TrendFollowingAQR`, dans sa version 7. Le commentaire qui le décrit cite Antonacci (2014) et le style AQR Trend Following comme sources de la règle.
+
+Pour être retenu, chaque fonds doit clôturer au-dessus de sa propre moyenne mobile simple sur 200 séances (`SMA(200)`) et avoir progressé sur les 126 dernières clôtures (rendement de six mois, `ret_6m`). Le programme classe ensuite les élus selon leur progression sur 252 clôtures. Le premier de trois fonds reçoit trois parts, le deuxième deux et le dernier une. L’amplitude des écarts de rendement ne modifie pas ces proportions.
 
 À partir de deux candidats, SPY limite le budget commun à 50 % si son cours est strictement sous sa moyenne. Supposons que GLD devance DBC et que les autres fonds aient échoué au premier filtre.
 
@@ -29,13 +31,19 @@ Le mode `nobear` permet de rejouer la deuxième ligne sans le plafond. On retrou
 
 ## Résultats — effet du plafond sur les baisses
 
-En 2020, le plafond a ramené la pire baisse de 13,9 % à 10,9 %, avec un rendement annuel de 21,6 % au lieu de 24,6 %. En 2022, la baisse passe de 14,9 % à 13,5 %, mais le rendement revient près de zéro contre +4,0 % sans plafond. La protection de certaines années suffit-elle à changer le risque de toute la période ?
+En 2020, le plafond a ramené la pire baisse de 13,9 % à 10,9 %, avec un rendement annuel de 21,6 % au lieu de 24,6 %. En 2022, la baisse passe de 14,9 % à 13,5 %, mais le rendement revient près de zéro contre +4,0 % sans plafond. La protection de certaines années suffit-elle à changer le risque de toute la période ? Ces baisses sont calculées sur la valeur du portefeuille à l’ouverture de chaque séance, sans test statistique.
 
 Sur 2015–2024, **la pire baisse atteint 15,0 % dans les deux versions**, le 26 août 2015, hors régime baissier. Le panier des sept fonds à parts égales connaît déjà une baisse moins forte que SPY, 19,3 % contre 33,7 %. Comparer seulement la stratégie à SPY confondrait donc les effets de la diversification, de la sélection, des poids et du plafond.
+
+Sur la même décennie, la stratégie rend moins que SPY détenu (croissance annuelle QC de 7,29 % contre 12,97 %). Elle relève de la gestion de risque systématique, pas de la génération d’alpha. À rapprocher de l’[Option-Wheel](../Option-Wheel/README.md) et de l’[EMA-Cross-Stocks](../EMA-Cross-Stocks/README.md) : même famille pédagogique de stratégies qui rendent au marché, pas qui le battent.
 
 ### Comparaison aux deux témoins
 
 Le protocole compare les rendements calculés à partir des valeurs à l’ouverture de SPY, à taux sans risque nul. Ses deux références sont SPY détenu et un portefeuille composé de 60 % de SPY et 40 % de BND. La première période recoupe celle du choix des paramètres. La seconde vient après la fin programmée et ne couvre que 374 séances.
+
+Le protocole est écrit dans #22959 avant la première simulation, sur le modèle de #21594, repris par #22828, #22869 et #22923. Les deux témoins et le panier des sept fonds à parts égales, sur les deux périodes, reproduisent les résultats de ces trois mesures, lancées dans d’autres algorithmes : mêmes Sharpe à taux nul et mêmes statistiques QC. Le commentaire du programme classe les versions 8 et 9 comme moins bonnes, sans dire sur quelle fenêtre.
+
+La simulation de la seconde période va jusqu’à sa date codée : sa dernière séance est le 2026-07-01, et la coupure d’environ 90 jours que les nœuds QC appliquent à la fin des simulations ne l’a pas atteinte. Sur ses 374 séances, la période a peu de puissance.
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
@@ -60,7 +68,9 @@ Avec et sans plafond, les rendements présentent une corrélation de 0,97 sur ch
 
 Les [tests de significativité](../Paradox46Benchmarks/significance.py) associent deux tests d’écart de Sharpe, dont un bootstrap stationnaire, et un test d’écart de moyennes. Sur chaque fenêtre, la correction de Holm porte sur les six probabilités des deux références. Elle est reprise séparément pour les deux diagnostics.
 
-`BEATS` exige un avantage de Sharpe significatif au seuil de 5 % après correction sur le premier test contre les deux témoins. Un Sharpe inférieur à SPY donne `NO BEATS`. Les autres cas restent indécis. Pour les références, le test des moyennes contre SPY donne 0,94 sur la première période. Les cinq autres probabilités corrigées valent 1,0, comme les six suivantes.
+`BEATS` exige un avantage de Sharpe significatif au seuil de 5 % après correction sur le premier test contre les deux témoins. Un Sharpe inférieur à SPY donne `NO BEATS`. Les autres cas restent indécis. Pour les références, le test des moyennes contre SPY donne 0,94 sur la première période. Les cinq autres probabilités corrigées valent 1,0, comme les six suivantes. La règle de verdict est écrite avant la mesure.
+
+Ces prédictions sont inscrites avant la mesure : le contrôle d’innocuité tient ; sur la première période, aucun écart significatif contre l’une ou l’autre référence, donc `INCONCLUSIVE` ou `NO BEATS` ; le diagnostic `ew7` voit le Sharpe de la stratégie supérieur sans écart significatif ; le diagnostic `nobear` donne un écart non significatif, de signe négatif ; la pire baisse QC de la stratégie est inférieure à celle de la règle sans régime ; la seconde période ne fait l’objet d’aucune prédiction. Le contrôle d’innocuité tient et la première période donne bien `NO BEATS`. Le diagnostic `ew7` se confirme. L’écart du diagnostic `nobear` n’est pas significatif, et son signe est négatif. En revanche, la pire baisse QC de la stratégie n’est pas inférieure à celle de la règle sans régime : les deux sont à 15,0 %.
 
 </details>
 
@@ -84,9 +94,9 @@ Depuis la racine du dépôt, après [configuration de LEAN](../../GETTING-STARTE
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Trend-Following"
 ```
 
-Le capital initial vaut 100 000. Choisir `mode=strategy`, `spy`, `6040`, `ew7` ou `nobear`, puis fixer `start_date` et `end_date`, par défaut `2015-01-01` et `2024-12-31`. Le courtage `ibkr` simule un compte sur marge. Avec `brokerage=none`, LEAN conserve son modèle par défaut.
+Le capital initial vaut 100 000. Choisir `mode=strategy`, `spy`, `6040`, `ew7` ou `nobear`, puis fixer `start_date` et `end_date`, par défaut `2015-01-01` et `2024-12-31`. Les dates sont au format `AAAA-MM-JJ`. Ces trois paramètres servent à la mesure #22959. Le courtage `ibkr` simule un compte sur marge. Avec `brokerage=none`, LEAN conserve son modèle par défaut.
 
-Le programme initialise ses indicateurs sur 300 jours calendaires. Lors des simulations rapportées, les références ont envoyé leurs ordres à 9 h 31 et la stratégie à 10 h, heure de New York, sur les cours connus de la veille. Les ordres ont été exécutés à la clôture. Les poids demandés totalisent 100 %, mais les prix peuvent évoluer avant exécution.
+Le programme initialise ses indicateurs sur 300 jours calendaires. Lors des simulations rapportées, les références ont envoyé leurs ordres à 9 h 31 et la stratégie à 10 h, heure de New York, sur les cours connus de la veille. Les ordres ont été exécutés à la clôture (`MarketOnClose`). Les poids demandés totalisent 100 %, mais les prix peuvent évoluer avant exécution.
 
 <details>
 <summary>Diagnostiquer un historique incomplet</summary>
@@ -127,7 +137,7 @@ Le 27 octobre 2026, la simulation instrumentée `dd791beaa55fadf85d3ce0f5cc60c6f
 | Ordres exécutés | 451 |
 | Séances | 2516 |
 
-Le ratio de Sharpe probabiliste (PSR) ne permet pas à lui seul d’attribuer le rendement à l’exposition au marché. Le relevé du 6 août 2026 comptait 454 ordres et un PSR de 0,659 %. Le Sharpe de 0,577 du commentaire du programme n’a pas de fenêtre précisée. Les anciens chiffres du registre (Sharpe QC de 0,407, croissance de 7,89 %, pire baisse de 14,6 % et PSR de 8,68 %) n’ont pas été reproduits sur cette version.
+Le ratio de Sharpe probabiliste (PSR) ne permet pas à lui seul d’attribuer le rendement à l’exposition au marché. Le PSR de QC se lit contre un Sharpe annualisé de 1 : à 0,676 %, un vrai Sharpe supérieur à 1 est très improbable. Il ne dit pas que le Sharpe est nul, et il ne compare pas la stratégie à SPY ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Le relevé du 6 août 2026 comptait 454 ordres et un PSR de 0,659 %. Le Sharpe de 0,577 du commentaire du programme n’a pas de fenêtre précisée. Les anciens chiffres du registre (Sharpe QC de 0,407, croissance de 7,89 %, pire baisse de 14,6 % et PSR de 8,68 %) n’ont pas été reproduits sur cette version. Le registre des stratégies QC consigne ce verdict : [`docs/qc/qc-strategies-status.md`](../../../../docs/qc/qc-strategies-status.md).
 
 </details>
 

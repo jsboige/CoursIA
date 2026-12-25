@@ -25,7 +25,7 @@ En composant les deux variations, la hausse atteint 4,897525 %. Cet exemple peut
 
 ## Fichiers et contrôle du modèle
 
-Le [carnet de recherche](research.ipynb) contient une version simplifiée de Mamba en PyTorch, avec une couche, une représentation de dimension 64 et un état de dimension 8. Son bloc sélectif utilise l’entrée pour régler la mise à jour d’une mémoire. La position de `softplus` dans le calcul importe. Appliquée après la projection `dt_proj`, elle maintient le pas positif. Une projection placée après cette transformation pouvait réintroduire des valeurs négatives et faire diverger le calcul.
+Le [carnet de recherche](research.ipynb) contient une version simplifiée de Mamba, un modèle d’espace d’état sélectif (Gu et Dao, 2023), en PyTorch, avec une couche, une représentation de dimension 64 et un état de dimension 8. Son bloc sélectif utilise l’entrée pour régler la mise à jour d’une mémoire. La position de `softplus` dans le calcul importe. Appliquée après la projection `dt_proj`, elle maintient le pas positif. Une projection placée après cette transformation pouvait réintroduire des valeurs négatives et faire diverger le calcul.
 
 La cellule de contrôle examine les sorties et les gradients. L’écart-type des sorties atteint 0,6156 et les normes affichées sont finies. Ce contrôle permet de poursuivre l’entraînement. C’est ensuite sur des dates tenues à l’écart qu’il faut chercher si la mémoire du modèle aide à prévoir les cours.
 
@@ -36,6 +36,8 @@ Le [générateur](_generate_research.py) restitue les cellules sources et écrit
 Les données enregistrées vont du 9 novembre 2017 au 31 décembre 2024, soit 2 610 jours communs. Après préparation des variables et des cibles, 5 178 observations donnent 5 138 séquences, réparties également entre les deux actifs. Les dates de décision vont du 19 décembre 2017 au 30 décembre 2024. Les cibles positives représentent 51,2 % des séquences et le contrôle de concordance avec le signe du rendement futur affiche 1,0000.
 
 À chaque étape, les derniers 15 % des dates d’apprentissage servent à la validation. Le programme ajuste la normalisation sur la partie qui précède cette réserve. Il arrête l’entraînement d’après la perte de validation et choisit ensuite l’architecture d’après son Sharpe moyen de validation. Ces deux choix portent sur des critères différents.
+
+Les chiffres viennent d’une ré-exécution du 21 novembre 2026 (#26319). Aucun modèle ne bat le témoin sur les mêmes fenêtres de test.
 
 | Modèle | Sharpe de validation | Sharpe de test | Écart au témoin | z | Fenêtres gagnées | Exposition |
 |---|---:|---:|---:|---:|---:|---:|
@@ -73,6 +75,8 @@ Pour TFT-Lite, six des vingt combinaisons donnent, au centième près, le Sharpe
 
 ## Exécution locale
 
+Ce dossier est un projet de recherche : il ne contient pas de `main.py`, ni algorithme déployable ni projet Cloud. La ligne de commande LEAN et QC Cloud ne s’y appliquent pas.
+
 Le [carnet](research.ipynb) s’exécute sur processeur avec Python 3.10 ou plus récent, PyTorch, NumPy, pandas, scikit-learn, Matplotlib et yfinance. Le téléchargement des séries nécessite le réseau. Avec Papermill et un noyau Python correspondant, lancez depuis ce dossier une exécution qui préserve les sorties d’origine.
 
 ```bash
@@ -83,6 +87,6 @@ Les trois architectures disposent du même budget de 80 époques au maximum, ave
 
 ## Références
 
-[Mamba, Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752) présente le modèle d’état sélectif. Dans [le classement relatif avec TFT](../TFT-Crypto-Ranking/README.md), il faut choisir l’un des deux actifs à chaque date. Avant de rapprocher les Sharpe, comparez le calendrier, le témoin et le traitement des liquidités.
+[Mamba, Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752), de Gu et Dao (2023), présente le modèle d’état sélectif. Dans [le classement relatif avec TFT](../TFT-Crypto-Ranking/README.md), il faut choisir l’un des deux actifs à chaque date. Avant de rapprocher les Sharpe, comparez le calendrier, le témoin et le traitement des liquidités.
 
 [Retour aux projets](../README.md)

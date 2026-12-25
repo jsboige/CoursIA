@@ -27,7 +27,7 @@ Le programme applique ensuite des limites de concentration puis estime la volati
 | `6040` | 60 % de SPY et 40 % de BND. | Comparer à une allocation diversifiée entre actions et obligations. |
 | `ew15` | Les quinze mêmes actions à parts égales. | Examiner l’apport de la pondération à univers constant. |
 
-Le [protocole de comparaison](https://github.com/jsboige/CoursIA/issues/21469) retient SPY et le portefeuille 60/40 pour le verdict. La valeur de chaque portefeuille est relevée à l’ouverture de SPY. Le ratio de Sharpe est calculé avec un taux sans risque nul sur les séries appariées.
+Le [protocole de comparaison](https://github.com/jsboige/CoursIA/issues/21469) retient SPY et le portefeuille 60/40 pour le verdict. Il a été écrit avant le premier backtest, sur le modèle de #21329. La valeur de chaque portefeuille est relevée à l’ouverture de SPY. Le ratio de Sharpe est calculé avec un taux sans risque nul sur les séries appariées.
 
 | Fenêtre observée | Séances | Stratégie | SPY | 60/40 | Valeurs p corrigées pour les deux écarts de Sharpe | Verdict |
 |---|---:|---:|---:|---:|---|---|
@@ -36,9 +36,9 @@ Le [protocole de comparaison](https://github.com/jsboige/CoursIA/issues/21469) r
 
 Sur la première fenêtre, la stratégie affiche une volatilité annualisée de 15,3 % contre 17,8 % pour SPY et un rendement moyen annualisé de 13,6 % contre 14,3 %. Son avantage apparent en Sharpe reste incertain. Face à SPY, la valeur p brute est de 0,69 et l’intervalle à 95 % de l’écart va de −0,36 à +0,49.
 
-Sur la seconde fenêtre, la demande allait jusqu’au 19 octobre 2026, mais les relevés s’arrêtent le 21 juillet. La stratégie engage ses premiers ordres à la 21e séance. Les références investissent dès la première. Cette différence pèse davantage sur 137 séances que sur onze ans.
+Sur la seconde fenêtre, la demande allait jusqu’au 19 octobre 2026, mais les relevés s’arrêtent le 21 juillet. La stratégie engage ses premiers ordres à la 21e séance. Les références investissent dès la première. Cette différence pèse davantage sur 137 séances que sur onze ans. Les nœuds QC utilisés coupent les backtests environ 90 jours avant la date du jour, d’où l’arrêt au 21 juillet. Aucun paramètre n’a été réglé sur cette période.
 
-**Revenons aux quinze titres.** À parts égales, leur Sharpe à taux nul atteint 1,161 sur la première fenêtre et 1,529 sur la seconde. Sur la première, l’écart de Sharpe avec la stratégie reste incertain (valeur p corrigée de 0,33, intervalle de −0,70 à +0,09). L’écart de rendement moyen, 22,6 % contre 13,6 % par an, est significatif dans cette comparaison (0,016 après correction). Le choix rétrospectif des titres favorise potentiellement les survivants. Ce diagnostic ne permet pas d’attribuer séparément le résultat au signal de tendance, à l’intervalle ou à la réduction de volatilité.
+**Revenons aux quinze titres.** À parts égales, leur Sharpe à taux nul atteint 1,161 sur la première fenêtre et 1,529 sur la seconde. Sur la première, l’écart de Sharpe avec la stratégie reste incertain (valeur p corrigée de 0,33, intervalle de −0,70 à +0,09). L’écart de rendement moyen, 22,6 % contre 13,6 % par an, est significatif dans cette comparaison (0,016 après correction). Le choix rétrospectif des titres favorise potentiellement les survivants. Ce diagnostic ne permet pas d’attribuer séparément le résultat au signal de tendance, à l’intervalle ou à la réduction de volatilité. La règle écrite avant la mesure dit qu’un Sharpe inférieur à celui de `ew15` signifie que la surcouche, momentum et intervalle conforme, n’ajoute rien de mesurable au choix des titres. C’est le cas sur les deux fenêtres.
 
 ## Approfondissements — Licence et Master
 
@@ -58,13 +58,13 @@ Le calcul de volatilité suppose une corrélation commune de 0,4. Vérifiez auss
 
 ### Exécution et mesure statistique
 
-Depuis la racine du dépôt, après [configuration de LEAN](../../GETTING-STARTED.md), lancez une simulation par mode. Le programme démarre avec 100 000 dollars et applique le modèle de courtage IBKR sur marge. Les dates au format `AAAAMMJJ` valent par défaut `20150101` et `20260101`.
+Depuis la racine du dépôt, après [configuration de LEAN](../../GETTING-STARTED.md), lancez une simulation par mode. Le programme démarre avec 100 000 dollars et applique le modèle de courtage IBKR sur marge (`set_brokerage_model(IBKR, MARGIN)`). Les dates au format `AAAAMMJJ` valent par défaut `20150101` et `20260101`. Les dates se passent au backtest par les paramètres `start_date` et `end_date` (format `%Y%m%d`).
 
 ```bash
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Adaptive-Conformal-Risk" --parameter mode strategy
 ```
 
-Les références rééquilibrent en début de mois, une minute après l’ouverture. La stratégie prend ses décisions dix minutes après l’ouverture. Dans les deux fenêtres rapportées, ses ordres ont été soumis à 9 h 40, heure de New York, et exécutés à la clôture. Les séries `e0` à `e4` du graphique `shadow` répartissent les relevés quotidiens entre cinq courbes.
+Les références rééquilibrent en début de mois, une minute après l’ouverture. La stratégie prend ses décisions dix minutes après l’ouverture. Dans les deux fenêtres rapportées, ses ordres ont été soumis à 9 h 40, heure de New York, et exécutés à la clôture ; aucun n’est passé à minuit. Les séries `e0` à `e4` du graphique `shadow` répartissent les relevés quotidiens entre cinq courbes.
 
 ### Fichiers et calcul du verdict
 
@@ -89,8 +89,12 @@ Les simulations du projet `38121196` conservent aussi les statistiques calculée
 
 Sur la fenêtre initiale, le contrôle publié contre le projet `38121126`, simulation `319338b45cae70aabe773a57cc0777b0`, retrouve 1 533 ordres de mêmes dates, symboles et quantités ainsi que les 27 statistiques de la plateforme. Ce rapprochement vérifie l’effet de l’ajout des références sur le parcours de la stratégie.
 
-Les [comparaisons antérieures](../../../../docs/qc/qc-comparative-backtests.md) donnent un Sharpe de 0,604 avec frais négligeables sur 2015–2026 (projet `29841071`) et de 0,449 sur 2018–2025 avec le modèle IBKR (projet `33278416`). Dans ce second essai, la croissance annualisée atteint 11,5 %, la pire baisse 22,5 % et le Sharpe probabiliste 12,5 %. La période et les frais changent ensemble, ce qui empêche d’isoler le coût du courtage.
+Le programme vient d’un projet étudiant du cours ECE (El Bakkali, groupe 02), repris pour le vivier ESGF (issue #238).
+
+Les [comparaisons antérieures](../../../../docs/qc/qc-comparative-backtests.md) donnent un Sharpe de 0,604 avec frais négligeables sur 2015–2026 (projet `29841071`, la version d’origine de l’étude, sans frais) et de 0,449 sur 2018–2025 avec le modèle IBKR (projet `33278416`, `1630-baseline-AdaptiveConformalRisk`). Dans ce second essai, la croissance annualisée atteint 11,5 %, la pire baisse 22,5 % et le Sharpe probabiliste 12,5 % (probabilité que le vrai Sharpe dépasse 1, [lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). La période et les frais changent ensemble, ce qui empêche d’isoler le coût du courtage.
+
+Le second essai porte une réserve (#1630, vérifiée le 23 juin 2026) : l’univers est lourd en Mag7, avec cinq des sept valeurs dominantes de la décennie, si bien que le Sharpe tient pour l’essentiel à leur dérive. L’analyse complète est le constat n° 38 des [comparaisons antérieures](../../../../docs/qc/qc-comparative-backtests.md). Le diagnostic `ew15` de #21469 mesure ce constat : détenus à poids égal, les mêmes quinze titres ont un Sharpe plus élevé que la stratégie.
 
 ### Références
 
-Pour comparer la règle programmée aux méthodes dont elle s’inspire, lire [*Adaptive Conformal Inference Under Distribution Shift*](https://arxiv.org/abs/2106.00170) et [*Conformalized Quantile Regression*](https://arxiv.org/abs/1905.03222).
+Pour comparer la règle programmée aux méthodes dont elle s’inspire, lire [*Adaptive Conformal Inference Under Distribution Shift*](https://arxiv.org/abs/2106.00170) de Gibbs et Candès (2021) et [*Conformalized Quantile Regression*](https://arxiv.org/abs/1905.03222) de Romano, Patterson et Candès (2020).

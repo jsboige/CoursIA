@@ -19,6 +19,8 @@ Le premier jour de bourse de la semaine, deux minutes après l’ouverture, la s
 | `fixed` | Prix courant × `stop_loss_percent`, arrondi au centime | À 100 dollars, le réglage publié de 0,95 donne 95 dollars. La valeur par défaut de 0,99 donne 99 dollars. |
 | `ml`, par défaut | Ouverture × (1 + rendement prédit) − `stop_loss_buffer`, arrondi au centime | Le modèle ajuste le seuil à chaque entrée. Le tampon reste un montant fixe, même si le cours double. |
 
+Le paramètre `mode` vaut `'ml'` par défaut, et ce comportement est inchangé. La variante de référence du livre s’obtient par `mode=fixed` : elle achète 100 % de KO à l’entrée hebdomadaire, puis pose un stop market à `round(prix × stop_loss_percent, 2)`. La liquidation, elle, reste la même dans les deux modes : le point fixe conserve la liquidation de fin de semaine, alors que le livre liquide à l’ouverture de la semaine suivante. C’est un écart assumé et écrit, pour isoler le stop dans la comparaison à trois.
+
 Dans les deux modes, la liquidation est programmée cinq minutes avant la clôture du dernier jour de bourse de la semaine. Dans la [grille de référence](../Stoploss-Benchmark-FixedPercentage/README.md), elle est demandée avant l’ouverture de la semaine suivante. Un mouvement entre ces deux instants peut suffire à changer le bilan d’un même seuil.
 
 ## Approfondissements — Licence et Master
@@ -32,7 +34,7 @@ Dans les deux modes, la liquidation est programmée cinq minutes avant la clôtu
 | Ajuster le modèle | Décaler la cible d’une semaine. Standardiser les variables et choisir la pénalisation par validation chronologique avec `LassoCV`. | À chaque entrée, réajuster `Lasso` avec au moins dix lignes étiquetées parmi les 800 dernières lignes de facteurs. Le réglage `alpha_exponent=4` donne une pénalisation de 0,0001. |
 | Observer une sortie | Compter les franchissements, étudier le retour après une baisse et faire varier la distance de 2 à 14 %. | Soumettre l’ordre au moteur, qui distingue le seuil de déclenchement du prix d’exécution. |
 
-Le carnet porte huit compteurs d’exécution et **aucune sortie enregistrée**. Pour le reprendre, ouvrez-le dans un environnement QuantBook avec les historiques de KO et SPY. Les cinq années demandées se terminent le 31 décembre 2024. Le programme utilise des cours bruts en séance et des historiques `SCALED_RAW` pour l’amorçage. La volatilité observée de SPY remplace le VIX de l’exemple d’origine. Elle renseigne sur les variations réalisées du marché, tandis que le VIX provient de prix d’options.
+Le carnet porte huit compteurs d’exécution et **aucune sortie enregistrée**. Le carnet a été exécuté sur QuantConnect Cloud le 11 mai 2026, dans le projet `29463529` ; ni la date ni le projet ne sont vérifiables depuis le dépôt. Pour le reprendre, ouvrez-le dans un environnement QuantBook avec les historiques de KO et SPY. Les cinq années demandées se terminent le 31 décembre 2024. Le programme utilise des cours bruts en séance et des historiques `SCALED_RAW` pour l’amorçage. La volatilité observée de SPY remplace le VIX de l’exemple d’origine. Elle renseigne sur les variations réalisées du marché, tandis que le VIX provient de prix d’options.
 
 ### Éprouver le calcul du carnet
 
@@ -42,7 +44,7 @@ Examinez aussi la colonne `max_drawdown` de la dernière cellule. Pour deux rend
 
 ### Résultats et conditions de comparaison
 
-La [table de correspondance avec le livre](../../BOOK_MAPPING.md) sépare les résultats historiques des reprises sur la période du 31 décembre 2018 au 1er avril 2024, avec 100 000 dollars au départ. Le point fixe emploie 0,95. Les reprises du modèle utilisent les paramètres publiés, dont trois mois d’indicateurs.
+La [table de correspondance avec le livre](../../BOOK_MAPPING.md) sépare les résultats historiques des reprises sur la période du 31 décembre 2018 au 1er avril 2024, avec 100 000 dollars au départ. Le point fixe emploie 0,95. Les reprises du modèle utilisent les paramètres publiés, dont trois mois d’indicateurs. Le point fixe est la mesure jumelle de #18960, sur le projet `29463529` en édition de déploiement ; la grille de vingt seuils du [projet de référence](../Stoploss-Benchmark-FixedPercentage/README.md) relève de #19177. Le détail et le verdict de cette ligne se lisent dans `BOOK_MAPPING.md`, ligne 08/01.
 
 | Simulation rapportée | Sharpe | Rendement annualisé | Baisse maximale | Profit net | Ordres | PSR |
 |---|---:|---:|---:|---:|---:|---:|

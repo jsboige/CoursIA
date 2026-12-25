@@ -12,9 +12,9 @@ Un modèle se prononce sur chaque titre séparément. Le constructeur de portefe
 
 ## Objectif — suivre une prévision pendant une journée
 
-[`EMACrossAlpha`](alpha_models.py) suit AAPL, MSFT, GOOGL, AMZN et NVDA. À chaque mise à jour après initialisation, il compare deux moyennes mobiles exponentielles (EMA) journalières. Si l’EMA de période 20 dépasse celle de période 50, le modèle émet une prévision `UP` valable un jour. Tant que l’inégalité persiste, il renouvelle cette prévision. L’égalité ou le passage en dessous produit `FLAT`. Un indicateur encore indisponible ne donne lieu à aucune prévision.
+[`EMACrossAlpha`](alpha_models.py) suit AAPL, MSFT, GOOGL, AMZN et NVDA, cinq actions technologiques américaines de grande capitalisation. À chaque mise à jour après initialisation, il compare deux moyennes mobiles exponentielles (EMA) journalières. Si l’EMA de période 20 dépasse celle de période 50, le modèle émet une prévision `UP` valable un jour. Tant que l’inégalité persiste, il renouvelle cette prévision. L’égalité ou le passage en dessous produit `FLAT`. Un indicateur encore indisponible ne donne lieu à aucune prévision.
 
-Dans [`main.py`](main.py), le modèle `EMACross` dispose de tout le capital. Ses prévisions n’indiquent aucun poids. Le [constructeur partagé](../SharedPCM/pouches_pcm.py) répartit donc le budget également entre les titres en hausse. Le modèle d’exécution immédiate reçoit ensuite les cibles.
+Dans [`main.py`](main.py), le modèle `EMACross` dispose de tout le capital. Ses prévisions n’indiquent aucun poids. Le [constructeur partagé](../SharedPCM/pouches_pcm.py) (`MultiStrategyPouchesPCM`) répartit donc le budget également entre les titres en hausse. Depuis la PR #21140, `main.py` importe ce constructeur depuis `SharedPCM/pouches_pcm.py` au lieu de la copie locale `portfolio_construction.py` ; le module est la brique 1 de l’issue #19821. Le modèle d’exécution immédiate reçoit ensuite les cibles.
 
 | Prévisions actives | Cible AAPL | Cible MSFT | Liquidités visées |
 |---|---:|---:|---:|
@@ -40,7 +40,7 @@ Pour tester ce décalage, garder deux cours à 100 pendant 201 séances, puis fa
 
 ## Résultats — quel témoin choisir
 
-Le 26 octobre 2026, trois simulations QC ont comparé le code du dépôt, un panier des mêmes titres rééquilibré à parts égales le premier jour de bourse du mois et SPY seul. Elles couvrent le 1ᵉʳ janvier 2015 au 31 décembre 2024 avec le même capital initial et les mêmes frais de courtage. QC déduit un taux sans risque pour son Sharpe.
+Le 26 octobre 2026, trois simulations QC ont comparé le code du dépôt, un panier des mêmes titres rééquilibré à parts égales le premier jour de bourse du mois et SPY seul. Elles couvrent le 1ᵉʳ janvier 2015 au 31 décembre 2024 avec le même capital initial et les mêmes frais de courtage. Le code mesuré est celui du dépôt (`main.py`, `alpha_models.py`, `SharedPCM/pouches_pcm.py`), sans modification, et la règle de lecture a été fixée avant le lancement ([#22654](https://github.com/jsboige/CoursIA/issues/22654#issuecomment-6416680701)). QC déduit un taux sans risque pour son Sharpe.
 
 | Métrique | Stratégie | Mêmes titres, détention passive | SPY |
 |----------|-----------|---------------------------------|-----|
@@ -49,7 +49,7 @@ Le 26 octobre 2026, trois simulations QC ont comparé le code du dépôt, un pan
 | Pire baisse | 37,4 % | 41,7 % | 33,7 % |
 | Ordres | 3812 | 500 | 2 |
 
-Le portefeuille filtré devance SPY, mais les cinq actions choisies rétrospectivement font déjà mieux sans filtre. **Sur cette période, le filtre ne dépasse pas le Sharpe du panier passif.** Le recul maximal est moindre, avec un nombre d’ordres multiplié par plus de sept. Une seule période ne permet pas de généraliser cette réduction du risque.
+Le portefeuille filtré devance SPY, mais les cinq actions choisies rétrospectivement font déjà mieux sans filtre. **Sur cette période, le filtre ne dépasse pas le Sharpe du panier passif.** Le recul maximal est moindre, avec un nombre d’ordres multiplié par plus de sept. Cette réduction de la pire baisse n’est pas le critère de la règle de lecture. Une seule période ne permet pas de généraliser cette réduction du risque.
 
 <details>
 <summary>Retrouver les simulations et distinguer les versions déployées</summary>
@@ -60,24 +60,26 @@ Le portefeuille filtré devance SPY, mais les cinq actions choisies rétrospecti
 | Panier passif | `16ff085263bd75e752f8f6e915da3da0` |
 | SPY | `c0967e1598a659a37a50aaff8006b02a` |
 
-Le 5 août 2026, le projet distant `28885488` hébergeait une autre version. C’est elle qui a produit le Sharpe de −0,01 en 314 ordres (`8119728de11270cec45b8db81ed30a0b`). La mesure d’octobre porte sur les fichiers du dépôt. Le déploiement de ces fichiers et le rattachement de la bibliothèque au projet distant sont documentés au 25 novembre 2026.
+Le 5 août 2026, le projet distant `28885488` hébergeait une autre version. C’est elle qui a produit le Sharpe de −0,01 en 314 ordres (`8119728de11270cec45b8db81ed30a0b`). La mesure d’octobre porte sur les fichiers du dépôt : le code du dépôt n’y était pas encore installé lors de la vérification du 26 octobre 2026 ([#22654](https://github.com/jsboige/CoursIA/issues/22654)). Le déploiement de ces fichiers et le rattachement de la bibliothèque au projet distant sont documentés au 25 novembre 2026 ([#28076](https://github.com/jsboige/CoursIA/issues/28076)).
 
 </details>
 
 ## Exécution — relier les deux modules
 
-Vérifier [la configuration](config.json) et l’accès à [SharedPCM](../SharedPCM/README.md). Dans un projet distant, utiliser `Add Library` pour attacher la bibliothèque. En local, préparer [LEAN et les données](../../GETTING-STARTED.md) et rendre `SharedPCM.pouches_pcm` importable avant de lancer la commande depuis la racine.
+Vérifier [la configuration](config.json) et l’accès à [SharedPCM](../SharedPCM/README.md). Dans un projet distant, utiliser `Add Library` pour attacher la bibliothèque, ou l’appel `POST /projects/update` avec le champ `libraries`. En local, préparer [LEAN et les données](../../GETTING-STARTED.md) et rendre `SharedPCM.pouches_pcm` importable avant de lancer la commande depuis la racine.
 
 ```bash
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Alpha"
 ```
+
+Depuis le dossier du projet, `lean backtest --project .` lance la même simulation.
 
 Le programme initialise les indicateurs sur 60 séances et part de 100 000. Le modèle de courtage par défaut est IBKR sur marge. Le paramètre `brokerage=none` conserve le modèle par défaut de LEAN. Le programme utilise une poche unique avec `additive=False`.
 
 <details>
 <summary>Vérifier que le changement de bibliothèque conserve les ordres</summary>
 
-Le contrôle du 26 octobre 2026 compare le module partagé de la révision `54f9b9eec1` à l’ancienne copie `portfolio_construction.py` issue de `fb3d05db0a^`. La copie locale ne connaissait pas l’argument `additive`. Les deux programmes ont enregistré les ordres et les valeurs à minuit, initialisation comprise.
+Le contrôle du 26 octobre 2026 (#20188) compare le module partagé de la révision `54f9b9eec1` à l’ancienne copie `portfolio_construction.py` issue de `fb3d05db0a^`. La copie locale ne connaissait pas l’argument `additive`. Les deux programmes ont enregistré les ordres et les valeurs à minuit, initialisation comprise ; l’instrumentation commune ne passe aucun ordre et calcule en fin de backtest une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées.
 
 | | A (module partagé) | B (ancienne copie) |
 |---|---|---|
@@ -94,4 +96,4 @@ Les empreintes annuelles concordent sur dix années d’ordres et onze années d
 
 ## Références
 
-Pour retrouver les règles de moyenne mobile étudiées dès 1992, voir *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns*. Pour prolonger l’expérience avec deux modèles qui choisissent le même titre, ouvrir [MomentumRegime-AdaptiveWeights](../MomentumRegime-AdaptiveWeights/README.md).
+Le code suit le cadre QC « modèle alpha + modèle de construction de portefeuille ». Pour retrouver les règles de moyenne mobile étudiées dès 1992, voir *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns* (Brock et al., 1992). Pour prolonger l’expérience avec deux modèles qui choisissent le même titre, ouvrir [MomentumRegime-AdaptiveWeights](../MomentumRegime-AdaptiveWeights/README.md).

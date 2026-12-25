@@ -12,7 +12,7 @@ Le premier mois fournit la clé du second. Les indicateurs de tendance n’ont p
 
 ## Objectif — du classement à la taille
 
-Au début de chaque mois, le programme examine SPY, EFA, EEM, TLT, GLD et DBC. Il faut une moyenne mobile de 200 séances disponible, une dernière clôture au-dessus de cette moyenne et un rendement positif sur environ six mois. Le programme classe les fonds retenus selon leur rendement sur douze mois. Les deux horizons utilisent respectivement 126 et 252 clôtures.
+Au début de chaque mois, le programme examine SPY, EFA, EEM, TLT, GLD et DBC, six fonds risqués d’une classe multi-actifs (actions, obligations, matières premières), avec BND comme refuge défensif. Il faut une moyenne mobile de 200 séances disponible, une dernière clôture au-dessus de cette moyenne et un rendement positif sur environ six mois. Le programme classe les fonds retenus selon leur rendement sur douze mois. Les deux horizons utilisent respectivement 126 et 252 clôtures.
 
 | Fonds retenus | Allocation de départ | Ce qu'on y apprend |
 |---|---|---|
@@ -25,15 +25,15 @@ Le préchauffage de 280 jours calendaires n’a fourni que 194 séances lors des
 
 ## Fichiers et paramètres
 
-[`main.py`](main.py) contient la sélection (`rebalance`), la mesure du risque (`_get_portfolio_vol`) et les témoins (`_rebalance_reference`). [La configuration](config.json) identifie le projet 30784745. Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "VolTarget-Momentum"` depuis le dossier des projets. Le compte sur marge démarre avec 100 000. Les dates par défaut sont `start_date=2015-01-01` et `end_date=2025-01-01`.
+[`main.py`](main.py) contient la sélection (`rebalance`), la mesure du risque (`_get_portfolio_vol`) et les témoins (`_rebalance_reference`). [La configuration](config.json) identifie le projet 30784745. Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "VolTarget-Momentum"` depuis le dossier des projets. Le compte sur marge démarre avec 100 000. Les dates par défaut sont `start_date=2015-01-01` et `end_date=2025-01-01`. Les trois paramètres de la mesure #22923 sont `mode`, `start_date` et `end_date` (format `AAAA-MM-JJ`, valeurs par défaut les dates codées).
 
-Gardez le même modèle de courtage et changez uniquement `mode`. Comparez `strategy` à `spy` et `6040`, qui détiennent respectivement SPY seul et le mélange de 60 % de SPY et 40 % de BND. Pour isoler le rôle des règles, `ew7` répartit le capital à parts égales entre les sept fonds et `novt` garde le classement avec un multiplicateur fixé à un.
+Gardez le même modèle de courtage et changez uniquement `mode`. Comparez `strategy` à `spy` et `6040`, qui détiennent respectivement SPY seul et le mélange de 60 % de SPY et 40 % de BND. Pour isoler le rôle des règles, `ew7` répartit le capital à parts égales entre les sept fonds et `novt` garde le classement avec un multiplicateur fixé à un. Les sept fonds, BND compris, sont déjà abonnés par le code : aucun mode n’ajoute d’abonnement.
 
 ## Exécution — quand un achat est refusé
 
-À l’ouverture de SPY, le graphique `shadow` enregistre la valeur du compte. Les références envoient leurs cibles à 9 h 31, la stratégie à 10 h, heure de New York. Dans les simulations journalières rapportées, les ordres sont exécutés à la clôture. Le contrôle de marge d’un achat peut intervenir avant l’exécution des ventes qui le financent.
+À l’ouverture de SPY, le graphique `shadow` enregistre la valeur du compte. Les références envoient leurs cibles à 9 h 31, la stratégie à 10 h, heure de New York, soit trente minutes après l’ouverture. Dans les simulations journalières rapportées, les ordres sont exécutés à la clôture : tous partent en `MarketOnClose`. Le filtre de tendance lit la clôture de la veille. Le contrôle de marge d’un achat peut intervenir avant l’exécution des ventes qui le financent, et impute alors la marge des achats déjà acceptés ce jour-là.
 
-Le 1er septembre 2015 et le 1er novembre 2018, un refus sur BND avait ainsi laissé le portefeuille entièrement liquide jusqu’au mois suivant. Désormais, `on_order_event` mémorise le symbole et la date d’un ordre invalide. À la séance suivante, `_resend_refused` redemande le poids en vigueur. Cherchez `RETRY` dans le journal pour retrouver le décalage entre cible et position.
+Le 1er septembre 2015 et le 1er novembre 2018, un refus sur BND (cible 100 %, régime `BEAR`) avait ainsi laissé le portefeuille entièrement liquide jusqu’au mois suivant. Désormais, `on_order_event` mémorise le symbole et la date d’un ordre invalide (statut `Invalid`). À la séance suivante, `_resend_refused` redemande le poids en vigueur par `set_holdings`, selon un protocole posé avant les runs (#20523). Cherchez `RETRY` dans le journal pour retrouver le décalage entre cible et position.
 
 <details>
 <summary>Comparer les mesures avant et après le renvoi des ordres</summary>
@@ -49,7 +49,7 @@ Le renvoi réduit à une séance l’écart observé lors de ces essais. Il peut
 
 ## Résultats — deux fenêtres de marché
 
-Le Sharpe ci-dessous est calculé à taux sans risque nul sur les valeurs à l’ouverture. La règle retenue demande une avance significative face aux deux références après correction de Holm au seuil de 0,05. Un Sharpe inférieur à celui de SPY suffit pour classer l’essai `NO BEATS`. Les autres cas restent indécis.
+Le Sharpe ci-dessous est calculé à taux sans risque nul sur les valeurs à l’ouverture. La règle retenue demande une avance significative face aux deux références après correction de Holm au seuil de 0,05. Un Sharpe inférieur à celui de SPY suffit pour classer l’essai `NO BEATS`. Les autres cas restent indécis (`INCONCLUSIVE`). Le protocole a été écrit dans #22923 avant le premier backtest, sur le modèle de #21594, repris par #22828 et #22869. Les deux références du verdict, SPY détenu et le 60/40 (SPY 60 %, BND 40 %), tournent dans le même algorithme que la stratégie, sous le même modèle de courtage. Les fenêtres sont coupées au 1er janvier 2025, date de fin du code.
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
@@ -76,9 +76,11 @@ Les Sharpe de la plateforme reposent sur ses séries quotidiennes et son taux sa
 | 2 | 7 ETF à poids égal | 1,127 | 20,34 % | 8,0 % | 8,8 % | 83 | `d2bb8dc6991fc742e41400e5987299b2` |
 | 2 | multiplicateur fixé à 1 | 0,922 | 21,99 % | 9,3 % | 12,4 % | 71 | `592b179ab5e45225430cf52be0f2b391` |
 
-Sur la première fenêtre, le programme instrumenté du projet 38520062 (`6144b57d3390d3b946e1e0e1877e1af2`) retrouve les 488 ordres du témoin du projet 38520056 (`d82bc1c1fe30846bf5f41b21948b0e07`), ainsi que les 27 statistiques de la plateforme et les huit statistiques d’exécution.
+Sur la première fenêtre, le programme instrumenté du projet 38520062 (`6144b57d3390d3b946e1e0e1877e1af2`) retrouve les 488 ordres du témoin du projet 38520056 (`d82bc1c1fe30846bf5f41b21948b0e07`), ainsi que les 27 statistiques de la plateforme et les huit statistiques d’exécution. Contrôle d’innocuité : tenu. Les deux runs tournent en mode `strategy` sur la fenêtre codée (2015-01-01 → 2025-01-01) et ont été lancés le même jour : 488 ordres sur 488, sans écart de date, de symbole ni de quantité.
 
-La description du programme distingue la mesure actuelle de la v5 historique, dont le Sharpe de 0,651 et le rendement annuel de 14,72 % n’ont pas été reproduits. Un autre bilan antérieur au renvoi des achats indiquait 0,500 de Sharpe, 11,12 % de rendement annuel, 21,2 % de baisse et 9,45 % de Sharpe probabiliste. Pour le code actuel sur cette période, les valeurs à retenir sont 0,441 de Sharpe, 10,13 % de rendement annuel et 20,8 % de baisse.
+Le backtest de la fenêtre 2 va jusqu’à sa date codée : sa dernière séance est le 1er juillet 2026, et la coupure d’environ 90 jours que les nœuds QC utilisés appliquent à la fin des backtests ne l’a pas atteinte. Ses deux références reproduisent celles des mesures #22828 et #22869 sur la même fenêtre, lancées dans d’autres algorithmes : mêmes Sharpe à taux nul (1,080 et 1,224) et mêmes statistiques QC.
+
+La description du programme distingue la mesure actuelle de la v5 historique, dont le Sharpe de 0,651 et le rendement annuel de 14,72 % n’ont pas été reproduits. La docstring classe six versions (« v6 : marginal ») sans dire sur quelle fenêtre, et cet écart n’est pas instruit ici. Un autre bilan antérieur au renvoi des achats indiquait 0,500 de Sharpe, 11,12 % de rendement annuel, 21,2 % de baisse et 9,45 % de Sharpe probabiliste : c’est l’ancienne ligne du [registre des stratégies](../../../../docs/qc/qc-strategies-status.md), qui date d’avant #20523. Pour le code actuel sur cette période, les valeurs à retenir sont 0,441 de Sharpe, 10,13 % de rendement annuel et 20,8 % de baisse.
 
 </details>
 
@@ -90,7 +92,7 @@ Le calcul additionne les variances des rendements journaliers des positions dét
 
 Dès qu’un candidat risqué est retenu et que la volatilité estimée dépasse 1 %, le rapport entre la cible de 15 % et cette estimation est borné entre 0,3 et 1,5. Avec un seul candidat au plafond, le programme lui attribue 37,5 % et laisse 62,5 % en BND. Avec plusieurs candidats, il peut emprunter. Le 3 février 2025, les 5,3 % de volatilité estimée de BND ont ainsi conduit à viser 150 % répartis entre DBC, EEM, EFA, GLD et SPY.
 
-Le graphique d’exposition dépasse 100 % sur 2 943 des 3 654 points de la première fenêtre (80,5 %) et 388 sur 548 dans la seconde (70,8 %). Les maxima sont 1,566 le 30 octobre 2018 et 1,495 le 3 décembre 2025. Avec `novt`, ils valent 1,032 et 0,998. Le premier dépasse encore un sur 11,5 % des points, sans explication établie. **La comparaison à taux nul ne déduit aucun coût d’emprunt.**
+Le graphique d’exposition (`Exposure`, dans Lean) dépasse 100 % sur 2 943 des 3 654 points de la première fenêtre (80,5 %) et 388 sur 548 dans la seconde (70,8 %). Les maxima sont 1,566 le 30 octobre 2018 et 1,495 le 3 décembre 2025. Avec `novt`, ils valent 1,032 et 0,998. Le premier dépasse encore un sur 11,5 % des points, sans explication établie. **La comparaison à taux nul ne déduit aucun coût d’emprunt.**
 
 ### Retirer le multiplicateur puis retirer le classement
 
@@ -108,3 +110,5 @@ En remplaçant aussi la sélection par sept parts égales, on obtient 1,865 de S
 ## Sources et méthode
 
 [Le programme de tests appariés](../Paradox46Benchmarks/significance.py) rapproche l’écart de Sharpe de Ledoit-Wolf, le bootstrap stationnaire et l’écart de moyennes de Newey-West. Par fenêtre, les six p-valeurs associées aux deux références reçoivent une correction de Holm commune. Les deux diagnostics ont leur propre correction. La [documentation de la plateforme](https://www.quantconnect.com/docs/) permet de vérifier les conventions de compte et d’exécution.
+
+Prédictions écrites avant la mesure : contrôle d’innocuité tenu, juste ; fenêtre 1 sans écart significatif contre l’une ou l’autre référence, donc `INCONCLUSIVE` ou `NO BEATS`, juste (`NO BEATS`) ; diagnostic `ew7` sur la fenêtre 1 avec un Sharpe de la stratégie supérieur sans écart significatif, juste ; diagnostic `novt` sur la fenêtre 1 sans écart significatif, juste, avec un signe positif non prédit ; fenêtre 2 : pas de prédiction.

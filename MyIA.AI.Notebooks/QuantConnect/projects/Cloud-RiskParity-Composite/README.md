@@ -24,17 +24,17 @@ Le nom du projet évoque la parité de risque. Le calcul de `on_data` distribue 
 
 ## Fichiers et paramètres
 
-[`main.py`](main.py) contient à la fois la stratégie et les deux portefeuilles de comparaison. Le projet 30820857 démarre avec 100 000 sur compte sur marge et prépare 252 séances d’historique. Depuis le répertoire des projets dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "Cloud-RiskParity-Composite"`. Les paramètres de date acceptent huit chiffres sans séparateur, par exemple `start_date=20180101` et `end_date=20250101` pour la période par défaut.
+[`main.py`](main.py) contient à la fois la stratégie et les deux portefeuilles de comparaison. Le projet 30820857 démarre avec 100 000 sur compte sur marge et prépare 252 séances d’historique. Depuis le répertoire des projets dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "Cloud-RiskParity-Composite"`. Les paramètres de date acceptent huit chiffres sans séparateur (`%Y%m%d`), par exemple `start_date=20180101` et `end_date=20250101` pour la période par défaut, alignée sur la baseline cross-stratégie (#1630).
 
 ## Exécution — deux horloges
 
 Avec `mode=strategy`, `rebalance_days=30` compte les jours calendaires depuis le début de la simulation, puis depuis chaque décision. Le portefeuille reste donc liquide les trente premiers jours. Une fois le délai atteint, le programme attend une barre de prix d’au moins un des six fonds. Un événement de dividende seul ne déclenche plus de revue.
 
-Les modes de référence amorcent les prix dès l’abonnement et revoient les cibles une minute après la première ouverture mensuelle de SPY. Ils ignorent la sélection de `on_data`. Le mode `spy` vise 100 % sur SPY. Le mode `6040` ajoute aux six fonds un septième abonnement, BND, pour viser 60 % de SPY et 40 % de BND. Ce choix obligataire diffère de celui des [témoins utilisant IEF](../ThreeZone781Benchmarks/README.md).
+Les modes de référence amorcent les prix dès l’abonnement et revoient les cibles une minute après la première ouverture mensuelle de SPY. Cette amorce (`settings.seed_initial_prices`) est une précaution pour qu’un ordre de référence ne parte jamais sur un prix nul ; le mode `strategy` ne l’active pas et reste le code d’origine. Ils ignorent la sélection de `on_data`. Le mode `spy` vise 100 % sur SPY. Le mode `6040` ajoute aux six fonds un septième abonnement, BND, pour viser 60 % de SPY et 40 % de BND. Ce choix obligataire diffère de celui des [témoins utilisant IEF](../ThreeZone781Benchmarks/README.md).
 
 ### Refaire le trajet du dividende au prix
 
-Les avis de dividende de TLT peuvent parvenir à minuit dans une tranche sans barre de prix. Avant le contrôle, une décision prise à cette heure utilisait les cours de la veille. Les journaux des simulations corrigées situent les décisions à 16 h à New York. Sur la première période, le seul changement de sélection intervient le 1er août 2018, lorsque SPY reste seul au lieu de partager le capital avec DBC. Sur la période suivante, c’est le cas d’EEM qui ouvre cette page.
+Les avis de dividende de TLT peuvent parvenir à minuit dans une tranche sans barre de prix ; TLT verse un dividende chaque mois. Avant le contrôle, une décision prise à cette heure utilisait les cours de la veille. Le garde placé en tête de `on_data` ignore toute tranche sans barre (correctif #20264) : chaque rééquilibrage part à 16 h. Les journaux des simulations corrigées situent les décisions à 16 h à New York ; aucun ordre n’est passé à minuit sur les deux fenêtres. Sur la première période, le seul changement de sélection intervient le 1er août 2018, lorsque SPY reste seul au lieu de partager le capital avec DBC. Sur la période suivante, c’est le cas d’EEM qui ouvre cette page.
 
 <details>
 <summary>Vérifier les quatre essais sur l’heure de décision et le relevé historique</summary>
@@ -56,13 +56,15 @@ Le [plan de comparaison](https://github.com/jsboige/CoursIA/issues/20264#issueco
 
 Sur 2018–2024, le gain de Sharpe de 0,006 reste inférieur au seuil de 0,05 choisi pour cette comparaison. Sur la période suivante, la baisse de Sharpe de 0,051 reste sous le seuil de 0,10, mais la perte de rendement annuel dépasse la limite de 0,5 point. Le compte rendu indique 0,95 point et les valeurs arrondies du tableau donnent 0,96. L’uniformisation de l’heure de décision peut donc diminuer la performance mesurée.
 
-Une simulation antérieure du 14 août 2026, `RiskParity-Composite-2018-2025-aligned-status-2026-08`, donnait sur 1 761 dates et 297 ordres un Sharpe de 0,027, un rendement annuel composé de 3,50 %, un recul maximal de 24,400 % et un ratio de Sharpe probabiliste de 0,094 %. Son bilan associait +27,282 % à +17 435 dollars. Ces chiffres ne se déduisent pas l’un de l’autre sur le capital initial de 100 000. Le détail disponible ne permet pas de rapprocher les deux montants.
+Une simulation antérieure du 14 août 2026, `RiskParity-Composite-2018-2025-aligned-status-2026-08`, donnait sur 1 761 dates et 297 ordres un Sharpe de 0,027, un rendement annuel composé de 3,50 %, un recul maximal de 24,400 % et un ratio de Sharpe probabiliste de 0,094 %. Son bilan associait +27,282 % à +17 435 dollars. Ces chiffres ne se déduisent pas l’un de l’autre sur le capital initial de 100 000. Le détail disponible ne permet pas de rapprocher les deux montants. Cette mesure, compilation `BuildSuccess`, avait reçu le verdict `NO-BEATS` : elle comparait le rendement annuel composé de la stratégie à celui, à deux chiffres, de SPY sur 2018–2025, sans simulation de SPY ni test. La comparaison testée de la section [Résultats](#résultats--les-deux-portefeuilles-de-référence) la remplace : `NO BEATS` sur la fenêtre codée, `INCONCLUSIVE` hors échantillon.
+
+Le ratio de Sharpe probabiliste se lit contre un Sharpe de 1 : 0,094 % est la probabilité que le vrai Sharpe dépasse 1, et un vrai Sharpe supérieur à 1 est très improbable ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)).
 
 </details>
 
 ## Résultats — les deux portefeuilles de référence
 
-Le graphique `shadow` enregistre la valeur du compte à chaque ouverture de SPY, y compris les premières semaines en liquidités. Sur ces traces, le Sharpe est calculé à taux sans risque nul. Le protocole demande une avance significative face aux deux témoins après correction de Holm au seuil de 0,05. Un Sharpe inférieur à celui de SPY donne `NO BEATS`. Les autres cas restent indécis.
+Le graphique `shadow` enregistre la valeur du compte à chaque ouverture de SPY, y compris les premières semaines en liquidités. Sur ces traces, le Sharpe est calculé à taux sans risque nul. Le protocole (#21534) a été écrit avant le premier backtest, sur le modèle de #21329. Il demande une avance significative face aux deux témoins après correction de Holm au seuil de 0,05. Un Sharpe inférieur à celui de SPY donne `NO BEATS`. Les autres cas restent indécis.
 
 | Fenêtre | Séances | Sharpe stratégie (taux nul) | SPY détenu (taux nul) | 60/40 (taux nul) | p Holm (Ledoit-Wolf, SPY / 60/40) | Verdict |
 |---|---|---|---|---|---|---|
@@ -71,7 +73,7 @@ Le graphique `shadow` enregistre la valeur du compte à chaque ouverture de SPY,
 
 Sur la première période, les p-valeurs brutes de Ledoit-Wolf sont de 0,23 face à SPY et 0,25 face au 60/40. Avec des volatilités annuelles proches selon la plateforme (10,2 % et 10,1 %), la stratégie et le 60/40 affichent respectivement 3,58 % et 8,66 % de croissance annuelle. Le recul est plus profond pour la stratégie.
 
-Sur la seconde, le classement en Sharpe s’inverse. L’intervalle à 95 % de l’écart face à SPY s’étend de −0,90 à +1,67. L’écart de rendement moyen reste incertain (p-valeur de Newey-West de 0,80), avec des volatilités de 11,8 % pour la stratégie et 14,6 % pour SPY. La simulation demandée jusqu’au 20 octobre 2026 s’arrête le 22 juillet, après 388 séances. La comparaison de l’heure de décision, elle, finit le 10 juillet.
+Sur la seconde, le classement en Sharpe s’inverse. L’intervalle à 95 % de l’écart face à SPY s’étend de −0,90 à +1,67. L’écart de rendement moyen reste incertain (p-valeur de Newey-West de 0,80), avec des volatilités de 11,8 % pour la stratégie et 14,6 % pour SPY. La simulation demandée jusqu’au 20 octobre 2026 s’arrête le 22 juillet, après 388 séances : les nœuds QC utilisés coupent les backtests environ 90 jours avant la date du jour, et aucun paramètre n’a été réglé sur cette période. La comparaison de l’heure de décision, elle, finit le 10 juillet.
 
 ## Approfondissements — Licence et Master
 
@@ -101,4 +103,4 @@ Les témoins investissent dès le premier mois, tandis que la stratégie attend 
 
 ## Sources et méthode
 
-[Le script de comparaison](../Paradox46Benchmarks/significance.py) apparie les dates et calcule les écarts de Sharpe et de moyenne par les méthodes de Ledoit-Wolf, du bootstrap stationnaire et de Newey-West. Les six p-valeurs de chaque fenêtre reçoivent ensemble la correction de Holm. *A Century of Evidence on Trend-Following Investing* (2014) situe la règle de tendance. La [documentation de la plateforme](https://www.quantconnect.com/docs/) décrit les événements de marché utilisés par le programme.
+[Le script de comparaison](../Paradox46Benchmarks/significance.py) apparie les dates et calcule les écarts de Sharpe et de moyenne par les méthodes de Ledoit-Wolf, du bootstrap stationnaire et de Newey-West. Les six p-valeurs de chaque fenêtre reçoivent ensemble la correction de Holm. *A Century of Evidence on Trend-Following Investing* de Hurst, Ooi et Pedersen (2014) situe la règle de tendance. La [documentation de la plateforme](https://www.quantconnect.com/docs/) décrit les événements de marché utilisés par le programme.

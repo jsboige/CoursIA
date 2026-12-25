@@ -45,7 +45,7 @@ Dans le programme LEAN, la décision mensuelle attend au contraire une barre de 
 
 ## Résultats du programme actuel
 
-Les simulations QuantConnect ci-dessous tiennent compte des frais de courtage. Le ratio de Sharpe du rapport QC utilise son propre taux sans risque. Le CAGR est la croissance annuelle composée.
+Les simulations QuantConnect ci-dessous tiennent compte des frais de courtage. Elles portent sur le code corrigé (#20264, #20286 et #20388). Le ratio de Sharpe du rapport QC utilise son propre taux sans risque. Le CAGR est la croissance annuelle composée.
 
 | Fenêtre | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Les simulations QuantConnect ci-dessous tiennent compte des frais de courtage. L
 | 2025-01-01 → 2026-07-10 (hors échantillon) | 1,397 | 44,62 % | 18,8 % | 10 | `f20b86164adec7106643bc01483166d2` |
 | 2015-01-01 → 2026-07-10 | 0,240 | 6,85 % | 31,7 % | 128 | `98cf0d0fb42825ff9885c93f56647ed8` |
 
-Sur dix ans, le Sharpe est voisin de zéro. Sur la période suivante, dix ordres suffisent à produire un résultat très différent. La fenêtre longue qui recouvre les deux périodes ne fournit pas une troisième observation indépendante.
+Sur dix ans, le Sharpe est voisin de zéro. Sur la période suivante, dix ordres suffisent à produire un résultat très différent. La fenêtre longue qui recouvre les deux périodes ne fournit pas une troisième observation indépendante. Un Sharpe qui bouge de 0,37 pour un décalage d’un jour du calendrier ne décrit pas une stratégie robuste : ces chiffres mesurent les défauts, pas la stratégie, qui reste archivée. Le défaut de pouvoir d’achat est suivi dans #20388.
 
 Le commentaire de la version 3.2 annonçait 0,555 de Sharpe, 13,0 % de croissance et 22,8 % de pire baisse pour 2015–2026. La révision `0d7487cec6` a donné 0,480, 11,48 % et 22,8 % jusqu’au 10 juillet 2026, puis 0,275, 6,85 % et 22,8 % sur 2015–2024. L’ancienne estimation d’un plafond autour de 0,56 pour une cible de 0,8 décrit les essais de l’époque. Ces rejeux ne permettent pas d’en faire une borne.
 
@@ -74,7 +74,7 @@ Chaque comparaison ci-dessous reprend l’état précédent puis change un point
 <details>
 <summary>1. Attendre la première cotation au lieu de traiter un dividende à minuit</summary>
 
-Dans la [comparaison de calendrier](https://github.com/jsboige/CoursIA/issues/20264), un avis de dividende de TLT pouvait arriver seul à minuit. Il consommait la décision du mois sur les cours de la veille. L’ordre s’exécutait à l’ouverture du jour même. En attendant une barre de marché, la décision passe à la clôture de la première séance, pour l’ouverture suivante.
+Dans la [comparaison de calendrier](https://github.com/jsboige/CoursIA/issues/20264), un avis de dividende de TLT pouvait arriver seul à minuit. Il consommait la décision du mois sur les cours de la veille. L’ordre s’exécutait à l’ouverture du jour même. En attendant une barre de marché, la décision passe à la clôture de la première séance, pour l’ouverture suivante. Le garde `rebalance_month` consommait le mois sur cette tranche : le correctif ne le consomme que sur une tranche qui porte une barre de SPY, TLT ou GLD. La sortie quotidienne SMA200 n’est pas touchée. La mesure est pré-enregistrée sur #20264 avant tout backtest : avant = `main` à `0d7487cec6`, après = ce correctif ; hors fenêtre codée, seules les deux lignes de date changent. Les six simulations ont été lues à `completed: true`.
 
 | Fenêtre | Dates | Ordres de minuit avant → après | Ordres | Sharpe QC | CAGR | Pire baisse |
 |---|---|---|---|---|---|---|
@@ -97,7 +97,7 @@ Une estimation sur clôtures ajustées attribue aux périodes involontairement e
 <details>
 <summary>2. Retrouver les lundis 3 juillet 2017 et 2023</summary>
 
-Ces deux premières séances du mois se sont terminées à 13 h, heure de New York. Une demande à la clôture pouvait fournir environ 21 barres journalières de moins que prévu. Or le mois était déjà marqué comme traité quand le calcul abandonnait faute de 252 observations. La [comparaison des historiques](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6117521094) demande 504 barres et conserve les 252 dernières.
+Ces deux premières séances du mois se sont terminées à 13 h, heure de New York. Une demande à la clôture (`history()`) pouvait fournir environ 21 barres journalières de moins que prévu. Or le mois était déjà marqué comme traité quand le calcul abandonnait faute de 252 observations. Le calcul `_composite_momentum` demandait `max_lookback` barres (252) et rendait `None` en dessous : `on_data` sortait alors sans rien écrire dans le journal, et juillet 2017 comme juillet 2023 passaient sans rééquilibrage. La sortie quotidienne SMA200, qui appelle la même fonction pour TLT et GLD, était reportée à la séance suivante. La [comparaison des historiques](https://github.com/jsboige/CoursIA/issues/20286#issuecomment-6117521094) demande 504 barres et conserve les 252 dernières ; sur une séance pleine, ce sont les mêmes barres qu’avant. Le protocole est fixé avant les backtests.
 
 | Fenêtre | Variante | Mois rééquilibrés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -117,7 +117,7 @@ Les 38 ordres antérieurs au 3 juillet 2017 concordent et les onze dates de sort
 <details>
 <summary>3. Soumettre les ventes avant l’achat et laisser une marge de 2 %</summary>
 
-Sur le compte à levier 2 de la [comparaison des ordres](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6145097278), un ordre à l’ouverture (`MarketOnOpen`) est contrôlé à l’envoi puis à l’exécution. Vendre d’abord tout en visant 100 % laissait quatre achats refusés lors de sorties de GLD sur chacune des fenêtres longues. À l’envoi, il manquait moins de 1 % de la marge demandée. La cible de 98 % supprime les refus observés.
+Sur le compte à levier 2 de la [comparaison des ordres](https://github.com/jsboige/CoursIA/issues/20388#issuecomment-6145097278), un ordre à l’ouverture (`MarketOnOpen`) est contrôlé à l’envoi puis à l’exécution. Vendre d’abord tout en visant 100 % laissait quatre achats refusés lors de sorties de GLD sur chacune des fenêtres longues. À l’envoi, il manquait moins de 1 % de la marge demandée. La cible de 98 % supprime les refus observés. Ce second bras était prévu par le protocole, et la mesure a été fixée avant les backtests. Dans le code d’origine, `set_holdings(cible, 1.0)` partait avant les `liquidate` : à l’ouverture, l’achat était contrôlé contre l’ancienne ligne, pas encore vendue, et refusé (« Insufficient buying power »). Le livre restait en espèces jusqu’au rééquilibrage suivant, alors que `in_spy` le croyait investi.
 
 | Fenêtre | Variante | Achats refusés | Sharpe | CAGR | Pire baisse | Ordres | Backtest |
 |---|---|---|---|---|---|---|---|
@@ -131,7 +131,7 @@ Sur le compte à levier 2 de la [comparaison des ordres](https://github.com/jsbo
 | | ventes d'abord, 1,0 | 4 | 0,186 | 5,83 % | 40,0 % | 117 | `7467a7cf8f77510757fe72be1c35d815` |
 | | ventes d'abord, 0,98 | 0 | 0,240 | 6,85 % | 31,7 % | 128 | `98cf0d0fb42825ff9885c93f56647ed8` |
 
-Les trois calendriers conservent 120, 19 et 139 rendez-vous. Sur la fenêtre codée, 19 ordres exécutés portent sur dix parts au plus, contre dix auparavant. Le gain de 0,067 de Sharpe dépasse le seuil de 0,05. Sur la période suivante, le verdict `NO DEGRADATION` correspond à +0,136 de Sharpe, +3,79 points de croissance et 0,4 point de baisse maximale en moins. Ce contrôle porte sur l’exécution des ordres. La stratégie reste archivée.
+Les trois calendriers conservent 120, 19 et 139 rendez-vous, et tous les ordres restent des `MarketOnOpen`. Sur la fenêtre codée, 19 ordres exécutés portent sur dix parts au plus, contre dix auparavant. Le gain de 0,067 de Sharpe dépasse le seuil de 0,05. Sur la période suivante, le verdict `NO DEGRADATION` correspond à +0,136 de Sharpe, +3,79 points de croissance et 0,4 point de baisse maximale en moins. Ce contrôle porte sur l’exécution des ordres. La stratégie reste archivée.
 
 </details>
 
