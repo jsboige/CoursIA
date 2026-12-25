@@ -90,14 +90,14 @@ from pathlib import Path
 
 if __package__:
     from . import python_orphans_analyse as analyse
-    from .python_orphans_imports import _imports_de_sources, _sources_du_carnet
+    from .dependances.python_orphans_imports import _imports_de_sources, _sources_du_carnet
 else:
     import python_orphans_analyse as analyse
-    from python_orphans_imports import _imports_de_sources, _sources_du_carnet
+    from dependances.python_orphans_imports import _imports_de_sources, _sources_du_carnet
 
 #: La surface publique de l'organe : la mesure et la commande. Le symbole
 #: `_imports_de_sources` reste EXPOSE (il est defini dans
-#: `python_orphans_imports.py`) parce que les suites de l'organe le lisent
+#: `dependances/python_orphans_imports.py`) parce que les suites de l'organe le lisent
 #: depuis ici : le contrat de `check_python_orphans` ne change pas.
 __all__ = ["analyser", "main"]
 

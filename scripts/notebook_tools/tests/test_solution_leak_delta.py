@@ -33,7 +33,7 @@ import pytest
 SCRIPT_DIR = Path(__file__).resolve().parent.parent  # scripts/notebook_tools/
 sys.path.insert(0, str(SCRIPT_DIR))
 
-import solution_leak_delta as sld  # noqa: E402
+from curriculum import solution_leak_delta as sld  # noqa: E402
 
 
 # --- fixtures / helpers ---------------------------------------------------
