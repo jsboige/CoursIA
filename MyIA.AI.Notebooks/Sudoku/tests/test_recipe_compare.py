@@ -9,8 +9,8 @@ Ce que ces tests prouvent, dans l'ordre :
 
 1. le protocole par defaut est celui de la mesure publiee (budget 400, fitness
    sur 8 grilles par recette, graine 42) ;
-2. les limites declarees couvrent les cinq points du plan et l'etat de la
-   confrontation ILP est declare ``not_run``, sans resultat invente ;
+2. les limites declarees couvrent les cinq points du plan et la confrontation
+   ILP est la **mesure publiee** de ``recipe_ilp`` (faite, pas supposee) ;
 3. la resolution par jeu de recettes et la couverture incrementale des jeux
    emboites rendent exactement les memes comptes que ``recipe_search.coverage``
    et que ``recipe_evolution.reference_enumeration`` a budget egal ;
@@ -43,6 +43,7 @@ sys.path.insert(0, str(SUDOKU / "scripts"))
 
 import recipe_compare as rc                                      # noqa: E402
 import recipe_evolution as re                                    # noqa: E402
+import recipe_ilp as ril                                         # noqa: E402
 import recipe_kernel as rk                                       # noqa: E402
 import recipe_search as rs                                       # noqa: E402
 from dlx_certificates import solve_certificate                   # noqa: E402
@@ -130,29 +131,32 @@ def test_limits_declare_the_required_points() -> None:
     assert "optimalite" in limits["ce_que_k_ne_dit_pas"]
 
 
-def test_ilp_confrontation_is_declared_not_run() -> None:
-    """La confrontation ILP est declaree absente, sans aucun resultat invente."""
-    confrontation = rc.ILP_CONFRONTATION
-    assert confrontation["status"] == "not_run"
-    assert confrontation["required"]
-    assert "janus_swi" in " ".join(confrontation["required"])
-    assert confrontation["reason"].strip()
-    assert "result" not in confrontation
-    assert "solved" not in confrontation
-    assert "NON FAITE" in rc.LIMITS["ilp"]
+def test_ilp_confrontation_is_the_published_measurement() -> None:
+    """La confrontation ILP est faite : le module en est le seul proprietaire.
 
-
-def test_ilp_confrontation_engine_path_exists() -> None:
-    """Le chemin du moteur ILP cite est un chemin vivant du depot.
-
-    Revue ai-01 du 2026-12-22 : le chemin etait mort depuis le deplacement de
-    ``SymbolicAI/SymbolicLearning`` vers ``ML/ApprentissageSymbolique``, sans
-    qu'aucun test ne le remarque. Le chemin cite doit designer un carnet
-    suivi, sinon l'etat declare pointe vers rien.
+    ``recipe_compare`` ne fait que surfacer la mesure publiee de
+    ``recipe_ilp`` : les deux dict sont egaux, le statut est ``run`` et la
+    limite declaree le dit.
     """
-    engine = rc.ILP_CONFRONTATION["engine"]
-    assert isinstance(engine, str) and engine.endswith(".ipynb")
-    assert (SUDOKU.parents[1] / engine).is_file(), engine
+    confrontation = rc.ILP_CONFRONTATION
+    assert confrontation == ril.PUBLISHED_MEASUREMENT
+    assert confrontation["status"] == "run"
+    tasks = confrontation["tasks"]
+    assert isinstance(tasks, list) and len(tasks) == len(ril.TASKS)
+    assert "FAITE" in rc.LIMITS["ilp"]
+
+
+def test_ilp_confrontation_module_path_exists() -> None:
+    """Le module de la confrontation cite est un fichier vivant de la serie.
+
+    Revue ai-01 du 2026-12-22 : l'ancien etat citait le chemin d'un carnet,
+    mort depuis un deplacement, sans qu'aucun test ne le remarque. Le chemin
+    cite doit designer un fichier suivi, sinon la mesure publiee pointe vers
+    rien.
+    """
+    module = rc.ILP_CONFRONTATION["module"]
+    assert isinstance(module, str) and module.endswith(".py")
+    assert (SUDOKU.parents[1] / module).is_file(), module
 
 
 # --------------------------------------------------------------------------- #
@@ -389,7 +393,7 @@ def test_render_markdown_lists_curves_disagreement_limits_and_ilp(
     assert "Desaccord mesure" in text
     assert "Limites declarees" in text
     assert "Confrontation ILP" in text
-    assert "not_run" in text
+    assert "Statut : run" in text
     assert f"{len(subset)}" in text
 
 
@@ -403,7 +407,8 @@ def test_module_imports_no_clock_and_no_network() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
     allowed = {"__future__", "argparse", "json", "sys", "pathlib",
-               "typing", "recipe_evolution", "recipe_kernel", "recipe_search"}
+               "typing", "recipe_evolution", "recipe_ilp", "recipe_kernel",
+               "recipe_search"}
     assert imported <= allowed, sorted(imported - allowed)
     forbidden = {"time", "datetime", "socket", "urllib", "http", "requests",
                  "subprocess", "random", "secrets", "os"}
@@ -432,7 +437,7 @@ def test_cli_runs_on_a_bounded_corpus(tmp_path: Path) -> None:
     assert data["corpus_dir"] == "Puzzles"
     assert data["grids"] == 2
     assert data["protocol"]["budgets"] == [2, 4]
-    assert data["ilp_confrontation"]["status"] == "not_run"
+    assert data["ilp_confrontation"]["status"] == "run"
 
 
 def test_run_does_not_report_external_corpus_path(

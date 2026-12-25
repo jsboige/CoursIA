@@ -11,8 +11,9 @@ Plan de #30417 (section 5), points 4 et 5 :
   ou par aucune ;
 - point 5 : **limites declarees** (corpus de 186 grilles, noyau borne, pas de
   LLM mutateur, ce que le budget ``k`` ne dit pas) et etat de la confrontation
-  au moteur ILP de SL-06. Cette confrontation n'est pas tentee : ses moteurs
-  exigent des paquets et des executeurs hors bibliotheque standard (voir
+  au moteur ILP de SL-06. Cette confrontation est **faite** : Aleph 5 tourne
+  sur SWI-Prolog, sur les memes grilles, avec le vocabulaire d'atomes du
+  noyau ; la mesure est portee par ``recipe_ilp`` (voir
   ``ILP_CONFRONTATION``).
 
 Ce que ce module ne refait pas
@@ -74,6 +75,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
         sys.path.insert(0, _p)
 
 import recipe_evolution as rev  # noqa: E402
+import recipe_ilp as ril  # noqa: E402
 import recipe_kernel as rk  # noqa: E402
 import recipe_search as rs  # noqa: E402
 
@@ -182,33 +184,30 @@ LIMITS: dict[str, str] = {
         "echantillon n'est pas etablie par ces courbes."
     ),
     "ilp": (
-        "Confrontation au moteur ILP de SL-06 NON FAITE : ses moteurs exigent "
-        "janus_swi (SWI-Prolog), clingo, popper, lernd et tensorflow, qui ne "
-        "sont pas des dependances de cette serie et ne font partie d'aucune "
-        "bibliotheque standard. Aucun resultat n'est publie sur cette "
-        "confrontation."
+        "Confrontation au moteur ILP FAITE (Aleph 5 via SWI-Prolog, pack "
+        "aleph) : sur les huit memes grilles de fitness et avec le vocabulaire "
+        "d'atomes du noyau, le moteur induit trois des quatre regles visees a "
+        "l'identique (meme cle canonique) et la quatrieme plus etroite (borne "
+        "SPOTS[2,3] au lieu de [2,9], ecart que les donnees d'entrainement ne "
+        "permettent pas de trancher) ; la regle naked_pair reste hors "
+        "perimetre, son liant XS n'etant pas un atome. Ce que cette "
+        "confrontation ne dit pas : les deux compteurs de cout (clauses "
+        "candidates construites par Aleph, recettes canoniques engendrees par "
+        "l'enumeration) ne sont pas la meme unite, et le vocabulaire offert au "
+        "moteur est restreint aux atomes du noyau -- ce n'est pas une "
+        "decouverte libre."
     ),
 }
 
 #: Etat declare de la confrontation a la voie symbolique concurrente (SL-06).
-ILP_CONFRONTATION: dict[str, object] = {
-    "status": "not_run",
-    "engine": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb",
-    "required": ["janus_swi (SWI-Prolog)", "clingo", "popper", "lernd + tensorflow"],
-    "evidence": (
-        "imports lus dans les cellules de code de SL-06 (janus_swi, clingo, "
-        "popper, lernd, tensorflow) ; aucun de ces cinq paquets n'est declare "
-        "dans Sudoku/requirements.txt"
-    ),
-    "reason": (
-        "pas d'executeur Prolog ni de paquet ILP dans les dependances de la "
-        "serie ; la confrontation n'est pas tentee"
-    ),
-    "consequence": (
-        "courbes, desaccord mesure et limites declarees sont livres ; la "
-        "confrontation ILP reste due"
-    ),
-}
+#:
+#: La confrontation est **faite** : Aleph 5 tourne sur SWI-Prolog, sur les
+#: memes huit grilles de fitness, avec le vocabulaire d'atomes du noyau
+#: executable. La mesure, son protocole et ses limites sont dans
+#: ``recipe_ilp.PUBLISHED_MEASUREMENT``, qui en est le seul proprietaire ;
+#: ce module ne fait que la surfacer. Le rejeu est la ligne de commande
+#: ``python scripts/recipe_ilp.py --grids 8 --markdown``.
+ILP_CONFRONTATION: dict[str, object] = dict(ril.PUBLISHED_MEASUREMENT)
 
 
 # --------------------------------------------------------------------------- #
@@ -707,7 +706,9 @@ def render_markdown(result: Mapping[str, object]) -> str:
         "",
         "## Confrontation ILP (SL-06)",
         "",
-        f"Statut : {ilp['status']} -- {ilp['reason']}",
+        f"Statut : {ilp['status']}",
+        "",
+        ril.render_markdown(ilp),
         "",
         "## Cible publiee (tranche 3, #32206)",
         "",
