@@ -13,6 +13,8 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8: figure côté Python, 0 ligne(s) de son texte mesurée(s), 3 absente(s) ou différente(s) côté Rust : « tri : temps x3.4 »
+# Corrigé à la main le 25/12 : ligne de versions de la cellule 2 et colonnes de durée
+# de la cellule 9 retirées de la comparaison (écarts d'API et de durée murale).
 - name: "Complexity-03b-HartmanisStearns-HierarchieTemporelle"
   family: "SciencesCalcul/Informatique/Complexity"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb
@@ -20,17 +22,17 @@
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: "Titre de la cellule 2 ; la ligne « numpy …, matplotlib … » du jumeau Python est absente côté Rust (écart d'API, corrigé à la main)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*([^\\r\\n]*)"
           transform: text
         rust:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*([^\\r\\n]*)"
           transform: text
         csharp:
           absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « Complexity-03b — Hartmanis-Stearns (1965) » contre « Complexity-01 — Hartmanis-Stearns (1965) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
@@ -83,18 +85,78 @@
           cell: 5
           pattern: "(?m:^verifications\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c9_text
-      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+    - id: c9_ops_n8
+      description: "Cellule 9, ligne n=8 : compteurs « ops brut » et « cases dp » (les colonnes de durée murale ne sont pas comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 9
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^ *8 \\|( +\\d+ \\| +\\d+) \\|)"
           transform: text
         rust:
           cell: 9
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^ *8 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Figure : trois families tracees en doubles-log a partir des … » contre « n |   ops brut |  cases dp |  brut (s) |   dp (s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_ops_n11
+      description: "Cellule 9, ligne n=11 : compteurs « ops brut » et « cases dp » (les colonnes de durée murale ne sont pas comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^ *11 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^ *11 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Figure : trois families tracees en doubles-log a partir des … » contre « n |   ops brut |  cases dp |  brut (s) |   dp (s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_ops_n14
+      description: "Cellule 9, ligne n=14 : compteurs « ops brut » et « cases dp » (les colonnes de durée murale ne sont pas comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^ *14 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^ *14 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Figure : trois families tracees en doubles-log a partir des … » contre « n |   ops brut |  cases dp |  brut (s) |   dp (s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_ops_n17
+      description: "Cellule 9, ligne n=17 : compteurs « ops brut » et « cases dp » (les colonnes de durée murale ne sont pas comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^ *17 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^ *17 \\|( +\\d+ \\| +\\d+) \\|)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Figure : trois families tracees en doubles-log a partir des … » contre « n |   ops brut |  cases dp |  brut (s) |   dp (s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_conclusion
+      description: "Cellule 9, paragraphe de conclusion sous le tableau (corrigé à la main)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(Meme verdict des deux cotes.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(Meme verdict des deux cotes.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Figure : trois families tracees en doubles-log a partir des … » contre « n |   ops brut |  cases dp |  brut (s) |   dp (s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
