@@ -16,7 +16,6 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
@@ -104,14 +103,6 @@
       "depth": 3,
       "label_fr": "La fonction de Wigner et le signe à N corps",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb"
-    },
-    {
-      "level": "notebook",
-      "path": "SciencesCalcul/Physique/Chaines/07b",
-      "decimal_path": "1.1.1.8",
-      "depth": 3,
-      "label_fr": "Le théorème de Hudson sphérique — noyau auto-dual et négativité",
-      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -1014,105 +1005,6 @@
       ],
       "prerequisites": [
         "2b66f046-7fd5-5d0d-84c3-344392001197"
-      ],
-      "matches": []
-    },
-    {
-      "id": "bf11c48d-db1a-5a5d-af02-0fdc3612cfcf",
-      "path": "sciencescalcul/hudson-spherique-etats-purs",
-      "decimal_path": "8",
-      "depth": 0,
-      "label_fr": "Hudson sphérique et états purs",
-      "label_en": "Spherical Hudson theorem and pure states",
-      "definition_fr": "Le théorème cité concerne la négativité des fonctions de Wigner sphériques des états purs ; le carnet en distingue les formulations et ne démontre pas les théorèmes cités.",
-      "definition_en": "The cited theorem concerns negativity of spherical Wigner functions for pure states; the notebook distinguishes formulations and does not prove the cited theorems.",
-      "citations": [
-        {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
-          "cell_id": "00b78870"
-        }
-      ],
-      "prerequisites": [
-        "20a644db-1350-51be-b775-8d6a71bbdfa9"
-      ],
-      "matches": []
-    },
-    {
-      "id": "99c5b07c-dd55-517e-87d9-85b9989cbfc7",
-      "path": "sciencescalcul/hudson-spherique-etats-purs/spin-sphere-hilbert",
-      "decimal_path": "8.1",
-      "depth": 1,
-      "label_fr": "Spin et espace de Hilbert",
-      "label_en": "Spin and Hilbert space",
-      "definition_fr": "Un spin j possède un espace de Hilbert de dimension 2j+1 muni de générateurs de rotation et d’une base de Dicke.",
-      "definition_en": "A spin j has a Hilbert space of dimension 2j+1, rotation generators and a Dicke basis.",
-      "citations": [
-        {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
-          "cell_id": "968dc57b"
-        }
-      ],
-      "prerequisites": [],
-      "matches": []
-    },
-    {
-      "id": "20a644db-1350-51be-b775-8d6a71bbdfa9",
-      "path": "sciencescalcul/hudson-spherique-etats-purs/noyaux-auto-duaux-sphere",
-      "decimal_path": "8.2",
-      "depth": 1,
-      "label_fr": "Noyaux auto-duaux sphériques",
-      "label_en": "Spherical self-dual kernels",
-      "definition_fr": "Les noyaux sphériques sont construits à partir de blocs de multipolarité et d’opérateurs tensoriels irréductibles ; leur famille comporte 2^(2j) noyaux.",
-      "definition_en": "Spherical kernels are built from multipolarity blocks and irreducible tensor operators; their family has 2^(2j) kernels.",
-      "citations": [
-        {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
-          "cell_id": "97f93efe"
-        }
-      ],
-      "prerequisites": [
-        "99c5b07c-dd55-517e-87d9-85b9989cbfc7"
-      ],
-      "matches": []
-    },
-    {
-      "id": "65a69568-e083-58ce-b877-4228fb7e4ad0",
-      "path": "sciencescalcul/hudson-spherique-etats-purs/wigner-spin-demi",
-      "decimal_path": "8.3",
-      "depth": 1,
-      "label_fr": "Wigner sphérique du spin un demi",
-      "label_en": "Spherical Wigner function for spin one-half",
-      "definition_fr": "Pour un spin un demi, le carnet considère deux noyaux et un état pur décrit par son vecteur de Bloch.",
-      "definition_en": "For spin one-half, the notebook considers two kernels and a pure state described by its Bloch vector.",
-      "citations": [
-        {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
-          "cell_id": "05d45279"
-        }
-      ],
-      "prerequisites": [
-        "20a644db-1350-51be-b775-8d6a71bbdfa9",
-        "2b66f046-7fd5-5d0d-84c3-344392001197"
-      ],
-      "matches": []
-    },
-    {
-      "id": "3a75a33f-778a-5d78-bc13-026bc9d11874",
-      "path": "sciencescalcul/hudson-spherique-etats-purs/etat-maximalement-mixte-wigner",
-      "decimal_path": "8.4",
-      "depth": 1,
-      "label_fr": "Wigner de l’état maximalement mixte",
-      "label_en": "Wigner function of the maximally mixed state",
-      "definition_fr": "Pour chaque spin et noyau considérés, la fonction de Wigner de l’état maximalement mixte est constante et vaut 1/d.",
-      "definition_en": "For each spin and kernel considered, the maximally mixed state has a constant Wigner function equal to 1/d.",
-      "citations": [
-        {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
-          "cell_id": "4197ff7c"
-        }
-      ],
-      "prerequisites": [
-        "bf11c48d-db1a-5a5d-af02-0fdc3612cfcf"
       ],
       "matches": []
     },

@@ -207,10 +207,10 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 14 | 92 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
-| SciencesCalcul (`sciencescalcul-physique`) | 90 / 90 | 17 / 48 | 35 % |
+| SciencesCalcul (`sciencescalcul-physique`) | 85 / 85 | 16 / 49 | 32 % |
 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 12 | complète |
 | SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 10 | 90 % |
-| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 24 / 24 | 5 / 5 | complète |
+| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 8 | 75 % |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 9 | 88 % |
 | SciencesCalcul (`sciencescalcul-physique-jauge`) | 37 / 37 | 7 / 15 | 46 % |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
@@ -261,7 +261,7 @@ flowchart LR
     s18["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
     s19["SciencesCalcul (`sciencescalcul-physique-jauge`)"]
     s20["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
-    s17 -.->|"Règle de Born"| s18
+    s17 -.->|"2 prérequis"| s18
     s17 -.->|"Plan du boost et directions nulles"| s19
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
@@ -298,11 +298,12 @@ flowchart LR
 
 ### Arêtes de prérequis inter-séries
 
-2 arête(s) inter-séries mesurée(s) à la génération :
+3 arête(s) inter-séries mesurée(s) à la génération :
 
 | Depuis (prérequis) | Vers | Notion requise | Pour |
 |---|---|---|---|
 | [Chaines-02-Born-Unitarite-Incertitude-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.html) | [InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.html) | Règle de Born | Conversion probabiliste par mesure |
+| [Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.html) | [InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.html) | Fonction de Wigner | Wigner sphérique du spin un demi |
 | [Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.html) | [Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.html) | Plan du boost et directions nulles | Cône nul et spineur |
 
 ### Notions qui relient les séries
