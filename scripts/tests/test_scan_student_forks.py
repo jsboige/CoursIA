@@ -1,4 +1,4 @@
-"""Tests for scripts/scan_student_forks.py — student fork scanner.
+"""Tests for scripts/ci/scan_student_forks.py — student fork scanner.
 
 Tests focus on pure functions (name normalization, dataclass construction).
 API-calling functions (gh_api, list_forks, etc.) are excluded from unit tests
