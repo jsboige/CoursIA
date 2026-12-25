@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 1e6c90051efbb316a5ede9a1b30c336d5a3b8af0
+csharp_sha: 9b26f902b1b05e52a63c8d9f92538a3d4a4a7d94
+content_python_sha: bbba3036aac9170d23d1e647ed8664deb9dd944ad912e2b32880eab635b7b44c
+content_csharp_sha: 76cee5264b7c11d0ea6352ad5d58ab4aaa7f53e98a58a55363324d1aad8bb98f
+reason: '33472 lot 4 partiel: G8/G5/G7 fixes 15-16'
+audit_kind: measured
