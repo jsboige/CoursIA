@@ -53,27 +53,30 @@ Pour les autres logiques, ouvrez d’abord le projet de votre module et lisez `I
 
 ## Reconstruction — Pratique
 
+Les recettes Bash tournent sous Linux, sous macOS et, sous Windows, dans Git Bash. Elles demandent Python 3, `curl` et `unzip` en plus du JDK. La [recette Maven](#reconstruire-les-modules-de-la-recette-maven) demande `git`, Maven et le SDK .NET à la place de `curl` et `unzip`. Le fichier [`outils_systeme.sh`](outils_systeme.sh) réunit ce qui change d’un système à l’autre : le nom de la commande Python (`python3`, `python` ou la variable `PYTHON`), le séparateur de classpath, la notation des chemins, la modification de fichiers sur place et l’emplacement du cache IKVM. Les recettes `5shades`, `7a`, `causal-1.30` et `dialogues` demandent bash 4 ou plus. Sous macOS, installez-le avec `brew install bash`, puis lancez-les avec le `bash` de Homebrew.
+
 ### Vérifier le JDK
 
-Depuis ce dossier, le test suivant exerce [le résolveur partagé](resolve_java_home.sh) sur des chemins temporaires. Il fonctionne sans téléchargement et sans compilation.
+Depuis ce dossier, les deux tests suivants exercent [le résolveur partagé](resolve_java_home.sh) et `outils_systeme.sh` sur des chemins temporaires. Ils fonctionnent sans téléchargement et sans compilation.
 
 ```bash
 bash test_resolve_java_home.sh
+bash test_outils_systeme.sh
 ```
 
 Les scripts Bash privilégient un `JAVA_HOME` explicite. S’il désigne une simple JRE sans `javac`, ils s’arrêtent, même si le `PATH` contient un JDK valide. En l’absence de la variable, ils recherchent `javac`. Le [test du résolveur](test_resolve_java_home.sh) couvre aussi les espaces et les liens symboliques.
 
 ### Reconstruire les modules de la recette Maven
 
-La [recette groupée](rebuild-familyA-maven.sh) demande un JDK 17, Maven 3.9 ou supérieur, le SDK .NET 8 ou supérieur, Git, Bash et Python. Prévoyez l’accès aux dépôts de sources et de dépendances. La recette exige aussi `cygpath`. L’audit final appelle cette commande sans tester le système et s’arrête si elle manque, même quand les DLL ont déjà été produites. Les recettes Bash des préférences, des dialogues et des modules étendus utilisent aussi cette commande.
+La [recette groupée](rebuild-familyA-maven.sh) demande un JDK 17, Maven 3.9 ou supérieur, le SDK .NET 8 ou supérieur, Git, Bash et Python 3. Prévoyez l’accès aux dépôts de sources et de dépendances.
 
-Travaillez dans une copie dédiée. Le script modifie les sources du clone de travail et vide le cache `$TMP/ikvm/cache/1/` avant la compilation .NET. Avant de lancer la commande, vérifiez que `TMP` est définie, non vide et désigne un répertoire temporaire propre à cette construction. Les opérations `clean` partagent en outre le même `target/`. Laissez le script copier chaque JAR avant de passer au POM suivant.
+Travaillez dans une copie dédiée. Le script modifie les sources du clone de travail et vide le cache MSBuild d’IKVM avant la compilation .NET : `$TMP/ikvm/cache/1/` sous Windows, `${TMPDIR:-/tmp}/ikvm/cache/1/` sous Linux et macOS. Les opérations `clean` partagent en outre le même `target/`. Laissez le script copier chaque JAR avant de passer au POM suivant.
 
 ```bash
 bash rebuild-familyA-maven.sh
 ```
 
-Le script récupère la version `v1.30`, adapte le POM parent et les sources incompatibles avec Java 8, puis installe les dépendances Maven des modules demandés. Il assemble et convertit `pl`, `aspic`, `beliefdynamics` et `dung` avant de vérifier les versions des classes dans les JAR. Comparez les DLL produites dans `bin/Release/net8.0/` aux besoins des carnets avant de les placer à côté de ceux-ci.
+Le script récupère la version `v1.30`, adapte le POM parent et les sources incompatibles avec Java 8, puis installe les dépendances Maven des modules demandés. Il assemble et convertit `pl`, `aspic`, `beliefdynamics` et `dung` avant de vérifier les versions des classes dans les JAR. Les POM d’`aspic`, de `beliefdynamics` et de `dung` écartent `org/jgrapht`, compilé pour Java 11, que cette vérification refuse. Comparez les DLL produites dans `bin/Release/net8.0/` aux besoins des carnets avant de les placer à côté de ceux-ci.
 
 La reconstruction Maven et l’ancienne compilation manuelle ne produisent pas exactement la même surface publique. Les relevés de types `org.tweetyproject.*` effectués sur les DLL livrées puis reconstruites donnent les écarts suivants.
 

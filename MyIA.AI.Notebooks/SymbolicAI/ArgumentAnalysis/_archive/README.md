@@ -1,6 +1,6 @@
 # Archives de l’analyse d’arguments — qui décide de la prochaine étape ?
 
-[↑ Analyse d’arguments](../README.md) · [Comparer les orchestrations](../Argumentation-07-Orchestration-Python.ipynb) · [Suivre une exécution](../Argumentation-08b-Executor-Python.ipynb)
+[↑ Analyse d’arguments](../README.md) · [Comparer les orchestrations](../Argumentation-07-Orchestration-Python.ipynb) · [Suivre une exécution](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb)
 
 Un lecteur repère un appel à l’expertise. Un autre soupçonne qu’une preuve a été omise. Comment garder leurs observations, établir ce qui découle des prémisses et décider à qui donner la parole ? Les anciens carnets confiaient ces responsabilités à des agents construits successivement dans le même environnement. Pour comprendre une réponse, il fallait parfois remonter jusqu’aux définitions chargées plusieurs carnets auparavant.
 
@@ -14,7 +14,7 @@ Aujourd’hui, on peut examiner séparément l’état partagé, les outils de r
 
 | Carnet archivé | Verdict daté | Successeur dans le cours | Décision |
 |---|---|---|---|
-| [0 · Initialisation](Argument_Analysis_Agentic-0-init_agent.ipynb) | SUPERSEDED le 2026-09-25 | [État partagé](../argumentation_lib/_shared_state.py), [gestionnaire](../argumentation_lib/_state_manager_plugin.py) et [exécuteur 08b](../Argumentation-08b-Executor-Python.ipynb) | [Reprise de l’initialisation](https://github.com/jsboige/CoursIA/pull/17765) |
+| [0 · Initialisation](Argument_Analysis_Agentic-0-init_agent.ipynb) | SUPERSEDED le 2026-09-25 | [État partagé](../argumentation_lib/_shared_state.py), [gestionnaire](../argumentation_lib/_state_manager_plugin.py) et [exécuteur 08b](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | [Reprise de l’initialisation](https://github.com/jsboige/CoursIA/pull/17765) |
 | [1 · Analyse informelle](Argument_Analysis_Agentic-1-informal_agent.ipynb) | SUPERSEDED le 2026-09-25 | [Définitions de l’analyse informelle](../argumentation_lib/_informal_definitions.py) et [détection des sophismes](../Argumentation-02-Fallacies-Detection-Python.ipynb) | [Disposition de la taxonomie](https://github.com/jsboige/CoursIA/pull/17765) |
 | [2 · Logique propositionnelle](Argument_Analysis_Agentic-2-pl_agent.ipynb) | SUPERSEDED le 2026-09-25 | [Traitement des formules](../argumentation_lib/_pl_handler.py) et [vérification formelle](../Argumentation-05-Formal-Verification-Python.ipynb) | [Reprise du raisonnement](https://github.com/jsboige/CoursIA/pull/17765) |
 | [3 · Orchestration](Argument_Analysis_Agentic-3-orchestration_agent.ipynb) | SUPERSEDED le 2026-09-25 | [`AnalysisRunner`](../argumentation_lib/_runner.py) et [orchestration 07](../Argumentation-07-Orchestration-Python.ipynb) | [Migration de l’exécuteur](https://github.com/jsboige/CoursIA/pull/17765) |
@@ -23,9 +23,9 @@ Aujourd’hui, on peut examiner séparément l’état partagé, les outils de r
 
 ### Deux lectures d’un même texte
 
-Dans le carnet 02 actuel, un détecteur lexical travaille sur une partie de la taxonomie. La section 5 fait parcourir cette taxonomie à un modèle de langage. Le premier signale quatre sophismes sur le texte synthétique, le second sept. Si le second avait simplement trouvé trois cas supplémentaires, on retrouverait les quatre premiers identifiants dans sa liste. Or la sortie indique **zéro identifiant commun**.
+Dans le carnet 02 actuel, un détecteur lexical travaille sur une partie de la taxonomie. La section 5 fait parcourir cette taxonomie à un modèle de langage. Sur le texte synthétique, la sortie enregistrée montre quatre sophismes signalés par chacun. On pourrait s’attendre à retrouver les mêmes entrées dans les deux listes. Or la sortie indique **zéro identifiant commun**.
 
-La comparaison porte sur les entrées choisies dans le référentiel. Pour juger la pertinence des détections, il faudrait revenir aux passages cités et justifier chaque classement. Une sortie plus longue laisse cette question ouverte. L’ancien exercice qui affiche zéro sous-catégorie est lui aussi à interpréter avec précaution. Il reste à compléter, tandis que le carnet 02 charge une taxonomie de 1 408 entrées organisée autour de sept grandes familles.
+La comparaison porte sur les entrées choisies dans le référentiel. Pour juger la pertinence des détections, il faudrait revenir aux passages cités et justifier chaque classement. Le nombre de détections laisse cette question ouverte. L’ancien exercice qui affiche zéro sous-catégorie est lui aussi à interpréter avec précaution. Il reste à compléter, tandis que le carnet 02 charge une taxonomie de 1 408 entrées organisée autour de sept grandes familles.
 
 ### Traduire une phrase, vérifier une formule
 
