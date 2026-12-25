@@ -205,6 +205,80 @@ def test_detect_added_readings_exempte_la_transition_d_etape():
     assert srd.detect_added_readings(tete, base) == []
 
 
+# --- #34563 : une barre de navigation n'est pas une lecture ------------------
+
+# Formes relevees sur le corpus.
+BARRES = [
+    "[Retour au sommaire](README.md)",
+    "***\n\n**Navigation** : [<< 01](a.ipynb) | [Index](README.md) | [03 >>](c.ipynb)",
+    "[<< Precedent](a.ipynb) · [Suivant >>](c.ipynb)",
+    "***\n\n**Notebook précédent**: [A](a.ipynb)\n**Notebook suivant**: [C](c.ipynb)",
+    "| [<- Précédent](a.ipynb) | [Suivant ->](c.ipynb) |",
+    "**Navigation** : [<< 01](a.ipynb) | **02 (ce notebook)** | [03 >>](c.ipynb)",
+    "**Navigation** : [A](a.ipynb) - **LINEAR-02**",
+    "***\n\n**Série GenAI Texte** | Précédent : [A](a.ipynb) | Suivant : [C](c.ipynb)",
+    "**Retour** : [Série (mise en oeuvre)](README.md)",
+    "<hr>\n\n[Sommaire](README.md) | [Suite (partie 2)](suite_(v2).ipynb)",
+]
+
+# Une phrase, meme courte et suivie d'un lien, reste une lecture.
+PHRASES_AVEC_LIEN = [
+    "Le total vaut 1. [Retour au sommaire](README.md)",
+    "La courbe plafonne [ici](a.ipynb).",
+    "**Navigation** : [A](a.ipynb)\n\nLe solveur converge en trois pas.",
+    "***\n\n[A](a.ipynb) montre le meme ecart.",
+    "Retour du solveur : voir [A](a.ipynb)",
+]
+
+
+@pytest.mark.parametrize("barre", BARRES)
+def test_une_barre_de_navigation_ne_compte_pour_aucune_sortie(barre):
+    assert srd.readings_by_output(nb(code(), md(barre))) == {}
+
+
+@pytest.mark.parametrize("phrase", PHRASES_AVEC_LIEN)
+def test_une_phrase_suivie_d_un_lien_compte_toujours(phrase):
+    """Controle negatif : l'exemption ne doit pas avaler une lecture."""
+    assert srd.readings_by_output(nb(code(), md(phrase))) == {"print(1)": 1}
+
+
+def test_un_mot_de_navigation_sans_lien_reste_une_lecture():
+    """Sans lien il n'y a pas de barre : le paragraphe compte."""
+    assert srd.readings_by_output(nb(code(), md("Retour"))) == {"print(1)": 1}
+
+
+def test_detacher_le_lien_de_retour_ne_fait_pas_rougir():
+    """Cas de #34546 : le lien quitte la cellule titree qui le portait."""
+    base = nb(code(), md(PROSE_LONGUE),
+              md("## Conclusion\n\nFin.\n\n[Retour](README.md)"))
+    tete = nb(code(), md(PROSE_LONGUE), md("## Conclusion\n\nFin."),
+              md("[Retour au sommaire](README.md)"))
+    assert srd.detect_added_readings(tete, base) == []
+
+
+def test_une_barre_ajoutee_devant_un_code_n_est_pas_signalee():
+    base = nb(code())
+    tete = nb(md(BARRES[1]), code())
+    assert srd.detect_added_readings(tete, base) == []
+
+
+def test_une_barre_ajoutee_apres_un_exercice_n_est_pas_signalee():
+    base = nb(md("## Titre\n"))
+    tete = nb(md("## Titre\n"), stub(), md(BARRES[1]))
+    assert srd.detect_added_readings(tete, base) == []
+
+
+def test_la_barre_ne_masque_pas_la_lecture_ajoutee_a_cote():
+    """Controle negatif du mode diff : la lecture neuve reste nommee, et
+    c'est elle -- pas la barre -- que le constat designe."""
+    base = nb(code(), md(LECTURE))
+    tete = nb(code(), md(BARRES[1]), md(LECTURE),
+              md("Le total vaut 1, et c'est bien le total attendu ici."))
+    constats = srd.detect_added_readings(tete, base)
+    assert [c["type"] for c in constats] == ["SECOND_READING"]
+    assert constats[0]["cells"] == [3]
+
+
 def test_detect_added_readings_exempte_la_meta_note_et_la_rend():
     """Carve-out #18606 : une cellule ajoutee portant un tag de meta-note
     n'est pas signalee, et l'exemption est RENDUE."""
