@@ -105,9 +105,9 @@ sort des autres cases de son bloc. Les deux cas tuent les memes cases --
 l'intersection des unites de couverture et du bloc de l'aileron --, qui est
 donc eliminee sans supposer la solution unique. Les deux regles se jouent
 apres les trois poissons ordinaires et avant les motifs a liens forts.
-Portee declaree : chaque unite de base porte au moins deux positions, comme
-``_fish`` ; la variante sashimi, ou un aileron reduit une unite de base a une
-seule position, n'est donc pas jouee. Meme discipline : definition
+Portee declaree : chaque unite de base porte au moins deux positions,
+ailerons compris -- la variante sashimi est donc jouee ; une base a une seule
+position au total est un singleton cache. Meme discipline : definition
 mathematique, aucune copie de code des depots sources, noms geles.
 
 Lot 11 (#27533) : ``empty_rectangle`` -- dans un bloc, les places d'une valeur
@@ -307,7 +307,7 @@ class InferenceSolver:
                   "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
-                  "bug_plus_one", "xor_coloring", "aic", "als_xz")
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz", "sue_de_coq")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -715,10 +715,10 @@ class InferenceSolver:
         ``v``. Les deux cas tuent les memes cases : les unites de couverture
         dans le bloc de l'aileron.
 
-        Portee declaree : chaque base porte au moins deux positions, comme
-        ``_fish``, et les ailerons sont au plus trois cases d'un meme bloc ; la
-        variante sashimi (une base reduite a une position par l'aileron) n'est
-        pas jouee. Les deux orientations de base sont explorees, lignes
+        Portee declaree : chaque base porte au moins deux positions, ailerons
+        compris, et les ailerons sont au plus trois cases d'un meme bloc ; la
+        variante sashimi (une base a une seule position dans les couvertures)
+        est donc jouee. Les deux orientations de base sont explorees, lignes
         d'abord ; un motif sans aileron reste aux poissons ordinaires
         (``x_wing``, ``swordfish``), joues avant celui-ci.
         """
@@ -1302,7 +1302,12 @@ class InferenceSolver:
           (leur ligne, ou leur bloc) ne porte v (l'une de a, b) qu'en eux. Si
           un lache vaut l'autre valeur w, son serre vaut v, le second lache
           vaut v aussi, et son serre w : motif mortel. Donc aucun des deux ne
-          vaut w.
+          vaut w. L'unite doit en outre porter la valeur : au moins une case
+          vide de l'unite peut la prendre (sinon le filtre qui retient les
+          cases vides porteuses de v est vide et la regle se declenche a
+          vide), et aucune case fixee de l'unite ne la porte (la valeur y
+          serait deja placee, l'echange a <-> b ne donnerait plus une seconde
+          solution, et l'elimination de w serait fausse).
         - type 6 : deux coins serres en diagonale, et v n'a d'autre place
           dans les deux lignes et les deux colonnes qu'en des coins. Un serre
           qui vaut l'autre valeur force les deux laches a v, et le second
@@ -1390,11 +1395,23 @@ class InferenceSolver:
                 br, bc = 3 * (p1[0] // 3), 3 * (p1[1] // 3)
                 units.append([(r, c) for r in range(br, br + 3)
                               for c in range(bc, bc + 3)])
+            # Les deux conditions de l'unite : la valeur v n'a d'autre place
+            # qu'en les deux coins laches, et elle n'y est pas deja placee.
+            # La premiere est enoncee sans filtre : le filtre "case vide qui
+            # porte v" ne doit pas retenir de case, sinon la regle se
+            # declenche sans que la valeur soit placee dans l'unite. La
+            # seconde exclut une case fixee qui porte v : la valeur y serait
+            # deja placee, l'argument d'echange ne vaudrait plus, et
+            # l'elimination de l'autre valeur serait fausse.
             for v, w in ((a, b), (b, a)):
                 for unit in units:
-                    if all(x in (p1, p2) for x in unit
-                           if self.grid[x[0]][x[1]] == 0
-                           and v in self.cands[x[0]][x[1]]):
+                    porteurs = [x for x in unit
+                                if self.grid[x[0]][x[1]] == 0
+                                and v in self.cands[x[0]][x[1]]]
+                    fixees = [x for x in unit if self.grid[x[0]][x[1]] == v]
+                    if (porteurs
+                            and all(x in (p1, p2) for x in porteurs)
+                            and not fixees):
                         step = self._elim_step(
                             "unique_rectangle",
                             head + f"type 4 : {v} n'a d'autre place, dans une "
@@ -2061,6 +2078,90 @@ class InferenceSolver:
                         [z])
         return None
 
+    def _sue_de_coq(self) -> Optional[Step]:
+        """Sue de Coq : deux sous-ensembles disjoints sur une ligne et un bloc.
+
+        Soit C deux ou trois cases vides de l'intersection d'une ligne (ou
+        colonne) et d'un bloc, portant au moins |C| + 2 candidats, D des cases
+        vides de la ligne hors du bloc et E des cases vides du bloc hors de la
+        ligne. D et E n'ont aucun candidat commun, chacun en partage avec C, et
+        C, D, E comptent ensemble autant de candidats que de cases.
+
+        Chaque valeur figure alors au plus une fois parmi ces cases : celles de
+        D ne sont que dans C et D (une ligne), celles de E que dans C et E (un
+        bloc), les autres que dans C (les deux). N cases pour N valeurs : chaque
+        valeur y figure exactement une fois. La ligne perd donc, hors de C et D,
+        les candidats de C et D absents de E ; le bloc perd, hors de C et E, les
+        candidats de C et E absents de D.
+
+        D et E sont bornes a trois cases : la regle est correcte, pas
+        exhaustive.
+        """
+        masks: Dict[Cell, int] = {
+            (r, c): sum(1 << v for v in self.cands[r][c])
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+
+        def groups(cells: List[Cell],
+                   sizes: range) -> List[Tuple[Tuple[Cell, ...], int]]:
+            out = []
+            for size in sizes:
+                for group in itertools.combinations(cells, size):
+                    union = 0
+                    for cell in group:
+                        union |= masks[cell]
+                    out.append((group, union))
+            return out
+
+        def values(mask: int) -> List[int]:
+            return [v for v in range(1, 10) if mask >> v & 1]
+
+        units = self._all_units()
+        for kind, line in units[:18]:
+            for _, block in units[18:]:
+                cross = [x for x in line if x in block and x in masks]
+                if len(cross) < 2:
+                    continue
+                sides_d = groups([x for x in line
+                                  if x not in block and x in masks], range(1, 4))
+                sides_e = groups([x for x in block
+                                  if x not in line and x in masks], range(1, 4))
+                for core, core_mask in groups(cross, range(2, 4)):
+                    if len(values(core_mask)) < len(core) + 2:
+                        continue
+                    for d, d_mask in sides_d:
+                        if not d_mask & core_mask:
+                            continue
+                        for e, e_mask in sides_e:
+                            if e_mask & d_mask or not e_mask & core_mask:
+                                continue
+                            union = core_mask | d_mask | e_mask
+                            if len(values(union)) != len(core) + len(d) + len(e):
+                                continue
+                            drop: Dict[Cell, int] = {}
+                            for unit, used, gone in (
+                                    (line, core + d,
+                                     (core_mask | d_mask) & ~e_mask),
+                                    (block, core + e,
+                                     (core_mask | e_mask) & ~d_mask)):
+                                for x in unit:
+                                    if x in masks and x not in used:
+                                        drop[x] = drop.get(x, 0) | (masks[x] & gone)
+                            elims = [(r, c, v)
+                                     for (r, c), mask in sorted(drop.items())
+                                     for v in values(mask)]
+                            if not elims:
+                                continue
+                            for r, c, v in elims:
+                                self.cands[r][c].discard(v)
+                            return Step(
+                                0, "sue_de_coq",
+                                f"intersection {_fmt(core)} = {values(core_mask)}, "
+                                f"{kind} {_fmt(d)} = {values(d_mask)}, "
+                                f"bloc {_fmt(e)} = {values(e_mask)}",
+                                eliminations=elims,
+                                grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -2106,6 +2207,7 @@ class InferenceSolver:
             "xor_coloring": self._xor_coloring,
             "aic": self._aic,
             "als_xz": self._als_xz,
+            "sue_de_coq": self._sue_de_coq,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]

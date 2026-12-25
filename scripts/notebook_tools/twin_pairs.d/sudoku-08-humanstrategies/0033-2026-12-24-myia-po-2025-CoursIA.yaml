@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2025:CoursIA
+python_sha: 3619e9d82ca22448a0945aaf509d83c49be0d02b
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 63691ed6cc0a164347b1104351cc0511cc18ee060cd7d3c096f80791027c746a
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+reason: 'Relu apres fusion avec ALS-XZ : les deux regles sont conservees dans la section
+  11, l''organe compte 33 regles et l''exemple Sue de Coq est execute. Cote C# inchange
+  : divergence de contenu declaree, paire semantic.'
+audit_kind: manual

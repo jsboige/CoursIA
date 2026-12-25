@@ -29,7 +29,7 @@ cursus:NotebookShape a sh:NodeShape ;
     # l'échelle du manifeste (docs/curriculum/qualification/). Un niveau hors
     # échelle est refusé, jamais laissé passer ; un carnet non qualifié ne
     # porte ni l'un ni l'autre. L'échelle de chaque axe vit aussi dans
-    # curriculum_qualification.py : un test les tient égales.
+    # curriculum/curriculum_qualification.py : un test les tient égales.
     sh:property [ sh:path cursus:difficulte ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:in ( "D1" "D2" "D3" "D4" ) ] ;
     sh:property [ sh:path cursus:dimensionRecherche ; sh:maxCount 1 ; sh:datatype xsd:string ;

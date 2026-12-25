@@ -2268,14 +2268,16 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             modules_mode: str = MODULES_AUTO,
             cache_root: Path | None = None,
             backend: str = "native",
-            guest_root: str | None = None) -> dict:
+            guest_root: str | None = None,
+            guest_base: str | None = None) -> dict:
     """Certifie la PR : worktree, builds bornes, attestation postee sur
     SUCCESS.
 
     `guest_root` = lac RESIDENT dans l'invite (forme POSIX). Ce chemin ne
     touche ni les pivots natifs ni le cache chaud de l'hote : le build se
     fait dans l'invite, sur une racine dont le chemin d'ecriture est sous
-    le plafond mesure (#32283)."""
+    le plafond mesure (#32283). `guest_base` joint chaque `project-path` a
+    une base commune, pour une PR qui touche plusieurs lacs."""
     started = time.time()
     login = current_login()
     if login != attestation.ATTESTATION_AUTHOR:
@@ -2294,13 +2296,18 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                 jobs, budget, incoherence
             )
         )
-    if guest_root and backend != "wsl":
+    if guest_root and guest_base:
+        raise OrganError(
+            "`--guest-root` et `--guest-base` sont exclusifs : choisir une "
+            "racine de lac, ou une base dont chaque `project-path` est joint"
+        )
+    if (guest_root or guest_base) and backend != "wsl":
         # Une racine invite n'existe que dans l'invite : seul `wsl` la
         # rejoint. Le refus est explicite, jamais un repli natif qui
         # viserait le cache du mauvais backend.
         raise OrganError(
             "racine invite ({}) : le backend `{}` ne la rejoint pas -- "
-            "relancer avec `--backend wsl`".format(guest_root, backend)
+            "relancer avec `--backend wsl`".format(guest_root or guest_base, backend)
         )
     head = pr_head(repo, pr)
     files = pr_files(repo, pr)
@@ -2313,6 +2320,13 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         head_manifest = base_manifest
         manifest_source = "clone"
     lakes = select_lakes(files, head_manifest, base_manifest)
+    try:
+        guest_roots = ({lake["lake"]: guest.guest_lake_root(guest_base, lake)
+                        for lake in lakes} if guest_base else
+                       {lake["lake"]: guest.normalize_guest_root(guest_root)
+                        for lake in lakes} if guest_root else {})
+    except guest.GuestRootError as exc:
+        raise OrganError("racine invite refusee : {}".format(exc)) from exc
     result = {
         "pr": pr,
         "repo": repo,
@@ -2326,6 +2340,8 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         "budget": budget,
         "modules_mode": modules_mode,
         "guest_root": guest_root,
+        "guest_base": guest_base,
+        "guest_roots": guest_roots,
         # Le budget de temps applique a CHAQUE lake : le verdict doit dire
         # quel temps a ete accorde, pas seulement que le build a echoue.
         "lake_timeouts": {
@@ -2370,6 +2386,17 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             entry = {"lake": lake["lake"]}
             entry.update(scope)
             result["scope"].append(entry)
+        if guest_base:
+            # Une ligne de sonde et une mesure PAR LAC : un manque n'est
+            # ni partage ni masque par le premier lac sonde.
+            verdict = guest.check_guest_roots(guest_roots, LEAN_WRITE_MAX_PATH)
+            result.update(verdict)
+            if result["ok"]:
+                result["reason"] = (
+                    "racines invitees pretes, chemins d'ecriture mesures "
+                    "sous le plafond de {} caracteres".format(LEAN_WRITE_MAX_PATH)
+                )
+            return result
         if guest_root:
             # Verdict de RACINE INVITE : la sonde de l'invite et la mesure
             # du chemin d'ecriture qu'elle porte. Ni pivot natif, ni cache
@@ -2540,7 +2567,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         result["pivot_root"] = str(pivot_root())
         for lake in lakes:
             lake_dir = worktree / lake["project-path"]
-            if guest_root:
+            if guest_roots:
                 # Lac RESIDENT dans l'invite : ni pivot natif, ni jonction
                 # de cache -- le cache chaud est celui de l'invite, et
                 # l'epinglage est pose sur la forme POSIX de la racine.
@@ -2562,7 +2589,7 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                         scope = {"ok": False, "reason": scope.get("reason", "")}
                 guest_build = build_guest_lake(
                     lake,
-                    guest_root,
+                    guest_roots[lake["lake"]],
                     head,
                     lake_timeout(lake, timeout),
                     jobs=jobs,
@@ -2837,6 +2864,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     ap.add_argument(
+        "--guest-base",
+        default=None,
+        help=(
+            "base POSIX des lacs residents dans l'invite : la racine de "
+            "chaque lac vaut <base>/<project-path>. Exclusif de "
+            "`--guest-root` ; impose `--backend wsl`. Les sondes et mesures "
+            "sont rendues pour chaque lac."
+        ),
+    )
+    ap.add_argument(
         "--measure-paths",
         action="store_true",
         help=(
@@ -2866,10 +2903,11 @@ def main(argv: list[str] | None = None) -> int:
             cache_root=Path(args.cache_root) if args.cache_root else None,
             backend=args.backend,
             guest_root=args.guest_root,
+            guest_base=args.guest_base,
         )
     except OrganError as exc:
         payload = {"pr": args.pr, "ok": False, "posted": False, "reason": str(exc)}
-        if args.measure_paths:
+        if args.measure_paths and not args.guest_base:
             payload["pivot_depth"] = measure_pivot_depth()
             payload["artifact_depth"] = measure_artifact_depth()
         if args.json:
@@ -2878,7 +2916,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("[ATTEST] refus : {}".format(exc))
         return 2
-    if args.measure_paths:
+    if args.measure_paths and args.guest_base:
+        # Une ligne PAR LAC : les pivots natifs ne servent pas dans ce
+        # mode, la grandeur utile est le chemin d'ecriture que chaque
+        # racine invite porte dans l'invite.
+        mesures = guest.guest_measurements(result)
+        result["guest_measure_paths"] = mesures
+        for mesure in mesures:
+            sys.stderr.write(guest.render_guest_measure(mesure) + "\n")
+    elif args.measure_paths:
         depth = measure_pivot_depth()
         result["pivot_depth"] = depth
         artifacts = measure_artifact_depth()

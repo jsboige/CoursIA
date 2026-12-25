@@ -4,18 +4,50 @@ L'organe est verifie sur un depot et un site **synthetiques** : aucune page
 reelle du site n'est necessaire, et chaque condition d'eligibilite est
 exercee dans les deux sens (presente -> bouton emis, absente -> bouton
 absent).
+
+Une section porte sur la coherence du bouton Codespaces avec le
+`devcontainer` (#27547) : la machine demandee par le badge doit exister chez
+GitHub **et** satisfaire les exigences du `devcontainer`, sinon le clic est
+refuse par la plate-forme (mesure du 2026-12-24 : `basicLinux32gb` refuse
+par la CLI, `no such machine for the repository`).
 """
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
+from typing import Dict, Tuple
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import launch_buttons as lb  # noqa: E402
+from curriculum import launch_buttons as lb  # noqa: E402
+
+#: Racine du depot : les fichiers lus sont ceux du depot versionne.
+RACINE = Path(__file__).resolve().parents[3]
+
+#: Machine du bouton Codespaces -> (coeurs, Go de RAM, Go de stockage).
+#: Source : la table des types de machine de GitHub Codespaces, relevee par
+#: l'API `GET /repos/{owner}/{repo}/codespaces/machines` (champs `cpus`,
+#: `memory_in_bytes`, `storage_in_bytes`) et par la documentation GitHub
+#: (docs.github.com, « Billing for GitHub Codespaces » : 120 heures-coeur
+#: gratuites par mois sur un compte personnel, soit 60 heures sur une machine
+#: a 2 coeurs).
+MACHINES: Dict[str, Tuple[int, int, int]] = {
+    "basicLinux32gb": (2, 8, 32),
+    "standardLinux32gb": (4, 16, 32),
+    "premiumLinux": (8, 32, 64),
+    "largePremiumLinux": (16, 64, 128),
+    "xLargePremiumLinux": (32, 128, 128),
+}
+
+#: Fichiers qui portent le badge Codespaces (URL de la machine demandee).
+FICHIERS_BADGE = ("README.md", "index.md", "docs/parcours.qmd")
+
+#: Le `devcontainer` du depot.
+CHEMIN_DEVCONTAINER = ".devcontainer/devcontainer.json"
 
 CARNET_PYTHON = {
     "cells": [],
@@ -344,3 +376,99 @@ def test_manifeste_publie_donne_le_bouton(tmp_path):
     assert rc == lb.EXIT_OK
     html = (site / "Serie" / "A.html").read_text(encoding="utf-8")
     assert "https://jsboige.github.io/CoursIA/jupyterlite/lab/index.html?path=A.ipynb" in html
+
+
+# --------------------------------------------------------------------------
+# La machine du bouton Codespaces contre le devcontainer (#27547)
+# --------------------------------------------------------------------------
+
+_MOTIF_MACHINE = re.compile(r"[?&]machine=([A-Za-z0-9_-]+)")
+
+
+def _en_gibo(texte: str) -> float:
+    """Une taille du `devcontainer` (`8gb`, `512mb`, `1tb`) en gibibytes."""
+    montant, unite = re.fullmatch(r"\s*([0-9]+(?:\.[0-9]+)?)\s*([kmgtp]b)\s*",
+                                  texte, re.IGNORECASE).groups()
+    facteur = {"kb": 1 / 2**20, "mb": 1 / 2**10, "gb": 1.0,
+               "tb": 1024.0, "pb": 1024.0 ** 2}[unite.lower()]
+    return float(montant) * facteur
+
+
+def machine_du_badge(chemin: Path) -> str:
+    """Le type de machine demande par le badge Codespaces d'un fichier."""
+    texte = chemin.read_text(encoding="utf-8")
+    trouver = _MOTIF_MACHINE.search(texte)
+    assert trouver, "pas de badge Codespaces dans %s" % chemin
+    return trouver.group(1)
+
+
+def exigences_devcontainer(chemin: Path) -> Dict[str, float]:
+    """Les minima du `devcontainer` : coeurs, Go de RAM, Go de stockage.
+
+    Une cle absente vaut 0 : elle ne contraint rien.
+    """
+    brut = json.loads(chemin.read_text(encoding="utf-8")).get("hostRequirements") or {}
+    return {
+        "cpus": float(brut.get("cpus", 0)),
+        "memoire_gib": _en_gibo(brut["memory"]) if brut.get("memory") else 0.0,
+        "stockage_gib": _en_gibo(brut["storage"]) if brut.get("storage") else 0.0,
+    }
+
+
+def machine_satisfait(specs: Tuple[int, int, int], exigences: Dict[str, float]) -> bool:
+    """La machine (coeurs, Go de RAM, Go de stockage) couvre-t-elle les minima ?"""
+    coeurs, memoire, stockage = specs
+    return (coeurs >= exigences["cpus"] and memoire >= exigences["memoire_gib"]
+            and stockage >= exigences["stockage_gib"])
+
+
+def test_le_badge_demande_la_meme_machine_partout():
+    """Les trois entrees et l'organe des boutons nomment la meme machine."""
+    demandees = {rel: machine_du_badge(RACINE / rel) for rel in FICHIERS_BADGE}
+    demandees["launch_buttons.py"] = lb.MACHINE_CODESPACES
+    assert len(set(demandees.values())) == 1, demandees
+
+
+def test_la_machine_du_badge_est_un_type_de_machine_github():
+    machine = lb.MACHINE_CODESPACES
+    assert machine in MACHINES, (
+        "type de machine inconnu de la table : %s (les noms valides sont %s)"
+        % (machine, ", ".join(sorted(MACHINES))))
+
+
+def test_la_machine_du_badge_satisfait_le_devcontainer():
+    """Sans cette condition, GitHub refuse la machine demandee par le bouton.
+
+    Le `hostRequirements` du `devcontainer` est un minimum : GitHub n'offre
+    que les machines qui le couvrent. Le 2026-12-24, `basicLinux32gb` (2
+    coeurs, 8 Go) etait demandee alors que le `devcontainer` exigeait 4
+    coeurs et 16 Go ; la reponse etait « there is no such machine for the
+    repository: basicLinux32gb ».
+    """
+    exigences = exigences_devcontainer(RACINE / CHEMIN_DEVCONTAINER)
+    specs = MACHINES[lb.MACHINE_CODESPACES]
+    assert machine_satisfait(specs, exigences), (
+        "%s = %d coeurs, %d Go, %d Go ; le devcontainer exige %s"
+        % (lb.MACHINE_CODESPACES, *specs, exigences))
+
+
+def test_le_devcontainer_laisse_au_moins_une_machine():
+    """Un `devcontainer` qu'aucune machine ne couvre rend le bouton inutile."""
+    exigences = exigences_devcontainer(RACINE / CHEMIN_DEVCONTAINER)
+    assert any(machine_satisfait(specs, exigences) for specs in MACHINES.values()), exigences
+
+
+def test_une_machine_trop_petite_est_refusee():
+    """Controle negatif : la comparaison refuse une machine insuffisante."""
+    exigences = {"cpus": 2.0, "memoire_gib": 8.0, "stockage_gib": 32.0}
+    assert machine_satisfait((2, 8, 32), exigences)
+    assert not machine_satisfait((1, 8, 32), exigences)
+    assert not machine_satisfait((2, 4, 32), exigences)
+    assert not machine_satisfait((2, 8, 16), exigences)
+
+
+def test_les_tailles_du_devcontainer_se_lisent():
+    assert _en_gibo("8gb") == 8.0
+    assert _en_gibo("16GB") == 16.0
+    assert _en_gibo("512mb") == 0.5
+    assert _en_gibo("1tb") == 1024.0

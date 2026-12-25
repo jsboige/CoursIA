@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 78a8a60abfdfc978e90741e89b6f637952a6fcdb
+csharp_sha: 7aba57b3b891107d69b270f849784752ce682f75
+content_python_sha: d3ab62e511362d87e3cd083603c1279a17dd8d90968bbb7d18494b9a32616ea4
+content_csharp_sha: 4f5dc894d97a4ae1ac84f4da9e4ae69db5cf9d29b6bc6727e5388bac1db0bfea
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: Notebook execution regenerated outputs after correcting exercise numbering,
+  contribution credit, and chart wording; the Python tournament calculations and shared
+  game-theory semantics are unchanged, and the existing Python/C# semantic asymmetry
+  remains documented.
+audit_kind: manual

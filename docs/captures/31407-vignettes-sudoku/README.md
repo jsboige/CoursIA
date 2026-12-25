@@ -9,7 +9,7 @@ NanoClaw sur cette tranche.
 
 La vignette d'une carte du site Quarto est, par construction, **la première
 figure `image/png` déjà présente dans les sorties committées** du carnet
-(organisme `scripts/notebook_tools/add_vignettes.py`). C'est la **première
+(organisme `scripts/notebook_tools/prose/add_vignettes.py`). C'est la **première
 figure committée du carnet** — **pas nécessairement une grille Sudoku**.
 
 Mesure firsthand sur les 7 carnets servis par #31407 (la vignette est

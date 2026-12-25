@@ -1,0 +1,15 @@
+- name: "QC-Py-Cloud-12-SectorRotation-Momentum"
+  family: QuantConnect/Python
+  python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb
+  rust: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Paire Python/Rust solver-free by design des deux cotes : le filtre de tendance, le momentum relatif sectoriel, l'egalite des poids et l'indicateur de concentration sont calcules dans les cellules. Cote Python, numpy sert de tableaux numeriques et de generateur de tirages ; cote Rust, la bibliotheque standard seule (noyau evcxr `rust`, aucune dependance), le generateur de numpy etant reecrit."
+  known_differences:
+    - "2026-12-24 (myia-ai-01:vllm, issue #34154, PR #34423) : jumeau Rust ajoute (`QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb`, 24 cellules dont 6 de code aux memes rangs que le jumeau Python : 6, 9, 12, 15, 17, 20), noyau evcxr `rust`, aucune dependance, portage cellule a cellule du cote Python. Re-execute de bout en bout : 6 cellules de code, 0 erreur, sorties identiques aux sorties commitees. Conformite : 6 mesures dans `scripts/notebook_tools/rust_conformance.d/qc-py-cloud-12-sectorrotation-momentum.yaml` (6 conformes, egalite stricte du texte de sortie, cellule par cellule). Les trois exercices (cellules 9, 15, 20) restent des stubs des deux cotes."
+    - "Cellules 0, 21 et 23 : le lien « Precedent » que le carnet portait sur lui-meme pointe desormais sur `QC-Py-Cloud-11-RegimeSwitching-Python` ; l'extrait cite decrit `main.py`, c'est-a-dire la v4 ponderee par le momentum, comme dans le jumeau Python, et la fin du carnet rappelle que ce carnet Rust rejoue le meme fil pedagogique que le jumeau Python."
+    - "Cellules 8 et 19 : l'enonce du cote Rust decrit la signature du stub (`aqr_filter(prices_dict: &Vec<(&str, Vec<f64>)>, sma_period, mom_period)` et `relative_momentum(prices_dict, lookback)`), c'est-a-dire une liste de couples (ticker, serie de prix) ; l'enonce du cote Python parle encore d'un dictionnaire et d'un `lookback=126`."
+    - "Exercice 3 : le commentaire « Test avec une serie simulee » est suivi d'une serie (cinq tickers, 300 seances chacun, `np.random.seed(42)` puis `np.random.randn(300)` cumules). Mesure (sonde sur le noyau evcxr, 2026-12-24) : les cinq series de 300 valeurs sont identiques au bit a celles de numpy."
+    - "Tirages : l'ancienne API `np.random.seed(graine)` avec `np.random.randn` (MT19937, methode polaire) et `np.random.default_rng` (PCG64, ziggurat) sont reecrits en bibliotheque standard (`Mt19937`/`AncienneApi` et `NpRng`/`Zig`) ; `np.linspace` et le calcul de l'indicateur de concentration sont ecrits sur place (`linspace`, `hhi`)."
+    - "Les stubs d'exercices rendent une valeur vide (`None` cote Python, `None` d'un `Option` cote Rust) ; Rust n'a pas de valeurs par defaut de parametres, les periodes et lookbacks sont donc passes explicitement."
+    - "Pas de jumeau C# pour cette serie : le schema prevoit la paire Python/Rust (deuxieme cote `rust:` sans `csharp:`), l'absence de C# n'est donc pas une dispense."

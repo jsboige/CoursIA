@@ -6,3 +6,4 @@ description = "Règles d'inférence et traces pour Sudoku"
 license = "MIT"
 
 [dependencies]
+dlx = "0.8"

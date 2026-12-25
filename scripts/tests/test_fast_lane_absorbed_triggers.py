@@ -112,6 +112,96 @@ def test_les_advisories_de_label_de_la_tranche_64_sont_des_instruments():
     assert not fautifs, fautifs
 
 
+def test_les_gardes_de_la_tranche_65_sont_des_instruments() -> None:
+    """Positif de la tranche 65 : la garde absorbee est un instrument REEL,
+    auto-couvert, et non bloquant.
+
+    Le contrat de l'absorption tient en quatre points, verifiables sans git :
+    - l'`argv` de la garde appelle un script qui EXISTE dans le depot
+      (une faute de frappe dans le chemin se verrait ici, pas en CI) ;
+    - le `paths` de la garde couvre son PROPRE workflow (auto-couverture :
+      une PR qui touche le workflow rejoue le garde) et son organe ;
+    - la garde est **advisory** (`blocking` faux) : le job d'origine ne
+      bloquait pas la PR, une absorption plus stricte changerait le gate
+      sans mandat ;
+    - le workflow d'origine ne repond plus a une PR (le verdict unique).
+    """
+    gardes = list(getattr(reg, "TRANCHE65", []))
+    assert gardes, "TRANCHE65 vide : la tranche ne serait pas portee"
+    fautifs = []
+    for garde in gardes:
+        workflow = RACINE / ".github" / "workflows" / str(garde.source)
+        assert workflow.is_file(), garde.source
+        auto = ".github/workflows/%s" % garde.source
+        if auto not in garde.paths:
+            fautifs.append((garde.name, "auto-couverture absente"))
+        scripts = [tok for tok in garde.argv if tok.endswith(".py")]
+        for script in scripts:
+            if not (RACINE / script).is_file():
+                fautifs.append((garde.name, "organe absent : %s" % script))
+        if not scripts:
+            fautifs.append((garde.name, "argv sans script"))
+        if garde.blocking:
+            fautifs.append((garde.name, "bloquante alors que l'origine ne "
+                                        "bloquait pas"))
+        if not garde.absorbed:
+            fautifs.append((garde.name, "non absorbee : le nom de check-run "
+                                        "serait prefixe et le verdict mute"))
+    assert not fautifs, fautifs
+
+
+def test_le_organe_du_csv_symbolicai_lean_reste_porte_par_une_seule_garde() -> None:
+    """Le CSV de synchro SymbolicAI/Lean n'est PAS absorbe par la tranche 65.
+
+    Son organe, `scripts/translation/check_translation_sync.py`, est deja
+    porte par la garde TRANCHE44 « Translation drift (read-only, advisory) »,
+    dont les `paths` contiennent `translations/**` -- donc la serie est deja
+    mesuree, sur un corpus SUPERSET, par une garde qui rejoue sur toute PR
+    qui touche l'artefact. Absorber le job `symbolicai-lean-csv-freshness`
+    aurait ajoute un SECOND verdict pour des faits deja mesures, ce que le
+    contrat « un organe, un check » refuse (defaut #33796,
+    `scripts/tests/test_fast_lane_un_check_par_organe.py`).
+
+    Ce temoin est falsifiable : recharger l'organe dans TRANCHE65 le fait
+    echouer.
+    """
+    organe = "scripts/translation/check_translation_sync.py"
+    portes = [g for g in getattr(reg, "TRANCHE65", [])
+              if organe in " ".join(g.argv)]
+    assert not portes, ("l'organe du CSV est deja porte par la garde "
+                         "TRANCHE44 : la tranche 65 ne doit pas le porter "
+                         "aussi : %r" % (portes,))
+    porte_par_44 = [g for g in getattr(reg, "TRANCHE44", [])
+                    if organe in " ".join(g.argv)]
+    assert porte_par_44, "la garde TRANCHE44 ne porte plus l'organe du CSV"
+
+
+def test_l_ancre_de_la_visibilite_lean_est_la_base_et_la_tete_de_la_pr() -> None:
+    """La visibilite Lean compare la BASE de la PR a sa TETE, jamais `HEAD`.
+
+    Sur la ref de fusion, `HEAD` contient aussi ce que `main` a recu depuis
+    la naissance de la branche : les declarations ajoutees par `main`
+    seraient comptees CONTRE LA PR (revue du coordinateur sur #34043).
+    L'ancre de base est `{base_ref}` (la branche de base) et non `{base_sha}`
+    (le sha fige a l'ouverture de la PR) : `git diff A...B` part du
+    MERGE-BASE de A et B, et `{base_ref}` ne peut pas etre vide -- un argv
+    degrade sans son drapeau lancerait l'organe en mode CENSUS, c'est-a-dire
+    sur le corpus entier.
+    """
+    gardes = list(getattr(reg, "TRANCHE65", []))
+    cibles = [g for g in gardes
+              if "scan_lake_notebook_visibility.py" in " ".join(g.argv)]
+    assert cibles, "la garde de visibilite Lean n'est pas dans TRANCHE65"
+    for garde in cibles:
+        assert "--pr-base" in garde.argv, garde.argv
+        i = garde.argv.index("--pr-base")
+        assert garde.argv[i + 1] == "{base_ref}", garde.argv
+        assert "--pr-head" in garde.argv, garde.argv
+        j = garde.argv.index("--pr-head")
+        assert garde.argv[j + 1] == "{head_sha}", garde.argv
+        assert "HEAD" not in garde.argv, garde.argv
+
+
 def test_l_ancre_du_delta_des_liens_est_la_tete_de_la_pr():
     """La tete comparee est la tete de la PR, jamais `HEAD`.
 
