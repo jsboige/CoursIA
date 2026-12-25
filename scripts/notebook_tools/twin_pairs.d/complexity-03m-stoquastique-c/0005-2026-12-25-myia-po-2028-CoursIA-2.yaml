@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: fde6952071b7b272dfece8a8393f0aec171571a6
+csharp_sha: f7c092ae3f8d89e7df6c2a2785d4d0e0cce01fc8
+content_python_sha: ea24d9a4050e07483f819dfc8e72da2c8113c3a2961e5a99221c05491bfc76cf
+content_csharp_sha: 6e4c96c748bf22c99489264cb8fb3d88abbc17b7ad8a40484a88b32ddc7e33f1
+reason: 'Revue #34519 : lecture des cellules correspondantes Python/C# et reformulation
+  symétrique de l''annonce QIP(2)=QIP=PSPACE dans les trois cellules de fin du bloc
+  ajouté et les deux renvois existants. La parité du contenu est non structurelle;
+  les cellules de code et sorties restent inchangées.'
+audit_kind: manual
