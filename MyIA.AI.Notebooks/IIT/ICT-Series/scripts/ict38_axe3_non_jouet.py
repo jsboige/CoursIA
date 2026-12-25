@@ -436,7 +436,7 @@ def mesurer_modele(nom: str, graines: tuple[int, ...]) -> dict:
     hf_id, regime = MODELES[nom]
     tokeniseur = AutoTokenizer.from_pretrained(hf_id)
     modele = AutoModelForCausalLM.from_pretrained(
-        hf_id, use_safetensors=True, attn_implementation="eager").eval()
+        hf_id, use_safetensors=True, attn_implementation="eager").float().eval()
     config = AutoConfig.from_pretrained(hf_id)
     ids = vocabulaire(tokeniseur)
     bos = (tokeniseur.bos_token_id if tokeniseur.bos_token_id is not None
@@ -445,7 +445,8 @@ def mesurer_modele(nom: str, graines: tuple[int, ...]) -> dict:
     for graine in graines:
         t0 = time.time()
         torch.manual_seed(graine)
-        nu = AutoModelForCausalLM.from_config(config, attn_implementation="eager").eval()
+        nu = AutoModelForCausalLM.from_config(
+            config, attn_implementation="eager").float().eval()
         mesures.append(mesurer_graine(modele, nu, ids, bos, graine))
         e = mesures[-1]["lectures"]["entraine"]
         print(f"{nom} graine {graine} : exactitude {e['exactitude']:.3f} "
