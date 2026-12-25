@@ -2408,7 +2408,7 @@ _TRANCHE33_PATHS = {
         "MyIA.AI.Notebooks/**/*.ipynb",
         "scripts/check_markdown_claims_output.py",
         "scripts/tests/test_check_markdown_claims_output.py",
-        "scripts/check_factual_mislabel.py",
+        "scripts/ci/check_factual_mislabel.py",
         "scripts/tests/test_check_factual_mislabel.py",
         # #23394 : le quatrieme detecteur frere vit dans le meme job, donc son
         # propre code et ses tests elargissent le perimetre du garde -- epingle
