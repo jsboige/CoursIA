@@ -90,6 +90,9 @@ on:
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
       - '.github/workflows/**'
+      # #29946 : des tests lisent l'action composite lean-elan. Sans ce motif,
+      # une PR qui ne touche que l'action ne declenche pas cette jambe (#31204).
+      - '.github/actions/**'
       # #15058 ADK contracts (mirror of the push path above).
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/**'
       # #25201 : le refactor ADK a déplacé une suite de contrat hors Track2.
@@ -199,6 +202,7 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
       # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
@@ -1081,6 +1085,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \

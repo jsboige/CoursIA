@@ -3426,6 +3426,42 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "Twin parity talk (Rust and CSharp twins, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_twin_parity_talk.py",
+    "--diff",
+    "{base_ref}...HEAD"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "MyIA.AI.Notebooks/**/*-CSharp.ipynb",
+    "MyIA.AI.Notebooks/**/*-Python.ipynb",
+    "scripts/notebook_tools/check_twin_parity_talk.py",
+    "scripts/notebook_tools/tests/test_check_twin_parity_talk.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE51": [
