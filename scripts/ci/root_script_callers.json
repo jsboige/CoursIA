@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_revision": "eb2685da684f3b609f8c20e2e7e70c481bc66e17",
+  "source_revision": "3dcb52d3da0f36fd0bc88eaf2be6178c09477f95",
   "tracked_root_python_scripts": 49,
   "limitations": [
     "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
@@ -9,8 +9,8 @@
     "Les exemples sont plafonnés par script ; les comptes couvrent toute l'analyse."
   ],
   "summary": {
-    "invocation-candidate": 34,
-    "reference-only": 15
+    "invocation-candidate": 33,
+    "reference-only": 16
   },
   "scripts": [
     {
@@ -2756,74 +2756,53 @@
       "static_status": "reference-only"
     },
     {
-      "path": "scripts/series_progress_manager.py",
-      "reference_count": 11,
-      "invocation_candidate_count": 5,
+      "path": "scripts/scan_student_forks.py",
+      "reference_count": 5,
+      "invocation_candidate_count": 0,
       "surfaces": {
         "documentation": 1,
-        "python-source": 9,
+        "python-source": 3,
         "test": 1
       },
       "examples": [
         {
           "source": "docs/reference/scripts-reference.md",
-          "line": 398,
+          "line": 397,
           "match": "explicit-root-path",
           "surface": "documentation",
           "invocation_shaped": false
         },
         {
-          "source": "scripts/series_progress_manager.py",
-          "line": 6,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/series_progress_manager.py",
-          "line": 7,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/series_progress_manager.py",
-          "line": 8,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/series_progress_manager.py",
-          "line": 9,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/series_progress_manager.py",
+          "source": "scripts/scan_student_forks.py",
           "line": 10,
-          "match": "explicit-root-path",
-          "surface": "python-source",
-          "invocation_shaped": true
-        },
-        {
-          "source": "scripts/series_progress_manager.py",
-          "line": 200,
           "match": "basename-only",
           "surface": "python-source",
           "invocation_shaped": false
         },
         {
-          "source": "scripts/series_progress_manager.py",
-          "line": 205,
+          "source": "scripts/scan_student_forks.py",
+          "line": 13,
           "match": "basename-only",
           "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/scan_student_forks.py",
+          "line": 16,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_scan_student_forks.py",
+          "line": 1,
+          "match": "explicit-root-path",
+          "surface": "test",
           "invocation_shaped": false
         }
       ],
-      "examples_truncated": true,
-      "static_status": "invocation-candidate"
+      "examples_truncated": false,
+      "static_status": "reference-only"
     },
     {
       "path": "scripts/setup_hooks.py",
