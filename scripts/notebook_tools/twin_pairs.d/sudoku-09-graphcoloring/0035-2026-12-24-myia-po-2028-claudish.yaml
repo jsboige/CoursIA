@@ -1,0 +1,17 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: f337b4dda7ca9d6aacf81414a39c7bb4c15b4248
+csharp_sha: 0e98826b5316b50b32b83f4ad7170431a7b773a5
+content_python_sha: 2fca60d95d53ae27b56688525324c6777575daf35bc4788a3615c2f19382fc48
+content_csharp_sha: 3103dbf3478e02a3cc0dcf7884e8f764a016cbc8103d22c32f2ef606795d9e06
+rust_sha: f62e63d9ef5531dc2e63f2c3c0b73a5998e9dddf
+content_rust_sha: c59eab0021ba273562f4aadc66f9dca6cd6f35e9cb73c746d0a7e380a1dcea55
+reason: '#27130 : côté Rust seul, ajout d''une section sur les emprunts et l''état
+  partagé (cache de colorations Arc<Mutex<HashMap>> à couleurs renumérotées, un fil
+  par grille sur les grilles de la section 3, cellule autonome), carnet réexécuté
+  en entier. Python et C# non modifiés ; leurs sections MRV et benchmark relues :
+  la notion vient du vérificateur d''emprunts, rien à porter, et les comptes de référence
+  (81 sommets, 810 arêtes, 37 nœuds MRV sur la grille facile) restent conformes. Les
+  sorties antérieures du carnet Rust sont inchangées hors durées ; les durées citées
+  dans la lecture du benchmark suivent les sorties commitées.'
+audit_kind: manual

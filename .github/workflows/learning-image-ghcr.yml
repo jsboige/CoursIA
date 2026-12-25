@@ -31,6 +31,7 @@ on:
       - 'docker-configurations/notebook-runner/requirements-learning.lock.txt'
       - 'docker-configurations/notebook-runner/witness/**'
       - '.github/workflows/learning-image-ghcr.yml'
+      - 'scripts/ci/check_learning_image_size.py'
       # Manifeste du pli 1.1 : le chemin est celui de la branche #27544 ;
       # sur main, il ne declenche rien tant que #27572 n'est pas fusionne.
       - 'docs/curriculum/manifeste-dependances.json'
@@ -43,6 +44,7 @@ on:
       - 'docker-configurations/notebook-runner/requirements-learning.lock.txt'
       - 'docker-configurations/notebook-runner/witness/**'
       - '.github/workflows/learning-image-ghcr.yml'
+      - 'scripts/ci/check_learning_image_size.py'
   workflow_dispatch:
     inputs:
       pousser:
@@ -189,6 +191,27 @@ jobs:
           echo "duree_s=${duree}" >> "$GITHUB_OUTPUT"
 
 
+      - name: Plafond de taille de l'image (#27547)
+        # Une image trop grosse ne se voit qu'a l'ouverture d'un Codespace :
+        # la plate-forme echoue a l'extraction d'une couche (« no space left
+        # on device ») et ouvre un conteneur de RECOVERY vide -- ni Jupyter,
+        # ni noyau, ni .NET -- que l'apprenant voit comme « Available »
+        # (mesure du 2026-12-24 dans un Codespace reel).
+        #
+        # Le plafond est DECLARE dans
+        # `docker-configurations/notebook-runner/learning_image_policy.json`
+        # (section `taille`, avec motif et source) : cet organe compare la
+        # taille decompressee de l'image construite au plafond, et echoue
+        # au-dessus en disant quoi faire.
+        run: |
+          set -uo pipefail
+          if python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:smoke"; then
+            :
+          else
+            echo "::error::l'image d'apprentissage depasse le plafond declare (learning_image_policy.json, section taille)"
+            exit 1
+          fi
+
       - name: Relever temps et taille
         if: always()
         run: |
@@ -198,8 +221,16 @@ jobs:
             echo
             echo "- evenement : ${{ github.event_name }}"
             if docker image inspect "${{ env.IMAGE }}:smoke" >/dev/null 2>&1; then
-              taille="$(docker image inspect '${{ env.IMAGE }}:smoke' --format '{{.Size}}')"
-              echo "- taille : ${taille} octets ($(( taille / 1024 / 1024 / 1024 )) Gio)"
+              # Grandeur utile = donnees de couches DECOMPRESSEES (celle qui
+              # sature le disque d'un Codespace a l'extraction), mesuree par
+              # l'organe sur l'export. `.Size` est aussi affiche : sous le
+              # stockeur containerd, c'est la somme des blobs COMPRESSES
+              # (mesure du 2026-12-24 : 3,90 Gio contre 11,38 Gio extraits).
+              taille_inspect="$(docker image inspect '${{ env.IMAGE }}:smoke' --format '{{.Size}}')"
+              echo "- .Size (depend du driver de stockage) : ${taille_inspect} octets"
+              python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:smoke" --mesure-seule || true
+              plafond="$(python3 -c "import json;print(json.load(open('docker-configurations/notebook-runner/learning_image_policy.json'))['taille']['plafond_octets'])")"
+              echo "- plafond declare : ${plafond} octets ($(( plafond / 1024 / 1024 / 1024 )) Gio)"
             fi
             echo "- publication : job `publier` (absent sur evenement pull_request)"
             if [ -n "${{ steps.demarrage.outputs.duree_s }}" ]; then
@@ -264,6 +295,21 @@ jobs:
             ${{ env.IMAGE }}:${{ steps.tags.outputs.sha_tag }}
           cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache
           cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache,mode=max
+
+      - name: Plafond de taille sur l'image publiee (#27547)
+        # Le job `construire-temoins` mesure l'image de sa propre construction,
+        # SANS cache de registre. Celui-ci construit avec `cache-from` : la
+        # taille peut differer. On mesure donc AUSSI l'image publiee, apres
+        # l'avoir tiree -- c'est celle qu'un Codespace extraira.
+        run: |
+          set -uo pipefail
+          docker pull "${{ env.IMAGE }}:latest"
+          if python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:latest"; then
+            :
+          else
+            echo "::error::l'image PUBLIEE depasse le plafond declare (learning_image_policy.json, section taille)"
+            exit 1
+          fi
 
       - name: Relever la publication
         if: always()

@@ -1,9 +1,21 @@
-//! Premières règles d'inférence Sudoku, sans recherche.
+//! Règles d'inférence Sudoku, sans recherche.
 //!
 //! Ce module couvre les singles, les tuples nus et cachés jusqu'à quatre valeurs,
-//! le pointing pair, le locked claiming, le X-Wing, le Swordfish, le Jellyfish,
-//! le X-Wing à ailerons et le Swordfish à ailerons.
-//! Les autres règles, le rejeu de trace et l'oracle de solution unique restent à implémenter.
+//! le pointing pair, le locked claiming et les poissons (X-Wing, Swordfish,
+//! Jellyfish, avec ou sans ailerons). Les motifs à liens forts et les ailes sont
+//! dans `motifs`, les chaînes et coloriages dans `chaines`, les ensembles presque
+//! verrouillés (ALS-XZ) dans `als`, les règles d'unicité dans `unicite`. La vérification contre la solution unique et le rejeu strict
+//! d'une trace sont dans `verification`.
+
+mod als;
+mod chaines;
+mod motifs;
+mod unicite;
+mod verification;
+
+pub use verification::{
+    replay_trace, solve_oracle, verify_trace, Oracle, ReplayError, StepVerdict, Trace, TraceVerdict,
+};
 
 const ALL: u16 = 0x03fe;
 
@@ -26,6 +38,8 @@ pub struct Step {
 pub struct State {
     pub grid: [[u8; 9]; 9],
     pub candidates: [[u16; 9]; 9],
+    /// Cases qui étaient des indices de la grille d'origine.
+    pub givens: [[bool; 9]; 9],
 }
 
 impl State {
@@ -59,7 +73,12 @@ impl State {
                 }
             }
         }
-        Ok(Self { grid, candidates })
+        let givens = grid.map(|row| row.map(|value| value != 0));
+        Ok(Self {
+            grid,
+            candidates,
+            givens,
+        })
     }
 
     /// Première case à candidat unique dans l'ordre ligne-colonne.
@@ -787,7 +806,7 @@ impl State {
     }
 }
 
-fn peers(r: usize, c: usize, pr: usize, pc: usize) -> bool {
+const fn peers(r: usize, c: usize, pr: usize, pc: usize) -> bool {
     (r != pr || c != pc) && (r == pr || c == pc || (r / 3 == pr / 3 && c / 3 == pc / 3))
 }
 
@@ -801,3 +820,187 @@ fn unit_cell(unit: usize, i: usize) -> (usize, usize) {
         }
     }
 }
+
+// Ensembles de cases : un bit par case `9 * ligne + colonne`. L'ordre croissant
+// des bits est l'ordre ligne-colonne.
+
+/// Cases vues par chaque case.
+const PEERS: [u128; 81] = {
+    let mut table = [0u128; 81];
+    let mut cell = 0;
+    while cell < 81 {
+        let mut other = 0;
+        while other < 81 {
+            if peers(cell / 9, cell % 9, other / 9, other % 9) {
+                table[cell] |= 1 << other;
+            }
+            other += 1;
+        }
+        cell += 1;
+    }
+    table
+};
+
+/// Les 27 unités : lignes (0 à 8), colonnes (9 à 17), blocs (18 à 26).
+const UNITS: [u128; 27] = {
+    let mut table = [0u128; 27];
+    let mut cell = 0;
+    while cell < 81 {
+        let (r, c) = (cell / 9, cell % 9);
+        table[r] |= 1 << cell;
+        table[9 + c] |= 1 << cell;
+        table[18 + 3 * (r / 3) + c / 3] |= 1 << cell;
+        cell += 1;
+    }
+    table
+};
+
+/// Cases d'un ensemble, en ordre croissant.
+fn cells(mut set: u128) -> impl Iterator<Item = usize> {
+    std::iter::from_fn(move || {
+        (set != 0).then(|| {
+            let cell = set.trailing_zeros() as usize;
+            set &= set - 1;
+            cell
+        })
+    })
+}
+
+/// Chiffres d'un masque de candidats, en ordre croissant.
+fn digits(mask: u16) -> impl Iterator<Item = u8> {
+    (1..=9u8).filter(move |&value| mask >> value & 1 != 0)
+}
+
+fn fmt_cells(list: impl IntoIterator<Item = usize>) -> String {
+    list.into_iter()
+        .map(|cell| format!("({},{})", cell / 9, cell % 9))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn same_line(a: usize, b: usize) -> bool {
+    a / 9 == b / 9 || a % 9 == b % 9
+}
+
+fn same_block(a: usize, b: usize) -> bool {
+    a / 27 == b / 27 && a % 9 / 3 == b % 9 / 3
+}
+
+impl State {
+    fn value(&self, cell: usize) -> u8 {
+        self.grid[cell / 9][cell % 9]
+    }
+
+    fn mask(&self, cell: usize) -> u16 {
+        self.candidates[cell / 9][cell % 9]
+    }
+
+    /// Cases vides dont le masque de candidats satisfait `keep`.
+    fn empty_where(&self, keep: impl Fn(u16) -> bool) -> u128 {
+        (0..81)
+            .filter(|&cell| self.value(cell) == 0 && keep(self.mask(cell)))
+            .fold(0, |set, cell| set | 1 << cell)
+    }
+
+    /// Cases vides qui portent `value` en candidat.
+    fn holding(&self, value: u8) -> u128 {
+        self.empty_where(|mask| mask >> value & 1 != 0)
+    }
+
+    /// Retire les chiffres de `values` des cases vides de `targets`, en ordre
+    /// ligne-colonne puis chiffre ; `None`, sans rien toucher, si rien ne tombe.
+    fn elim_step(
+        &mut self,
+        rule: &'static str,
+        targets: u128,
+        values: u16,
+        premises: impl FnOnce() -> String,
+    ) -> Option<Step> {
+        let mut eliminations = Vec::new();
+        for cell in cells(targets) {
+            if self.value(cell) != 0 {
+                continue;
+            }
+            for value in digits(values & self.mask(cell)) {
+                eliminations.push((cell / 9, cell % 9, value));
+            }
+            self.candidates[cell / 9][cell % 9] &= !values;
+        }
+        (!eliminations.is_empty()).then(|| Step {
+            index: 0,
+            rule,
+            premises: premises(),
+            placements: Vec::new(),
+            eliminations,
+            grid_after: self
+                .grid
+                .iter()
+                .flatten()
+                .map(|v| char::from(b'0' + *v))
+                .collect(),
+        })
+    }
+
+    /// Applique la première règle de `RULE_ORDER` qui conclut.
+    pub fn next_step(&mut self) -> Option<Step> {
+        RULE_ORDER.iter().find_map(|(_, rule)| rule(self))
+    }
+
+    /// Enchaîne les règles, en repartant à chaque pas de la plus simple, jusqu'à
+    /// la grille pleine ou au blocage. Aucune recherche.
+    ///
+    /// Dans un pas `naked_pair` ou `swordfish`, l'ordre des éliminations peut
+    /// différer de la référence Python, qui y itère un `set` ; les cases et les
+    /// valeurs éliminées sont les mêmes.
+    pub fn solve(&mut self) -> Vec<Step> {
+        let mut steps = Vec::new();
+        while self.grid.iter().flatten().any(|&v| v == 0) && steps.len() < 10_000 {
+            let Some(mut step) = self.next_step() else {
+                break;
+            };
+            step.index = steps.len();
+            steps.push(step);
+        }
+        steps
+    }
+}
+
+/// Une règle : un pas appliqué à l'état, ou `None`.
+pub type Rule = fn(&mut State) -> Option<Step>;
+
+/// Les règles dans l'ordre de balayage de la référence Python.
+pub const RULE_ORDER: [(&str, Rule); 33] = [
+    ("naked_single", State::naked_single),
+    ("hidden_single", State::hidden_single),
+    ("naked_pair", State::naked_pair),
+    ("naked_triple", State::naked_triple),
+    ("naked_quad", State::naked_quad),
+    ("hidden_pair", State::hidden_pair),
+    ("hidden_triple", State::hidden_triple),
+    ("hidden_quad", State::hidden_quad),
+    ("pointing_pair", State::pointing_pair),
+    ("locked_claiming", State::locked_claiming),
+    ("x_wing", State::x_wing),
+    ("swordfish", State::swordfish),
+    ("jellyfish", State::jellyfish),
+    ("finned_x_wing", State::finned_x_wing),
+    ("finned_swordfish", State::finned_swordfish),
+    ("skyscraper", State::skyscraper),
+    ("two_string_kite", State::two_string_kite),
+    ("empty_rectangle", State::empty_rectangle),
+    ("xy_wing", State::xy_wing),
+    ("xyz_wing", State::xyz_wing),
+    ("remote_pairs", State::remote_pairs),
+    ("xy_chain", State::xy_chain),
+    ("x_chain", State::x_chain),
+    ("simple_coloring", State::simple_coloring),
+    ("w_wing", State::w_wing),
+    ("unique_rectangle", State::unique_rectangle),
+    ("hidden_rectangle", State::hidden_rectangle),
+    ("avoidable_rectangle", State::avoidable_rectangle),
+    ("bug_plus_one", State::bug_plus_one),
+    ("xor_coloring", State::xor_coloring),
+    ("aic", State::aic),
+    ("als_xz", State::als_xz),
+    ("sue_de_coq", State::sue_de_coq),
+];

@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Planners
-pedagogical_count: 31
-breakdown: Planners=31
-maturity: BETA=31
+pedagogical_count: 33
+breakdown: Planners=33
+maturity: BETA=33
 -->
 
 La planification automatique répond à une question différente de celle de l'apprentissage : non pas « que prédire ? » mais « **que faire ?** ». À partir d'un modèle du monde — un état initial, des actions avec leurs préconditions et leurs effets, un but — un planificateur cherche une suite d'actions qui mène au but. C'est une technologie éprouvée : elle pilote des robots, ordonnance la logistique et a dirigé des engins spatiaux autonomes.
@@ -119,7 +119,7 @@ Ouvrir les carnets depuis un clone du dépôt : ils lisent `fast_downward_backen
 - **Python 3.9+** : `pip install -r requirements.txt` installe `unified-planning`, `up-fast-downward`, `up-pyperplan`, `up-aries`, OR-Tools, NetworkX, Matplotlib, NumPy et PyTorch.
 - **Fast Downward** : le paquet `up-fast-downward` embarque un moteur compilé, sans Docker. Le conteneur `jsboige/coursia-fast-downward` sur le port 8200 reste une option, et les carnets le préfèrent quand il répond. Le module `fast_downward_backend.py` choisit entre service et plugin, et sa première ligne de sortie nomme le moteur retenu.
 - **Vérification** : `python -c "import unified_planning, up_fast_downward; from ortools.sat.python import cp_model; print('OK')"`.
-- **Modèle de langage** : les carnets 10 et 10b interrogent un service externe et demandent une clé d'API dans l'environnement. Sans clé, les cellules d'appel échouent proprement : la lecture du raisonnement reste possible, l'exécution des appels non.
+- **Modèle de langage** : les carnets 10 et 10b interrogent un service externe et demandent une clé d'API dans l'environnement (pour le 10b, `CLAUDISH_PROXY_KEY`, du hub de modèles auto-hébergés du cours). Sans clé, les cellules d'appel échouent proprement : la lecture du raisonnement reste possible, l'exécution des appels non.
 - **Lean** : le palier 5b demande un noyau Lean 4 sous WSL et le lake [`planning_lean`](planning_lean/README.md) construit avec sa toolchain.
 - **.NET 9 Interactive** (jumeaux C#) : les tranches from-scratch s'exécutent seules ; les tranches moteur tirent des paquets NuGet — `QuikGraph` pour le jumeau 3, `Google.OrTools` pour 7 et 8, `pythonnet` pour 9 et 11, qui demandent en plus un Python avec `unified-planning` (et `up-aries` pour 9, `up-pyperplan` et `up-fast-downward` pour 11). Le jumeau 13 lit `FastDownwardBackend.cs` et appelle Fast Downward par le pilote de `up-fast-downward` ou par le service du port 8200 ; le jumeau 5c n'a besoin que de la bibliothèque standard.
 - **Rust** (jumeau 5c) : le noyau evcxr, installé comme le décrit [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.

@@ -31,11 +31,11 @@ différentes lignes de conspirer, rendant la concentration applicable.
 
 ## Conjectures = `Prop` nommées
 
-Les énoncés ouverts (Beck–Fiala `O(√k)` ci-dessous, Komlós `O(1)` et formes
-Bansal–Jiang dans `Discrepancy.Komlos`) sont des `def ... : Prop` **sans
-preuve** — jamais des théorèmes tronqués par `sorry`. Le lake ne contient
-aucun `sorry` (convention anti-régression D du dépôt) ; l'état des preuves
-vit dans `FORMAL_STATUS.md`.
+Les énoncés cibles (Beck–Fiala `O(√k)` ci-dessous, Komlós `O(1)` et formes
+Bansal–Jiang dans `Discrepancy.Komlos`) sont des `def ... : Prop` ; leurs
+preuves, quand elles existent, sont des théorèmes séparés — jamais des
+théorèmes tronqués par `sorry`. Le lake ne contient aucun `sorry` (convention
+anti-régression D du dépôt) ; l'état des preuves vit dans `FORMAL_STATUS.md`.
 -/
 
 namespace Discrepancy
@@ -84,7 +84,7 @@ theorem degree_le_card {α : Type*} [DecidableEq α] (F : Finset (Finset α)) (x
   simp only [degree]
   exact Finset.card_filter_le _ _
 
-/-! ## Conjectures et cible (énoncés, sans preuve) -/
+/-! ## Conjectures et cible (énoncés ; les preuves vivent dans d'autres modules) -/
 
 /-- **Conjecture de Beck–Fiala (1981)** : il existe une constante universelle
 `C` telle que toute famille de parties de `Fin n` de degré au plus `k` admet
@@ -96,11 +96,12 @@ résolvent en régime grand degré `k ≥ (log n)²` — voir
 (Guo–Fang–Lu, 10/09/2026) annonce la résolution : borne universelle
 `3√(2πt)`, soit la dépendance en `√t` prédite par la conjecture.
 
-Ce preprint n'est **pas encore revu par les pairs** et la preuve est
-existentielle (aucune implémentation revendiquée). L'énoncé ci-dessus reste
-donc un `Prop` nommé : aucune preuve formelle n'est engagée ici. Prendre garde
-à ne pas citer la borne `√(32π)` — qui circule, mais n'est pas celle du
-papier, `3√(2π) ≈ 7,52`. -/
+**Démontrée** dans ce lake : `Discrepancy.Komlos.beckFialaConjecture_holds`
+(témoin `C = 72`, aucune hypothèse de régularité), par la voie de
+Karingula–Lovett (arXiv:2609.20979). La constante du preprint
+arXiv:2609.11189, encore non revu par les pairs, n'est pas formalisée ;
+prendre garde à ne pas citer la borne `√(32π)` — qui circule, mais n'est pas
+celle du papier, `3√(2π) ≈ 7,52`. -/
 def BeckFialaConjecture : Prop :=
   ∃ C : ℕ, ∀ (n k : ℕ) (F : Finset (Finset (Fin n))) (_hk : maxDegree F ≤ k),
     ∃ c : Fin n → ℤ, IsColoring c ∧ discrepancy F c ≤ C * Nat.sqrt k

@@ -75,7 +75,7 @@ import time
 from pathlib import Path
 
 # --- chemins Track2 (ConversationRunner C1b, AdkOrchestrator C4, runtime) ----
-TRACK2 = Path(__file__).resolve().parents[3] / "ML" / "DataScienceWithAgents" / "07-Orchestration-d-Agents"
+TRACK2 = Path(__file__).resolve().parents[3] / "ML" / "OrchestrationAgents"
 sys.path.insert(0, str(TRACK2))
 sys.path.insert(0, str(TRACK2 / "utils"))
 
@@ -157,7 +157,7 @@ def lancer_anvil():
     import web3
     ip_resultat = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-lc", "hostname -I"],
-        capture_output=True, check=True, text=True, encoding="utf-8",
+        capture_output=True, check=True, text=True, encoding="utf-8", errors="replace",
     )
     wsl_ip = ip_resultat.stdout.split()[0]
     subprocess.run(["wsl", "-d", "Ubuntu", "--", "sh", "-c",

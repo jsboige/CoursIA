@@ -1,0 +1,9 @@
+bibliotheque: cma
+cote: python
+cibles:
+  - type: réécriture
+    description: Stratégie d'évolution à matrice de covariance, écrite dans la cellule.
+    amorce: 'struct Es { m: [f64; 2], c: [[f64; 2]; 2], sigma: f64, rng: StdRng }'
+    preuve: docs/reference/rust-ecosystem-amorces.md#covariance
+    source: docs/reference/rust-ecosystem-map.md
+note: '`cmaes` 0.2.2 n''est pas retenue.'

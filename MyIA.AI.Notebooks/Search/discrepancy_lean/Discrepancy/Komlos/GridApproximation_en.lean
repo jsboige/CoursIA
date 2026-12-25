@@ -15,7 +15,8 @@ is explicit. The license text is in `LICENSE-Apache-2.0.txt` at the lake root.
 
 A hypothetical uniform bound on all grids with a common denominator transfers
 to real matrices without loss in the constant. This result does not itself
-provide the grid bound: the Komlós proof remains open at this stage.
+provide the grid bound: it is established, with the constant `36`, by
+`exists_signs_abs_sum_le_thirtySix_mul` in `Discrepancy/Komlos/Main_en.lean`.
 -/
 
 namespace Discrepancy.Komlos_en

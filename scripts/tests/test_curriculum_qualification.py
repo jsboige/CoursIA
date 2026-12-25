@@ -86,6 +86,7 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',

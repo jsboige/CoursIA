@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -382,6 +382,8 @@ La correction sépare les deux rôles que le même fichier portait. Le dossier `
 
 Témoin : `scripts/tests/test_whisper_webui_configs_readonly.py` rejoue le routage des montages dans un bac à sable et y applique l'écriture de l'amont. Sur l'arbre d'avant la correction, l'écriture atteint le fichier du dépôt (7 tests en échec, dont « l'écriture de l'amont a atteint le fichier du dépôt ») ; sur l'arbre d'après, elle atterrit dans le volume et le fichier du dépôt reste intact (9 tests passés). Le même fichier exécute aussi `entrypoint.sh` sur des dossiers temporaires pour vérifier cette remise à la valeur versionnée.
 
+**Relevé du 2026-12-24, après re-création de `whisper-webui` et nettoyage du `.env` de `comfyui-qwen`** (banc `myia-po-2023`, lane `myia-po-2023:CoursIA-2`, geste #28423) : le conteneur `whisper-webui` a été recréé depuis son compose fusionné (`docker compose up -d --force-recreate` dans `docker-configurations/services/whisper-webui` du clone `CoursIA`, coupure annoncée avant) ; il porte désormais `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `CUDA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-1}` et `NVIDIA_VISIBLE_DEVICES=${GPU_PCI_INDEX:-1}`, et le témoin pris dans le conteneur re-créé (créé 2026-12-24T06:26:27Z, `healthy`) rend `1 ['NVIDIA GeForce RTX 3090']` — la carte cible, désormais par un masque juste et non par l'inversion d'ordre. L'écart n° 3 du relevé du 12/12 est donc **clos**. Même cycle, les trois clés legacy `GPU_DEVICE_ID=0`, `CUDA_VISIBLE_DEVICES=0`, `NVIDIA_VISIBLE_DEVICES=0` ont été retirées du `.env` vivant de `comfyui-qwen` (le compose ne les lit plus depuis #28448) ; il ne reste que `GPU_PCI_INDEX=1`. L'écart n° 2 du relevé du 12/12 est donc **clos** aussi. Les autres services ne sont pas re-mesurés ce jour-là : leurs lignes restent celles du relevé du 12/12.
+
 **Le témoin doit mesurer l'organe qui choisit la carte, pas seulement le masque.** Sur `comfyui-video`, `torch` rendait bien `RTX 3090` alors que le serveur venait de démarrer sur la 3080 Ti : `ComfyUI/main.py` recopie la valeur de `--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en **remplaçant** le masque du conteneur, avant tout import de `torch`. L'argument attendu est donc l'identifiant `nvidia-smi` — pas une position dans le masque visible. La ligne qui tranche est celle du serveur (`Total VRAM` : `16384 MB` = 3080 Ti, `24576 MB` = 3090). L'entrypoint du service passe désormais cet identifiant tel quel et refuse de démarrer si le masque ne contient pas la carte visée ; le 28/11, avant ce correctif, le banc portait la surcharge `COMFYUI_EXTRA_ARGS="--cuda-device 1"` dans son `.env` local (argparse retient la dernière occurrence).
 
 **Deux faux échecs de santé, même classe.** `comfyui-qwen` (sain à 13:17:54Z, créé à 13:09:03Z, soit près de 9 min pour un budget de 180 s + 5 × 30 s) et `comfyui-video` (sain à 13:32:45Z, créé à 13:24:54Z, près de 8 min pour 300 s + 5 × 30 s) dépassent tous deux `start_period` + `retries` : la sonde les déclare `unhealthy` alors que le serveur ouvre son port peu après, et ils repassent au vert sans intervention. Un `up -d --wait` sur une dépendance `service_healthy` rend donc un échec alors que le service guérit seul ; relancer `up -d` **sans** `--force-recreate` démarre le sidecar idle-monitor resté en attente.
@@ -524,6 +526,43 @@ wake chosen over reverse-proxy / always-on / native-sleep).
 - `tts-zonos3` — aucun sommeil dans le runtime (ggml) : le modèle reste résident tant que le conteneur tourne. Pas de sidecar `service_idle_monitor.py` non plus : son activité se lit au seul corps de la réponse de santé (`check_service_activity`), qui est constant ici (`{"status":"ok"}`), donc il arrêterait le conteneur au milieu d'une synthèse. Arrêt à la main (`docker compose stop`), démarrage à la demande par l'appelant (`service_wake.ensure_service_up`). Détail : [`docker-configurations/services/tts-zonos3/README.md`](../../docker-configurations/services/tts-zonos3/README.md).
 
 **Routage par la passerelle `tts-multi`** : le service est aussi joignable sous la route `/zonos3/*` de la passerelle TTS (port 8196). La passerelle joint `host.docker.internal:1919` — le port publié sur la boucle locale de l'hôte — et non le réseau `zonos3-network` du service : y faire adhérer le service lierait sa résurrection au projet compose `tts-multi`, ce qui ne va pas avec un service `restart: "no"` démarré à la demande. La route présente le jeton `ZONOS3_ACCESS_TOKEN` à la place de la clé de la passerelle (le serveur rend `403` sur toute route dès que ce jeton est armé) et rend au client l'en-tête `X-Seed`, qui porte la graine réellement utilisée. Mesuré depuis le conteneur de la passerelle (2026-11-30) : `GET /v2/health` → 200, `GET /v2/speakers` → 27 voix. Détail : [`docker-configurations/services/tts-multi/README.md`](../../docker-configurations/services/tts-multi/README.md).
+
+## vLLM de la flotte : un seul moteur de raisonnement, quatre noms
+
+Depuis le 21/12/2026, tous les noms d'alias vLLM de la flotte désignent le même
+moteur de raisonnement, **Muse Glimmer 1.5 30B** (mesuré sur `GET /v1/models`
+le 24/12/2026, 12:57Z : `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b` et
+`muse-glimmer-15-30b` rendent tous un contexte de 262 144 ; le champ `root` de
+`/v1/models` porte le nom du dépôt réellement servi). La réponse de l'API
+reprend le nom demandé dans `model` : un nom dans la prose n'identifie donc
+plus le moteur. Conséquence pour les carnets : ne pas présenter un alias
+(`swift-1.5-27b`, `qwen3.6-35b-a3b`…) comme le modèle servi, et ne pas
+attribuer un résultat à un poids que le catalogue n'a pas prouvé (issue
+#34457, T1 : les carnets ré-exécutés depuis le 21/12 sont re-lus à ce titre ;
+les sorties antérieures au 21/12 restent correctes, ne pas les re-exécuter
+pour ce seul motif).
+
+Le moteur compte le raisonnement dans `max_tokens` : un petit budget renvoie
+`content` vide (`finish_reason: "length"`), ce qui ressemble à une panne et
+n'en est pas une. Mesuré le 24/12/2026, 12:56Z : 16 tokens (défaut ou
+`reasoning_effort: low`) → 16 produits, vide ; 64 par défaut → 64, vide ;
+64 avec `reasoning_effort: low` → 63, réponse ; 256 par défaut → 190,
+réponse ; 256 avec `reasoning_effort: low` → 63, réponse. `enable_thinking:
+false` n'a **aucun** effet ; `reasoning_effort: none` est refusé (HTTP 400) —
+les valeurs admises sont `low`, `medium`, `high`, `xhigh`.
+
+**Recette (T3, à appliquer à la prochaine ré-exécution qui touche un budget)** :
+
+```python
+extra_body={"chat_template_kwargs": {"reasoning_effort": "low"}}
+max_tokens >= 512  # même pour une réponse d'un mot
+```
+
+- Lever sur `content` vide (avec `finish_reason` et `max_tokens` dans le
+  message) : jamais de chaîne vide, jamais de trace de raisonnement rendue
+  comme réponse.
+- Signaler le moteur servi par le champ `root` de `/v1/models` (nom de dépôt
+  uniquement, pas d'adresse ni de clé).
 
 ## Configuration generale
 

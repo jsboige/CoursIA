@@ -206,9 +206,11 @@ def test_describe_renders_one_token_per_terminal() -> None:
 def test_executable_and_declared_subsets_are_disjoint() -> None:
     """Le noyau nomme ses manques : les deux ensembles ne se recoupent pas."""
     assert set(rk.EXECUTABLE_VOCABULARY).isdisjoint(rk.NON_EXECUTABLE)
-    assert len(rk.NON_EXECUTABLE) == 23
+    assert len(rk.NON_EXECUTABLE) == 29
     assert {"BUG_BIVALUES", "BUG_TWICE", "XOR_CANDIDATES",
-            "OPPOSITE_CONFLICTS", "AIC_PATH", "ENDPOINT_CONFLICTS"} <= rk.NON_EXECUTABLE
+            "OPPOSITE_CONFLICTS", "AIC_PATH", "ENDPOINT_CONFLICTS",
+            "ALS", "RESTRICTED_COMMON", "CORE", "SECTOR", "DISJOINT",
+            "COUNT_LOCKED"} <= rk.NON_EXECUTABLE
 
 
 def _load_language_module():

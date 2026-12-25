@@ -66,15 +66,24 @@ MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,cc7267b6,ma
 
 Le fil rouge du carnet repose sur deux textes : les fables de La Fontaine, en prose versifiée, et un registre juridico-technique dense. Toutes les analyses des sections 2 à 6 portent sur ces deux corpus, et jamais sur d'autres.
 ",,,,,,,,b50c9f3c50a3d391,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,b3278c27,markdown,fr,384c241104e1c5de,"## 2. Tokenisation en mots — ce que « un mot » veut dire
+MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,b3278c27,markdown,fr,93a668b631220271,"## 2. Tokenisation en mots — ce que « un mot » veut dire
+
+La cellule de code ci-dessous charge le modèle français `fr_core_news_sm`, qui s'installe une fois avec `python -m spacy download fr_core_news_sm`. Si Jupyter ne trouve pas le noyau `coursia-ml-training` inscrit dans ce carnet, choisissez votre noyau Python 3.
 
 Avant tout calcul, il faut trancher : « l'odeur » est-il **un** mot ou **deux** ? La tokenisation linguistique sépare l'élision (`l'` + `odeur`), isole la ponctuation, et distingue les formes fléchies (`chantait`, `chantiez`) comme des tokens distincts. C'est le premier écart avec le BPE — qui découpe *sous* le mot — et avec `str.split()`, qui ne découpe *qu'à l'espace*.
-",,,,,,,,384c241104e1c5de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,1305854e,code,fr,fc131d0a63949a42,"import spacy
+",,,,,,,,93a668b631220271,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,1305854e,code,fr,defc82bc041f92d8,"import spacy
 
-# Modele installe dans l'environnement (python -m spacy download fr_core_news_sm),
-# aucun telechargement au chargement. fr_core_news_sm : pipeline leger, CPU.
-nlp = spacy.load(""fr_core_news_sm"")
+# fr_core_news_sm : pipeline léger, sur CPU. Le modèle s'installe à part de spaCy.
+try:
+    nlp = spacy.load(""fr_core_news_sm"")
+except OSError as erreur:
+    raise RuntimeError(
+        ""Le modèle français de spaCy n'a pas pu être chargé. S'il n'est pas installé, ""
+        ""lancez dans l'environnement du carnet :\n""
+        ""    python -m spacy download fr_core_news_sm\n""
+        ""puis redémarrez le noyau.""
+    ) from erreur
 print(""Pipeline:"", nlp.pipe_names)
 
 DOCS = {nom: nlp(texte) for nom, texte in CORPUS.items()}
@@ -86,7 +95,7 @@ for nom, doc in DOCS.items():
     print(f""{nom}:"")
     print(f""  spaCy            : {len(toks):4d} tokens ({len(mots)} alphabétiques), {len(set(t.text.lower() for t in mots)):4d} types"")
     print(f""  str.split()      : {len(split):4d} tokens, {len(set(w.lower() for w in split)):4d} types"")
-    print(f""  écart tokens     : {len(toks) - len(split):+4d} (élisions + ponctuation)"")",,,,,,,,fc131d0a63949a42,,,,,,,,,,,,,,,
+    print(f""  écart tokens     : {len(toks) - len(split):+4d} (élisions + ponctuation)"")",,,,,,,,defc82bc041f92d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,lecttal-02,markdown,fr,45f631fafb7959d0,"### Lecture du résultat — le pipeline, puis les tokens qu'il produit
 
 La première ligne imprimée liste les composants chargés : `tok2vec` (représentations locales), `morphologizer` (POS + traits), `parser` (dépendances), `attribute_ruler` (règles d'exception), `lemmatizer`, `ner`. L'**ordre** n'est pas décoratif : en français, le lemmatiseur statique de spaCy a besoin du POS pour trancher — `témoignage` (NOUN) garde sa forme, `témoigne` (VERB) part vers l'infinitif. C'est une chaîne où chaque étage consomme la sortie du précédent, exactement l'inverse du BPE du notebook 04, qui ne sait rien du mot qu'il découpe. Retenez aussi ce que la liste ne contient pas : aucun composant de *génération* — ce pipeline **analyse**, il n'écrit pas.
@@ -360,18 +369,18 @@ MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,lecttal-10,
 
 
 L'échelle spaCy se lit comme un compromis coût/qualité mesurable : `sm` (léger, CPU, lemmes fiables, NER limité) → `md` → `trf` (transformer, précis, GPU souhaitable) — la section 7 a chiffré exactement ce que `sm` vaut et ne vaut pas. Trois directions naturelles depuis ce notebook : la **désambiguïsation lexicale** (le même `souris` verbe/nom se tranche par POS + contexte) ; le **GraphRAG**, dont les nœuds sont des lemmes et les arêtes des relations de dépendance — la section 8 en était l'embryon d'index ; et le pont vers le notebook 04 : BPE et TAL ne sont pas concurrents mais **étages complémentaires** — l'un encode tout sans rien comprendre, l'autre comprend peu mais transporte la structure. Les systèmes modernes vivent exactement à l'interface des deux.",,,,,,,,aa882eac5c264901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-00,markdown,fr,690a8d643386a87f,"# Modèles de langue n-grammes — la probabilité d'une phrase
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-00,markdown,fr,6937abc495b9c1da,"# Modèles de langue n-grammes — la probabilité d'une phrase
 
 Un n-gramme prédit chaque mot à partir de ses `n-1` prédécesseurs. Ce carnet estime les modèles NLTK **MLE**, **Laplace** et **Kneser-Ney interpolé**, puis mesure leur perplexité sur un test tenu à l'écart. Les probabilités sont agrégées en log-espace : un événement de probabilité nulle rend la perplexité infinie.
 
 **Version jumelle** : [C#](NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb).  
 **Objectifs** : estimer des n-grammes, gérer les frontières et les inconnus, interpréter la perplexité et générer des phrases.  
-**Prérequis** : Python, probabilités et NLTK avec `punkt_tab` français installé. **Durée** : 75 minutes.
+**Prérequis** : Python, probabilités et NLTK. La ressource `punkt_tab` de NLTK est téléchargée par le carnet si elle manque. Si Jupyter ne trouve pas le noyau `coursia-ml-training` inscrit dans ce carnet, choisissez votre noyau Python 3. **Durée** : 75 minutes.
 
 ## Comment lire ce notebook
 
 Chaque section entraîne un modèle, mesure les zéros et la perplexité sur le test, puis interprète les sorties. Le train contient 358 tokens NLTK ; le test en contient 70. En bigramme avec frontières, MLE a 43 zéros sur 76 événements, Laplace a une perplexité de 109,021 sans zéro, et Kneser-Ney possède 15 zéros et une perplexité infinie. Ces nombres dépendent du corpus et des conventions de vocabulaire et de padding.
-",,,,,,,,690a8d643386a87f,,,,,,,,,,,,,,,
+",,,,,,,,6937abc495b9c1da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-01,markdown,fr,338acb0d21bbecbe,"## 1. Corpus fil rouge -- un seul texte, deux partitions
 ",,,,,,,,338acb0d21bbecbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-02,markdown,fr,5bd5c31819b41fc5,"Le corpus synthétique d'extraits de fables est séparé en entraînement et test : **299 et 64 mots séparés par des espaces**. La tokenisation NLTK, qui sépare aussi la ponctuation, donnera d'autres comptes. Ce petit banc sert à examiner les effets des comptes nuls, non à classer les modèles en général.
@@ -423,8 +432,8 @@ Deux propriétés de ce découpage comptent pour la suite. D'abord le déséquil
 ",,,,,,,,7d25d73469fcd46c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-05,markdown,fr,ef26e49c33d8f4f0,"## 2. Tokenisation en mots et padding
 ",,,,,,,,ef26e49c33d8f4f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-06,markdown,fr,ac31b0a4640fc0f0,"La casse et la ponctuation sont conservées. Pour un ordre `n`, le pipeline ajoute `n-1` symboles de début et de fin à chaque phrase ; les évaluations utilisent explicitement le même padding. La ressource `punkt_tab` française doit être préinstallée et accessible à NLTK (par exemple via `NLTK_DATA`) ; aucun téléchargement n'est effectué dans ce carnet.",,,,,,,,ac31b0a4640fc0f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-07,code,fr,586163c0d71301ab,"import nltk
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-06,markdown,fr,fea64b36304b78c1,"La casse et la ponctuation sont conservées. Pour un ordre `n`, le pipeline ajoute `n-1` symboles de début et de fin à chaque phrase ; les évaluations utilisent explicitement le même padding. La cellule suivante a besoin de la ressource `punkt_tab` de NLTK. Elle la cherche dans les dossiers de données de NLTK, dont celui que désigne la variable `NLTK_DATA`, et la télécharge si elle manque. Si le téléchargement échoue, elle s'arrête et donne la commande à lancer.",,,,,,,,fea64b36304b78c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-07,code,fr,fcb0d9cf68cccc2f,"import nltk
 from nltk.lm.preprocessing import padded_everygram_pipeline, pad_sequence
 from nltk.tokenize import word_tokenize
 from nltk.util import ngrams
@@ -432,7 +441,18 @@ from nltk.lm import MLE, Laplace, KneserNeyInterpolated
 from collections import Counter
 import math
 
-nltk.data.find(""tokenizers/punkt_tab/french/"")
+# Ressource NLTK : on vérifie sa présence, on ne la télécharge que si elle manque.
+try:
+    nltk.data.find(""tokenizers/punkt_tab/french/"")
+except LookupError:
+    if not nltk.download(""punkt_tab"", quiet=True):
+        raise RuntimeError(
+            ""La ressource NLTK punkt_tab est absente et son téléchargement a échoué ""
+            ""(la cause est affichée ci-dessus). Avec un accès au réseau, lancez :\n""
+            ""    python -m nltk.downloader punkt_tab\n""
+            ""puis redémarrez le noyau.""
+        ) from None
+
 def tokeniser_phrases(texte):
     return [word_tokenize(s, language=""french"") for s in nltk.sent_tokenize(texte, language=""french"")]
 
@@ -441,7 +461,7 @@ sents_test = tokeniser_phrases(FABLES_TEST)
 print(f""NLTK {nltk.__version__} : train {len(sents_train)} phrases / {sum(map(len, sents_train))} tokens ; test {len(sents_test)} phrases / {sum(map(len, sents_test))} tokens"")
 for n in (1, 2, 3):
     data, _ = padded_everygram_pipeline(n, [sents_train[0]])
-    print(f""n={n}, premiers everygrams : {list(next(data))[:8]}"")",,,,,,,,586163c0d71301ab,,,,,,,,,,,,,,,
+    print(f""n={n}, premiers everygrams : {list(next(data))[:8]}"")",,,,,,,,fcb0d9cf68cccc2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-08,markdown,fr,8512ba7ca1f6aff0,"### Lecture du résultat
 
 NLTK compte **22 phrases / 358 tokens** au train et **6 / 70** au test, ponctuation incluse. Ces comptes diffèrent des 299/64 mots-espace. L'aperçu montre les frontières ajoutées selon l'ordre ; elles restent distinctes de `<UNK>` dans le vocabulaire du modèle.
@@ -500,14 +520,13 @@ for invalide in (-0.1, 1.1, math.nan):
     else:
         raise AssertionError(""probabilité invalide acceptée"")
 print(f""MLE unigramme : PP={pp_main}, zéros={zeros_uni}/{n_uni} ; test vide : non applicable"")",,,,,,,,69b694e74cc47ad0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-13,markdown,fr,bbed6887ce4906b1,"#### Que mesure la perplexité ?
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-13,markdown,fr,bfee596b90df25c2,"#### Que mesure la perplexité ?
 
 Elle est l'exponentielle de la moyenne des log-pertes sur **tous** les événements de test. Un seul zéro rend cette valeur infinie ; un test vide est non applicable. On ne retire pas les événements impossibles du dénominateur.
 
 Lorsque toutes les probabilités sont positives, la perplexité est la moyenne géométrique de leurs inverses. Elle s'interprète comme un nombre effectif de choix : un modèle uniforme sur `|V|` tokens donne une perplexité de `|V|` sur des événements de ce vocabulaire.
 
-La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [distillation de la partie 2 de « Compression is Intelligence »](../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).
-",,,,,,,,bbed6887ce4906b1,,,,,,,,,,,,,,,
+La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [partie 2 du README de la série Compression : l'entropie croisée comme coût d'un mauvais code](../SciencesCalcul/Informatique/Compression/README.md#partie-2-lentropie-croisée-comme-coût-dun-mauvais-code).",,,,,,,,bfee596b90df25c2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,cell-14,markdown,fr,37965741cfb0a281,"### Lecture du résultat
 
 L'oracle de comptage et NLTK concordent sur `corbeau` (2/358 ≈ 0,005587). Sur les **70** tokens de test, **15** ont une probabilité unigramme MLE nulle ; la perplexité standard est donc infinie. Une moyenne conditionnée aux seuls événements non nuls répondrait à une autre question.
@@ -3340,20 +3359,20 @@ MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb,fin-verif-n
 
 </details>
 ",,,,,,,,4a9f1a08de19ed52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-00,markdown,fr,deb7707f6e02ec60,"# Modèles de langue n-grammes — la probabilité d'une phrase
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-00,markdown,fr,a77671164fef2ab7,"# Modèles de langue n-grammes — la probabilité d'une phrase
 
 Un n-gramme prédit chaque mot à partir de ses `n-1` prédécesseurs. Ce carnet estime les modèles NLTK **MLE**, **Laplace** et **Kneser-Ney interpolé**, puis mesure leur perplexité sur un test tenu à l'écart. Les probabilités sont agrégées en log-espace : un événement de probabilité nulle rend la perplexité infinie.
 
 **Version jumelle** : [Python](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb).  
 **Objectifs** : estimer des n-grammes, gérer les frontières et les inconnus, interpréter la perplexité et générer des phrases.  
 **Prérequis** : C#, probabilités et NLTK avec `punkt_tab` français installé. **Durée** : 75 minutes.
-**Interopérabilité** : installer CPython avec NLTK et sa ressource `punkt_tab` française. Avant Jupyter, définir `PYTHONNET_PYDLL` vers la bibliothèque partagée et, si nécessaire, `PYTHONHOME`, `PYTHONPATH` et `NLTK_DATA`. Python.NET appelle les API NLTK pour la tokenisation et les modèles ; l’agrégation et les contrôles sont en C#. Aucun téléchargement n'est effectué.
+**Interopérabilité** : installer CPython avec NLTK et sa ressource `punkt_tab` française. Le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe NLTK, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Définir `NLTK_DATA` si les ressources ne sont pas dans un dossier habituel de NLTK. Python.NET appelle les API NLTK pour la tokenisation et les modèles ; l’agrégation et les contrôles sont en C#. Aucun téléchargement n'est effectué.
 
 
 ## Comment lire ce notebook
 
 Chaque section entraîne un modèle, mesure les zéros et la perplexité sur le test, puis interprète les sorties. Le train contient 360 tokens NLTK ; le test en contient 70. En bigramme avec frontières, MLE a 43 zéros sur 76 événements, Laplace a une perplexité de 110,077 sans zéro, et Kneser-Ney possède 15 zéros et une perplexité infinie. Ces nombres dépendent du corpus et des conventions de vocabulaire et de padding.
-",,,,,,,,deb7707f6e02ec60,,,,,,,,,,,,,,,
+",,,,,,,,a77671164fef2ab7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,nave667cade,markdown,fr,d927a08d6ecd1105,"**Navigation** : [<< Précédent — 01. TAL, du mot aux dépendances](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) | [Index de la série](README.md) | **02 (ce notebook)** | [Suivant — 03. HMM et Viterbi >>](03-HMM-Viterbi.ipynb)",,,,,,,,d927a08d6ecd1105,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-01,markdown,fr,338acb0d21bbecbe,"## 1. Corpus fil rouge -- un seul texte, deux partitions
 ",,,,,,,,338acb0d21bbecbe,,,,,,,,,,,,,,,
@@ -3361,8 +3380,9 @@ MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-02,mar
 
 Les deux partitions parlent des mêmes animaux — corbeau, renard, fourmi, cigale, loup, agneau, tortue, lièvre — mais le test les place dans des situations que le train n'a jamais décrites, et il introduit des mots neufs comme `bord`, `fontaine` ou `hiver`. Le vocabulaire se recoupe donc sans coïncider : c'est ce recoupement partiel qui rend le test informatif. Aucun de ces six extraits n'entre dans les comptes d'entraînement, et les exercices utilisent leurs propres corpus miniatures.
 ",,,,,,,,5bd5c31819b41fc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-03,code,fr,8a365f3b0ff81326,"// Environnement du carnet : Python.NET 3.1.0 épingle, formateur SVG brut et culture invariante pour les nombres.
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-03,code,fr,a0a9a235fe9fc760,"// Environnement du carnet : Python.NET 3.1.0 épingle, formateur SVG brut et culture invariante pour les nombres.
 #r ""nuget: pythonnet, 3.1.0""
+#load ""../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -3379,7 +3399,7 @@ string fablesTest=""Le corbeau et le renard se rencontrerent au bord de la fonta
 int WordsBySpace(string s)=>s.Split((char[])null,StringSplitOptions.RemoveEmptyEntries).Length;
 Console.WriteLine($"".NET {Environment.Version} | Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
 Console.WriteLine($""Train : {WordsBySpace(fablesTrain)} mots-espace ; test : {WordsBySpace(fablesTest)} mots-espace"");
-",,,,,,,,8a365f3b0ff81326,,,,,,,,,,,,,,,
+",,,,,,,,a0a9a235fe9fc760,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-04,markdown,fr,7d25d73469fcd46c,"### Lecture du résultat
 
 Le test est conservé à part ; les comptes ci-dessus sont des mots séparés par des espaces et ne sont pas encore les tokens NLTK. La casse est conservée. Les statistiques et perplexités du carnet concernent uniquement ces deux partitions.
@@ -3389,11 +3409,8 @@ Deux propriétés de ce découpage comptent pour la suite. D'abord le déséquil
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-05,markdown,fr,ef26e49c33d8f4f0,"## 2. Tokenisation en mots et padding
 ",,,,,,,,ef26e49c33d8f4f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-06,markdown,fr,ac31b0a4640fc0f0,"La casse et la ponctuation sont conservées. Pour un ordre `n`, le pipeline ajoute `n-1` symboles de début et de fin à chaque phrase ; les évaluations utilisent explicitement le même padding. La ressource `punkt_tab` française doit être préinstallée et accessible à NLTK (par exemple via `NLTK_DATA`) ; aucun téléchargement n'est effectué dans ce carnet.",,,,,,,,ac31b0a4640fc0f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-07,code,fr,8dcb5289fd257507,"if(!PythonEngine.IsInitialized) {
-    var dll=Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    if(string.IsNullOrWhiteSpace(dll)) throw new InvalidOperationException(""Définir PYTHONNET_PYDLL avant Jupyter."");
-    Runtime.PythonDLL=dll; PythonEngine.Initialize(); PythonEngine.BeginAllowThreads();
-}
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-07,code,fr,c03d4c6e95eef8eb,"// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe nltk (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""nltk"") != null) PythonEngine.BeginAllowThreads();
 PyObject nltk=null, prep=null, lm=null; string[][] train=null,test=null;
 using(Py.GIL()) {
     nltk=Py.Import(""nltk""); prep=Py.Import(""nltk.lm.preprocessing""); lm=Py.Import(""nltk.lm"");
@@ -3405,7 +3422,7 @@ using(Py.GIL()) {
     train=Tokeniser(fablesTrain);test=Tokeniser(fablesTest);
     Console.WriteLine($""NLTK {nl.__version__} : train {train.Length} phrases / {train.Sum(x=>x.Length)} tokens ; test {test.Length} phrases / {test.Sum(x=>x.Length)} tokens"");
 }
-for(int n=1;n<=3;n++) {var padded=Enumerable.Repeat(""<s>"",n-1).Concat(train[0]).Concat(Enumerable.Repeat(""</s>"",n-1)).ToArray(); Console.WriteLine($""n={n} : début du padding {string.Join("" "",padded.Take(8))}"");}",,,,,,,,8dcb5289fd257507,,,,,,,,,,,,,,,
+for(int n=1;n<=3;n++) {var padded=Enumerable.Repeat(""<s>"",n-1).Concat(train[0]).Concat(Enumerable.Repeat(""</s>"",n-1)).ToArray(); Console.WriteLine($""n={n} : début du padding {string.Join("" "",padded.Take(8))}"");}",,,,,,,,c03d4c6e95eef8eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-08,markdown,fr,e08a26cc699caaa3,"### Lecture du résultat
 
 NLTK compte **22 phrases / 360 tokens** au train et **6 / 70** au test, ponctuation incluse. Ces comptes diffèrent des 299/64 mots-espace. L'aperçu montre les frontières ajoutées selon l'ordre ; elles restent distinctes de `<UNK>` dans le vocabulaire du modèle.
@@ -3444,14 +3461,13 @@ var oraclePp=Perplexite(test.SelectMany(s=>s).Select(w=>(double)countsUni.GetVal
 if(!double.IsPositiveInfinity(Perplexite(new[]{0.5,0.0}).Pp.Value) || Perplexite(Array.Empty<double>()).Pp!=null || !double.IsPositiveInfinity(Perplexite(new[]{double.Epsilon}).Pp.Value))throw new Exception(""Contrat perplexité incorrect"");
 bool invalid=false;try{Perplexite(new[]{double.NaN});}catch(ArgumentException){invalid=true;}if(!invalid)throw new Exception(""NaN accepté"");
 Console.WriteLine($""MLE unigramme : PP={oraclePp.Pp}, zéros={oraclePp.Zeros}/{oraclePp.N} ; vide = NA ; probabilités invalides refusées"");",,,,,,,,c4188e516de3afb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-13,markdown,fr,bbed6887ce4906b1,"#### Que mesure la perplexité ?
+MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-13,markdown,fr,bfee596b90df25c2,"#### Que mesure la perplexité ?
 
 Elle est l'exponentielle de la moyenne des log-pertes sur **tous** les événements de test. Un seul zéro rend cette valeur infinie ; un test vide est non applicable. On ne retire pas les événements impossibles du dénominateur.
 
 Lorsque toutes les probabilités sont positives, la perplexité est la moyenne géométrique de leurs inverses. Elle s'interprète comme un nombre effectif de choix : un modèle uniforme sur `|V|` tokens donne une perplexité de `|V|` sur des événements de ce vocabulaire.
 
-La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [distillation de la partie 2 de « Compression is Intelligence »](../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).
-",,,,,,,,bbed6887ce4906b1,,,,,,,,,,,,,,,
+La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [partie 2 du README de la série Compression : l'entropie croisée comme coût d'un mauvais code](../SciencesCalcul/Informatique/Compression/README.md#partie-2-lentropie-croisée-comme-coût-dun-mauvais-code).",,,,,,,,bfee596b90df25c2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-14,markdown,fr,c6a109b962223d69,"### Lecture du résultat
 
 L'oracle de comptage et NLTK concordent sur `corbeau` (2/360 ≈ 0,005556). Sur les **70** tokens de test, **15** ont une probabilité unigramme MLE nulle ; la perplexité standard est donc infinie. Une moyenne conditionnée aux seuls événements non nuls répondrait à une autre question.
@@ -3771,7 +3787,7 @@ MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,fin-loin-nl
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing*, ch. « N-gram Language Models » (lissage et perplexité, jusqu'au Kneser-Ney interpolé) ; Manning & Schütze, *Foundations of Statistical Natural Language Processing*, ch. 6.
 - **Dans le dépôt** : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (lemmatiser avant d'estimer : moins de types, moins de zéros) ; la série `RAG-et-Memoire-Semantique`, pour prolonger l'étude des modèles de recherche.",,,,,,,,cb7913273eb688d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,nav39635fec,markdown,fr,dcea7fdc4e0e7e5b,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)",,,,,,,,dcea7fdc4e0e7e5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,nav39635fec,markdown,fr,bca319bd8c5eb35b,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Approfondissement — 05b. Génération jointe en diffusion discrète](05b-Joint-Discrete-Diffusion-Python.ipynb) | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)",,,,,,,,bca319bd8c5eb35b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdown,fr,ba113d083fa1838e,"## Vérifiez votre compréhension
 
 1. Avant tout entraînement, le CRF from scratch est « prouvé avant d'être utilisé » : quelles sont les deux vérifications instrumentaires ?
@@ -3788,13 +3804,13 @@ MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdow
 
 </details>
 ",,,,,,,,ba113d083fa1838e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,823d1a4940fbd026,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,95924925baf9ed3a,"## Pour aller plus loin
 
-**Carnet suivant** : [NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) — la même arithmétique de probabilités et de fréquences, tournée vers l'utilisateur : classer des documents.
+**Carnet suivant** : [NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) — la même arithmétique de probabilités et de fréquences, tournée vers l'utilisateur : classer des documents. En option avant de poursuivre, le [05b](05b-Joint-Discrete-Diffusion-Python.ipynb) réemploie le CRF pour générer des jetons conjointement au lieu de les étiqueter.
 
 - **Lectures** : Lafferty, McCallum & Pereira 2001 (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* — la référence des équations des sections 3 et 4.
-- **Dans le dépôt** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `03_Structured_Outputs`), descendantes directes de la contrainte de sortie.",,,,,,,,823d1a4940fbd026,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,2d15c5abc077c088,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
+- **Dans le dépôt** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `Texte-03-Structured_Outputs-Python`), descendantes directes de la contrainte de sortie.",,,,,,,,95924925baf9ed3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,bf8e0a28cc559c84,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
 **Navigation** : [<< Précédent — 03. HMM et Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)
 
@@ -3830,15 +3846,16 @@ A la fin de ce notebook, vous saurez :
 
 ### Durée estimee : 55 minutes
 
-**Version jumelle** : [Python](NLP-04-PCFG_CYK_Parsing-Python.ipynb). Avant Jupyter, installer CPython et NLTK et définir `PYTHONNET_PYDLL` vers la bibliothèque partagée ; `PYTHONHOME` et `PYTHONPATH` peuvent sélectionner l’environnement. Python.NET sert uniquement aux témoins NLTK.",,,,,,,,2d15c5abc077c088,,,,,,,,,,,,,,,
+**Version jumelle** : [Python](NLP-04-PCFG_CYK_Parsing-Python.ipynb). Installer CPython et NLTK : le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe NLTK, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Python.NET sert uniquement aux témoins NLTK.",,,,,,,,bf8e0a28cc559c84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,904e9168,markdown,fr,11e1e96dcb833958,"## 1. Une grammaire a contexte libre explicite
 
 Une **CFG** est un quadruplet : non-terminaux `N` (`S`, `NP`, `VP`, `PP`, `Det`, `N`, `V`, `P`), terminaux `T` (les mots), un axiome `S`, et des **règles de production** `A -> alpha` ou `A` est un non-terminal et `alpha` une sequence de symboles. Le « contexte libre » signifie que la recriture d'un non-terminal ne depend **pas** de son entourage — c'est ce qui rend le parsing polynomial possible.
 
 Notre mini-français : sept règles syntaxiques (phrase, groupe nominal avec ou sans complement prepositionnel, groupe verbal intransitif / transitif / transitif+complement, groupe prepositionnel) et un lexique borne de quatre catégories. Les deux règles `NP -> Det N PP` et `VP -> V NP PP` coexistent : c'est ce qui rendra la phrase fil rouge **ambigue** (le complement prepositionnel peut s'attacher au nom ou au verbe).
 ",,,,,,,,11e1e96dcb833958,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,919676a7,code,fr,0d5746ef938190a0,"// Environnement du carnet : Python.NET 3.1.0 épingle, formateur SVG brut et échappement HTML pour les étiquettes.
+MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,919676a7,code,fr,6bc4d2d4efadb584,"// Environnement du carnet : Python.NET 3.1.0 épingle, formateur SVG brut et échappement HTML pour les étiquettes.
 #r ""nuget: pythonnet, 3.1.0""
+#load ""../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -3884,7 +3901,7 @@ var productions=new List<Rule> {
 };
 Console.WriteLine($"".NET {Environment.Version} | Python.NET {typeof(PythonEngine).Assembly.GetName().Version} | 7 règles syntaxiques + 18 lexicales = {productions.Count}"");
 foreach(var r in productions)Console.WriteLine($""{r.Lhs} → {r.Rhs}"");
-",,,,,,,,0d5746ef938190a0,,,,,,,,,,,,,,,
+",,,,,,,,6bc4d2d4efadb584,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,4d5e339a,markdown,fr,66c82d2f8527dbc7,"### Lecture — la grammaire fil rouge : 25 productions, deux attachements
 
 La grammaire declare **7 règles syntaxiques** et **18 règles lexicales** (4 determinants + 6 noms + 5 verbes + 3 prepositions), soit **25 productions**. La grammaire accepte des phrases de longueur arbitraire (les complements prepositionnels peuvent s'empiler), mais notre jeu de test les borne a trois a huit mots ; surtout, elle autorise les deux formes « avec PP » : `NP -> Det N PP` (le complement se rattache au *nom*) et `VP -> V NP PP` (le complement se rattache au *verbe*).
@@ -4188,7 +4205,8 @@ Une implementation from scratch n'est credible que si elle **coincide** avec l'o
 
 Ce témoin fait deux choses : il valide notre code (toute divergence invaliderait une hypothèse), et il **ancre** ce notebook dans l'ecosysteme réel — NLTK est la bibliothèque de reference du TAL pédagogique.
 ",,,,,,,,ffe92a3eebf3a054,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,d1af9e08,code,fr,838b89f63639a7d7,"if(!PythonEngine.IsInitialized){var dll=Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");if(string.IsNullOrWhiteSpace(dll))throw new InvalidOperationException(""Définir PYTHONNET_PYDLL avant Jupyter."");Runtime.PythonDLL=dll;PythonEngine.Initialize();PythonEngine.BeginAllowThreads();}
+MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,d1af9e08,code,fr,3569360222359ad7,"// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe nltk (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""nltk"") != null) PythonEngine.BeginAllowThreads();
 using(Py.GIL()){
  dynamic gr=Py.Import(""nltk.grammar""),parsers=Py.Import(""nltk.parse""),builtins=Py.Import(""builtins""),nltk=Py.Import(""nltk""),sys=Py.Import(""sys"");
  Console.WriteLine($""CPython {sys.version}"");
@@ -4198,7 +4216,7 @@ using(Py.GIL()){
  Console.WriteLine($""NLTK {nltk.__version__} : ChartParser / InsideChartParser / ViterbiParser"");
  foreach(string name in new[]{""P1"",""P2"",""AMB""}) {var words=Words(phrases[name]);using var pyWords=new PyList();foreach(var word in words){using var w=new PyString(word);pyWords.Append(w);}using PyObject all=builtins.list(parser.parse(pyWords));using PyObject weightedTrees=builtins.list(insideParser.parse(pyWords));using PyObject bests=builtins.list(viterbiParser.parse(pyWords));double sum=0;for(int i=0;i<weightedTrees.Length();i++){using var t=weightedTrees.GetItem(i);sum+=(double)((dynamic)t).prob();}using var best=bests.GetItem(0);double bestP=(double)((dynamic)best).prob();var own=Weighted(cnf,pcnf,phrases[name]);var ownCount=Enumerer(cnf,pcnf,words,0,words.Length,""S"").Count;if(!CloseRelative(bestP,Best(own)) || !CloseRelative(sum,Inside(own)) || all.Length()!=ownCount)throw new Exception(""Témoin divergent : probabilité ou nombre d’arbres"");Console.WriteLine($""{name} : {all.Length()} analyses NLTK / {ownCount} C# | best NLTK={bestP:E8}, C#={Best(own):E8} | inside NLTK={sum:E8}, C#={Inside(own):E8}"");if(name==""AMB"")Console.WriteLine($""Arbre NLTK : {((dynamic)best).pformat()}"");}
  using var unknown=new PyList();foreach(var word in Words(phrases[""N2""])){using var w=new PyString(word);unknown.Append(w);}try{builtins.list(parser.parse(unknown));throw new Exception(""OOV accepté"");}catch(PythonException ex){if(ex.Type.Name!=""ValueError"")throw;Console.WriteLine(""N2 hors lexique : NLTK ValueError ; CYK rejette"");}
-}",,,,,,,,838b89f63639a7d7,,,,,,,,,,,,,,,
+}",,,,,,,,3569360222359ad7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb,e19de75a,markdown,fr,c88587511e06b2c7,"### Lecture — la concordance NLTK : exacte sur les trois phrases
 
 La concordance est **exacte** sur les trois phrases positives/ambigues et les deux quantites :
@@ -4373,7 +4391,7 @@ MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb,fin-loin-nlp-1,markdo
 
 - **Lectures** : l'algorithme d'**Earley** (lève la contrainte CNF) ; Collins, « Head-Driven Statistical Models for Natural Language Parsing » (PCFG lexicalisée) ; Jurafsky & Martin, ch. « Constituency Parsing ».
 - **Dans le dépôt** : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) pour l'étage mots/dépendances que cette grammaire sous-tend ; la série `Search`, cœur de la programmation dynamique qui fait tourner CYK.",,,,,,,,6b7ba6c2bba1d9d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m001,markdown,fr,6027f2cbc8aa50f9,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m001,markdown,fr,67dc08b9710f24ea,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
 
 **Navigation** : [<< Précédent — 02. Modèles de langue n-grammes](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) | [Index de la série](README.md) | **03 (ce notebook)** | [Suivant — 04. Grammaires PCFG et parsing CYK >>](NLP-04-PCFG_CYK_Parsing-Python.ipynb)
 
@@ -4388,7 +4406,7 @@ Le [NLP-02-NGrammes_Modeles_De_Langue-Python](NLP-02-NGrammes_Modeles_De_Langue-
 **Position dans la série** : le HMM est le modèle **génératif** de l'étiquetage séquentiel ; le [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb) en montrera le pendant **discriminatif** (CRF linéaire, Lafferty et al. 2001), qui apprend les mêmes transitions mais conditionnellement aux mots. Les deux notebooks partagent le même plan d'expérience : baseline token-wise, témoin bibliothèque, analyse d'erreurs.
 **Version jumelle** : [Python](03-HMM-Viterbi.ipynb).
 
-**Interopérabilité** : installer CPython, NumPy, hmmlearn et NLTK. Avant Jupyter, définir `PYTHONNET_PYDLL` vers la bibliothèque partagée Python et au besoin `PYTHONHOME` et `PYTHONPATH` pour sélectionner l’environnement. Python.NET ne sert qu’aux deux témoins ; les calculs principaux sont en C#.",,,,,,,,6027f2cbc8aa50f9,,,,,,,,,,,,,,,
+**Interopérabilité** : installer CPython, NumPy, hmmlearn et NLTK. Le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe hmmlearn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Python.NET ne sert qu’aux deux témoins ; les calculs principaux sont en C#.",,,,,,,,67dc08b9710f24ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m002,markdown,fr,27761faace1667c1,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
@@ -4412,8 +4430,9 @@ Le corpus embarqué ci-dessous est **synthétique** : il a été **rédigé à l
 > **Provenance et statut** — Corpus **synthétique, écrit pour ce notebook** ; il **n'est pas** un corpus de référence (ni Universal Dependencies, ni French Treebank) et ses statistiques n'ont valeur que pédagogique. Il est conçu pour exposer de façon auditable trois phénomènes : (a) des mots ambigus **NOM/VER** (*porte*, *voile*, *coupe*, *garde*, *avance*), (b) des clitiques **DET/PRON** (*le*, *la*, *les*), (c) une phrase-test où **les deux lectures d'un même mot cohabitent** (*le matelot voile la voile*). Licence : celle du dépôt.
 
 Le jeu d'étiquettes compte 8 catégories : `DET`, `NOM`, `VER`, `ADJ`, `PREP`, `PRON`, `ADV`, `PUNCT` — un POS simplifié, volontairement resserré pour que le treillis de la section 4 reste lisible cellule par cellule.",,,,,,,,e61793c2638c0eeb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c004,code,fr,4841cd85743af644,"// Environnement du carnet : Python.NET 3.1.0 épingle et boîte à outils SVG (barres groupées, échelles invariantes).
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c004,code,fr,9184b188039060b8,"// Environnement du carnet : Python.NET 3.1.0 épingle et boîte à outils SVG (barres groupées, échelles invariantes).
 #r ""nuget: pythonnet, 3.1.0""
+#load ""../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -4441,18 +4460,14 @@ void Bars(string title,string ylabel,string[] labels,double[][] series,string[] 
     for(int j=0;j<legends.Length;j++) { double x=90+j*210; svg.Append($""<rect x='{F(x)}' y='338' width='14' height='14' fill='{colors[j]}'/>""); svg.Append(Text(x+20,350,legends[j],""start"")); }
     svg.Append(""</svg>""); display(new PlotSvg(svg.ToString()));
 }
-// PYTHONNET_PYDLL impose le canon Python du dépôt avant la première initialisation du runtime.
-if (!PythonEngine.IsInitialized) {
-    var dll=Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    if (string.IsNullOrWhiteSpace(dll)) throw new InvalidOperationException(""Définir PYTHONNET_PYDLL avant de lancer Jupyter."");
-    Runtime.PythonDLL=dll; PythonEngine.Initialize(); PythonEngine.BeginAllowThreads();
-}
+// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe hmmlearn (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""hmmlearn"") != null) PythonEngine.BeginAllowThreads();
 using(Py.GIL()) {
     dynamic sys=Py.Import(""sys""); dynamic np=Py.Import(""numpy""); dynamic hm=Py.Import(""hmmlearn""); dynamic nltk=Py.Import(""nltk"");
     Console.WriteLine($"".NET {Environment.Version} | Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
     Console.WriteLine($""Python {sys.version} | NumPy {np.__version__} | hmmlearn {hm.__version__} | NLTK {nltk.__version__}"");
 }
-",,,,,,,,4841cd85743af644,,,,,,,,,,,,,,,
+",,,,,,,,9184b188039060b8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m005,markdown,fr,7968670f7a3504d7,"### Lecture — l'environnement réellement exécuté
 
 La cellule ci-dessus confirme les **versions effectives** de l'environnement d'exécution — elles sont la source de vérité pour ce notebook (aucune version n'est épinglée à la main dans la prose). Tout ce qui suit tourne sur CPU, sans hasard : **aucune graine n'est nécessaire**, l'estimation MLE et les deux algorithmes de programmation dynamique sont déterministes.",,,,,,,,7968670f7a3504d7,,,,,,,,,,,,,,,
@@ -7963,7 +7978,7 @@ MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,fin-loin-nlp-1,markdown,
 - **Lectures** : Bojanowski, Grave, Joulin & Mikolov 2017, « Enriching Word Vectors with Subword Information » (l'article fastText) ; Mikolov et al. 2013, « Efficient Estimation of Word Representations in Vector Space » (skip-gram et CBOW).
 - **Dans le dépôt** : le carnet 08 (word2vec from scratch), qui partage le corpus mais pas tous les réglages expérimentaux ; la série `RAG-et-Memoire-Semantique` pour le devenir de ces vecteurs dans la recherche sémantique.
 ",,,,,,,,adbc5cf2eb8ad2f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,e760d62b,markdown,fr,7bf0fc0f37cf6628,"# Classification de texte : un classifieur Naive Bayes from scratch
+MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,e760d62b,markdown,fr,c9e41d532389c202,"# Classification de texte : un classifieur Naive Bayes from scratch
 
 **Série NLP — carnet 10.** Prolonge [02 · N-grammes](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) (estimation par MLE + lissage) et [06 · Recherche d'information](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) (le sac-de-mots).
 
@@ -7980,10 +7995,11 @@ Tout est **mesuré** (précision out-of-sample sur un corpus auto-contenu, aucun
 **Objectifs** : construire et évaluer Naive Bayes, interpréter le lissage et comparer à scikit-learn.  
 **Prérequis** : C#, probabilités et dictionnaires. **Durée** : 60 minutes.
 
-**Interopérabilité** : installer CPython avec scikit-learn et NumPy dans l'environnement Python, puis définir `PYTHONNET_PYDLL` vers la bibliothèque partagée Python. Définir au besoin `PYTHONHOME` et `PYTHONPATH` avant de démarrer Jupyter pour sélectionner le Python et ses paquets ; les valeurs dépendent de votre installation. Le calcul principal est en C# ; Python.NET sert seulement au témoin scikit-learn.
-",,,,,,,,7bf0fc0f37cf6628,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,446a8e6a,code,fr,26cad9179a26e41d,"// Environnement du carnet : Python.NET 3.1.0 épingle pour les sondes de version côté Python.
+**Interopérabilité** : installer CPython avec scikit-learn et NumPy ; le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe scikit-learn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Le calcul principal est en C# ; Python.NET sert seulement au témoin scikit-learn.
+",,,,,,,,c9e41d532389c202,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,446a8e6a,code,fr,c7bf94f329c66a88,"// Environnement du carnet : Python.NET 3.1.0 épingle pour les sondes de version côté Python.
 #r ""nuget: pythonnet, 3.1.0""
+#load ""../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -8000,7 +8016,7 @@ var corpus = new Dictionary<string,string[]> {
 var categories = corpus.Keys.ToArray();
 Console.WriteLine($"".NET {Environment.Version} | Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
 Console.WriteLine($""Corpus : {corpus.Sum(x => x.Value.Length)} documents, {categories.Length} catégories"");
-",,,,,,,,26cad9179a26e41d,,,,,,,,,,,,,,,
+",,,,,,,,c7bf94f329c66a88,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,1fcb8294,markdown,fr,c1d230c873ca9b9b,"## 1. Le sac-de-mots — tokenisation from scratch
 
 Comme le carnet 06, on réduit chaque document à un **sac de mots** (multiset). Tokenisation minimale : minuscules, mots = suites d'alphabétiques. Aucun outil externe.",,,,,,,,c1d230c873ca9b9b,,,,,,,,,,,,,,,
@@ -8097,16 +8113,9 @@ MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipyn
 
 Le scoreur **from scratch** est confronté à `CountVectorizer` + `MultinomialNB` sur le même split. Le vocabulaire est construit sur le train seul, les mots OOV sont ignorés, et le témoin reçoit `token_pattern=r""[a-z]+""` : il conserve ainsi les mots d'une lettre, exactement comme `tokeniser`. Les différences de conventions sont donc explicitement contrôlées.
 ",,,,,,,,a2905e9aef5acf24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,f10f4393,code,fr,32ac795765d607a5,"// Le Python ne reçoit que les données du corpus et les paramètres du témoin.
-if (!PythonEngine.IsInitialized)
-{
-    var pythonDll = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    if (string.IsNullOrWhiteSpace(pythonDll))
-        throw new InvalidOperationException(""Définissez PYTHONNET_PYDLL avant le démarrage de Jupyter."");
-    Runtime.PythonDLL = pythonDll;
-    PythonEngine.Initialize();
-    PythonEngine.BeginAllowThreads();
-}
+MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,f10f4393,code,fr,3724ef67edc14988,"// Le Python ne reçoit que les données du corpus et les paramètres du témoin.
+// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe sklearn (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
 var xtrain = categories.SelectMany(c => train[c]).ToArray();
 var ytrain = categories.SelectMany(c => train[c].Select(_ => c)).ToArray();
 var xtest = essais.Select(e => e.Doc).ToArray();
@@ -8123,7 +8132,7 @@ using (Py.GIL()) {
 }
 var fsPred = essais.Select(e => Predire(e.Doc, logPriors, logProbs).Item1).ToArray();
 Console.WriteLine($""Précision C# {essais.Where((e,i) => fsPred[i] == e.Vrai).Count()}/8 | sklearn {essais.Where((e,i) => skPred[i] == e.Vrai).Count()}/8 | accord {fsPred.Where((x,i) => x == skPred[i]).Count()}/8"");
-for(int i=0;i<essais.Length;i++) Console.WriteLine($""{essais[i].Vrai,-8} C#={fsPred[i],-8} sklearn={skPred[i],-8} {essais[i].Doc}"");",,,,,,,,32ac795765d607a5,,,,,,,,,,,,,,,
+for(int i=0;i<essais.Length;i++) Console.WriteLine($""{essais[i].Vrai,-8} C#={fsPred[i],-8} sklearn={skPred[i],-8} {essais[i].Doc}"");",,,,,,,,3724ef67edc14988,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,77695685,markdown,fr,d62e9e995cdf2c58,"### Lecture du résultat
 
 Deux implémentations écrites indépendamment donnent le **même compte** (7/8) et, plus parlant, le **même verdict sur chacun des huit documents** — y compris le même désaccord avec la vérité (`le dividende ...` classé `sport` des deux côtés).
@@ -8651,7 +8660,7 @@ MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipyn
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing* (3e éd., draft), chapitre « Naive Bayes » — la dérivation du modèle et la discussion des modèles d'événement ; Manning, Raghavan & Schütze, *Introduction to Information Retrieval*, ch. 13 — le cadre génératif appliqué à la classification de textes.
 - **Dans le dépôt** : [NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) — la même paire MLE + lissage, côté modèle de langue ; [NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) — le même sac-de-mots, côté recherche ; l'exercice 2 de ce carnet, qui demande l'explication d'une prédiction mot à mot — la lecture des comptages pratiquée en section 2.",,,,,,,,25b333d60f1dd2f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,61a818f9,markdown,fr,059f6b7b4b7e1ff1,"# Classification de texte : régression logistique multinomiale from scratch
+MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,61a818f9,markdown,fr,47c1e18e74d63fb9,"# Classification de texte : régression logistique multinomiale from scratch
 
 **Série NLP — carnet 11.** Ce carnet construit, entraîne et évalue un classifieur de texte **discriminatif** en C# avec MathNet : softmax, entropie croisée et descente de gradient avec régularisation L2. Aucun framework de descente de gradient n'est utilisé — `scikit-learn` intervient uniquement comme **juge extérieur**, à la fin.
 
@@ -8694,11 +8703,12 @@ Les titres numérotés du carnet suivent exactement ce plan ; la précision hors
 
 **Prérequis** : C#, algèbre linéaire et probabilités. **Durée** : 90 minutes.
 
-**Prérequis du témoin** : installer CPython, NumPy et scikit-learn, puis définir `PYTHONNET_PYDLL` vers la bibliothèque partagée Python avant de lancer Jupyter. Définir `PYTHONHOME` et `PYTHONPATH` si nécessaire pour sélectionner l’interpréteur et les paquets. Python.NET ne sert qu’à la comparaison scikit-learn ; les calculs principaux sont en C#.
-",,,,,,,,059f6b7b4b7e1ff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,ee762ca4,code,fr,e08440dd8c5be1d6,"// Environnement du carnet : MathNet.Numerics 5.0.0 pour l'algèbre linéaire, Python.NET 3.1.0 pour les sondes.
+**Prérequis du témoin** : installer CPython, NumPy et scikit-learn ; le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe scikit-learn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Python.NET ne sert qu’à la comparaison scikit-learn ; les calculs principaux sont en C#.
+",,,,,,,,47c1e18e74d63fb9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,ee762ca4,code,fr,625c7f251aee1244,"// Environnement du carnet : MathNet.Numerics 5.0.0 pour l'algèbre linéaire, Python.NET 3.1.0 pour les sondes.
 #r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: pythonnet, 3.1.0""
+#load ""../Config/PythonNetLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -8753,7 +8763,7 @@ var categories = corpus.Keys.ToArray();
 string[] Tokeniser(string texte) => Regex.Matches(texte.ToLowerInvariant(), ""[a-z]+"").Select(x => x.Value).ToArray();
 Console.WriteLine($"".NET {Environment.Version}, MathNet {typeof(Normal).Assembly.GetName().Version}, Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
 Console.WriteLine($""Corpus jouet : {corpus.Sum(x=>x.Value.Length)} documents, {categories.Length} classes ; exemple : {corpus[""sport""][0]}"");
-",,,,,,,,e08440dd8c5be1d6,,,,,,,,,,,,,,,
+",,,,,,,,625c7f251aee1244,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,66201592,markdown,fr,7a1f67820f215e2e,"## 1. Pourquoi le corpus jouet ne suffit pas
 
 Le carnet 10 travaille sur 32 documents courts, 8 par catégorie. Ce petit corpus offre un banc de test très limité : huit documents seulement étaient réservés au test dans le carnet 10. Une telle mesure ne suffit pas à caractériser la généralisation.
@@ -8926,15 +8936,8 @@ else {
 MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,fbe3d9a5,markdown,fr,14c323e295cec5a1,"## 4. Cross-check SOTA — la machine from scratch contre `scikit-learn`
 
 `LogisticRegression` reçoit la même matrice et les mêmes étiquettes. La précision, l'accord par document, le cosinus et les normes des coefficients décrivent la ressemblance des résultats. Les régularisations et budgets diffèrent : ces mesures ne prouvent ni l'identité de l'objectif, ni celle de l'optimum. Le contrôle numérique indépendant du gradient, effectué ci-dessus, vérifie une propriété distincte de l'implémentation.",,,,,,,,14c323e295cec5a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,0ee19a04,code,fr,5d113a6a9813a7ce,"if (!PythonEngine.IsInitialized)
-{
-    var pythonDll = Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
-    if (string.IsNullOrWhiteSpace(pythonDll))
-        throw new InvalidOperationException(""Définissez PYTHONNET_PYDLL avant le démarrage de Jupyter."");
-    Runtime.PythonDLL = pythonDll;
-    PythonEngine.Initialize();
-    PythonEngine.BeginAllowThreads();
-}
+MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,0ee19a04,code,fr,4cd6b6e9d18b7161,"// CPython de pythonnet : PYTHONNET_PYDLL s'il est défini, sinon le premier interpréteur qui importe sklearn (voir PythonNetLoader.cs).
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""sklearn"") != null) PythonEngine.BeginAllowThreads();
 string[] skPred; double[][] coefficients; string[] skClasses;
 using(Py.GIL()) {
     dynamic np=Py.Import(""numpy""); dynamic mod=Py.Import(""sklearn.linear_model""); dynamic sk=Py.Import(""sklearn""); dynamic sys=Py.Import(""sys"");
@@ -8950,7 +8953,7 @@ var skW=M.Dense(W.RowCount,W.ColumnCount,(i,j)=>coefficients[Array.IndexOf(skCla
 double cos=W.PointwiseMultiply(skW).RowSums().Sum()/(W.FrobeniusNorm()*skW.FrobeniusNorm());
 Console.WriteLine($""Test C# {accTest:P2} | sklearn {(double)skPred.Where((x,i)=>x==categories[yTest[i]]).Count()/yTest.Length:P2} | baseline {baseline:P2}"");
 int accord=skPred.Where((x,i)=>x==categories[predTest[i]]).Count();
-Console.WriteLine($""Accord {accord}/{yTest.Length} = {(double)accord/yTest.Length:P2}, cosinus {cos:F4}, normes {W.FrobeniusNorm():F4} / {skW.FrobeniusNorm():F4}"");",,,,,,,,5d113a6a9813a7ce,,,,,,,,,,,,,,,
+Console.WriteLine($""Accord {accord}/{yTest.Length} = {(double)accord/yTest.Length:P2}, cosinus {cos:F4}, normes {W.FrobeniusNorm():F4} / {skW.FrobeniusNorm():F4}"");",,,,,,,,4cd6b6e9d18b7161,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb,14125868,markdown,fr,10ed157d1c471946,"### Lecture du cross-check
 
 Sur les mêmes matrices, C# atteint 83,33 % et scikit-learn 84,38 % de précision ; leurs prédictions s'accordent sur 91 des 96 documents (94,79 %). Des précisions proches peuvent ainsi masquer des désaccords individuels. Le cosinus vaut 0,7601 et les normes 13,50 et 150,66 : les directions se ressemblent partiellement et les échelles diffèrent. Les budgets et régularisations diffèrent ; cette comparaison ne prouve pas un même optimum. Le contrôle par différences finies vérifie séparément le gradient.",,,,,,,,10ed157d1c471946,,,,,,,,,,,,,,,
@@ -9754,15 +9757,15 @@ Les carnets 07 à 09 représentent un mot par un vecteur appris de ses contextes
 Le §5 traite un usage dérivé : les étiquettes affectives. Qu'un mot soit rangé parmi les « sentiments » d'un lexique ne dit pas l'émotion exprimée par la phrase qui le contient, et encore moins l'état de la personne qui l'a écrite.
 
 Un fil court dans tout le carnet : **un score de similarité n'est pas une probabilité.** C'est un nombre sur une échelle propre à chaque mesure, et deux mesures peuvent ordonner les mêmes paires différemment.",,,,,,,,7d0b6b47356f44e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-01,markdown,fr,bd931eabb02dbc2c,"## 0. Mise en place
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-01,markdown,fr,1194f32c36062631,"## 0. Mise en place
 
 La cellule suivante vérifie la présence de trois ressources NLTK et télécharge celles qui manquent :
 - la base **WordNet 3.0** (anglais) ;
-- le module multilingue **OMW 1.4** (*Open Multilingual Wordnet*), qui rattache des lemmes d'autres langues aux synsets anglais ;
+- le module multilingue **OMW** (*Open Multilingual Wordnet*), qui rattache des lemmes d'autres langues aux synsets anglais (paquet `omw-1.4` avec NLTK 3.9, `omw-2.0` à partir de NLTK 3.10) ;
 - les fichiers de **contenu informationnel** (`wordnet_ic`), qu'utilisent trois des six mesures.
 
-Ces données ne sont pas copiées dans le dépôt : chaque lecteur les obtient depuis le serveur de NLTK, aux conditions rappelées au §1.",,,,,,,,bd931eabb02dbc2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-02,code,fr,88af33e5a8e5e65d,"import re
+Ces données ne sont pas copiées dans le dépôt : chaque lecteur les obtient depuis le serveur de NLTK, aux conditions rappelées au §1.",,,,,,,,1194f32c36062631,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-02,code,fr,7210689859aad54c,"import re
 import sys
 from collections import Counter
 
@@ -9770,9 +9773,12 @@ import nltk
 import numpy as np
 
 # Ressources NLTK : on vérifie leur présence, on ne télécharge que ce qui manque.
+# À partir de NLTK 3.10, le module multilingue s'appelle omw-2.0 au lieu de omw-1.4.
+VERSION_NLTK = tuple(int(x) for x in nltk.__version__.split(""."")[:2])
+OMW = ""omw-2.0"" if VERSION_NLTK >= (3, 10) else ""omw-1.4""
 RESSOURCES = {
     ""wordnet"": (""corpora/wordnet.zip"", ""corpora/wordnet""),
-    ""omw-1.4"": (""corpora/omw-1.4.zip"", ""corpora/omw-1.4""),
+    OMW: (f""corpora/{OMW}.zip"", f""corpora/{OMW}""),
     ""wordnet_ic"": (""corpora/wordnet_ic.zip"", ""corpora/wordnet_ic""),
 }
 
@@ -9788,12 +9794,24 @@ def ressource_presente(chemins: tuple[str, ...]) -> bool:
     return False
 
 
+manquantes = []
 for paquet, chemins in RESSOURCES.items():
     if ressource_presente(chemins):
         etat = ""présente""
+    elif nltk.download(paquet, quiet=True):
+        etat = ""téléchargée""
     else:
-        etat = ""téléchargée"" if nltk.download(paquet, quiet=True) else ""échec du téléchargement""
+        etat = ""échec du téléchargement""
+        manquantes.append(paquet)
     print(f""{paquet:<11} {etat}"")
+
+if manquantes:
+    raise RuntimeError(
+        f""Ressources NLTK absentes : {', '.join(manquantes)}. Leur téléchargement a échoué ""
+        ""(la cause est affichée ci-dessus). Avec un accès au réseau, lancez :\n""
+        f""    python -m nltk.downloader {' '.join(manquantes)}\n""
+        ""puis redémarrez le noyau.""
+    )
 
 from nltk.corpus import wordnet as wn, wordnet_ic
 from nltk.corpus.reader.wordnet import WordNetError, information_content
@@ -9804,15 +9822,15 @@ print(""WordNet"", wn.get_version())
 for pos, nom in [(""n"", ""noms""), (""v"", ""verbes""), (""a"", ""adjectifs (satellites compris)""), (""r"", ""adverbes"")]:
     print(f""  {nom:<31} {sum(1 for _ in wn.all_synsets(pos)):>6} synsets"")
 wn.synsets(""chien"", lang=""fra"")  # première requête en français : charge le module multilingue
-print(""Langues accessibles :"", len(wn.langs()), ""| français présent :"", ""fra"" in wn.langs())",,,,,,,,88af33e5a8e5e65d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-03,markdown,fr,5c225da26a7cae76,"La base compte 82115 synsets nominaux, 13767 verbaux, 18156 adjectivaux et 3621 adverbiaux. Le module multilingue ne se charge qu'à la première requête dans une autre langue que l'anglais : c'est pourquoi la cellule interroge « chien » avant de compter les langues (32, dont le français).
+print(""Langues accessibles :"", len(wn.langs()), ""| français présent :"", ""fra"" in wn.langs())",,,,,,,,7210689859aad54c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-03,markdown,fr,300bd08dc01a2907,"La base compte 82115 synsets nominaux, 13767 verbaux, 18156 adjectivaux et 3621 adverbiaux. Le module multilingue ne se charge qu'à la première requête dans une autre langue que l'anglais : c'est pourquoi la cellule interroge « chien » avant de compter les langues (32, dont le français).
 
-Sur la machine qui a produit ces sorties, les trois ressources étaient déjà installées : la cellule affiche « présente » trois fois et la branche de téléchargement n'a pas servi. Sur une installation neuve, elle affiche « téléchargée », ou « échec du téléchargement » sans accès au réseau ; la suite du carnet ne dépend que de la présence des ressources, pas du chemin par lequel elles sont arrivées.
+Sur la machine qui a produit ces sorties, les trois ressources étaient déjà installées : la cellule affiche « présente » trois fois et la branche de téléchargement n'a pas servi. Sur une installation neuve, elle affiche « téléchargée ». Si un téléchargement échoue, par exemple sans accès au réseau, elle s'arrête et donne la commande à lancer. La suite du carnet ne dépend que de la présence des ressources, pas du chemin par lequel elles sont arrivées.
 
-Les chiffres du carnet dépendent des versions affichées : WordNet 3.0 et le paquet `omw-1.4`, tels que NLTK 3.9 les distribue. Une autre version de la base ou du module multilingue peut changer les effectifs (82115 noms, 32 langues) et les sens rattachés aux mots français (ceux de *bogue* ou de *chat* au §4).
+Les chiffres du carnet dépendent des versions affichées : WordNet 3.0 et le paquet `omw-1.4`, tels que NLTK 3.9 les distribue. Une autre version de la base ou du module multilingue peut changer les effectifs (82115 noms, 32 langues) et les sens rattachés aux mots français (ceux de *bogue* ou de *chat* au §4). Avec NLTK 3.10.4, la cellule charge `omw-2.0` au lieu d'`omw-1.4` : le nom du paquet et la ligne des versions changent, les autres sorties du carnet restent les mêmes.
 
-Le français n'a pas de hiérarchie propre dans cette interface : chaque lemme français est rattaché à un synset anglais, et c'est la hiérarchie anglaise qui sert aux mesures. Retenez-le pour le §4.",,,,,,,,5c225da26a7cae76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-04,markdown,fr,d6e8cd563649a6d5,"## 1. Inventaire : ce que le dépôt possède, ce qui vient de l'extérieur
+Le français n'a pas de hiérarchie propre dans cette interface : chaque lemme français est rattaché à un synset anglais, et c'est la hiérarchie anglaise qui sert aux mesures. Retenez-le pour le §4.",,,,,,,,300bd08dc01a2907,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-04,markdown,fr,633d2aa4bec5c050,"## 1. Inventaire : ce que le dépôt possède, ce qui vient de l'extérieur
 
 Ce carnet part de deux projets Java publiés par dmeoli :
 - **WS4J**, qui calcule des mesures de similarité entre sens WordNet ;
@@ -9821,7 +9839,7 @@ Ce carnet part de deux projets Java publiés par dmeoli :
 Avant d'en tirer quoi que ce soit, chaque composant a été relu le 12/12/2026, en séparant le code des données. **Une licence de code ne couvre pas les données que le projet embarque** : WS4J et WNAffect sont publiés sous GPL v3, mais cette licence ne dit rien des dictionnaires qu'ils contiennent.
 
 **Ce que le dépôt possède déjà.**
-- NLTK sert aux carnets 02, 04 et 05 de la série.
+- NLTK sert aux carnets 02, 03 et 04 de la série.
 - La représentation distributionnelle (PPMI) est construite au carnet 07, et Word2Vec au carnet 08.
 - Aucun carnet ne calculait de similarité sur WordNet.
 
@@ -9829,7 +9847,7 @@ Avant d'en tirer quoi que ce soit, chaque composant a été relu le 12/12/2026, 
 |---|---|---|---|---|
 | NLTK | 3.9.4 à l'exécution | bibliothèque Python | Apache 2.0 | importée ; elle calcule les six mesures du §3 |
 | WordNet 3.0 (Princeton) | paquet NLTK `wordnet` | base lexicale | licence Princeton : usage, copie, modification et distribution libres, **à condition** que la notice de droits et l'avertissement figurent sur toutes les copies | téléchargée par la cellule de mise en place, jamais copiée dans le dépôt ; notice reproduite ci-dessous |
-| WOLF, *Wordnet Libre du Français* | paquet NLTK `omw-1.4`, partie `fra` | lemmes français rattachés aux synsets anglais | CeCILL-C (fichier `fra/LICENSE` et en-tête des données du paquet) | téléchargé ; interrogé au §4 |
+| WOLF, *Wordnet Libre du Français* | paquet NLTK `omw-1.4` (`omw-2.0` à partir de NLTK 3.10), partie `fra` | lemmes français rattachés aux synsets anglais | CeCILL-C (fichier `fra/LICENSE` et en-tête des données du paquet) | téléchargé ; interrogé au §4 |
 | WordNet-InfoContent 3.0 | paquet NLTK `wordnet_ic` | contenus informationnels calculés sur des corpus (Brown, SemCor...) pour le projet Perl WordNet::Similarity | **aucune licence déclarée**, ni dans le README du paquet ni dans l'index de NLTK | téléchargé ; `ic-brown.dat` sert à `res`, `jcn` et `lin` ; non copié |
 | WS4J (code) | commit `827264e` | réécriture Java de WordNet::Similarity ; le README nomme Hideki Shima comme auteur d'origine | GPL v3, texte standard, sans ligne de copyright propre au projet | non exécuté, non copié |
 | Données embarquées par WS4J | même commit | `wn30.dict` (27,8 Mo, un objet Java sérialisé du dictionnaire WordNet 3.0), `infoContent` (identique à `ic-semcor.dat`), `stopWords` | aucune notice dans les fichiers ; la notice Princeton n'apparaît pas dans `wn30.dict` | non utilisées |
@@ -9847,7 +9865,7 @@ JWI (*MIT Java WordNet Interface*), la dépendance par laquelle WS4J et WNAffect
 **Décision, composant par composant.**
 
 - **Adopter NLTK et ses ressources WordNet.**
-  - La série est écrite en Python, et NLTK y est déjà l'outil des carnets 02, 04 et 05.
+  - La série est écrite en Python, et NLTK y est déjà l'outil des carnets 02, 03 et 04.
   - Six des huit mesures de WS4J y sont implémentées : `path`, `lch`, `wup`, `res`, `jcn`, `lin`. Rien n'est réimplémenté.
   - Chaque lecteur obtient les données depuis le serveur de NLTK.
 - **Enseigner WS4J comme comparaison, sans l'exécuter.**
@@ -9876,7 +9894,7 @@ THIS SOFTWARE AND DATABASE IS PROVIDED ""AS IS"" AND PRINCETON UNIVERSITY MAKES 
 
 The name of Princeton University or Princeton may not be used in advertising or publicity pertaining to distribution of the software and/or database. Title to copyright in this software, database and any associated documentation shall at all times remain with Princeton University and LICENSEE agrees to preserve same.
 
-</details>",,,,,,,,d6e8cd563649a6d5,,,,,,,,,,,,,,,
+</details>",,,,,,,,633d2aa4bec5c050,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-05,markdown,fr,96ca2098cccb194f,"## 2. Un mot, plusieurs sens
 
 Dans WordNet, l'unité n'est pas le mot mais le **synset** : un ensemble de lemmes synonymes qui partagent un sens, nommé `lemme.pos.NN` (partie du discours, puis numéro d'ordre). Un mot ambigu appartient à plusieurs synsets. Chaque synset porte aussi une **catégorie lexicale** (`lexname`) : le fichier thématique dans lequel les lexicographes ont rangé ce sens (`noun.object`, `noun.group`, `verb.motion`...).

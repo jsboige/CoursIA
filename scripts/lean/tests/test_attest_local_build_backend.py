@@ -131,7 +131,10 @@ def test_le_worktree_wsl_a_son_propre_racine():
     wsl = organ._worktree_path_backend(23506, "wsl")
     assert natif != wsl
     assert wsl.name.endswith("-wsl")
-    assert natif.name == "attest-lean-wt-pr-23506"
+    # Sous le scratch du clone principal, jamais a la racine d'un disque
+    # (#34120), et d'un nom COURT : le chemin que `lean.exe` ecrit compte.
+    assert natif == organ.scratch_root() / "wt-23506"
+    assert wsl == organ.scratch_root() / "wt-23506-wsl"
 
 
 def test_le_worktree_reste_deterministe_par_backend():
@@ -142,8 +145,8 @@ def test_le_worktree_reste_deterministe_par_backend():
 
 
 def test_le_worktree_par_defaut_reste_le_natif():
-    """Sans backend explicite, le chemin natif est inchange : les
-    attestations deja faites ne sont pas invalidees."""
+    """Sans backend explicite, le chemin est celui de `_worktree_path` : le
+    backend natif garde sa racine propre."""
     assert organ._worktree_path(23506) == organ._worktree_path_backend(23506, "native")
 
 

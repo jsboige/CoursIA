@@ -17,7 +17,11 @@ Couvre les cinq responsabilites de l'organe citees dans #27537 (jalon 2) :
 4. une ancre `native_decide` non whitelistee est signalee, une ancre
    whitelistee ne l'est pas ;
 5. le compte `beyond` annonce par l'amont est confronte a la liste reellement
-   presente, et l'ecart est signale.
+   presente, et l'ecart est signale ;
+6. le mode `--build-log` lit un journal de build REEL : en-tetes de position,
+   declarations attendues obligatoires, marqueur de fin de build, ancres non
+   whitelistees, sorry (verdict `sorryAx` et avertissement), et la frontiere
+   perimetre / rapporte.
 """
 
 from __future__ import annotations
@@ -29,20 +33,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from audit_nf185_axioms import (  # noqa: E402
     ARCHIVE,
+    BUILD_COMPLETED,
+    BUILD_EXPECTED,
     REPORT_PA,
     REPORT_THEOREM,
     REPO_ROOT,
+    SORRY_WARNING,
     SUMS_FILE,
     UPSTREAM_REV,
     audit_declarations,
     audit_reported_blocks,
     build_report,
+    build_report_from_log,
     is_kernel_decide,
     is_native_decide,
+    main,
     parse_axioms_txt,
     parse_print_axioms,
     parse_sha256sums,
     sha256_bytes,
+    strip_log_position,
 )
 
 # --- Fixtures -------------------------------------------------------------- #
@@ -135,6 +145,22 @@ def test_print_axioms_single_line() -> None:
 def test_print_axioms_empty_list() -> None:
     entries = parse_print_axioms("'foo.bar' depends on axioms: []\n")
     assert entries == [("foo.bar", [])]
+
+
+def test_print_axioms_no_axioms_closes_the_entry() -> None:
+    """`does not depend on any axioms` = liste VIDE, entree FERMEE.
+
+    Defaut mesure sur le journal reel du 22/12 : sans cette cloture,
+    l'entree restait ouverte et avalait les lignes de progression du build
+    jusqu'au prochain `]` -- une declaration a zero axiome devenait une
+    declaration a vingt faux « axiomes », dont `Built Batteries.Util.ProofWanted`.
+    """
+    entries = parse_print_axioms(
+        "'A.no_axiom' does not depend on any axioms\n"
+        "[12/34] Built SomeModule (1.2s)\n"
+        "'B.some_axiom' depends on axioms: [propext]\n"
+    )
+    assert entries == [("A.no_axiom", []), ("B.some_axiom", ["propext"])]
 
 
 # --- 2. Parseur de l'inventaire `AXIOMS.txt` ------------------------------ #
@@ -327,6 +353,235 @@ def test_build_report_offline_detects_unlisted_anchor(tmp_path: Path) -> None:
     )
     assert report["conforme"] is False
     assert any("non whitelistee" in problem for problem in report["perimetre"]["problems"])
+
+
+# --- 8. Mode `--build-log` : audit d'un build REEL -------------------------- #
+#
+# Ancres sur le journal REEL du build natif du lac nf_bb_lean (22/12, 4625
+# lignes, 3409 taches) : prefixe `info: chemin:l:c: `, listes d'axiomes qui
+# debordent sur des lignes sans prefixe, avertissement de linter au milieu,
+# second verdict abrege (une seule ancre native_decide : assez pour mesurer),
+# verdict sans axiome, fin `Build completed successfully (N jobs).`.
+#
+# Fuites du journal reel que ces fixtures doivent continuer d'attraper :
+#   - `rpartition(": ")` coupait sur le `: ` de `axioms: [` : aucun verdict lu ;
+#   - une entree `does not depend` ouverte avalait les lignes de build.
+
+AXIOMS_11 = [
+    "P185.Phase.all_checked",
+    "P185.ArithmeticReturn.all_checked",
+    "P185.FiniteCarry.all_finite_carries",
+    "P185.CanonicalControl.checked",
+    "P185.CanonicalControl.positive_prefixes",
+    "P185.Control.cases_verified",
+    "P185.Control.coverage",
+    "P185.Source.complete_ordered_prefix_code",
+    "P185.Source.unique_conditional_halt",
+    "P185.Frame.all_targets",
+    "P185.Source.agreement",
+]
+DECORATION = "\u271d"
+
+
+def _anchors(names):
+    return [f"{name}._native.native_decide.ax_1_1{DECORATION}" for name in names]
+
+
+def _verdict(path, name, anchors, line=11):
+    """Un verdict tel que Lake l'imprime (liste coupee apres `propext,`)."""
+    head = f"info: {path}:{line}:0: '{name}' depends on axioms: [propext,"
+    body = [" Classical.choice,", " Quot.sound,"]
+    body += [f" {anchor}," for anchor in anchors[:-1]] + [f" {anchors[-1]}]"]
+    return chr(10).join([head] + body)
+
+
+BUILD_LOG_OK = chr(10).join([
+    "info: .lake/upstream/nf185/src/DominatedImplication.lean:302:0: "
+    "'SetTheory.BusyBeaver.ZFC.DominatedImplication.s' does not depend on any axioms",
+    "\u2714 [126/250] Built SourceFields (620ms)",
+    _verdict(".lake/upstream/nf185/src/NF185Exact.lean",
+             "NFMachine185.halts_iff_nf_refutation", _anchors(AXIOMS_11), line=11),
+    "warning: .lake/upstream/nf185/src/NumericalLogic.lean:150:27: "
+    "`if_pos` has been deprecated: Use `ite_eq_left` instead",
+    "\u2714 [140/150] Built Batteries.Lean.Expr (26s)",
+    _verdict("NfBb185.lean", "NfBb185.witness_halts_iff_nf_refutation",
+             _anchors(AXIOMS_11[:1]), line=38),
+    "Build completed successfully (3409 jobs).",
+    "",
+])
+
+
+def _log_report(text: str):
+    return build_report_from_log(text, _allow_names(), _normalizer(), list(BUILD_EXPECTED))
+
+
+def test_strip_log_position_cuts_on_the_position_not_on_axioms_colon() -> None:
+    """Defaut mesure le 22/12 : la coupure par la droite prenait `axioms: [`."""
+    line = ("info: .lake/upstream/nf185/src/NF185Exact.lean:11:0: "
+            "'NFMachine185.halts_iff_nf_refutation' depends on axioms: [propext]")
+    assert strip_log_position(line) == (
+        "'NFMachine185.halts_iff_nf_refutation' depends on axioms: [propext]")
+
+
+def test_strip_log_position_accepts_drive_letters_and_tagged_severity() -> None:
+    assert strip_log_position(
+        "error(lean.unknownIdentifier): D:\\Dev\\nf_bb_lean\\NfBb185.lean:38:0: "
+        "'NfBb185.witness_halts_iff_nf_refutation' does not depend on any axioms"
+    ) == "'NfBb185.witness_halts_iff_nf_refutation' does not depend on any axioms"
+    assert strip_log_position(
+        "info: NfBb185.lean:38:0: 'NfBb185.w' depends on axioms: [propext]"
+    ) == "'NfBb185.w' depends on axioms: [propext]"
+
+
+def test_strip_log_position_leaves_non_verdicts_untouched() -> None:
+    """Un message d'erreur commencant par une quote n'ouvre jamais d'entree."""
+    lines = [
+        "warning: src/Foo.lean:1:0: unused variable `x`",
+        "error: src/Foo.lean:2:0: unknown constant 'foo.bar'",
+        "\u2714 [12/34] Built SomeModule (1.2s)",
+    ]
+    assert strip_log_position(chr(10).join(lines)) == chr(10).join(lines)
+
+
+def test_build_expected_are_the_pins_of_the_manifest() -> None:
+    """Une seule source pour les noms : l'entree `nf-bb-185` de `ci_lakes.json`."""
+    import json
+
+    manifest = json.loads(
+        (REPO_ROOT / "scripts" / "lean" / "ci_lakes.json").read_text(encoding="utf-8"))
+    lakes = manifest["lakes"] if isinstance(manifest, dict) else manifest
+    entry = [lake for lake in lakes if lake.get("lake") == "nf-bb-185"]
+    assert len(entry) == 1
+    assert entry[0]["axiom-declarations"].split(",") == list(BUILD_EXPECTED)
+
+
+def test_build_log_conforme_on_real_shapes() -> None:
+    report = _log_report(BUILD_LOG_OK)
+    assert report["source"] == "build-log"
+    assert report["build_completed"] is True
+    assert report["sorry_warnings"] == 0
+    assert report["problems"] == []
+    assert report["conforme"] is True
+    declarations = report["perimetre"]["declarations"]
+    assert [entry["declaration"] for entry in declarations] == list(BUILD_EXPECTED)
+    theorem = declarations[0]
+    assert theorem["total"] == 14
+    assert theorem["standard"] == ["propext", "Classical.choice", "Quot.sound"]
+    # Les 11 ancres, dans l'ordre du journal, decoration comprise.
+    assert theorem["native_decide"] == _anchors(AXIOMS_11)
+    assert theorem["native_decide_non_whitelistees"] == []
+    assert declarations[1]["total"] == 4
+    # Le verdict sans axiomes est lu, ferme, et n'a rien avale.
+    others = {e["declaration"]: e for e in report["rapporte_hors_perimetre"]["declarations"]}
+    assert others["SetTheory.BusyBeaver.ZFC.DominatedImplication.s"]["total"] == 0
+    assert report["rapporte_hors_perimetre"]["problems"] == []
+
+
+def test_build_log_missing_expected_declaration_is_non_conforme() -> None:
+    """Un journal muet sur le theoreme n'est JAMAIS conforme par vacuite."""
+    text = BUILD_LOG_OK.replace(
+        "'NFMachine185.halts_iff_nf_refutation' depends on axioms: [propext,",
+        "'NFMachine185.other' depends on axioms: [propext,")
+    report = _log_report(text)
+    assert report["conforme"] is False
+    assert report["problems"] == [
+        "declaration attendue absente du journal : NFMachine185.halts_iff_nf_refutation"]
+
+
+def test_build_log_empty_log_is_non_conforme() -> None:
+    report = _log_report("")
+    assert report["conforme"] is False
+    assert sum("declaration attendue absente" in p for p in report["problems"]) == 2
+    assert any("fin de build reussie" in p for p in report["problems"])
+
+
+def test_build_log_without_success_marker_is_non_conforme() -> None:
+    """Build rouge ou journal tronque : pas d'audit propre."""
+    report = _log_report(BUILD_LOG_OK.replace("Build completed successfully", "error: build failed"))
+    assert report["build_completed"] is False
+    assert report["conforme"] is False
+    assert any("fin de build reussie" in p for p in report["problems"])
+
+
+def test_build_log_unlisted_anchor_is_non_conforme() -> None:
+    text = BUILD_LOG_OK.replace("P185.Source.agreement._native", "P185.Source.agreement_extra._native", 1)
+    report = _log_report(text)
+    assert report["conforme"] is False
+    assert report["problems"] == [
+        "NFMachine185.halts_iff_nf_refutation : ancre native_decide non whitelistee : "
+        "P185.Source.agreement_extra._native.native_decide.ax_1_1" + DECORATION]
+
+
+def test_build_log_sorry_ax_in_a_pin_is_non_conforme() -> None:
+    report = _log_report(BUILD_LOG_OK.replace("[propext,", "[propext, sorryAx,", 1))
+    assert report["conforme"] is False
+    assert report["problems"] == [
+        "NFMachine185.halts_iff_nf_refutation : sorryAx present : sorryAx"]
+
+
+def test_build_log_sorry_ax_outside_the_pins_is_non_conforme() -> None:
+    """Le sorry n'a aucune ambiguite de nom : il gate aussi hors perimetre."""
+    text = BUILD_LOG_OK.replace(
+        "Build completed successfully",
+        "info: src/Other.lean:1:0: 'Other.Module.some_theorem' depends on axioms: [sorryAx]" + chr(10) + ""
+        "Build completed successfully")
+    report = _log_report(text)
+    assert report["conforme"] is False
+    assert report["problems"] == ["Other.Module.some_theorem : sorryAx present : sorryAx"]
+
+
+def test_build_log_sorry_warning_is_non_conforme() -> None:
+    """Meme sans `#print axioms`, un `sorry` elabore par le build gate."""
+    text = BUILD_LOG_OK.replace(
+        "Build completed successfully",
+        f"warning: src/X.lean:1:0: {SORRY_WARNING}" + chr(10) + "Build completed successfully")
+    report = _log_report(text)
+    assert report["sorry_warnings"] == 1
+    assert report["conforme"] is False
+    assert any(SORRY_WARNING in p for p in report["problems"])
+
+
+def test_build_log_other_declarations_are_reported_not_gated() -> None:
+    """Les ancres relatives ou privees des autres verdicts ne font pas de faux rouge.
+
+    L'amont eparpille des `#print axioms` sous ses namespaces : ancres
+    RELATIVES (`unique_conditional_halt._native...`) et privees mangelees
+    (`_private.<Module>.0.P185...`). La normalisation du gate ne les etend
+    pas : rapportees, jamais gatees.
+    """
+    text = BUILD_LOG_OK.replace(
+        "Build completed successfully",
+        "info: .lake/upstream/nf185/src/P185MachineSourceBounds.lean:27:0: "
+        "'P185.Source.unique_conditional_halt' depends on axioms: "
+        "[unique_conditional_halt._native.native_decide.ax_1_1]" + chr(10) + ""
+        "info: .lake/upstream/nf185/src/P185PhaseFinite.lean:9:0: "
+        "'P185.Phase.all_checked' depends on axioms: [propext," + chr(10) + ""
+        " _private.P185PhaseFinite.0.P185.Phase.all_checked._native.native_decide.ax_1_1]" + chr(10) + ""
+        "Build completed successfully")
+    report = _log_report(text)
+    assert report["conforme"] is True, report["problems"]
+    reported = report["rapporte_hors_perimetre"]
+    assert len(reported["declarations"]) == 3
+    assert len(reported["problems"]) == 2
+    assert all("non whitelistee" in p for p in reported["problems"])
+
+
+def test_build_log_duplicate_verdicts_are_read_once() -> None:
+    """Lake rejoue le journal cache d'un module : la premiere occurrence fait foi."""
+    doubled = BUILD_LOG_OK.replace(
+        "Build completed successfully", BUILD_LOG_OK + "Build completed successfully")
+    report = _log_report(doubled)
+    assert report["conforme"] is True, report["problems"]
+    assert len(report["perimetre"]["declarations"]) == 2
+
+
+def test_build_log_cli_exit_codes(tmp_path: Path) -> None:
+    log = tmp_path / "build.log"
+    log.write_text(BUILD_LOG_OK, encoding="utf-8")
+    assert main(["--build-log", str(log)]) == 0
+    log.write_text("", encoding="utf-8")
+    assert main(["--build-log", str(log)]) == 1
+    assert main(["--build-log", str(tmp_path / "absent.log")]) == 2
 
 
 if __name__ == "__main__":

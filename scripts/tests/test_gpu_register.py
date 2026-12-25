@@ -103,6 +103,9 @@ def mesure_fictive(**kwargs) -> object:
     if "gpu_util_pct" not in defauts:
         if any(f.name == "gpu_util_pct" for f in dataclasses.fields(mod.Measure)):
             defauts["gpu_util_pct"] = 0
+    if "gpu_dda_clients" not in defauts:
+        if any(f.name == "gpu_dda_clients" for f in dataclasses.fields(mod.Measure)):
+            defauts["gpu_dda_clients"] = 0
     return mod.Measure(**defauts)
 
 
@@ -207,6 +210,53 @@ def test_le_registre_porte_l_etat_du_gpu_et_le_disque():
     assert nombre(trouve.group(1)) == 40
     assert nombre(trouve.group(2)) == 24564
     assert "101,2 Go libres" in texte
+
+
+def test_un_device_tenu_par_des_clients_dda_seul_n_est_pas_occupe_via_la_cli(
+        monkeypatch, capsys):
+    """#34178 -- le temoin du defaut, mesure a l'instant.
+
+    Les quatre clients du GPU 2 (mesures sur la machine le 24/12 08:35Z)
+    sont des clients d'affichage : le pilote WDDM les rend `C+G`. L'organe
+    d'avant les comptait comme des jobs de calcul et declarait le device
+    « en usage » -- le device libre, refuse a l'admission. Sur la version
+    corrigee, le device est « reserve mais inactif », et les clients sont
+    nommes comme tels.
+    """
+    _mesure_simulee(monkeypatch, processus=None,
+                    champs={**CHAMPS_GPU, "memory.used": "196",
+                            "utilization.gpu": "0"})
+    assert mod.main([]) == 0
+    capture = capsys.readouterr()
+    assert "en usage" not in capture.out
+    assert "reserve mais inactif" in capture.out
+    assert "client(s) d'affichage (type `C+G`" in capture.out
+
+
+def test_un_device_tenu_par_des_clients_dda_seul_n_est_pas_occupe():
+    """Le meme verdict, lu sur la mesure -- sans passer par la CLI.
+
+    L'etat vient de l'occupation, pas de la reponse de la CLI.
+    """
+    mesure = mesure_fictive(gpu_compute_processes=0, gpu_dda_clients=3,
+                            gpu_util_pct=0, gpu_used_mib=196)
+    assert mesure.device_occupe is False
+    texte = mod.render(mesure)
+    assert "en usage" not in texte
+    assert "reserve mais inactif" in texte
+    assert "client(s) d'affichage (type `C+G`" in texte
+
+
+def test_un_job_de_calcul_reste_un_device_occupe():
+    """La contre-mesure : le correctif ne doit pas rendre le registre aveugle.
+
+    Un vrai job de calcul est rendu `C` par le pilote : il est compte, et le
+    device reste « en usage ».
+    """
+    mesure = mesure_fictive(gpu_compute_processes=1, gpu_dda_clients=3,
+                            gpu_util_pct=0)
+    assert mesure.device_occupe is True
+    assert "en usage" in mod.render(mesure)
 
 
 def test_le_registre_porte_son_horodatage_utc():
@@ -350,16 +400,56 @@ def _ligne_gpu(champs: dict[str, str], demande: str) -> str:
     return ", ".join(champs[nom] for nom in noms) + "\n"
 
 
+#: Les processus du GPU 2, **mesures sur la machine le 24/12 08:35Z** :
+#: quatre clients d'affichage, rendus `C+G` par le pilote WDDM
+#: (`ShellHost.exe`, `msedge.exe` x2, `Docker Desktop.exe`). La maquette
+#: repond avec le **type** que le pilote attribue a chaque processus :
+#: c'est ce type, et non la memoire, qui separe un job de calcul d'un
+#: client d'affichage.
+CLIENTS_DDA = (
+    ("2", "8452", "C+G", "ShellHost.exe"),
+    ("2", "52928", "C+G", "msedge.exe"),
+    ("2", "64492", "C+G", "msedge.exe"),
+    ("2", "76076", "C+G", "Docker Desktop.exe"),
+)
+
+#: Un device melange, **mesure dans le meme echantillon** : un VRAI job de
+#: calcul (`C`), un client d'affichage (`C+G`), et un processus d'un AUTRE
+#: device (qui ne compte pas).
+CLIENTS_MIXTES = (
+    ("2", "27604", "C", "python.exe"),
+    ("2", "5678", "C+G", "msedge.exe"),
+    ("0", "9101", "C+G", "explorer.exe"),
+)
+
+
+def _pmon(clients: tuple[tuple[str, str, str, str], ...]) -> str:
+    """Le tableau `nvidia-smi pmon` : index du device, pid, type, commande."""
+    lignes = [
+        "# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command",
+        "# Idx           #    C/G      %      %      %      %      %      %    name",
+    ]
+    for idx, pid, type_processus, commande in clients:
+        lignes.append(f"{idx:>5} {pid:>9} {type_processus:>4}"
+                      "      -      -      -      -      -      -"
+                      f"    {commande}")
+    return "\n".join(lignes) + "\n"
+
+
 def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
-                   processus: tuple[int, str, str] = (0, "", ""),
-                   champs: dict[str, str] | None = None) -> list[list[str]]:
+                   processus: tuple[int, str, str] | None = (0, "", ""),
+                   champs: dict[str, str] | None = None,
+                   clients: tuple[tuple[str, str, str, str], ...] = CLIENTS_DDA
+                   ) -> list[list[str]]:
     """Remplace `subprocess` de l'organe par une maquette a deux reponses.
 
-    `processus` est le (code de sortie, stdout, stderr) de la lecture de la
-    liste des processus de calcul. `gpu` force une reponse brute (code,
-    stdout, stderr) -- c'est la voie des pannes simulees. Sans `gpu`, la
-    reponse du device est **derivee des champs demandes** : la maquette ne
-    peut pas servie une grandeur que l'organe n'a pas demandee.
+    `processus` est le (code de sortie, stdout, stderr) de la lecture `pmon`
+    -- la liste des **types** de processus ; `None` veut dire que la reponse
+    est **derivee des clients mesures** (`clients`). `gpu` force une
+    reponse brute (code, stdout, stderr) -- c'est la voie des pannes
+    simulees. Sans `gpu`, la reponse du device est **derivee des champs
+    demandes** : la maquette ne peut pas servir une grandeur que l'organe
+    n'a pas demandee.
 
     Rend la liste des commandes emises ; une commande non simulee echoue le
     test au lieu de sortir.
@@ -369,8 +459,11 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
     def run(argv: list[str], **_kwargs) -> subprocess.CompletedProcess:
         appels.append(list(argv))
         assert argv[0] == "nvidia-smi"
-        if "--query-compute-apps=pid,gpu_bus_id" in argv:
-            code, sortie, erreurs = processus
+        if "pmon" in argv:
+            if processus is None:
+                code, sortie, erreurs = 0, _pmon(clients), ""
+            else:
+                code, sortie, erreurs = processus
         elif any(arg.startswith("--query-gpu=") for arg in argv):
             if gpu is not None:
                 code, sortie, erreurs = gpu
@@ -387,33 +480,106 @@ def simuler_nvidia(monkeypatch, gpu: tuple[int, str, str] | None = None,
     return appels
 
 
-def _mesure_simulee(monkeypatch, processus: tuple[int, str, str] = (0, "", ""),
-                    champs: dict[str, str] | None = None) -> None:
+def _mesure_simulee(monkeypatch, processus: tuple[int, str, str] | None = (0, "", ""),
+                    champs: dict[str, str] | None = None,
+                    clients: tuple[tuple[str, str, str], ...] = CLIENTS_DDA
+                    ) -> None:
     """Toutes les lectures simulees ; `processus` est la seconde lecture."""
     monkeypatch.setattr(mod, "lire_paire",
                         lambda: mod.Pair(280 * GIB, 383 * GIB))
     monkeypatch.setattr(mod, "lire_disque", lambda chemin="D:/": 101.2)
-    simuler_nvidia(monkeypatch, processus=processus, champs=champs)
+    simuler_nvidia(monkeypatch, processus=processus, champs=champs,
+                   clients=clients)
 
 
 def test_une_liste_de_processus_vide_reussie_donne_zero_processus(monkeypatch):
     """Code de sortie nul et rien sur la sortie standard (ou une ligne vide,
-    la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif."""
+    la forme de Windows) : la liste est VIDE, le GPU est reserve mais inactif.
+
+    Le temoin lit les cinq premieres valeurs de la lecture : la version
+    d'apres en rend une sixieme (les clients d'affichage), la version
+    d'avant non.
+    """
     for sortie in ("", "\r\n"):
         appels = simuler_nvidia(monkeypatch,
                                 processus=(0, sortie, ""))
-        assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 0, 0)
+        assert tuple(mod.lire_gpu(2)[:5]) == (40, 24564, "00000000:72:00.0",
+                                              0, 0)
         # Le zero vient d'une lecture EMISE, pas d'un chemin qui la saute.
-        assert "--query-compute-apps=pid,gpu_bus_id" in appels[-1]
+        assert "pmon" in appels[-1]
 
 
-def test_seuls_les_processus_du_bus_du_gpu_sont_comptes(monkeypatch):
-    simuler_nvidia(monkeypatch, processus=(0, (
-        "1234, 00000000:01:00.0\n"
-        "5678, 00000000:72:00.0\n"
-        "\n"
-        "9101, 00000000:72:00.0\n"), ""))
-    assert mod.lire_gpu(2) == (40, 24564, "00000000:72:00.0", 2, 0)
+def test_seuls_les_processus_du_device_demande_sont_comptes(monkeypatch, capsys):
+    """Le device filtre, sur les DEUX versions de l'organe.
+
+    `pmon` attribue chaque processus a un device **par son index** : une
+    ligne d'un autre device ne compte pas. Le temoin verifie le FILTRAGE,
+    pas le compte exact -- le compte exact est verifie par le temoin
+    suivant, qui ne vaut que sur la version corrigee.
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES)
+    assert mod.main([]) == 0
+    assert "en usage" in capsys.readouterr().out
+
+
+def test_la_lecture_separe_le_job_de_calcul_du_client_dda(monkeypatch):
+    """#34178 -- un job de calcul compte comme job, un client comme client.
+
+    C'est le temoin du defaut, mecanique : l'organe d'avant comptait les
+    clients d'affichage comme des jobs (le compte de processus etait 4 sur
+    le GPU 2 au repos, mesure du 23/12) et declarait le device « en
+    usage ».
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES)
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 1
+    assert mesure.gpu_dda_clients == 1
+
+
+def test_un_client_dda_seul_ne_compte_pas_comme_un_job_de_calcul(monkeypatch):
+    """Le cas mesure sur la machine le 24/12 08:35Z : quatre clients, `C+G`.
+
+    Un device tenu par des clients d'affichage laits n'a aucun job de
+    calcul : le compte de processus vaut zero, et le registre ne peut pas
+    dire « en usage ».
+    """
+    _mesure_simulee(monkeypatch, processus=(0, (
+        "    2       8452   C+G      -      -      -      -      -      -    ShellHost.exe\n"
+        "    2      52928   C+G      -      -      -      -      -      -    msedge.exe\n"
+        "    2      64492   C+G      -      -      -      -      -      -    msedge.exe\n"), ""))
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 0
+    assert mesure.gpu_dda_clients == 3
+
+
+def test_un_job_de_calcul_reel_compte_comme_un_job_de_calcul(monkeypatch):
+    """Le temoin discriminant, mesure sur la machine le 24/12 08:35Z.
+
+    Un job torch reel (type `C` dans `pmon`) a 0 % d'utilisation
+    instantanee : seul le TYPE le distingue d'un client d'affichage. Sous
+    `--query-compute-apps`, il rendait `[N/A]` comme les clients -- la
+    memoire ne separait rien. C'est ce job qui rend le device « en usage ».
+    """
+    _mesure_simulee(monkeypatch, processus=(0, (
+        "    2      27604   C      -      -      -      -      -      -    python.exe\n"
+        "    2       8452   C+G      -      -      -      -      -      -    ShellHost.exe\n"), ""))
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 1
+    assert mesure.gpu_dda_clients == 1
+    assert mesure.device_occupe is True
+    assert "en usage" in mod.render(mesure)
+
+
+def test_un_type_de_processus_inconnu_est_compte_comme_un_job(monkeypatch):
+    """Fail-CLOSED : un type que le temoin ne sait pas classer ne vaut pas
+    un feu vert. Il est compte comme un job -- le device est declare
+    occupe, jamais libre par defaut."""
+    _mesure_simulee(monkeypatch, processus=(0, (
+        "    2      27604   M      -      -      -      -      -      -    python.exe\n"), ""))
+    mesure = mod.mesurer(2)
+    assert mesure.gpu_compute_processes == 1
+    assert mesure.gpu_dda_clients == 0
+    assert mesure.device_occupe is True
 
 
 def test_un_echec_de_la_liste_des_processus_leve_et_ne_donne_pas_zero(monkeypatch):
@@ -471,7 +637,7 @@ def test_la_cli_rend_reserve_mais_inactif_pour_une_liste_vide_reussie(
     capture = capsys.readouterr()
     assert capture.err == ""
     assert "reserve mais inactif" in capture.out
-    assert "processus de calcul attribues a ce bus : aucun" in capture.out
+    assert "processus de calcul (type `C`) sur ce device : aucun" in capture.out
 
 
 # --------------------------------------------------------------------------
@@ -485,6 +651,9 @@ def test_un_device_sans_processus_mais_occupe_n_est_pas_publie_inactif(
     cet hote : il liste des processus **Windows** avec `used_memory=[N/A]`,
     tous portes par le bus du GPU 0, et le vrai occupant du GPU 2 y est
     invisible. Le compte de processus vaut donc ZERO pour un device charge.
+    (`pmon`, qui attribue par index de device, remplace cette lecture depuis
+    #34178 -- mais l'**utilisation** reste le fondement de l'etat, et c'est
+    elle que ce temoin verifie.)
 
     L'ancien organe concluait de ce compte "reserve mais inactif" -- soit
     une invitation a lancer un job sur un GPU occupe a 92 %.
@@ -517,11 +686,15 @@ def test_un_device_vraiment_inactif_est_publie_inactif(monkeypatch, capsys):
 
 def test_un_device_avec_des_processus_attribues_est_en_usage_meme_sans_utilisation(
         monkeypatch, capsys):
-    """Le complement aussi : un processus attribue au bus du device est une
-    occupation, meme si l'utilisation instantanee vaut 0 %."""
-    _mesure_simulee(monkeypatch, processus=(0, (
-        "1234, 00000000:72:00.0\n"), ""),
-        champs={**CHAMPS_GPU, "utilization.gpu": "0"})
+    """Le complement aussi : un processus de calcul attribue au device est une
+    occupation, meme si l'utilisation instantanee vaut 0 %.
+
+    La liste melange un job de calcul (type `C`) et un client d'affichage
+    (#34178) : le device reste occupe, et le temoin reste vert sur les DEUX
+    versions de l'organe.
+    """
+    _mesure_simulee(monkeypatch, processus=None, clients=CLIENTS_MIXTES,
+                    champs={**CHAMPS_GPU, "utilization.gpu": "0"})
     assert mod.main([]) == 0
     capture = capsys.readouterr()
     assert "en usage" in capture.out
@@ -542,8 +715,9 @@ def test_le_registre_ne_se_contredit_pas(monkeypatch, capsys):
     assert mod.main([]) == 0
     capture = capsys.readouterr()
     assert "en usage" in capture.out
-    # L'etiquette dit ce qui est mesure : des processus ATTRIBUES a ce bus.
-    assert "processus de calcul attribues a ce bus : aucun" in capture.out
+    # L'etiquette dit ce qui est mesure : des processus de CALCUL (type `C`)
+    # sur ce device.
+    assert "processus de calcul (type `C`) sur ce device : aucun" in capture.out
     # Et elle ne pretend pas que le device n'a aucun processus de calcul.
     assert "processus de calcul sur ce device" not in capture.out
     # La preuve de l'etat est presente.

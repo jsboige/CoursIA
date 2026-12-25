@@ -38,11 +38,19 @@ def _cache_vide(monkeypatch):
     `_LECTURE_ANNONCE` est un etat de module : un autre fichier de la suite
     qui appelle `lecture()` ou `read_env()` sans App le laisse a True, et le
     test d'annonce unique ne voit alors plus rien (rouge de main, #29640).
+
+    `_APP_ID_MEMO` (memoire des lectures du coffre, #28114 I6) et le marqueur
+    d'environnement `COURSIA_GH_APP_ABSENT` sont des etats de module et
+    d'environnement : ils sont remis a zero, sinon un test qui laisse un
+    coffre muet contaminerait les suivants.
     """
     gh_identity._LECTURE_JETON.clear()
+    gh_identity._APP_ID_MEMO.clear()
+    monkeypatch.delenv(gh_identity.APP_ABSENT_ENV, raising=False)
     monkeypatch.setattr(gh_identity, "_LECTURE_ANNONCE", False)
     yield
     gh_identity._LECTURE_JETON.clear()
+    gh_identity._APP_ID_MEMO.clear()
 
 
 @pytest.mark.parametrize("erreur", [OSError("indisponible"),
@@ -345,3 +353,85 @@ def test_le_jeton_de_lecture_tombe_sur_l_env_de_base(monkeypatch):
 
     env = gh_identity.read_env({"GH_TOKEN": "ghp_normal"})
     assert env["GH_TOKEN"] == "ghp_normal"
+
+
+# ---------------------------------------------------------------------------
+# #28114 I6 -- le coffre muet est paye UNE fois par arbre de commande
+# ---------------------------------------------------------------------------
+#
+# Mesure du 24/12 sur ai-01 : le tirage de lane (`pick_idle_grain.py --lane`)
+# rendait en **120 s** au lieu de la borne de 55 s. La cause etait mesuree :
+# six lectures du coffre partage a 10 s chacune (le coffre ne repond pas sur
+# ce siege), une par PROCESSUS de l'arbre de commande -- le verdict negatif
+# ("pas d'App exploitable") n'etait pas partage.
+#
+# Ces trois tests verrouillent le partage : la memoire par slug, le verdict
+# negatif transmis par l'environnement, et l'absence de relecture du coffre.
+
+
+def test_coffre_muet_est_memorise_par_slug(monkeypatch, capsys):
+    """Une lecture muete ne se repaye pas : la seconde rend l'instantanement."""
+    module = types.ModuleType("agent_keyring")
+
+    def open_vault(**kwargs):
+        time.sleep(3)
+        return object()
+
+    module.open_vault = open_vault
+    module.find_entry = lambda *args, **kwargs: None
+    module.DEFAULT_GROUP = "Agents"
+    monkeypatch.setitem(sys.modules, "agent_keyring", module)
+
+    debut = time.monotonic()
+    assert gh_identity._app_id_coffre("lane", timeout=0.2) is None
+    premier = time.monotonic() - debut
+    assert gh_identity._app_id_coffre("lane", timeout=0.2) is None
+    second = time.monotonic() - debut - premier
+
+    assert second < 0.2, f"la lecture muete est repayee ({second:.2f} s)"
+    assert capsys.readouterr().err.count("coffre muet") == 1
+
+
+def test_verdict_negatif_herite_ne_rouvre_pas_le_coffre(monkeypatch):
+    """Le marqueur d'environnement court-circuite la lecture du coffre."""
+    appele = []
+
+    def _interdit(*args, **kwargs):
+        appele.append(args)
+        return None
+
+    monkeypatch.setattr(gh_identity, "_app_id_coffre", _interdit)
+    monkeypatch.setenv(gh_identity.APP_ABSENT_ENV, "1")
+
+    assert gh_identity.lecture_token("coursia-lane-ai-01") is None
+    assert appele == [], "le coffre a ete rouvert malgre le verdict negatif"
+
+
+def test_read_env_propage_le_verdict_negatif(monkeypatch):
+    """`read_env` rend l'env du sous-processus : le verdict y figure."""
+    monkeypatch.setattr(gh_identity, "lecture_token", lambda: None)
+    monkeypatch.setenv(gh_identity.APP_ABSENT_ENV, "1")
+
+    env = gh_identity.read_env({"GH_TOKEN": "ghp_normal"})
+    assert env["GH_TOKEN"] == "ghp_normal"
+    assert env[gh_identity.APP_ABSENT_ENV] == "1"
+
+
+def test_coffre_muet_pose_le_verdict_dans_l_environnement(monkeypatch):
+    """Un coffre muet dans ce processus marque l'environnement : les enfants
+    heritent du verdict et ne rouvrent pas le coffre."""
+    def _muet(slug, timeout=0.0):
+        # Le coffre a depasse son delai : le verdict "muet" est memorise.
+        gh_identity._APP_ID_MEMO[slug] = (None, time.time() + 300, True)
+        return None
+
+    monkeypatch.setattr(gh_identity, "_app_id_coffre", _muet)
+    monkeypatch.setattr(gh_identity, "_forge_depuis_le_coffre",
+                        lambda *args, **kwargs: None)
+    monkeypatch.setattr(gh_identity, "app_slug",
+                        lambda hostname=None: "coursia-lane-ai-01")
+    monkeypatch.setattr(gh_identity, "app_key_dir",
+                        lambda base=None: Path("X") / "absent")
+
+    assert gh_identity.lecture_token() is None
+    assert os.environ.get(gh_identity.APP_ABSENT_ENV) == "1"

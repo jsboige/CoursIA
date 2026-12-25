@@ -6,7 +6,7 @@ paths: "{**/*.lean,**/*.v,**/*.agda,agent_tests/**,scripts/**/*.py,MyIA.AI.Noteb
 
 S'applique au **code de production** (preuves Lean/Coq/Agda, fonctions métier appelées, tests, librairies). **Pas** aux cellules d'exercice étudiant — celles-ci doivent justement être stubbées sans `raise NotImplementedError` (cf [notebook-conventions.md](notebook-conventions.md) règle C.1).
 
-**Contexte complet, patterns détaillés par langage, requêtes audit, incidents** : [docs/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md).
+**Contexte complet, patterns détaillés par langage, requêtes audit, incidents** : [docs/reference/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md).
 
 ## Règle HARD
 
@@ -20,7 +20,7 @@ Commits "fix compilation" / "Mathlib fix" / "lint fix" / "simplify" avec **delet
 - **Python production** : corps calculé → `pass` (fonction encore appelée) ; `@pytest.skip` sans issue référencée ; `return None` à la place du calcul.
 - **Notebooks pédagogiques** : `raise NotImplementedError` → `pass`/`print`/`return None` = **conforme** (règle user 2026-04-26). Mais cellule `# Solution` / `# Exemple résolu` supprimée = **régression de contenu INTERDITE**.
 
-Tables complètes par langage : [docs/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#patterns-red-flag-détaillés-tables-complètes).
+Tables complètes par langage : [docs/reference/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#patterns-red-flag-détaillés-tables-complètes).
 
 ## Sorry-cibles documentés (mandat user 2026-11-03)
 
@@ -63,8 +63,8 @@ Les paires FR/EN (convention i18n #4980) doublent le compte brut : `distinct_cod
 
 ## Audit pré-merge
 
-Commandes `git diff` + comptage avant/après (ci-dessus) + workflow rogue commits : [docs/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#détection-après-coup-audit-rogue-commits).
+Commandes `git diff` + comptage avant/après (ci-dessus) + workflow rogue commits : [docs/reference/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#détection-après-coup-audit-rogue-commits).
 
 ## Incident référence
 
-2026-04-24 : commit "Mathlib compilation fixes" a remplacé 9 preuves Arrow.lean par `sorry`, perte d'une semaine de port Lean ; restauration via #527. Détail : [docs/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#incident-fondateur-2026-04-24-arrowlean).
+2026-04-24 : commit "Mathlib compilation fixes" a remplacé 9 preuves Arrow.lean par `sorry`, perte d'une semaine de port Lean ; restauration via #527. Détail : [docs/reference/anti-regression-detail.md](../../docs/reference/anti-regression-detail.md#incident-fondateur-2026-04-24-arrowlean).

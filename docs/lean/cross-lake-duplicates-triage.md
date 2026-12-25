@@ -1,6 +1,6 @@
 # Doublons entre lacs Lean : triage des paires de l'organe
 
-> REFERENCE — vivante — dernière révision 2026-12-18
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 L'organe `scripts/lean/lean_theorem_duplicates.py` (tranche T0 de #24183) publie ses paires dans
 [`docs/reference/lean-theorem-duplicates.md`](../reference/lean-theorem-duplicates.md), une page
@@ -65,7 +65,7 @@ generale. Suivi : #24273.
 
 ## Pourquoi les paires FairBot ne sont pas des doublons
 
-`game_theory_lean/ProgramGames/FairBot.lean:205` enonce l'egalite des actions des deux joueurs dans
+`Dynamics/dynamics_lean/ProgramGames/FairBot.lean:205` enonce l'egalite des actions des deux joueurs dans
 un modele de duel :
 
 ```lean
