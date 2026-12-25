@@ -74,4 +74,4 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ---
 
-*Audit G.1 conducted 2026-07-14 (c.489) — méthode 4-pass formalisée c.481b-L1. Bilan : 6/6 figures ACCURATE (0 alt-text corrigé) + 1 attribution cellule corrigée (rl13 `out=1` → `out=0`). 0 PNG regénéré, 0 notebook re-exécuté, 0 catalogue régénéré (cf catalog-pr-hygiene R1).*
+*Audit G.1 conducted 2026-07-14 (c.489) — méthode 4-pass formalisée c.481b-L1. Bilan : 6/6 figures ACCURATE (0 alt-text corrigé) + 1 attribution cellule corrigée (rl13 `out=1` → `out=0`). aucun PNG regénéré, aucun notebook re-exécuté, aucun catalogue régénéré (cf catalog-pr-hygiene R1).*

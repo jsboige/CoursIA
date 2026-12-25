@@ -642,7 +642,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # restent sous ``coursia-ml-training``. Le kernelspec reste partage
     # par une trentaine de carnets hors serie qui ne declarent pas 3.13 :
     # l'entree reste nominative (reserve de revue #22979).
-    ("MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
+    ("MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
      "coursia-ml-training", "3.12", "3.13"):
         "Python 3.12 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
@@ -686,13 +686,13 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # et 02 portent 3.11.15/3.11.16. Le kernelspec reste partage par
     # une trentaine de carnets hors serie qui ne declarent pas 3.13 :
     # l'entree reste nominative (reserve de revue #22979).
-    ("MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
+    ("MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
      "coursia-ml-training", "3.11", "3.13"):
         "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
         "sous kernel python3 a 3.13.x ; re-execution sous le venv canon "
         "python3 3.13.16 (#23384)",
-    ("MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+    ("MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
      "coursia-ml-training", "3.11", "3.13"):
         "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
