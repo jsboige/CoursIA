@@ -330,11 +330,18 @@ def test_registre_des_formes_tranche_du_19_12() -> None:
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Coalitions") == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Dynamics") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/GameTheory/Metajeux") == FORME_B
-    assert forme_de("MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL") \
-        == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/Probas/PyMC") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Infer") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/IIT/ICT-Series") == FORME_B
+
+
+def test_la_cle_de_la_sous_serie_renommee_est_retiree() -> None:
+    # Renommage #33166 : le dossier `GameTheory-17-MultiAgent-RL` est devenu
+    # `MultiAgentRL`, avec un préfixe propre. Le recensement le lit comme une
+    # série à part : la clé de sa forme d'alors est retirée du registre, sous
+    # l'ancien nom comme sous le nouveau.
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL") is None
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/MultiAgentRL") is None
 
 
 def test_la_cle_la_plus_specifique_prime_entre_les_dossiers_d_ict() -> None:

@@ -8,6 +8,8 @@
 
 HAR-RV (Heterogeneous Autoregressive Realized Variance, Corsi 2009) model for forecasting 5-day realized variance on six assets (SPY, EFA, EEM, TLT, GLD, DBC). Uses the Kelly Criterion at 1/4 fraction for position sizing based on the HAR forecast. Includes 5-day momentum direction. Model refit via OLS every 22 days on a 500-day rolling window. Weekly rebalance.
 
+The variance given to Kelly was about 25 times too small until #34558 corrected it (see [Variance defect fixed](#variance-defect-fixed-34558)). The corrected computation is the default (`variance=corrected`); `variance=legacy` replays the previous one.
+
 ## How to Run
 
 ### Lean CLI
@@ -42,7 +44,7 @@ On six lines rebalanced every Monday, the kernel works as follows:
 - **the circuit breaker** reads the close. If the portfolio value loses 3 % or more over the session, every line is sold at the next open (`MarketOnOpen`). The following session is spent flat, then the weights of the current Monday are taken back;
 - **Steward's sizing rule** (0.5 % of capital at the stop) is not implemented. A line keeps its Kelly size, capped at 0.30.
 
-The scale defect reported in #26329 is not fixed here: in the code, the annual variance is underestimated by a factor of 5. The kernel is measured on the code as it is.
+The scale defect reported in #26329 was not fixed when the runs below were made: the kernel is measured on the code of that date, whose variance computation is the one now selected by `variance=legacy`. Since #34558 the default is `variance=corrected`, so a run launched today does not reproduce these figures without `variance=legacy`.
 
 ### Measurements
 
@@ -141,7 +143,7 @@ Per window, from the `shadow` traces (zero risk-free rate, 252 days a year):
 
 **Reading.**
 
-- **The HAR model never enters the sizing.** The `naivevol` mode — same code, HAR forecast replaced by the geometric mean of the last 22 realized variances — reproduces the strategy **identically**: 0 differing sessions out of 2889, QC statistics equal to the byte (same orders, same fees, same volume). Inflated by the scale defect (annual variance divided by 5, cf #26329), the Kelly exceeds the 0.30 cap on almost every weight; after renormalisation, the portfolio is the equal-weight of the lines with positive 5-day momentum. The correlation with `ew6`, the highest of the benches (0.50 on F1, 0.68 on F2), confirms it. Fixing the scale (a separate issue) is the only path for the forecast to matter.
+- **The HAR model never enters the sizing.** The `naivevol` mode — same code, HAR forecast replaced by the geometric mean of the last 22 realized variances — reproduces the strategy **identically**: 0 differing sessions out of 2889, QC statistics equal to the byte (same orders, same fees, same volume). Inflated by the scale defect (annual variance divided by 5, cf #26329), the Kelly exceeds the 0.30 cap on almost every weight; after renormalisation, the portfolio is the equal-weight of the lines with positive 5-day momentum. The correlation with `ew6`, the highest of the benches (0.50 on F1, 0.68 on F2), confirms it. #34558 below corrects the scale and measures whether the forecast then matters.
 - **F2 does not save the strategy.** The 2025-2026 window gives it 13.5 % a year for a 6.8 % drawdown, but the equal-weight held universe makes 24.4 %: the window favours the universe, not the model.
 - **Held SPY dominates F1 in point Sharpe** (0.794 against 0.491) with a drawdown twice as deep (33.7 % against 15.7 %): the strategy pays for its low return, not for its protection.
 
@@ -156,16 +158,53 @@ Per window, from the `shadow` traces (zero risk-free rate, 252 days a year):
 
 **Traces and basket (item 4).** Deposit: `G:\Mon Drive\MyIA\IA\QC-traces\26329-har-rv-kelly-held-references\` — one folder per run (`backtest.json` verbatim re-read, `backtest_id.txt`, `chart.json` F1 trace, `chart-f2.json` F2 trace, `plan.json` with fingerprint of the measured `main.py`), the bare witness in `control/`, `significance-f1/f2.json` (organ outputs), `innocuite.txt` and the order journals (`orders-nu.json`, `orders-strategy.json`). The F1 trace of `strategy` joins the basket (`ML-Training-Pipeline/shadow/league_members.json`, entry `har-rv-kelly`).
 
-Possible follow-ups, not measured: fix the scale defect (separate issue, separate strategy), rerun the kernel ablation once fixed, try a wider stop or a re-entry within the week.
+Possible follow-ups, not measured: rerun the kernel ablation with the corrected variance, try a wider stop or a re-entry within the week.
+
+### Variance defect fixed (#34558)
+
+The variance computation lives in `har_variance.py`, shared by `main.py` and `research.ipynb`. The previous computation (`variance=legacy`) had three defects:
+
+1. a **daily** variance was annualised with `252 / horizon` instead of 252, a factor of 5;
+2. the forecast was the exponential of the mean of the predicted logarithms, a geometric mean with no retransformation correction. The missing smearing factor (mean of the exponentials of the regression residuals) ranges from 3.4 to 4.8 by asset on the last 500 sessions of `research.ipynb`;
+3. the regression forecasts one day ahead and was iterated over `horizon − 1 = 4` days instead of 5.
+
+`variance=corrected` takes the arithmetic mean of `exp(forecast) × smearing` over 5 days and annualises it by 252. Two modes were added, where the forecast sizes the lines: `voltarget` gives each line `(target_vol / forecast volatility) / 6`, capped at 0.30, with no mean-return estimate and no momentum filter (`target_vol`, 0.10 by default); `voltargetnaive` does the same with the arithmetic mean of the last 22 squared returns.
+
+Backtests of 2026-12-25, QC project 31456164, compile `66e3f3713a05b1691019f9864ef05e82-faf1cd1046a05dc22750c91ac174f981`, continuous pass 2015-01-01 → 2026-07-01 as in the league measurement above. *Predicted / realised* is the ratio measured inside the algorithm between the forecast variance and the mean squared return of the following 5 sessions (2946 forecasts).
+
+| `mode` / `variance` | Backtest | Orders | Sharpe (QC) | CAGR | Max drawdown | Net profit | Annual std | Predicted / realised | Weights capped at 0.30 | Average exposure |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `strategy` / `legacy` | `3da519bff362fd90c87fdb70dc4c1967` | 1639 | 0.152 | 4.698 % | 15.700 % | 69.599 % | 0.067 | 0.040 | 1214/1216 | 0.634 |
+| `strategy` / `corrected` | `d01f3b640b6255e8cdeed4e96ac0781e` | 1645 | 0.162 | 4.794 % | 14.500 % | 71.383 % | 0.066 | 0.906 | 1182/1216 | 0.630 |
+| `naivevol` / `corrected` | `286f54988168c89764ef2b06c9fb83a1` | 1645 | 0.167 | 4.837 % | 14.700 % | 72.208 % | 0.066 | 1.005 | 1184/1216 | 0.631 |
+| `voltarget` / `corrected` | `56422fcf5f70c39602be0d8c9d72cd5f` | 2463 | 0.197 | 4.833 % | 12.100 % | 72.122 % | 0.051 | 0.906 | 2/2952 | 0.672 |
+| `voltargetnaive` / `corrected` | `80bfa04ec96ccbf831c8983daa59714e` | 2502 | 0.223 | 5.083 % | 11.300 % | 76.903 % | 0.054 | 1.005 | 19/2952 | 0.740 |
+
+**Reading.**
+
+- **The level of the variance is now right** (0.906 times the realised variance, against 0.040), **but the strategy barely moves.** The Kelly ratio `μ / σ²` still exceeds 0.30 on most lines with positive momentum (1182/1216), so the cap decides; only 96 of 2952 weights change after renormalisation (3.3 %), and the Sharpe goes from 0.152 to 0.162. Against held SPY (0.557): **NO BEATS**.
+- **Volatility targeting lets the forecast size the lines** (cap reached on 2/2952 weights). The drawdown is 12.1 %, against 14.5 % for `strategy` with the same variance and 21.5 % for the held equal weight `ew6`. The Sharpe (0.197) stays below `spy`, `6040` and `ew6`.
+- **The HAR model does not beat a 22-day mean here.** With the naive variance, `voltargetnaive` reaches 0.223 and `naivevol` 0.167. No paired test was run on these five backtests: the gaps are point Sharpe ratios only.
+
+**Predictions written before the runs** ([comment on #34558](https://github.com/jsboige/CoursIA/issues/34558#issuecomment-8052267726)):
+
+1. `variance=legacy` reproduces the `strategy` run of #26329 (1642 orders, Sharpe 0.153, CAGR 4.706 %, drawdown 15.700 %): **refuted** by its own criterion, which allowed no gap. It gives 1639 orders, a Sharpe of 0.152 and a CAGR of 4.698 % (same 15.700 % drawdown), and 1214 of 1216 positive weights at the cap against 1213 of 1215. The gaps are small; their cause is not established.
+2. Predicted / realised between 0.03 and 0.05 in `legacy`, between 0.7 and 1.1 in `corrected`: **held** (0.040 and 0.906).
+3. Less than 10 % of the weights change after renormalisation and the strategy stays NO BEATS against SPY: **held** (3.3 %).
+4. `voltarget` at 10 %: Sharpe below SPY, drawdown below `ew6`, Sharpe within 0.1 of the naive version, average exposure between 0.6 and 0.8: **held** (0.197; 12.1 %; 0.026; 0.672).
+5. `naivevol` within 0.01 Sharpe of `strategy`, both corrected: **held** (0.167 against 0.162).
+
+**Research notebook.** `research.ipynb` repeats the measurement walk-forward on 2015–2024 (refit every 22 sessions, 500-day window, 403 forecast dates per asset). Pooled over the six assets, predicted / realised is 0.041 in `legacy`, 0.924 in `corrected` and 0.995 for the 22-day mean; the mean QLIKE losses are 22.377, 0.492 and 0.454. A Diebold-Mariano test does not separate the corrected HAR from the 22-day mean (statistic +0.68, two-sided p = 0.50). On the last 500 sessions, the HAR regression explains less than 4 % of the variance of the daily log squared return.
 
 ## Files
 
 | File | Description |
 |------|-------------|
-| `main.py` | HAR-RV volatility forecasting with Kelly Criterion sizing on 6 multi-asset ETFs |
+| `main.py` | HAR-RV volatility forecasting with Kelly Criterion sizing on 6 multi-asset ETFs; volatility targeting and benchmark modes |
+| `har_variance.py` | Variance forecast (`legacy` and `corrected`), naive reference and volatility-target weight |
 | `risk_kernel.py` | Deterministic risk kernel, identical copy of [`RiskKernel/risk_kernel.py`](../RiskKernel/README.md) |
 | `config.json` | Project configuration (local-id) |
-| `research.ipynb` | Research notebook with HAR-RV model analysis and Kelly fraction exploration |
+| `research.ipynb` | Research notebook: data coverage, HAR fit, walk-forward forecast levels and losses, Kelly sizing under both variances |
 
 ## References
 

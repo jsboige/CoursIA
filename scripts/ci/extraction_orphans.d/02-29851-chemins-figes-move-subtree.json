@@ -1,0 +1,14 @@
+{
+  "excluded_files": [
+    {
+      "path": "scripts/notebook_tools/move_subtree.py",
+      "reason": "Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement de Physique, #28764) : des fixtures de test figes et l'organe + son test, qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des consommateurs vivants -- les exposer bloquerait tout deplacement."
+    },
+    {
+      "path": "scripts/notebook_tools/tests/test_move_subtree.py",
+      "reason": "Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement de Physique, #28764) : des fixtures de test figes et l'organe + son test, qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des consommateurs vivants -- les exposer bloquerait tout deplacement."
+    }
+  ],
+  "generic_mentions": [],
+  "reallocation_plans": []
+}

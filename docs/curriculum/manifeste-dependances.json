@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "2d1e1b063a873201144dec33da9d1954da825548",
+  "generated_from": "58ebfa50bf292f0233d838b0b4b1bdd11730a24e",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26456,
-    "notebooks": 2973,
+    "tracked_files": 26513,
+    "notebooks": 2981,
     "dependency_files": 63,
     "curriculum_dependency_files": 55,
     "infra_dependency_files": 8,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 55
+        "rust": 56
       },
-      "notebook_count": 189,
+      "notebook_count": 190,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -9490,9 +9490,9 @@
       "kernelspecs": {
         ".net-csharp": 22,
         "python3": 29,
-        "rust": 8
+        "rust": 9
       },
-      "notebook_count": 59,
+      "notebook_count": 60,
       "dependency_files": [
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt"
       ],
@@ -10684,8 +10684,8 @@
       "series": "NLP",
       "subseries": "",
       "kernel_families": [
-        "Python",
-        ".NET"
+        ".NET",
+        "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
@@ -20440,9 +20440,9 @@
       "kernelspecs": {
         ".net-csharp": 1,
         "python3": 4,
-        "rust": 3
+        "rust": 4
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20583,9 +20583,9 @@
       "kernelspecs": {
         ".net-csharp": 3,
         "python3": 5,
-        "rust": 4
+        "rust": 5
       },
-      "notebook_count": 12,
+      "notebook_count": 13,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21166,9 +21166,9 @@
       "kernelspecs": {
         "lean4-wsl": 1,
         "python3": 7,
-        "rust": 2
+        "rust": 4
       },
-      "notebook_count": 10,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21236,9 +21236,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "python3": 20,
-        "rust": 12
+        "rust": 13
       },
-      "notebook_count": 32,
+      "notebook_count": 33,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21443,9 +21443,9 @@
       "kernelspecs": {
         ".net-csharp": 2,
         "python3": 3,
-        "rust": 1
+        "rust": 2
       },
-      "notebook_count": 6,
+      "notebook_count": 7,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",

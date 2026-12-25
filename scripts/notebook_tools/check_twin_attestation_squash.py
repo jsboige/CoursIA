@@ -103,7 +103,7 @@ from pathlib import Path
 #: `check_twin_parity.py` (regle du registre : `twin_parity_base`).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import twin_parity_base
+from jumeaux import twin_parity_base
 
 #: Gabarit UNIQUE de la commande de rebaseline : il vit dans l'organe de
 #: parite et n'est pas recopie ici. `_content_sha` vient de la MEME source :
