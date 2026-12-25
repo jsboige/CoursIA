@@ -175,8 +175,8 @@ d'implémentation, sans contrepartie à classer chez Stacks.
 | `godementUnits_pullback_res` | absent | — (idem) | la compatibilité du carré des unités avec la **restriction** à un ouvert plus petit : le couple (relèvement, unité) se restreint au couple attendu |
 | `godementUnits_pullback_res_unique` | absent | — (idem) | l'unicité du relèvement restreint, parmi les sections qui vérifient la première équation |
 | `isPullback_godementUnits` | absent | — (aucun énoncé nommé chez Stacks ne dit que le carré des unités est cartésien ; le pendant le plus proche : `Basic.lean:475` `godementAugmentation`, l'unité de Godement, et — côté préfaisceaux — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, l'unité d'un préfaisceau de modules, qui est mono) | le **carré des unités global** : un `IsPullback` dans la catégorie des préfaisceaux de groupes abéliens, déduit de la bijection de fibre de la Partie 104 par la réflexion conjointe des limites par les évaluations |
-| `mono_cokernelMap_godementUnits` | absent | — (idem) | la moitié **mono** de la suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, lue par `Abelian.mono_cokernel_map_of_isPullback` sur le carré cartésien |
-| `mono_godementCanonicalMap_one` | absent | — (aucun énoncé nommé chez Stacks ne dit que l'image par `f_* f^*` de la flèche d'étage en degré `1` est mono ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), qui porte sur le complexe augmenté d'un **seul** faisceau) | la moitié **mono** de la suite exacte courte des étages au cran `1` — la flèche `C⁰(coker μ₁ → coker μ₂)` est injective —, transportée par `godementMapHom_mono` : premier cran prouvé de l'exactitude, degré par degré, des étages pour une suite exacte courte, que Stacks n'énonce pas (il obtient l'exactitude du complexe d'un seul faisceau par homotopie sur les tiges) |
+| `mono_cokernelMap_godementUnits` | **couvert** | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:84` `mono_cokernel_map_of_exact` (Tag 010H, clause « Moreover » mono) ; l'organe appliqué est `Abelian.mono_cokernel_map_of_isPullback` du Mathlib épinglé | forme générique en toute catégorie abélienne chez Stacks, **instanciée** ici sur l'échelle des unités : rangée haute `S` exacte, rangée basse `C⁰S` avec `T.f = godementMapHom S.f` mono par `godementMapHom_mono` (Partie 86), colonne droite `toGodement S.X₃` mono par `hsep`, carrés commutatifs par `toGodement_naturality` ; le carré cartésien de la Partie 106 est la route du lac, et la monicité y vient de `Abelian.mono_cokernel_map_of_isPullback` — le contenu est celui de Stacks, l'instance est celle du lac |
+| `mono_godementCanonicalMap_one` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:84` `mono_cokernel_map_of_exact` (la moitié mono de l'échelle des conoyaux, Tag 010H, instanciée au rang `mono_cokernelMap_godementUnits`) ; le transport par `C⁰` est le fait propre au lac `godementMapHom_mono` (`GodementMono.lean:97`, Partie 86) | la moitié **mono** de la suite exacte courte des étages au cran `1` — la flèche `C⁰(coker μ₁ → coker μ₂)` est injective — : composition de deux faits, la monicité de `coker μ₁ → coker μ₂` (instance du Tag 010H, rang `mono_cokernelMap_godementUnits`) puis son image `C⁰`, mono par `godementMapHom_mono` (`godementCanonicalMap_one` est un `rfl`) — le cran `1` que Stacks n'énonce pas (il obtient l'exactitude du complexe d'un seul faisceau par homotopie sur les tiges) |
 | `godementUnitsSnakeInput` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/SnakeLemmaExactRows.lean:54` `snakeInputOfExactRows` (+ `:103` `snake_lemma_of_exact_rows`, Tag 010H « complete », Tag 07JW ; lus dans `AxiomMath/Stacks` au commit `0fda2261`) ; l'organe appliqué est `ShortComplex.SnakeInput` du Mathlib épinglé (`Algebra/Homology/ShortComplex/SnakeLemma.lean:64`), que le code de Stacks **enregistre comme le Tag 010H** (`StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean:9`, `add_to_stacks 010H`), avec son instance modèle `CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144` | la construction générique de l'entrée du serpent à partir de deux rangées exactes est nommée chez Stacks ; ici l'**instance concrète** sur le diagramme des unités — rangées `S` et `C⁰S`, verticale `μ₁ μ₂ μ₃`, colonnes de noyaux et de conoyaux lues terme à terme, avec les preuves de limite et de colimite des deux rangées de conoyaux |
 | `epi_cokernelMap_godementUnits` | **couvert** | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:113` `epi_cokernel_map_of_epi` (Tag 010H, clause « Moreover » épi) | forme générique en toute catégorie abélienne chez Stacks, **instanciée** ici sur l'échelle des unités, où `Epi (C⁰ g)` vient de la courte exactitude de l'image `C⁰S` (rangs 169-172) : le contenu est celui de Stacks, l'instance est celle du lac |
 | `shortExact_cokernelMap_godementUnits` | **couvert** | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (Tag 010H, forme consommée par le Tag 08AG) ; monicité `:84` `mono_cokernel_map_of_exact` ; exactitude médiane `StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean:109` `Exact.exact_cokernelShortComplex` (Tag 08N6 (2)) | Stacks énonce la suite courte exacte des conoyaux d'une échelle de **suites courtes exactes** avec `γ` mono ; ici l'échelle des unités (`S` courte exacte, `C⁰S` courte exacte par les faits d'image `C⁰`, `μ₃` mono) : le contenu est celui de Stacks, l'instance est celle du lac. Le lac lit l'exactitude médiane par le serpent (`L₃_exact`), là où le fichier de Stacks évite de construire l'entrée du serpent (récurrence et raffinements) |
@@ -188,7 +188,7 @@ d'implémentation, sans contrepartie à classer chez Stacks.
 | `shortExact_map_godementFunctor_of_stalk` | absent | — (aucun énoncé nommé chez Stacks ; pendant de cadre : `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact`, en faisceaux de modules) | `C⁰` transporte une suite courte exacte **tigue** en suite courte exacte de préfaisceaux, parce que `G(F)(U) = ∏_{x ∈ U} F_x` ne voit que les tiges |
 | `shortExact_godementCanonicalObj` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (la moitié « suite des conoyaux », Tag 010H) ; aucun énoncé nommé de Stacks ne dit que l'image par `f_* f^*` d'une suite courte exacte est courte exacte degré par degré (rangs 149-162) | **la cible hard, à tout degré `n`**, dans sa conclusion verbatim et **sans** l'hypothèse `hres` : récurrence forte sur trois étages, par la route en tige et le transport par `C⁰` |
 
-**Décompte** : 7 couverts, 20 partiels, 54 absents — sur 81 énoncés publics.
+**Décompte** : 8 couverts, 21 partiels, 52 absents — sur 81 énoncés publics.
 
 **Relecture des trois derniers rangs (2026-12-06, commit `0fda2261`).** Les quatre
 fichiers qui, dans tout le dépôt, nomment `godementComplex`,
@@ -231,12 +231,21 @@ tiges. Le rang `shortExact_map_godementFunctor_of_stalk` reste classé `absent` 
 le pendant `exact_iff_stalkShortComplex_exact` porte sur les faisceaux de modules,
 non sur le transport par `C⁰`.
 
-**Angle mort de classement signalé, non corrigé ici.** Les rangs
-`mono_cokernelMap_godementUnits` et `mono_godementCanonicalMap_one` (Partie 106,
-PR #30794) ont le même angle : `mono_cokernel_map_of_exact` (même fichier de
-Stacks, Tag 010H) est le pendant générique nommé du premier. Ils ne sont pas
-reclassés dans cette livraison — changer leur verdict change le décompte et revient
-à une tranche dédiée. Les autres rangs antérieurs n'ont pas été relus ici.
+**Relecture des deux rangs de l'angle mort (2026-12-25, commit `0fda2261`).** Les
+deux rangs signalés en Partie 106 sont relus dans le **code Lean du projet Stacks**
+(`AxiomMath/Stacks`, commit `0fda2261`), fichier
+`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean` :
+`mono_cokernel_map_of_exact` (ligne 84, Tag 010H) demande la rangée haute exacte,
+`T.f` mono et `γ` mono, et conclut `Mono (cokernel.map α β f T.f comm₁.symm)`.
+`mono_cokernelMap_godementUnits` en est l'**instance** sur l'échelle des unités
+(`S` exacte, `T = C⁰S` avec `T.f = godementMapHom S.f` mono par `godementMapHom_mono`,
+`γ = toGodement S.X₃` mono par `hsep`, carrés par `toGodement_naturality`) : il passe
+`absent` → `couvert`, comme la moitié épi au rang 181.
+`mono_godementCanonicalMap_one` est la **composition** de cette instance et du
+transport `godementMapHom_mono` (`godementCanonicalMap_one` est un `rfl`) : il passe
+`absent` → `partiel`, comme `shortExact_godementCanonicalObj_one` au rang 184.
+Le décompte passe à 8 couverts, 21 partiels, 52 absents. Les autres rangs
+antérieurs n'ont pas été relus ici.
 
 **Écarts de cadre, énoncés.** Stacks travaille en **faisceaux de modules sur
 un espace annelé** (`X : RingedSpace`,
@@ -2315,12 +2324,15 @@ suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0` —
 sa première flèche non nulle. La moitié **épi** et l'exactitude en `coker μ₂`
 restent à établir.
 
-**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
-`f_* f^*` transporte le carré des unités en un monomorphisme de conoyaux ; le
-pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
-`quasiIso_godementAugmentation`, porte sur la classe des quasi-isomorphismes,
-autre contenu. Le conoyau de l'unité de `X₁` s'injecte dans celui de l'unité
-de `X₂` -/
+**Renvoi Stacks** — *couvert* : `mono_cokernel_map_of_exact`
+(`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:84`,
+Tag 010H) énonce en toute catégorie abélienne : rangée haute exacte, `T.f` mono,
+`γ` mono, alors `cokernel.map α β f T.f comm₁.symm` est mono. C'est notre
+situation, avec `T = C⁰S` (`T.f = godementMapHom S.f` mono par
+`godementMapHom_mono`) et `γ = toGodement S.X₃` mono par `hsep` ; le carré
+cartésien ci-dessus est la route du lac, `Abelian.mono_cokernel_map_of_isPullback`
+en donne la même monicité. Le conoyau de l'unité de `X₁` s'injecte dans celui de
+l'unité de `X₂` -/
 theorem mono_cokernelMap_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
     Mono (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
@@ -2336,12 +2348,12 @@ première flèche du complexe des étages au degré `1` est donc injective, sous
 les seules hypothèses de la suite courte exacte et de la séparéité du terme
 droit — et sans aucune hypothèse sur `X₁`.
 
-**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
-`f_* f^*` préserve la monomorphie de la flèche d'étage en degré `1` ; le
-pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
-`quasiIso_godementAugmentation` (0FKS clause (3)), est un énoncé de
-quasi-isomorphisme sur les tiges. La flèche d'étage `C⁰(coker μ₁) → C⁰(coker μ₂)`
-est injective -/
+**Renvoi Stacks** — *partiel* : la monicité de `coker μ₁ → coker μ₂` est
+l'instance du Tag 010H (`CokernelOfMonoMorphism.lean:84` `mono_cokernel_map_of_exact`,
+rang `mono_cokernelMap_godementUnits`), et son transport par `C⁰` est le fait
+propre au lac que `C⁰` préserve les monomorphismes (`godementMapHom_mono`,
+`GodementMono.lean:97`), que Stacks n'énonce pas ; `godementCanonicalMap_one` est
+un `rfl`. La flèche d'étage `C⁰(coker μ₁) → C⁰(coker μ₂)` est injective -/
 theorem mono_godementCanonicalMap_one {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
     (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
     Mono (godementCanonicalMap S.X₁ S.X₂ S.f 1) := by
