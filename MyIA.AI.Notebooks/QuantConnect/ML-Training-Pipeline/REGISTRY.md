@@ -250,7 +250,7 @@ signal : trois pas à gradient nul ne disent rien, les graines complètes du bra
 1,0/1,0/0,78125), 1 061 s/step évaluations comprises (3 183 s / 3 steps), mais ~535 s/step
 d'entraînement seul, soit ~14,9 h par graine de 100 steps. Graines 42 et 99 :
 leurs premiers essais avaient été interrompus sans agrégat, motifs dans #1454 ;
-les deux ont depuis été rejouées en entier (la 42 le 2026-12-24, la 99 le
+les deux ont depuis été rejouées en entier (la 42 le 2026-12-17, la 99 le
 2026-12-25 au seuil de protocole 20) et sont comptées dans le tableau
 ci-dessus. Détail dans `docs/P15293_GRPO_8B_14B.md`.
 

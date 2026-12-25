@@ -1,17 +1,17 @@
 {
   "runs": [
-    "qwen3_8b_seed0",
-    "qwen3_8b_seed1",
-    "qwen3_8b_seed42",
-    "qwen3_8b_seed7",
-    "qwen3_8b_seed99",
-    "qwen3_8b_seed99",
-    "minicpm5_seed0",
-    "minicpm5_seed1",
-    "qwen35_9b_seed42",
-    "qwen35_seed0",
-    "qwen35_seed1",
-    "qwen3_14b_seed0"
+    "qwen3_8b_seed0.json",
+    "qwen3_8b_seed1.json",
+    "qwen3_8b_seed42.json",
+    "qwen3_8b_seed7.json",
+    "qwen3_8b_seed99.json",
+    "qwen3_8b_seed99_garde_seuil2_witness.json",
+    "minicpm5_seed0.json",
+    "minicpm5_seed1.json",
+    "qwen35_9b_seed42_smoke.json",
+    "qwen35_seed0.json",
+    "qwen35_seed1.json",
+    "qwen3_14b_seed0_smoke.json"
   ],
   "aborted_runs": [
     {

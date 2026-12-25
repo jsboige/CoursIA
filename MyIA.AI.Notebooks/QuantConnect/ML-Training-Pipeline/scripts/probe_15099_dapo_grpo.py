@@ -1984,7 +1984,7 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     for r in scored:
         by_model.setdefault(r["model_key"], []).append(r)
 
-    summary: dict[str, Any] = {"runs": [r["model_key"] + f"_seed{r['seed']}" for _n, r in loaded],
+    summary: dict[str, Any] = {"runs": [name for name, _r in loaded],
                                "aborted_runs": [
                                    {"model_key": r["model_key"], "seed": r["seed"],
                                     "reason": (r.get("no_signal_guard") or {}).get("reason", ""),
