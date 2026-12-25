@@ -1,6 +1,6 @@
 # Discipline de coordinateur — détail de la règle
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 Détail de [`.claude/rules/coordinator-discipline.md`](../../.claude/rules/coordinator-discipline.md). La règle est chargée à chaque requête de tous les postes CoursIA alors qu'elle ne s'applique qu'au coordinateur : depuis la tranche 5a de la campagne d'amincissement #29600 elle est réduite à son titre, à qui elle s'applique et à un pointeur. Son pointeur d'origine et son index condensé sont recopiés ci-dessous **verbatim**, avec leurs numéros de ligne d'origine dans la règle (révision `220608ed958`).
 
