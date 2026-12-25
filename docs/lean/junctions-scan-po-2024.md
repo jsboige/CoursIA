@@ -63,7 +63,7 @@ Sortie complète du listing (le bloc diagnostic « revision mathlib partagee » 
   MyIA.AI.Notebooks/SymbolicAI/Lean/KNOTS/knot_lean                      pas de checkout local
   MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean                 JUNCTIONED
   MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/riemann200_lean           JUNCTIONED
-  MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean               JUNCTIONED
+  MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean               JUNCTIONED
   MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean                     JUNCTIONED
   MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean                     JUNCTIONED
   MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples                     JUNCTIONED

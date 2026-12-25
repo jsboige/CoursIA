@@ -4,6 +4,8 @@
 
 Auto-generated: 2026-05-03 22:29
 
+Updated: 2026-12-24 — P15293 outillage, lane `myia-ai-01:CoursIA-2` : **seuil de protocole de la garde d'entrée** — `--abort-if-no-signal N` passe sous un seuil de protocole de **20** (vingt pas nuls consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain) ; un seuil inférieur est **refusé** à la ligne de commande (`--allow-sub-protocol-threshold` réservé à la reproduction du témoin historique). Motif mesuré : rejoués sur les `log_history` réels des quatre graines complètes du bras 8B, une garde à 2 pas les arrête **toutes les quatre** (premières observations porteuses aux pas 8, 14, 13 et 4 ; `0.78^2 = 61 %` de faux positifs) — la graine 99, abandonnée le 23/12 par cette garde, était un **faux positif**, pas une graine morte ; elle est relancée au seuil 20 (GPU 2, 24/12). La décision porte désormais sur la **fenêtre** des N premières observations (le verdict contrôlé a posteriori dit enfin la même chose que la garde qui a tranché) ; le comportement en cours de run est inchangé. Temoin dans `selftest` (60 cas) : rejeu des quatre `log_history` réels — seuil 20 → passent, seuil 2 → arrêtées. `summarize` lit désormais les `results/` **récursivement** (les graines sont rangées par bras dans `c384/`) ; les agrégats neufs ne portent plus le `model_path` (chemin du profil Windows). Détail dans `docs/P15293_GRPO_8B_14B.md`.
+
 Updated: 2026-12-23 — Ligne L3 de la table du 2026-06-12 : le run GPU committé avec le carnet QCPipeline-06 (#28418, 300 combinaisons, 4200 jours) rend **INCONCLUSIVE**, 1 paire symbole-horizon sur 75 au-dessus du seuil de 2 sigma alors que BEATS en demande 25 ; l'AUC médiane reste 0,509. Le 0/75 de juin venait d'un panier plus court (4141 jours). La lecture ne change pas : aucun signal de direction exploitable.
 
 Updated: 2026-12-22 — Ladder L1/L2 rejoué sur les jours de bourse américains (panier anti-biais construit du 2015-01-01 au 2026-05-04, 25 actifs, VIX exclu ; 2849 jours du 2015-01-02 au 2026-05-01 ; toutes les dates après 252 jours de chauffe sont jugées, en 5 fenêtres contiguës). Sur l'union des calendriers, les trous de week-end laissaient les seules cryptos en position sous pandas 3. L1 TSMOM : **NO BEATS**, Sharpe net -0,15 à 0,38 contre 1,13 au buy-and-hold (stress 252j : -0,67). L2 : **NO BEATS** 0/6, meilleur CS 252d 0,83 contre 1,14 (delta -0,31). Ces chiffres remplacent ceux des lignes L1 et L2 de la table du 2026-06-12 ; détail dans `docs/L1_tsmom.md` et `docs/L2_dual_momentum.md`.
@@ -221,13 +223,36 @@ adapters et séries complètes hors dépôt (`D:/Dev/probe15099_runs`).
 | 0 | 0,04375 | 0,10625 | 1028,83 → 788,33 | 17 217,6 s | `qwen3_8b_seed0.json` |
 | 1 | 0,0625 | 0,14375 | 1026,82 → 511,68 | 18 228,8 s | `qwen3_8b_seed1.json` |
 | 7 | 0,0375 | 0,05 | 1020,33 → 1001,84 | 19 793,8 s | `qwen3_8b_seed7.json` |
+| 42 | 0,05 | 0,09375 | 1033,19 → 262,54 | 138 283,2 s | `c384/qwen3_8b_seed42.json` |
+| 99 | 0,03125 | 0,0625 | 1021,6 → 981,23 | 21 254,3 s | `c384/qwen3_8b_seed99.json` |
 
-Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) ne produit aucun signal :
-loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
+Les écarts par graine dans `summary.json` sont maintenant nommés (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ; **7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. `summarize` trie les runs par graine, au lieu de laisser l'ordre lexicographique des fichiers permuter 7 et 42.
+
+**La graine 99 complète (2026-12-25)** : relancée au **seuil de protocole 20**
+(après l'abandon du 23/12 par la garde à 2 pas, un **faux positif** mesuré), elle
+va au bout des 100 pas : `grad_norm` non nul sur 19 pas, reward non nulle sur 57,
+eval pré 0,03125 → post 0,0625 (**Δ +0,03125**), longueur 1021,6 → 981,2
+(sans effondrement), wallclock 21 254,3 s. Son artefact porte
+`aborted: false` et `no_signal_guard.reason: signal_alive`. Avec elle, le bras
+8B compte **cinq** graines complètes et le tableau comparatif par étage est
+régénéré : Δ moyen 8-14B **+0,0462 ± 0,0239** (contre +0,0500 ± 0,0254 à quatre
+graines). Les écarts par graine sont désormais **nommés** dans
+`summary.json` (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ;
+**7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. La
+comparaison **inter-étages** (`tiers.cross_tier.delta_intervals_disjoint`)
+passe de `true` à `false` ; le `verdict.delta_intervals_disjoint` historique
+(miniCPM5 vs Qwen3.5) reste `true`.
+
+Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) mesure un coût, pas un
+signal : trois pas à gradient nul ne disent rien, les graines complètes du bras
+8B n'ayant leur premier gradient qu'aux pas 4 à 14. Loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
 32 générations), saturation partielle et fluctuante (clipped_ratio
-1,0/1,0/0,78125), 1 061 s/step (3 183 s / 3 steps) soit ~29,5 h par graine de
-100 steps. Graines 42 et 99 : runs interrompus sans agrégat, motifs dans
-#1454, non chiffrées. Détail dans `docs/P15293_GRPO_8B_14B.md`.
+1,0/1,0/0,78125), 1 061 s/step évaluations comprises (3 183 s / 3 steps), mais ~535 s/step
+d'entraînement seul, soit ~14,9 h par graine de 100 steps. Graines 42 et 99 :
+leurs premiers essais avaient été interrompus sans agrégat, motifs dans #1454 ;
+les deux ont depuis été rejouées en entier (la 42 le 2026-12-17, la 99 le
+2026-12-25 au seuil de protocole 20) et sont comptées dans le tableau
+ci-dessus. Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 ## P15293 outillage — garde d'entrée contre les graines nées mortes (2026-11-03) — issue #15293
 
@@ -239,8 +264,11 @@ l'entraînement si **aucun** des N premiers pas ne porte de gradient
 (`grad_norm` nul sur ses 12 pas tracés), tuée après 6 h 30 de GPU sans produire
 rien ; la graine 7 a perdu son gradient en cours de route (3 pas porteurs sur
 les 20 premiers, 0 sur les 20 derniers) ; rien dans le pré-eval n'annonçait
-cela (reward 0,05, longueur 1 033). La garde aurait arrêté le run 42 en
-quelques minutes.
+cela (reward 0,05, longueur 1 033). La garde borne la perte à ses N premiers
+pas, elle ne la supprime pas : au seuil de 20, elle n'aurait pas arrêté ce
+run-là, tué à son 12e pas. Son seuil est un **seuil de protocole**, pas un
+réglage au jugé (voir la section du 2026-12-24 : une garde trop courte arrête
+aussi des graines saines).
 
 Désactivée par défaut (`--abort-if-no-signal 0`) : le protocole des runs déjà
 mesurés est inchangé — même dataset, même protocole, seuls les backbones
@@ -248,8 +276,9 @@ changent. Le verdict (`aborted`, `no_signal_guard` avec le tableau des
 `grad_norm`) vit dans l'artefact JSON ; un run arrêté n'a pas de post-eval et
 est exclu des deltas de `summarize` (il ne pollue pas la moyenne d'un bras
 sain). La décision est une **fonction pure** (`no_signal_verdict`), couverte par
-le mode `selftest` (28 cas, dont le câblage du callback `TrainerCallback`) :
-aucun GPU requis pour la valider.
+le mode `selftest` (60 cas au 2026-12-24, dont le câblage du callback
+`TrainerCallback` et le rejeu des `log_history` réels) : aucun GPU requis
+pour la valider.
 
 Correction d'environnement au passage : `find_hf_snapshot` lit désormais
 `HF_HUB_CACHE` / `HF_HOME` au lieu d'un chemin figé (`~/.cache/huggingface/hub`),
@@ -296,6 +325,46 @@ poids en cache (CI), il est sauté, jamais échoué.
 
 Tranche 2 (avec GPU, carte 2 d'ai-01) : graine 42 de `qwen3_8b`, essai 3 pas
 du 9B pour mesurer s/step, puis ses 4 graines (0, 1, 7, 42).
+
+## P15293 outillage — seuil de protocole de la garde d'entrée (2026-12-24) — issue #15293
+
+La garde d'entrée (`--abort-if-no-signal N`) est devenue un **paramètre de
+protocole**, plus un réglage : son seuil de protocole est **20** (vingt pas nuls
+consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain),
+et un seuil inférieur est **refusé** à la ligne de commande
+(`--allow-sub-protocol-threshold` est réservé à la reproduction du témoin
+historique).
+
+Motif mesuré, sur les `log_history` **réels** des quatre graines complètes du
+bras 8B : la première observation porteuse arrive au pas **8** (graine 0), **14**
+(graine 1), **13** (graine 7) et **4** (graine 42) ; à ~78 % de pas nuls, une
+garde à **2** pas arrête donc **les quatre** (`0.78^2 = 61 %` de faux
+positifs). L'arrêt de la graine 99 (23/12) était donc un **faux positif**, pas
+une graine morte : son agrégat est conservé comme témoin du mauvais seuil, sous
+le nom qui le dit (`c384/qwen3_8b_seed99_garde_seuil2_witness.json`), et la
+graine est relancée au seuil 20 (GPU 2, 24/12).
+
+Deux conséquences de code :
+
+- **fenêtre de la décision** — la garde abandonne si aucune des N **premières**
+  observations ne porte de gradient ; les compteurs `steps_alive` /
+  `steps_invalid` comptent toutes les observations, et `steps_observed_window` /
+  `steps_alive_window` disent ce que la garde a regardé. Le comportement **en
+  cours de run** est inchangé (au moment où la N-ième observation arrive, la
+  fenêtre et l'historique ont la même longueur) ; le verdict **contrôlé a
+  posteriori** dit enfin la même chose que la garde qui a tranché.
+- **`summarize` lit récursivement** `results/` : les graines sont rangées par
+  bras dans `c384/`, et le glob non récursif ne voyait plus qu'une graine
+  complète du bras 8B (deltas du tableau comparatif calculés sur une partie du
+  bras).
+
+Les agrégats neufs ne portent plus le champ `model_path` (chemin du profil
+Windows de la machine) ; seuls le nom du modèle et la clé de snapshot
+subsistent dans le journal. Temoin : `selftest` (60 cas) rejoue les quatre
+`log_history` réels — au seuil 20 ils **passent**, au seuil 2 ils seraient
+**arrêtés**.
+
+Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 ## M18 TimesFM 2.5 — revalidation cluster 7 actifs (2026-10-03) — Epic #1454
 

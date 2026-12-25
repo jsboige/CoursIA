@@ -114,8 +114,9 @@ def test_le_module_de_decision_ne_parle_a_ni_reseau_ni_disque_ni_horloge():
                     f", pas {alias.name}")
         elif isinstance(noeud, ast.ImportFrom):
             racine = (noeud.module or "").split(".")[0]
-            if racine == "python_orphans_imports":
-                continue  # le module voisin, qui LIT les carnets
+            if (noeud.module or "") in ("python_orphans_imports",
+                                         "dependances.python_orphans_imports"):
+                continue  # le module voisin, qui LIT les carnets (#32982 fournee 1)
             assert racine not in MODULES_INTERDITS, (
                 f"le module de decision n'importe pas {noeud.module}")
             assert racine in IMPORTS_ATTENDUS, (

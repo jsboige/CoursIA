@@ -1,6 +1,6 @@
 """Tests du module pur des constats de versions (#26364, tranche T7).
 
-`scripts/notebook_tools/lib_versions_findings.py` est la COUCHE DE CONSTAT
+`scripts/notebook_tools/dependances/lib_versions_findings.py` est la COUCHE DE CONSTAT
 de l'organe `scripts/notebook_tools/check_lib_versions.py` : elle reçoit des
 faits déjà mesurés (le carnet chargé en mémoire, le manifeste en mémoire) et
 rend la forme des constats. Ce module ne parle à PERSONNE -- ni disque, ni
@@ -27,9 +27,9 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 sys.path.insert(0, str(TOOLS_DIR))
 
 import check_lib_versions as clv  # noqa: E402
-import lib_versions_findings as lvf  # noqa: E402
+from dependances import lib_versions_findings as lvf  # noqa: E402
 
-MODULE_PATH = TOOLS_DIR / "lib_versions_findings.py"
+MODULE_PATH = TOOLS_DIR / "dependances" / "lib_versions_findings.py"
 
 # Digest de 64 hexadécimaux : la forme historique (#24520) exige désormais le
 # marqueur ET le digest, un `SHA256 = "abc123"` ne suffit plus (#24943).

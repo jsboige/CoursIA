@@ -43,7 +43,7 @@ contient le basename comme suffixe et etait re-signalé a tort. Une queue
 PARTAGEE (`readme/MANIFEST.md`) citee sans designer le fichier deplace --
 glob, etiquette d'un lien, exemple de test -- est neutralisee OCCURRENCE par
 OCCURRENCE (jeton exact, forme exacte) : le fichier reste un consommateur
-vivant (GENERIC_MENTIONS du module pur). Les valeurs `exposes_ancien` du
+vivant (registre `generic_mentions`). Les valeurs `exposes_ancien` du
 contrat de capacite et `reason` des audits append-only de parite sont
 masquees du texte avant le scan (#33709) : le champ `exposes`, le YAML de TETE
 d'une paire et les autres champs restent vivants.
@@ -115,9 +115,11 @@ from pathlib import Path
 # et les codes de sortie.
 try:
     import extraction_orphans_coverage
+    import extraction_orphans_data
 except ImportError:  # meme shim que twin_parity_pair (tests hors scripts/ci/)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import extraction_orphans_coverage
+    import extraction_orphans_data
 
 from extraction_orphans_coverage import (  # noqa: E402
     InstrumentFailure,
@@ -148,9 +150,11 @@ def is_historical_record(path: str) -> bool:
 
     Le module `extraction_orphans_coverage` ne lit pas l'horloge : le jour
     courant lui est INJECTE. L'organe, lui, le lit -- un effet reste un effet.
+    Les registres d'exemptions lui sont injectes de meme (cf.
+    `extraction_orphans_data.registries`).
     """
     return extraction_orphans_coverage.is_historical_record(
-        path, datetime.date.today())
+        path, datetime.date.today(), extraction_orphans_data.registries())
 
 
 def is_dated_results_artifact(path: str) -> bool:
@@ -678,7 +682,8 @@ def _run(argv: list[str] | None = None) -> int:
                          blob, needle, cdir, tree_files, require_link=(form == "basename"),
                          notebooks_relative=is_notebooks_relative_consumer(path),
                          live_tails=(live_tails if form == "tail" else None),
-                         neutralised=extraction_orphans_coverage.neutralised_mentions(path, form))]
+                         neutralised=extraction_orphans_coverage.neutralised_mentions(
+                             path, form, extraction_orphans_data.registries()))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,
