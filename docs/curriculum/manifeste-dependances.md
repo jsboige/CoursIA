@@ -1,6 +1,6 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) sur `22746e1300c366e81dc61f15482d609994139532`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) sur `64f559858c04036a719cab4ceb5098c6d5554399`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
 Mesure : 2999 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 311 groupes de repertoires, 81 groupes inclus dans l'image CPU, 58 conflits de versions.
 
@@ -579,8 +579,6 @@ Aucune bibliotheque a plusieurs versions dans le corpus.
 
 Ces fichiers servent l'outillage et les services, pas les series : ils n'entrent pas dans le manifeste de l'image.
 
-- `docker-configurations/notebook-runner/requirements-learning.lock.txt`
-- `docker-configurations/notebook-runner/requirements-learning.lock.txt`
 - `docker-configurations/notebook-runner/requirements-learning.lock.txt`
 - `docker-configurations/notebook-runner/requirements-learning.txt`
 - `docker-configurations/services/comfyui-qwen/workspace/requirements.txt`

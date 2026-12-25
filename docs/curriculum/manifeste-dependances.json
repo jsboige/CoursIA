@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "generated_from": "22746e1300c366e81dc61f15482d609994139532",
+  "generated_from": "64f559858c04036a719cab4ceb5098c6d5554399",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26711,
+    "tracked_files": 26705,
     "notebooks": 2999,
-    "dependency_files": 65,
+    "dependency_files": 63,
     "curriculum_dependency_files": 55,
-    "infra_dependency_files": 10,
+    "infra_dependency_files": 8,
     "groups": 311,
     "series": 13,
     "included": 81,
@@ -29575,8 +29575,6 @@
     }
   ],
   "infra_dependency_files": [
-    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
-    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     "docker-configurations/notebook-runner/requirements-learning.txt",
     "docker-configurations/services/comfyui-qwen/workspace/requirements.txt",
