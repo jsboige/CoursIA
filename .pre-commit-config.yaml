@@ -40,7 +40,7 @@ repos:
           interfaces (LAN IPv4, WSL/Docker bridge, link-local IPv6, public IPv6
           GUA) at every kernel re-execution. Output-only strip — no source
           change, execution_count preserved, see #2727/#2733/#6309.
-        entry: python scripts/notebook_tools/strip_probe_banner.py --apply
+        entry: python scripts/notebook_tools/strip_probe_banner.py --variant both --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
