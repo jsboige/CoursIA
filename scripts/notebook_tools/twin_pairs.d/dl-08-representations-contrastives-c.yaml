@@ -3,5 +3,9 @@
   python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb
   csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet + numpy", entry: "MLP et loss InfoNCE ecrits dans le carnet, numpy pour les tableaux"}
+    csharp: {engine: "code du carnet (BCL seule)", entry: "algebre double[][] et MLP/InfoNCE ecrits dans le carnet, aucun NuGet"}
+  implementation_independence: independent-rewrite
   known_differences:
     - "Creation du jumeau C# (myia-po-2024:CoursIA-2, #30874) : cote C# en BCL seule, aucun NuGet, aucune directive #r. Les valeurs dependant du generateur aleatoire (PCG64 cote Python, System.Random cote C#) sont jugees sur des invariants declares dans le carnet (loss finale sous premiere epoque et sous 2,0 ; sonde lineaire > 0,20 ; marges de baselines + 0,10 ; diagnostics collapse ; meilleur tau=0,1 > meilleur tau=0,5), les valeurs deterministes (InfoNCE mini-lot, normes L2) etant assertees exactement."
