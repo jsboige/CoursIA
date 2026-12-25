@@ -51,7 +51,8 @@ FORMES = (FORME_A, FORME_B, FORME_MIXTE)
 # Source des onze entrées suivantes : issue #29933, commentaire « Livrable 1
 # (suite) — tranche 1 » du 2026-12-19 (commentaire 7868375564), qui étend
 # l'analyse aux séries racines `GameTheory`, `Probas` et `IIT/ICT-Series`, sur
-# `origin/main` au commit `f78aa92a8a`.
+# `origin/main` au commit `f78aa92a8a`. Le registre en porte dix : la onzième
+# est retirée (voir le commentaire de `GameTheory`, ci-dessous).
 SUB_SERIES_FORMS: dict[str, str] = {
     "Probas/DecisionTheory": FORME_A,
     "Probas/Causalite": FORME_A,
@@ -59,12 +60,15 @@ SUB_SERIES_FORMS: dict[str, str] = {
     "Probas/Applications": FORME_MIXTE,
     "Probas/Applications/Percolation": FORME_B,
     "ML/ApprentissageParRenforcement/PostTraining": FORME_A,
-    # `GameTheory` — les cinq sous-séries du dossier.
+    # `GameTheory` — les quatre sous-séries du dossier. La cinquième clé de la
+    # tranche (`GameTheory/GameTheory-17-MultiAgent-RL`) est retirée depuis le
+    # renommage #33166 : le dossier `MultiAgentRL` porte un préfixe propre
+    # (`MultiAgentRL-01`, …), le recensement le lit comme une série à part et
+    # ne consulte plus le registre à son sujet.
     "GameTheory/SocialChoice": FORME_A,
     "GameTheory/Coalitions": FORME_MIXTE,
     "GameTheory/Dynamics": FORME_A,
     "GameTheory/Metajeux": FORME_B,
-    "GameTheory/GameTheory-17-MultiAgent-RL": FORME_MIXTE,
     # `Probas` — les deux sous-séries que l'analyse du 05/12 n'avait pas lues.
     "Probas/PyMC": FORME_A,
     "Probas/Infer": FORME_A,

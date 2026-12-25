@@ -8,8 +8,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import twin_parity_base  # noqa: E402
-from twin_pairs_layout import resolve_pair_paths  # noqa: E402
+from jumeaux import twin_parity_base  # noqa: E402
+from jumeaux.twin_pairs_layout import resolve_pair_paths  # noqa: E402
 
 
 def test_resolves_flat_descriptor_and_audits_in_both_layouts(tmp_path: Path) -> None:

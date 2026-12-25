@@ -1,6 +1,6 @@
 # 02-ML-Cours — Le socle Machine Learning canonique avec scikit-learn
 
-[← DataScienceWithAgents (série parente)](../README.md) | [01-Python-For-Data-Science (prérequis) →](../01-Python-For-Data-Science/README.md)
+[← DataScienceWithAgents (série parente)](../README.md) | [PythonDonnees (01, prérequis) →](../../PythonDonnees/README.md)
 
 **Kernel** : Python 3 · **Bibliothèque** : scikit-learn · **Niveau** : intermédiaire (post NumPy/Pandas)
 
@@ -8,7 +8,7 @@
 
 ## Pourquoi cette série — découverte
 
-La formation `DataScienceWithAgents` saute aujourd'hui un maillon. Après les fondations NumPy/Pandas ([`01-Python-For-Data-Science`](../01-Python-For-Data-Science/README.md)), les *labs agentic* (LangChain, Google ADK) demandent à des agents LLM de produire et d'exécuter du code de data science — y compris du machine learning. Mais entre les deux, **aucun notebook n'enseigne le workflow ML, un modèle ou une métrique comme un sujet en soi** : scikit-learn n'apparaît que comme une séquence magique non expliquée (un `fit()` isolé dans un lab de visualisation, ou cité en litteral dans une chaîne LLM).
+La formation `DataScienceWithAgents` saute aujourd'hui un maillon. Après les fondations NumPy/Pandas ([`PythonDonnees (01)`](../../PythonDonnees/README.md)), les *labs agentic* (LangChain, Google ADK) demandent à des agents LLM de produire et d'exécuter du code de data science — y compris du machine learning. Mais entre les deux, **aucun notebook n'enseigne le workflow ML, un modèle ou une métrique comme un sujet en soi** : scikit-learn n'apparaît que comme une séquence magique non expliquée (un `fit()` isolé dans un lab de visualisation, ou cité en litteral dans une chaîne LLM).
 
 Cette série comble ce socle manquant. Elle pose, **à la main et de façon canonique**, les huit chapitres fondamentaux du machine learning supervisé et non supervisé — le référent qui rend *jugeable* ce qu'un agent produira ensuite. L'arc pédagogique suit la progression classique : le **workflow** d'ensemble, puis on ouvre les boîtes noires (**descente de gradient**, **fonction de lien**), on élargit la famille de modèles (**régression linéaire/logistique**, **arbres et ensembles**, **SVM à noyau et k plus proches voisins**), on formalise l'évaluation (**biais-variance, validation croisée, ROC, calibration des probabilités**), puis l'on bascule en **non supervisé** (**clustering, ACP**), avant de clore par le **cadre théorique** (**théorie PAC, dimension VC**). Chaque notebook rend visible un concept-phare — le surapprentissage, la divergence d'un learning rate, la frontière de décision, la réduction de variance, le coût d'un seuil, le kernel trick, la structure retrouvée sans étiquettes, et le nombre d'exemples suffisant pour généraliser.
 
@@ -500,7 +500,7 @@ Chaque notebook suit les mêmes conventions :
 
 ## Prérequis — découverte
 
-- **NumPy et Pandas** : manipulation de tableaux et DataFrames ([`01-Python-For-Data-Science`](../01-Python-For-Data-Science/README.md)).
+- **NumPy et Pandas** : manipulation de tableaux et DataFrames ([`PythonDonnees (01)`](../../PythonDonnees/README.md)).
 - Notions de base : fonction, dérivée, variance, probabilité.
 
 ## Installation — pratique, tous niveaux
@@ -515,7 +515,7 @@ Cinq noyaux portent la série. Aucun n'est optionnel pour les carnets qui le dé
 
 ## Suite logique — découverte
 
-Cette série est le **référent manuel** des labs agentic qui suivent. Une fois le socle ML posé, le track [06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md) (LangChain) et [07-Orchestration-d-Agents](../07-Orchestration-d-Agents/README.md) (Google ADK) demandent à des agents LLM de produire ce même type de pipeline — la valeur de ce qu'ils génèrent ne se juge qu'au regard de ce socle.
+Cette série est le **référent manuel** des labs agentic qui suivent. Une fois le socle ML posé, le track [AgentsDonnees (06)](../../AgentsDonnees/README.md) (LangChain) et [OrchestrationAgents (07)](../../OrchestrationAgents/README.md) (Google ADK) demandent à des agents LLM de produire ce même type de pipeline — la valeur de ce qu'ils génèrent ne se juge qu'au regard de ce socle.
 
 ## Références transverses — recherche
 
@@ -532,7 +532,7 @@ La série s'ouvrait sur une thèse : *on ne peut juger ce qu'un agent LLM produi
 ### Pour prolonger
 
 - **Approfondir la théorie** : Hastie, Tibshirani & Friedman, *The Elements of Statistical Learning* (2009) reprend et formalise l'ensemble de ces chapitres ; le [guide utilisateur scikit-learn](https://scikit-learn.org/stable/user_guide.html) (Pedregosa et al. 2011) en est le prolongement pratique direct.
-- **Exercer le jugement** : reprenez un notebook des tracks [06-Agents-de-Donnees](../06-Agents-de-Donnees/README.md) ou [07-Orchestration-d-Agents](../07-Orchestration-d-Agents/README.md) et confrontez le pipeline produit par l'agent aux quatre questions ci-dessus — c'est le meilleur exercice de consolidation, car il met le socle au travail.
+- **Exercer le jugement** : reprenez un notebook des tracks [AgentsDonnees (06)](../../AgentsDonnees/README.md) ou [OrchestrationAgents (07)](../../OrchestrationAgents/README.md) et confrontez le pipeline produit par l'agent aux quatre questions ci-dessus — c'est le meilleur exercice de consolidation, car il met le socle au travail.
 - **Vers le deep learning et le RL** : la descente de gradient (2.2) et la notion de capacité d'un modèle (2.8) sont les deux fondations directement réinvesties par les réseaux de neurones ; l'épilogue [2.9](2.9-Grokking-Generalisation.ipynb) fait ce premier pas (un réseau de neurones qui *grokke*, entraîné en quelques minutes sur CPU), et la série [RL](../../ApprentissageParRenforcement/README.md) montre cette même descente de gradient à l'œuvre dans l'apprentissage par renforcement profond (DQN, PPO).
 
 ---

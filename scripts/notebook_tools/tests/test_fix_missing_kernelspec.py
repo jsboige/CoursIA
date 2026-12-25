@@ -598,7 +598,7 @@ def test_les_carnets_a_trancher_hors_organe_ne_sont_jamais_proposes():
 
 
 ALIGNES = [
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/"
+    "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/"
     "PyDS-06-Statistiques_Descriptives-CSharp.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/"
     "Evolution-03-Avantage-Sexe-CSharp.ipynb",

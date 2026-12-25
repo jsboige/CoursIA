@@ -408,9 +408,6 @@ docker-configurations/services/comfyui-qwen/.secrets/
 # .NET notebook config (contains API keys)
 MyIA.AI.Notebooks/Config/settings.json
 
-# VSCode specific
-.vscode/
-
 # Docker cache (Phase 19 - Nettoyage Git)
 docker-configurations/cache/
 docker-configurations/models/
@@ -425,8 +422,11 @@ output_z_image/
 # avant que le chemin soit ancre.
 temp_qwen_models/
 
-# Modèles locaux (trop volumineux)
-models/
+# Modèles locaux (trop volumineux) ; place-holders et petits assets JSON visibles (#34244)
+**/models/*
+!**/models/.gitkeep
+!**/models/.gitignore
+!**/models/*.json
 
 # Logs ComfyUI
 logs_comfy.txt
@@ -456,9 +456,8 @@ docker-compose.test.yml
 
 # JDK Portable - Exclure tout le répertoire au lieu de lister chaque fichier
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/jdk-17-portable/
-.vscode/
-docker-configurations/comfyui-qwen/workspace/
-docker-configurations/comfyui-qwen/workspace/venv/
+**/.vscode/*
+!.vscode/settings.json
 *.env
 *.env.backup
 *.env.backup-SECURE
@@ -467,8 +466,6 @@ docker-configurations/comfyui-qwen/workspace/venv/
 # `git add -A` aurait commite un fichier de secrets. Cf .claude/rules/secrets-hygiene.md
 .env.bak*
 *.env.bak*
-docker-configurations/services/comfyui-qwen/workspace/
-
 # Ignore nested git repository
 docker-configurations/services/comfyui-qwen/ComfyUI/
 
@@ -634,8 +631,9 @@ slides/*/modernized/
 # Slides - Marp output HTML/PDF (regenerable via marp CLI)
 slides/*/output/
 slides/_pdfs/
-# Slides - Slidev export screenshots (regenerable)
-slides/*/slidev-export/
+# Slides - Slidev export screenshots (regenerable) ; rendus de reference commités visibles (#34244)
+slides/*/slidev-export/*
+!slides/*/slidev-export/*.png
 slides/*/slidev-export.local/
 deck0[0-9]-slide-*.png
 slide-*-*.png
@@ -788,9 +786,10 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/lean-workspace/**/bi
 # Generated secrets (security - never commit raw tokens)
 .secrets/.env.generated
 
-# Reports and temporary assets (use RooSync dashboard instead)
-rapports/
-*.png.bak
+# Reports and temporary assets (use RooSync dashboard instead) ;
+# rapports d'archive historiques commités volontairement (#34244)
+rapports/*
+!docs/archive/**/rapports/**
 
 # PyGad genetic algorithm output images
 best_generation_*.png
@@ -803,8 +802,9 @@ best_generation_*.png
 # QuantConnect local storage
 **/QuantConnect/storage/
 
-# Lean prover history & analysis
-**/.prover_history/
+# Lean prover history & analysis ; historique du prover visible (#34244)
+**/.prover_history/*
+!**/.prover_history/*.json
 **/PORT_ANALYSIS.md
 # Advisory per-tree lock of prover BG runs (See #6790)
 **/.prover.lock
@@ -928,9 +928,11 @@ MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/test_results.txt
 scripts/notebook_tools/forensic_scan.last.json
 
 # Agent-generated audit/validation reports (belong on RooSync dashboard)
-# These patterns target agent report files in GenAI/scripts, not student labs
-MyIA.AI.Notebooks/GenAI/**/*_REPORT*.md
+# These patterns target agent report files in GenAI/scripts, not student labs.
+# *_REPORT*.md descendu dans MyIA.AI.Notebooks/GenAI/.gitignore (racine de la
+# série seulement) ; les validations finales sont de l'évidence (#34244).
 MyIA.AI.Notebooks/GenAI/**/VALIDATION_*.md
+!MyIA.AI.Notebooks/GenAI/**/VALIDATION_*_FINAL.md
 scripts/_archives/
 
 # Generated data files from notebook execution
@@ -1210,8 +1212,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
 
 # 04-Vision : poids YOLO / LibreYOLO telecharges a l'execution (runtime only,
 # 29 Mo) -- jamais commites, le carnet les re-telecharge au besoin.
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/weights/
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/*.pt
+MyIA.AI.Notebooks/ML/Vision/weights/
 
 # elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
 **/home/*/.elan/
+MyIA.AI.Notebooks/ML/Vision/*.pt
