@@ -21,7 +21,7 @@ Regles porteuses :
   distributions par carnet.
 
 Usage :
-    python scripts/curriculum_metrics.py --input fixture.json \
+    python scripts/curriculum/curriculum_metrics.py --input fixture.json \
         --declared-groups 46 --windows active --version v1.1 \
         --format json|markdown
 """

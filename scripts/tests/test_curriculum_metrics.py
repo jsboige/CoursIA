@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.curriculum_metrics import (  # noqa: E402
+from scripts.curriculum.curriculum_metrics import (  # noqa: E402
     Fenetre,
     calculer,
     calculer_m1,

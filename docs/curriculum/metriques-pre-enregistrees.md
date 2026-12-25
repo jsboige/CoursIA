@@ -101,7 +101,7 @@ Reprise des non-objectifs de l'Epic, valables pour cette fille :
 
 **Changement unique** : quand le calendrier des séances n'est pas lisible, une **fenêtre** est une semaine civile où **au moins 3 groupes du cours ont rendu** (seuil §1), numérotées dans l'ordre chronologique. Les semaines sans activité ne créent pas de fenêtre. Tout le reste de v1.0 est inchangé : seuil de 3 groupes par sous-cellule, suppression complémentaire, censure des deux dernières fenêtres, k = 2, population ancrée de M2, dénominateur M1 des groupes déclarés, date de dépôt pour le bucket.
 
-**v1.0 reste publiée** ci-dessus et citée par les rapports qui l'utilisent. Les rapports produits à partir de cette version portent `version: v1.1`. L'organe `scripts/curriculum_metrics.py` implémente les deux modes (`--windows active` par défaut, `--windows civil` pour le contrôle négatif : sur la cohorte ci-dessus, les semaines civiles donnent bien 28 décrochages sur 28 en S17).
+**v1.0 reste publiée** ci-dessus et citée par les rapports qui l'utilisent. Les rapports produits à partir de cette version portent `version: v1.1`. L'organe `scripts/curriculum/curriculum_metrics.py` implémente les deux modes (`--windows active` par défaut, `--windows civil` pour le contrôle négatif : sur la cohorte ci-dessus, les semaines civiles donnent bien 28 décrochages sur 28 en S17).
 
 ## Voir aussi
 
