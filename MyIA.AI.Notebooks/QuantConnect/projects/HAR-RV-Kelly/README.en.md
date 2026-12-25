@@ -188,7 +188,7 @@ Backtests of 2026-12-25, QC project 31456164, compile `66e3f3713a05b1691019f9864
 
 **Predictions written before the runs** ([comment on #34558](https://github.com/jsboige/CoursIA/issues/34558#issuecomment-8052267726)):
 
-1. `variance=legacy` reproduces the `strategy` run of #26329 (1642 orders, Sharpe 0.153, CAGR 4.706 %, drawdown 15.700 %): **approximately held**. It gives 1639 orders, 0.152, 4.698 % and 15.700 %; the cause of the 3-order gap is not established.
+1. `variance=legacy` reproduces the `strategy` run of #26329 (1642 orders, Sharpe 0.153, CAGR 4.706 %, drawdown 15.700 %): **refuted** by its own criterion, which allowed no gap. It gives 1639 orders, a Sharpe of 0.152 and a CAGR of 4.698 % (same 15.700 % drawdown), and 1214 of 1216 positive weights at the cap against 1213 of 1215. The gaps are small; their cause is not established.
 2. Predicted / realised between 0.03 and 0.05 in `legacy`, between 0.7 and 1.1 in `corrected`: **held** (0.040 and 0.906).
 3. Less than 10 % of the weights change after renormalisation and the strategy stays NO BEATS against SPY: **held** (3.3 %).
 4. `voltarget` at 10 %: Sharpe below SPY, drawdown below `ew6`, Sharpe within 0.1 of the naive version, average exposure between 0.6 and 0.8: **held** (0.197; 12.1 %; 0.026; 0.672).
