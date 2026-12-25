@@ -267,7 +267,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -293,7 +293,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -319,7 +319,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -475,7 +475,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -501,7 +501,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
