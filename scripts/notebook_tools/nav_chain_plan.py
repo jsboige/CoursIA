@@ -236,6 +236,10 @@ def build_plan(notebooks, series_filter=None) -> dict:
     (liste de refus motives), `survivors` (l'entree conservee par serie),
     `orphans` (les orphelines vues par l'organe).
     """
+    # Meme perimetre que le controle : les artefacts generes ne sont pas des
+    # crans de chaine. Sans ce filtre, un artefact dans le dossier gonfle la
+    # serie et fait passer une entree unique au seuil de l'organe (#33215).
+    notebooks = cnc.split_artifacts(notebooks)[0]
     inbound, outbound, series = cnc.build_graph(notebooks)
     report = cnc.analyse(inbound, outbound, series)
     baseline_keys = cnc._finding_keys(report)

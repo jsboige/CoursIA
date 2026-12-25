@@ -179,6 +179,20 @@ def test_une_jambe_muette_rend_le_lot_illisible(tmp_path: Path, jambes, motif) -
         lot_arbre.lire_echecs(tmp_path, 2)
 
 
+def test_le_plafond_de_tests_rouges_est_epingle(tmp_path: Path) -> None:
+    """#33864 : au-dela du plafond, l'environnement est casse -- pas une PR coupable.
+
+    Retirer le controle, ou relever le plafond sans le dire, rougit ici.
+    """
+    assert lot_arbre.PLAFOND_TESTS_ROUGES == 200
+    plafond = lot_arbre.PLAFOND_TESTS_ROUGES
+    _jambe(tmp_path, 1, "failure", [f"t{n}" for n in range(plafond)])
+    assert len(lot_arbre.lire_echecs(tmp_path, 1)) == plafond
+    _jambe(tmp_path, 2, "failure", [f"t{n}" for n in range(plafond + 1)])
+    with pytest.raises(lot_arbre.Illisible, match=f"{plafond + 1} verifications rouges"):
+        lot_arbre.lire_echecs(tmp_path, 2)
+
+
 def test_une_jambe_note_ses_tests_et_ses_controles_rouges(tmp_path: Path, monkeypatch) -> None:
     cache = tmp_path / ".pytest_cache" / "v" / "cache"
     cache.mkdir(parents=True)

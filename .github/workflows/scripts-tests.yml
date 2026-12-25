@@ -90,6 +90,9 @@ on:
       - '.github/workflows/pr-gate-rerun.yml'
       # Mirror the push path above so fork workflow-only PRs execute the policy.
       - '.github/workflows/**'
+      # #29946 : des tests lisent l'action composite lean-elan. Sans ce motif,
+      # une PR qui ne touche que l'action ne declenche pas cette jambe (#31204).
+      - '.github/actions/**'
       # #15058 ADK contracts (mirror of the push path above).
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/**'
       # #25201 : le refactor ADK a déplacé une suite de contrat hors Track2.
@@ -171,6 +174,7 @@ on:
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
       - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
@@ -198,6 +202,7 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
       # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
@@ -207,6 +212,17 @@ on:
       # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/install_jdk_portable.py'
+      # #27547 : les tests de `scripts/notebook_tools/tests/test_launch_buttons.py`
+      # et de `scripts/tests/test_check_learning_image_size.py` relisent le
+      # `devcontainer`, les trois pages qui portent le badge Codespaces et la
+      # politique de l'image d'apprentissage. Sans ces declencheurs, une PR qui
+      # ne touche QUE l'un de ces fichiers n'executerait jamais le test qu'elle
+      # casse (motif #10416 / #31204).
+      - '.devcontainer/devcontainer.json'
+      - 'README.md'
+      - 'index.md'
+      - 'docs/parcours.qmd'
+      - 'docker-configurations/notebook-runner/learning_image_policy.json'
   workflow_dispatch:
 
 permissions:
@@ -1069,6 +1085,7 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/PCA-StatArbitrage/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \

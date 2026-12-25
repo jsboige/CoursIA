@@ -1,0 +1,22 @@
+[package]
+name = "franken_witness"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Temoin d'execution de la famille fnp-* (FrankenNumPy) contre nalgebra/ndarray et NumPy"
+
+[features]
+# Le crate numerique `fnp-linalg` exige une toolchain nightly
+# (`#![feature(portable_simd)]`) : sans cette feature, le temoin ne mesure que
+# la partie disposition (fnp-ndarray), qui se compile en stable.
+linalg = ["dep:fnp-linalg"]
+
+[dependencies]
+fnp-ndarray = "=0.6.0"
+fnp-linalg = { version = "=0.6.0", optional = true }
+nalgebra = "=0.35.0"
+ndarray = "=0.17.2"
+
+[[bin]]
+name = "franken_witness"
+path = "src/main.rs"
