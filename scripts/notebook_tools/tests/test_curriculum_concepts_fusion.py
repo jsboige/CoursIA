@@ -18,7 +18,7 @@ from generate_curriculum_rdf import (
     generate,
     validate_graph,
 )
-from query_curriculum import (
+from curriculum.query_curriculum import (
     concepts_by_series,
     concepts_of_notebook,
     notebooks_for_concept,

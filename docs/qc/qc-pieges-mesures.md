@@ -1,6 +1,6 @@
 # Pièges mesurés QuantConnect et Lean
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Cette page sert aux agents qui backtestent, corrigent ou mesurent des stratégies QuantConnect et Lean du dépôt : chaque piège ci-dessous a d'abord coûté une mesure ou un cycle de diagnostic avant d'être compris. Chaque entrée a été mesurée sur ce dépôt ; l'issue ou la PR de la mesure est citée quand la source en donne une, sinon l'entrée porte la mention « mesure directe, sans issue dédiée ».
 
@@ -326,3 +326,35 @@ Cette page sert aux agents qui backtestent, corrigent ou mesurent des stratégie
 - **Cause :** dans l'espace QC sponsorisé, la fin des données avance avec la date du run (la troncature de fin de backtest est détaillée dans la section « Organisations QC » de [quantconnect.md](quantconnect.md)).
 - **Geste :** comparer le témoin sur son préfixe commun de dates, et relire par `read_backtest` si les statistiques sont vides.
 - **Source :** mesure directe, sans issue dédiée.
+
+## Stratégies cassées — quatre leçons d'un audit
+
+Leçons transverses d'un audit de cinq stratégies QuantConnect mesurées cassées le 2026-05-08 sur QC Cloud ([`docs/archive/qc-broken-strategies-audit.md`](../archive/qc-broken-strategies-audit.md), original resté en place au titre de l'archive ; la cause racine de chaque stratégie vit désormais dans le README de son projet : `PairsTrading`, `TrendFilteredMeanReversion`, `ETF-Pairs`, `ML-FinBERT-Sentiment`).
+
+### Optimiser les paramètres ne répare pas une hypothèse fausse
+
+- **Symptôme :** une stratégie reste à Sharpe négatif après plusieurs itérations, chacune changeant fenêtres, seuils ou cadre.
+- **Cause :** l'hypothèse elle-même est fausse pour l'univers choisi. Exemple mesuré : `PairsTrading` et `ETF-Pairs-Researcher` testaient les trois mêmes paires d'ETF (GLD/SLV, TLT/IEF, EWA/EWC) ; 11 itérations cumulées, balayages de paramètres et changements de cadre confondus, aucune n'a tenu un Sharpe positif. La seule façon de réduire les pertes était de trader moins (seuils plus larges), ce qui supprime aussi la chance de gagner.
+- **Geste :** quand plusieurs itérations indépendantes échouent sur la même hypothèse, arrêter le balayage de paramètres ; changer d'approche (filtre de cointégration en temps réel, données horaires, paires sectorielles) ou classer la stratégie comme contre-exemple pédagogique.
+- **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08) ; état mesuré dans `MyIA.AI.Notebooks/QuantConnect/projects/ETF-Pairs/README.md`.
+
+### Valider le signal avant d'ajouter un cadre
+
+- **Symptôme :** plusieurs itérations passent sur l'architecture (modèles alpha, portefeuille, risque) sans améliorer le résultat.
+- **Cause :** un cadre multi-modules n'ajoute rien tant que le signal de base n'est pas validé. Exemple mesuré : `ETF-Pairs-Researcher` a passé quatre itérations sur un cadre à cinq fichiers (main, alpha, portfolio, risk, universe) avant de revenir à un fichier unique, sans gain de performance.
+- **Geste :** valider le signal en fichier unique avant toute sophistication du cadre ; ajouter les modules quand la mesure les justifie.
+- **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08).
+
+### Ne pas laisser un remplacement silencieux déguiser une limite
+
+- **Symptôme :** une stratégie « réparée » affiche un bon Sharpe, mais ne fait plus ce que son nom annonce.
+- **Cause :** la technologie du cœur ne tourne pas sur la plateforme et un substitut la remplace sans le dire : `HandsOn-Ex19-FinBERT-Sentiment` remplacé par un proxy de momentum sur 10 jours (Sharpe 0,584 mais leçon fausse), `RL-DQN-Trading` nommé DQN alors que son Q était linéaire.
+- **Geste :** documenter la limite de plateforme plutôt que remplacer en silence ; si un substitut est retenu, le nommer et le mesurer à part.
+- **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08) ; état actuel dans `ML-FinBERT-Sentiment/README.md` (le modèle FinBERT tourne sur QC Cloud depuis les sondes d'octobre 2026) et `RL-DQN-Trading/README.md` (DQN à MLPRegressor).
+
+### Comparer à un témoin toujours investi : le coût des liquidités
+
+- **Symptôme :** la stratégie gagne plus souvent qu'elle ne perd et pourtant son rendement reste sous celui de l'indice.
+- **Cause :** elle n'est investie qu'une minorité du temps. Exemple mesuré : `TrendFilteredMeanReversion` (RSI(2) < 10 sur SPY) passe environ 90 % du temps en liquidités sur la fenêtre QC mesurée 2015-01-01 → 2024-12-31 ; le gain par opération est positif mais le calendrier vide coûte l'essentiel du rendement.
+- **Geste :** comparer à un témoin toujours investi sur la même fenêtre ; une stratégie partiellement investie doit compter le coût d'opportunité des liquidités.
+- **Source :** `docs/archive/qc-broken-strategies-audit.md` (2026-05-08) ; mesure QC et comparaison à SPY détenu en continu dans `TrendFilteredMeanReversion/README.md`.

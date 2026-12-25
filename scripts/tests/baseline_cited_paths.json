@@ -1726,7 +1726,7 @@
       "target": "scripts/notebook_tools/_fix_gt15b_compilation.py"
     },
     {
-      "source": "scripts/notebook_tools/add_vignettes.py",
+      "source": "scripts/notebook_tools/prose/add_vignettes.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GameTheory/SocialChoice/x.ipynb"
     },

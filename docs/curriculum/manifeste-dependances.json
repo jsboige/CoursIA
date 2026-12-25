@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "67c9935f057c7e6fedfc7db3cea83c7cacee0034",
+  "generated_from": "4fc6198e6855a65850d74fd464864da17aba69e3",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26540,
-    "notebooks": 2981,
+    "tracked_files": 26727,
+    "notebooks": 2999,
     "dependency_files": 64,
     "curriculum_dependency_files": 56,
     "infra_dependency_files": 8,
@@ -558,9 +558,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 62,
-        "rust": 56
+        "rust": 57
       },
-      "notebook_count": 190,
+      "notebook_count": 191,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -772,71 +772,6 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
-      "series": "GameTheory",
-      "subseries": "GameTheory-17-MultiAgent-RL",
-      "kernel_families": [
-        ".NET",
-        "Python",
-        "Rust",
-        "autre"
-      ],
-      "kernel_families_source": "direct",
-      "kernelspecs": {
-        ".net-csharp": 3,
-        "lean4-wsl": 2,
-        "python3": 4,
-        "rust": 4
-      },
-      "notebook_count": 13,
-      "dependency_files": [],
-      "package_count": 25,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
-      "needs": {
-        "gpu": false,
-        "gpu_notebooks": [],
-        "api_key_count": 0,
-        "network_services": [],
-        "local_endpoints": [],
-        "service_call_count": 0,
-        "dynamic_service_calls": 0,
-        "companion_files": []
-      },
-      "verdict": "inclus",
-      "service_optionnel": false,
-      "motifs": [],
-      "gaps": [],
-      "packages": [
-        "axelrod",
-        "dowhy",
-        "graphviz",
-        "gymnasium",
-        "ipywidgets",
-        "matplotlib",
-        "nashpy",
-        "networkx",
-        "numpy",
-        "open-spiel",
-        "ortools",
-        "pandas",
-        "pettingzoo",
-        "pulp",
-        "pyarrow",
-        "pytest",
-        "python-dotenv",
-        "python-sat",
-        "requests",
-        "scikit-learn",
-        "scipy",
-        "seaborn",
-        "sympy",
-        "tqdm",
-        "z3-solver"
-      ]
-    },
-    {
       "group": "MyIA.AI.Notebooks/GameTheory/Metajeux",
       "series": "GameTheory",
       "subseries": "Metajeux",
@@ -874,6 +809,71 @@
       "gaps": [
         "torch"
       ],
+      "packages": [
+        "axelrod",
+        "dowhy",
+        "graphviz",
+        "gymnasium",
+        "ipywidgets",
+        "matplotlib",
+        "nashpy",
+        "networkx",
+        "numpy",
+        "open-spiel",
+        "ortools",
+        "pandas",
+        "pettingzoo",
+        "pulp",
+        "pyarrow",
+        "pytest",
+        "python-dotenv",
+        "python-sat",
+        "requests",
+        "scikit-learn",
+        "scipy",
+        "seaborn",
+        "sympy",
+        "tqdm",
+        "z3-solver"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
+      "series": "GameTheory",
+      "subseries": "MultiAgentRL",
+      "kernel_families": [
+        ".NET",
+        "Python",
+        "Rust",
+        "autre"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        ".net-csharp": 3,
+        "lean4-wsl": 2,
+        "python3": 4,
+        "rust": 4
+      },
+      "notebook_count": 13,
+      "dependency_files": [],
+      "package_count": 25,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
       "packages": [
         "axelrod",
         "dowhy",
@@ -12005,11 +12005,11 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         "coursia-py313-argu": 1,
-        "python3": 72,
+        "python3": 73,
         "python3-coursia2": 1,
         "rust": 9
       },
-      "notebook_count": 83,
+      "notebook_count": 84,
       "dependency_files": [],
       "package_count": 49,
       "requires_python": "",
@@ -15657,7 +15657,11 @@
         "local_endpoints": [],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
-        "companion_files": []
+        "companion_files": [
+          "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/dm_test.py",
+          "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/walk_forward.py",
+          "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/har_variance.py"
+        ]
       },
       "verdict": "exclu",
       "service_optionnel": false,
@@ -20439,10 +20443,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 1,
-        "python3": 4,
+        "python3": 5,
         "rust": 4
       },
-      "notebook_count": 9,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20456,7 +20460,9 @@
         "local_endpoints": [],
         "service_call_count": 0,
         "dynamic_service_calls": 0,
-        "companion_files": []
+        "companion_files": [
+          "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_atms_core.py"
+        ]
       },
       "verdict": "inclus",
       "service_optionnel": false,
@@ -20473,13 +20479,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 5
+        "python3": 6
       },
-      "notebook_count": 5,
+      "notebook_count": 6,
       "dependency_files": [
         "MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt"
       ],
-      "package_count": 12,
+      "package_count": 16,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -20489,8 +20495,8 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [],
-        "service_call_count": 10,
-        "dynamic_service_calls": 10,
+        "service_call_count": 12,
+        "dynamic_service_calls": 12,
         "companion_files": []
       },
       "verdict": "inclus",
@@ -20499,13 +20505,15 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 10"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12"
         }
       ],
       "gaps": [],
       "packages": [
+        "esda",
         "folium",
         "geopandas",
+        "libpysal",
         "mapclassify",
         "matplotlib",
         "numpy",
@@ -20514,8 +20522,10 @@
         "pyarrow",
         "pyproj",
         "rasterio",
+        "scikit-learn",
         "scipy",
-        "shapely"
+        "shapely",
+        "statsmodels"
       ]
     },
     {
@@ -20637,10 +20647,10 @@
         ".net-csharp": 39,
         "coursia-ml-training": 2,
         "coursia-py313": 1,
-        "python3": 46,
-        "rust": 36
+        "python3": 47,
+        "rust": 38
       },
-      "notebook_count": 124,
+      "notebook_count": 127,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20926,9 +20936,9 @@
       "kernelspecs": {
         ".net-csharp": 6,
         "python3": 9,
-        "rust": 3
+        "rust": 5
       },
-      "notebook_count": 18,
+      "notebook_count": 20,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -21657,9 +21667,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 9
+        "python3": 12
       },
-      "notebook_count": 9,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21668,6 +21678,8 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
+          "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb",
+          "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb",
           "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
         ],
         "api_key_count": 0,
@@ -21683,7 +21695,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 1 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 3 carnet(s) de la serie"
         }
       ],
       "gaps": [
@@ -21765,9 +21777,9 @@
         ".net-csharp": 33,
         "lean4-wsl": 1,
         "python3": 33,
-        "rust": 16
+        "rust": 17
       },
-      "notebook_count": 83,
+      "notebook_count": 84,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -22897,9 +22909,9 @@
         "lean4-wsl": 5,
         "python3": 24,
         "python3-lean": 1,
-        "rust": 3
+        "rust": 8
       },
-      "notebook_count": 41,
+      "notebook_count": 46,
       "dependency_files": [],
       "package_count": 17,
       "requires_python": "",
@@ -26568,7 +26580,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 9
+          "occurrences": 10
         }
       ],
       "resolution": {
@@ -27257,8 +27269,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -27344,8 +27356,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -27359,6 +27371,17 @@
       ],
       "groups": [
         "MyIA.AI.Notebooks/ML/OrchestrationAgents"
+      ],
+      "conflict": false
+    },
+    {
+      "package": "esda",
+      "version": "",
+      "specs": [
+        ">=2.10"
+      ],
+      "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie"
       ],
       "conflict": false
     },
@@ -27488,9 +27511,9 @@
     },
     {
       "package": "google-adk",
-      "version": "2.8.0",
+      "version": "2.17.1",
       "specs": [
-        "==2.8.0"
+        "==2.17.1"
       ],
       "groups": [
         "MyIA.AI.Notebooks/ML/OrchestrationAgents"
@@ -27540,8 +27563,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
@@ -27563,8 +27586,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -27639,8 +27662,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
@@ -27880,6 +27903,17 @@
       "conflict": false
     },
     {
+      "package": "libpysal",
+      "version": "",
+      "specs": [
+        ">=4.15"
+      ],
+      "groups": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie"
+      ],
+      "conflict": false
+    },
+    {
       "package": "litellm",
       "version": "1.109.0",
       "specs": [
@@ -27955,8 +27989,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
@@ -28082,8 +28116,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -28119,8 +28153,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
@@ -28166,8 +28200,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
@@ -28250,8 +28284,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -28344,8 +28378,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Geographie",
@@ -28394,8 +28428,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
@@ -28472,8 +28506,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway"
       ],
@@ -28531,8 +28565,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata",
@@ -28612,8 +28646,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Geographie"
@@ -28767,8 +28801,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -28851,8 +28885,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
@@ -28888,8 +28922,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
@@ -28972,8 +29006,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -29011,14 +29045,15 @@
       "specs": [
         ">=1.2",
         ">=1.3.0",
+        ">=1.4",
         ">=1.3"
       ],
       "groups": [
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
@@ -29034,6 +29069,7 @@
         "MyIA.AI.Notebooks/ML/ML.Net",
         "MyIA.AI.Notebooks/NLP",
         "MyIA.AI.Notebooks/NLP/gateway",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie",
         "MyIA.AI.Notebooks/Search/Part2-CSP",
         "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
@@ -29060,8 +29096,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
@@ -29102,8 +29138,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs",
@@ -29267,7 +29303,8 @@
         ">=0.14"
       ],
       "groups": [
-        "MyIA.AI.Notebooks/ML/ML.Net"
+        "MyIA.AI.Notebooks/ML/ML.Net",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie"
       ],
       "conflict": false
     },
@@ -29309,8 +29346,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds",
@@ -29403,8 +29440,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -29505,8 +29542,8 @@
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
         "MyIA.AI.Notebooks/GameTheory/Dynamics",
         "MyIA.AI.Notebooks/GameTheory",
-        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
         "MyIA.AI.Notebooks/GameTheory/Metajeux",
+        "MyIA.AI.Notebooks/GameTheory/MultiAgentRL",
         "MyIA.AI.Notebooks/GameTheory/SocialChoice",
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/Search/Part2-CSP",

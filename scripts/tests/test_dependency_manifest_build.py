@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests de la couche de DECISION de la construction du manifeste (#26364, T7).
 
-`scripts/notebook_tools/dependency_manifest_build.py` porte ce qui se DECIDE
+`scripts/notebook_tools/dependances/dependency_manifest_build.py` porte ce qui se DECIDE
 dans la construction du manifeste des dependances : le classement des
 fichiers de dependances, le regroupement par repertoire, les faits d un
 carnet, le verdict d un groupe et ses motifs, les conflits de versions et
@@ -35,11 +35,11 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
 
-import dependency_manifest_build as dmb  # noqa: E402
-import dependency_manifest_lecture as lecture  # noqa: E402
+from dependances import dependency_manifest_build as dmb  # noqa: E402
+from dependances import dependency_manifest_lecture as lecture  # noqa: E402
 
-MODULE_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "dependency_manifest_build.py"
-ORGAN_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "dependency_manifest_construction.py"
+MODULE_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "dependances" / "dependency_manifest_build.py"
+ORGAN_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "dependances" / "dependency_manifest_construction.py"
 POLICY_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "dependency_manifest_policy.json"
 
 #: Modules que le module de decision est autorise a importer. La liste est
@@ -53,6 +53,9 @@ MODULES_AUTORISES = {
     "typing",
     "dependency_manifest_lecture",
     "dependency_manifest_rendu",
+    # #32982 fournee 1 : les deux modules ci-dessus vivent desormais dans le
+    # paquet `dependances/` ; `from dependances import ...` les nomme.
+    "dependances",
 }
 
 #: Ce que le module de decision ne doit JAMAIS appeler : les lectures du
@@ -240,7 +243,7 @@ def test_l_organe_ne_decide_plus_lui_meme():
 
 def test_la_facade_garde_son_chemin_d_appel():
     """La facade n'a pas change : elle relit les memes noms chez l'organe."""
-    facade = (REPO_ROOT / "scripts" / "notebook_tools" / "dependency_manifest.py")
+    facade = (REPO_ROOT / "scripts" / "notebook_tools" / "dependances" / "dependency_manifest.py")
     source = facade.read_text(encoding="utf-8")
     for nom in (
         "build_manifest",
@@ -618,7 +621,7 @@ def test_l_organe_lit_le_sha_et_le_recensement_seulement_apres_les_lectures(
     d'avant l'extraction ne les lisait qu'une fois toutes les lectures
     faites (#26364, T7), et il ne faisait pas tourner le recensement pour
     rien."""
-    import dependency_manifest_construction as organe
+    from dependances import dependency_manifest_construction as organe
 
     appels: list[str] = []
     fichier = "MyIA.AI.Notebooks/Search/requirements.txt"

@@ -40,7 +40,7 @@ repos:
           interfaces (LAN IPv4, WSL/Docker bridge, link-local IPv6, public IPv6
           GUA) at every kernel re-execution. Output-only strip — no source
           change, execution_count preserved, see #2727/#2733/#6309.
-        entry: python scripts/notebook_tools/strip_probe_banner.py --apply
+        entry: python scripts/notebook_tools/strip_probe_banner.py --variant both --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
@@ -264,7 +264,7 @@ repos:
           blocking verdict is available by running the script without
           ``--advisory`` (a PR reviewer, or the author who wants the check).
           Acceptance path chosen for #20628: the "organ" one, this hook.
-        entry: python scripts/notebook_tools/list_data_consumers.py --advisory
+        entry: python scripts/notebook_tools/dependances/list_data_consumers.py --advisory
         language: system
         pass_filenames: false
         files: '^MyIA\.AI\.Notebooks/SymbolicAI/ArgumentAnalysis/(ontologies/.*\.owl|data/.*taxonomy.*\.csv)$'
