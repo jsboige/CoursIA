@@ -1,6 +1,6 @@
 - name: "MGS-27 ForensicBasedInvestigation vs mealpy (Rust)"
   family: MGS-vs-mealpy
-  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb
   measures:
     - id: ref_grid_shape

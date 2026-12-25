@@ -175,6 +175,156 @@ class TestTrueNegative:
 
 
 # ---------------------------------------------------------------------------
+# FORMES #32500 -- exemple deja present : code + lecture, pas a pas dans la consigne.
+# ---------------------------------------------------------------------------
+
+
+class TestWorkedCodeWithReading:
+    """Forme 1 (decision coordinateur du 24/12, #32500) : une cellule de code
+    suivie immediatement de sa lecture satisfait le palier, meme quand le
+    code seul est classe stub (mesure : `#eval` Lean de 3-4 lignes)."""
+
+    def test_horizontal_rule_before_reading_label_is_ignored(self):
+        cell = _md("***\n## Transition : lecture de la sortie\n\nLa sortie montre le résultat.")
+        assert cpp._is_reading_cell(cell) is True
+
+    def test_next_section_heading_is_not_a_reading(self):
+        cell = _md("## 6. Section suivante\n\nCette section présente la suite.")
+        assert cpp._is_reading_cell(cell) is False
+
+    def test_code_exercise_index_is_not_credited_as_worked_code(self):
+        cells = [
+            _md("# Cours"),
+            _code("print('énoncé de l’exercice')"),
+            _md("### Lecture du résultat\n\nCette sortie est affichée."),
+            _md("### Exercice 1 : à vous"),
+            _stub(),
+        ]
+        assert cpp._palier_before(cells, 3, "python", {1}) == (None, None)
+
+    def test_interpretation_of_an_exercise_cell_is_not_credited(self, tmp_path):
+        """Forme de SC-26 avant son enrichissement (#34415), recopiée ici :
+        la lecture d'une cellule à compléter, séparée d'elle par une
+        transition, ne vaut pas exemple guidé.
+
+        Le carnet est écrit dans le test. Le lire dans le dépôt ferait échouer
+        le test le jour où le carnet est corrigé (#34649)."""
+
+        def partie(numero: int, titre: str, code: str) -> list[dict]:
+            return [
+                _md(f"***\n\n## Partie {numero} : {titre}\n\nUtilisez Paillier."),
+                _code(f"# Partie {numero}: {titre}\n\n{code}"),
+                _md("***\n\n## Transition : vers la suite\n\nLa partie suivante..."),
+                _md(
+                    "### Interprétation : structure attendue\n\n"
+                    "**Ce que produit la cellule** : un message d'exercice."
+                ),
+            ]
+
+        contrat = (
+            'CONTRAT = """\ncontract Vote {\n    // TODO: definir la structure\n}\n"""\n\n'
+            'print("Completez le contrat ci-dessus")'
+        )
+        stub = 'pass  # Etape: a implementer\nprint("Exercice a completer")'
+        cells = [
+            _md("# Projet final"),
+            *partie(1, "Contrat", contrat),
+            *partie(2, "Chiffrement", stub),
+            *partie(3, "Preuve", stub),
+            *partie(4, "Integration", stub),
+        ]
+        nb = _write_nb(tmp_path / "projet-final.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert [finding.first_exercise_cell for finding in result.paliers_manquants] == [
+            6,
+            10,
+            14,
+        ]
+
+    def test_lean_eval_with_lecture_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _code("#eval leafWords sf4"),
+            _md("**Lecture** — `sf4` est un code préfixe saturé : les feuilles portent le poids."),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Compression-01b.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_trace_with_lecture_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _code("def s0():\n    return 0\n\n#eval s0()"),
+            _md("### Lecture de la trace\n\n- etat 0 : somme 0, offre 0.\n- etat 1 : somme 1."),
+            _md("## Exercices"),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "SC-07c.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_code_followed_by_bare_heading_is_flagged(self, tmp_path):
+        """Temoin negatif : code suivi d'un titre NU sans corps -- pas de
+        lecture, pas de palier."""
+        cells = [
+            _md("# Cours"),
+            _code("#eval leafWords sf4"),
+            _md("### Résumé"),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Lesson.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 1
+        assert result.paliers_manquants[0].status == "palier_manquant"
+
+
+class TestInCellPasAPas:
+    """Forme 2 (decision coordinateur du 24/12, #32500) : le pas a pas est
+    redige dans la cellule de consigne elle-meme, avant le titre Exercice."""
+
+    def test_lecture_before_exercise_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _md("**Lecture** — `full 3` est l'arbre complet : la somme de Kraft vaut 1.\n\n### Exercice 1 : prédire avant d'exécuter"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Compression-01b.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_numbered_steps_before_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _md("1. Déplier `supplyInvariant` pour obtenir le but.\n2. Déplier `s0` puis `simp`.\n\n### Exercice 1 : certifier l'invariant"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "SC-07c.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_single_instruction_line_before_heading_is_flagged(self, tmp_path):
+        """Temoin negatif : une seule ligne d'instruction avant le titre ne
+        satisfait pas le palier (pas de pas a pas redige)."""
+        cells = [
+            _md("# Cours"),
+            _md("Faites X.\n\n### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Lesson.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 1
+        assert result.paliers_manquants[0].status == "palier_manquant"
+
+
+# ---------------------------------------------------------------------------
 # FAUX POSITIF MESURE -- cellule travaillee non-Python classee a tort en stub.
 # ---------------------------------------------------------------------------
 

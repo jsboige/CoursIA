@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: 5d5747d3cfcd4899cbe0bff8d3eece4394a29508
+csharp_sha: 8bdeaa879bdbef08cf3aea98b5eb9852f7fd2fb5
+content_python_sha: 6c1de533f761be87c0f0ba2f7b519eb509d04d15372e054b2b14ddda03f94d8a
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: a1ae9b9fdf3e95e652d4d74c0f8211299c8f1e90
+content_rust_sha: 11e94e971f714db455b0def492f8bb38a99f24b03c49d512acd90668c71699b6
+reason: Titres, liens et references du lot 4 (#33472) relus apres fusion de main (#34490
+  a touche le carnet C#) ; code et sorties inchanges.
+audit_kind: manual

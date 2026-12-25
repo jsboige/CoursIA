@@ -2,9 +2,11 @@
   family: Complexity
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "DPLL et la propagation unitaire sont les objets pedagogiques du source, sans moteur externe ; C# utilise la BCL."
+  bridge_verdict_reason: "DPLL et la propagation unitaire sont les objets pedagogiques du source, sans moteur externe ; C# utilise la BCL. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib)."
   known_differences:
     - "System.Random et Python random produisent des instances distinctes pour une meme graine."
     - "Matplotlib en Python et SVG statique opaque en C#."
+    - "2026-12-24 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Complexity-02b-SAT-PhaseTransition-Rust.ipynb, 40 cellules dont 14 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 16, 21). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib. conformité : 15 mesure(s) dans rust_conformance.d/complexity-02b-sat-phasetransition.yaml. écarts et cellules non mesurées : c16: figure côté Python, 3 ligne(s) de son texte mesurée(s) ; c21: figure côté Python, 1 ligne(s) de son texte mesurée(s)"

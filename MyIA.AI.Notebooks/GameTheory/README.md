@@ -27,6 +27,8 @@ Ce README suit le principe des parcours à plusieurs vitesses du dépôt ([chois
 
 Chaque ligne des tables annonce son public : **Découverte**, **Licence** ou **Recherche**. Pour exécuter les notebooks, voir [Installation](#installation).
 
+Le [profil d'apprenant pré-enregistré](PROFIL-APPRENANT.md) de la série déclare, avant toute relecture, ce que l'apprenant est censé savoir en entrant et les ressources de concentration consenties.
+
 ### Lire un nom de fichier
 
 Un nom de notebook porte toute l'information utile, toujours dans le même ordre :
@@ -48,7 +50,7 @@ Les jumeaux Python, C#, Rust et Lean d'un même notebook partagent son numéro :
 
 Un lac nouveau dans cette série est légitime si (1) sa toolchain diverge de celle de `game_theory_lean`, (2) sa théorie est distincte au sens de la clause anti-god-lake (#4365), ou (3) à toolchain égale il est le **compagnon de construction d'un arc numéroté de carnets** — importé par au moins un carnet Lean de cet arc, sans import croisé avec le lac de la série, et sans lui imposer une dépendance (un path dep d'un lac tiers deviendrait sinon facteur commun). À défaut, c'est un module de plus de `game_theory_lean`.
 
-Statuts tranchés par la mesure (T2 #23097) : `assignment_lean` — légitime, cas (3), compagnon de l'arc 16f ([`Coalitions-05-Lean-Affectation-Lean`](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb), ex-`GameTheory-16f-Lean-Assignment-Lean`, importe `Assignment.KuhnMunkres`) ; `asymmetric_information_lean` — légitime, cas (3), compagnon des arcs 17b-17e (17c importe `AsymmetricInformation.Lemons`, 17d en importe quatre modules) avec path dep non négociable vers `lean_game_defs_ext` (#12848) que la fusion imposerait à l'ensemble des modules du lac de la série. La carte complète et rejouable : [docs/reference/lean-material-map.md](../../docs/reference/lean-material-map.md).
+Statuts tranchés par la mesure (T2 #23097) : `assignment_lean` — légitime, cas (3), compagnon de l'arc 16f ([`Coalitions-05-Lean-Affectation-Lean`](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb), ex-`GameTheory-16f-Lean-Assignment-Lean`, importe `Assignment.KuhnMunkres`) ; `asymmetric_information_lean` — légitime, cas (3), compagnon des carnets MultiAgentRL-01 à MultiAgentRL-04 (MultiAgentRL-02 importe `AsymmetricInformation.Lemons`, MultiAgentRL-03 en importe quatre modules) avec path dep non négociable vers `lean_game_defs_ext` (#12848) que la fusion imposerait à l'ensemble des modules du lac de la série. La carte complète et rejouable : [docs/reference/lean-material-map.md](../../docs/reference/lean-material-map.md).
 
 ## Pourquoi cette série
 
@@ -71,7 +73,7 @@ Le notebook Python montre *pourquoi* l'équilibre de Nash est plausible ; le not
 - **Vote et gouvernance** (sous-série SocialChoice) : le théorème d'Arrow et les méthodes de Condorcet ou de Borda éclairent le choix d'un mode de scrutin, du vote citoyen à la gouvernance on-chain.
 - **Coopération et évolution** (notebook 06) : le tournoi d'Axelrod et les dynamiques de réplication modélisent l'émergence de la coopération en biologie, en relations internationales et dans les protocoles pair-à-pair.
 - **Crédibilité et dissuasion** (notebooks 10 à 12) : induction arrière, réputation et signaling formalisent la crédibilité des menaces, de la politique monétaire à la stratégie concurrentielle.
-- **Assurance et information asymétrique** (approfondissement 17b) : Akerlof, Spence et Rothschild-Stiglitz formalisent la tarification quand l'assuré connaît son risque mieux que l'assureur, et pourquoi un marché peut s'effondrer en « marché des citrons ».
+- **Assurance et information asymétrique** ([MultiAgentRL-01](MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb)) : Akerlof, Spence et Rothschild-Stiglitz formalisent la tarification quand l'assuré connaît son risque mieux que l'assureur, et pourquoi un marché peut s'effondrer en « marché des citrons ».
 
 ## Objectifs d'apprentissage
 
@@ -139,7 +141,7 @@ Le modèle s'enrichit du temps et de l'incertitude : arbres de jeu et ensembles 
 
 ### Phase 3 : algorithmes, coopération, mécanismes, apprentissage (13 à 17, et les capstones 03c, 15f et 16l)
 
-La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15f (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [jumeau Rust](GameTheory-03c-Capstone-Metajeux-Rust.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
+La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à information imparfaite, jeux différentiels, théorie coopérative, conception de mécanismes, apprentissage multi-agent. Les paliers 06, 15 et 16 servent aussi d'escalier vers trois sous-séries — [Dynamics](Dynamics/README.md), consacrée à la coopération crédible sous menace ou preuve dégradée, [Coalitions](#sous-série-coalitions), consacrée à la valeur d'un groupe, et [SocialChoice](#sous-série-socialchoice), consacrée à l'agrégation des préférences ; les capstones [06l (Dynamics)](GameTheory-06l-Capstone-Dynamics-Python.ipynb), [15f (Coalitions)](GameTheory-15g-Capstone-Coalitions-Python.ipynb) et [16l (SocialChoice)](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) en sont les portes d'entrée depuis la série mère. Le palier 17 ouvre de la même façon sur une quatrième sous-série, [MultiAgentRL](#sous-série-multiagentrl) : l'information asymétrique et le self-play multi-agent y prolongent le capstone. Le [capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [jumeau Rust](GameTheory-03c-Capstone-Metajeux-Rust.ipynb) ferme le même parcours par l'autre bout : il **relie** les six carnets de la sous-série [Metajeux](Metajeux/README.md) autour d'une seule question — quand on change l'espace de représentation d'un jeu, qu'est-ce qui survit ?
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
@@ -147,7 +149,7 @@ La dernière phase ouvre les frontières de la discipline : CFR pour les jeux à
 | 14 | Jeux différentiels — [Python](GameTheory-14-DifferentialGames-Python.ipynb) · [C#](GameTheory-14-DifferentialGames-CSharp.ipynb) · [Rust](GameTheory-14-DifferentialGames-Rust.ipynb) | Jeux en temps continu, boucle ouverte et fermée, Stackelberg, poursuite-évasion | Licence | [14b](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Python.ipynb) · [14c](GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb) · [14c C#](GameTheory-14c-Jeux-Spatiaux-Cooperation-CSharp.ipynb) · [14c Rust](GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb) |
 | 15 | Jeux coopératifs — [Python](GameTheory-15-CooperativeGames-Python.ipynb) · [C#](GameTheory-15-CooperativeGames-CSharp.ipynb) | Valeur de Shapley, Core, condition de Bondareva-Shapley | Licence | [15b](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) · [Coalitions-07](Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb) · [15d](GameTheory-15d-Shapley-Groupes-Python.ipynb) · [15d Rust](GameTheory-15d-Shapley-Groupes-Rust.ipynb) · [15f](GameTheory-15f-CoalitionGauche2024-Python.ipynb) · [jumeau Rust](GameTheory-15f-CoalitionGauche2024-Rust.ipynb) · [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) · [capstone 15g](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · sous-série [Coalitions](Coalitions/README.md) |
 | 16 | Conception de mécanismes — [Python](GameTheory-16-MechanismDesign-Python.ipynb) · [C#](GameTheory-16-MechanismDesign-CSharp.ipynb) · [Rust](GameTheory-16-MechanismDesign-Rust.ipynb) | Principe de révélation, VCG et la non-monotonie de son revenu, appariement stable de Gale-Shapley | Licence | [16b](GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) · [16b C#](GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb) · [16b Rust](GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb) · [16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) · [16c C#](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb) · [16c Rust](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb) · [16d](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) · [16h](GameTheory-16h-Cooperation-LLM-Python.ipynb) · [16h C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) · [16h Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb) · [16j](GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [16j C#](GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb) · [16j Rust](GameTheory-16j-Screening-Loyer-Information-Rust.ipynb) · [capstone 16l](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · sous-série [SocialChoice](SocialChoice/README.md) · sous-série [Coalitions](Coalitions/README.md) |
-| 17 | Apprentissage multi-agent — [Python (WSL)](GameTheory-17-MultiAgent-RL-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | Self-play, fictitious play, NFSP, PSRO, introduction à AlphaZero | Licence | sous-série [17](GameTheory-17-MultiAgent-RL/README.md) — [17b](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [jumeau C#](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-CSharp.ipynb) · [17c](GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) · [17d](GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) · [17e](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [17f](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb) · [jumeau C#](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-CSharp.ipynb) · [17g](GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) |
+| 17 | Apprentissage multi-agent — [Python (WSL)](GameTheory-17-MultiAgent-RL-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL-CSharp.ipynb) · [Rust](GameTheory-17-MultiAgent-RL-Rust.ipynb) | Self-play, fictitious play, NFSP, PSRO, introduction à AlphaZero | Licence | sous-série [MultiAgentRL](MultiAgentRL/README.md) — [MultiAgentRL-01](MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) · [jumeau C#](MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-CSharp.ipynb) · [MultiAgentRL-02](MultiAgentRL/MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb) · [MultiAgentRL-03](MultiAgentRL/MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb) · [MultiAgentRL-04](MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-Python.ipynb) · [MultiAgentRL-05](MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb) · [jumeau C#](MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-CSharp.ipynb) · [MultiAgentRL-06](MultiAgentRL/MultiAgentRL-06-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) |
 | 03c | Capstone métajeux — [Python](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [C#](GameTheory-03c-Capstone-Metajeux-CSharp.ipynb) | Ce qui survit au changement de représentation : composer, abstraire, témoigner — les six protocoles mesurés de la sous-série Metajeux, rejoués devant le lecteur | Licence | sous-série [Metajeux](Metajeux/README.md) · [18c](GameTheory-18c-Humour-Banc-Python.ipynb) |
 | 15g | Capstone coalitions — [Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · [C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | La sous-série Coalitions depuis la série mère : l'échelle des garanties du pouvoir calculé (Banzhaf) à la preuve formelle (lake `assignment_lean`, 0 sorry), en passant par l'institution réelle de l'échange de reins et l'optimum dual certifié de Munkres | Licence | sous-série [Coalitions](Coalitions/README.md) |
 | 16l | Capstone choix social — [Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · [C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) · [Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | La sous-série SocialChoice depuis la série mère : témoins d'Arrow et cycle de Condorcet par le code, Gale-Shapley vérifié, lecture mesurée du lake | Licence | sous-série [SocialChoice](SocialChoice/README.md) |
@@ -185,7 +187,7 @@ Les trois figures suivantes échantillonnent cette phase : l'apprentissage d'un 
 | **Core** | Ensemble des allocations qu'aucune coalition ne peut contester | 15 |
 | **VCG** | Mécanisme où dire la vérité est une stratégie dominante | 16 |
 | **Théorème d'Arrow** | Impossibilité d'une agrégation parfaite des préférences | SocialChoice |
-| **Information asymétrique** | Un agent connaît son type mieux que l'autre : contre-sélection, signal coûteux, screening | 17b |
+| **Information asymétrique** | Un agent connaît son type mieux que l'autre : contre-sélection, signal coûteux, screening | MultiAgentRL 01 |
 | **Méta-action tarifée** | Réécrire ses propres préférences déclarées au prix d'échelons de rang : changer les règles a un coût, un seuil de migration et ses propres équilibres | 03e |
 
 ## Approfondissements
@@ -342,20 +344,7 @@ L'agrégation des préférences (Arrow, vote, manipulation) se poursuit dans la 
 
 [Screening et loyer d’information — Python](GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [C#](GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb) · [Rust](GameTheory-16j-Screening-Loyer-Information-Rust.ipynb) : mêmes contrats et décomposition numérique, NumPy et BCL .NET respectivement.
 
-### Autour de 17 — information asymétrique
-
-17b ne demande, en plus du 17, que le palier 11 (types privés).
-
-| Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
-|--------|----------|-----------------|-------|--------|
-| 17b | [Information asymétrique](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild-Stiglitz (screening), Wilson-Miyazaki | Python | Licence |
-| 17c | [Certificat d'Akerlof en Lean](GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb) | Le certificat du lake `asymmetric_information_lean` exécuté : seuil de pooling exact, monotonie, spirale de prix | Lean | Recherche |
-| 17d | [Screening et signaling en Lean](GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) | Les autres modules du même lake : non-existence de Rothschild-Stiglitz, intervalle séparateur de Spence et minimalité de Riley, Wilson-Miyazaki, pont bayésien | Lean | Recherche |
-| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
-| 17f | [Du marché au bilan](GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb) | L'équilibre de marché lu comme un bilan d'espérances : le pont vers la théorie de la décision | Python | Licence |
-| 17g | [Self-play vers PettingZoo](GameTheory-17-MultiAgent-RL/GameTheory-17g-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) | Le self-play tabulaire du dilemme du prisonnier (convergence vers Nash (D,D), falsifiable) porté sur PettingZoo (`ParallelEnv`), l'organe multi-agent de la série RL (#27119) | Python | Recherche |
-
-**17f est le capstone de l'arc information asymétrique de la chaîne 17** : il relit l'équilibre de marché comme un bilan d'espérances et ouvre sur la théorie de la décision. La chaîne porte six lettres (b à g), dérogation documentée à la norme de quatre — 17f clôt l'arc information asymétrique (5ᵉ), 17g prolonge l'arc self-play du capstone 17 (6ᵉ).
+17b à 17g ont rejoint la [sous-série MultiAgentRL](MultiAgentRL/README.md) (carnets 01 à 06) : l'information asymétrique (01 à 05) et le self-play sur PettingZoo (06) prolongent le capstone 17, chacun dans le dossier qui porte son propre parcours — voir [Sous-série MultiAgentRL](#sous-série-multiagentrl).
 
 ### Escalier Dynamics — biens publics et dilemmes N-personnes
 
@@ -391,8 +380,8 @@ Quatre itinéraires qui traversent paliers et lettres pour un public précis.
 1. **11** : types privés, croyances, équilibre bayésien
 2. **12** : signaling, cheap talk
 3. **16** : principe de révélation, contrat sous contrainte d'incitation
-4. **17b** : Akerlof, Spence, Rothschild-Stiglitz, Wilson-Miyazaki
-5. **17c** puis **17d** : les mêmes modèles certifiés dans le lake `asymmetric_information_lean`
+4. **MultiAgentRL 01** : Akerlof, Spence, Rothschild-Stiglitz, Wilson-Miyazaki
+5. **MultiAgentRL 02** puis **MultiAgentRL 03** : les mêmes modèles certifiés dans le lake `asymmetric_information_lean`
 
 **Informatique théorique** (~5h) — pour l'algorithmique et la complexité.
 
@@ -442,6 +431,23 @@ change de substrat en lisant le lake [`assignment_lean/`](assignment_lean/).
 | 05 | [Affectation en Lean](Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) | Lean | Recherche |
 | 07 | [Core et nucleole par LP](Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb) · [C#](Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb) | Python · C# | Recherche |
 
+## Sous-série MultiAgentRL
+
+Le dossier [MultiAgentRL/](MultiAgentRL/README.md) prolonge le capstone 17 sur deux arcs : l'information asymétrique — les modèles fondateurs (Akerlof, Spence, Rothschild–Stiglitz, Wilson–Miyazaki), leurs certificats Lean, la persuasion bayésienne, puis la lecture du marché comme bilan d'espérances — et le self-play ramené au framework PettingZoo. Son README porte son propre parcours et ses prérequis.
+
+Depuis le parcours principal, on y entre par le [palier 17](GameTheory-17-MultiAgent-RL-Python.ipynb). L'arc information asymétrique (01 à 05) demande, en plus du 17, le palier 11 (types privés) ; l'arc self-play (06) ne demande que le capstone 17.
+
+| # | Notebook | Ce qu'on y apprend | Noyau | Public |
+|---|----------|--------------------|-------|--------|
+| 01 | [Information asymétrique](MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) | Les modèles fondateurs : Akerlof (marché des citrons), Spence (signal coûteux), Rothschild-Stiglitz (screening), Wilson-Miyazaki | Python | Licence |
+| 02 | [Certificat d'Akerlof en Lean](MultiAgentRL/MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb) | Le certificat du lake `asymmetric_information_lean` exécuté : seuil de pooling exact, monotonie, spirale de prix | Lean | Recherche |
+| 03 | [Screening et signaling en Lean](MultiAgentRL/MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb) | Les autres modules du même lake : non-existence de Rothschild-Stiglitz, intervalle séparateur de Spence et minimalité de Riley, Wilson-Miyazaki, pont bayésien | Lean | Recherche |
+| 04 | [Persuasion bayésienne](MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-Python.ipynb) · [C#](MultiAgentRL/MultiAgentRL-04-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
+| 05 | [Du marché au bilan](MultiAgentRL/MultiAgentRL-05-Market-to-Balance-Sheet-Python.ipynb) | L'équilibre de marché lu comme un bilan d'espérances : le pont vers la théorie de la décision | Python | Licence |
+| 06 | [Self-play vers PettingZoo](MultiAgentRL/MultiAgentRL-06-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb) | Le self-play tabulaire du dilemme du prisonnier (convergence vers Nash (D,D), falsifiable) porté sur PettingZoo (`ParallelEnv`), l'organe multi-agent de la série RL (#27119) | Python | Recherche |
+
+**05 est le capstone de l'arc information asymétrique** : il relit l'équilibre de marché comme un bilan d'espérances et ouvre sur la théorie de la décision. **06** prolonge, lui, l'arc self-play du capstone 17.
+
 ## Escaliers
 
 Les extensions autonomes de la série vivent dans des **escaliers** : des sous-dossiers à parcours propre, dont le README porte l'ordre de lecture, les anciennes lettres et les compagnons formels. On y entre par les paliers du parcours principal, jamais à leur place.
@@ -452,6 +458,7 @@ Les extensions autonomes de la série vivent dans des **escaliers** : des sous-d
 | [Dynamics/](Dynamics/README.md) | De la répétition aux institutions | [GT-06](GameTheory-06-EvolutionTrust-Python.ipynb) ; [capstone 06l](GameTheory-06l-Capstone-Dynamics-Python.ipynb), depuis la série mère |
 | [Coalitions/](Coalitions/README.md) | La valeur d'un groupe | [capstone 15g](GameTheory-15g-Capstone-Coalitions-Python.ipynb), depuis la série mère |
 | [Metajeux/](Metajeux/README.md) | Modifier l'espace des jeux plutôt qu'y jouer — composer, abstraire, témoigner | après le parcours principal, voisin d'amont [GT-17](GameTheory-17-MultiAgent-RL-Python.ipynb) |
+| [MultiAgentRL/](MultiAgentRL/README.md) | Information asymétrique et self-play multi-agent | [GT-17](GameTheory-17-MultiAgent-RL-Python.ipynb), depuis la série mère |
 
 Le dossier [Metajeux/](Metajeux/README.md) descend des extensions 18-20c de la racine (tranche T6 de la restructuration #20316) : open games et lentilles (ex-18), casser la composition (ex-18b), abstraction à dette (ex-19), chemin minimal Robinson-Goforth (ex-20), témoins d'impossibilité (ex-20b) et chemin minimal 3×2 (ex-20c) y forment les marches `Metajeux-01` à `Metajeux-06` ; la marche 03 consomme le lake `Abstraction`. Le co-design bilevel (ex-`19b`) les rejoint comme [`Metajeux-03b`](Metajeux/Metajeux-03b-Bilevel-PPO-Python.ipynb), extension de la marche 03 : sa cellule 0 le place entre l'abstraction à dette et le chemin minimal, et son numéro nu mentait sur ce rang (décision du coordinateur c.6901721968).
 
@@ -467,7 +474,6 @@ Leur numéro nu reste un héritage de leur livraison, pas une étape du parcours
 | 23 | [Failles légales](GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) | Les règles fiscales comme jeu formel (distillation de l'article Lexifina, 11/2026) : un BFS borné retrouve le backdoor Roth sans qu'on le lui décrive, et le compagnon Lean `LegalLoophole/Toy` du lake de la série prouve le plafond à toute profondeur et l'optimalité du témoin sans taxe — chaque coup du plan est légal, la faille est dans les règles (#25686) | Python | Recherche |
 | 06i | [Ensembles limites](GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · [jumeau C#](GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-CSharp.ipynb) · [jumeau Rust](GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Rust.ipynb) | Poincaré-Bendixson en dimension 2 : point fixe, orbite périodique ou cycle hétérocline, classés mécaniquement, et l'échec du théorème au-delà du plan | Python · C# · Rust | Recherche |
 | 18c | [Banc humour](GameTheory-18c-Humour-Banc-Python.ipynb) | Banc de calibration (forme partagée contre stimulus, matrice de confusion) puis passage à l'échelle consolidé : corpus Argumentum 120 instances, comparaison LLM, circularité, paires minimales (#14032) | Python | Recherche |
-| 17e | [Persuasion bayésienne](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb) · [C#](GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-CSharp.ipynb) | La concavification évaluée par deux méthodes indépendantes (programme linéaire et enveloppe concave) dont l'accord est vérifié, avec un contrôle négatif | Python · C# | Recherche |
 
 ## Installation
 
@@ -672,10 +678,10 @@ La série aligne simulation numérique et preuve formelle : les notebooks motive
 | `game_theory_lean` (module StackelbergBilevel) | Forme close du duopole de Stackelberg et best-response du suiveur, adossés aux valeurs pytest | — | dernière cohorte `lean_lib` du package, Mathlib ; aucun carnet ne le consomme encore — c'est le seul lake de la carte qu'aucun carnet n'enseigne ; le package l'importe (`GameTheory.lean:25`) et le declare en `lean_lib`, mais rien ne l'execute |
 | `game_theory_lean` (module LegalLoophole) | Règles fiscales jouet : `wealth_conservation`, plafond `roth_ceiling` à toute profondeur, témoin backdoor optimal sans taxe (`backdoor_exists`/`backdoor_optimal`) | 23 | sans Mathlib (zéro dépendance, compilable en secondes) ; 10ᵉ cohorte `lean_lib` du package, copie pédagogique déclarée du modèle CC0 lexifina/global-law (#25686) |
 | `minimax_lean` | Théorème minimax de von Neumann, via Sion | 05b | tenu hors du hub par la clause anti-god-lake de #4365 ; Mathlib (Sion) |
-| `lean_game_defs`, `lean_game_defs_ext` | Types de jeux partagés ; Vickrey sans `sorry` | 02b, 08b, 11b, 17d | couche introductive sans Mathlib et extension de preuve auto-contenue, mesurées disjointes (T2 de #24183) |
+| `lean_game_defs`, `lean_game_defs_ext` | Types de jeux partagés ; Vickrey sans `sorry` | 02b, 08b, 11b, MultiAgentRL 03 | couche introductive sans Mathlib et extension de preuve auto-contenue, mesurées disjointes (T2 de #24183) |
 | `conway_cgt_lean` | Visite de la théorie des jeux combinatoires de Conway (`vihdzp/combinatorial-games`) | 08d | toolchain divergente (`v4.33.0-rc1`) et amont vendorisé — INTRINSIC |
 | `assignment_lean` | Dualité faible et optimalité à gap nul de Kuhn-Munkres (#12598) | Coalitions 04, 05 | né après la clôture de #4365 ; Mathlib |
-| `asymmetric_information_lean` | Akerlof (seuil de pooling exact), Spence, Rothschild-Stiglitz, Wilson-Miyazaki | 17b, 17c, 17d | sans Mathlib ; consomme `lean_game_defs_ext` |
+| `asymmetric_information_lean` | Akerlof (seuil de pooling exact), Spence, Rothschild-Stiglitz, Wilson-Miyazaki | MultiAgentRL 01, 02, 03 | sans Mathlib ; consomme `lean_game_defs_ext` |
 | `SocialChoice/social_choice_lean_peters` | Lake de référence externe (D. Peters, MIT) : Gibbard-Satterthwaite, Split Cycle et d'autres règles | SocialChoice 01b, 07 | toolchain divergente (`v4.32.1`) et amont externe — INTRINSIC (#7081) |
 
 Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage stable et des jeux répétés ont été absorbés dans `game_theory_lean` (#4365) ; les jeux répétés et les jeux de programmes en sont ensuite sortis vers [`Dynamics/dynamics_lean`](Dynamics/dynamics_lean/README.md), à côté des carnets qui les consomment (#24183). `repeated_games_lean/` a été retirée du disque (coquille sans module, #4362) ; `social_choice_lean/` a été retirée du disque le 2026-12-14 (#24183, résidu T3) après consolidation de ses trois documents dans leurs cibles (README canonique, README peters, curriculum, instantané historique dans [LEAN_INVENTORY §3](LEAN_INVENTORY.md)). Au niveau du dépôt, voir le [hub SymbolicAI/Lean](../SymbolicAI/Lean/README.md) et la feuille de route Lean ([#4038](https://github.com/jsboige/CoursIA/issues/4038)).

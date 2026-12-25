@@ -153,9 +153,9 @@ on:
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lean-toolchain'
       # serre100_lean (#17336)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain'
       # percolation_lean (herite du wrapper lean-percolation.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" -- parametres reportes au manifeste)
       - 'MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean/**.lean'
@@ -246,10 +246,10 @@ on:
       # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
       # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
       # dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
@@ -406,6 +406,11 @@ on:
       - '.github/workflows/lean-ci-matrix.yml'
       - '.github/workflows/lean-build.yml'
       - '.github/actions/lean-build/action.yml'
+      # #29946 : l'organe d'installation de la toolchain doit lancer la
+      # matrice comme le composite. Une PR qui ne touche que lui valide
+      # l'organe qui sert la toolchain, et un push main qui ne touche que lui
+      # repeuple le cache de `~/.elan/toolchains`.
+      - '.github/actions/lean-elan/action.yml'
       - 'scripts/lean/ci_lakes.json'
       - 'scripts/lean/lake_matrix_dispatch.py'
       # Le lecteur de fichiers modifies EST le gate de dispatch : s'il
@@ -514,9 +519,9 @@ on:
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/IIT/iit_lean/lean-toolchain'
       # serre100_lean (#17336)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain'
       # percolation_lean (herite du wrapper lean-percolation.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" -- parametres reportes au manifeste)
       - 'MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean/**.lean'
@@ -607,10 +612,10 @@ on:
       # `Covering.covering_25_15_5`. 0 sorry reel, axiom target-modules "*" +
       # fail-on-sorry vrai, toolchain v4.35.0-rc3 (comme l'amont) nouveau
       # dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lake-manifest.json'
       # galois_lean (28e lake, #13751 item 4 -- wrapper lean-galois.yml
       # supprime, recette #20526/#20527. Module unique M23Lean4Web.lean
       # vendu (8115 l., Apache-2.0), 0 sorry reel (mesure c.1039),
@@ -766,6 +771,11 @@ on:
       - '.github/workflows/lean-ci-matrix.yml'
       - '.github/workflows/lean-build.yml'
       - '.github/actions/lean-build/action.yml'
+      # #29946 : l'organe d'installation de la toolchain doit lancer la
+      # matrice comme le composite. Une PR qui ne touche que lui valide
+      # l'organe qui sert la toolchain, et un push main qui ne touche que lui
+      # repeuple le cache de `~/.elan/toolchains`.
+      - '.github/actions/lean-elan/action.yml'
       - 'scripts/lean/ci_lakes.json'
       - 'scripts/lean/lake_matrix_dispatch.py'
       # Le lecteur de fichiers modifies EST le gate de dispatch : s'il

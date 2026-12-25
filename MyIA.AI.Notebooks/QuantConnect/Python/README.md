@@ -19,11 +19,11 @@ Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et 
 
 Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
-- **Vous découvrez** : suivez le parcours principal de 01 à 46. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
+- **Vous découvrez** : suivez le parcours principal de 01 à 47. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
 - **Vous creusez un palier** : ouvrez l'approfondissement correspondant — les paliers lettrés, recensés dans la table [Paliers lettrés](#paliers-lettrés), traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
-- **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les cinq carnets de recherche (42 à 46) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
+- **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les six carnets de recherche (42 à 47) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
 
-Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis cinq expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-46).
+Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis six expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-47).
 
 ### Reconstituer une journée de la stratégie
 
@@ -85,6 +85,7 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 44 | [Agent de trading multi-LLM](QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. | Après 43 ; clé API ; semantic-kernel. | Rejeu depuis journal ci-dessous. |
 | 45 | [Noyau de risque déterministe](QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. | Après 44 ; réseau. | Détail des six variantes ci-dessous. |
 | 46 | [Étalon externe FinanceBench](QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. | Après 45 ; clé API ; dataset hors dépôt. | Protocole des trois bras ci-dessous. |
+| 47 | [Écologie de marché](QC-Py-47-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. | Après 46 ; QC-Py-12b, QC-Py-14b. | Les numéros 36 à 39 restent des trous historiques. |
 
 Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les trous historiques du fil plutôt que de les combler après coup.
 
@@ -173,16 +174,16 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 01 | [FinBERT — sentiment](QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | Sentiment financier par FinBERT |
 | 02 | [Classification ML](QC-Py-Cloud-02-ML-Classification-Python.ipynb) | Classification de texte et sentiment |
 | 03 | [Parité de risque](QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | Risk parity |
-| 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) | Risk parity composite |
+| 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb) | Risk parity composite |
 | 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-04-MeanReversion-Rust.ipynb) | Mean reversion |
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
-| 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | Statistical arbitrage par composantes principales |
+| 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-06-PCA-StatArb-Rust.ipynb) | Statistical arbitrage par composantes principales |
 | 07 | [CNN temporel](QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | Prédiction de direction (livre, ch. 6) |
 | 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-08-ValueFactor-ZScore-Rust.ipynb) | Sélection multi-facteurs fondamentaux |
 | 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-09-OptionWheel-Rust.ipynb) | Le paradoxe du taux de réussite élevé |
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
-| 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) | Régime switching |
-| 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | Rotation sectorielle et momentum multi-actifs |
+| 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-11-RegimeSwitching-Rust.ipynb) | Régime switching |
+| 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb) | Rotation sectorielle et momentum multi-actifs |
 | 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | Volatility targeting |
 | 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | Dual momentum |
 
@@ -266,6 +267,7 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-44-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 45 greffé — verdicts §C `INCONCLUSIVE` |
 | QC-Py-45-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
 | QC-Py-46-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
+| QC-Py-47-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
 
 **Politique** : un carnet NON EXÉCUTÉ qui porte du code réel vaut mieux qu'un carnet aux outputs théâtraux. Les motifs suivants sont détectés comme erreurs par [`scripts/validate_qc_notebooks.py`](../scripts/validate_qc_notebooks.py) : `print("Algorithme charge : {len(qc_code)} caracteres")` (métadonnée d'une chaîne), `print("Workflow de deploiement...")` (workflow imprimé comme texte), `print("Placeholder pour les resultats")` (résultats codés en dur), `print("Resultats sync depuis QC Cloud projet XXXX")` (sans récupération réelle). Un carnet NON EXÉCUTÉ doit être exécuté — kernel local pour les indépendants, QC Cloud pour ceux qui exigent un `QuantBook` — avant de pouvoir être marqué EXÉCUTÉ. Aucun raccourci n'est toléré.
 
@@ -317,7 +319,7 @@ Ouvrir les carnets depuis un clone du dépôt : plusieurs lisent des modules voi
 
 ### Le fil rouge : ce qui survit à un backtest aligné
 
-Les carnets 12b, 15, 42 à 46 partagent une même doctrine, appliquée à des objets différents : une mesure ne vaut que par sa variance, son hors-échantillon et ses coûts. Un Sharpe se lit avec son erreur-type ; une stratégie se juge nette de frais ; une comparaison de modèles se tranche par une perte appariée et un test de Diebold-Mariano ; un générateur se juge sur les statistiques de ce qu'il engendre, pas sur sa perte ; un organ LLM se juge contre un étalon externe avec un témoin négatif.
+Les carnets 12b, 15, 42 à 47 partagent une même doctrine, appliquée à des objets différents : une mesure ne vaut que par sa variance, son hors-échantillon et ses coûts. Un Sharpe se lit avec son erreur-type ; une stratégie se juge nette de frais ; une comparaison de modèles se tranche par une perte appariée et un test de Diebold-Mariano ; un générateur se juge sur les statistiques de ce qu'il engendre, pas sur sa perte ; un organ LLM se juge contre un étalon externe avec un témoin négatif.
 
 Le corollaire est inconfortable et répété dans les carnets : plusieurs expériences de cette sous-série rendent `INCONCLUSIVE` ou `INCONCLUSIF`, et ces verdicts sont le résultat, pas un échec de la démonstration.
 

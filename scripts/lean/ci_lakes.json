@@ -336,15 +336,15 @@
     },
     {
       "lake": "serre100",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean",
       "display-name": "serre100_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/lean_utils.py"
       ],
@@ -693,7 +693,7 @@
     },
     {
       "lake": "covering",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean",
       "display-name": "covering_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
@@ -702,10 +702,10 @@
       "axiom-fail-on-sorry": "true",
       "axiom-include-i18n-siblings": "false",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean/lake-manifest.json"
       ]
     },
     {

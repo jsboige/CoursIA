@@ -87,8 +87,6 @@ EXCLUSIONS = (
      "fonctions speciales deterministes : aucun tirage."),
     ("SliceSampler (DecPyMC-06), SelfSortingArray (ICT), XorShift64Star (13c)",
      "algorithmes consommateurs de tirages deja confrontes, ou generateur non MT19937."),
-    ("GetRandBits(0) (GameTheory-15g)",
-     "hors domaine : aucun appelant ne demande zero bit (RandBelow en demande au moins un)."),
     ("System.Random", "n'est pas MT19937."),
 )
 

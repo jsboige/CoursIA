@@ -165,13 +165,13 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : Confiance et preuves — quand un certificat formel trompe | — | 8 | — |
-| `VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 sous Lean 4 — l'invariant de conservation prouvé | — | 13 | — |
-| `VERIF/VERIF-03-ERC20-Invariant-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean | — | 6 | #29192 |
-| `VERIF/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : le lake `calibration_lean` par ses énoncés — compagnon formel natif | `calibration_lean, knot_lean` | 10 | — |
-| `VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/DecisionTheory/` | la cohérence axiomatique devient prouvée ; sujet : Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine | — | 7 | — |
-| `VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
-| `VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/GameTheory/Dynamics/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
+| `Verif/VERIF-01-Confiance-Preuves-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : Confiance et preuves — quand un certificat formel trompe | — | 8 | — |
+| `Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 sous Lean 4 — l'invariant de conservation prouvé | — | 13 | — |
+| `Verif/VERIF-03-ERC20-Invariant-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean | — | 6 | #29192 |
+| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : le lake `calibration_lean` par ses énoncés — compagnon formel natif | `calibration_lean, knot_lean` | 10 | — |
+| `Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/DecisionTheory/` | la cohérence axiomatique devient prouvée ; sujet : Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine | — | 7 | — |
+| `Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
+| `Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/GameTheory/Dynamics/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
 
 ### `Geometry` — 9 carnets
 
@@ -332,8 +332,8 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-39-Capstone-GOL.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Capstone — la sous-série « GOL » | `conway_lean` | 8 | #29192 |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
+| `Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
+| `Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
 
 ## 4. Les « ambigu » tranchés un à un
 
@@ -348,7 +348,7 @@ sont arbitrés ici. Chaque arbitrage est écrit.
 | `Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | capstone qui digère le travail formel de Tao : il suit sa série |
 | `Lean-20-Capstone-Digestions-Tao-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | capstone qui digère le travail formel de Tao : il suit sa série |
 | `Lean-37-Capstone-Serre100-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | capstone de la sous-série Serre 100 : il suit sa série |
-| `VERIF/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | calibration de la confiance dans les preuves : outillage du harnais |
+| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | calibration de la confiance dans les preuves : outillage du harnais |
 
 ## 5. Les « outil » qui restent
 
@@ -373,8 +373,8 @@ dans `SymbolicAI/Lean/`.
 - `Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb` — LeanDojo-v2 : du tracage a la recherche de preuve (Pantograph)
 - `Lean-11-TorchLean-Lean.ipynb` — TorchLean : Réseaux de Neurones Formellement Vérifiés
 - `Lean-11b-TorchLean-Python.ipynb` — TorchLean : Implémentation Python des Réseaux Vérifiés
-- `VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb` — Confiance et preuves — quand un certificat formel trompe
-- `VERIF/VERIF-04-Calibration-Lean.ipynb` — le lake `calibration_lean` par ses énoncés — compagnon formel natif
+- `Verif/VERIF-01-Confiance-Preuves-Lean.ipynb` — Confiance et preuves — quand un certificat formel trompe
+- `Verif/VERIF-04-Calibration-Lean.ipynb` — le lake `calibration_lean` par ses énoncés — compagnon formel natif
 
 Trois carnets sont classés « outil » ici alors que #29424 les comptait parmi les sujets ;
 l'écart est assumé et dit :
