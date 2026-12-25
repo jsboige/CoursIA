@@ -1,9 +1,0 @@
-date: '2026-12-25'
-by: myia-po-2023:CoursIA-2
-python_sha: c85061588ee3b07e30a79e02cc91ee82b781794b
-csharp_sha: 068964414a2df6994a53aefdaa3b60eca379d870
-content_python_sha: 9f7869f4764754707e61c7379440d3134d4aaa8073e521df677b57888a8511ef
-content_csharp_sha: 1bfab2d747a491e2e33599994418b943b45785e555aaebf089e73e2a4b3f9d96
-reason: 'Reparation P0 #34580 : commentaires C# + ids stables des deux carnets 04l
-  ; re-attestation apres commit 217064d787.'
-audit_kind: manual
