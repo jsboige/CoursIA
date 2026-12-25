@@ -1,0 +1,242 @@
+# Conformité différentielle de SignalProcessing-02-Convolution-Et-Filtrage (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1: bannière d'environnement (versions) côté Python, non mesurée
+#   - c3: figure côté Python, aucune ligne chiffrée à comparer
+#   - c5: figure côté Python, aucune ligne chiffrée à comparer
+#   - c8: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Écart max |FFT(x*h) - X·H| = 1.271e-13 (≈ 0 : théorème de la convolution) »
+#   - c13: figure côté Python, aucune ligne chiffrée à comparer
+#   - c18: figure côté Python, aucune ligne chiffrée à comparer
+#   - c20: figure côté Python, 9 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « raie 50 Hz -- notch spectral : 6.4e-16 »
+- name: "SignalProcessing-02-Convolution-Et-Filtrage"
+  family: "SciencesCalcul/Informatique/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Rust.ipynb
+  measures:
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_fir_passe_bas_moyenne_glissante_l_11
+      description: "« FIR passe-bas (moyenne glissante L=11) : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^FIR\\ passe\\-bas\\ \\(moyenne\\ glissante\\ L=11\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^FIR\\ passe\\-bas\\ \\(moyenne\\ glissante\\ L=11\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^FIR\\ passe\\-bas\\ \\(moyenne\\ glissante\\ L=11\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_iir_passe_bas_1er_ordre_a_0_2
+      description: "« IIR passe-bas 1er ordre (a=0.2) : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « …el - y_frequence| = 1.110e-15   (identiques) » contre « …el - y_frequence| = 5.551e-16   (identiques) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ mesure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.800)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ mesure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.800)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ mesure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.800)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ moyenne\\ L=10\\ \\ \\ \\ \\ :\\ 1\\.5e\\-03)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ moyenne\\ L=10\\ \\ \\ \\ \\ :\\ 1\\.5e\\-03)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c20_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(\\ 1\\ Hz\\)\\|\\ =\\ 0\\.999)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(\\ 1\\ Hz\\)\\|\\ =\\ 0\\.999)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(\\ 1\\ Hz\\)\\|\\ =\\ 0\\.999)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(10\\ Hz\\)\\|\\ =\\ 0\\.936)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(10\\ Hz\\)\\|\\ =\\ 0\\.936)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(10\\ Hz\\)\\|\\ =\\ 0\\.936)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(20\\ Hz\\)\\|\\ =\\ 0\\.759)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(20\\ Hz\\)\\|\\ =\\ 0\\.759)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(20\\ Hz\\)\\|\\ =\\ 0\\.759)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(30\\ Hz\\)\\|\\ =\\ 0\\.508)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(30\\ Hz\\)\\|\\ =\\ 0\\.508)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(30\\ Hz\\)\\|\\ =\\ 0\\.508)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(40\\ Hz\\)\\|\\ =\\ 0\\.236)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(40\\ Hz\\)\\|\\ =\\ 0\\.236)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(40\\ Hz\\)\\|\\ =\\ 0\\.236)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ notch\\ spectral\\ :\\ 100\\.00\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ notch\\ spectral\\ :\\ 100\\.00\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ notch\\ spectral\\ :\\ 100\\.00\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ moyenne\\ L=10\\ \\ \\ :\\ \\ 97\\.51\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ moyenne\\ L=10\\ \\ \\ :\\ \\ 97\\.51\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
