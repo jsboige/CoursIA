@@ -132,8 +132,12 @@ def _declared_duration_minutes(head_text: str) -> int | None:
 # ---------------------------------------------------------------------------
 
 def _series_of(rel_posix: str) -> str:
+    # Seulement des dossiers : un carnet a la racine de sa serie
+    # (MyIA.AI.Notebooks/<serie>/<carnet>.ipynb) ne doit pas rendre le nom
+    # du carnet comme serie ; on garde au plus deux niveaux de dossier,
+    # comme l'ancienne forme pour les carnets en sous-serie.
     parts = rel_posix.split("/")
-    return "/".join(parts[1:3]) if len(parts) >= 3 and parts[0] == "MyIA.AI.Notebooks" else ""
+    return "/".join(parts[1:-1][:2]) if len(parts) >= 3 and parts[0] == "MyIA.AI.Notebooks" else ""
 
 
 class Corpus:
@@ -659,6 +663,11 @@ def evaluate(path: Path, corpus: Corpus | None = None) -> dict:
     applicable = {name: value for name, value in criteria.items() if value is not None}
     acquired = sum(1 for value in applicable.values() if value)
     grade = grade_from(criteria, defects)
+    if errors:
+        # Une panne d'organe sort un critere du denominateur : le grade
+        # calcule sur les restants peut monter sans que le carnet ait
+        # change. Une panne rend le grade non mesure, jamais un grade.
+        grade = "Non mesure"
     result = {
         "notebook": rel,
         "kind": kind,
@@ -733,7 +742,7 @@ def main(argv: list[str] | None = None) -> int:
             from collections import Counter
             counts = Counter(r.get("grade") for r in results)
             print(f"{len(results)} carnets")
-            for grade in ("Depose", "Structure", "Etaye", "Complet"):
+            for grade in ("Depose", "Structure", "Etaye", "Complet", "Non mesure"):
                 print(f"  {grade}: {counts.get(grade, 0)}")
             for name in CRITERIA_NAMES:
                 applicable = [r for r in results if isinstance(r, dict)

@@ -216,3 +216,33 @@ def test_serial_and_worker_corpus_builds_agree(tmp_path, monkeypatch):
     sources = serial_style.incoming["MyIA.AI.Notebooks/SerieA/A-01-Python.ipynb"]
     assert "MyIA.AI.Notebooks/SerieA/README.md" in sources
     assert "docs/curriculum/plan.md" in sources
+
+
+def test_series_of_root_and_subseries():
+    """_series_of rend des dossiers, jamais le nom du carnet."""
+    assert ledger._series_of(
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-01-Python.ipynb") == "Sudoku"
+    assert ledger._series_of(
+        "MyIA.AI.Notebooks/Sudoku/README.md") == "Sudoku"
+    assert ledger._series_of(
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Python.ipynb"
+    ) == "SciencesCalcul/Physique"
+    assert ledger._series_of("MyIA.AI.Notebooks/README.md") == ""
+    assert ledger._series_of("docs/curriculum/plan.md") == ""
+
+
+def test_grade_is_non_mesure_when_an_organ_fails(tmp_path, monkeypatch):
+    """Une panne d'organe ne fait pas monter le grade : il est non mesure."""
+    import types
+
+    fake = types.ModuleType("check_series_finish")
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("organe en panne")
+
+    fake.check_notebook_blocks = boom
+    monkeypatch.setitem(sys.modules, "check_series_finish", fake)
+    path = _write(tmp_path, [_head(), _code("print('ok')"), *_end_blocks()])
+    result = ledger.evaluate(path, _stub_corpus())
+    assert result["grade"] == "Non mesure"
+    assert result["organ_errors"]
