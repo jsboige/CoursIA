@@ -1,4 +1,4 @@
-"""Tests for scripts/series_progress_manager.py — series improvement session tracker."""
+"""Tests for scripts/notebook_tools/series_progress_manager.py — series improvement session tracker."""
 
 import json
 import sys
