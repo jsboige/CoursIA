@@ -256,6 +256,56 @@ class TestSolutionLeak:
         ]
         assert scan_solution_leak(cells) == []
 
+    def test_cell_counting_lean_sorry_is_not_an_exercise(self):
+        """#34727: a cell that COUNTS the `sorry` occurrences of a Lean file
+        is not a student exercise -- the `sorry`s live in string literals and
+        in comments. The Lean excerpt in front of it is the quotation of the
+        formalisation (the modules it names), not a leaked solution.
+        The cells are the ones of the KNOTS-01 C# twin, trimmed."""
+        cells = [
+            _md("## 4.1 Preuve de Piccirillo (2020) -- Le formalisme Lean\n"
+                "La chaine logique, module par module :\n"
+                "```lean\n"
+                "/-! ## 1. Mutation de Conway -- `Mutation.lean` -/\n"
+                "structure ConwaySphere where\n  points : Fin 4 -> Nat\n"
+                "def AreMutants (k1 k2 : Knot) : Prop :=\n"
+                "  exists (d1 d2 : KnotDiagram), ...\n"
+                "/-! ## 2. Codes PD -- `ConwayPD.lean` -/\n"
+                "/-! ## 3. Polynome d'Alexander trivial -- `AlexanderTrivial.lean` -/\n"
+                "theorem conway_trivial_alexander : delta(conway) = 1\n"
+                "```\n"
+                "La cellule suivante lit `knot_lean/Knots/Conway.lean`."),
+            _code("using System.IO;\n"
+                  "// Extrait structure d'un fichier Lean : compte naive de 'sorry'.\n"
+                  "static class LeanExtract\n{\n"
+                  "    public static (int decls, int sorry) Extraire(string chemin)\n"
+                  "    {\n"
+                  "        string src = File.ReadAllText(chemin, Encoding.UTF8);\n"
+                  "        if (src.Contains(\"sorry\")) { }\n"
+                  "        return (0, CountOccurrences(src, \"sorry\"));\n"
+                  "    }\n"
+                  "}\n"
+                  "string conwayPath = \"knot_lean/Knots/Conway.lean\";\n"
+                  "Console.WriteLine(\"Le contenu a migre dans Mutation.lean, "
+                  "ConwayPD.lean et AlexanderTrivial.lean.\");\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_lean_sorry_placeholder_still_fires(self):
+        """The positive witness: a `sorry` PLACEHOLDER in code position still
+        marks the cell as an exercise, so the proof in front of it is still
+        a leak."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
 
 # ---------------------------------------------------------------------------
 # Class (d): arithmetic
