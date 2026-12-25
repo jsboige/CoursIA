@@ -6,11 +6,11 @@ Le courant est fixé à 0,3. Au bout de 400 millisecondes, le neurone simulé n'
 
 Ce petit retard pose une question que l'on retrouve à chaque changement d'échelle. Qu'est-ce qui relève du système étudié, et qu'est-ce qui tient à la façon dont on le regarde ? À l'échelle d'une population, il faudra connaître l'histoire du stimulus. Sur un signal, il faudra choisir ce que l'on appelle sa complexité. Entre deux régions, il restera à distinguer ce que chacune nous apprend de ce que seule leur réunion permet de savoir.
 
-Les expériences portent sur des modèles, des signaux simulés et des distributions de probabilités construites pour tester une idée. Vous pouvez donc modifier une hypothèse tout en gardant les autres sous contrôle. Aucune donnée de patient n'intervient dans ces calculs.
+Les carnets 01 à 04 portent sur des modèles, des signaux simulés et des distributions de probabilités construites pour tester une idée. Vous pouvez donc modifier une hypothèse tout en gardant les autres sous contrôle. Neurones-10 passe à l'enregistrement public de l'activité cérébrale d'un volontaire, sans prétention clinique. Aucune donnée de patient n'intervient dans ces calculs.
 
 ## Comment lire ce README — Découverte
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour commencer sans calcul, suivez les deux couleurs de la [boucle d'hystérésis](#une-population-garde-la-trace-du-stimulus). Pour expérimenter, choisissez un carnet et prédisez le résultat d'un changement avant de l'exécuter. Pour étudier les limites d'une mesure, comparez les deux dernières colonnes du [tableau des signaux](#deux-instruments-pour-une-même-courbe).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour commencer sans calcul, suivez les deux couleurs de la [boucle d'hystérésis](#une-population-garde-la-trace-du-stimulus). Pour expérimenter, choisissez un carnet et prédisez le résultat d'un changement avant de l'exécuter. Pour étudier les limites d'une mesure, comparez les deux dernières colonnes du [tableau des signaux](#deux-instruments-pour-une-même-courbe). Neurones-10 se lit après Neurones-03 : il passe aux enregistrements réels et à un modèle de fondation.
 
 ## Parcours principal — Licence
 
@@ -18,10 +18,11 @@ Les expériences portent sur des modèles, des signaux simulés et des distribut
 |---|---|---|---|---|
 | 01 | [Le neurone](Neurones-01-Le-Neurone-Python.ipynb) | Choisir ce que l'on conserve d'une impulsion et séparer un seuil de détection d'une perte de stabilité. | Licence, équations différentielles | [Trois modèles](#trois-façons-de-décrire-une-décharge) |
 | 02 | [Populations et motifs](Neurones-02-Populations-et-Motifs-Python.ipynb) | Expliquer comment excitation et inhibition entretiennent une activité, une oscillation ou un motif spatial. | Licence avancée, systèmes dynamiques | [Mélanger les connexions](#une-bosse-qui-tient-sans-stimulus) |
-| 03 | [Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) | Étalonner une mesure sur des courbes familières et repérer le domaine où deux estimations divergent. | Licence avancée, séries temporelles | [Lire les écarts](#deux-instruments-pour-une-même-courbe) |
+| 03 | [Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) · [jumeau Rust](Neurones-03-Signaux-et-Complexite-Rust.ipynb) | Étalonner une mesure sur des courbes familières et repérer le domaine où deux estimations divergent. | Licence avancée, séries temporelles | [Lire les écarts](#deux-instruments-pour-une-même-courbe) · [03b : observer ou intervenir](#observer-un-réseau-ne-suffit-pas) |
 | 04 | [Information entre régions](Neurones-04-Information-entre-Regions-Python.ipynb) | Distinguer une information commune, une contribution propre et un renseignement accessible seulement en combinant deux sources. | Master, probabilités discrètes | [Décomposer deux bits](#deux-bits-plusieurs-décompositions) |
+| 10 | [Représentations et décodage](Neurones-10-Representations-et-Decodage-Python.ipynb) | Décoder ce qu'une personne regardait à partir d'une seconde d'activité cérébrale et vérifier ce qu'apporte l'entraînement d'un modèle. | Master, signaux et apprentissage | [Décoder un enregistrement réel](#décoder-un-enregistrement-réel) |
 
-Dans chaque carnet, cherchez le modèle, le calcul et le contrôle indépendant. Le *contre-témoin* met ensuite l'explication en difficulté. Si le motif persiste quand on supprime les connexions censées l'entretenir, il faudra trouver une autre explication. La dernière étape consiste à distinguer les observations de la simulation, les résultats cités et les questions ouvertes.
+Dans chaque carnet, cherchez le modèle, le calcul et le contrôle indépendant. Le *contre-témoin* met ensuite l'explication en difficulté. Si le motif persiste quand on supprime les connexions censées l'entretenir, il faudra trouver une autre explication. La dernière étape consiste à distinguer ce qui est mesuré, en simulation ou sur enregistrement, ce qui est cité et ce qui reste ouvert.
 
 ## Approfondissements — Licence avancée
 
@@ -66,6 +67,10 @@ Le troisième carnet construit quatre signaux de 2 048 points. En remplaçant ch
 
 La méthode de Higuchi examine la longueur apparente de la courbe à plusieurs pas d'observation. Elle distingue ici les deux cas que le comptage des motifs binaires laissait à égalité. L'autre estimation déduit une dimension de la pente du spectre de puissance. La relation utilisée suppose un modèle de mouvement brownien fractionnaire. Étendre cette relation à la courbe lisse ou au bruit blanc produit les plus grands écarts du tableau. Faire la moyenne des deux colonnes masquerait le renseignement le plus utile pour choisir l'instrument.
 
+### Observer un réseau ne suffit pas
+
+Le carnet [Spectre apériodique et criticité](Neurones-03b-Spectre-Aperiodique-et-Criticite-Python.ipynb) (Neurones-03b, licence avancée, séries temporelles) sépare d'abord le fond d'un spectre de ses rythmes avec `fooof`. Il construit ensuite un réseau à seuil dont le rapport de branchement est connu. Pour un rapport de 0,98, en ne captant que 10 % des activations, l'estimation à un seul retard donne 0,696 ; l'ajustement sur plusieurs retards retrouve 0,980. Le contre-témoin est une population sans aucune connexion, qui rend presque les mêmes nombres. Une intervention les sépare : on ajoute des activations et on suit ce qu'elles entraînent. Dans le réseau, chaque unité ajoutée laisse en tout environ 46 activations, elle comprise ; sans connexion, elle ne laisse qu'elle-même. Ces mesures portent sur des populations simulées et ne disent rien du cerveau.
+
 ## Approfondissements — Master
 
 ### Deux bits, plusieurs décompositions
@@ -78,26 +83,35 @@ En passant de la loi exacte aux échantillons, même l'indépendance laisse appa
 
 La décomposition intégrée (ΦID) étudie ensuite comment l'information présente dans deux sources se retrouve à l'instant suivant. Dans `copie_de_soi`, chaque source conserve son bit. Deux règles de décomposition, GK et MMI, retrouvent bien deux bits au total. GK les répartit en deux contributions de stockage d'un bit. MMI fait apparaître cinq contributions positives et quatre négatives. Vérifier la somme par [l'information mutuelle décalée](../../../IIT/ICT-Series/ict/signaling_convention.py) ne suffit donc pas à valider l'interprétation de chaque terme.
 
+La section 11 du même carnet définit la **couverture de Markov**, la frontière qui sépare une région interne du reste : une fois ses états connus, l'intérieur n'apprend plus rien sur l'extérieur, soit $I(\mu;\eta\mid b)=0$ (Ramstead et al., 2023). Le carnet mesure cette quantité sur un modèle exact à cinq états. Un lien direct de l'extérieur vers l'intérieur, ajouté en contre-témoin, la rend positive.
+
+### Décoder un enregistrement réel
+
+Neurones-10 part d'une seconde de magnétoencéphalographie réelle (OpenNeuro ds000117, un participant) et demande si la personne regardait un visage célèbre ou une image brouillée. Une sonde linéaire est testée sur une acquisition entière tenue à l'écart. Le signal brut atteint 0,81. Les jetons d'Universal Brain Model, poids figés, donnent 0,70, comme ceux du même réseau aux poids tirés au hasard. Moyenner tous les jetons efface tout. Le réseau au hasard et les étiquettes mélangées séparent « mieux que le hasard » de « grâce à l'entraînement ».
+
 ## Installation — Pratique
 
 Les résultats et les figures se lisent sans installation. Pour refaire les simulations, ouvrez le dossier depuis la racine du dépôt dans un environnement Python 3.11 ou plus récent disposant d'un noyau `python3`.
 
 ```bash
-python -m pip install jupyterlab ipykernel numpy matplotlib scipy brian2 "dit==2.4"
+python -m pip install jupyterlab ipykernel numpy matplotlib scipy brian2 "dit==2.4" fooof
 python -m pip install -e MyIA.AI.Notebooks/IIT/ICT-Series
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones
 ```
 
-Le premier carnet utilise Brian2, le deuxième les outils d'intégration et de recherche de racines de SciPy. NumPy et Matplotlib suffisent au troisième. Le quatrième importe notamment `PhiID` depuis `dit.pid` et cherche le module local `ict.signaling_convention` en remontant depuis le répertoire courant. Conservez le dossier [ICT-Series](../../../IIT/ICT-Series/) dans l'arborescence. Les sorties de ce carnet indiquent la version 2.4 de `dit`.
+Le premier carnet utilise Brian2, le deuxième les outils d'intégration et de recherche de racines de SciPy. NumPy et Matplotlib suffisent au troisième. Neurones-03b ajoute `fooof`. Neurones-04 importe notamment `PhiID` depuis `dit.pid` et cherche le module local `ict.signaling_convention` en remontant depuis le répertoire courant. Conservez le dossier [ICT-Series](../../../IIT/ICT-Series/) dans l'arborescence. Les sorties de ce carnet indiquent la version 2.4 de `dit`.
+
+Neurones-10 demande d'autres paquets, déclarés en tête du carnet : sous Python 3.13, `python -m pip install universal-brain==0.1.1 neuraltrain==0.5.0 mne pandas scikit-learn ipykernel`. Son premier lancement télécharge environ 2,8 Go.
 
 ## Pour aller plus loin — Recherche
 
-Avant de passer à un enregistrement réel, essayez de retrouver la dimension d'un signal dont vous avez fixé les propriétés, puis modifiez sa durée. Dans le quatrième carnet, appliquez la même démarche à la redondance estimée sur un échantillon. Quel écart accepteriez-vous avant de mettre en cause le modèle ?
+Avant de passer à un enregistrement réel, essayez de retrouver la dimension d'un signal dont vous avez fixé les propriétés, puis modifiez sa durée. Dans Neurones-04, appliquez la même démarche à la redondance estimée sur un échantillon. Quel écart accepteriez-vous avant de mettre en cause le modèle ?
 
-La nappe simulée introduit la formation de motifs spatiaux. Les cartes corticales réelles, la dynamique issue d'un connectome et la criticité demandent des données et des contrôles supplémentaires. Les applications aux enregistrements cérébraux citées dans le dernier carnet situent ces questions dans la littérature.
+La nappe simulée introduit la formation de motifs spatiaux. Les cartes corticales réelles, la dynamique issue d'un connectome et la criticité demandent des données et des contrôles supplémentaires. Neurones-03b montre pourquoi observer ne suffit pas à dire qu'un réseau est critique. Les applications aux enregistrements cérébraux citées dans Neurones-04 situent ces questions dans la littérature.
 
 ## Ressources
 
 - [Comparer Higuchi et Lempel-Ziv](../../../IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb) et [étudier la composante apériodique du spectre](../../../IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb) prolongent le travail sur les signaux.
-- [Conventions de signalisation](../../../IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) présente l'information mutuelle utilisée pour le contrôle du dernier carnet.
+- [Conventions de signalisation](../../../IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) présente l'information mutuelle utilisée pour le contrôle de Neurones-04.
+- [ICT-04c](../../../IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb) teste une loi de puissance sur les avalanches d'un arbre de branchement abstrait. Neurones-03b y ajoute un réseau dont chaque connexion est connue, que l'on peut observer en partie puis perturber.
 - Le [manifeste des figures](assets/readme/MANIFEST.md) identifie les sorties des simulations et décrit les graphiques.

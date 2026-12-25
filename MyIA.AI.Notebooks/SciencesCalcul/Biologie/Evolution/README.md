@@ -16,9 +16,9 @@ Imaginez maintenant une boîte pleine de mots. Vous voulez savoir si certaines f
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Théorie de l'assemblage](Evolution-01-Theorie-Assemblage-Python.ipynb) | Chercher une construction minimale, en contrôler les étapes et comparer son coût à plusieurs mesures de compression. | Licence, Python et recherche sur graphe | [Démontrer une borne](#une-borne-constructive) |
+| 01 | [Théorie de l'assemblage](Evolution-01-Theorie-Assemblage-Python.ipynb) | Chercher une construction minimale, en contrôler les étapes et comparer son coût à plusieurs mesures de compression, puis compter les objets qu'elle rend constructibles. | Licence, Python et recherche sur graphe | [Démontrer une borne](#une-borne-constructive) · [Compter les possibles](#ce-quun-objet-assemblé-rend-constructible) |
 | 02 | [L'équation de sélection à l'échelle](Evolution-02-Equation-Selection-Echelle-Python.ipynb) | Construire une référence neutre et mesurer comment le recensement des types modifie le résultat. | Licence avancée, espérance et échantillonnage | [Retrouver les objets absents](#autour-de-02--les-objets-absents) |
-| 03 | L'avantage du sexe dans une population finie en [Python](Evolution-03-Avantage-Sexe-Python.ipynb) ou en [C#](Evolution-03-Avantage-Sexe-CSharp.ipynb) | Distinguer une propriété imposée par les règles du modèle d'un effet mesuré sur plusieurs tirages. | Licence avancée, processus aléatoires | [Comprendre le cliquet](#autour-de-03--le-cliquet-et-la-taille-de-la-population) |
+| 03 | L'avantage du sexe dans une population finie en [Python](Evolution-03-Avantage-Sexe-Python.ipynb), en [C#](Evolution-03-Avantage-Sexe-CSharp.ipynb) ou en [Rust](Evolution-03-Avantage-Sexe-Rust.ipynb) | Distinguer une propriété imposée par les règles du modèle d'un effet mesuré sur plusieurs tirages. | Licence avancée, processus aléatoires | [Comprendre le cliquet](#autour-de-03--le-cliquet-et-la-taille-de-la-population) |
 | 04 | [De l'alphabet de caractères à l'alphabet chimique](Evolution-04-Alphabet-Chimique-Python.ipynb) | Démontrer ce que conserve un changement de noms et observer ce que perd une somme de poids. | Licence, combinatoire et statistiques descriptives | [Comparer des mots de même poids](#autour-de-04--changer-les-noms-ou-additionner-les-poids) |
 
 ## Approfondissements — Licence avancée
@@ -49,6 +49,19 @@ Prenez un mot constitué de 1 024 fois la même lettre. Dix doublements suffisen
 | `zzzbbc` | 1,4591 | 9 | 14 | 4 | 5 |
 
 Les deux mots ont la même composition. Dans le premier, le fragment `bz` se répète et peut être réutilisé. Ce contre-exemple établit que les quatre résumés du tableau ne suffisent pas à déterminer l'indice. La relation générale entre assemblage et complexité algorithmique demande un argument plus large.
+
+### Ce qu'un objet assemblé rend constructible
+
+La dernière section du premier carnet retourne la question. Une fois un mot construit, les morceaux de sa construction restent disponibles. Combien de nouveaux mots deviennent alors accessibles ? Partez des lettres et des pièces d'une construction minimale, puis joignez à chaque **tour** tous les couples disponibles à la fois. Le carnet appelle **horizon** le nombre d'objets nouveaux qu'apporte un tour.
+
+| Mot de seize lettres | Indice d'assemblage | Premier tour | Deuxième tour |
+|---|---:|---:|---:|
+| La même lettre seize fois | 4 | 11 | 31 |
+| Deux lettres qui alternent | 4 | 26 | 595 |
+
+Les deux mots ont le même indice et des horizons très différents : au second tour, le rapport est d'environ 19. Un tour n'est pourtant pas une jonction. Un objet du second tour peut en demander trois, faites l'une après l'autre. En comptant les objets qui coûtent exactement deux jonctions, on en trouve 16 et 131, soit un rapport d'environ 8.
+
+Sur les 254 mots binaires non vides de longueur au plus sept, l'horizon croît avec l'indice en moyenne sans en être une fonction : à l'indice 3, il va de 10 à 504 objets au second tour. Il dépend aussi de la construction retenue. Les deux constructions minimales que calcule le carnet donnent le même horizon au second tour pour 134 mots sur 254 seulement ; pour `0111111`, elles donnent 553 et 961 objets. L'horizon compte des possibles. Il ne dit pas lesquels seront construits ni sélectionnés.
 
 ### De l'objet à la collection
 
@@ -121,7 +134,7 @@ Utilisez `python3` pour les versions Python. Le carnet 03 existe aussi pour le n
 
 ## Pour aller plus loin — Recherche
 
-Essayez de construire deux collections dont les objets ont des indices proches mais dont les nombres de copies diffèrent. Comment évolue la comparaison si le catalogue n'est connu qu'à travers les types effectivement observés ? Pour le troisième carnet, relevez les dates des clics puis comparez leur espacement entre répétitions. Pour le dernier, cherchez la plus petite longueur à laquelle une somme de poids regroupe deux mots de même composition et d'indices différents.
+Essayez de construire deux collections dont les objets ont des indices proches mais dont les nombres de copies diffèrent. Comment évolue la comparaison si le catalogue n'est connu qu'à travers les types effectivement observés ? Pour le troisième carnet, relevez les dates des clics puis comparez leur espacement entre répétitions. Pour le dernier, cherchez la plus petite longueur à laquelle une somme de poids regroupe deux mots de même composition et d'indices différents. Peut-on enfin définir un horizon qui ne dépende pas de la construction retenue pour le mot ?
 
 La série [Recherche](../../../Search/README.md) fournit des méthodes pour réduire l'espace exploré. Les [outils de raisonnement symbolique](../../../SymbolicAI/README.md) permettent d'aborder la question des bornes. [Dynamiques](../Dynamiques/README.md) prolonge la comparaison des lois de population et de leurs équilibres.
 

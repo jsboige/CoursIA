@@ -161,7 +161,7 @@ Vous pouvez lire les résultats dans les carnets ou les reproduire sur CPU. Depu
 ```bash
 python -m venv .venv-biomedecine
 source .venv-biomedecine/bin/activate
-python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython
+python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython brian2 dit
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
 python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie
 ```
