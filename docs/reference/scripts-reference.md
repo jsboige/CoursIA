@@ -398,7 +398,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/series_progress_manager.py` | Suivi de progression des séries |
 | `scripts/quantconnect/validate_qc_projects.py` | Validation projets QuantConnect |
 | `scripts/qc-mcp-lite/qc_measure.py` | **Mesure générique de stratégies QC Cloud** : CLI `plan`/`run`/`status`/`read` — plan de passes nommées, exécution idempotente et reprenable (projet retrouvé par nom, backtest adopté par son nom, `state.json` écrit à chaque étape), lecture refusée tant que le backtest n'est pas terminé (champ `completed`), normalisation des clés de statistiques (`statistics`/`runtimeStatistics`/camelCase), tableau Markdown ou `--json` ; cadenceur 6 appels/min (plafond flotte 10), sondage ≥ 20 s ; réutilise le client REST de `scripts/qc-mcp-lite/server.py` par import — usage : [README qc-mcp-lite](../../scripts/qc-mcp-lite/README.md) |
-| `scripts/update_navigation.py` | Mise à jour navigation README |
+| `scripts/ci/update_navigation.py` | Mise à jour navigation README |
 | `scripts/notebook_tools/extract_pptx_titles.py`, `scripts/slides/extract_slidev_titles.py` | Extraction titres slides (PPTX / Slidev) |
 | `scripts/notebook_tools/execute_with_env.py`, `scripts/notebook_tools/execute_dotnet_notebook.py`, `scripts/notebook_tools/execute_sudoku_python.py` | Wrappers d'exécution avec env |
 | `scripts/slides/post_bake_slides.py` | **Post-bake Slidev Windows** : rend la sortie `slidev build` machine-indépendante (chemin cwd injecté dans HTML/JS/CSS/`_redirects`, URL-encodage des espaces) — à passer après chaque build local de deck destiné à la CI (T3-b #25366, census #26009) |

@@ -1,4 +1,4 @@
-"""Tests for scripts/update_navigation.py — GameTheory navigation link updater."""
+"""Tests for scripts/ci/update_navigation.py — GameTheory navigation link updater."""
 
 import json
 import os
