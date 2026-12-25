@@ -128,6 +128,13 @@ def test_report_handles_missing_family_and_language():
     assert 'non mesurable (aucun exemple)' in text
 
 
+def test_empty_family_is_shown_as_not_measured():
+    measure = E.rate([], 42)
+    assert E.confidence([], 42) == []
+    assert (measure['value'], measure['ci95'], measure['ci95_wilson']) == (None, [], [])
+    assert E.show(measure) == 'non mesuré'
+
+
 def test_family_table_discloses_measured_and_expected_counts():
     items = [taxonomy_item('1', 'x'), taxonomy_item('2', 'x'), taxonomy_item('3', 'y')]
     result = E.report(items, answers(items[:1], ['x']), FAMILIES, [], 42)
@@ -233,7 +240,7 @@ class Teacher:
     calls = 0
     failure = None
 
-    def __init__(self, model):
+    def __init__(self, model, reasoning_effort=None):
         pass
 
     def complete(self, prompt, **kwargs):
@@ -243,6 +250,21 @@ class Teacher:
         reason = 'length' if self.failure == 'length' else 'stop'
         return type('Reply', (), {'text': 'A', 'finish_reason': reason,
                                   'response_model': 'test'})()
+
+
+@pytest.mark.parametrize('effort', [None, 'low'])
+def test_reasoning_effort_is_sent_only_when_requested(monkeypatch, effort):
+    sent = []
+
+    def urlopen(request, **kwargs):
+        sent.append(json.loads(request.data))
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': 'A'},
+                                                   'finish_reason': 'stop'}]}).encode())
+
+    monkeypatch.setattr(E.urllib.request, 'urlopen', urlopen)
+    E.HubTeacher(model='test', api_key='k', reasoning_effort=effort).complete('p')
+    assert sent[0].get('reasoning_effort') == effort
+    assert ('reasoning_effort' in sent[0]) is (effort is not None)
 
 
 def run(tmp_path, monkeypatch, *extra):
@@ -333,7 +355,8 @@ def checkpoint_row(tmp_path, loaded):
     corpus.write_text('{"text":"sample","lang":"fr"}\n', encoding='utf-8')
     provenance = {'taxonomy_sha256': E.digest(E.TAXONOMY), 'corpus_sha256': E.digest(corpus),
                   'paired_sha256': E.digest(E.PAIRED), 'model': 'test',
-                  'seed': 42, 'max_tokens': 1024, 'protocol': E.PROTOCOL}
+                  'seed': 42, 'max_tokens': 1024, 'protocol': E.PROTOCOL,
+                  'reasoning_effort': 'low'}
     return {'set': item['set'], 'id': item['id'], 'lang': item['lang'], 'order': labels,
             'reply': 'A', 'prediction': labels[0], 'finish_reason': 'stop',
             'response_model': 'test', 'served_identity': IDENTITY, 'provenance': provenance}

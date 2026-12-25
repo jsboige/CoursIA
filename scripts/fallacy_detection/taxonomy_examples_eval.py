@@ -590,6 +590,8 @@ def main() -> None:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-tokens", type=int, default=1024)
+    parser.add_argument("--reasoning-effort", choices=("low", "medium", "high"), default="low",
+                        help="les poids servis raisonnent malgré enable_thinking=false")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int, default=0, help="maximum de nouveaux appels")
     parser.add_argument("--report-only", action="store_true")
@@ -613,13 +615,15 @@ def main() -> None:
         raise ValueError("Corpus de comparaison vide")
     provenance = {"taxonomy_sha256": digest(args.taxonomy), "corpus_sha256": digest(args.corpus),
                   "paired_sha256": digest(args.paired), "model": args.model, "seed": args.seed,
-                  "max_tokens": args.max_tokens, "protocol": PROTOCOL}
+                  "max_tokens": args.max_tokens, "protocol": PROTOCOL,
+                  "reasoning_effort": args.reasoning_effort}
     records = load_checkpoint(args.checkpoint, items_by_key, families, provenance, args.seed)
     failures: Counter = Counter()
     if not args.report_only:
         todo = [item for item in items if item_key(item) not in records]
         todo = todo[:args.limit] if args.limit else todo
-        failures = collect(todo, records, families, HubTeacher(model=args.model),
+        teacher = HubTeacher(model=args.model, reasoning_effort=args.reasoning_effort)
+        failures = collect(todo, records, families, teacher,
                            args.checkpoint, provenance, args)
     identities = {json.dumps(r["served_identity"], sort_keys=True) for r in records.values()}
     if len(identities) > 1:
@@ -631,7 +635,8 @@ def main() -> None:
     result["model"] = {"requested": args.model, "served_weights": weights,
                        "announced_aliases": identity["aliases"] if identity else [],
                        "response_aliases": sorted({r["response_model"] for r in records.values()}),
-                       "temperature": 0, "enable_thinking_requested": False}
+                       "temperature": 0, "enable_thinking_requested": False,
+                       "reasoning_effort_requested": args.reasoning_effort}
     result["measured_on"] = sorted({r["date"] for r in records.values() if "date" in r})
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
