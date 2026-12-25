@@ -1,5 +1,5 @@
 # Instance jetable « Maison Valmont » — pile WordPress + AI Engine pour la
-# serie de notebooks de presentation (AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb).
+# serie de notebooks de presentation (AIEngine-01-Presenter-AI-Engine-Python.ipynb).
 #
 # Usage :
 #   1. cp .env.example .env   (remplir les variables, dont l'URL du LLM local)

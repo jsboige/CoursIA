@@ -133,7 +133,7 @@ catalogue), pas pour le cœur éditorial.
 > [`verification-verte-systeme-casse.md`](../../../../../docs/reference/verification-verte-systeme-casse.md).
 
 > **Notebook compagnon (série « par son API »).**
-> [`AIEngine-09-Interroger-lassistant-de-lediteur-par-l-API-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09-Interroger-lassistant-de-lediteur-par-l-API-Python.ipynb)
+> [`AIEngine-09-Assistant-de-lediteur-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09-Assistant-de-lediteur-Python.ipynb)
 > ouvre la face API de ce Copilot : la route `mwai-ui/v1/editor/submit`,
 > partagée avec le namespace visiteur mais séparée de lui par la paire
 > cookie de session + nonce `wp_rest` (le nonce visiteur de
@@ -211,7 +211,7 @@ En revanche, la notion d'**environnements multiples** au sein d'une
 même instance est plus explicite côté AI-Engine, où elle est un
 champ de configuration de premier niveau.
 
-> [`AIEngine-13-Separer-les-environnements-de-vecteurs-Python.ipynb`](../03-Functional/03-3-RAG-et-Embeddings/AIEngine-13-Separer-les-environnements-de-vecteurs-Python.ipynb)
+> [`AIEngine-13-Separation-des-vecteurs-Python.ipynb`](../03-Functional/03-3-RAG-et-Embeddings/AIEngine-13-Separation-des-vecteurs-Python.ipynb)
 > convertit les deux défaillances ci-dessus en **mesures reproductibles** :
 > sur un vector store synthétique partitionné en six régimes d'accès, il
 > démontre la fuite cross-environnement (taux de chunks réservés renvoyés
@@ -219,7 +219,7 @@ champ de configuration de premier niveau.
 > (comptage du corpus voisin écrasé). Déterministe, sans clé ni réseau.
 
 > **Notebook compagnon (série « par son API »).**
-> [`AIEngine-05-Brancher-plusieurs-providers-par-l-API-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-plusieurs-providers-par-l-API-Python.ipynb)
+> [`AIEngine-05-Brancher-des-providers-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb)
 > applique la notion d'environnement aux **modèles** cette fois : la
 > matrice `ai_<usage>_default_env` (chat, fast, vision, images, audio,
 > json, embeddings) route chaque usage vers un environnement distinct,
@@ -234,7 +234,7 @@ champ de configuration de premier niveau.
 > puis restauration à l'identique.
 
 > **Notebook compagnon (série « par son API »).**
-> [`AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb)
+> [`AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb)
 > écrit enfin la case que le précédent ne faisait que lire : la route
 > `/ai/json` ignore structurellement `envId`/`model` et hérite
 > toujours de la case **json** de la matrice — vide par défaut, et
@@ -334,7 +334,7 @@ la distance entre ses outils et le schéma de persistance.
 > client viennent du plugin custom, consommables par le même protocole.
 
 > **Notebook compagnon (face autorisation).**
-> [`AIEngine-08-Autour-du-consent-OAuth-du-serveur-MCP-Python.ipynb`](../03-Functional/03-4-MCP-Server/AIEngine-08-Autour-du-consent-OAuth-du-serveur-MCP-Python.ipynb)
+> [`AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb`](../03-Functional/03-4-MCP-Server/AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb)
 > répond à la question que le précédent laisse ouverte : un client
 > tiers réel (Claude Desktop, un IDE) n'a pas l'application password
 > de l'admin — et ne doit pas l'avoir. Le plugin embarque un serveur
@@ -439,7 +439,7 @@ suppose d'énumérer ses chemins, pas de relire ses champs.
 > fonctionnel. stdlib pure, aucune clé, aucun réseau.
 
 > **Notebook compagnon (face API).**
-> [`AIEngine-03-Administrer-les-formulaires-par-l-API-Python.ipynb`](../03-Functional/03-2-Forms/AIEngine-03-Administrer-les-formulaires-par-l-API-Python.ipynb)
+> [`AIEngine-03-Administrer-les-formulaires-Python.ipynb`](../03-Functional/03-2-Forms/AIEngine-03-Administrer-les-formulaires-Python.ipynb)
 > est la face administrative du même objet : dans AI Engine, un formulaire
 > n'est pas une table mais un **contenu** — un custom post type `mwai_form`
 > avec CRUD unitaire (`forms/create` alloue une coquille vide, `forms/update`

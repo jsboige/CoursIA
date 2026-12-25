@@ -4,7 +4,7 @@
 
 Un WordPress local, monté sous Docker, sur lequel s'exécutent les carnets qui
 présentent **AI Engine par son API** — à commencer par
-[`AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb) —
+[`AIEngine-01-Presenter-AI-Engine-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb) —
 et d'où proviennent les captures du [tour de la plateforme](../00-Tour-Plateforme/README.md).
 
 Pourquoi une instance dédiée : ces carnets appellent une API réelle, et leurs
@@ -177,7 +177,7 @@ curl http://localhost:8093/wp-json/    # répond {name: "Maison Valmont", ...}
 ```
 
 Pour vérifier l'accès authentifié (chatbots, completions), exécuter
-`AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb` : c'est exactement ce que font ses
+`AIEngine-01-Presenter-AI-Engine-Python.ipynb` : c'est exactement ce que font ses
 premières cellules de code, avec le mot de passe d'application lu dans `.env`.
 
 ## Maintenance

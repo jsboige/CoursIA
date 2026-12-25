@@ -4,7 +4,7 @@
 
 Un formulaire piloté par un modèle de langage paraît simple : des champs, une réponse générée. Cette sous-série en montre deux réalités moins visibles. Côté administration, le formulaire n'est pas une ligne dans une table mais un contenu WordPress, avec son brouillon, sa publication et son rendu public. Côté conception, un formulaire dont les champs dépendent des réponses précédentes se comporte comme une machine à états, dont les chemins ne se lisent pas sur le schéma : ils s'énumèrent.
 
-Elle s'adresse à qui administre des formulaires sur un site équipé d'AI Engine, et à qui en conçoit ou en audite. Le premier carnet de la chaîne, [Présenter AI Engine par son API](../03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-par-son-API-Python.ipynb), est le prérequis du parcours principal ; l'approfondissement se lit seul, avec des bases de Python.
+Elle s'adresse à qui administre des formulaires sur un site équipé d'AI Engine, et à qui en conçoit ou en audite. Le premier carnet de la chaîne, [Présenter AI Engine par son API](../03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb), est le prérequis du parcours principal ; l'approfondissement se lit seul, avec des bases de Python.
 
 ## Comment lire ce README
 
@@ -20,7 +20,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 3 | [Administrer les formulaires par l'API](AIEngine-03-Administrer-les-formulaires-par-l-API-Python.ipynb) | Le cycle de vie d'un formulaire par les routes `forms` : la création rend une coquille en brouillon, le contenu s'écrit ensuite, la publication se vérifie par relecture. Le rendu public passe par un shortcode posé sur une page, contrôlé en visiteur anonyme. La mesure situe la frontière de la version gratuite : elle rend du contenu, pas des champs de saisie. Le carnet supprime ce qu'il a créé. | Administrateur ou intégrateur | [Auditer un formulaire conditionnel](AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb) |
+| 3 | [Administrer les formulaires par l'API](AIEngine-03-Administrer-les-formulaires-Python.ipynb) | Le cycle de vie d'un formulaire par les routes `forms` : la création rend une coquille en brouillon, le contenu s'écrit ensuite, la publication se vérifie par relecture. Le rendu public passe par un shortcode posé sur une page, contrôlé en visiteur anonyme. La mesure situe la frontière de la version gratuite : elle rend du contenu, pas des champs de saisie. Le carnet supprime ce qu'il a créé. | Administrateur ou intégrateur | [Auditer un formulaire conditionnel](AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb) |
 
 Le carnet distingue deux choses qu'un code de retour confond : une écriture acceptée et un état obtenu. Chaque écriture est suivie d'une relecture, et le rendu public se mesure dans le fragment de page que le shortcode a produit, pas dans la page entière. Aucun modèle de langage n'est appelé.
 
@@ -51,7 +51,7 @@ Le rang 3 crée un formulaire et une page, puis les supprime : l'instance se ret
 
 - **Les champs générés par un modèle** (saisie dynamique, validation, conditions) ne sont pas rendus par la version gratuite. La série mesure cette absence par le rendu public et ne décrit pas ce qu'elle n'a pas pu observer.
 - **Transposer l'audit à un formulaire réel** suppose d'en extraire le schéma des conditions : le carnet d'approfondissement liste les limites à garder en tête avant cette transposition.
-- **Un formulaire qui appelle un modèle pose la question du format de sortie** : voir [Obtenir des données structurées](../03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb).
+- **Un formulaire qui appelle un modèle pose la question du format de sortie** : voir [Obtenir des données structurées](../03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb).
 
 ## Ressources
 

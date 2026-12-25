@@ -480,7 +480,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-10-Donner-une-memoire-ephemere-au-chatbot-par-l-API-Python.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb",
           "title": "Les fichiers du chatbot — une memoire ephemere par l'API",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -493,7 +493,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-par-l-API-Python.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb",
           "title": "Obtenir des données structurées — la case json, le fallback sans env et le null silencieux",
           "duration_minutes": 30,
           "kernel": "Python 3",

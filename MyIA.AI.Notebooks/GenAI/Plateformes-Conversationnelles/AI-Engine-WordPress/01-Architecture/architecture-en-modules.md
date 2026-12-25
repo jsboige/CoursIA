@@ -55,7 +55,7 @@ Deux conséquences pratiques :
 > corpus 100 % synthétique, aucun contenu privé.
 
 > **Notebook compagnon (module Client, face visiteur).**
-> [`AIEngine-06-Parler-au-chatbot-en-visiteur-par-l-API-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-par-l-API-Python.ipynb)
+> [`AIEngine-06-Parler-au-chatbot-en-visiteur-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-Python.ipynb)
 > ouvre la troisième face du plugin — celle du **navigateur d'un visiteur
 > anonyme**, dans un namespace propre (`mwai-ui/v1`). Le cycle démontré :
 > la page publique du chatbot n'embarque **aucun jeton** (`restNonce` et
@@ -71,7 +71,7 @@ Deux conséquences pratiques :
 > limites de débit.
 
 > **Notebook compagnon (module Client, face pièces jointes).**
-> [`AIEngine-10-Donner-une-memoire-ephemere-au-chatbot-par-l-API-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-10-Donner-une-memoire-ephemere-au-chatbot-par-l-API-Python.ipynb)
+> [`AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb)
 > ouvre la cinquième surface de la série — la famille
 > `mwai-ui/v1/files/*`, celle qui donne au chatbot ses pièces
 > jointes : un manuscrit à relire, un extrait audio, une image. Le
@@ -92,7 +92,7 @@ Deux conséquences pratiques :
 > et détruit en fin de parcours — cleanup mesuré, total 0 → 1 → 0.
 
 > **Notebook compagnon (module Client, consommation des pièces jointes).**
-> [`AIEngine-11-Joindre-un-fichier-au-chatbot-par-l-API-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-par-l-API-Python.ipynb)
+> [`AIEngine-11-Joindre-un-fichier-au-chatbot-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-Python.ipynb)
 > pose la question qui suit le stockage : **comment un fichier
 > téléversé entre-t-il dans une completion ?** La réponse mesurée
 > donne à une pièce jointe trois destins possibles, aucun lisible sur
