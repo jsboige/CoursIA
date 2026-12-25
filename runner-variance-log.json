@@ -1,27 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-24T10:59:34.285612Z",
-   "runners": {
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.77,
-       "pool_median_minutes": 0.77,
-       "ratio": 3.61,
-       "conclusion": "success",
-       "run_id": 51569869203,
-       "job_id": 159385644132,
-       "started_at": "2026-12-24T10:54:05Z",
-       "completed_at": "2026-12-24T10:56:51Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-24T17:57:45.360663Z",
    "runners": {
     "myia-ai-01-wsl-8": {
@@ -254,6 +233,59 @@
        "job_id": 159984783213,
        "started_at": "2026-12-25T07:58:11Z",
        "completed_at": "2026-12-25T07:59:54Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-25T16:50:11.126957Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 3.63,
+       "pool_median_minutes": 0.57,
+       "ratio": 6.41,
+       "conclusion": "success",
+       "run_id": 51813313125,
+       "job_id": 160183301053,
+       "started_at": "2026-12-25T16:18:37Z",
+       "completed_at": "2026-12-25T16:22:15Z"
+      }
+     ]
+    },
+    "GitHub Actions 1001291412": {
+     "host": null,
+     "slow": [
+      {
+       "job": "Secret Scan :: Gitleaks secret scanner",
+       "duration_minutes": 1.8,
+       "pool_median_minutes": 0.5,
+       "ratio": 3.6,
+       "conclusion": "success",
+       "run_id": 51812812171,
+       "job_id": 160181540024,
+       "started_at": "2026-12-25T16:14:18Z",
+       "completed_at": "2026-12-25T16:16:06Z"
+      }
+     ]
+    },
+    "GitHub Actions 1001291524": {
+     "host": null,
+     "slow": [
+      {
+       "job": "Secret Scan :: Gitleaks secret scanner",
+       "duration_minutes": 1.8,
+       "pool_median_minutes": 0.5,
+       "ratio": 3.6,
+       "conclusion": "success",
+       "run_id": 51815366460,
+       "job_id": 160189683640,
+       "started_at": "2026-12-25T16:34:42Z",
+       "completed_at": "2026-12-25T16:36:30Z"
       }
      ]
     }
