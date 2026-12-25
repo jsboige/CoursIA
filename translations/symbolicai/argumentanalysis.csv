@@ -2470,9 +2470,9 @@ En production EPITA, la prose de synthese est generee par un LLM via `semantic_k
 
 > Carnet issu de l'EPIC #2137.
 ",,,,,,,,3cab6e24f4a723f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,5b9ec6d8,markdown,fr,7afb6fc652e07d5f,"# Truth Maintenance System (JTMS) déterministe
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,5b9ec6d8,markdown,fr,3f0884df9b39d7e9,"# Truth Maintenance System (JTMS) déterministe
 
-**Navigation** : [<< 4-capstone](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
+**Navigation** : [<< 4-capstone](../Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
 
 **Variante jumelle** : [version C#](Argumentation-06-JTMS-CSharp.ipynb) · correspondance : équivalence vérifiée · noyau : `coursia-argumentanalysis` · différence utile : le port garde cascade et Tarjan et verse l’état partagé via Python.NET ; il ne porte pas l’extension contrefactuelle de cette version Python.
 
@@ -2484,7 +2484,7 @@ Mais l'analyse argumentative réelle est **non-monotone** : un nouvel élément 
 
 Aucun LLM, aucune JVM, aucun solveur externe : l'objet pédagogique est la **mécanique** du raisonnement non-monotone -- la brique algorithmique sur laquelle s'appuient la révision de croyances AGM et les sémantiques d'argumentation.
 
-**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Rust](Argumentation-06-JTMS-Rust.ipynb)",,,,,,,,7afb6fc652e07d5f,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Rust](Argumentation-06-JTMS-Rust.ipynb)",,,,,,,,3f0884df9b39d7e9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,d8f2d44b,markdown,fr,6e14741ce615b640,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
 
 En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb).
@@ -8137,7 +8137,7 @@ Les imports se divisent en plusieurs catégories fonctionnelles :
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,114cc29b,markdown,fr,9ee08e3d52c03f3f,"## 2. Configuration, Constantes et Données Sources
 
 Définition des constantes (URLs des services, chemins des fichiers), chargement de la clé de chiffrement depuis `.env`, définition de la structure des sources prédéfinies (`EXTRACT_SOURCES`), et création du répertoire de cache.",,,,,,,,9ee08e3d52c03f3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,b3c141a725050d19,"# --- Chargement et Dérivation Clé de Chiffrement ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,e0468acb118586b1,"# --- Chargement et Dérivation Clé de Chiffrement ---
 load_dotenv(find_dotenv())
 PASSPHRASE_VAR_NAME = ""TEXT_CONFIG_PASSPHRASE""
 passphrase = os.getenv(PASSPHRASE_VAR_NAME)
@@ -8199,7 +8199,7 @@ CONFIG_FILE = _racine_serie / ""extract_sources.json.gz.enc""
 # --- Création Cache Dir ---
 try:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f""Cache répertoire assuré : {CACHE_DIR.resolve()}"")
+    print(f""Cache répertoire assuré : {CACHE_DIR.relative_to(_racine_serie)}"")
 except Exception as e:
     print(f""Erreur création répertoire cache {CACHE_DIR}: {e}"")
 
@@ -8256,7 +8256,7 @@ EXTRACT_SOURCES = [
 # Sera mise à jour par load_extract_definitions lors de l'appel à configure_analysis_task
 current_extract_definitions = []
 
-print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,b3c141a725050d19,,,,,,,,,,,,,,,
+print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,e0468acb118586b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,p0gm92tr7jp,markdown,fr,1f761d38f10dcadc,"### Analyse des résultats de configuration
 
 **Résultats observés** :
@@ -22498,7 +22498,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi
 - Le prototype étudiant (`2.1.6_multiagent_governance_prototype`, juin 2025) — la généalogie que la distillation a mesurée plutôt que copiée.
 
 **Navigation** : [Argumentation-12 — Règles de sophismes symboliques](./Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) (précédent) · [Argumentation-14 — Logique ELPI : le modèle propose, la logique vérifie](./Argumentation-14-Logique-Elpi-Verification-Python.ipynb) (suivant)",,,,,,,,8e2a7ef7608cda53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-a-retenir,markdown,fr,75aa9df70cd4e7ec,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-a-retenir,markdown,fr,96174d322a17c9a9,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
 |---|---|---|
@@ -22511,11 +22511,11 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 | Le gate attrape l'acte redevenu liste plate | `ReadabilityGate` / `_DUMP_HEADING_RE` | titres « Sophisme N: », « Argument N: », « Dimension N », « Phase N » refusés |
 | Le LLM narre, il ne décide pas | `narrate_full_report` / `make_openai_callable` | la sortie **réelle** du LLM passe au gate ; sans clé, `fail-loud` |
 
-Le scaffold est **inchangé** : ce carnet le mesure, il ne le réécrit pas. Pour le pipeline qui peuple l'état lu ici, voir le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb) ; pour la mesure de valeur qui s'applique en amont, le rung [8-Capstone](Argumentation-08-Capstone-Python.ipynb).
+Le scaffold est **inchangé** : ce carnet le mesure, il ne le réécrit pas. Pour le pipeline qui peuple l'état lu ici, voir le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb) ; pour la mesure de valeur qui s'applique en amont, le rung [8-Capstone](../Argumentation-08-Capstone-Python.ipynb).
 
 - L'honnêteté d'un rapport est portée par le **scaffold déterministe** : le LLM enrichit la prose, il ne décide jamais de ce qui peut être affirmé.
 - Un manque se dit : la bande plafonnée et `_MISSING_WORDING` rendent l'absence visible au lieu de la combler.
-- Le test décisif n'est pas « le rapport se lit bien », c'est « le gate s'exécute sur la sortie réelle du LLM et la juge ».",,,,,,,,75aa9df70cd4e7ec,,,,,,,,,,,,,,,
+- Le test décisif n'est pas « le rapport se lit bien », c'est « le gate s'exécute sur la sortie réelle du LLM et la juge ».",,,,,,,,96174d322a17c9a9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-verifiez,markdown,fr,b20e52ecc6030f8c,"## Vérifiez votre compréhension
 
 1. Pourquoi la bande de verdict est-elle plafonnée par la couverture plutôt que calculée sur les axes disponibles ? *(réponse : un score sur un axe non couvert mesurerait l'absence de donnée, pas la qualité — le plafond dit ce qui n'a pas été mesuré)*
@@ -35836,15 +35836,15 @@ Trois exercices, un sur chaque opération de l'organe. Les stubs s'exécutent sa
 - **Exercice 2** (révision de Levi décomposée) → la section 5 l'a montrée assemblée : `revise` sur `['p', 'q']` avec `!p` rend `['!p', 'q']` (`p` encore présent ? `False` ; `!p` présent ? `True`) — contracter la négation puis expandre redonne ce verdict en deux gestes.
 - **Exercice 3** (classer les formules) → la section 7 a dressé la matrice : `p`, `!p`, `p=>q` passent ; `p&&q` et `p||q` rendent `TypeError` (dispatch JPype ambiguë) ; `'p & q'` rend ParserException — deux familles d'échec, deux remèdes.
 ",,,,,,,,14943f81d6235df2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,422d889e,markdown,fr,eabb60ac317ada23,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,422d889e,markdown,fr,9e69b723536c99bb,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de la révision dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 - [Complément à lire en parallèle : 06f — Révision propagée](Argumentation-06f-Revision-Propagated-Python.ipynb) — isole le passage d’une révision Tweety vers le JTMS et le planificateur, hors de l’ordre principal des rungs.
 
-Le rung [07 (orchestration)](../Argumentation-07-Orchestration-Python.ipynb) replace ces opérations dans le protocole multi-agents ; le rung [08 (capstone)](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) les ressitue dans le pipeline complet ; le carnet [06 (JTMS)](Argumentation-06-JTMS-Python.ipynb) est la brique algorithmique sur laquelle s'appuient ces opérations ; la série [Tweety](../../Tweety/) les porte dans le solveur.
+Le rung [07 (orchestration)](../Argumentation-07-Orchestration-Python.ipynb) replace ces opérations dans le protocole multi-agents ; le rung [08 (capstone)](../Argumentation-08-Capstone-Python.ipynb) les ressitue dans le pipeline complet ; le carnet [06 (JTMS)](Argumentation-06-JTMS-Python.ipynb) est la brique algorithmique sur laquelle s'appuient ces opérations ; la série [Tweety](../../Tweety/) les porte dans le solveur.
 
-**Référence** — C. E. Alchourrón, P. Gärdenfors, D. Makinson (1985). « On the Logic of Theory Change: Partial Meet Contraction and Revision Functions », Journal of Symbolic Logic 50 — les postulats AGM que contraction et révision satisfont.",,,,,,,,eabb60ac317ada23,,,,,,,,,,,,,,,
+**Référence** — C. E. Alchourrón, P. Gärdenfors, D. Makinson (1985). « On the Logic of Theory Change: Partial Meet Contraction and Revision Functions », Journal of Symbolic Logic 50 — les postulats AGM que contraction et révision satisfont.",,,,,,,,9e69b723536c99bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-00,markdown,fr,499600a71d3193f1,"# Complaisance auditée : une réponse change-t-elle pour une bonne raison ?
 
 **Notebook** : Argumentation-06d — Complaisance auditée
@@ -38245,7 +38245,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.i
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`) : `deep_synthesis_models.py` pour `ConvergentVerdict` (Track DD #637) et `deep_synthesis_agent.py` pour `validate_value_gates` (FB-18).
 
 **Référence** — L. I. Kuncheva et C. J. Whitaker (2003). « Measures of Diversity in Classifier Ensembles and Their Relationship with the Ensemble Accuracy », Machine Learning 51(2) — pourquoi l'accord entre lectures ne vaut que si elles sont diverses.",,,,,,,,8e1b2347af7188df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,bloc-fin-a-retenir,markdown,fr,5d2d385404934c32,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,bloc-fin-a-retenir,markdown,fr,1440e2d942760326,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
 |---|---|---|
@@ -38257,11 +38257,11 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 | Le verdict doit être celui de la source | `argumentation_lib._verdict` | campagne 3 (prédicat indulgent) et campagne 4 (strict) divergent |
 | La cible d'exécution est annoncée, pas supposée | `_resolve_chat_model_id` | `swift-1.5-27b` sondé avant branchement, repli annoncé (#22783) |
 
-Le pipeline est **inchangé** : ce carnet l'exécute et mesure ses budgets, il ne le réécrit pas. Pour les deux paradigmes d'orchestration qu'il implémente, voir le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb) ; pour ce que la mesure de convergence ajoute, le rung [8-Capstone](Argumentation-08-Capstone-Python.ipynb).
+Le pipeline est **inchangé** : ce carnet l'exécute et mesure ses budgets, il ne le réécrit pas. Pour les deux paradigmes d'orchestration qu'il implémente, voir le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb) ; pour ce que la mesure de convergence ajoute, le rung [8-Capstone](../Argumentation-08-Capstone-Python.ipynb).
 
 - Ce que l'instrument mesure est le nombre de tours **effectivement** consommés : un plafond déclaré ne prouve rien tant qu'une stratégie explicite ne le rend pas actif.
 - Le validateur est le juge, pas le prédicat de l'étude : changer de juge change la distribution de verdicts, et ce changement se déclare avant d'être interprété.
-- La variance d'échantillonnage domine le verdict — quatre exécutions sur cinq ne produisent aucun argument substantif, à 5 comme à 15 tours.",,,,,,,,5d2d385404934c32,,,,,,,,,,,,,,,
+- La variance d'échantillonnage domine le verdict — quatre exécutions sur cinq ne produisent aucun argument substantif, à 5 comme à 15 tours.",,,,,,,,1440e2d942760326,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,bloc-fin-verifiez,markdown,fr,f81dd24d79fbcd8a,"## Vérifiez votre compréhension
 
 1. Pourquoi les campagnes 1 et 2 s'arrêtent-elles à 13 tours alors que 10 et 15 étaient déclarés ? *(réponse : la stratégie de terminaison par défaut de Semantic Kernel plafonne à 5 itérations par phase — les plafonds du runner n'ont jamais été la contrainte active)*
@@ -57421,9 +57421,9 @@ Ce carnet Rust rejoue le même fil pédagogique que son jumeau.
 - [Argumentation-06c-Revision-Croyances-Python.ipynb](./Argumentation-06c-Revision-Croyances-Python.ipynb) — la contraction et la révision AGM sur l'organe Tweety.
 - [Argumentation-06d-Complaisance-Auditee-Python.ipynb](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) — la même exigence d'oracle calculé, appliquée à un modèle servi.
 - [README de la série](../README.md) — le parcours complet et les prérequis.",,,,,,,,4c2f2586bd17c0f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-000,markdown,fr,a39593845f9b783c,"# Truth Maintenance System (JTMS) déterministe (Rust / std)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-000,markdown,fr,ea94592b9f75cf10,"# Truth Maintenance System (JTMS) déterministe (Rust / std)
 
-**Navigation** : [<< 4-capstone](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
+**Navigation** : [<< 4-capstone](../Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
 
 **Variante jumelle** : [version Python](Argumentation-06-JTMS-Python.ipynb) · correspondance : équivalence vérifiée · noyau : `rust` · différence utile : Python fournit la référence de comparaison et l’extension contrefactuelle ; le registre Rust atteste l’égalité stricte de 10 sorties mesurées.
 
@@ -57435,7 +57435,7 @@ Mais l'analyse argumentative réelle est **non-monotone** : un nouvel élément 
 
 Aucun LLM, aucune JVM, aucun solveur externe : l'objet pédagogique est la **mécanique** du raisonnement non-monotone -- la brique algorithmique sur laquelle s'appuient la révision de croyances AGM et les sémantiques d'argumentation.
 
-**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Python](Argumentation-06-JTMS-Python.ipynb)",,,,,,,,a39593845f9b783c,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Python](Argumentation-06-JTMS-Python.ipynb)",,,,,,,,ea94592b9f75cf10,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-001,markdown,fr,ec7e3bffcf5aaad0,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
 
 En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb).
