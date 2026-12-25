@@ -55,7 +55,19 @@ REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/CoursIA}"
 # plus indiscernable entre deux checkouts, ce que le predicat refuse par
 # construction : le chemin absolu est la seule forme admise.
 SUPERVISE="$REPO_DIR/scripts/ci/docker/linux-runner/supervise.sh"
-ARG="${1:-8}"
+# Le service systemd ne fixe plus N dans ExecStart : la configuration de
+# demarrage passe par COURSIA_RUNNER_SLOTS (drop-in Environment=), avec un
+# defaut prudent d'un seul slot. Un argument explicite reste prioritaire pour
+# les invocations manuelles existantes.
+ARG="${1:-${COURSIA_RUNNER_SLOTS:-1}}"
+if [ "$ARG" != "stop" ] && [[ ! "$ARG" =~ ^[1-9][0-9]*$ ]]; then
+  echo "COURSIA_RUNNER_SLOTS doit etre un entier positif (recu: $ARG)" >&2
+  exit 2
+fi
+if [ "$ARG" != "stop" ] && [ "$ARG" -gt 2 ]; then
+  echo "ai-01 autorise au plus 2 slots (budget Maintenance); recu: $ARG" >&2
+  exit 2
+fi
 
 [ -r "$MASTER_ENV" ] || { echo "master.env illisible : $MASTER_ENV" >&2; exit 1; }
 

@@ -397,6 +397,14 @@ Mesure au déploiement (2026-09-07T00:39Z) : **`online=12`**, 12 conteneurs `Up`
 2. **Étage pont (tâche planifiée)** — `CoursIA-LinuxRunners` (`InteractiveToken`, `LeastPrivilege`, logon) exécute `launch-runner.sh` : il ne fait rien lui-même, il invoque le holder et rend son rc.
 3. **Étage holder (la pièce non négociable)** — `hold-runner.ps1` spawn un processus `wsl.exe` **détaché** qui exécute `systemctl start coursia-runner.service && exec sleep infinity`. Tant que ce processus vit, une session client WSL existe et **la distro ne peut pas être reapée**.
 
+#### Nombre de slots au démarrage sur ai-01
+
+L'unité ai-01 lance `coursia-runner-start.sh` sans nombre codé dans `ExecStart`. Le wrapper lit `COURSIA_RUNNER_SLOTS` au démarrage : **1 slot par défaut**, **2 au maximum**. L'override à 2 n'est à poser qu'après que la porte mémoire de Maintenance est VERTE ; la valeur prudente de 1 évite que le prochain démarrage WSL ressuscite le pool à 8, 10 ou 14 slots. Une valeur supérieure à 2 est refusée par le wrapper.
+
+Cette configuration ne lit pas encore automatiquement le fichier de la sonde mémoire. Le script de sonde est piloté côté Windows, et son interprétation fraîche/fail-closed dans le superviseur WSL demande un contrat dédié ; le garde de budget existant ne remplace pas la porte de marge disponible. Pour l'instant, toute augmentation reste un choix explicite de configuration après mesure VERTE, jamais un redémarrage automatique du pool éphémère.
+
+Les runners réservés `myia-ai-01-linux-main-2` et `-3` sont distincts du pool du service : `docker stop` les laisse arrêtés malgré `restart: unless-stopped`. Ils ne sont remis en service que par une action explicite (`docker start` ou la procédure `create-main-slot.sh --apply`), pas par le démarrage de `coursia-runner.service`. Le runner `linux-main-1` et les waiters ne sont pas modifiés par ce réglage.
+
 **Pourquoi le holder est obligatoire — mesure décisive du 2026-09-02** : un appel `wsl.exe` one-shot ne suffit **jamais**. Séquence mesurée : 4 slots `[online]` → sortie du dernier client wsl → **moins de 3 minutes plus tard, distro morte** (`wsl -l --running` : Ubuntu absente ; GitHub : `online: 0`) — avec systemd en PID 1, le service actif et les conteneurs lancés. WSL reape la distro au départ du dernier client, quel que soit son état interne. Ce constat **unifie** tous les échecs de réveil one-shot observés : le pont logon qui « rend rc=0 » sans jamais remonter les slots, et la tâche S4U d'un autre hôte « rc=0 sans rien démarrer » — le rc=0 dit que la demande a été acceptée, pas que la distro a survécu au client. `wsl -l --running` (listage pur, qui ne réveille pas les distros) est le seul instrument de liveness qui ne confonde pas la mesure.
 
 **Mesures d'appoint** :
