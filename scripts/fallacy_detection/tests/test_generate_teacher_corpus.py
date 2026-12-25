@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -671,7 +672,7 @@ def test_hub_teacher_porte_le_dialecte_vllm_et_le_retire_du_niveau_racine(monkey
         captured["body"] = json.loads(request.data.decode("utf-8"))
         return FakeResponse()
 
-    monkeypatch.setattr(G.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     teacher = G.HubTeacher(api_key="cle-de-test")
     reply = teacher.complete("prompt")
 
