@@ -286,5 +286,23 @@ def test_reroot_refuses_a_conflict_outside_the_generated_set(tmp_path: Path) -> 
     assert not (repo / ".git" / "MERGE_HEAD").exists()
 
 
+def test_les_travaux_du_catalogue_liberent_les_runs_gares() -> None:
+    """Une poussee du bot gare les runs de la nouvelle tete (#34401).
+
+    Les deux travaux qui poussent `chore/catalog-refresh-pending` doivent donc
+    appeler l'organe de liberation APRES leur poussee, avec le droit de le
+    faire. Sans cela la PR de livraison reste bloquee sans check requis : c'est
+    ce qui est arrive a #32823 a chaque re-enracinement.
+    """
+    workflows = REPO_ROOT / ".github" / "workflows"
+    for nom in ("catalog-cron.yml", "catalog-delivery-reroot.yml"):
+        texte = (workflows / nom).read_text(encoding="utf-8")
+        poussee = texte.rfind("push --force-with-lease")
+        liberation = texte.rfind("run: python3 scripts/ci/release_parked_runs.py")
+        assert poussee != -1, nom
+        assert liberation > poussee, f"{nom} : aucune liberation apres la poussee"
+        assert "actions: write" in texte, f"{nom} : droit de liberer absent"
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

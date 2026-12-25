@@ -21,6 +21,11 @@ from AlgorithmImports import *
 #   ne peut etre refuse pour pouvoir d'achat insuffisant (mecanisme mesure en #20388).
 # Si sigma_hat <= 0 (prix plats), la cible precedente est conservee.
 #
+# Quantites : le bitcoin se negocie par fractions, arrondies vers le bas a six
+# decimales ; SPY et IEF restent en parts entieres. Les versions 1 et 2 arrondissaient
+# aussi le bitcoin a l'entier : avec 100 000 dollars et un bitcoin a plus de 70 000,
+# elles ne pouvaient detenir que zero ou un bitcoin (#34473).
+#
 # Parametres, tous optionnels :
 # - start / end : dates AAAA-MM-JJ (defaut 2016-01-01 -> 2026-09-30) ;
 # - mode : "base" (defaut), "hold-btc" (BTC detenu, meme instrumentation), "spy"
@@ -84,6 +89,9 @@ _REFERENCE_WEIGHTS = {
 }
 
 MODES = ("base", "hold-btc", "spy", "sixty40")
+
+# Decimales d'une quantite de bitcoin (#34473).
+BTC_DECIMALS = 6
 
 
 class BtcVolTargetAlgorithm(QCAlgorithm):
@@ -180,6 +188,13 @@ class BtcVolTargetAlgorithm(QCAlgorithm):
             prev = close
         return math.sqrt(var * 365.0)
 
+    def _round_down(self, symbol, quantity):
+        """Quantite negociable : six decimales pour le bitcoin, parts entieres pour les fonds."""
+        if symbol != self.btc:
+            return math.floor(quantity)
+        scale = 10 ** BTC_DECIMALS
+        return math.floor(quantity * scale) / scale
+
     def _buy_sized_to_cash(self, symbol, target_value):
         """Achat borne par les liquidites disponibles -- mecanisme #20388 : aucun refus possible."""
         price = self.securities[symbol].price
@@ -193,7 +208,7 @@ class BtcVolTargetAlgorithm(QCAlgorithm):
         budget = min(missing, cash * 0.995)
         if budget <= 0:
             return
-        qty = math.floor(budget / price)
+        qty = self._round_down(symbol, budget / price)
         if qty > 0:
             ticket = self.market_order(symbol, qty)
             self.orders_sent += 1
@@ -208,7 +223,7 @@ class BtcVolTargetAlgorithm(QCAlgorithm):
         excess = float(self.securities[symbol].holdings.holdings_value) - target_value
         if excess <= 0:
             return
-        qty = math.floor(excess / price)
+        qty = self._round_down(symbol, excess / price)
         if qty > 0:
             ticket = self.market_order(symbol, -qty)
             self.orders_sent += 1

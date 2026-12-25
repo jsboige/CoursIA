@@ -151,7 +151,7 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 - **next_code[39]** : `// À COMPLÉTER : Solveur BDD avec propagation de contraintes /  / public class BDDConstraintPropagator / { /     private readonly List<MDDNode> _rowMDDs; /     private readonly List<MDDNode> _colMDDs; /     priva`
 - reason : gap_a=7 (interp 5+ cells before next code, possibly misplaced)
 
-### `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb` (2 cellules)
+### `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb` (2 cellules)
 #### cell[2] gap_b=1 gap_a=5
 - **interp** : `### Interprétation : Environnement vérifié /  / | Composant | Version/Statut | Rôle dans TorchLean | / |-----------|----------------|---------------------| / | Lean 4 | stable | Langage hôte | / | Lake | requis | Gestion des dépendances | / | Mathlib4 | requis |`
 - **prev_code[1]** : `-- =========================================================== / -- Verification de l'environnement Lean pour TorchLean / -- =========================================================== /  / -- Verifier la ver`
