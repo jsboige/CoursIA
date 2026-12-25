@@ -14,7 +14,7 @@ Les figures reproduisent les sorties des carnets à l’identique. La numérotat
 - **Source** : notebook `RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb` (cellule 21, output 0)
 - **Alt-text (FR)** : Le score appris et la longueur montent tandis que la proportion de réponses correctes chute presque à zéro.
 - **Description visuelle** : Les trois panneaux ont en abscisse les étapes de PPO. La courbe bleue du score et la courbe orange de la longueur augmentent puis plafonnent, tandis que la courbe rouge de la qualité décroît.
-- **Poids** : 53.3 KB (PNG original)
+- **Poids** : 60.4 KB (PNG original)
 
 ## divergence.png
 

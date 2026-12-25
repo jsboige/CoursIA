@@ -42,9 +42,9 @@ Lisez le point le plus à droite. Sur 49 paires, le modèle attribue en moyenne 
 
 #### 00b — Le juge et ses habitudes
 
-[Biais du jeu de préférences](RLPT-00b-Biais-Dataset-Preferences-Python.ipynb) reprend le juge du rang 00 en laissant varier la longueur des réponses. Quand le juge préfère les textes longs, le modèle reproduit mieux ses choix et s'accorde moins bien avec la règle de qualité d'origine. Le premier accord passe de 0,629 à 0,696, le second de 0,648 à 0,585. Sur quelle colonne aurait-on choisi le modèle à déployer ?
+[Biais du jeu de préférences](RLPT-00b-Biais-Dataset-Preferences-Python.ipynb) reprend le juge du rang 00 en laissant varier la longueur des réponses. Quand le juge préfère les textes longs, le modèle reproduit mieux ses choix et s'accorde moins bien avec la règle de qualité d'origine. Le premier accord passe de 0,629 à 0,696, le second de 0,648 à 0,585. Entre graines, les écarts-types de ces deux derniers accords valent 0,017 et 0,015. Sur quelle colonne aurait-on choisi le modèle à déployer ?
 
-Ajoutez les effets de position et d'annotateur. Inverser l'ordre de présentation des réponses au cours de l'apprentissage améliore l'accord avec la règle d'origine de 0,028. En ajoutant une représentation de l'annotateur, le gain atteint 0,035. Il représente environ 1,45 fois l'écart-type obtenu en combinant les dispersions des deux configurations. Cette comparaison reste sous le seuil descriptif de deux écarts-types. Un test apparié demanderait les différences graine par graine.
+Ajoutez les effets de position et d'annotateur. Inverser l'ordre de présentation des réponses au cours de l'apprentissage améliore l'accord avec la règle d'origine de 0,028. En ajoutant une représentation de l'annotateur, le gain atteint 0,035. Il représente environ 1,45 fois l'écart-type obtenu en combinant les dispersions des deux configurations. Cette comparaison reste sous le seuil descriptif de deux écarts-types. Un test apparié demanderait les différences graine par graine. Dans la configuration aux trois biais, l’accord de départ est de 0,576 ± 0,021. Pris seul, l’annotateur gagne 0,009, orthogonaliser la longueur fait perdre 0,024 et la contrôler ne change rien.
 
 #### 00c — Le prix du remplissage
 

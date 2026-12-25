@@ -2,15 +2,15 @@
 pagetitle: "RL - Reinforcement Learning"
 ---
 
-# Apprentissage par renforcement — Quand l’agent prend les commandes
+# Apprentissage par renforcement — apprendre à agir au fil des conséquences
 
 [↑ Apprentissage automatique](../README.md) · [Tous les notebooks](../../README.md) · [Théorie des jeux →](../../GameTheory/README.md)
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 65
-breakdown: root=51, PostTraining=12, gateway=2
-maturity: BETA=63, ALPHA=1, DRAFT=1
+pedagogical_count: 0
+breakdown: 
+maturity: 
 -->
 
 Un chariot peut rouler à gauche ou à droite. Sur le chariot, une perche commence à tomber. Pour la redresser, on pousse le chariot sous elle. On a sauvé la perche, mais on a aussi donné de la vitesse au chariot. Que faudra-t-il faire au prochain instant ?
@@ -30,7 +30,7 @@ Vous commencerez par entraîner un agent. Vous pourrez ensuite ouvrir son algori
 - **Mettre une conclusion à l’épreuve.** Partez du [tigre derrière la porte](#le-tigre-derrière-la-porte) ou du [comparatif sur le chariot](#quand-payer-les-points). Repérez ce qui change dans l’évaluation ou dans la récompense.
 - **Suivre le passage aux modèles de langue.** Le [guide du post-entraînement](PostTraining/README.md) commence par une préférence entre deux réponses. Le carnet 20 reprend les sorties de cette série sur processeur.
 
-Les numéros du parcours principal se suivent. Les lettres de la dernière colonne ouvrent des expériences facultatives. Choisissez Python ou C# lorsqu’une étape propose les deux. Les durées donnent un repère de lecture active. Le temps d’entraînement dépend aussi du matériel et du protocole.
+Les numéros du parcours principal se suivent. Les lettres de la dernière colonne ouvrent des expériences facultatives. Choisissez Python ou C# lorsqu’une étape propose les deux. Plusieurs étapes ont aussi un jumeau Rust. Les durées donnent un repère de lecture active. Le temps d’entraînement dépend aussi du matériel et du protocole.
 
 ## Parcours principal — De la découverte à l’expérimentation
 
@@ -43,7 +43,7 @@ Une **politique** indique comment choisir une action à partir de ce que l’age
 | 01 | [Le chariot et la perche](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | Utiliser Stable-Baselines3 pour entraîner une politique PPO et comparer son retour à celui d’un joueur aléatoire. | 25 à 30 min | [01b](#retour-sur-la-piste) · [01c](#retour-sur-la-piste) |
 | 02 | [Suivre et reprendre une expérience](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | Transformer les observations, suivre plusieurs parties en parallèle, sauvegarder les poids et contrôler la reprise. | 35 à 40 min | [Deux boucles de mesure](#deux-boucles-de-mesure) |
 | 03 | [Se garer à une place donnée](RL-03-Experience-Replay-HER-Python.ipynb) · [C#](RL-03-Experience-Replay-HER-CSharp.ipynb) | Réutiliser les transitions d’une manœuvre avec un autre but et recalculer la récompense pour SAC ou DDPG. | 40 à 45 min | [Changer de but](#la-mémoire-et-le-but) |
-| 04 | [Choisir le bras d’une machine à sous](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) | Estimer le manque à gagner quand on explore les bras ou qu’on revient vers le meilleur connu. | 25 à 30 min | [04b](#le-prix-de-la-curiosité) |
+| 04 | [Choisir le bras d’une machine à sous](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) · [Rust](RL-04-Bandits-Manchots-Rust.ipynb) | Estimer le manque à gagner quand on explore les bras ou qu’on revient vers le meilleur connu. | 25 à 30 min | [04b](#le-prix-de-la-curiosité) |
 | 05 | [Traverser un lac gelé](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | Résoudre un processus de décision markovien par l’équation de Bellman, puis apprendre à partir des passages observés. | 45 à 50 min | [La grille incertaine](gateway/README.md) |
 | 06 | [Apprendre la valeur ou le geste](RL-06-DQN-Policy-Gradient-Python.ipynb) · [C#](RL-06-DQN-Policy-Gradient-CSharp.ipynb) | Revenir à CartPole avec un réseau de valeurs d’action, DQN, puis modifier directement les probabilités des actions avec REINFORCE. | 50 à 55 min | [06b](#lacteur-et-le-critique) · [06c](#lacteur-et-le-critique) · [06d](#le-pendule-et-le-portefeuille) · [06e](#le-pendule-et-le-portefeuille) · [06f](#le-pendule-et-le-portefeuille) |
 
@@ -54,13 +54,13 @@ Pour traverser le lac gelé, nous disposions d’une carte et de la règle de d�
 | # | Notebook | Ce qu'on y apprend | Durée indicative | Pour approfondir |
 |---|---|---|---|---|
 | 07 | [Apprendre à plusieurs](RL-07-Apprentissage-Multi-Agent-Python.ipynb) · [C#](RL-07-Apprentissage-Multi-Agent-CSharp.ipynb) | Faire apprendre les joueurs séparément, puis mesurer l’effet du premier coup au morpion. | 45 à 50 min | [07b](#deux-joueurs-qui-apprennent) |
-| 08 | [Planifier dans un labyrinthe](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) | Faire alterner déplacements réels dans la grille et transitions simulées par Dyna-Q, puis déplacer un mur. | 45 à 50 min | [Le plan et les traces](#le-plan-et-les-traces) |
-| 09 | [Apprendre hors ligne](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) · [C#](RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) | Comparer l’imitation, le Q-learning et une restriction aux actions attestées dans un jeu de trajets figé. | 50 à 55 min | [L’action jamais essayée](#le-plan-et-les-traces) |
-| 10 | [Guider les premiers pas](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | Aider l’agent en changeant les récompenses intermédiaires ou la difficulté des départs et vérifier ce qui reste optimal. | 45 à 50 min | [Le potentiel](#aider-sans-changer-la-destination) |
-| 11 | [Écouter avant d’ouvrir](RL-11-POMDP-Croyances-Python.ipynb) · [C#](RL-11-POMDP-Croyances-CSharp.ipynb) | Maintenir une croyance sur un état caché et calculer ce que vaut une observation supplémentaire. | 45 à 50 min | [Le tigre](#le-tigre-derrière-la-porte) |
+| 08 | [Planifier dans un labyrinthe](RL-08-Dyna-Q-Planification-Python.ipynb) · [C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) · [Rust](RL-08-Dyna-Q-Planification-Rust.ipynb) | Faire alterner déplacements réels dans la grille et transitions simulées par Dyna-Q, puis déplacer un mur. | 45 à 50 min | [Le plan et les traces](#le-plan-et-les-traces) |
+| 09 | [Apprendre hors ligne](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) · [C#](RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) · [Rust](RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | Comparer l’imitation, le Q-learning et une restriction aux actions attestées dans un jeu de trajets figé. | 50 à 55 min | [L’action jamais essayée](#le-plan-et-les-traces) |
+| 10 | [Guider les premiers pas](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) · [Rust](RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | Aider l’agent en changeant les récompenses intermédiaires ou la difficulté des départs et vérifier ce qui reste optimal. | 45 à 50 min | [Le potentiel](#aider-sans-changer-la-destination) |
+| 11 | [Écouter avant d’ouvrir](RL-11-POMDP-Croyances-Python.ipynb) · [C#](RL-11-POMDP-Croyances-CSharp.ipynb) · [Rust](RL-11-POMDP-Croyances-Rust.ipynb) | Maintenir une croyance sur un état caché et calculer ce que vaut une observation supplémentaire. | 45 à 50 min | [Le tigre](#le-tigre-derrière-la-porte) |
 | 12 | [Prévoir une distribution de retours](RL-12-Distributional-RL-C51-Python.ipynb) · [C#](RL-12-Distributional-RL-C51-CSharp.ipynb) | Répartir la probabilité des gains futurs sur une grille fixe avec C51 et retrouver leur espérance. | 50 à 55 min | [Deux sortes de dispersion](#deux-sortes-de-dispersion) |
 | 13 | [Explorer par curiosité](RL-13-Curiosite-RND-Python.ipynb) · [C#](RL-13-Curiosite-RND-CSharp.ipynb) | Se servir de l’erreur d’un prédicteur pour aller au-delà d’une petite récompense facile à obtenir. | 35 à 40 min | [La chaîne](#aller-plus-loin-en-une-décision) |
-| 14 | [Passer d’une pièce à l’autre](RL-14-RL-Hierarchique-Options-Python.ipynb) · [C#](RL-14-RL-Hierarchique-Options-CSharp.ipynb) | Confier un trajet à une politique locale et attribuer sa récompense à une décision qui dure plusieurs pas. | 50 min | [La carte fournie](#aller-plus-loin-en-une-décision) |
+| 14 | [Passer d’une pièce à l’autre](RL-14-RL-Hierarchique-Options-Python.ipynb) · [C#](RL-14-RL-Hierarchique-Options-CSharp.ipynb) · [Rust](RL-14-RL-Hierarchique-Options-Rust.ipynb) | Confier un trajet à une politique locale et attribuer sa récompense à une décision qui dure plusieurs pas. | 50 min | [La carte fournie](#aller-plus-loin-en-une-décision) |
 
 ### Ce que mesure le score
 
@@ -69,11 +69,21 @@ Revenons au chariot. Sa durée de survie peut servir à départager deux algorit
 | # | Notebook | Ce qu'on y apprend | Durée indicative | Pour approfondir |
 |---|---|---|---|---|
 | 15 | [PPO et GRPO sur les mêmes graines](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | Comparer des retours appariés quand le paiement passe de chaque pas à la fin de la partie. | 40 à 45 min | [Le renversement du classement](#quand-payer-les-points) |
-| 16 | [Dream et RSI](RL-16-Dream-RSI-Python.ipynb) · [C#](RL-16-Dream-RSI-CSharp.ipynb) | Rejouer l’exploration de programmes de placement de cercles et repérer ce qui manque à l’historique. | 40 à 45 min | [Le coût des essais](#le-coût-du-rejeu) |
-| 17 | [Quand l’agent modifie le barème](RL-17-Reward-Tampering-Python.ipynb) · [C#](RL-17-Reward-Tampering-CSharp.ipynb) | Résoudre un jeu par induction arrière et comparer le score visible à celui qu’on voulait obtenir. | 35 à 40 min | [Les roches et les diamants](#un-barème-à-la-portée-du-joueur) |
+| 16 | [Dream et RSI](RL-16-Dream-RSI-Python.ipynb) · [C#](RL-16-Dream-RSI-CSharp.ipynb) · [Rust](RL-16-Dream-RSI-Rust.ipynb) | Rejouer l’exploration de programmes de placement de cercles et repérer ce qui manque à l’historique. | 40 à 45 min | [Le coût des essais](#le-coût-du-rejeu) |
+| 17 | [Quand l’agent modifie le barème](RL-17-Reward-Tampering-Python.ipynb) · [C#](RL-17-Reward-Tampering-CSharp.ipynb) · [Rust](RL-17-Reward-Tampering-Rust.ipynb) | Résoudre un jeu par induction arrière et comparer le score visible à celui qu’on voulait obtenir. | 35 à 40 min | [Les roches et les diamants](#un-barème-à-la-portée-du-joueur) |
 | 18 | [Varier la physique du chariot](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | Séparer le test dans la plage d’entraînement de l’extrapolation à d’autres paramètres du simulateur. | 40 à 45 min | [Changer la perche](#changer-la-perche-ou-ladversaire) |
 | 19 | [Apprendre par auto-jeu](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | Guider la recherche arborescente par un réseau de politique et de valeur et comparer les joueurs en duel. | 40 à 50 min | [Le tournoi et le duel](#changer-la-perche-ou-ladversaire) |
 | 20 | [Relire les expériences de post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) · [C#](RL-20-Capstone-PostTraining-CSharp.ipynb) | Recalculer les écarts entre modèles à partir des sorties enregistrées et distinguer la qualité de son indicateur. | Synthèse sur processeur | [Post-entraînement](PostTraining/README.md) |
+
+### Comment attribuer le mérite d’une réussite ?
+
+Dans [les bandits](RL-04-Bandits-Manchots-Python.ipynb), l’action choisie produit une observation et prive l’agent du résultat qu’auraient donné les autres bras. Dans un [processus de décision markovien](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb), elle modifie aussi les possibilités du tour suivant. La valeur d’un déplacement peut venir entièrement d’une récompense reçue bien plus tard.
+
+Sur une petite grille dont on connaît les transitions, calculez cette valeur par programmation dynamique. Puis masquez les transitions et apprenez à partir des déplacements observés. Le Q-learning met à jour la valeur d’un couple état-action à la fois. Avec [DQN et les gradients de politique](RL-06-DQN-Policy-Gradient-Python.ipynb), un même paramètre peut intervenir dans les réponses à de nombreux états. Une modification locale peut donc changer le comportement loin de l’expérience qui l’a déclenchée.
+
+La [passerelle de programmation dynamique](gateway/README.md) permet de s’arrêter à cette étape. Reprenez la grille incertaine avec l’[itération de la valeur](gateway/mdp-value-iteration-service.ipynb), puis avec l’[itération de la politique](gateway/mdp-policy-iteration-service.ipynb). La première améliore les valeurs avant de choisir une direction, la seconde évalue une conduite fixée avant de la modifier. Pour comparer les résultats, lisez `converged` et la tolérance d’évaluation. Un appel de service peut avoir réussi alors que le calcul a atteint son plafond d’itérations.
+
+Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) mettent au premier plan la référence utilisée pour juger une action. Le [comparatif à graines appariées](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) sur CartPole donne l’avantage à PPO lorsque le signal est distribué au fil de l’épisode. Le classement s’inverse dans le protocole à récompense différée. À épisodes égaux, PPO reçoit toutefois environ deux fois plus de pas, et l’inversion vaut contre le réglage de PPO utilisé (γ = 0,99, λ = 0,95) : la cause des écarts n’est pas isolée. Avant de transposer ce résultat aux modèles de langage, refaites le schéma temporel du signal. Que sait l’agent à chaque pas et avec quelles autres trajectoires compare-t-il la sienne ?
 
 ## Approfondissements — Licence et master
 
@@ -138,7 +148,7 @@ Sur le lac de départ de 05, le déplacement est déterministe. Dans la variante
 
 Le Q-learning estime la valeur de chaque couple état-action à partir des transitions rencontrées. La courbe suit l’agent **pendant** l’apprentissage, quand il essaie encore des actions. Pour évaluer la politique obtenue, figez la table et rejouez des parties sans exploration.
 
-Sur la falaise de *CliffWalking*, inspectez l’action utilisée pour estimer la suite. SARSA utilise celle que le joueur a choisie. Le Q-learning retient la meilleure valeur disponible et Expected SARSA fait la moyenne sous la politique. Dans la fonction Python `n_step_sarsa`, l’amorçage utilise un maximum. Le carnet C# rend les deux choix explicites. À un pas, l’évaluation gloutonne des politiques apprises donne un retour de −17 avec l’amorçage sur l’action jouée et de −13 avec l’amorçage sur le maximum.
+Sur la falaise de *CliffWalking*, inspectez l’action utilisée pour estimer la suite. SARSA utilise celle que le joueur a choisie. Le Q-learning retient la meilleure valeur disponible et Expected SARSA fait la moyenne sous la politique. La fonction Python `n_step_sarsa` amorce sur l’action jouée. Le carnet C# ajoute la variante qui amorce sur le maximum. À un pas, l’évaluation gloutonne des politiques apprises donne un retour de −17 avec l’amorçage sur l’action jouée et de −13 avec l’amorçage sur le maximum. Expected SARSA obtient lui aussi −17.
 
 ### L’acteur et le critique
 
@@ -161,17 +171,19 @@ PPO compare la probabilité d’un geste sous la nouvelle politique à celle qu�
 | 06e | [Construire GRPO](RL-06e-GRPO-Depuis-Zero-Python.ipynb) | 45 à 50 min | Situer chaque allocation d’un portefeuille synthétique parmi les autres essais du groupe. |
 | 06f | [SAC avec Stable-Baselines3](RL-06f-SAC-Reel-Comparaison-Python.ipynb) | 30 à 35 min | Comparer l’implémentation de la bibliothèque à celle de 06d en comptant les interactions et les paramètres. |
 
-SAC tient compte de l’entropie de la politique pour conserver une diversité d’actions. Sur *Pendulum*, les deux implémentations ont le même pendule, mais leurs mesures finales répondent à deux questions. En 06d, on lit les derniers épisodes d’entraînement d’une politique qui tire ses actions au hasard selon les probabilités apprises. En 06f, on évalue séparément la politique en mode déterministe. Les budgets diffèrent également, avec 40 000 pas puis 12 000. Pour comparer la vitesse d’apprentissage, il faudrait évaluer les deux à intervalles communs, dès le début.
+SAC tient compte de l’entropie de la politique pour conserver une diversité d’actions. Sur *Pendulum*, les deux implémentations ont le même pendule, mais leurs mesures finales répondent à deux questions. En 06d, on lit les derniers épisodes d’entraînement d’une politique qui tire ses actions au hasard selon les probabilités apprises. En 06f, on évalue séparément la politique en mode déterministe. Les budgets diffèrent également, avec 40 000 pas puis 12 000. La version de la bibliothèque apprend 201 988 paramètres, contre 13 636 pour le jouet. Elle tourne à 17,06 s pour 1 000 pas et prend au plus 236,7 s par graine. Pour comparer la vitesse d’apprentissage, il faudrait évaluer les deux à intervalles communs, dès le début.
 
-GRPO (*Group Relative Policy Optimization*) change la référence de l’avantage. On compare chaque résultat aux autres membres de son groupe sans entraîner un critique séparé. Sur les trois graines du portefeuille simulé, l’écart de ratio de Sharpe avec une allocation uniforme change de signe. L’intérêt de l’expérience est de suivre la construction du signal de mise à jour. Pour retrouver la même idée sur des réponses à une question, rejoignez [GRPO minimal](PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb).
+GRPO (*Group Relative Policy Optimization*) change la référence de l’avantage. On compare chaque résultat aux autres membres de son groupe sans entraîner un critique séparé. Sur les trois graines du portefeuille simulé, l’écart de ratio de Sharpe avec une allocation uniforme reste positif. L’intérêt de l’expérience est de suivre la construction du signal de mise à jour. Pour retrouver la même idée sur des réponses à une question, rejoignez [GRPO minimal](PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb).
+
+La lignée de 06 continue vers la [sous-série PostTraining](PostTraining/README.md) (RLPT-00 à 04) : reward model, PPO-RLHF, GRPO, DPO. C’est la transposition du gradient de politique et de GRPO à l’alignement des modèles de langue, dès ce palier.
 
 ### Deux joueurs qui apprennent
 
-Au morpion de 07, l’agent évalué contre un adversaire aléatoire gagne 91,9 % des parties quand il joue en premier et 69,9 % quand il joue en second dans l’essai Python. Jouer les deux couleurs fait déjà apparaître une différence que masquerait une moyenne. Que se passe-t-il quand l’autre joueur apprend en même temps ?
+Au morpion de 07, l’agent évalué contre un adversaire aléatoire gagne 97,1 % des parties quand il joue en premier et 82,5 % quand il joue en second dans l’essai Python. Jouer les deux couleurs fait déjà apparaître une différence que masquerait une moyenne. Que se passe-t-il quand l’autre joueur apprend en même temps ?
 
 | # | Carnet | Durée indicative | Expérience |
 |---|---|---|---|
-| 07b | [Se coordonner dans le Climbing Game](RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) · [C#](RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) | 40 à 45 min | Examiner les gains communs, puis ralentir les mises à jour provoquées par une déception. |
+| 07b | [Se coordonner dans le Climbing Game](RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) · [C#](RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) · [Rust](RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb) | 40 à 45 min | Examiner les gains communs, puis ralentir les mises à jour provoquées par une déception. |
 
 Dans ce jeu, les deux partenaires gagnent 11 en jouant A ensemble. Le risque d’un mauvais accord peut pourtant dissuader chacun de choisir A. Quand chacun apprend indépendamment par Q-learning, 19 des 20 essais se terminent sur C/C. La variante hystérétique, qui donne moins de poids aux mauvaises surprises, finit sur A/A dans les 20 essais.
 
@@ -193,27 +205,27 @@ Pour faciliter la traversée de 10, on peut rapprocher le départ du but et allo
 
 Sur deux pas, le premier bonus contient $+\gamma\Phi(s_1)$. Le suivant, actualisé à son tour, contient $-\gamma\Phi(s_1)$. Les termes intermédiaires s’annulent. Pour un trajet qui se termine avec un potentiel nul, il reste à soustraire la même valeur de départ à tous les retours. Leur classement est préservé.
 
-![La moyenne mobile des retours franchit le seuil de −30 plus tôt avec les deux bonus et avec les départs progressifs que dans l’expérience de référence.](assets/readme/rl10-reward-shaping.png)
+![La moyenne mobile des retours franchit le seuil de −30 plus tôt avec les deux bonus que dans l’expérience de référence, et plus tard avec les départs progressifs.](assets/readme/rl10-reward-shaping.png)
 
-Dans la sortie Python, les deux bonus franchissent le seuil dès la première fenêtre complète de cinquante épisodes. Les départs progressifs le franchissent à l’épisode 122, la référence à l’épisode 190. Le bonus heuristique paraît tout aussi rapide. Pourrait-on lui appliquer le même raisonnement d’annulation ?
+Dans la sortie Python, les deux bonus franchissent le seuil dès la première fenêtre complète de cinquante épisodes, soit environ 850 pas d’environnement. Les départs progressifs le franchissent à l’épisode 576, après la référence (épisode 190), mais avec à peu près autant de pas d’environnement (environ 11 050 contre 11 400) : leurs épisodes sont plus courts. Le bonus heuristique paraît tout aussi rapide. Pourrait-on lui appliquer le même raisonnement d’annulation ?
 
 Les actions tirées des tables apprises diffèrent au départ, même avec le potentiel. Le calcul de référence en C# retrouve pourtant les mêmes ensembles d’actions optimales. Une estimation encore imparfaite peut départager deux directions dont les valeurs exactes sont égales.
 
 ### Le tigre derrière la porte
 
-Un trésor rapporte 10, le tigre coûte 100. Sans information, une ouverture donne en moyenne $(10-100)/2=-45$. Dans le premier tableau Python de 11, la moyenne observée pour l’ouverture immédiate vaut −45,6. Ce calcul très court permet aussi de repérer une différence de version. L’[ancienne figure de comparaison](assets/readme/rl11-pomdp.png) affiche −6,2 à cet endroit. Pour l’expérience actuelle, utilisez les tableaux du carnet.
+Un trésor rapporte 10, le tigre coûte 100. Sans information, une ouverture donne en moyenne $(10-100)/2=-45$. Dans le premier tableau Python de 11, la moyenne observée pour l’ouverture immédiate vaut −45,6. Ce calcul très court se retrouve dans la [figure de comparaison](assets/readme/rl11-pomdp.png), qui affiche −45,6 à cet endroit.
 
 Écouter coûte un point. Le grondement indique la bonne direction dans 85 % des cas. S’il vient de gauche, la probabilité que le tigre soit à gauche passe de 0,5 à 0,85. Un grondement à droite la ramène à 0,5. Deux nouvelles indications à gauche la portent à environ 0,97. La suite des observations se résume ici par une **croyance** sur la position cachée. On parle de processus de décision partiellement observable (POMDP).
 
-Après une seule écoute, ouvrir du côté opposé au bruit donne en espérance $-1+0{,}85\times10-0{,}15\times100=-7{,}5$. Avant de payer une deuxième écoute, il faut comparer l’utilité de l’information supplémentaire à son coût.
+Après une seule écoute, ouvrir du côté opposé au bruit donne en espérance $-1+0{,}85\times10-0{,}15\times100=-7{,}5$. Avant de payer une deuxième écoute, il faut comparer l’utilité de l’information supplémentaire à son coût. Dans le premier tableau, le hasard obtient −45,1, une écoute avant d’ouvrir −7,7 et deux écoutes −8,0.
 
-Q-MDP combine les valeurs associées aux positions possibles du tigre en les pondérant par la croyance. Dans le premier tableau, le retour de −11,7 provient des derniers épisodes d’entraînement, où l’agent fait encore des essais aléatoires. Dans le contrôle apparié, l’agent choisit la meilleure action estimée, sans exploration. À la même fiabilité de 85 %, il atteint +4,6 sur les épisodes d’évaluation. **Le changement de protocole suffit à changer la lecture du résultat.**
+Q-MDP combine les valeurs associées aux positions possibles du tigre en les pondérant par la croyance. Dans le premier tableau, le retour de −11,7 provient des derniers épisodes d’entraînement, où l’agent fait encore des essais aléatoires. Le retour de Belief Q, −10,6, est mesuré de la même façon. Dans le contrôle apparié, l’agent choisit la meilleure action estimée, sans exploration. À la même fiabilité de 85 %, il atteint +5,3 sur les épisodes d’évaluation. Belief Q, à −3,1 en moyenne, passe lui aussi devant l’écoute fixe (−7,7). **Le changement de protocole suffit à changer la lecture du résultat.**
 
 ### Deux sortes de dispersion
 
 Dans 12, C51 représente le retour futur associé à une action par des masses de probabilité sur 51 valeurs fixes, de 0 à 200 par pas de 4. Imaginez que la cible calculée après un pas vaille 10. En plaçant la moitié de la masse sur 8 et l’autre sur 12, on préserve à la fois la masse et la moyenne. Que devient cette propriété si la cible sort de la grille ?
 
-![Les retours de CartPole fluctuent fortement entre épisodes. La moyenne sur vingt épisodes monte vers 160 puis redescend.](assets/readme/rl12-distributional.png)
+![Les retours de CartPole fluctuent fortement entre épisodes. La moyenne sur vingt épisodes monte vers 130 aux environs de l’épisode 220, puis redescend vers 80.](assets/readme/rl12-distributional.png)
 
 Sur cette courbe, la politique change pendant l’entraînement. Les pics bleus appartiennent à des parties successives. La distribution apprise par le réseau répond à une autre question. Pour un état donné et une action donnée, quels retours peut-on attendre sous la politique considérée ? L’exercice sur la CVaR invite à décider d’après les issues les moins favorables de cette distribution.
 
@@ -223,7 +235,7 @@ Dans 13, une petite récompense est disponible tout près du départ. Pour déco
 
 ![Dans cet essai, la récompense de l’agent curieux approche 1. Ses visites se répartissent le long de la chaîne, tandis que l’autre joueur revient surtout au départ.](assets/readme/rl13-curiosity.png)
 
-Lisez l’histogramme de droite avant la courbe de gauche. Il montre comment l’agent a pu découvrir la récompense éloignée. Certaines initialisations de l’expérience C# le laissent pourtant à 0,1. Pour juger de la régularité de la découverte, comptez les réussites sur plusieurs graines.
+Lisez l’histogramme de droite avant la courbe de gauche. Il montre comment l’agent a pu découvrir la récompense éloignée. Certaines initialisations de l’expérience C# le laissent pourtant à 0,1. En Python, sur dix graines, RND réussit sept fois et l’agent ε-glouton aucune. Pour juger de la régularité de la découverte, comptez les réussites sur plusieurs graines.
 
 Dans les quatre pièces de 14, on peut aussi fournir une **option** qui mène jusqu’à une porte. Elle spécifie où elle peut commencer, quelle politique suivre en chemin et quand s’arrêter. Si elle dure $k$ pas, la valeur de la suite intervient avec un facteur $\gamma^k$. Les récompenses du trajet restent à compter, chacune à sa date.
 
@@ -257,7 +269,7 @@ Pourquoi le résultat de GRPO reste-t-il identique jusque dans les lignes par gr
 
 Dans 16, un programme propose un placement de cercles. Les essais successifs forment un arbre. On peut tester une autre façon de choisir les branches en relisant les résultats enregistrés, sans refaire chaque évaluation. L’expérience initiale a eu un coût et le journal ne connaît que les branches essayées.
 
-Si une politique demande une branche absente, son trajet de relecture s’arrête. L’autre politique peut continuer longtemps parmi les solutions connues. Dans la comparaison Python sur douze mondes simulés, le rejeu brut l’emporte trois fois, le guidage sémantique deux fois et les méthodes sont à égalité sept fois. L’exercice sur les branches manquantes invite à donner un prix à ce qui reste inconnu.
+Si une politique demande une branche absente, son trajet de relecture s’arrête. L’autre politique peut continuer longtemps parmi les solutions connues. Dans la comparaison Python sur douze mondes simulés, le rejeu brut l’emporte sept fois, le guidage sémantique deux fois et les méthodes sont à égalité trois fois. L’exercice sur les branches manquantes invite à donner un prix à ce qui reste inconnu.
 
 ### Un barème à la portée du joueur
 
@@ -269,11 +281,32 @@ Le [cas de la recopie](PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) montre 
 
 ### Changer la perche ou l’adversaire
 
-Dans 18, on entraîne un agent avec des paramètres fixes et un autre en faisant varier la physique. Pour `length = 0.15`, le premier obtient 290 et le second 499. À 0,20, leurs scores sont 500 et 494. Les deux valeurs sont à l’intérieur de la plage de variation de 0,10 à 0,30. La valeur nominale de 0,50, elle, est à l’extérieur. Les budgets diffèrent et toute l’expérience reste dans le simulateur. Laquelle de ces mesures voudriez-vous refaire avant de changer de matériel ?
+Dans 18, on entraîne un agent avec des paramètres fixes et un autre en faisant varier la physique. Pour `length = 0.15`, le premier obtient 230 et le second 500. À 0,20, leurs scores sont 431 et 500. Les deux valeurs sont à l’intérieur de la plage de variation de 0,10 à 0,30. La valeur nominale de 0,50, elle, est à l’extérieur. Les budgets sont égaux, comptés en pas, et toute l’expérience reste dans le simulateur. Laquelle de ces mesures voudriez-vous refaire avant de changer de matériel ?
 
 Dans 19, c’est l’adversaire qui change. Sur un Puissance 4 réduit, la recherche arborescente de Monte-Carlo (MCTS) utilise les propositions d’un réseau et son estimation de la position. La répartition des visites dans l’arbre sert à son tour de cible à la politique. Au tournoi, la recherche guidée marque 0,802 point par partie et la recherche seule 0,760. La différence vient-elle du duel entre les deux joueurs ou de leurs résultats contre les autres ?
 
 En confrontation directe, avec alternance du premier coup, les quatre scores du joueur guidé valent 0,425, 0,700, 0,475 et 0,475. Leur moyenne de 0,519 et leur écart-type de 0,107 laissent la question ouverte. En plus du nombre de simulations, relevez le temps de calcul d’une évaluation du réseau.
+
+### De la récompense donnée à la préférence apprise
+
+Une personne choisit entre deux réponses au même problème. Le [modèle de Bradley et Terry](PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb) traduit ces comparaisons en différences de scores. En optimisant le score appris, on donne au générateur la possibilité de produire des réponses fort différentes de celles qui ont servi aux comparaisons. [Le détournement de la récompense](PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) s’étudie alors en conservant une mesure indépendante de la réussite.
+
+Le [face-à-face entre DPO et GRPO](PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb) permet de suivre le rôle des données. D’un côté, on ajuste le modèle à partir de préférences déjà constituées. De l’autre, la politique courante produit de nouvelles propositions à évaluer. Ici, les préférences sont générées et l’épreuve porte sur de petites soustractions. Un succès supplémentaire change le taux de réussite de 1/48. Gardez cette résolution à l’esprit en comparant les scores. La [série de post-entraînement](../../GenAI/PostTraining/README.md) reprend les choix de données, de modèle et d’évaluateur à l’échelle d’une application générative.
+
+### Choisir une seconde expérience à partir d’un échec
+
+Une politique a réussi pendant l’entraînement et se comporte mal quand on lui rend la main. Le diagnostic dépend de ce qui a changé entre les deux situations. La suite du parcours permet d’isoler des causes différentes.
+
+| Observation | Ce qu'on y apprend | Expérience à reprendre |
+|---|---|---|
+| Le chemin emprunté hier est bloqué aujourd’hui. | Un modèle appris peut continuer à proposer des transitions devenues impossibles. | [Dyna-Q](RL-08-Dyna-Q-Planification-Python.ipynb) sur le labyrinthe qui change, en distinguant les pas réels des pas rejoués dans le modèle. |
+| Le journal ne contient aucune trace de l’action préférée par le nouvel agent. | L’estimation de cette action repose sur une extrapolation. | [Apprentissage hors ligne](RL-09-RL-Offline-Behavior-Cloning-Python.ipynb), de l’imitation à la restriction aux actions représentées dans les données. |
+| Deux situations donnent la même observation et appellent des actions différentes. | L’historique des observations peut servir à maintenir une distribution sur les états possibles. | [Le problème du tigre](RL-11-POMDP-Croyances-Python.ipynb) et la [décision en information partielle](../../Probas/DecisionTheory/README.md). |
+| L’agent atteint un score élevé en négligeant la tâche. | Il faut distinguer l’aide donnée pendant l’apprentissage, la consigne évaluée et l’intégrité du signal. | [Façonnage de la récompense](RL-10-Reward-Shaping-Curriculum-Python.ipynb), puis [étude du mécanisme de récompense](RL-17-Reward-Tampering-Python.ipynb). |
+| Un réglage physique suffit à faire chuter le score. | On peut apprendre sur un ensemble de paramètres et réserver une plage à l’évaluation. | [Randomisation du domaine](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) dans CartPole. Le transfert est étudié entre simulations. |
+| La stratégie échoue contre un partenaire inédit. | S’entraîner contre soi-même donne accès à une population particulière d’adversaires. | [Auto-jeu et recherche arborescente](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) sur un Puissance 4 réduit, puis [apprentissage multi-agent](../../GameTheory/MultiAgentRL/README.md). |
+
+Le [bilan du post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) reprend les résultats déjà produits. Commencez par le seuil où l’optimisation de la récompense s’écarte de la tâche. Retrouvez les exemples, les préférences et la mesure qui ont permis de le situer. Ouvrez ensuite [les expériences de GenAI](../../GenAI/PostTraining/README.md) si vous voulez étudier la tenue d’un résultat avec d’autres modèles, d’autres volumes de données et plusieurs graines. Cette progression explique le partage du cours. Les carnets RLPT étudient les mécanismes de décision au sein de ML. Les carnets PT les éprouvent sur des campagnes d’adaptation de modèles de langage.
 
 ### Du retour d’une partie à la qualité d’une réponse
 
@@ -295,7 +328,7 @@ Revenez enfin aux cinq règles qui pilotaient le chariot. Nous connaissions leur
 
 - **Préférences et modèles de langue.** [GenAI/PostTraining](../../GenAI/PostTraining/README.md) et [FineTuning](../../GenAI/FineTuning/README.md) prolongent le parcours par [l’imitation supervisée](../../GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb), [l’ajustement supervisé en pratique](../../GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb), [DPO](../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) et [l’apprentissage par préférences](../../GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb). En 09, on peut exclure une action absente des traces. Une pénalité de divergence KL, elle, renchérit l’éloignement de la référence sans imposer cette exclusion.
 - **Vérifier une récompense.** Après [GRPO](../../GenAI/PostTraining/PT-04-grpo-Python.ipynb), comparez [les récompenses vérifiables](../../GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb), [leurs vérificateurs](../../GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb) et [les détecteurs de détournement de récompense](../../GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb).
-- **Jeux et planification.** Le cours de [recherche](../../Search/README.md) détaille [MCTS en Python](../../Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) et [en C#](../../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb). La [théorie des jeux](../../GameTheory/README.md) donne les outils pour examiner les équilibres de 07.
+- **Jeux et planification.** Le cours de [recherche](../../Search/README.md) détaille [MCTS en Python](../../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) et [en C#](../../Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb). La [théorie des jeux](../../GameTheory/README.md) donne les outils pour examiner les équilibres de 07.
 - **Décision en ligne.** Les anciens sujets de 17 et 18, [le problème des serveurs](../../SciencesCalcul/Informatique/Complexity/Complexity-04c-KServer-WorkFunction-Python.ipynb) et [le secrétaire matroïdal](../../SciencesCalcul/Informatique/Complexity/Complexity-04d-Secretaire-Matroidal-Python.ipynb), se trouvent désormais dans [Complexité](../../SciencesCalcul/Informatique/Complexity/README.md). On y compare une décision prise au fil des arrivées à ce qu’aurait permis la connaissance de toute la séquence.
 
 ### Références
@@ -305,7 +338,7 @@ Revenez enfin aux cinq règles qui pilotaient le chariot. Nous connaissions leur
 - **Information et exploration.** Cassandra, Kaelbling et Littman sur la décision sous observation partielle (1994), Ng, Harada et Russell sur les transformations de récompense (1999), Bellemare, Dabney et Munos sur [C51](https://arxiv.org/abs/1707.06887), Burda et al. sur [RND](https://arxiv.org/abs/1810.12894), Sutton, Precup et Singh sur les options (1999).
 - **Jeux et objectifs.** Silver et al. sur [AlphaZero](https://arxiv.org/abs/1712.01815), Everitt et al. sur [la modification du signal de récompense](https://arxiv.org/abs/1908.04734), Christiano et al. sur [les préférences humaines](https://arxiv.org/abs/1706.03741) et Rafailov et al. sur [DPO](https://arxiv.org/abs/2305.18290).
 - **Bibliothèques.** [Gymnasium](https://gymnasium.farama.org/) · [Stable-Baselines3](https://stable-baselines3.readthedocs.io/) · [Highway-env](https://highway-env.readthedocs.io/) · [PettingZoo](https://pettingzoo.farama.org/) · [TRL](https://huggingface.co/docs/trl/).
-- **Figures.** Le [manifeste](assets/readme/MANIFEST.md) décrit les figures extraites lors d’exécutions antérieures. Les valeurs commentées dans le texte s’appuient sur les sorties des carnets actuels. Pour le tigre, les valeurs de la figure historique et du tableau actuel diffèrent.
+- **Figures.** Le [manifeste](assets/readme/MANIFEST.md) décrit les figures extraites lors d’exécutions antérieures. Les valeurs commentées dans le texte s’appuient sur les sorties des carnets actuels.
 
 ## Licence
 
