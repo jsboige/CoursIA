@@ -34,7 +34,7 @@ Usage (driven by ``.github/workflows/solution-leak-guard.yml``)::
     git checkout baseref -- MyIA.AI.Notebooks
     python scripts/notebook_tools/audit_solution_leaks.py --json > base.json
     git checkout HEAD -- MyIA.AI.Notebooks
-    python scripts/notebook_tools/solution_leak_delta.py base.json head.json
+    python scripts/notebook_tools/curriculum/solution_leak_delta.py base.json head.json
 
 Exit codes: 0 always (WARN phase). A future ``--fail-on-delta`` flag will flip
 to exit 1 once precision is fixed and the backlog is drained.

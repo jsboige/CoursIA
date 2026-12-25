@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from generate_catalog import _EMOJI_RE, _MARKDOWN_EMPHASIS_RE, _NOTEBOOK_PREFIX_RE  # noqa: E402
 
 

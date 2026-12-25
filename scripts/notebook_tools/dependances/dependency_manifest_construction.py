@@ -23,12 +23,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
-import dependency_manifest_build as manifest_build
-from dependency_manifest_build import (  # noqa: F401 - re-exports pour la facade
+from dependances import dependency_manifest_build as manifest_build
+from dependances.dependency_manifest_build import (  # noqa: F401 - re-exports pour la facade
     _propose_resolution,
     _record_endpoints,
     _record_service_calls,
@@ -36,7 +36,7 @@ from dependency_manifest_build import (  # noqa: F401 - re-exports pour la facad
     _specifiers_compatible,
     is_dependency_file,
 )
-from dependency_manifest_lecture import (
+from dependances.dependency_manifest_lecture import (
     _LIB_VERSIONS_IMPORT_ERROR,
     _REPO_ROOT,
     _VERSION_FALLBACK_CALLS,
@@ -50,7 +50,7 @@ from dependency_manifest_lecture import (
     read_requirements,
     run_census,
 )
-from dependency_manifest_rendu import _census_summary
+from dependances.dependency_manifest_rendu import _census_summary
 
 
 def _census(repo_root: Path) -> tuple[dict | None, str]:

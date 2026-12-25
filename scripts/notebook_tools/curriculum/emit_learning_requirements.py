@@ -44,9 +44,9 @@ C'est une **declaration**, pas une mesure : le manifeste ne les porte pas.
 
 USAGE
 -----
-    python scripts/notebook_tools/emit_learning_requirements.py --write
-    python scripts/notebook_tools/emit_learning_requirements.py --check
-    python scripts/notebook_tools/emit_learning_requirements.py --print
+    python scripts/notebook_tools/curriculum/emit_learning_requirements.py --write
+    python scripts/notebook_tools/curriculum/emit_learning_requirements.py --check
+    python scripts/notebook_tools/curriculum/emit_learning_requirements.py --print
 
 `--check` ne sort pas 0 si le fichier emis differe de celui qui est versionne :
 le manifeste et l'image ne peuvent pas diverger en silence.
@@ -60,7 +60,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MANIFEST = REPO_ROOT / "docs" / "curriculum" / "manifeste-dependances.json"
 DEFAULT_POLICY = (
     REPO_ROOT / "docker-configurations" / "notebook-runner" / "learning_image_policy.json"
@@ -71,7 +71,7 @@ DEFAULT_OUT = (
 
 # L'organe des versions de bibliotheques (#23073) : la comparaison de versions
 # ne se reecrit pas ici.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from check_lib_versions import version_key  # noqa: E402
 
 _EXACT = re.compile(r"^==\s*(?P<v>.+)$")
@@ -310,7 +310,7 @@ def render_requirements(plan: dict[str, Any], manifest_path: str) -> str:
     lines = [
         "# Image d'apprentissage CoursIA -- paquets",
         "#",
-        "# GENERE par scripts/notebook_tools/emit_learning_requirements.py --write",
+        "# GENERE par scripts/notebook_tools/curriculum/emit_learning_requirements.py --write",
         f"# Source unique : {manifest_path} (pli 1.1, #27544)",
         f"# Interpreteur cible : python {plan['interpreter_version']} "
         f"({plan['interpreter']})",
@@ -320,7 +320,7 @@ def render_requirements(plan: dict[str, Any], manifest_path: str) -> str:
         f"# Bornes declarees par la politique : {len(plan['bounds_applied'])} "
         "(motif + source dans learning_image_policy.json)",
         "#",
-        "# Ne pas editer a la main : `python scripts/notebook_tools/"
+        "# Ne pas editer a la main : `python scripts/notebook_tools/curriculum/"
         "emit_learning_requirements.py --check` verifie la concordance.",
         "",
     ]
@@ -339,7 +339,7 @@ def render_uv_input(plan: dict[str, Any]) -> str:
     """
     lines = [
         "# Entree du resolveur uv pour l'image d'apprentissage",
-        "# GENERE par scripts/notebook_tools/emit_learning_requirements.py --uv-input",
+        "# GENERE par scripts/notebook_tools/curriculum/emit_learning_requirements.py --uv-input",
         "# Paquets installes par pip (absents ici, motif dans la politique) : "
         + (", ".join(plan["pip_installed"]) or "aucun"),
         "",

@@ -24,15 +24,15 @@ renommages, et rend des cles.
 USAGE
 -----
     # les cles des exercices d'un carnet :
-    python scripts/notebook_tools/exercise_key.py key --carnet <chemin>
+    python scripts/notebook_tools/curriculum/exercise_key.py key --carnet <chemin>
     # la cle d'un exercice precis (rang ou numero de titre) :
-    python scripts/notebook_tools/exercise_key.py key --carnet <chemin> --exercice 3
+    python scripts/notebook_tools/curriculum/exercise_key.py key --carnet <chemin> --exercice 3
     # les cles d'un catalogue de cohorte (dump JSON ou TSV a 9 colonnes) :
-    python scripts/notebook_tools/exercise_key.py catalogue --fichier cat.json
+    python scripts/notebook_tools/curriculum/exercise_key.py catalogue --fichier cat.json
     # la cle d'une ligne de reservation (code d'abord, puis chemin + numero) :
-    python scripts/notebook_tools/exercise_key.py resolve --catalogue cat.json --code EX-1750
+    python scripts/notebook_tools/curriculum/exercise_key.py resolve --catalogue cat.json --code EX-1750
     # l'etat du catalogue : ancres en collision, chemins perimes, ids absents :
-    python scripts/notebook_tools/exercise_key.py check --fichier cat.json
+    python scripts/notebook_tools/curriculum/exercise_key.py check --fichier cat.json
 
 Sortie : 0 = rien a signaler ; 1 = constats ; 2 = lecture impossible.
 """
@@ -48,7 +48,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
 
 # titre markdown d'un carnet, comme dans l'outil de cohorte qui extrait les
@@ -181,7 +181,7 @@ def _mapping_renommages(repo_root: Path) -> dict[str, str]:
     cle = str(repo_root)
     if cle not in _MAPPING_CACHE:
         try:
-            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import rename_ledger_io  # noqa: PLC0415
             _MAPPING_CACHE[cle] = rename_ledger_io.read_mapping(repo_root)
         except Exception:  # pragma: no cover - registre absent ou illisible

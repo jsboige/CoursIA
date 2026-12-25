@@ -64,13 +64,13 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import check_twin_parity as ctp  # noqa: E402
-import twin_parity_base  # noqa: E402
+from jumeaux import twin_parity_base  # noqa: E402
 
 SIDES = ("python", "csharp", "rust")
-REGISTRY_DEFAULT = Path(__file__).resolve().parent / "twin_pairs.d"
+REGISTRY_DEFAULT = Path(__file__).resolve().parent.parent / "twin_pairs.d"
 
 
 def _latest_audit_file(registry_dir: Path, name: str) -> Path | None:
@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
                 "--all (une invocation nue ne doit jamais re-ecrire la flotte, "
                 "cf #8508)")
 
-    repo_root = args.repo_root or Path(__file__).resolve().parent.parent.parent
+    repo_root = args.repo_root or Path(__file__).resolve().parent.parent.parent.parent
     registry_dir = args.registry
     if not registry_dir.is_dir():
         print(f"Erreur : registre introuvable : {registry_dir}", file=sys.stderr)

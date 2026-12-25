@@ -12,11 +12,11 @@ import re
 import sys
 from pathlib import Path
 
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 
-from dependency_manifest_lecture import (
+from dependances.dependency_manifest_lecture import (
     Group,
     OPTIONAL_POLICIES,
 )
@@ -104,7 +104,7 @@ def render_markdown(manifest: dict) -> str:
     lines.append("# Manifeste des dependances du cursus")
     lines.append("")
     lines.append(
-        "Fichier genere par `scripts/notebook_tools/dependency_manifest.py` (#27544) "
+        "Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) "
         f"sur `{manifest['generated_from']}`, sans reseau. Politique : "
         f"`{manifest['policy']}`. Ne pas editer a la main : la sortie est "
         "regeneree a chaque execution de l'organe."

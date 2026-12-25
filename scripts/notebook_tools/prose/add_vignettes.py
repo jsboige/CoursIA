@@ -32,7 +32,7 @@ matter cell is skipped.
 
 Usage::
 
-    python scripts/notebook_tools/add_vignettes.py <notebook> [<notebook> ...]
+    python scripts/notebook_tools/prose/add_vignettes.py <notebook> [<notebook> ...]
         [--dry-run]
 
 Exit 0 on success (including skips), 1 if any notebook had no extractable

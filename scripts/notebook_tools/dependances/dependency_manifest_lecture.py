@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-_TOOLS_DIR = Path(__file__).resolve().parent
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
 _REPO_ROOT = _TOOLS_DIR.parent.parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
@@ -149,7 +149,11 @@ def _version_organ():
     doit continuer d'agir sur la lecture. La resolution se fait donc au
     moment de l'appel, et non au moment de l'import.
     """
-    facade = sys.modules.get("dependency_manifest")
+    # La facade peut etre importee sous son nom nu (dossier sur sys.path) ou
+    # sous son chemin de paquet `dependances.dependency_manifest` (#32982
+    # fournee 1) : les deux formes portent le patch du test.
+    facade = sys.modules.get("dependency_manifest") or sys.modules.get(
+        "dependances.dependency_manifest")
     if facade is not None:
         return getattr(facade, "version_key", version_key)
     return version_key

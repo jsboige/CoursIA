@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import exercise_key  # noqa: E402
+from curriculum import exercise_key  # noqa: E402
 
 
 def _mk_nb(dirpath: Path, name: str, sources: list[str], metadata: dict | None = None) -> Path:
