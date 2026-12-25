@@ -4,7 +4,7 @@
 # manifeste consolide du pli 1.1 (#27544). L'image installe CE fichier :
 # versions exactes et empreintes, aucune resolution a l'execution.
 #
-# manifeste-dependances.json sha256 : 1b241acc7cd9affa0c5ee8d0b15d8510ecc1c5a900d82227c8e5edd10af8fb23
+# manifeste-dependances.json sha256 : f2311776fdba05b40fe5f53b5b0755c5757ebbf6dc2832b963a07dd6851b893b
 # requirements-learning.txt   sha256 : c5ab28e8a898cecced15ca777a3d2fbed2ef545900a5ccc3b1d83cb7acea9604
 #
 # Ces empreintes sont mesurees sur la forme **versionnee** (LF) des sources.
