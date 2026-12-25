@@ -10,8 +10,8 @@
       "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/*",
-      "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
+      "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/*",
+      "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/QuantConnect/Python/*",
@@ -72,6 +72,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-*",
       "note": "Carnet de la famille 3.0 de la série 03-Deep-Learning, numéroté dans la séquence existante 3.0b / 3.0c / 3.1 (README.md de la série) : renommer un seul carnet de la famille casserait la lecture de la séquence. La campagne de renommage canon DL-NN de la série est portée par #33413 ; cette exemption déclare le nom transitoire, elle ne fige pas la famille hors canon."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6f-*",
+      "note": "Carnet de la famille 3.6 de la série 03-Deep-Learning, numéroté dans la séquence existante 3.6 / 3.6b / 3.6c / 3.6d / 3.6e (README.md de la série, section « Autour de 3.6 ») : renommer un seul carnet de la famille casserait la lecture de la séquence, et l'issue qui l'a demandé (#34359) impose le nom — « Le numéro se fixe avec la vague de noms de la série (#31802) ; rien n'est renommé ici ». La campagne de renommage canon DL-NN de la série est portée par #31802 (liste des 78 carnets hors canon de ML/DataScienceWithAgents, dont la famille 3.6) ; cette exemption déclare le nom transitoire, elle ne fige pas la famille hors canon."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/GradeBook.ipynb",

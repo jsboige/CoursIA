@@ -1,131 +1,116 @@
-# MomentumRegime-AdaptiveWeights
+# MomentumRegime-AdaptiveWeights — où sont passés les 85 % du portefeuille ?
 
-**Classe d'actifs :** Actions US (SPY/QQQ/IEF/GLD)
-**Cloud project ID :** 31524424
-**Baseline :** Framework_Composite_MomentumRegime (chiffres antérieurs à #19740 : Sharpe 0.185, CAGR 4.73 %)
+[↑ Projets QuantConnect](../README.md) · [Programme](main.py) · [Modèles de signal](alpha_models.py) · [Constructeur partagé](../SharedPCM/README.md)
 
-## Description
+Sur 403 appels, le constructeur de portefeuille voit passer 0 fois le modèle auquel on a confié 85 % du capital. Après correction, le compteur indique toujours zéro. Pourtant, l’exposition moyenne est passée de 15 % à 100 %.
 
-Variante à poids adaptatifs de Framework_Composite_MomentumRegime.
-Décale l'allocation vers SectorMomentum (85/15 contre 60/40 pour la baseline),
-élargit l'univers de momentum pour inclure QQQ et privilégie des lookbacks plus courts.
+Pour comprendre ce résultat, il faut suivre une instruction sur SPY depuis le modèle qui la formule jusqu’au portefeuille qui la reçoit. Un compteur placé entre les deux observe seulement une étape du calcul.
 
-Les deux modèles alpha émettent sur les quatre mêmes ETF. `MultiStrategyPCM` annonce qu'il
-additionne les parts des deux stratégies sur les titres communs ; sous le code d'origine, ce
-n'était pas le cas (voir la mesure ci-dessous).
+## Comment lire ce README — Découverte
 
-## Mesure #19759 (tranche 2) : `NO BEATS`
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). [Calculez les poids sur deux lignes](#objectif--retrouver-la-part-de-chaque-modèle), puis cherchez dans [les fichiers](#fichiers--du-score-à-la-cible) le moment où les demandes se séparent. Les [résultats](#résultats--même-sharpe-deux-trajectoires) permettent de distinguer la correction du portefeuille d’un éventuel gain de performance. Les contrôles de calendrier et de migration figurent dans [les références](#références-et-contrôles-de-reproduction).
 
-Backtests QC Cloud du 2026-10-08, du 2015-01-02 au 2026-07-10 (2895 séances), avec les frais
-du modèle de courtage fixé par le code. Le protocole et la règle de verdict ont été fixés avant
-tout calcul ([#19759](https://github.com/jsboige/CoursIA/issues/19759), même règle que #19740).
-Le Sharpe est calculé à taux sans risque nul sur la valeur du portefeuille à chaque clôture,
-par une analyse hors dépôt ; il diffère donc du Sharpe affiché par QC, qui retranche un taux
-sans risque.
+## Objectif — retrouver la part de chaque modèle
 
-**SectorMomentum n'atteignait jamais les cibles.** Lean garde un seul insight actif par
-symbole avant d'appeler `determine_target_percent`. RegimeSwitching émet sur les quatre ETF
-de SectorMomentum, et c'est son insight qui reste. Le compteur de la liste reçue le montre
-sous `base` ; il est mesuré avant la reconstruction des cibles :
+Malgré le nom du projet, **les budgets restent fixes** au cours d’une simulation. SectorMomentum dispose par défaut de 85 % du portefeuille et RegimeSwitching de 15 %. Ce qui change au fil des séances, c’est la répartition à l’intérieur de chaque budget.
 
-| Compteur | `base` (code d'origine) | `intent` |
+Supposons que SectorMomentum choisisse SPY seul. Un peu plus tard, RegimeSwitching demande 70 % de sa part sur SPY et 30 % sur QQQ. Les deux prévisions sur SPY sont encore valides. Combien faut-il acheter ?
+
+| Origine de la demande | SPY | QQQ |
+|---|---:|---:|
+| SectorMomentum | 85 % | 0 % |
+| RegimeSwitching | 15 % × 70 % = 10,5 % | 15 % × 30 % = 4,5 % |
+| Cible en mode `intent` | **95,5 %** | **4,5 %** |
+| Cible en mode `base` | 10,5 % | 4,5 % |
+
+À l’entrée de `determine_target_percent`, la liste filtrée par LEAN ne contient ici que la dernière prévision pour chaque titre. Le mode `base` s’en tient à cette liste : le portefeuille détient alors RegimeSwitching à 15 % et 85 % de liquidités. Le mode `intent` reprend le `MultiStrategyPCM` de #19758, qui annonce qu’il additionne les parts des deux stratégies sur les titres communs. Il consulte en plus les prévisions actives, garde la dernière de chaque couple **titre et modèle**, puis additionne les contributions par titre. Le compteur `PCM calls with SM` a déjà été mis à jour à cet instant.
+
+Pour vérifier l’effet de cette reconstruction, observer l’exposition et comparer les rendements hebdomadaires à ceux de chaque modèle pris isolément.
+
+| Compteur | `base` (code d’origine) | `intent` |
 |----------|-------------------------|----------|
-| Appels de `determine_target_percent` dont la liste reçue contient un insight SectorMomentum (avant reconstruction) | 0 sur 403 | 0 sur 403 |
+| Appels de `determine_target_percent` dont la liste reçue contient une prévision SectorMomentum (avant reconstruction) | 0 sur 403 | 0 sur 403 |
 | Exposition brute moyenne | 0,15 | 1,00 |
 | Corrélation hebdomadaire avec RegimeSwitching seul | 1,00 | 0,76 |
 | Corrélation hebdomadaire avec SectorMomentum seul | 0,69 | 0,995 |
 
-Sous `base`, le portefeuille détenait donc RegimeSwitching à 15 % et 85 % de liquidités. Le
-mode `intent` reprend le `MultiStrategyPCM` de #19758 : il reconstruit les cibles à partir du
-dernier insight actif de chaque couple (titre, modèle source), puis les additionne par titre.
-Le premier compteur vaut 0 dans les deux modes, car il compte la liste reçue par
-`determine_target_percent`, avant cette reconstruction ; la reconstruction se lit dans
-l'exposition brute et dans les corrélations.
+## Fichiers — du score à la cible
 
-| Version | Sharpe | CAGR | Pire baisse | Rotation par an | Exposition brute moyenne |
+Dans [`alpha_models.py`](alpha_models.py), les deux modèles travaillent sur SPY, QQQ, IEF et GLD. Ils peuvent donc se rencontrer aussi bien sur les actions que sur les placements défensifs.
+
+- **SectorMomentum** classe les fonds chaque mois. La variation sur 21 séances pèse autant que les variations sur 63, 126 et 252 séances réunies. Si SPY arrive en tête, son score doit être positif et son prix supérieur à sa moyenne sur 200 séances. À défaut, le modèle cherche le meilleur score disponible entre IEF et GLD. QQQ peut gagner directement sans passer ce filtre.
+- **RegimeSwitching** revoit ses préférences au changement de mois ou de régime. En hausse, les actions se partagent le budget à 70/30 selon leur progression rapportée au risque. En cas de survente hors régime haussier, les titres dont le RSI est inférieur à 30 se partagent 30 % de la poche. GLD et IEF reçoivent chacun 35 %. Sans titre survendu, GLD et IEF se partagent la poche à parts égales en régime baissier, et SPY en reçoit 30 % quand le marché est sans tendance.
+
+[`main.py`](main.py) associe ces modèles et transmet leurs budgets à [`MultiStrategyPouchesPCM`](../SharedPCM/pouches_pcm.py), le constructeur par poches canonique extrait dans #19821 (brique 1). Depuis #21140, il remplace la copie locale `portfolio_construction.py`. Le graphique `shadow` enregistre la valeur du portefeuille à chaque clôture de SPY, les frais rapportés au capital initial et la rotation cumulée. Comparer les ordres par fonds à `Gross exposure`, puis aux compteurs du constructeur.
+
+## Résultats — même Sharpe, deux trajectoires
+
+Les simulations QC du 8 octobre 2026 couvrent 2 895 séances du 2 janvier 2015 au 10 juillet 2026, frais de courtage compris (mesure #19759, tranche 2). Le protocole et la règle de verdict ont été fixés avant tout calcul ([#19759](https://github.com/jsboige/CoursIA/issues/19759), même règle que #19740). Les calculs sur les clôtures de `shadow` ont été réalisés hors dépôt, à taux sans risque nul ; ils diffèrent donc du Sharpe affiché par QC, qui retranche un taux sans risque. Les machines de calcul ont arrêté toutes les séries avant la fin demandée du 30 septembre : les nœuds utilisés retiennent les 90 derniers jours et ont ramené la fin au 10 juillet 2026, sans erreur. Toutes les versions ont tourné sur les mêmes nœuds, donc sur les mêmes séances.
+
+| Version | Sharpe à taux nul | CAGR | Pire baisse | Rotation par an | Exposition brute moyenne |
 |---------|--------|------|-------------|-----------------|--------------------------|
 | `intent` (défaut) | 0,90 | 14,6 % | −23,4 % | 8,6 | 1,00 |
-| `base` (code avant #19759) | 0,90 | 1,9 % | −4,4 % | 1,4 | 0,15 |
+| `base` (calcul initial, code avant #19759) | 0,90 | 1,9 % | −4,4 % | 1,4 | 0,15 |
 | SectorMomentum seul (`sm`) | 0,87 | 14,9 % | −26,4 % | 8,4 | 1,00 |
 | RegimeSwitching seul (`rs`) | 0,91 | 12,5 % | −27,4 % | 9,5 | 1,00 |
 | SPY détenu (`spy`) | 0,83 | 13,9 % | −33,7 % | 0,09 | 1,00 |
 | 60 % SPY / 40 % IEF (`sixty40`) | 0,88 | 8,9 % | −21,1 % | 0,29 | 1,00 |
 
-Un Sharpe à taux sans risque nul ne change pas quand on réduit l'exposition : `base` a celui
-de RegimeSwitching seul, avec un CAGR divisé par plus de six.
+Quand le rendement des liquidités est nul, multiplier une série de rendements par une constante positive multiplie sa moyenne et son écart type dans le même rapport. Le Sharpe à taux nul peut ainsi rester presque identique alors que la croissance annualisée (CAGR) et le recul maximal changent fortement. `base` affiche ainsi le Sharpe de RegimeSwitching seul (0,90 contre 0,91), avec une croissance annualisée plus de six fois plus faible (1,9 % contre 12,5 %). Ici, les deux modes détiennent aussi des actifs différents. La corrélation de 0,995 rapproche `intent` de SectorMomentum, tandis que `base` suit RegimeSwitching.
 
-**Verdict.** Il est `NO BEATS` pour `intent` comme pour `base` : aucun écart de Sharpe avec les
-références n'est significatif. La différence est testée par bootstrap circulaire par blocs de
-21 séances (10 000 tirages, correction de Holm sur les deux références).
+**Les deux modes obtiennent `NO BEATS`.** Aucun avantage de Sharpe sur SPY ou sur le portefeuille de 60 % de SPY et 40 % d’IEF n’est établi. La correction rétablit les budgets prévus : le code devient conforme à ce qu’annonce `MultiStrategyPCM`, sans créer d’avantage démontré. La variante a de plus été choisie après observation du Sharpe hors échantillon du composite d’origine, donc en connaissant une partie de la période. Ce biais favorisait les candidates, ce qui renforce le `NO BEATS`.
+
+<details>
+<summary>Examiner les intervalles, les sous-périodes et la contribution de chaque modèle</summary>
+
+Le test rééchantillonne les rendements par blocs circulaires de 21 séances, avec 10 000 tirages et correction de Holm sur les deux références.
 
 | Candidate | Écart avec SPY [IC 95 %] | Écart avec le 60/40 [IC 95 %] | p Holm (SPY / 60/40) |
 |-----------|--------------------------|-------------------------------|----------------------|
-| `intent` | +0,08 [−0,48 ; +0,59] | +0,02 [−0,50 ; +0,54] | 0,83 / 0,83 |
-| `base` | +0,07 [−0,30 ; +0,41] | +0,02 [−0,37 ; +0,38] | 0,75 / 0,75 |
+| `intent` | +0,08 [−0,48 à +0,59] | +0,02 [−0,50 à +0,54] | 0,83 / 0,83 |
+| `base` | +0,07 [−0,30 à +0,41] | +0,02 [−0,37 à +0,38] | 0,75 / 0,75 |
 
-Les écarts de Sharpe sont calculés avant l'arrondi des valeurs du tableau : par exemple,
-`intent` − SPY vaut 0,0761, `intent` − `sm` vaut 0,0357 et `intent` − `rs` vaut −0,0010.
-La soustraction des Sharpes affichés à deux décimales peut donc donner un autre arrondi.
+Les écarts se calculent avant arrondi. Pour `intent`, ils valent +0,0761 face à SPY, +0,0357 face à `sm` et −0,0010 face à `rs`. La soustraction des Sharpes affichés à deux décimales peut donc donner un autre arrondi. En 2015–2018, `intent` est derrière les deux références (−0,21 contre SPY, −0,32 contre le 60/40). Il devance ensuite SPY de 0,11 en 2019–2022 et de 0,08 de 2023 à juillet 2026. Pour `base`, l’ordre s’inverse. La grille de paramètres et la simulation à frais doublés étaient réservées à une candidate significative : elles n’ont pas été lancées.
 
-Par sous-période (2015-2018, 2019-2022, 2023 → 2026-07), `intent` est derrière les deux
-références en 2015-2018 (−0,21 contre SPY, −0,32 contre le 60/40), puis devant (+0,11 et
-+0,08 contre SPY). `base` fait l'inverse : devant en 2015-2018, derrière ensuite. La grille de
-paramètres et le run à frais doublés n'étaient prévus que pour une candidate significative :
-ils n'ont pas été lancés.
+Les comparaisons suivantes sont descriptives, hors correction de Holm.
 
-**Apport de chaque modèle.** Sous `intent`, l'écart de Sharpe avec SectorMomentum seul vaut
-+0,04 [−0,02 ; +0,09], et la corrélation hebdomadaire des rendements vaut 0,995 : à 85 %, le
-composite se comporte comme SectorMomentum seul. Avec RegimeSwitching seul, l'écart vaut
-0,00 [−0,45 ; +0,45]. Ces écarts sont descriptifs, hors correction de Holm.
+| Écart de Sharpe de `intent` | Estimation | Intervalle |
+|---|---:|---:|
+| Face à SectorMomentum seul | +0,04 | −0,02 à +0,09 |
+| Face à RegimeSwitching seul | 0,00 | −0,45 à +0,45 |
+| Face au [composite initial](../Framework_Composite_MomentumRegime/README.md) en mode additif | +0,08 | −0,21 à +0,38 |
 
-**Ce que change la variante.** Comparé au run `intent` de #19758
-(Framework_Composite_MomentumRegime, parts 0,60 / 0,40, sans les deux autres changements de
-la variante), l'écart de Sharpe vaut +0,08 [−0,21 ; +0,38] sur 2894 séances communes,
-descriptif. Une fois les parts additionnées, les trois changements de la variante ne
-produisent pas d'écart mesurable.
+La dernière ligne porte sur 2 894 séances communes jusqu’au 9 juillet 2026. Elle compare au run `intent` de #19758 (parts 0,60 / 0,40) simultanément le passage de 60/40 à 85/15 entre modèles, l’ajout de QQQ au classement et le poids accru du court terme. On ne peut en déduire l’effet isolé d’un changement : une fois les parts additionnées, les trois changements ne produisent pas d’écart mesurable. Sous `intent`, GLD fournit 50 % du résultat des positions fermées, QQQ 37 %, SPY 10 % et IEF 3 %.
 
-**Ce que détient la stratégie.** Sous `intent`, le résultat des positions fermées vient pour
-moitié de GLD (50 %), puis de QQQ (37 %), de SPY (10 %) et d'IEF (3 %).
+</details>
 
-**Choix du défaut.** Le protocole prévoyait que `intent` devienne le mode par défaut si le
-défaut était constaté selon l'un de deux critères : sous `base`, moins de la moitié des appels
-voient SectorMomentum (0 sur 403) ; ou l'exposition brute de `base` est inférieure de plus de
-10 points à celle d'`intent` (0,15 contre 1,00). Le compteur constate le filtrage sous `base`,
-mais reste à zéro dans les deux modes : il ne vérifie pas la reconstruction. La preuve qui
-discrimine les modes est l'exposition brute, confortée par les corrélations du tableau.
-Le changement rend le code conforme à ce qu'annonce `MultiStrategyPCM` ; il ne crée pas
-d'avantage démontré.
+## Exécution — reproduire la comparaison
 
-**Limites.**
-- La variante (parts, QQQ, poids de retour) a été choisie après avoir vu le Sharpe hors
-  échantillon du composite d'origine, donc en connaissant une partie de la période. Ce biais
-  favorisait les candidates, ce qui renforce le `NO BEATS`.
-- Les backtests demandaient une fin au 2026-09-30. Les nœuds de calcul utilisés retiennent
-  les 90 derniers jours et ont ramené la fin au 2026-07-10, sans erreur. Toutes les versions
-  ont tourné sur les mêmes nœuds : les comparaisons portent sur les mêmes séances. Le run
-  `intent` de #19758 s'arrête au 2026-07-09.
+Dans le projet QC `31524424` ou dans une copie, réunir `main.py` et `alpha_models.py` et [attacher la bibliothèque SharedPCM](../SharedPCM/README.md). Le capital initial vaut 100 000. Prévoir 252 séances d’initialisation. Fixer les mêmes dates pour chaque exécution et relever la dernière clôture réellement disponible.
 
-## Paramètres du projet
-
-Tous facultatifs :
+Tous les paramètres sont facultatifs.
 
 | Paramètre | Défaut | Rôle |
-|-----------|--------|------|
-| `mode` | `intent` | `intent` : parts additionnées par titre ; `base` : code d'origine ; `sm`, `rs` : un seul modèle alpha, à 100 % ; `spy` : SPY détenu ; `sixty40` : 60 % SPY et 40 % IEF, rééquilibrés le premier jour de bourse de chaque mois |
-| `start`, `end` | `2018-01-01`, `2025-01-01` | fenêtre du backtest |
-| `sm_allocation`, `rs_allocation` | 0,85, 0,15 | parts des deux modèles |
-| `sm_weights` | `0.5,0.2,0.2,0.1` | poids des retours à 1, 3, 6 et 12 mois de SectorMomentum |
-| `rs_lookback` | 63 | fenêtre de momentum de RegimeSwitching, en séances |
-| `fee_mult` | 1 | multiplicateur des frais de courtage |
+|---|---|---|
+| `mode` | `intent` | Addition des contributions. Choisir `base` pour la liste filtrée, `sm` ou `rs` pour un modèle à 100 %, `spy` pour SPY détenu ou `sixty40` pour 60 % de SPY et 40 % d’IEF, ces deux témoins étant rééquilibrés à la première barre journalière de chaque mois. |
+| `start`, `end` | `2018-01-01`, `2025-01-01` | Bornes de simulation |
+| `sm_allocation`, `rs_allocation` | `0.85`, `0.15` | Budgets fixes des deux modèles |
+| `sm_weights` | `0.5,0.2,0.2,0.1` | Poids des rendements à 1, 3, 6 et 12 mois |
+| `rs_lookback` | `63` | Horizon du classement en régime haussier |
+| `fee_mult` | `1` | Multiplicateur des frais |
 
-Le graphique `shadow` porte la valeur du portefeuille à chaque clôture ; les statistiques
-d'exécution donnent les ordres par ETF, l'exposition brute moyenne et les compteurs du PCM.
+Pour isoler la reconstruction, commencer par `base` et `intent`. Le protocole prévoyait de retenir `intent` si SectorMomentum apparaissait dans moins de la moitié des appels sous `base` ou si l’écart d’exposition dépassait dix points en faveur de `intent`. Les deux conditions sont réunies. Le compteur constate le filtrage sous `base`, mais reste à zéro dans les deux modes : il ne vérifie pas la reconstruction. La preuve qui discrimine les modes est l’exposition brute, confortée par les corrélations du tableau. Repasser ensuite les modèles seuls avant de comparer la stratégie aux témoins.
 
-## Livre de référence : tranche de minuit (#20264)
+## Références et contrôles de reproduction
 
-Mesure du 2026-10-11 sur les nœuds QC, fenêtre codée 2018-01-01 → 2025-01-01, avant et après le correctif de la tranche de minuit ([#20264](https://github.com/jsboige/CoursIA/issues/20264)). Le protocole a été pré-enregistré sur l'issue avant les runs (commentaire `c.6103552152`) ; la colonne « avant » est le code de `main` au commit `bb89b25ab5`, exécuté tel quel.
+Le [composite à budgets 60/40](../Framework_Composite_MomentumRegime/README.md) et la section 06 de *Hands-On AI Trading* donnent le point de départ. Le témoin `sixty40` répartit, lui, le capital entre **deux fonds**. Il permet de contrôler le calendrier d’exécution indépendamment des deux modèles.
 
-Les livres `spy` et `sixty40` se rééquilibrent à la première barre journalière du mois. En résolution journalière, Lean livre un avis de dividende seul, dans une tranche datée de minuit, sans barre de cotation : cette tranche consommait le rééquilibrage du mois. L'ordre partait alors à minuit et s'exécutait à l'ouverture du jour même ; les autres mois, il partait à la clôture de la première séance et s'exécutait à l'ouverture de la suivante. Le correctif ne consomme le mois que sur une tranche portant une barre d'un titre du livre : tous les mois suivent désormais le second calendrier. Les modes Framework ne passent pas par ce test et ne changent pas.
+<details>
+<summary>Pourquoi un avis de dividende à minuit modifiait-il les ordres des témoins ?</summary>
+
+Le premier événement du mois peut arriver à minuit sans contenir de cours : en résolution journalière, Lean livre ainsi un avis de dividende seul. Le code initial (`bb89b25ab5`, exécuté tel quel) pouvait alors envoyer les ordres pour l’ouverture du jour même. Le programme attend maintenant une barre de cotation d’au moins un fonds de la liste de cibles du témoin, même avant le premier achat. En données journalières, l’ordre envoyé à la clôture attend l’ouverture suivante. Les modes Framework ne passent pas par ce test et ne changent pas.
+
+Les contrôles du 11 octobre 2026 comparent d’abord les deux versions du 1ᵉʳ janvier 2018 au 1ᵉʳ janvier 2025 (correctif de la tranche de minuit, [#20264](https://github.com/jsboige/CoursIA/issues/20264)). Le protocole en a été pré-enregistré sur l’issue avant les runs (commentaire `c.6103552152`).
 
 | | `spy` avant | `spy` après | `sixty40` avant | `sixty40` après |
 |---|---|---|---|---|
@@ -137,39 +122,9 @@ Les livres `spy` et `sixty40` se rééquilibrent à la première barre journali�
 | Frais, part du capital initial | 0,002 % | 0,002 % | 0,145 % | 0,150 % |
 | Backtest | `e25c80ee` | `fe88544c` | `64f22cce` | `144f700c` |
 
-En `spy`, le livre ne passe qu'un ordre, l'achat initial : un mois consommé à minuit sans écart à corriger ne laisse aucune trace dans le journal des ordres. Le zéro de cette colonne ne prouve donc pas l'absence du défaut.
+Le témoin SPY ne passe qu’un ordre, l’achat initial : un mois consommé à minuit sans écart à corriger ne laisse aucune trace dans le journal des ordres. Le zéro de cette colonne ne prouve donc pas l’absence du défaut. Pour le 60/40, l’écart de Sharpe QC de 0,005 reste sous le seuil de 0,05 fixé d’avance. Les lignes `spy` et `sixty40` de la mesure du 8 octobre, calculées avec le code d’avant le correctif, ne sont pas réécrites, et le verdict ne change pas.
 
-Le Sharpe affiché par QC bouge au plus de 0,005, sous le seuil de 0,05 fixé d'avance : les lignes `spy` et `sixty40` de la mesure ci-dessus, calculées avec le code d'avant, ne sont pas réécrites, et le verdict ne change pas.
-
-## Chiffres antérieurs à #19759
-
-Les deux sections ci-dessous datent d'avant la mesure ; elles sont conservées pour
-l'historique.
-
-**Lecture corrigée par #19759.**
-- **Chiffres.** Le run `readme` (`base` sur 2018-01-01 → 2025-01-01, 1760 séances) reproduit
-  ceux du registre sur la même fenêtre : Sharpe QC −0,72 (contre −0,729), CAGR 1,87 %
-  (1,88 %), pire baisse 4,4 % (4,3 %), 290 ordres. Le PSR diffère (0 % contre 17,4 %) ; la
-  cause n'a pas été mesurée. Le tableau ci-dessous ne donne pas sa fenêtre ; 21,1 % de profit
-  net à 1,76 % par an correspondent à environ onze ans, soit la fenêtre d'origine 2015-2025.
-- **Sharpe négatif.** Le Sharpe QC retranche un taux sans risque que les 85 % de liquidités
-  ne rapportent pas dans le backtest. À taux sans risque nul, `base` a le Sharpe de
-  RegimeSwitching seul (0,90 contre 0,91) : la variante ne détruisait pas de valeur par ses
-  choix, elle n'était investie qu'à 15 %.
-- **Causes 1 et 2 (sur-concentration sur SectorMomentum, QQQ qui dilue le signal).**
-  SectorMomentum ne tradait pas sous `base` : ces causes ne peuvent pas expliquer le
-  résultat. Sous `intent`, QQQ porte 37 % du résultat des positions fermées.
-- **Cause 3 (beta faible, actifs défensifs).** Le beta de 0,081 tient à l'exposition brute de
-  0,15, pas au choix des actifs.
-- **Cause 4 (RegimeSwitching trop faible pour compter).** C'était l'inverse : RegimeSwitching
-  à 15 % était la seule part investie.
-- **Baseline.** Framework_Composite_MomentumRegime portait le même défaut (#19740) : la
-  comparaison « baseline contre variante » opposait deux versions où SectorMomentum ne
-  tradait pas.
-
-### Complément hors échantillon (arbitrage #20264 → #20310)
-
-Mesure du 2026-10-11 sur la fenêtre OOS disjointe 2025-01-02 → 2026-07-13 (381 dates tradables), exigée par l'arbitrage de [#20264](https://github.com/jsboige/CoursIA/issues/20264) et pré-enregistrée avant les runs (commentaire `c.6109598714`). Mêmes projets cloud que la mesure ci-dessus, fenêtres passées par paramètres `start`/`end`, code inchangé. La fin demandée était le 2026-09-30 : les nœuds de calcul QC utilisés retiennent les 90 derniers jours et l'ont ramenée au 2026-07-13, sans erreur ; avant et après tournent sur les mêmes séances.
+La seconde fenêtre couvre 381 dates du 2 janvier 2025 au 13 juillet 2026, dernière date disponible pour les deux versions malgré la fin demandée au 30 septembre. Ce complément hors échantillon a été exigé par l’arbitrage de #20264 vers #20310 et pré-enregistré avant les runs (commentaire `c.6109598714`). Il a tourné sur les mêmes projets cloud que la mesure du 8 octobre ; les fenêtres sont passées par les paramètres `start` et `end`, le code restant inchangé.
 
 | | `spy` avant | `spy` après | `sixty40` avant | `sixty40` après |
 |---|---|---|---|---|
@@ -180,57 +135,14 @@ Mesure du 2026-10-11 sur la fenêtre OOS disjointe 2025-01-02 → 2026-07-13 (38
 | Pire baisse | −18,7 % | −18,7 % | −10,5 % | −10,5 % |
 | Backtest | `ea1d1429` | `45187727` | `2a90bd34` | `d4981eef` |
 
-Verdict `NO DEGRADATION` : avant et après identiques en `spy` (buy-and-hold canonique de SPY) ; en `sixty40`, pire écart Sharpe −0,002 et un ordre de plus après — le mois ne se consomme plus sur la tranche de dividende. Marges respectées partout.
+Le contrôle du calendrier conclut à `NO DEGRADATION`. Les deux versions restent identiques en `spy`. Sur le 60/40, le pire écart de Sharpe vaut −0,002 et un ordre de plus part après le correctif : le mois ne se consomme plus sur la tranche de dividende. Les marges fixées d’avance sont respectées partout.
 
-### Résultats de backtest
+</details>
 
-| Métrique | Baseline (T60/RS40) | Cette variante (T85/RS15) | Delta |
-|----------|---------------------|---------------------------|-------|
-| Sharpe Ratio | 0.185 | **-0.74** | -0.925 |
-| CAGR | 4.73 % | 1.76 % | -2.97 pp |
-| Max Drawdown | - | 4.4 % | - |
-| Net Profit | - | 21.1 % | - |
-| Beta (vs SPY) | - | 0.081 | - |
-| Total Orders | - | 403 | - |
-| Win Rate | - | 71 % | - |
+<details>
+<summary>Vérifier le passage au constructeur partagé sur les mêmes ordres</summary>
 
-**Verdict : NO BEATS.** Sharpe ratio négatif. Le décalage 85/15 a détruit de la valeur.
-
-### Analyse
-
-La variante sous-performe dramatiquement la baseline. Causes profondes :
-
-1. **Sur-concentration sur SectorMomentum** : à 85 % de poids, SectorMomentum
-   domine les allocations. Quand son signal mensuel s'inverse (fréquent avec des
-   lookbacks courts 0.5/0.2/0.2/0.1), le portefeuille navigue entre les actifs.
-
-2. **L'ajout de QQQ dilue la qualité du signal** : ajouter QQQ à l'univers de
-   SectorMomentum crée une course à 4 où l'actif au meilleur score tourne fréquemment,
-   générant un turnover inutile.
-
-3. **Beta faible (0.081)** : la stratégie passe l'essentiel du temps dans des actifs
-   défensifs (IEF/GLD) malgré des conditions de marché haussier, ce qui suggère que le
-   scoring composite de SectorMomentum, avec un biais court terme, surpondère les
-   replis transitoires.
-
-4. **RegimeSwitching à 15 %** : trop faible pour compter. Le filet de sécurité de
-   commutation de régime qui protège en marché baissier/latéral est effectivement
-   désactivé.
-
-## Fichiers
-
-- main.py - Stratégie (allocation T85/RS15), instrumentée pour la mesure #19759
-- alpha_models.py - Modèles alpha SectorMomentum + RegimeSwitching
-- `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) — `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1, tranche dedup)
-
-## Non-régression du module partagé (#20188)
-
-Depuis #21140, `main.py` importe `MultiStrategyPouchesPCM` de `SharedPCM/pouches_pcm.py` au lieu de la copie locale `portfolio_construction.py`. Deux backtests QC Cloud du 2026-10-26, aux paramètres par défaut et sur la fenêtre 2018-01-01 → 2025-01-01, vérifient que ce changement ne modifie aucun ordre :
-
-- **A** : le code de `main` au commit `54f9b9eec1`, avec le module partagé ;
-- **B** : les mêmes `main.py` et `alpha_models.py`, avec l'ancienne copie `portfolio_construction.py` prise au commit qui précède la migration (`fb3d05db0a^`). L'argument que l'ancienne copie ne connaît pas (`watch_source="SectorMomentum"`) est retiré de l'appel, et deux propriétés de lecture exposent ses compteurs de diagnostic sous les noms que lit `main.py`.
-
-A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève la valeur du portefeuille chaque jour à minuit, période de chauffe comprise (252 séances). En fin de backtest, elle calcule une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées.
+Le 26 octobre 2026, la version A (`54f9b9eec1`, avec le module partagé) et la version B équipée de l’ancienne copie `portfolio_construction.py` (`fb3d05db0a^`) ont tourné aux paramètres par défaut sur 2018–2025. Les compteurs de B ont été exposés sous les mêmes noms, sans l’argument `watch_source="SectorMomentum"` absent de cette copie. L’instrumentation commune ne passe aucun ordre : elle relève la valeur du portefeuille chaque jour à minuit, initialisation de 252 séances comprise, puis calcule une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées.
 
 | | A (module partagé) | B (ancienne copie) |
 |---|---|---|
@@ -241,9 +153,25 @@ A et B portent la même instrumentation, qui ne passe aucun ordre. Elle relève 
 | CAGR | 8,889 % | 8,889 % |
 | Pire baisse | 28,0 % | 28,0 % |
 
-Les empreintes annuelles sont égales : 8 sur 8 pour les ordres, 9 sur 9 pour les valeurs. Les 27 statistiques de QC sont égales, rotation comprise. Les compteurs de diagnostic du modèle de construction sont égaux aussi. La migration ne change donc pas le comportement du projet. Traces hors dépôt : `QC-traces/20188-nr/`.
+Les empreintes annuelles concordent pour les ordres (8 sur 8) et les valeurs à minuit (9 sur 9). Les 27 statistiques QC, rotation comprise, et les compteurs de diagnostic concordent aussi : la migration (#20188) ne change pas le comportement du projet. Les traces `QC-traces/20188-nr/` sont conservées hors dépôt.
 
-## Références
+</details>
 
-- Hands-On AI Trading, Section 06
-- Baseline : Framework_Composite_MomentumRegime
+<details>
+<summary>Interpréter le Sharpe négatif de la première comparaison</summary>
+
+Les chiffres historiques ci-dessous n’indiquent pas leur fenêtre exacte. Un profit net de 21,1 % à 1,76 % par an correspond pourtant à environ onze ans, soit la fenêtre d’origine de 2015 à 2025. Dans les deux versions, la contribution de SectorMomentum manquait : le composite initial portait le même défaut (#19740). Attribuer le résultat à une concentration sur ce modèle ou à la rotation de QQQ supposerait que ses instructions aient été exécutées.
+
+| Métrique | Composite initial (T60/RS40) | Cette variante (T85/RS15) | Delta |
+|----------|---------------------|---------------------------|-------|
+| Sharpe | 0,185 | **−0,74** | −0,925 |
+| CAGR | 4,73 % | 1,76 % | −2,97 points |
+| Pire baisse | - | 4,4 % | - |
+| Profit net | - | 21,1 % | - |
+| Beta (vs SPY) | - | 0.081 | - |
+| Ordres | - | 403 | - |
+| Taux de réussite | - | 71 % | - |
+
+Sur 1 760 séances de 2018 au début de 2025, le run `readme` (`base`) donne un Sharpe QC de −0,72 contre −0,729 dans le registre, une croissance annualisée de 1,87 % contre 1,88 %, un recul de 4,4 % contre 4,3 % et 290 ordres. L’écart de PSR (0 % contre 17,4 %) reste inexpliqué. QC déduit un taux sans risque alors que les 85 % de liquidités ne rapportent rien dans cette simulation. Cette convention explique comment un portefeuille peu exposé peut afficher un Sharpe QC négatif et un Sharpe à taux nul positif (0,90 contre 0,91 pour RegimeSwitching seul) : la variante n’était investie qu’à 15 %. Le beta de 0,081 tient à cette exposition brute, pas au choix des actifs.
+
+</details>

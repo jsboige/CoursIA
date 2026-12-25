@@ -21052,5 +21052,644 @@
         "note": "delta non livre : 23/28 lignes ajoutees deja sur main (0.821), 2 commit(s) d'avance, 3 fichier(s) ; PR #29587 (ancre 3) fermee sans fusion"
       }
     ]
+  },
+  "remesure_l576_avant_suppression_2026-12-25_tranche10": {
+    "_doc": "Preuve chiffree d une lecture L576 du manifeste de branches (issue #14238), faite par scripts/ci/measure_branch_cleanup_l576.py. Champs numeriques : added / deleted = lignes significatives ajoutees / supprimees par la branche contre sa base de merge ; on_main_ratio = part des ajouts deja sur main, compte LIGNE ENTIERE EGALE (indentation ignoree), ou, pour une branche qui ne fait que supprimer, part des suppressions deja faites ; sujets_* = ancre 4b (sujet egal sur main, ou suivi du suffixe de squash (#N)) ; prs = les PR des ancres 2 et 3, une fois par PR, avec leur ancre ; pr_nommee = la PR de l'ancre 4a ; chaque PR porte sa tete (head_sha), sa date de fusion (merged_at), son commit de fusion (merge_commit_sha), sa base et merge_sur_main = preuve que ce commit est ancetre de main -- de quoi re-deriver le jeton de la ligne seule (relire(), scripts/ci) ; ancres_pr_mesurees = les ancres 2, 3 et 4a ont repondu ; note = la preuve versee au manifeste. Fail-CLOSED : arbitration_pending documente un delta mesure non livre, il n autorise aucune suppression. Un jeton superseded ou delivered porte la date implicite de _measured_against : le relire contre le main du jour avant tout geste.",
+    "_measured_at": "2026-12-25",
+    "_measured_against": "7862fc00730111aa953bac98283f5facd04071eb",
+    "_lane": "myia-po-2024:CoursIA",
+    "_organe": "scripts/ci/measure_branch_cleanup_l576.py",
+    "_filtre_note": "aucun changement significatif",
+    "_population": "21 lignes du manifeste au delta vide (note « aucun changement significatif »), re-mesurees contre main 7862fc00730 avant la suppression du 2026-12-25 : 21/21 tete distante = sha du manifeste",
+    "_seuils": {
+      "livre": 0.99,
+      "avec_sujets": 0.5,
+      "ligne": 8,
+      "sujet": 12
+    },
+    "compte": {
+      "arbitration_pending": 21
+    },
+    "branches": [
+      {
+        "branch": "feature/dynamics09-csharp",
+        "sha": "0da7c5d318cfa0636b4c1c6576b5265f4f1b5e5e",
+        "ancetre_de_main": false,
+        "commits_ahead": 9,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 1,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 27683,
+            "state": "closed",
+            "merged_at": "2026-11-22T09:45:13Z",
+            "merge_commit_sha": "76a0812fad3c9a5d3ca32d026b3247cb3a5f0b6a",
+            "head_sha": "b606dcf584b0396f4f34e456a9b340e4b8bb1def",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 9 commit(s) d'avance, 0 fichier(s) ; PR #27683 (ancre 3) fusionnee a une autre tete (b606dcf584)"
+      },
+      {
+        "branch": "fix/1554-twin-collision-rename",
+        "sha": "1e61a418beca3cb009378bde5e69cb380e1387d8",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 3,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 21251,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "d0cc7306e6a91ed751ce3ef3cd0866a43298e08b",
+            "head_sha": "1e61a418beca3cb009378bde5e69cb380e1387d8",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 3 fichier(s) ; PR #21251 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/twin-registry-0018-collision-gt11",
+        "sha": "3a41bd5e67269582b75996d9a4a728bd40163b7c",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 23520,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "fd785dbf8b4b92d97ca4eac5e8cccadc6441273d",
+            "head_sha": "3a41bd5e67269582b75996d9a4a728bd40163b7c",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 1 fichier(s) ; PR #23520 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/twin-index-collision-repair",
+        "sha": "3c2690369fb4cbaf20acd254713f239b4caa38e2",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 5,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 23481,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "461d7b2274fea427aec57601f60276f9179747b6",
+            "head_sha": "3c2690369fb4cbaf20acd254713f239b4caa38e2",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 5 fichier(s) ; PR #23481 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/gametheory-02p2-python-density",
+        "sha": "3fe10ac64c4c7bf9ae942b6bfaf39607ee7a1a2e",
+        "ancetre_de_main": false,
+        "commits_ahead": 10,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 1,
+        "sujets_absents": 6,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 28801,
+            "state": "closed",
+            "merged_at": "2026-11-27T22:36:21Z",
+            "merge_commit_sha": "cfe8046d6461f341eb104667e2d55da50a89fe19",
+            "head_sha": "cafce3fed0c920c6bbea43054da1f5871aa5fa68",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 10 commit(s) d'avance, 0 fichier(s) ; PR #28801 (ancre 3) fusionnee a une autre tete (cafce3fed0)"
+      },
+      {
+        "branch": "fix/19713-twin-0019-dedup",
+        "sha": "49f854f4d6e04029d03a1082e5d1cd9052ecc6a5",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 19746,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "70e731b17d268e1a579d2298de3cf8d3a8c2bc1c",
+            "head_sha": "49f854f4d6e04029d03a1082e5d1cd9052ecc6a5",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 1 fichier(s) ; PR #19746 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/21762-cb00-audit",
+        "sha": "4c0df20e07feb4f039eea8ecc5b1346a86009c53",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24820,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "7971db7c4114c7a3d6ea29aa8b205002e4c01a44",
+            "head_sha": "4c0df20e07feb4f039eea8ecc5b1346a86009c53",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 2 commit(s) d'avance, 0 fichier(s) ; PR #24820 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/gt17b-counteraudit",
+        "sha": "7d923865ae34780288210c43023deabc901b8d41",
+        "ancetre_de_main": false,
+        "commits_ahead": 2,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 24212,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "ceb422bbb0eb5452417152ddcbf4221f458eaba2",
+            "head_sha": "7d923865ae34780288210c43023deabc901b8d41",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 2 commit(s) d'avance, 0 fichier(s) ; PR #24212 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/dynamics-09-iterated-dynamics",
+        "sha": "822a7bbe254a60396814429432bea414fe19d1a5",
+        "ancetre_de_main": false,
+        "commits_ahead": 5,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 1,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 29831,
+            "state": "closed",
+            "merged_at": "2026-12-03T01:18:49Z",
+            "merge_commit_sha": "20b94372515425bd29714d971b06e47e9ab560e6",
+            "head_sha": "fd6cdfc196b8f8c0d826806123397750cc9dd438",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 5 commit(s) d'avance, 0 fichier(s) ; PR #29831 (ancre 3) fusionnee a une autre tete (fd6cdfc196)"
+      },
+      {
+        "branch": "feature/27611-metajeux-answers",
+        "sha": "867fe73839b2647d051935550699650bbea42307",
+        "ancetre_de_main": false,
+        "commits_ahead": 9,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 6,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 27616,
+            "state": "closed",
+            "merged_at": "2026-11-21T23:08:55Z",
+            "merge_commit_sha": "bf6324786b9e465d79785a955f057a468b7a8acb",
+            "head_sha": "96346067197c9a5b931cc95658940f7b0cc10bf8",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 9 commit(s) d'avance, 0 fichier(s) ; PR #27616 (ancre 3) fusionnee a une autre tete (9634606719)"
+      },
+      {
+        "branch": "wt/relay-g1-fournee-16472",
+        "sha": "913b0ef2ffb59265f2c8a39ab6628c4b40e83151",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 20544,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "24c9f630e1470caaae34207ea9ef7ed4ade03240",
+            "head_sha": "913b0ef2ffb59265f2c8a39ab6628c4b40e83151",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 3 commit(s) d'avance, 0 fichier(s) ; PR #20544 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/nav-chain-guard-trigger",
+        "sha": "9a136fbf63d6832cf786d544d742086b70930298",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 20938,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "8bfc0fce08e8e8229d72b80f8b2a995cd572bf02",
+            "head_sha": "9a136fbf63d6832cf786d544d742086b70930298",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 3 commit(s) d'avance, 0 fichier(s) ; PR #20938 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/14442-gt06j-dechronologise",
+        "sha": "b55255922879c57038e70f3f1436896b8bfa9c23",
+        "ancetre_de_main": false,
+        "commits_ahead": 3,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 2,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 22661,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "7d16cf9e8a09c106913a5b662e1388df0679235a",
+            "head_sha": "b55255922879c57038e70f3f1436896b8bfa9c23",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 3 commit(s) d'avance, 0 fichier(s) ; PR #22661 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/twin-attestation-index-dup",
+        "sha": "ba308f5a057b51ba096af98d304f70ebd3e80371",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 26696,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "595e2aeebc0e6fcec1c7360669a79a89960c18fd",
+            "head_sha": "ba308f5a057b51ba096af98d304f70ebd3e80371",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 1 fichier(s) ; PR #26696 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/20228-twin-restamp-metadata-only",
+        "sha": "beef35375256f0657ec50c5dc6d20aeab5fa2006",
+        "ancetre_de_main": false,
+        "commits_ahead": 4,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 22268,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "80d1b009b1f1f9042c3ab10681b0b2d4bab4cb31",
+            "head_sha": "beef35375256f0657ec50c5dc6d20aeab5fa2006",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 4 commit(s) d'avance, 0 fichier(s) ; PR #22268 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/27577-rl20-csharp",
+        "sha": "c9f406e81baf4e1f254e6c571e0278379f48773f",
+        "ancetre_de_main": false,
+        "commits_ahead": 6,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 27880,
+            "state": "closed",
+            "merged_at": "2026-11-23T15:16:50Z",
+            "merge_commit_sha": "b31ab53218c24da69662ba3d0cd893ac016bac13",
+            "head_sha": "25b372356f21acd7c686c6eedf8552cac7535f09",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 6 commit(s) d'avance, 0 fichier(s) ; PR #27880 (ancre 3) fusionnee a une autre tete (25b372356f)"
+      },
+      {
+        "branch": "fix/19707-twin-0019-renumber",
+        "sha": "d0bdc48eeff4b00825ae364332adab0073d0a4ba",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 19720,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "c87b3566fb460d15d2a5936c4cde3ea3351e29a6",
+            "head_sha": "d0bdc48eeff4b00825ae364332adab0073d0a4ba",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 1 fichier(s) ; PR #19720 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "feature/24114-max-tokens-completion",
+        "sha": "d32686362ba5eeb6e2285b745caab9c1e89c966e",
+        "ancetre_de_main": false,
+        "commits_ahead": 6,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 26389,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "ca2536bfaf6e6aab42fc0ca099972927be7063b3",
+            "head_sha": "d32686362ba5eeb6e2285b745caab9c1e89c966e",
+            "base_ref": "main",
+            "merge_sur_main": null
+          },
+          {
+            "ancre": "ancre 3",
+            "numero": 25058,
+            "state": "closed",
+            "merged_at": "2026-11-08T12:43:43Z",
+            "merge_commit_sha": "5817793e45c56a50df9a8c07b88b7d0002278196",
+            "head_sha": "3241dde9fa2e5e1b627b44bc4dd26fa880e576db",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 6 commit(s) d'avance, 0 fichier(s) ; PR #26389 (ancre 3) fermee sans fusion ; PR #25058 (ancre 3) fusionnee a une autre tete (3241dde9fa)"
+      },
+      {
+        "branch": "fix/twin-audit-0047-dup",
+        "sha": "f1675b3530b6460ff73f443d6af10a0a0294a8fd",
+        "ancetre_de_main": false,
+        "commits_ahead": 1,
+        "files_changed": 1,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 1,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 23770,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "04e45c9ab6d5db161dad740fed3f814909e51fbf",
+            "head_sha": "f1675b3530b6460ff73f443d6af10a0a0294a8fd",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 1 commit(s) d'avance, 1 fichier(s) ; PR #23770 (ancre 3) fermee sans fusion"
+      },
+      {
+        "branch": "fix/17636-prose-z3linq2z3",
+        "sha": "fc9e571186e15b8bbbf91416816b686abd512205",
+        "ancetre_de_main": false,
+        "commits_ahead": 5,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 1,
+        "sujets_absents": 0,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 26685,
+            "state": "closed",
+            "merged_at": "2026-11-15T21:12:47Z",
+            "merge_commit_sha": "5f498402b7d0de34b4e8ec63b38fa865dd4df9f3",
+            "head_sha": "b11308ffd786ba95e0617f28b5295d090434d05b",
+            "base_ref": "main",
+            "merge_sur_main": true
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 5 commit(s) d'avance, 0 fichier(s) ; PR #26685 (ancre 3) fusionnee a une autre tete (b11308ffd7) ; sujets des commits sur main mais contenu divergent (ancre 4b)"
+      },
+      {
+        "branch": "claude/luna-four-24995-stack",
+        "sha": "fcf553f8fbf65cbf2efb30e5424c29d6571d6005",
+        "ancetre_de_main": false,
+        "commits_ahead": 4,
+        "files_changed": 0,
+        "added": 0,
+        "deleted": 0,
+        "on_main_ratio": null,
+        "sujets_presents": 0,
+        "sujets_absents": 3,
+        "sur_remote": true,
+        "prs": [
+          {
+            "ancre": "ancre 3",
+            "numero": 25294,
+            "state": "closed",
+            "merged_at": null,
+            "merge_commit_sha": "6be9720b79bceaceb2071473a9e77f2db25cb99b",
+            "head_sha": "fcf553f8fbf65cbf2efb30e5424c29d6571d6005",
+            "base_ref": "main",
+            "merge_sur_main": null
+          }
+        ],
+        "pr_nommee": null,
+        "ancres_pr_mesurees": true,
+        "verdict": "arbitration_pending",
+        "note": "delta non livre : aucun changement significatif (0 ligne(s) triviale(s)), 4 commit(s) d'avance, 0 fichier(s) ; PR #25294 (ancre 3) fermee sans fusion"
+      }
+    ]
   }
 }

@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 3a0367a9786e2c3926a428d673103f47eb72ba34
+csharp_sha: 1517b44b20b10b3aca346af73d93716c72336f33
+content_python_sha: f1494556b4780ab870b3230d4012d97c15e8c7a90eccb2f326ebbc7e03c02d3e
+content_csharp_sha: 22b685c8734cc8691fe3b08b551df561c67e836ca3e2696d73bbfdf363d4a230
+rust_sha: feb129644c7fad27b89f220ca1b9188d23474ea7
+content_rust_sha: 74f09a887472ab4f1da969f679619c9b1bc7d50a7dc5c87d16db2899437a9088
+reason: 'Carnet Rust seul : en cellule 22, un chemin de dépôt inexistant (docs/1000.yaml,
+  fichier de Mathlib) devient un lien https vers Mathlib. Markdown seul (diff d''une
+  ligne), code et sorties inchangés ; côtés Python et C# inchangés.'
+audit_kind: measured

@@ -21,7 +21,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1])
 )
 
-import twin_rebaseline as mod  # noqa: E402
+from jumeaux import twin_rebaseline as mod  # noqa: E402
 from check_twin_parity import _content_sha  # noqa: E402
 
 PY = "MyIA.AI.Notebooks/Serie/A-01-Python.ipynb"

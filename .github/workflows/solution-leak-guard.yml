@@ -133,7 +133,7 @@ jobs:
             echo "Detector candidates, not auto-verdicts: verify by CONTENT"
             echo "(cf exercise-example-labeling.md) — a guided example is legitimate._"
             echo ""
-            python scripts/notebook_tools/solution_leak_delta.py "${{ runner.temp }}/solution-base.json" "${{ runner.temp }}/solution-head.json"
+            python scripts/notebook_tools/curriculum/solution_leak_delta.py "${{ runner.temp }}/solution-base.json" "${{ runner.temp }}/solution-head.json"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # workflow_dispatch (no base ref): single scan, full markdown report to summary.

@@ -68,7 +68,12 @@ fi
 PROPS_FILE="$SUBMODULE_DIR/solutions/Directory.Packages.props"
 read_pin() {  # <PackageId> -> version epinglee (vide si absente)
     [[ -f "$PROPS_FILE" ]] || return 0
-    sed -n "s/.*PackageVersion Include=\"$1\" Version=\"\([0-9][0-9.]*\)\".*/\1/p" "$PROPS_FILE" | head -1
+    # Un element XML peut s'ecrire sur plusieurs lignes : les recoller avant de
+    # les isoler, sans quoi un `Version=` a la ligne suivante n'est pas vu.
+    tr '\r\n\t' '   ' < "$PROPS_FILE" \
+        | grep -o '<PackageVersion [^>]*>' \
+        | grep -E "Include *= *\"$1\"" \
+        | sed -n 's/.* Version *= *"\([0-9][0-9.]*\)".*/\1/p' | head -1 || true
 }
 read_csproj_version() {  # <PackageId> -> version du PackageReference (repli)
     sed -n "s/.*Include=\"$1\" Version=\"\([0-9][0-9.]*\)\".*/\1/p" "$CSPROJ" | head -1
@@ -152,7 +157,38 @@ PY
     mv "$WHEEL_DIR/$NATIVE_LIB" "$1"
 }
 
+# --- commit attendu du sous-module -----------------------------------------------------
+# Celui que le depot parent enregistre dans son index, donc celui que restaure
+# `git submodule update`. Indeterminable hors d'un sous-module git.
+EXPECTED_COMMIT=""
+ACTUAL_COMMIT=""
+SUB_PATH=""
+SUPER_DIR="$(git -C "$SUBMODULE_DIR" rev-parse --show-superproject-working-tree 2>/dev/null || true)"
+if [[ -n "$SUPER_DIR" ]]; then
+    SUB_PATH="$(git -C "$SUBMODULE_DIR" rev-parse --show-toplevel)"
+    SUB_PATH="${SUB_PATH#"$SUPER_DIR"/}"
+    EXPECTED_COMMIT="$(git -C "$SUPER_DIR" ls-files -s -- "$SUB_PATH" | awk '$1 == "160000" {print $2}')"
+    ACTUAL_COMMIT="$(git -C "$SUBMODULE_DIR" rev-parse HEAD)"
+fi
+commit_differs() { [[ -n "$EXPECTED_COMMIT" && "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; }
+
+# Version demandee a la bibliotheque elle-meme (Linux et macOS : le binaire vient
+# d'une wheel, il n'y a pas de fichier du cache NuGet auquel le comparer).
+NATIVE_VERSION_PY='
+import ctypes, sys
+parts = [ctypes.c_uint() for _ in range(4)]
+ctypes.CDLL(sys.argv[1]).Z3_get_version(*map(ctypes.byref, parts))
+print(".".join(str(p.value) for p in parts[:3]))
+'
+
 if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
+    # Reconstruire depuis un autre commit ne reparerait rien : on refuse.
+    if commit_differs; then
+        echo "ERROR: le sous-module est au commit $ACTUAL_COMMIT, le depot attend $EXPECTED_COMMIT."
+        echo "  Lancer : git -C \"$SUPER_DIR\" submodule update --init -- \"$SUB_PATH\""
+        echo "  ou Z3_FORCE=1 pour construire depuis le commit present."
+        exit 1
+    fi
     missing=()
     for d in "${managed_dlls[@]}"; do
         [[ -s "$DEPLOY_DIR/$d" ]] || missing+=("$d")
@@ -167,6 +203,8 @@ if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
         # controle de presence sans etre repare. Les dependances livrees sont
         # donc comparees aux pins ; au premier ecart, l'arbre est reconstruit.
         drift=()
+        unverified=()
+        [[ -n "$EXPECTED_COMMIT" ]] || unverified+=("commit du sous-module (aucun depot parent)")
         check_pinned() {  # <nom DLL managee> <paquet> <version pinnee>
             local deployed="$DEPLOY_DIR/$1"
             local pinned="$NUGET_ROOT/$2/$3/lib/netstandard2.0/$1"
@@ -175,19 +213,54 @@ if [[ -d "$DEPLOY_DIR" && "$FORCE" != "1" ]]; then
                 # etre verifiee ici. On ne reconstruit pas sur une hypothese,
                 # on le dit.
                 echo "WARNING: $2 $3 absent du cache NuGet ($pinned) : version livree non verifiee."
+                unverified+=("$1")
                 return
             fi
             cmp -s "$deployed" "$pinned" || drift+=("$1: livree != $2 $3")
         }
         check_pinned "Microsoft.Z3.dll" "microsoft.z3" "$Z3_VERSION"
         check_pinned "ExpressionUtils.dll" "miaplaza.expressionutils" "$EXPR_UTILS_VERSION"
+        native_stale=""
+        if [[ "$NATIVE_LIB" == "libz3.dll" ]]; then
+            # Windows : .deploy/ porte le binaire du paquet NuGet, a l'octet pres.
+            found=0
+            match=0
+            for packaged in "$NUGET_ROOT/microsoft.z3/$Z3_VERSION"/runtimes/win-*/native/libz3.dll; do
+                [[ -f "$packaged" ]] || continue
+                found=1
+                if cmp -s "$DEPLOY_DIR/libz3.dll" "$packaged"; then match=1; fi
+            done
+            if [[ $found -eq 0 ]]; then
+                echo "WARNING: libz3.dll de Microsoft.Z3 $Z3_VERSION absente du cache NuGet : version livree non verifiee."
+                unverified+=("libz3.dll")
+            elif [[ $match -eq 0 ]]; then
+                drift+=("libz3.dll: livree != microsoft.z3 $Z3_VERSION")
+            fi
+        elif [[ -s "$DEPLOY_DIR/$NATIVE_LIB" ]]; then
+            if command -v python3 >/dev/null 2>&1; then
+                native_version="$(python3 -c "$NATIVE_VERSION_PY" "$DEPLOY_DIR/$NATIVE_LIB" 2>/dev/null || true)"
+                [[ "$native_version" == "$Z3_VERSION" ]] || native_stale="${native_version:-illisible}"
+            else
+                echo "WARNING: python3 absent : version de $NATIVE_LIB non verifiee."
+                unverified+=("$NATIVE_LIB")
+            fi
+        fi
         if [[ ${#drift[@]} -eq 0 ]]; then
             if [[ ! -s "$DEPLOY_DIR/$NATIVE_LIB" ]]; then
                 fetch_native "$DEPLOY_DIR/$NATIVE_LIB"
                 echo "$NATIVE_LIB added to .deploy/ (nothing else was missing)."
                 exit 0
             fi
-            echo ".deploy/ already complete (versions conformes aux pins). Set Z3_FORCE=1 to rebuild."
+            if [[ -n "$native_stale" ]]; then
+                echo "$NATIVE_LIB is stale (version $native_stale, pinned $Z3_VERSION): replacing it."
+                fetch_native "$DEPLOY_DIR/$NATIVE_LIB"
+                exit 0
+            fi
+            if [[ ${#unverified[@]} -eq 0 ]]; then
+                echo ".deploy/ already complete (versions conformes aux pins, sous-module au commit attendu). Set Z3_FORCE=1 to rebuild."
+            else
+                echo ".deploy/ already complete, verification incomplete. Non verifie : $(IFS=';'; echo "${unverified[*]}"). Set Z3_FORCE=1 to rebuild."
+            fi
             exit 0
         fi
         echo ".deploy/ is present but stale: ${drift[*]}"
@@ -231,6 +304,9 @@ if [[ -f "$Z3_INSTALLER" && ! -f "$Z3_PACKAGE" && ! -f "$Z3_MANAGED" ]]; then
 fi
 
 # --- build the wrapper csproj ----------------------------------------------------------
+if commit_differs; then
+    echo "WARNING: construction depuis le commit $ACTUAL_COMMIT, le depot attend $EXPECTED_COMMIT."
+fi
 echo "Building Z3.Linq wrapper ($CONFIGURATION)..."
 if ! dotnet build "$CSPROJ" -c "$CONFIGURATION" --nologo; then
     echo "ERROR: dotnet build failed."

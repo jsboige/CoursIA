@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Correction canonique des accents francais (#26364, tranche T7) — couche PURE.
 
-`scripts/notebook_tools/restore_accents_canonical.py` (l'organe) lit et ecrit
+`scripts/notebook_tools/prose/restore_accents_canonical.py` (l'organe) lit et ecrit
 les fichiers, parcourt carnets et decks, produit le rapport et les codes de
 sortie. Ce module ne lit AUCUN fichier, n'ecrit RIEN, ne parle a AUCUN reseau,
 ne lit AUCUNE horloge, ne journalise rien et ne rend AUCUN code de sortie : il

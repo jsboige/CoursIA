@@ -66,11 +66,11 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
 Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#, lus firsthand. Les sections et stubs d’exercices (`TODO`) appuient le classement `open_subject`. Les index de cellules cités sont ceux du notebook à cette date ; les cellules d’exercice peuvent contenir des sorties de contrôles, qui ne sont pas prises pour des solutions.
 
 ```yaml
-- notebook_path: NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb
+- notebook_path: NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb
   role: open_subject
   justification: "Sections 9, exercices 1-3 : lemmes, sujets elliptiques et recherche morphosyntaxique ; stubs aux cellules 39, 41, 43."
 
-- notebook_path: NLP/02_NGrammes_Modeles_De_Langue.ipynb
+- notebook_path: NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité jusqu’à n=4 ; stubs aux cellules 18, 28, 38."
 
@@ -78,7 +78,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : décodage marginal, balayage d’hyperparamètres et feature gazetteer ; stubs aux cellules 45, 47, 49."
 
-- notebook_path: NLP/04_PCFG_CYK_Parsing.ipynb
+- notebook_path: NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : lissage des règles, comptage des dérivations et renforcement de la lecture nominale ; stubs aux cellules 26, 39, 44."
 
@@ -110,11 +110,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : mini-lots, banc déséquilibré et bigrammes avec régularisation ; stubs aux cellules 14, 19, 24."
 
-- notebook_path: NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb
+- notebook_path: NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité ; stubs aux cellules 18, 28, 38."
 
-- notebook_path: NLP/04_PCFG_CYK_Parsing-CSharp.ipynb
+- notebook_path: NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : lissage add-one, comptage des dérivations et extension du treebank ; stubs aux cellules 26, 40, 45."
 
