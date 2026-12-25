@@ -1,139 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-24T17:57:45.360663Z",
-   "runners": {
-    "myia-ai-01-wsl-8": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
-       "duration_minutes": 19.72,
-       "pool_median_minutes": 5.62,
-       "ratio": 3.51,
-       "conclusion": "success",
-       "run_id": 51630034441,
-       "job_id": 159587403335,
-       "started_at": "2026-12-24T17:02:09Z",
-       "completed_at": "2026-12-24T17:21:52Z"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-9": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
-       "duration_minutes": 18.62,
-       "pool_median_minutes": 5.62,
-       "ratio": 3.31,
-       "conclusion": "success",
-       "run_id": 51630514279,
-       "job_id": 159588370321,
-       "started_at": "2026-12-24T17:04:20Z",
-       "completed_at": "2026-12-24T17:22:57Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001284430": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.7,
-       "pool_median_minutes": 0.5,
-       "ratio": 3.4,
-       "conclusion": "success",
-       "run_id": 51631570633,
-       "job_id": 159591906159,
-       "started_at": "2026-12-24T17:09:59Z",
-       "completed_at": "2026-12-24T17:11:41Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001284483": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.6,
-       "pool_median_minutes": 0.5,
-       "ratio": 3.2,
-       "conclusion": "success",
-       "run_id": 51635444600,
-       "job_id": 159604866124,
-       "started_at": "2026-12-24T17:34:06Z",
-       "completed_at": "2026-12-24T17:35:42Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001284519": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 2.28,
-       "pool_median_minutes": 0.5,
-       "ratio": 4.57,
-       "conclusion": "success",
-       "run_id": 51636013000,
-       "job_id": 159606764416,
-       "started_at": "2026-12-24T17:39:44Z",
-       "completed_at": "2026-12-24T17:42:01Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001284529": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.65,
-       "pool_median_minutes": 0.5,
-       "ratio": 3.3,
-       "conclusion": "success",
-       "run_id": 51636379999,
-       "job_id": 159609063103,
-       "started_at": "2026-12-24T17:42:35Z",
-       "completed_at": "2026-12-24T17:44:14Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001284554": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 2.37,
-       "pool_median_minutes": 0.5,
-       "ratio": 4.73,
-       "conclusion": "success",
-       "run_id": 51636826528,
-       "job_id": 159610205324,
-       "started_at": "2026-12-24T17:45:40Z",
-       "completed_at": "2026-12-24T17:48:02Z"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-7": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.65,
-       "pool_median_minutes": 0.5,
-       "ratio": 3.3,
-       "conclusion": "success",
-       "run_id": 51637917734,
-       "job_id": 159613111443,
-       "started_at": "2026-12-24T17:49:56Z",
-       "completed_at": "2026-12-24T17:51:35Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-24T23:45:56.896011Z",
    "runners": {}
   },
@@ -286,6 +153,43 @@
        "job_id": 160189683640,
        "started_at": "2026-12-25T16:34:42Z",
        "completed_at": "2026-12-25T16:36:30Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-25T22:10:33.190096Z",
+   "runners": {
+    "myia-po-2023-linux-docker-3": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 3.47,
+       "pool_median_minutes": 0.98,
+       "ratio": 3.53,
+       "conclusion": "success",
+       "run_id": 51851335420,
+       "job_id": 160305327372,
+       "started_at": "2026-12-25T21:37:31Z",
+       "completed_at": "2026-12-25T21:40:59Z"
+      }
+     ]
+    },
+    "myia-po-2023-linux-docker-1": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 3.35,
+       "pool_median_minutes": 0.98,
+       "ratio": 3.41,
+       "conclusion": "success",
+       "run_id": 51852896299,
+       "job_id": 160311865159,
+       "started_at": "2026-12-25T21:56:39Z",
+       "completed_at": "2026-12-25T22:00:00Z"
       }
      ]
     }
