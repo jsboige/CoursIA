@@ -11,8 +11,9 @@ Plan de #30417 (section 5), points 4 et 5 :
   ou par aucune ;
 - point 5 : **limites declarees** (corpus de 186 grilles, noyau borne, pas de
   LLM mutateur, ce que le budget ``k`` ne dit pas) et etat de la confrontation
-  au moteur ILP de SL-06. Cette confrontation n'est pas tentee : ses moteurs
-  exigent des paquets et des executeurs hors bibliotheque standard (voir
+  au moteur ILP de SL-06. Cette confrontation est **faite** : Aleph 5 tourne
+  sur SWI-Prolog, sur les memes grilles, avec le vocabulaire d'atomes du
+  noyau ; la mesure est portee par ``recipe_ilp`` (voir
   ``ILP_CONFRONTATION``).
 
 Ce que ce module ne refait pas
@@ -25,14 +26,15 @@ Ce que ce module ne refait pas
   reste l'organe de la serie pour cette courbe descriptive et n'est pas
   duplique ici.
 - ``recipe_evolution.compare`` compare deja les deux recherches a **un** budget
-  egal sur le corpus complet : c'est la mesure publiee de la tranche 3
-  (plancher 14/186 a 400 evals, evolution 49/186 a 69 evals, ecart +35, graine
-  42, fitness sur 8 grilles par recette). Il rend deux comptes et un ecart. Ce
-  module ne le remplace pas : il trace la courbe **contre k** en plusieurs
-  points pour les deux recherches, mesure le desaccord ensemble par ensemble
-  et grille par grille, et declare les limites. La cible publiee est reposee
-  telle quelle dans ``PUBLISHED_TARGET`` pour que la reproductibilite se lise
-  dans le resultat.
+  egal sur le corpus complet : c'est la mesure annoncee de la tranche 3
+  (plancher 14/186 a 400 evals, evolution 51/186 a 104 evals, ecart +37,
+  graine 42, fitness sur 8 grilles par recette), rejouee sur la tete courante
+  -- la mesure de #32206 (49/186 a 69 evals) datait d'avant la canonicalisation
+  #32473. Il rend deux comptes et un ecart. Ce module ne le remplace pas : il
+  trace la courbe **contre k** en plusieurs points pour les deux recherches,
+  mesure le desaccord ensemble par ensemble et grille par grille, et declare
+  les limites. La mesure annoncee est reposee telle quelle dans
+  ``PUBLISHED_TARGET`` pour que la reproductibilite se lise dans le resultat.
 
 Composition d'organes (regle organ-first)
 ----------------------------------------
@@ -74,6 +76,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
         sys.path.insert(0, _p)
 
 import recipe_evolution as rev  # noqa: E402
+import recipe_ilp as ril  # noqa: E402
 import recipe_kernel as rk  # noqa: E402
 import recipe_search as rs  # noqa: E402
 
@@ -124,24 +127,39 @@ DEFAULT_MIGRATION_PERIOD = 5
 DEFAULT_SCREEN_MAX_STEPS = 60
 DEFAULT_COVERAGE_MAX_STEPS = 200
 
-#: Valeurs publiees de la tranche 3, telles quelles : reference de lecture, ni
-#: un test ni une entree du calcul. Rejouee sur la tete courante, la courbe
-#: retrouve le plancher 14/186 a 400 evals ; le point evolution de la graine 42
-#: est deplace par la canonicalisation #32473 (e24e56a856, 16/12 22:20:01
-#: +0100), posterieure a #32206 (c3759e1645, 16/12 21:03:11 +0100), qui a
-#: change recipe_search et ses tables de genes
-#: (cf. rapport de la lane : 51/186 a 104 evals au lieu de 49/186 a 69).
+#: Mesure annoncee de la tranche 3 : **rejouee sur la tete courante**. Celle
+#: de #32206 (commentaire [DELIVERED] du 2026-12-15 : evolution 49/186 a
+#: 69 evals, ecart +35) datait d'avant la canonicalisation #32473
+#: (e24e56a856, 16/12 22:20:01 +0100), posterieure a #32206
+#: (c3759e1645, 16/12 21:03:11 +0100), qui a change ``recipe_search`` et ses
+#: tables de genes : le point d'evolution de la graine 42 s'est deplace, le
+#: plancher n'a pas bouge. Mesure du 2026-12-25 (python 3.11) sur les modules
+#: ``recipe_*`` de la base ``f20c72279e487`` d'``origin/main`` :
+#: ``recipe_evolution.compare`` a budget 400, puis les deux courbes au point
+#: k = 400, qui rendent les memes comptes. L'ancienne valeur reste lisible
+#: dans ``superseded`` ; c'est une provenance, pas une entree du calcul.
 PUBLISHED_TARGET: dict[str, object] = {
-    "source": "#32206 (tranche 3 de #30417), commentaire [DELIVERED] du 2026-12-15",
+    "source": (
+        "#32206 (tranche 3 de #30417) ; mesure rejouee sur la tete courante "
+        "le 2026-12-25 (modules recipe_* de f20c72279e487), a la demande du "
+        "commentaire coordinateur du 2026-12-24 09:06Z sur #30417"),
     "seed": DEFAULT_SEED,
     "fitness_grids_per_recipe": PUBLISHED_FITNESS_GRIDS,
     "budget": PUBLISHED_BUDGET,
     "grids": 186,
     "reference_evaluations": 400,
     "reference_solved": 14,
-    "evolution_evaluations": 69,
-    "evolution_solved": 49,
-    "gap": 35,
+    "evolution_evaluations": 104,
+    "evolution_solved": 51,
+    "gap": 37,
+    "superseded": {
+        "source": "#32206, commentaire [DELIVERED] du 2026-12-15",
+        "reference_evaluations": 400,
+        "reference_solved": 14,
+        "evolution_evaluations": 69,
+        "evolution_solved": 49,
+        "gap": 35,
+    },
 }
 
 #: Limites declarees du dispositif (plan de #30417, section 5, point 5).
@@ -182,33 +200,30 @@ LIMITS: dict[str, str] = {
         "echantillon n'est pas etablie par ces courbes."
     ),
     "ilp": (
-        "Confrontation au moteur ILP de SL-06 NON FAITE : ses moteurs exigent "
-        "janus_swi (SWI-Prolog), clingo, popper, lernd et tensorflow, qui ne "
-        "sont pas des dependances de cette serie et ne font partie d'aucune "
-        "bibliotheque standard. Aucun resultat n'est publie sur cette "
-        "confrontation."
+        "Confrontation au moteur ILP FAITE (Aleph 5 via SWI-Prolog, pack "
+        "aleph) : sur les huit memes grilles de fitness et avec le vocabulaire "
+        "d'atomes du noyau, le moteur induit trois des quatre regles visees a "
+        "l'identique (meme cle canonique) et la quatrieme plus etroite (borne "
+        "SPOTS[2,3] au lieu de [2,9], ecart que les donnees d'entrainement ne "
+        "permettent pas de trancher) ; la regle naked_pair reste hors "
+        "perimetre, son liant XS n'etant pas un atome. Ce que cette "
+        "confrontation ne dit pas : les deux compteurs de cout (clauses "
+        "candidates construites par Aleph, recettes canoniques engendrees par "
+        "l'enumeration) ne sont pas la meme unite, et le vocabulaire offert au "
+        "moteur est restreint aux atomes du noyau -- ce n'est pas une "
+        "decouverte libre."
     ),
 }
 
 #: Etat declare de la confrontation a la voie symbolique concurrente (SL-06).
-ILP_CONFRONTATION: dict[str, object] = {
-    "status": "not_run",
-    "engine": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb",
-    "required": ["janus_swi (SWI-Prolog)", "clingo", "popper", "lernd + tensorflow"],
-    "evidence": (
-        "imports lus dans les cellules de code de SL-06 (janus_swi, clingo, "
-        "popper, lernd, tensorflow) ; aucun de ces cinq paquets n'est declare "
-        "dans Sudoku/requirements.txt"
-    ),
-    "reason": (
-        "pas d'executeur Prolog ni de paquet ILP dans les dependances de la "
-        "serie ; la confrontation n'est pas tentee"
-    ),
-    "consequence": (
-        "courbes, desaccord mesure et limites declarees sont livres ; la "
-        "confrontation ILP reste due"
-    ),
-}
+#:
+#: La confrontation est **faite** : Aleph 5 tourne sur SWI-Prolog, sur les
+#: memes huit grilles de fitness, avec le vocabulaire d'atomes du noyau
+#: executable. La mesure, son protocole et ses limites sont dans
+#: ``recipe_ilp.PUBLISHED_MEASUREMENT``, qui en est le seul proprietaire ;
+#: ce module ne fait que la surfacer. Le rejeu est la ligne de commande
+#: ``python scripts/recipe_ilp.py --grids 8 --markdown``.
+ILP_CONFRONTATION: dict[str, object] = dict(ril.PUBLISHED_MEASUREMENT)
 
 
 # --------------------------------------------------------------------------- #
@@ -703,15 +718,22 @@ def render_markdown(result: Mapping[str, object]) -> str:
         lines.append(f"- **{name}** : {statement}")
     ilp = result["ilp_confrontation"]
     assert isinstance(ilp, dict)
+    target = result["published_target"]
+    assert isinstance(target, dict)
     lines += [
         "",
         "## Confrontation ILP (SL-06)",
         "",
-        f"Statut : {ilp['status']} -- {ilp['reason']}",
+        f"Statut : {ilp['status']}",
         "",
-        "## Cible publiee (tranche 3, #32206)",
+        ril.render_markdown(ilp),
         "",
-        "plancher 14/186 a 400 evals ; evolution 49/186 a 69 evals ; ecart +35.",
+        "## Mesure annoncee (tranche 3, #32206, rejouee sur la tete courante)",
+        "",
+        f"plancher {target['reference_solved']}/{target['grids']} a "
+        f"{target['reference_evaluations']} evals ; evolution "
+        f"{target['evolution_solved']}/{target['grids']} a "
+        f"{target['evolution_evaluations']} evals ; ecart {int(target['gap']):+d}.",
         "",
     ]
     return "\n".join(lines)
