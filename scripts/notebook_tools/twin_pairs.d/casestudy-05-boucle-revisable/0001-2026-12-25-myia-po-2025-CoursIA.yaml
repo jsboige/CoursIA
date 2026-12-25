@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 18c45474d71245629d26999416a1038917d481fa
+csharp_sha: 67b747ba917404be1af014e060d7bf9b901e00a4
+content_python_sha: da35fb66a97dc148dbff81a7a5bde32333070854c5b09884329afde5f9d2764c
+content_csharp_sha: 7075a8b86a1b68d48e49fc512ae4951d622866525bf159f8c6f8332886412e70
+reason: 'Paire neuve (#31071) : lecture des deux carnets cellule par cellule. Memes
+  cellules, memes entrees, memes valeurs ; le C# les confronte par assertions a la
+  sortie commitee du Python.'
+audit_kind: manual
