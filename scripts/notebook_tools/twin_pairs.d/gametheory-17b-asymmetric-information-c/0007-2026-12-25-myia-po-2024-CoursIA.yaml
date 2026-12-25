@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA
+python_sha: 605e7dd555bec63760067eba8e531c37ed593632
+csharp_sha: 489d17ae7e0532257282d8df76981b3519d05ba6
+content_python_sha: b4b82dd17d321d44d58929654cad5269de8fd20d2645add364da78b30d099733
+content_csharp_sha: 67d6adc0979d9ea8006812446cd4e768e345045b623589d54b7e322ade1bc420
+rust_sha: ba12e9ef334275a3f6bb56d9a9110810ee75631e
+content_rust_sha: f49978c7ff6ee4136020525781b88a4e7b1e2fd0103bfa0b219365af914d5720
+reason: 'Renommage GameTheory-17-MultiAgent-RL -> MultiAgentRL (#33166) : libelles
+  de liens mis a jour dans les carnets (markdown seul, aucune cellule de code, sortie
+  ni execution_count touchee), plus merge de main (#34407). Attestation refaite apres
+  le commit de contenu (cf #8957).'
+audit_kind: manual

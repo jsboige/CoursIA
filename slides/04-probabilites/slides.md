@@ -2099,14 +2099,15 @@ class: fig
 <TeachingStep placement="end" size="md">
 
 - **Problèmes de décision séquentiels** : l’utilité dépend d’une séquence de décisions ; la planification en est un cas particulier.
-- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions markoviennes $P(s' \mid s, a)$, récompense $R(s)$.
-- **Grille 4 × 3** (en haut) : états terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs ; l’action voulue réussit avec la probabilité $0{,}8$, et dévie à angle droit avec $0{,}1$ de chaque côté.
-- **Solution** : une politique $\pi(s)$ ; la politique optimale $\pi^*$ maximise l’utilité espérée. En bas : $\pi^*$ pour $-0{,}4278 < R(s) < -0{,}0850$.
+- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions $P(s' \mid s, a)$, récompense $R(s)$.
+- **Grille 4 × 3** : terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs. L’action voulue réussit à $0{,}8$ et dévie à angle droit à $0{,}1$ de chaque côté.
+- **Solution** : une politique $\pi(s)$ ; l’optimale $\pi^*$ maximise l’utilité espérée.
+- **En bas**, à $-0{,}04$ par pas, l’agent en $(3, 1)$ rebrousse chemin pour ne pas longer le $-1$ ; si le pas coûte plus cher, il coupe au plus court.
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_094.png" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
-<img src="./images/img_095.png" alt="Politique optimale sur la grille pour -0,4278 < R(s) < -0,0850" />
+<img src="./images/fig_grille_43_modele.svg" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
+<img src="./images/fig_politiques_grille_43_cout.svg" alt="Politiques optimales sur la grille pour R(s) = -0,04 et pour -0,4526 < R(s) < -0,0850 ; les cases (2,1) et (3,1) changent d’action" />
 </div>
 </template>
 

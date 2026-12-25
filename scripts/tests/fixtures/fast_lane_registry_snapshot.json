@@ -4778,11 +4778,11 @@
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
     "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/tranche61.yaml"

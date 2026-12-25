@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: 32ba83109393892861a62ed347da5af7cd8c5ded
+csharp_sha: f8937dff8b628077aa6072edb9f945236dcf08b5
+content_python_sha: e59a48c8cbf29032e1172b42c46df3842cd31a3e30f88e9e9c605d2946c6531c
+content_csharp_sha: 415a82d53b6baa19e21bcc2cc7ad508ba4776c4794e04cd389f47ac9f602e7a1
+rust_sha: 90ad2cc2ee4eb9321948ded8de37a8171d89af8d
+content_rust_sha: a5c379c20e38abdfe39261753397d2fe8190c13841b1612d7206469800decaea
+reason: 'PR #34509 (#33472 lot 2) : phrases de transition entre titres adjacents et
+  numerotation continue des exercices dans les trois editions ; cote Rust, commentaires
+  de code des cellules 9, 44, 56, 60 et 64 alignes sur les titres. Aucun calcul modifie
+  : les textes des sorties sont les memes, le mecanisme et le bridge_verdict sont
+  inchanges.'
+audit_kind: manual

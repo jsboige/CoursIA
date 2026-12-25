@@ -26,9 +26,9 @@
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
-        "NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
-        "NLP/02_NGrammes_Modeles_De_Langue.ipynb",
-        "Probas/PyMC/PyMC-01-Setup-Python.ipynb",
+        "NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
+        "NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
+        "Probas/PyMC/PyMC-01-Setup.ipynb",
         "ML/ML.Net/ML-01-Introduction-CSharp.ipynb"
       ]
     },
