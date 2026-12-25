@@ -1,6 +1,6 @@
 # Commande `continue` — détail : raisons, mandats et mesures
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Détail de [`.claude/commands/continue.md`](../../.claude/commands/continue.md), le prompt du cron worker de toutes les lanes `po-*` (harness-hygiene, tier 2).
 
