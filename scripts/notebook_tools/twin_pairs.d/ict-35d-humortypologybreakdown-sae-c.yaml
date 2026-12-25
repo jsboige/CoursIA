@@ -32,7 +32,7 @@
       Portage C# de ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb (lane
       myia-po-2024:CoursIA, issue #30835, parent #14035). Execution reelle sur
       kernel .net-csharp : 31 cellules dont 13 cellules de code, compteurs 1..13
-      contigus, 0 erreur, Papermill en place (176 s). Le jumeau rejoue la
+      contigus, 0 erreur, Papermill en place (169 s). Le jumeau rejoue la
       chaine complete de la source : corpus + paires (120 instances, 30 paires,
       13 pun / 12 topical / 5 sociale), lecture des 6 traces, les 18 jambes de
       la mesure pre-registree, l'IC bootstrap et le d de Cohen sur les lignes
@@ -64,16 +64,21 @@
       accordee : les 9 + 36 + 162 + 63 + 72 + 24 valeurs portees par assertion
       sont EGALES bit a bit a la sortie Python commitee.
     - >-
-      Defaut de la source (#34745) -- les dix-huit jambes de la mesure
-      pre-registree indexent les prompts par POSITION (prompts ("humour", i)
-      pour i < n = len(subset)) : elles mesurent les n premiers prompts de la
-      trace, donc des prefixes de tailles 13, 12 et 5, et non les paires de
-      leur type. Le jumeau reproduit ce comportement a l'identique (c'est le
-      contrat de parite) et l'affiche la ou il se voit ; les lectures 4 et 5
-      (IC bootstrap, controle familial) selectionnent, elles, les lignes du
-      type. Le verdict final AUCUNE_FEATURE_STABLE tient dans les deux
-      lectures (mesure consignee dans l'issue #34745) : ce carnet ne corrige
-      pas la source, il la mesure avant/apres.
+      Source corrigee (#34745) -- la version initiale de la source indexait
+      les prompts par POSITION (prompts ("humour", i) pour i < n =
+      len(subset)) : les dix-huit jambes de la mesure pre-registree
+      mesuraient les n premiers prompts de la trace, donc des prefixes de
+      tailles 13, 12 et 5, et non les paires de leur type. Le defaut a ete
+      trouve en ecrivant ce port, fonction par fonction. Il est corrige dans
+      l'organe (ict/humor_pairs.py, argument positions=, correctif ecrit par
+      la lane myia-po-2028:claudish) : la mesure recoit le rang de chaque
+      paire dans la trace, et refuse un sous-ensemble de paires qui ne le
+      donne pas. Le jumeau suit la source corrigee : chaque jambe est
+      mesuree sur les lignes de son type (13 pun / 12 topical / 5 sociale,
+      dans l'ordre du banc), comme les lectures 4 et 5 (IC bootstrap, controle
+      familial) le faisaient deja. Le verdict final AUCUNE_FEATURE_STABLE
+      tient dans les deux lectures (mesure avant/apres consignee dans
+      l'issue #34745) : la correction ne change aucun verdict.
     - >-
       Controle par oracle -- les valeurs de reference (REF_LEGS, REF_BOOT,
       REF_FZ, REF_AGG) sont reprises de la sortie COMMITEE du jumeau Python, et
