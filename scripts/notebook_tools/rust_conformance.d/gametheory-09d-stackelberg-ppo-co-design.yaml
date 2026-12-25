@@ -24,6 +24,8 @@
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Python.ipynb
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Rust.ipynb
+  known_differences:
+    - "Quatre sections propres au carnet Rust, sans pendant Python parce qu'elles décrivent le passage sans autograd : « Ce que change le portage Rust », « La dérivation à la main, sans autograd », « Ce que coûte le passage à la main » et « Contrôle des gradients à la main avant l'entraînement »."
   measures:
     - id: organe_cournot_q
       description: "Organe du depot : quantite de Cournot"
