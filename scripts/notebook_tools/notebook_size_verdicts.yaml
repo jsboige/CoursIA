@@ -40,7 +40,7 @@ verdicts:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
-  MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."

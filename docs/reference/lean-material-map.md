@@ -32,9 +32,9 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/GameTheory/assignment_lean` | 7 | 6 | declare | couverte | 1 hors site (3 carnets) | - | 2026-08-23 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | 7 | 0 | declare | couverte | 1 hors site (3 carnets) | - | 2026-11-16 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean` | 7 | 0 | declare | couverte | non consomme | - | 2026-10-04 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean` | 7 | 6 | declare | couverte | 1 hors site (2 carnets) | - | 2026-09-19 |
 | `MyIA.AI.Notebooks/Search/search_lean` | 7 | 6 | declare | couverte | ok (1) | - | 2026-07-09 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean` | 7 | 6 | declare | couverte | ok (1) | - | 2026-09-06 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean` | 7 | 6 | declare | couverte | 1 hors site (2 carnets) | - | 2026-09-19 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean` | 7 | 6 | declare | couverte | ok (2) | - | 2026-08-15 |
 | `MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean` | 6 | 6 | declare | couverte | ok (2) | - | 2026-08-26 |
 | `MyIA.AI.Notebooks/GameTheory/lean_game_defs` | 6 | 6 | declare | couverte | non consomme | 1 / 1 | 2026-06-10 |
@@ -111,7 +111,7 @@ La doctrine demande qu'un lac vive dans le dossier de la (sous-)serie dont les c
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` — 5 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Tweety`
 - `MyIA.AI.Notebooks/GameTheory/assignment_lean` — 3 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse`
 - `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` — 3 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
-- `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean` — 2 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
+- `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean` — 2 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
 - `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean` — 2 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean/Verif`
 
 ## R4 — les doublons de theoreme, et leur declaration
