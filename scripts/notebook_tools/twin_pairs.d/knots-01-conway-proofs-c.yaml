@@ -1,0 +1,11 @@
+- name: "KNOTS-01-Conway-Proofs C#"
+  family: SymbolicAI/Lean/Noeuds
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-01-Conway-Proofs-Lean-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet + numpy/matplotlib/pandas", entry: "courbes parametriques, validateurs PD/DT/Gauss et extraction Lean ecrits dans le carnet ; numpy/matplotlib pour les figures, pandas pour le tableau de prerequis"}
+    csharp: {engine: "code du carnet (BCL seule)", entry: "courbes parametriques, validateurs PD/DT/Gauss et extraction Lean ecrits dans le carnet ; SVG genere a la main, tableau a largeurs fixes ; aucun NuGet"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Creation du jumeau C# (myia-po-2024:CoursIA-2, #30829) : cote C# en BCL seule, aucun NuGet. Figures restituees en SVG (projection x,y) au lieu de matplotlib ; le tableau pandas est une reimplementation fidèle a largeurs fixes. Les cellules 21 et 24 lisent les fichiers Lean reels au moment de l'execution : Conway.lean est aujourd'hui un aggregator d'imports (0 declaration, 0 sorry) et Lidman.lean mesure 16 declarations (2 def + 14 theorem) et 10 occurrences de 'sorry', ce qui diffère des interprétations du jumeau Python restées en retard sur le lac — le jumeau C# affirme les valeurs mesurees."
