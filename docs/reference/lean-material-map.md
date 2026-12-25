@@ -139,6 +139,6 @@ Verdicts tranches par la mesure (T2 #23097) :
 | Lac | Cas | Verdict | Mesure fondatrice |
 |---|---|---|---|
 | `assignment_lean` | (3) compagnon d'arc | legitime-documente | Arc 16f : `GameTheory-16f-Lean-Assignment-Lean.ipynb` importe `Assignment.KuhnMunkres`. Toolchain et pin Mathlib identiques a `game_theory_lean` (v4.33.0, db584cd6), zero import croise, theorie (affectation hongroise, Kuhn-Munkres) absente des branches du lac de la serie. |
-| `asymmetric_information_lean` | (3) compagnon d'arc | legitime-documente | Arc 17b-17e : `GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb` importe `AsymmetricInformation.Lemons`, `GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait ce pont a tous les modules de `game_theory_lean`. Zero import croise. |
+| `asymmetric_information_lean` | (3) compagnon d'arc | legitime-documente | Sous-serie MultiAgentRL-01 a MultiAgentRL-04 : `MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb` importe `AsymmetricInformation.Lemons`, `MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait ce pont a tous les modules de `game_theory_lean`. Zero import croise. |
 
 Les cas (1) toolchain divergente et (2) theorie distincte sont deja tranches : `social_choice_lean_peters` pour (1) (INTRINSIC #7081), `minimax_lean` et `conway_cgt_lean` pour (2).
