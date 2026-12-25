@@ -139,7 +139,7 @@ ModuleNotFoundError: No module named 'train_classification'
 |-------|----------|--------|
 | SyntaxError | `Research-Executor/runner.ipynb` cell 0 | f-string unmatched `(` (generated code) |
 | NotFittedError | `research/QC-Py-Research-01-Classification-Python.ipynb` cell 32 | RandomForest not fitted (empty data cascade) |
-| TypeError | `Research-Executor/research_defensive_etf_rotation.ipynb` (renommé `QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb`) cell 4 | `MemoizingEnumerable` not subscriptable |
+| TypeError | `Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` cell 4 | `MemoizingEnumerable` not subscriptable |
 | TypeError | `03-Framework-Composite/research.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
 
 ---
@@ -162,8 +162,8 @@ ModuleNotFoundError: No module named 'train_classification'
 | `projects/Option-Wheel/research.ipynb` | 5/5 |
 | `Python/QC-Py-01-Setup-Python.ipynb` | 7/7 |
 | `Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb` | 24/24 |
-| `Research-Executor/research_commodity_term_structure.ipynb` (renommé `QCExecutor-02-Commodity-Term-Structure-Python.ipynb`) | 3/3 |
-| `Research-Executor/research_asset_class_momentum.ipynb` (renommé `QCExecutor-01-Asset-Class-Momentum-Python.ipynb`) | 5/5 |
+| `Research-Executor/QCExecutor-02-Commodity-Term-Structure-Python.ipynb` | 3/3 |
+| `Research-Executor/QCExecutor-01-Asset-Class-Momentum-Python.ipynb` | 5/5 |
 
 ---
 
