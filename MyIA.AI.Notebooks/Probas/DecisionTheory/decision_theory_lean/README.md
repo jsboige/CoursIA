@@ -36,7 +36,7 @@ Le théorème `gittinsPolicy_eq_greedyPolicy` établit que la politique d’indi
 
 ## Installation — Reproduire une vérification
 
-Utilisez Lake depuis ce répertoire avec la [version de Lean fixée par le projet](lean-toolchain), 4.33.0. Le [fichier de configuration](lakefile.lean) fixe également la révision de Mathlib et inclut les modules anglais. Prévoyez le téléchargement des dépendances lors du premier lancement.
+Utilisez Lake depuis ce répertoire avec la [version de Lean fixée par le projet](lean-toolchain), 4.33.0. Le [fichier de configuration](lakefile.lean) fixe également la révision de Mathlib et inclut les modules anglais. Prévoyez le téléchargement des dépendances lors du premier lancement. Sous Windows, lancez ces commandes dans WSL.
 
 ```bash
 lake build Gittins Utility Coherence

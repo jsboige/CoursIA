@@ -66,6 +66,7 @@ Les calculs se font sur processeur. Les simulations à plusieurs graines du seco
 
 ## Ressources — tous niveaux
 
-- **Récurrence.** G. Pólya, *Über eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Straßennetz* (1921). Pour la droite et la loi du nombre de visites, voir aussi *Random Walk: A Modern Introduction* (2010), proposition 2.5.2 et théorème 4.1.1.
-- **Intégrales de réseau.** G. N. Watson, [*Three Triple Integrals*](https://doi.org/10.1093/qmath/os-10.1.266) (1939), puis *On the simple cubic lattice Green function* (1973) et [*Extended Watson integrals for the cubic lattices*](https://doi.org/10.1073/pnas.74.5.1800) (1977).
-- **Premier retour.** *Some problems on random walk in space* (1951), p. 353–367. Le second carnet signale les limites de la reconnaissance de caractères du document numérisé pour la lecture des formules.
+- **Récurrence.** G. Pólya, *Über eine Aufgabe der Wahrscheinlichkeitsrechnung betreffend die Irrfahrt im Straßennetz* (1921). Pour la droite et la loi du nombre de visites, voir aussi G. F. Lawler et V. Limić, *Random Walk: A Modern Introduction* (2010), proposition 2.5.2 et théorème 4.1.1.
+- **Intégrales de réseau.** G. N. Watson, [*Three Triple Integrals*](https://doi.org/10.1093/qmath/os-10.1.266) (1939), puis G. S. Joyce, *On the simple cubic lattice Green function* (1973), et M. L. Glasser et I. J. Zucker, [*Extended Watson integrals for the cubic lattices*](https://doi.org/10.1073/pnas.74.5.1800) (1977).
+- **Problème anisotrope.** M. D. Schwartz, *Vibe physics* et *Claude-shaped science* (essais, 2025), récit de la clôture du problème anisotrope, et l’article associé, [arXiv:2601.02484](https://arxiv.org/abs/2601.02484) (2026).
+- **Premier retour.** A. Dvoretzky et P. Erdős, *Some problems on random walk in space* (1951), p. 353–367. Le second carnet signale les limites de la reconnaissance de caractères du document numérisé pour la lecture des formules.

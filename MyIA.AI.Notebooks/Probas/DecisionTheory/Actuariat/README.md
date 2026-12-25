@@ -36,7 +36,7 @@ La **prime pure** annuelle par assuré vaut ici $\pi=\lambda\,\mathbb{E}[S]$, o�
 
 Il reste à estimer la prime pure à partir de l’historique disponible. Dans la simulation Python, l’incertitude relative sur cette prime, mesurée par le rapport de l’écart-type à la moyenne, atteint 90 % pour le jeune cabinet contre 17 % avec trente ans d’historique. Le jumeau C# observe onze sinistres chez le jeune cabinet, contre neuf en Python. Il obtient un rapport de 49,9 %. Pour comparer les deux expériences, commencez donc par les observations dont dispose chaque modèle.
 
-Augmenter le prix pour absorber cette incertitude peut à son tour changer le portefeuille. Dans le scénario d’antisélection, les assurés les moins exposés se retirent progressivement. Leur part tombe de 50 % à 2,5 %. Le coût moyen du groupe restant augmente. Pour l’exercice sur le chargement de sécurité, divisez le quantile à 80 % de la prime pure estimée par sa moyenne, puis retranchez un. Quelle majoration faudrait-il retenir pour atteindre ce quantile ? Reprenez ensuite le calcul sur le portefeuille habitation.
+Augmenter le prix pour absorber cette incertitude peut à son tour changer le portefeuille. Dans le scénario d’antisélection, les assurés les moins exposés se retirent progressivement. Leur part tombe de 50 % à 2,5 %. Le coût moyen du groupe restant augmente. Pour l’exercice sur le chargement de sécurité, divisez le quantile à 80 % de la prime pure estimée par sa moyenne, puis retranchez un. Quelle majoration faudrait-il retenir pour atteindre ce quantile ? Comparez-la ensuite au chargement commercial de 10 %.
 
 ### Autour de 02 — Emprunter de l’information
 
@@ -63,7 +63,7 @@ La crédibilité de Bühlmann–Straub ramène le problème à la fréquence. Po
 
 Dans l’exemple Python, $K$ vaut environ 250,69. Le poids passe de 0,166 pour 50 contrats-années à 0,952 pour 5 000. Sur le tirage C#, $K$ vaut 153,02. Le premier groupe n’y a enregistré aucun sinistre. Même dans ce cas, le tarif peut s’appuyer sur l’expérience collective.
 
-Qui gagne à cette mise en commun ? Pour une exposition de 200 contrats-années, l’erreur quadratique moyenne théorique passe de 0,000552 à 0,000245 sous l’hypothèse que les groupes sont échangeables. Fixez maintenant la fréquence du groupe à 0,18, loin de la moyenne du portefeuille. L’erreur passe de 0,000900 à 0,001676. Le rapprochement de la moyenne introduit alors un biais trop coûteux. L’exercice qui tient un groupe à l’écart permet d’examiner cette tension sur une prévision.
+Qui gagne à cette mise en commun ? Dans l’exemple Python, pour une exposition de 200 contrats-années, l’erreur quadratique moyenne théorique passe de 0,000552 à 0,000245 sous l’hypothèse que les groupes sont échangeables. Fixez maintenant la fréquence du groupe à 0,18, loin de la moyenne du portefeuille. L’erreur passe de 0,000900 à 0,001676. Le rapprochement de la moyenne introduit alors un biais trop coûteux. L’exercice qui tient un groupe à l’écart permet d’examiner cette tension sur une prévision.
 
 ### Autour de 04 — Traverser les mauvaises années
 
