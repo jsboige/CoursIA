@@ -267,6 +267,25 @@ La sous-série **[Riemann 200](../../SciencesCalcul/Mathematiques/Riemann200/REA
 
 > Numérotation : le notebook Confiance-Preuves-Native est en 24b (palier 24 Calibration) ; l'annexe A de Tegmark arrive en 36.
 
+**Numéros qui manquent à la racine.** Plusieurs numéros, entre 18 et 43, ne sont portés par aucun fichier de ce dossier. Aucun carnet n'est perdu pour autant : chacun de ces numéros a été porté par un carnet qui a ensuite changé de numéro ou de série, ou n'a jamais été attribué. La table dit ce qu'il est devenu. Elle ne décide pas de ce que deviendra le numéro : le recensement et les gestes de remontée sont suivis dans [#26707](https://github.com/jsboige/CoursIA/issues/26707).
+
+| Numéro | Ce qui est arrivé au carnet | Où il est aujourd'hui |
+|---|---|---|
+| 18 | parti dans la série Search, puis descendu dans la sous-série Analyse | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) ; [ANALYSE-01-Sendov-Lean-Python](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) |
+| 22 | descendu dans les sous-séries MIMO et Galois | [MIMO-02-Detection-Flips-Lean-Python](MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) ; [GALOIS-03-Probleme-Inverse-M23-Python](../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) |
+| 23 | descendu dans la sous-série Galois (devenu 22), puis dans la sous-série Verif | [VERIF-02-ERC20-Invariant-Lean-Python](Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb), ligne 23 du fil de lecture |
+| 24 | descendu dans la sous-série Verif | [VERIF-04-Calibration-Lean](Verif/VERIF-04-Calibration-Lean.ipynb), ligne 24 du fil de lecture |
+| 25 | descendu dans les sous-séries MIMO et Verif | [MIMO-01-Descente-Budget-Lean-Python](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) ; [VERIF-05-Coherence-et-Temoin-Python](Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb), ligne 25 du fil de lecture |
+| 30 | remonté en 28, puis descendu dans la sous-série Grothendieck | [Lean-28-Complex-Structure-S6-Python](Lean-28-Complex-Structure-S6-Python.ipynb) ; `GROTH-06-FormalGroups-Lean`, ligne « GROTH-06 » du fil de lecture |
+| 31 | descendu dans la série Langlands et dans la sous-série Analyse | [06-operateurs-de-hecke-natif](../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb) ; [ANALYSE-14-Euler-Navier-Stokes-Python](Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) |
+| 32 | remonté en 30, puis descendu dans la sous-série Grothendieck | le même carnet que pour le 30 : `GROTH-06-FormalGroups-Lean` |
+| 34 | descendu dans la sous-série Verif | [VERIF-06-Calculabilite-et-Limites-Lean-Python](Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb), ligne 34 du fil de lecture |
+| 35 | jamais attribué à un fichier | réservé un temps à Confiance-Preuves-Native, qui a été livré en 24b : [VERIF-01-Confiance-Preuves-Lean](Verif/VERIF-01-Confiance-Preuves-Lean.ipynb) |
+| 38 | parti dans la série Geometry, en gardant son numéro | [Lean-38-Capstone-Geometry-Lean-Python](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) et [son jumeau C#](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) |
+| 40 | remonté en 29 | [Lean-29-Capstone-Langlands-Python](Lean-29-Capstone-Langlands-Python.ipynb) |
+| 41 | remonté en 21 | [Lean-21-Capstone-MIMO-Python](Lean-21-Capstone-MIMO-Python.ipynb) |
+| 43 | parti dans la série Complexity | [Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python](../../SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb) |
+
 **Durée totale** : le décompte par notebook vit dans le catalogue généré (`CATALOG-STATUS`) — il dérive à chaque ajout.
 
 ## Acquis d'apprentissage
