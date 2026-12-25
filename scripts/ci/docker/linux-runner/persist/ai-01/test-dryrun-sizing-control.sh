@@ -318,8 +318,18 @@ grep -q 'Environment=COURSIA_RUNNER_MEMORY=6g' "$B/proposed/10-sizing.conf" \
   || ko "la memoire vivante est RECONDUITE dans le drop-in propose"
 grep -q 'Environment=COURSIA_RUNNER_CPUS=2' "$B/proposed/10-sizing.conf" \
   && ok "le cap CPU propose est ecrit" || ko "le cap CPU propose est ecrit"
-grep -q 'coursia-runner-start.sh 1$' "$B/proposed/10-sizing.conf" \
-  && ok "le nombre de slots propose est ecrit" || ko "le nombre de slots propose est ecrit"
+grep -q 'Environment=COURSIA_RUNNER_SLOTS=1$' "$B/proposed/10-sizing.conf" \
+  && ok "le nombre de slots propose est ecrit (COURSIA_RUNNER_SLOTS)" \
+  || ko "le nombre de slots propose est ecrit (COURSIA_RUNNER_SLOTS)"
+# Le nombre ne doit PLUS voyager dans l'ExecStart : le wrapper le refuse
+# au-dela de 2 (2026-12-25) et le lire comme un nombre figeait la
+# configuration. Un ExecStart numerique dans la proposition = defaut.
+if grep -qE '^ExecStart=.*coursia-runner-start\.sh [0-9]+$' "$B/proposed/10-sizing.conf"; then
+  ko "aucun ExecStart numerique dans le drop-in propose" \
+     "$(grep -E '^ExecStart=' "$B/proposed/10-sizing.conf")"
+else
+  ok "aucun ExecStart numerique dans le drop-in propose"
+fi
 
 grep -q 'install -D -m' "$B/rollback.sh" \
   && ok "rollback d'une cible PRESENTE : reinstalle les octets" \
@@ -942,6 +952,45 @@ printf 'pas un etat\n' > "$TMP/state-m5/dryrun-sizing-throttle.state"
 FX_STATE="$TMP/state-m5" run_sut "$TMP/fxm5" --slots 1 --cpus 2
 expect_out "M5 etat anterieur illisible : delta INDETERMINE" "etat anterieur illisible"
 expect_out "M5 l etat corrompu est reecrit" "etat enregistre :"
+
+# --- N. La source du nombre de slots : COURSIA_RUNNER_SLOTS ------------------
+# Depuis le 2026-12-25, l'unite d'ai-01 ne porte plus de nombre dans son
+# ExecStart : le wrapper resout N par argument, sinon COURSIA_RUNNER_SLOTS,
+# sinon 1. L'instrument lisait l'ExecStart : sans argument, il rendait le
+# CHEMIN du wrapper, que pos_int refuse -- l'instrument MEURAIT, et il
+# mourait au moment ou Maintenance en a besoin.
+#
+# N1. La variable est lue : l'effectif vaut 2, l'instrument ne meurt pas.
+make_fixture n1
+FX_START_N="" \
+FX_START_ENV="COURSIA_RUNNER_MEMORY=6g COURSIA_RUNNER_SLOTS=2" \
+  run_sut "$TMP/fxn1" --slots 1 --cpus 2
+expect_succes "N1 slots lus dans COURSIA_RUNNER_SLOTS : l'instrument ne meurt pas"
+expect_out "N1 l'effectif affiche vient de la variable" \
+  "slots (COURSIA_RUNNER_SLOTS effectif) 2"
+
+# N2. Ni nombre ni variable : le defaut du wrapper (1), pas un refus.
+make_fixture n2
+FX_START_N="" FX_START_ENV="COURSIA_RUNNER_MEMORY=6g" \
+  run_sut "$TMP/fxn2" --slots 1 --cpus 2
+expect_succes "N2 sans nombre ni variable : le defaut du wrapper (1) est pris"
+expect_out "N2 l'effectif par defaut vaut 1" \
+  "slots (COURSIA_RUNNER_SLOTS effectif) 1"
+
+# N3. Variable declaree mais illisible : REFUS. Un effectif invente
+# rendrait une somme fausse, donc un « passe » qui ne veut rien dire.
+make_fixture n3
+FX_START_N="" FX_START_ENV="COURSIA_RUNNER_MEMORY=6g COURSIA_RUNNER_SLOTS=beaucoup" \
+  run_sut "$TMP/fxn3" --slots 1 --cpus 2
+expect_refus "N3 variable illisible : refus" "ineligible"
+
+# N4. Repli : un ExecStart qui porte ENCORE un nombre (autre siege) reste lu.
+make_fixture n4
+FX_START_N="4" FX_START_ENV="COURSIA_RUNNER_MEMORY=6g" \
+  run_sut "$TMP/fxn4" --slots 1 --cpus 2
+expect_succes "N4 ExecStart portant un nombre : le repli lit ce nombre"
+expect_out "N4 l'effectif vient de l'ExecStart" \
+  "slots (COURSIA_RUNNER_SLOTS effectif) 4"
 
 echo
 printf 'reussis=%d  echoues=%d  non-exercables=%d\n' "$PASS" "$FAIL" "$SKIP"

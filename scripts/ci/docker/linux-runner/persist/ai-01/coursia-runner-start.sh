@@ -199,12 +199,19 @@ fi
 # La porte refuse un LANCEMENT sur lien facture ; la veille relit le verdict
 # et ARRETE un runner deja en marche.
 #
-# Sur CE siege, l'ExecStart passe un NOMBRE DE SLOTS (14, via le drop-in
-# 40-scale-14.conf qui remplace ExecStart= de 10-sizing.conf) et non le mot
+# Sur CE siege, l'ExecStart passait un NOMBRE DE SLOTS (14, via le drop-in
+# 40-scale-14.conf qui remplacait ExecStart= de 10-sizing.conf) et non le mot
 # `start` : la condition historique `if [ "${1:-start}" = "start" ]` y etait
 # donc FAUSSE, et la porte comme la veille etaient court-circuitees en
 # silence. La condition est desormais « pas stop » : elle vaut sur tous les
 # sieges, que l'argument soit `start`, un nombre de slots, ou rien.
+#
+# DEPUIS LE 2026-12-25, l'ExecStart de ce siege passe le MOT `start` : le
+# nombre de slots n'est plus dans la ligne de commande mais dans
+# `COURSIA_RUNNER_SLOTS` (defaut 1, plafond 2), que le wrapper resout. Aucun
+# drop-in ne redefinit plus ExecStart -- un ExecStart numerique le
+# ressusciterait (voir `pose-runner-slots.sh --check-effective`). L'historique
+# des 14 slots est donc celui du 2026-10-14, pas l'etat courant.
 #
 # Le detail de la porte, de la veille et du deployement par siege vit dans
 # scripts/ci/docker/linux-runner/persist/link-guard-boot.sh.

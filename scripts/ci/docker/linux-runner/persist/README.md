@@ -700,7 +700,17 @@ mais non rebuild sur l'un ou l'autre est refuse au demarrage du pool.
 
 Etabli firsthand sur ai-01 le 2026-09-08 (`wsl.exe -d Ubuntu`).
 
-`ai-01/coursia-runner.service` declare `ExecStart=... 8` et **aucun**
+> **ETAT DU 2026-12-25 -- CE SECTION EST UN RECIT DATE, PAS L'ETAT COURANT.**
+> La copie `ai-01/coursia-runner.service` du depot ne porte PLUS de
+> `ExecStart=... 8` : le nombre de slots est resolu par le wrapper via
+> `COURSIA_RUNNER_SLOTS` (defaut 1, plafond 2) et aucun drop-in ne redefinit
+> `ExecStart` (voir « Slots du pool ai-01 au demarrage (2026-12-25) » plus
+> bas). Deployer la copie telle quelle ne rallume donc plus la panne decrite
+> ici -- et ne redemarre plus 8 slots non plus. Le tableau et le raisonnement
+> qui suivent valent pour l'etat mesure du 2026-09-08.
+
+Au 2026-09-08, `ai-01/coursia-runner.service` declarait `ExecStart=... 8` et
+**aucun**
 `COURSIA_RUNNER_MEMORY`. Or `supervise.sh` l.82 lit
 `MEMORY="${COURSIA_RUNNER_MEMORY:-4g}"`. Huit slots sans cap, c'est donc
 **8 x 4096 = 32768 Mo** nominal demandes contre un budget de slice de

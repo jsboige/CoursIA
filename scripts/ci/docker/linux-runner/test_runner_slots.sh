@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
 # Tests de la résolution des slots au démarrage du wrapper ai-01.
+#
+# EMPLACEMENT : la racine `scripts/ci/docker/linux-runner/`, pas
+# `persist/ai-01/`. Le job `runner-script-tests` du workflow
+# `bash-syntax-advisory.yml` decouvre ses tests par
+# `scripts/ci/docker/linux-runner/test_*.sh` : un nom porte un TIRET
+# (`test-runner-slots.sh`) n'etait JAMAIS decouvert, et ce test ne tournait
+# donc dans aucune CI -- sa protection etait imaginaire. Deplace ici le
+# 2026-12-26 (review du coordinateur sur #34832, point 2).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WRAPPER="$ROOT/coursia-runner-start.sh"
-UNIT="$ROOT/coursia-runner.service"
+PERSIST="$ROOT/persist/ai-01"
+WRAPPER="$PERSIST/coursia-runner-start.sh"
+UNIT="$PERSIST/coursia-runner.service"
 DROPINS=(
-  "$ROOT/coursia-runner.service.d/10-sizing.conf"
-  "$ROOT/coursia-runner.service.d/40-scale-14.conf"
-  "$ROOT/coursia-runner.service.d/50-cap-10.conf"
+  "$PERSIST/coursia-runner.service.d/10-sizing.conf"
+  "$PERSIST/coursia-runner.service.d/40-scale-14.conf"
+  "$PERSIST/coursia-runner.service.d/50-cap-10.conf"
 )
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -20,6 +29,12 @@ mkdir -p "$REPO/scripts/ci/docker/linux-runner/persist" "$STATE"
 printf 'GH_RUNNERS_ADMIN_TOKEN=unit-test-only\n' > "$MASTER_ENV"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$REPO/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$TRACE_FILE"\n' > "$REPO/scripts/ci/docker/linux-runner/supervise.sh"
+# Les deux faux doivent etre EXECUTABLES : le wrapper les lance (il les
+# appelle par leur chemin), et un fichier sans bit d'execution echoue sur
+# `Permission denied` -- le test passerait alors par un echec de wrapper,
+# pas par une resolution de slots.
+chmod +x "$REPO/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+chmod +x "$REPO/scripts/ci/docker/linux-runner/supervise.sh"
 export TRACE_FILE="$TRACE"
 
 run_wrapper() {

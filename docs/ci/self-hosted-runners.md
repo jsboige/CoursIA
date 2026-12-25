@@ -1,6 +1,6 @@
 # Préparation des runners GitHub Actions auto-hébergés
 
-> REFERENCE — vivante — dernière révision 2026-12-04
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 Cette page décrit les mesures et les garde-fous du chantier #12704. **État au 2026-09-01 : activation partielle sur po-2024, volet Linux conteneurisé en ligne** (2 slots Docker, preuve d'identité `RUNNER_OS = Linux` rendue — cf section Runner Linux conteneurisé ; runner `fast-guards` live, tool-cache seedé, ré-enregistrement sans UAC opérationnel), les autres profils du registre restant en préparation. Le dépôt `jsboige/CoursIA` est public : une PR de fork peut contenir du code non fiable. Toute exécution auto-hébergée reste réservée aux branches du dépôt lui-même, avec une garde YAML explicite en plus des réglages GitHub.
 
@@ -404,6 +404,8 @@ L'unité ai-01 lance `coursia-runner-start.sh` sans nombre codé dans `ExecStart
 Cette configuration ne lit pas encore automatiquement le fichier de la sonde mémoire. Le script de sonde est piloté côté Windows, et son interprétation fraîche/fail-closed dans le superviseur WSL demande un contrat dédié ; le garde de budget existant ne remplace pas la porte de marge disponible. Pour l'instant, toute augmentation reste un choix explicite de configuration après mesure VERTE, jamais un redémarrage automatique du pool éphémère.
 
 Les runners réservés `myia-ai-01-linux-main-2` et `-3` sont distincts du pool du service : `docker stop` les laisse arrêtés malgré `restart: unless-stopped`. Ils ne sont remis en service que par une action explicite (`docker start` ou la procédure `create-main-slot.sh --apply`), pas par le démarrage de `coursia-runner.service`. Le runner `linux-main-1` et les waiters ne sont pas modifiés par ce réglage.
+
+La pose de cette configuration sur la machine est préparée par `scripts/ci/docker/linux-runner/persist/ai-01/pose-runner-slots.sh` : son `--dry-run` rend le `diff -u` des cinq fichiers — le wrapper d'abord, puis l'unité, puis les trois drop-ins — sans rien écrire, et son `--check-effective` refuse un `ExecStart` numérique qui subsisterait dans `systemctl cat coursia-runner.service`. L'installeur `install-coursia-units.sh` porte le même refus : il n'installe pas les deux drop-ins que la famille `start` portait encore, et il ne conclut pas sur un `ExecStart` numérique résiduel. Le geste de pose reste à Maintenance ; aucun de ces instruments ne l'exécute.
 
 **Pourquoi le holder est obligatoire — mesure décisive du 2026-09-02** : un appel `wsl.exe` one-shot ne suffit **jamais**. Séquence mesurée : 4 slots `[online]` → sortie du dernier client wsl → **moins de 3 minutes plus tard, distro morte** (`wsl -l --running` : Ubuntu absente ; GitHub : `online: 0`) — avec systemd en PID 1, le service actif et les conteneurs lancés. WSL reape la distro au départ du dernier client, quel que soit son état interne. Ce constat **unifie** tous les échecs de réveil one-shot observés : le pont logon qui « rend rc=0 » sans jamais remonter les slots, et la tâche S4U d'un autre hôte « rc=0 sans rien démarrer » — le rc=0 dit que la demande a été acceptée, pas que la distro a survécu au client. `wsl -l --running` (listage pur, qui ne réveille pas les distros) est le seul instrument de liveness qui ne confonde pas la mesure.
 
