@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 4a82cab44525d4cf301b34fb390454cc9253912b
+csharp_sha: fbbef5a56652f7183e4b5a9ecc7bcef4afd92332
+content_python_sha: 70897d0ebb116e1d25060ebf2f21a0cc6c9f073a50a0ff0cced293b06ad9b500
+content_csharp_sha: 271b945ba24150708ee85869dca43d08ca641635e4e539a33d7e233ef9e0b9f6
+reason: 'relu apres fusion de main : cote C#, #33505 affiche les figures par le type
+  PlotSvg sans changer les calculs, et la branche corrige quatre passages markdown
+  de renvois (ML/Vision, 06b, 06c, Scattering) que le jumeau Python porte aussi ;
+  la parite tient'
+audit_kind: manual
