@@ -1,0 +1,213 @@
+# Conformité différentielle de Complexity-06b-AaronsonGottesman-Dequantification (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+- name: "Complexity-06b-AaronsonGottesman-Dequantification"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Rust.ipynb
+  measures:
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « Phases (I, X, Z, Y), dérivées des matrices : » contre « Table de phase e(P1, P2) derivee des matrices (P1 lignes, P2… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « CNOT : 16 règles, dont 2 signes négatifs. » contre « Conjugaison CNOT (controle, cible) derivee des matrices : » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 1 : « Les 16 règles CNOT dérivées coïncident avec le tableau. » contre « Bell |00>+|11> : stabilisateurs = ['+XX', '+ZZ'] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « 84 valeurs propres signées exactes à 1e-9 » contre « Valeurs propres stabilisatrices egales au 1e-9 pres : 84 che… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_seg1
+      description: "Sortie de la cellule 20, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ 6\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.1\\-0\\.2\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ 6\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.1\\-0\\.2\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_seg2
+      description: "Sortie de la cellule 20, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ 6\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.1\\-0\\.2\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ 8\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.4\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.4\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 10\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.6\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.7\\]\\ \\|\\ \\-\\r?$)(?:.*?)(?m:^\\ \\ \\ 12\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.9\\-1\\.1\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 16\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.9\\-1\\.1\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[38\\.7\\-42\\.8\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 20\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[1\\.2\\-1\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[873\\.6\\-931\\.0\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 24\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[1\\.9\\-2\\.0\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 32\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[3\\.2\\-3\\.7\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 40\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[5\\.3\\-5\\.9\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ \\-\\r?$)(?:.*?)(?m:^\\ \\ \\ 48\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[6\\.9\\-8\\.2\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 64\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[12\\.3\\-13\\.8\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ 6\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.1\\-0\\.2\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ 8\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.4\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.2\\-0\\.4\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 10\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.6\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.7\\]\\ \\|\\ \\-\\r?$)(?:.*?)(?m:^\\ \\ \\ 12\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.4\\-0\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.9\\-1\\.1\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 16\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[0\\.9\\-1\\.1\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[38\\.7\\-42\\.8\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 20\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[1\\.2\\-1\\.5\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[873\\.6\\-931\\.0\\]\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 24\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[1\\.9\\-2\\.0\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 32\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[3\\.2\\-3\\.7\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 40\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[5\\.3\\-5\\.9\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ \\-\\r?$)(?:.*?)(?m:^\\ \\ \\ 48\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[6\\.9\\-8\\.2\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)(?:.*?)(?m:^\\ \\ \\ 64\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\ \\[12\\.3\\-13\\.8\\]\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\|\\ +\\d+(?:[.,]\\d+)?ms\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_seg1
+      description: "Sortie de la cellule 21, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*(?m:^EXTRAPOLATION\\ du\\ fit\\ 2\\^n\\ :\\ n=30\\ \\->\\ \\d+(?:[.,]\\d+)?\\ s\\ par\\ circuit\\ \\(non\\ mesure\\)\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*(?m:^EXTRAPOLATION\\ du\\ fit\\ 2\\^n\\ :\\ n=30\\ \\->\\ \\d+(?:[.,]\\d+)?\\ s\\ par\\ circuit\\ \\(non\\ mesure\\)\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 21 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_seg2
+      description: "Sortie de la cellule 21, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A(?:.*?)(?m:^EXTRAPOLATION\\ du\\ fit\\ 2\\^n\\ :\\ n=30\\ \\->\\ \\d+(?:[.,]\\d+)?\\ s\\ par\\ circuit\\ \\(non\\ mesure\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A(?:.*?)(?m:^EXTRAPOLATION\\ du\\ fit\\ 2\\^n\\ :\\ n=30\\ \\->\\ \\d+(?:[.,]\\d+)?\\ s\\ par\\ circuit\\ \\(non\\ mesure\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 21 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_seg1
+      description: "Sortie de la cellule 22, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ Clifford\\ pur\\ :\\ port\\ CHP\\ simule\\ \\|\\ stim\\ :\\ simule\\ Clifford\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ Clifford\\ pur\\ :\\ port\\ CHP\\ simule\\ \\|\\ stim\\ :\\ simule\\ Clifford\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_seg2
+      description: "Sortie de la cellule 22, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ Clifford\\ pur\\ :\\ port\\ CHP\\ simule\\ \\|\\ stim\\ :\\ simule\\ Clifford\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ 1\\ porte\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 0\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ 5%\\ de\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 0\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ 10%\\ de\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 7\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ Clifford\\ pur\\ :\\ port\\ CHP\\ simule\\ \\|\\ stim\\ :\\ simule\\ Clifford\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ 1\\ porte\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 0\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ 5%\\ de\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 0\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ 10%\\ de\\ T\\ :\\ port\\ CHP\\ REFUSE\\ \\(porte\\ T\\ sur\\ le\\ qubit\\ 7\\ refusee\\ :\\ T\\ n'est\\ pas\\.\\.\\.\\)\\ \\|\\ stim\\ :\\ refuse\\ T\\ \\(hors\\ API\\ Clifford\\)\\ \\|\\ etat\\ complet\\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ sans\\ changer\\ d'allure\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « Exercice 1 à compléter » contre « Comparaison case par case avec E_TABLE : 10/16 concordent » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 1 : « Exercice 2 à compléter » contre « Clifford n=64 -> None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « Exercice 3 à compléter » contre « Exercice a completer : mur projete par ses echelons » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
