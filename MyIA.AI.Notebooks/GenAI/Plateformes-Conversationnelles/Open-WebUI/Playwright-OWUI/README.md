@@ -29,7 +29,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 0 | [Parcours QA-OWUI — carnet chapeau](OWUI-00-Parcours-QA-Python.ipynb) | La carte de la mission, l'inventaire de la suite tel que Playwright le collecte quand l'outillage Node est installé, et la grille de lecture d'un résultat : succès, échec réel, test sauté pour une raison légitime, test instable. Les exercices mènent à une règle de verdict qu'on sait défendre. | Tout lecteur de la série | [Cadrage de la mission](OWUI-00-Parcours-QA-Python.md) |
+| 0 | [Parcours QA-OWUI — carnet chapeau](OWUI-00-Parcours-QA-Python.ipynb) | La carte de la mission, l'inventaire de la suite tel que Playwright le collecte quand l'outillage Node est installé, et la grille de lecture d'un résultat : succès, échec réel, test sauté pour une raison légitime, test instable. Les exercices mènent à une règle de verdict qu'on sait défendre. | Tout lecteur de la série | [Cadrage de la mission](00-Parcours-QA-OWUI.md) |
 | 1 | [Découverte de Playwright et d'Open WebUI](01-decouverte/OWUI-01-Decouverte-QA-Python.ipynb) | L'architecture d'un projet de tests, la façon dont Playwright observe la page et attend de lui-même, et le choix d'un sélecteur qui résiste aux changements d'interface. | Débutant en test d'interface | [Module 01](01-decouverte/README.md) |
 | 2 | [Navigation et authentification](02-navigation-authentification/OWUI-02-Navigation-Auth-QA-Python.ipynb) | La session authentifiée, sauvegardée une fois et réutilisée ; la différence entre un refus d'authentification et une limite de débit ; les rôles ; les routes d'administration, d'espace de travail et de canaux, dont les libellés changent selon la langue. | Débutant en test d'interface | [Module 02](02-navigation-authentification/README.md) |
 | 3 | [Chat et streaming](03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb) | Tester une réponse générée : saisir dans un éditeur de texte riche, attendre la fin d'un flux, écrire des assertions tolérantes sur un contenu qui varie, sauter proprement un test quand un service manque. | Testeur, développeur d'applications d'IA | [Triage d'un test rouge](TRIAGE-INFRA-VS-TEST.md) |
@@ -45,7 +45,7 @@ La progression est délibérée : on part de l'interface visible, on descend ver
 
 ### Autour de 0 — le projet de certification
 
-Le [cadrage de la mission](OWUI-00-Parcours-QA-Python.md) décrit le livrable final, que l'étudiant produit lui-même : lancer la suite contre deux instances, interpréter les résultats, et rédiger un rapport qui tranche pour ou contre la mise en production d'une nouvelle version. Le rapport attendu couvre le périmètre testé, les résultats bruts avec la raison de chaque test sauté, l'analyse du non-déterminisme, les dérives d'interface et le verdict argumenté. Le carnet chapeau y prépare : il apprend à lire ce qu'une exécution produit avant de demander d'en lancer une.
+Le [cadrage de la mission](00-Parcours-QA-OWUI.md) décrit le livrable final, que l'étudiant produit lui-même : lancer la suite contre deux instances, interpréter les résultats, et rédiger un rapport qui tranche pour ou contre la mise en production d'une nouvelle version. Le rapport attendu couvre le périmètre testé, les résultats bruts avec la raison de chaque test sauté, l'analyse du non-déterminisme, les dérives d'interface et le verdict argumenté. Le carnet chapeau y prépare : il apprend à lire ce qu'une exécution produit avant de demander d'en lancer une.
 
 Prérequis en plus : une seconde instance, déclarée par les variables `OWUI_TENANT2_*`.
 
@@ -90,7 +90,7 @@ Prérequis en plus : une instance dans la version concernée, pour rejouer les e
 ```
 Playwright-OWUI/
 ├── OWUI-00-Parcours-QA-Python.ipynb      # carnet chapeau
-├── OWUI-00-Parcours-QA-Python.md         # cadrage de la mission, projet de certification
+├── 00-Parcours-QA-OWUI.md         # cadrage de la mission, projet de certification
 ├── 01-decouverte/                 # un dossier par module, de 01 à 06 :
 │   ├── README.md                  #   objectifs, théorie, exercices
 │   ├── OWUI-01-Decouverte-QA-Python.ipynb    # couche pédagogique
