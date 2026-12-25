@@ -203,23 +203,23 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 37 | [ANALYSE-16 : la conjecture du coefficient de Krzyż —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb) | BETA | Non |
 | 38 | [ANALYSE-17 : digérer une preuve générée par IA — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb) | BETA | Non |
 | 39 | [ANALYSE-18 : Schwarz en dimension 3 — une positivité…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb) | BETA | Non |
-| 40 | [GROTH-01 : théorie des catégories en Mathlib — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb) | BETA | Non |
-| 41 | [GROTH-02 : Hommage a Alexandre Grothendieck -- Le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb) | BETA | Non |
-| 42 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb) | BETA | Non |
-| 43 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |
-| 44 | [GROTH-04 : le lake Grothendieck par ses énoncés…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb) | BETA | Non |
-| 45 | [GROTH-05 : séries formelles multivariées en Mathlib —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb) | BETA | Non |
-| 46 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb) | BETA | Non |
-| 47 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb) | BETA | Non |
-| 48 | [GROTH-06 : groupes formels multivariés — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | BETA | Non |
-| 49 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-CSharp.ipynb) | BETA | Non |
-| 50 | [GROTH-07 Lean : les bornes de croissance — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Lean.ipynb) | BETA | Non |
-| 51 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb) | BETA | Non |
-| 52 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-CSharp.ipynb) | BETA | Non |
-| 53 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb) | BETA | Non |
-| 54 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
-| 55 | [GROTH-10 — Tiges, faisceaux constants, gratte-ciel : du…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | BETA | Non |
-| 56 | [GROTH-11 — Métamathématique empirique : le graphe de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
+| 40 | [GROTH-01 : théorie des catégories en Mathlib — la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb) | BETA | Non |
+| 41 | [GROTH-02 : Hommage a Alexandre Grothendieck -- Le…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | BETA | Non |
+| 42 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-CSharp.ipynb) | BETA | Non |
+| 43 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |
+| 44 | [GROTH-04 : le lake Grothendieck par ses énoncés…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-04-Companion-Lean.ipynb) | BETA | Non |
+| 45 | [GROTH-05 : séries formelles multivariées en Mathlib —…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb) | BETA | Non |
+| 46 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb) | BETA | Non |
+| 47 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb) | BETA | Non |
+| 48 | [GROTH-06 : groupes formels multivariés — compagnon…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | BETA | Non |
+| 49 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-CSharp.ipynb) | BETA | Non |
+| 50 | [GROTH-07 Lean : les bornes de croissance — compagnon…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Lean.ipynb) | BETA | Non |
+| 51 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb) | BETA | Non |
+| 52 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-CSharp.ipynb) | BETA | Non |
+| 53 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb) | BETA | Non |
+| 54 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
+| 55 | [GROTH-10 — Tiges, faisceaux constants, gratte-ciel : du…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | BETA | Non |
+| 56 | [GROTH-11 — Métamathématique empirique : le graphe de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
 | 57 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
 | 58 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb) | BETA | Non |
 | 59 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | BETA | Non |

@@ -1163,7 +1163,7 @@ jobs:
           BASE="origin/${{ github.base_ref }}"
           git fetch origin "${{ github.base_ref }}" -q
           CHANGED="$(git diff --no-renames --name-only "${BASE}...HEAD" \
-            -- MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean || true)"
+            -- MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean || true)"
           if [ -z "$CHANGED" ]; then
             echo "Lake Grothendieck inchange sur cette PR : rien a verifier."
             exit 0

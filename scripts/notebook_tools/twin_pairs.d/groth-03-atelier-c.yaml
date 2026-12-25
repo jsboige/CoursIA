@@ -1,7 +1,7 @@
 - name: "GROTH-03-Atelier C#"
-  family: SymbolicAI/Lean/Grothendieck
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Grothendieck
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le jumeau .NET démarre réellement Lean via Process.Start → bash (natif sous Linux et macOS, via WSL sous Windows), et pilote `lake env lean` quand les `.olean` des racines importées sont présents dans le lac (le même appel que `run_lean` de la source Python), sans NuGet ni accès réseau. Les snippets Mathlib des cellules 8, 12, 16, 29, 31 et 33 compilent réellement (code de retour 0) : chaque signature affichée est recopiée au caractère près dans l’assertion qui lève si elle diffère de l’attendu, et un `declaration uses sorry` est rejeté. Le verdict atteste le pont .NET → Lean ET ces compilations Mathlib, contre le toolchain 4.33.0 épinglé par `lean-toolchain` et la révision du manifeste."
