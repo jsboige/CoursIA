@@ -45,7 +45,7 @@ Donneur : MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean -> D:\dev\CoursIA-2
   junction : MyIA.AI.Notebooks/Sudoku/sudoku_lean -> leanprover_lean4_v4.33.0-db584cd6 
   junction : MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/geometry_lean -> leanprover_lean4_v4.33.0-db584cd6 
   junction : MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean -> leanprover_lean4_v4.33.0-db584cd6 
-  junction : MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean -> leanprover_lean4_v4.33.0-db584cd6 
+  junction : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean -> leanprover_lean4_v4.33.0-db584cd6 
   junction : MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean -> leanprover_lean4_v4.33.0-db584cd6 
   junction REPOINTEE : MyIA.AI.Notebooks/SymbolicAI/Lean/conway_lean
   junction : MyIA.AI.Notebooks/SymbolicAI/Lean/formal_groups_lean -> leanprover_lean4_v4.33.0-db584cd6 
