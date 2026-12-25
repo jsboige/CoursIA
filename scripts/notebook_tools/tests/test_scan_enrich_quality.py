@@ -306,6 +306,51 @@ class TestSolutionLeak:
         f = scan_solution_leak(cells)
         assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
 
+    def test_sorry_after_a_csharp_multiline_string_is_still_seen(self):
+        """A `sorry` inside a C# verbatim multi-line string (`\"\"\"…\"\"\"`)
+        is a mention; the removal of the literal must not swallow the REAL
+        placeholder that follows its closing -- the cell stays an exercise."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code('string exemple = """\ntheorem cite : ... := by sorry\n""";\n'
+                  "theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_sorry_only_inside_a_lean_block_comment_is_not_an_exercise(self):
+        """A `sorry` inside a Lean block comment (`/- … -/`) is a mention: the
+        cell is not an exercise, and the Lean excerpt in front of it is not
+        read as a leaked solution."""
+        cells = [
+            _md("### 4.1 Le formalisme Lean\n```lean\n"
+                "def AreMutants (k1 k2 : Knot) : Prop :=\n"
+                "  exists (d1 d2 : KnotDiagram), ...\n"
+                "theorem conway_trivial_alexander : delta(conway) = 1\n```"),
+            _code("/- une mention : sorry dans un commentaire de bloc -/\n"
+                  "int x = 1;\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_sorry_after_a_lean_block_comment_is_still_seen(self):
+        """The counterpart: a real placeholder AFTER the closing of a Lean
+        block comment still marks the cell as an exercise."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("/- une mention : sorry dans un commentaire de bloc -/\n"
+                  "theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
 
 # ---------------------------------------------------------------------------
 # Class (d): arithmetic

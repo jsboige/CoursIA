@@ -151,6 +151,9 @@ _STRING_LITERAL_RE = re.compile(
 # A comment: `//` (C#), `#` (Python), `--` (Lean). The literals are already
 # gone, so any such marker left is a comment.
 _COMMENT_RE = re.compile(r"(//|#|--).*$", re.M)
+# A block comment: `/- ... -/` (Lean, may span lines) and `/* ... */` (C#).
+_LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.S)
+_CSHARP_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
 
 # The placeholder positions, once the literals and the comments are gone:
 #   - a statement on its own line: `sorry` / `admit`
@@ -166,8 +169,15 @@ _SORRY_PLACEHOLDER_RE = re.compile(
 
 def _code_only(src: str) -> str:
     """The source without its string literals and its comments -- the part
-    where a `sorry` can only be a placeholder."""
+    where a `sorry` can only be a placeholder.
+
+    The literals go first, so a comment marker inside a literal is not read
+    as a comment; the block comments go before the line comments, so a
+    `/- ... -/` (Lean) or a `/* ... */` (C#) is removed as a whole.
+    """
     text = _STRING_LITERAL_RE.sub(" ", src)
+    text = _LEAN_BLOCK_COMMENT_RE.sub(" ", text)
+    text = _CSHARP_BLOCK_COMMENT_RE.sub(" ", text)
     return _COMMENT_RE.sub(" ", text)
 
 
