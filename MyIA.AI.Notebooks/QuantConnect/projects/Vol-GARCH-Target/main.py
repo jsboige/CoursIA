@@ -317,10 +317,12 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
         v = float(np.var(rets[:min(50, n)]))
         ll = 0.0
         for i in range(n):
-            v = omega + alpha * rets[i] ** 2 + beta * v
+            # Noter rets[i] avec la variance connue avant lui, puis mettre
+            # la variance a jour (meme ordre que _cond_var_series, #34782).
             if v <= 1e-15:
                 return -1e30
             ll += -0.5 * (np.log(2 * np.pi) + np.log(v) + rets[i] ** 2 / v)
+            v = omega + alpha * rets[i] ** 2 + beta * v
         return ll
 
     def _cond_var_series(self, rets, omega, alpha, beta):
