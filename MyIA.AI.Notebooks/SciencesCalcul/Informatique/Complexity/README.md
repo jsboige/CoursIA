@@ -299,7 +299,7 @@ marge de $B$ plafonne à $1/2$ là où un prouveur quelconque atteint $3/4$. Deu
 séparés tout du long : $QIP(3) = QIP = PSPACE$ est établi depuis 2011 et cité ; $QIP(2) = PSPACE$
 est **annoncé** le 23 novembre 2026 par un preprint d'un seul auteur, non évalué par les pairs — le
 carnet rejoue le protocole de l'annonce, n'en reproduit aucune preuve et ne prétend rien de la
-difficulté PSPACE de `CIUniform`. Ni jumeau C# ni jumeau Rust à ce jour.
+difficulté PSPACE de `CIUniform`. Il a un [jumeau C#](Complexity-03j-QIP-Deux-Messages-CSharp.ipynb) et un [jumeau Rust](Complexity-03j-QIP-Deux-Messages-Rust.ipynb).
 
 Les notebooks 07 et 07b ouvrent le **miroir descriptif** : 07 demande quelles
 séquences une mémoire bornée peut écrire court ; 07b retourne la question sur les
