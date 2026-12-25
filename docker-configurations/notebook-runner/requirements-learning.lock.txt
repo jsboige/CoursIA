@@ -65,7 +65,7 @@
 #     `mealpy` 3.0.2), `tzlocal` (exige par `google-adk` 2.8.0) -- les
 #     versions nouvelles ne les demandent plus.
 #   - Les 18 versions changees viennent du bump `google-adk` 2.8.0 -> 2.17.1
-#     (tranche 6 de #34061, commit d5be896997a sur `main`), que le manifeste
+#     (tranche 6 de #34061, commit 451018338da sur `main`), que le manifeste
 #     de `main` n'avait pas encore absorbe : `google-genai` 2.34.0 -> 3.12.0,
 #     `google-cloud-aiplatform` 2.13.0 -> 1.91.0, `google-cloud-storage`
 #     3.18.2 -> 2.19.0, `fastapi` 0.141.1 -> 0.168.5, `gql` 4.0.0 -> 4.4.0,
