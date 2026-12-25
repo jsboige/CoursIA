@@ -1,0 +1,15 @@
+- name: Geometry-03b Ritt Decomposition
+  family: SciencesCalcul/Mathematiques/Geometry
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le mandat #30830 impose un portage BCL-only sans solveur ni dependance externe ; le cote C# reimplemente la pseudo-division, la chaine caracteristique, la factorisation des initiales et la scission de Ritt avec des rationnels BigInteger, et verifie les resultats par assertions exactes contre les valeurs mesurees du cote Python (CS(T2) 6 polynomes en 1 iteration, initiales irreductibles, temoin rationnel g2 = 24/5, controle sur 400 figures)."
+  engines:
+    python: {engine: "SymPy", entry: "prem, char_set_basic, ritt_split_one, factor, solve"}
+    csharp: {engine: "code du carnet", entry: "static class Moteur (rationnels BigInteger, polynomes creux BCL-only)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Le cote Python utilise SymPy pour les polynomes, pseudo-restes, factorisation et resolutions exactes ; le cote C# reimplemente ces operations avec des rationnels BigInteger et des polynomes creux BCL-only, sans NuGet ni solveur."
+    - "Le tirage Python `random.seed(7)` (MT19937 via init_by_array) est reproduit fidelement en C# (meme sequence) ; les 400 figures donnent les memes statistiques (median abs 3,33E-016, max 3,04E-008, median rel 8,16E-016, p99 3,24E-012, max 6,50E-012, 0 ecartee)."
+    - "Les trois exercices restent a completer des deux cotes, avec les memes etapes declarees ; la cellule 35 (annexe Lean Geometry.Ritt) est reprise a l'identique en prose."
