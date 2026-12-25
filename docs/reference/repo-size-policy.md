@@ -189,11 +189,15 @@ déclenché par `.github/workflows/repo-growth-cron.yml` le lundi à 05:23 UTC) 
 
 **Décision du 24/12 (coordinateur `myia-ai-01`) : aucune garde de croissance pour l'instant.**
 Un relevé isolé, pris en pleine semaine de surproduction, ne permet pas de fixer un seuil ; la
-question est relue **le 18/01/2027**, sur **quatre** relevés hebdomadaires. L'emplacement de la
+question est relue **le 18/01/2027**, sur **quatre** relevés hebdomadaires. Ces quatre relevés
+tombent les lundis **28/12/2026, 04/01, 11/01 et 18/01/2027** (cron du lundi à 05:23 UTC) : la
+relecture du 18/01/2027 est donc le quatrième relevé lui-même. L'emplacement de la
 section reste le tutoriel des TP (`docs/TUTORIEL-GITHUB-TP.md`, section « Clone léger ») ; le
 README racine n'en porte qu'une phrase et le lien.
 
-**Relevé mesuré le 24/12** (fenêtre `8cdf1a5bb1bd..origin/main`, sept jours) : **1 772,8 Mio**
+**Relevé mesuré le 24/12** (fenêtre **figée** `8cdf1a5bb1bd..6f262889e7a0`, sept jours : la seconde
+borne est le SHA de tête du run `51573645016`, pas `origin/main` — une fenêtre qui glisse avec
+`main` n'est pas rejouable) : **1 772,8 Mio**
 de blobs ajoutés (9 259 blobs, 6 207 chemins), dont **61 %** sur des carnets — relevé **officiel**
 du cron hebdomadaire (run `51573645016`, terminé en 1 min 36 s). La taille hébergée est relevée dans
 le même état : **5 937 008 Kio** (5,66 Gio) au 24/12, contre 5 507 657 Kio au 21/12.
@@ -205,9 +209,9 @@ que la mesure change, c'est la nature du coût :
 | Population | Mio | Part | Lecture |
 |---|---|---|---|
 | Blobs au-dessus du seuil advisory de 10 MiB (§6) | 380,3 | 21,6 % | **déjà signalés** par `repo-size-advisory.yml` — dont les premiers contributeurs de la semaine (68,1 ; 33,6 ; 33,2 ; 32,7 Mio) |
-| Blobs ≤ 10 MiB, carnets (2 824 chemins) | 781,5 | 44,3 % | ré-exécutions : ~277 KiB par chemin en moyenne |
-| Blobs ≤ 10 MiB, traductions (44 chemins) | 453,4 | 25,7 % | **réécriture** du CSV à chaque synchronisation (11 versions du premier chemin) |
-| Blobs ≤ 10 MiB, autres (3 318 chemins) | 147,9 | 8,4 % | réécriture de petits fichiers (42 versions du `README.md` de GameTheory, 30 du registre de plafonds de taille de script, 25 de `_quarto.yml`) |
+| Blobs ≤ 10 MiB, carnets (2 824 chemins) | 781,5 | 44,3 % | ré-exécutions : ~283 KiB par chemin en moyenne (781,5 Mio / 2 824 chemins) |
+| Blobs ≤ 10 MiB, traductions (44 chemins) | 453,4 | 25,7 % | **réécriture** du CSV à chaque synchronisation (11 commits sur `translations/ml-datascience/ml-datascience.csv`, fenêtre figée) |
+| Blobs ≤ 10 MiB, autres (3 318 chemins) | 147,9 | 8,4 % | réécriture de petits fichiers (commits sur la fenêtre figée : **42** pour `MyIA.AI.Notebooks/GameTheory/README.md`, **30** pour `scripts/ci/script_size_ceilings.d/00-global.json` — le répertoire `scripts/ci/script_size_ceilings.d/` entier en compte 94 sur la même fenêtre —, **25** pour `_quarto.yml`) |
 
 Autrement dit, le coût dominant est la **réécriture du même chemin**, pas un excès de sorties
 par ré-exécution : un plafond advisory sur les octets de sorties ajoutés par une PR de

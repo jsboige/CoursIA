@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 97cb8035eb72cd0923d84c03e0b4ebe60e424dfa
+csharp_sha: 0a488ba419b11c10f1cb373dd86bf3acef58f883
+content_python_sha: ca51cd5ea8b8f612290e3fc2890e9fd49c41073baba244eeb0337f8eec4d4d2f
+content_csharp_sha: 0f060d026c59c07f6450ce7e252d4c0614db521423e27b88913893ce308cb709
+rust_sha: c68122b01c3eaa3440a2e9be95d5b1d19cbe4f7f
+content_rust_sha: a507ba24e8d5cf20715e86471156a8cff1757f804d36a2f1f6fb60fe9ca3d22d
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer de [IIT-05-Lentilles-et-Dissociations-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb
+  (libellé « jumeau Rust », cellules 23) ; comparée exactement au blob attesté 97b31bb36a17
+  / contenu 57e6b79b7eae (attestation scripts/notebook_tools/twin_pairs.d/iit-05-lentilles-et-dissociations-c/0002-2026-12-03-myia-po-2027-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

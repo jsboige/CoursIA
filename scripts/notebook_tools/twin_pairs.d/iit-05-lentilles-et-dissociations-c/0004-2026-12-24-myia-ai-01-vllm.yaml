@@ -1,0 +1,23 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: ac60d5dd4760ce71e72ff984f535b0f70ee3e8b6
+csharp_sha: 4751b7a7c53cd7aba46a1057fcc9f039c09fc002
+content_python_sha: a1dc817d1b89c726e420ad3a38ddf6b1ff679fb70aa140fad5c577e0fd9b429a
+content_csharp_sha: e1e423294b02776d833cacc7927bffe8364dfa560a691f4e814bf6bd54e8af17
+rust_sha: 3fb55302902b8abafbc507ce56f1d9a8cae982c0
+content_rust_sha: e80eb396aa556cddb8422db0bb221a8a446264ea8398dba1ac9b3fc826bf7258
+reason: 'Relecture de la lane myia-ai-01:vllm apres la revue CHANGES_REQUESTED de
+  #34425 (tete relue 32966ee63f), commit 12533b4da1 : edition sur les trois cotes
+  (Rust, Python, C#) et UNIQUEMENT en markdown (25 cellules avant et apres sur chaque
+  cote, aucune cellule de code ni sortie touchee ; le diff 32966ee63f..12533b4da1
+  ne porte que sur des lignes de prose). Cote Python et cote C# : edition identique
+  (references Lau & Brown 2019 et Hoel 2017 rectifiees dans la derniere cellule ;
+  phrase PP_FEP ajoutee dans la cellule 10). Cote Rust : le meme texte, sans accents
+  (convention du carnet Rust), plus la section de fin de carnet qui renvoyait au carnet
+  Rust lui-meme et renvoie desormais au jumeau Python (point 1 de la revue) : c''est
+  la seule edition propre au cote Rust, d''ou la classe divergent. Existence, titre,
+  annee et revue des deux references verifiees sur Crossref le 24/12 (doi 10.7551/mitpress/9196.003.0012
+  ; doi 10.3390/e19050188). Ce que cette attestation n''etablit pas : aucune valeur
+  n''a ete remesuree, aucun carnet n''a ete re-execute ; la relecture porte sur les
+  cellules modifiees et leur voisinage immediat.'
+audit_kind: manual

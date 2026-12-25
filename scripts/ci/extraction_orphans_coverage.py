@@ -165,6 +165,19 @@ EXCLUDED_FILES = frozenset({
     # Faux positif mesure sur #31902 (forme `tail`, 2 constats).
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
+    # Geste C de #17417 (22/12) : l'eclatement du hub DataScienceWithAgents
+    # retire a l'outil de migration Phase 2 (`migrate_dsa_mlpython.py`) les
+    # chapitres qu'il decrivait dans NOTEBOOK_MAP. Cette table est un PLAN de
+    # reallocation (« ancien chemin relatif au hub -> destination ») : sa cle
+    # est PAR DEFINITION le chemin source du hub, comme le plan de
+    # REALLOCATION_PLANS. Reecrire ses cles vers les destinations du geste C
+    # ferait mentir le plan sur ce qu'il ordonne d'executer. Meme classe que
+    # move_subtree.py et son test (un organe et son temoin qui nomment un
+    # sous-arbre source) ; le test construit ses plans avec un git simule
+    # (_fake_git) sur ces memes sources. Faux positif mesure sur le geste C :
+    # 20 constats forme `tail` (migrate_dsa_mlpython.py) + 2 (son test).
+    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 })
 
 

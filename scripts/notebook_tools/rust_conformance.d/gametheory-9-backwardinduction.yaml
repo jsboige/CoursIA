@@ -9,7 +9,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 4
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -22,7 +22,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -35,7 +35,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 8
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -48,7 +48,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 8
           pattern: 'Gains a l''equilibre: \((-?\d+),'
           transform: int
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 8
           pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
           transform: int
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Gains a l''equilibre: \((-?\d+),'
           transform: int
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
           transform: int
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.1: J1=([\d.]+),'
           transform: float
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.1: J1=[\d.]+, J2=([\d.]+),'
           transform: float
         rust:
@@ -139,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.1: [^\n]*tour moyen d''arret=([\d.]+)'
           transform: float
         rust:
@@ -152,7 +152,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.2: J1=([\d.]+),'
           transform: float
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.2: J1=[\d.]+, J2=([\d.]+),'
           transform: float
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.2: [^\n]*tour moyen d''arret=([\d.]+)'
           transform: float
         rust:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.3: J1=([\d.]+),'
           transform: float
         rust:
@@ -204,7 +204,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.3: J1=[\d.]+, J2=([\d.]+),'
           transform: float
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.3: [^\n]*tour moyen d''arret=([\d.]+)'
           transform: float
         rust:
@@ -230,7 +230,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.5: J1=([\d.]+),'
           transform: float
         rust:
@@ -243,7 +243,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.5: J1=[\d.]+, J2=([\d.]+),'
           transform: float
         rust:
@@ -256,7 +256,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'p=0\.5: [^\n]*tour moyen d''arret=([\d.]+)'
           transform: float
         rust:
@@ -269,7 +269,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -282,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: 'Gains a l''equilibre: \((-?\d+),'
           transform: int
         rust:
@@ -295,7 +295,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 20
           pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
           transform: int
         rust:
@@ -308,7 +308,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -321,7 +321,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: '\n\s+10\s+2\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
         rust:
@@ -334,7 +334,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: '\n\s+20\s+4\s+[\d.]+\s+([\d.]+)'
           transform: float
         rust:
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 25
           pattern: '(?s)^(.*?\(voir jeux de reputation\))'
           transform: text
         rust:
@@ -360,7 +360,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '(?s)^(.*?\n\s*0\.00[^\n]*)'
           transform: text
         rust:
@@ -373,7 +373,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '\n\s*0\.95\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
         rust:
@@ -386,7 +386,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '\n\s*0\.50\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
         rust:
@@ -399,7 +399,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 28
           pattern: '\n\s*0\.00\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
         rust:
@@ -412,7 +412,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 31
           pattern: '(?s)^(.*?\n8\s+\|[^\n]*)'
           transform: text
         rust:
@@ -425,7 +425,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 31
           pattern: '\n0\s+\| ([\d.]+) \+/-'
           transform: float
         rust:
@@ -438,7 +438,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 31
           pattern: '\n8\s+\| ([\d.]+) \+/-'
           transform: float
         rust:
@@ -451,7 +451,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 31
           pattern: '\n8\s+\|[^|]*\| ([\d.]+) \+/-'
           transform: float
         rust:
@@ -464,7 +464,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 31
           pattern: '\n8\s+\|[^|]*\|[^|]*\| ([\d.]+) \+/-'
           transform: float
         rust:
@@ -477,7 +477,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'Seuil analytique local\s+: w\* = ([\d.]+)'
           transform: float
         rust:
@@ -490,7 +490,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'Organe ICT-09 grim_threshold\s+: w\* = ([\d.]+)'
           transform: float
         rust:
@@ -503,7 +503,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'croisement grim >= AllD\s+: w = ([\d.]+)'
           transform: float
         rust:
@@ -516,7 +516,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.30 : G_grim =\s+([\d.]+)'
           transform: float
         rust:
@@ -529,7 +529,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.30 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
           transform: float
         rust:
@@ -542,7 +542,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.50 : G_grim =\s+([\d.]+)'
           transform: float
         rust:
@@ -555,7 +555,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.50 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
           transform: float
         rust:
@@ -568,7 +568,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.70 : G_grim =\s+([\d.]+)'
           transform: float
         rust:
@@ -581,7 +581,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.70 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
           transform: float
         rust:
@@ -594,7 +594,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.85 : G_grim =\s+([\d.]+)'
           transform: float
         rust:
@@ -607,7 +607,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: 'w = 0\.85 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
           transform: float
         rust:
@@ -620,7 +620,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: '(?s)(w = 0\.30.*?soutient la cooperation)'
           transform: text
         rust:
@@ -633,7 +633,7 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 37
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -646,7 +646,7 @@
       reference: python
       sides:
         python:
-          cell: 41
+          cell: 40
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -659,7 +659,7 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 42
           pattern: '(?s)^(.*)'
           transform: text
         rust:
@@ -672,7 +672,7 @@
       reference: python
       sides:
         python:
-          cell: 45
+          cell: 44
           pattern: '(?s)^(.*)'
           transform: text
         rust:
