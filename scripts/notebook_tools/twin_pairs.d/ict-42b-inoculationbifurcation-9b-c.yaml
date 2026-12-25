@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "numpy (np.load, np.argsort, np.mean)"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (lecteur NPZ ecrit dans le carnet)"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "La source calcule tout avec numpy sur les traces .npz commitees ; le jumeau C# relit les memes traces et calcule les memes quantites en BCL seule (lecteur NPZ, somme par paires, Jaccard), sans pont ni NuGet. pandas ne sert qu'a l'affichage ; scipy.stats.spearmanr, utilise par la solution de l'exercice 3, est reimplemente en BCL (rangs moyens, loi de Student par beta incomplete), formule ecrite dans la cellule et controlee contre l'exemple de la documentation de scipy."
   known_differences:
