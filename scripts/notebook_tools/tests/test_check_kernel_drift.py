@@ -671,8 +671,8 @@ def test_canonical_transition_scoped_series_02ml_310_accepted():
          "kernelspec_name": "coursia-ml-training"}
     b = {"language_version": "3.13.14",
          "kernelspec_name": "coursia-ml-training"}
-    for name in ("2.9d-Features-Circulaires-Helice-Nombres.ipynb",
-                 "2.9g-Geometrie-de-la-Verite.ipynb"):
+    for name in ("MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
+                 "MLC-09g-Geometrie-de-la-Verite-Python.ipynb"):
         path = ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
                 + name)
         assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
@@ -847,8 +847,8 @@ def test_canonical_transition_scoped_ml06_reverse_still_refused():
 # diff, et le test passe du refus a l'acceptation dans ce meme geste.
 
 _02ML = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-_29D = _02ML + "2.9d-Features-Circulaires-Helice-Nombres.ipynb"
-_29G = _02ML + "2.9g-Geometrie-de-la-Verite.ipynb"
+_29D = _02ML + "MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb"
+_29G = _02ML + "MLC-09g-Geometrie-de-la-Verite-Python.ipynb"
 
 
 def test_canonical_transition_scoped_02ml_310_to_313_accepted():

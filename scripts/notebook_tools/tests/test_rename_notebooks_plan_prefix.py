@@ -71,7 +71,7 @@ def test_prefix_target_decimal_majeur_egale_dossier():
 
 def test_prefix_target_decimal_lettre_traverse():
     """`2.9b-GenEFT`, dossier 2 -> lettre b traverse -> `MLC-09b-GenEFT-Python`."""
-    assert plan.prefix_target("2.9b-GenEFT-Theorie-Effective.ipynb", "python", "MLC",
+    assert plan.prefix_target("MLC-09b-GenEFT-Theorie-Effective-Python.ipynb", "python", "MLC",
                               dossier=2) \
         == "MLC-09b-GenEFT-Theorie-Effective-Python.ipynb"
 

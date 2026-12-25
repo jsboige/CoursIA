@@ -9,7 +9,7 @@
 Le socle [`02-ML-Cours`](../02-ML-Cours/README.md) laisse un chaînon ouvert. La descente de
 gradient y est ouverte à la main ([2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb)) — mais
 sur **une droite** ; le premier réseau de neurones de la formation
-([2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)) est entraîné en PyTorch **boîte
+([2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)) est entraîné en PyTorch **boîte
 noire** : `loss.backward()` et tout suit. Entre les deux, personne n'a écrit la
 **rétropropagation** à la main — l'étape où l'on comprend réellement *pourquoi* un réseau apprend.
 
@@ -202,7 +202,7 @@ Le socle feedforward se referme sur le diagnostic : reconnaître lequel des méc
 - [02-ML-Cours](../02-ML-Cours/README.md) en entier — en particulier [2.2 (descente de
   gradient)](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
   ce notebook confronte)](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
-  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)
+  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)
 - NumPy niveau [1.2](../../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)
 
