@@ -1,0 +1,7 @@
+- name: "GameTheory-09d-Stackelberg-PPO-Co-Design"
+  family: GameTheory/CoDesign
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-25 (myia-po-2028:claudish, issue #32246) : côté Rust ajouté, noyau evcxr, bibliothèque standard et helper myia_nb seulement ; la paire n'a pas de côté C#. Les gradients que PyTorch calcule par autograd sont dérivés à la main et contrôlés par différences finies sur un lot fixe. Les formes closes de Cournot et Stackelberg de examples/stackelberg_leader_follower sont recopiées en Rust. Les tirages viennent d'un SplitMix64 écrit dans le carnet : les grandeurs échantillonnées diffèrent graine par graine, et à lambda = 0,5 aucune des quatre graines Rust ne sort du piège là où deux graines Python en sortent ; le carnet Rust ajoute une cellule à quarante graines (18 sorties sur 40 à lambda = 0,5, 38 à lambda = 0). Le paragraphe Python qui attribue le plafonnement de l'annexe D.3 à une cause n'est pas repris tel quel. Les figures matplotlib sont des SVG écrits à la main, réunies en un seul SVG pour la section 3. Seule la ligne de navigation du carnet Python change, sans réexécution. Conformité mesurée dans rust_conformance.d/gametheory-09d-stackelberg-ppo-co-design.yaml."
