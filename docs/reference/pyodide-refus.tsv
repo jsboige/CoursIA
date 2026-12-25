@@ -246,6 +246,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Pyt
 MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb	DecisionTheory	suffisance	suffisance=absent_distribution:dowhy : absent de la distribution;absent_distribution:dowhy.gcm : absent de la distribution;absent_distribution:dowhy.gcm.util.general : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb	Diagnostic-Medical	import_absent,suffisance	import_absent=z3;suffisance=absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb	Diagnostic-Medical	import_absent,suffisance	import_absent=z3;suffisance=absent_distribution:seaborn : absent de la distribution
+MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-03-Maintien-Verite-ATMS-Python.ipynb	Droit	suffisance	suffisance=hors_serie:argumentation_lib._atms_core : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb	Dynamics	cle,reseau	cle=2;reseau=localhost:3000
 MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb	Evaluation-Livraison	reseau	reseau=localhost:5002
 MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb	FallacyDetection	reseau	reseau=api.github.com,araucaria.arg.tech,huggingface.co,requests
@@ -324,6 +325,7 @@ MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb	Imag
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=api.openai.com,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=api.openai.com,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb	Informatique	gpu,import_absent	gpu=torch,torch.serialization;import_absent=gqsat.models
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02e-Branchement-Appris-Dans-CDCL-Python.ipynb	Informatique	gpu,import_absent	gpu=torch;import_absent=gqsat.agents,gqsat.models,minisat.minisat.gym.MiniSATEnv
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03o-Transcendance-ChallengesLean-Python.ipynb	Informatique	import_absent	import_absent=OAI.NumberTheory.Transcendence.Schanuel.Proof
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb	Informatique	import_absent	import_absent=stim
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb	Informatique	import_absent	import_absent=pulp
@@ -415,10 +417,10 @@ MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-Python.ipynb	MyIA.AI.Noteboo
 MyIA.AI.Notebooks/IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
-MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=hmmlearn,hmmlearn.hmm
 MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb	MyIA.AI.Notebooks/NLP	import_absent,suffisance	import_absent=seqeval.metrics;suffisance=absent_distribution:sklearn_crfsuite : absent de la distribution
 MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb	MyIA.AI.Notebooks/NLP	gpu,import_absent	gpu=torch;import_absent=joint_diffusion
+MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb	MyIA.AI.Notebooks/Probas	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-03-Genetic-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:pygad : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:simanneal : absent de la distribution
@@ -500,6 +502,8 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-
 MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb	Physique	import_absent	import_absent=flint
 MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb	Physique	gpu	gpu=torch
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb	Physique	gpu,import_absent	gpu=torch,torch.nn,usage CUDA explicite;import_absent=torchdiffeq
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb	Physique	gpu,import_absent	gpu=torch,torch.nn,usage CUDA explicite;import_absent=torchdiffeq
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb	Physique	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution

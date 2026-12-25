@@ -87,7 +87,7 @@ Le carnet 25 porte en outre le **palier P3** de la marche Galois (EPIC [#30001](
 
 ## Voie décorélée
 
-L'EPIC #16334 comporte aussi une voie décorélée du programme de l'anniversaire (pont Serre–Grothendieck avec le lake `SymbolicAI/Lean/Grothendieck/grothendieck_lean`) : cohomologie de Čech calculée, Yoneda calculé, `SerreMap.lean`.
+L'EPIC #16334 comporte aussi une voie décorélée du programme de l'anniversaire (pont Serre–Grothendieck avec le lake `SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean`) : cohomologie de Čech calculée, Yoneda calculé, `SerreMap.lean`.
 
 
 ## Sources primaires
