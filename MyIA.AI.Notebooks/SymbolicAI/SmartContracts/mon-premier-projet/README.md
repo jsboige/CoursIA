@@ -52,4 +52,8 @@ forge fmt --check
 
 Avec Forge 1.7.1, Solidity 0.8.28 et `forge-std` 1.15.0, les quatre tests passent sur une copie locale du projet reliée à la bibliothèque voisine. L’option `--check` contrôle le format sans réécrire les fichiers. Le [script de création](script/Counter.s.sol) contient une séquence de diffusion. Les tests se suffisent à eux-mêmes et ne demandent ni compte ni déploiement.
 
-Pour poursuivre, proposez un cinquième test qui ramène le compteur de 1 à 0, provoque le refus, puis relit la valeur. Le [guide des tests Foundry](https://book.getfoundry.sh/forge/tests) détaille les assertions disponibles.
+Pour poursuivre, proposez un cinquième test qui ramène le compteur de 1 à 0, provoque le refus, puis relit la valeur. Le [guide des tests Foundry](https://book.getfoundry.sh/forge/tests) détaille les assertions disponibles, et le [Foundry Book](https://book.getfoundry.sh/) documente l’ensemble des commandes `forge`.
+
+## Auteurs
+
+Nabil Chartouni, Lucas Majerczyk, Wilfrid Wangon Zekou — TP Smart Contracts 2026.

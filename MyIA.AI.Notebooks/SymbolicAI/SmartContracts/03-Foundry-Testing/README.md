@@ -30,9 +30,9 @@ Il faut savoir lire une fonction Solidity, un événement et un refus d’exécu
 
 Un coffre doit rester fermé jusqu’à une date convenue. Comment tester cette règle sans attendre ? Dans un test Foundry, `vm.warp` déplace l’horloge, `vm.roll` change le numéro du bloc et `vm.prank` choisit l’identité de l’appelant pour l’appel suivant. On peut ainsi garder le même déposant et ne faire varier que le temps, puis garder la même date et changer de déposant.
 
-Le détail important se trouve avant le déplacement de l’horloge. Le test conserve l’instant initial pour le comparer à l’instant obtenu. Si les deux valeurs sont lues après le déplacement, la comparaison perd son point de repère. Pour le coffre, essayez de préciser à quel instant exact un retrait doit cesser d’être refusé. `vm.expectRevert` permet d’exprimer le refus attendu.
+Le détail important se trouve avant le déplacement de l’horloge. Le test conserve l’instant initial pour le comparer à l’instant obtenu. Si les deux valeurs sont lues après le déplacement, la comparaison perd son point de repère. Pour le coffre, essayez de préciser à quel instant exact un retrait doit cesser d’être refusé. `vm.expectRevert` permet d’exprimer le refus attendu. Les assertions comme `assertEq` acceptent un message, affiché dans la trace lorsqu’elles échouent.
 
-La sortie du carnet confirme la présence des outils, dont Forge 1.8.6. Les contrats et les lignes `[PASS]` illustrent la lecture d’une suite de tests. Le carnet ne lance pas cette suite. Les exercices sur les accès, les événements et les délais invitent à compléter les scénarios.
+La sortie du carnet confirme la présence des outils, dont Forge 1.8.6. Les contrats et les lignes `[PASS]` illustrent la lecture d’une suite de tests. Le carnet ne lance pas cette suite : pour l’exécuter avec `forge test`, recopiez les contrats dans `src/` et les tests, en `.t.sol`, dans `test/` d’un projet Foundry. Les exercices sur les accès, les événements et les délais invitent à compléter les scénarios.
 
 ### Autour de 13 — Lire un échec
 
@@ -61,9 +61,16 @@ python -m pip install jupyterlab ipykernel
 jupyter lab SC-12-Foundry-Testing-Python.ipynb
 ```
 
-Pour reproduire l’expérience de 13, installez [Foundry](https://getfoundry.sh/) et vérifiez que `forge` est accessible. La cellule cherche aussi `lib/forge-std/src/Test.sol` dans les projets locaux. Si cette dépendance manque, installez `forge-std` dans le [projet d’initiation](../mon-premier-projet/README.md). Le carnet prépare son exemple dans un répertoire temporaire et fixe la graine à `0x53432d3133`. Le premier lancement peut nécessiter le téléchargement du compilateur.
+Pour reproduire l’expérience de 13, installez [Foundry](https://getfoundry.sh/) et vérifiez que `forge` est accessible. Sous macOS ou Linux, les deux commandes suivantes suffisent. Sous Windows, lancez-les dans Git Bash ou WSL, car `foundryup` ne gère ni PowerShell ni l’invite de commandes.
 
-Pour 14, il faut une version de `solc` capable de charger Z3. La sortie enregistrée utilise `solc` 0.8.28 et Z3 4.12 sous WSL. La cellule de préparation teste les outils disponibles et peut télécharger les dépendances manquantes sous WSL. L’essai des règles CVL sur le service distant demande un accès distinct. Les calculs locaux de Forge et de SMTChecker se font sans fonds ni compte sur un réseau public.
+```bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+```
+
+La cellule cherche aussi `lib/forge-std/src/Test.sol` dans les projets locaux. Si cette dépendance manque, installez `forge-std` dans le [projet d’initiation](../mon-premier-projet/README.md). Le carnet prépare son exemple dans un répertoire temporaire et fixe la graine à `0x53432d3133`. Le premier lancement peut nécessiter le téléchargement du compilateur.
+
+Pour 14, il faut une version de `solc` capable de charger Z3. La sortie enregistrée utilise `solc` 0.8.28 et Z3 4.12 sous WSL. La cellule de préparation teste les outils disponibles et peut télécharger les dépendances manquantes sous WSL. L’essai des règles CVL passe par le service distant Certora Prover, un produit commercial : il faut un compte Certora et sa clé dans `CERTORAKEY`. Les calculs locaux de Forge et de SMTChecker se font sans fonds ni compte sur un réseau public.
 
 ## Pour aller plus loin — Recherche
 
