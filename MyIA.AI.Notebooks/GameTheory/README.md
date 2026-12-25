@@ -27,6 +27,8 @@ Ce README suit le principe des parcours à plusieurs vitesses du dépôt ([chois
 
 Chaque ligne des tables annonce son public : **Découverte**, **Licence** ou **Recherche**. Pour exécuter les notebooks, voir [Installation](#installation).
 
+Le [profil d'apprenant pré-enregistré](PROFIL-APPRENANT.md) de la série déclare, avant toute relecture, ce que l'apprenant est censé savoir en entrant et les ressources de concentration consenties.
+
 ### Lire un nom de fichier
 
 Un nom de notebook porte toute l'information utile, toujours dans le même ordre :
