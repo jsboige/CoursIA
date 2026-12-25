@@ -162,6 +162,8 @@ git submodule update --init --recursive MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
 
 Les scripts [`z3-build-deploy`](../../../../scripts/environment/z3-build-deploy.ps1) et [`automata-build-deploy`](../../../../scripts/environment/automata-build-deploy.ps1) (variantes [`.sh`](../../../../scripts/environment/automata-build-deploy.sh) pour Linux et macOS) recompilent la bibliothèque et reconstituent le dossier `.deploy/` quand il manque ou qu'il est incomplet.
 
+Quand `.deploy/` est déjà en place, `z3-build-deploy` vérifie aussi que `libz3` correspond à la version épinglée et que le sous-module est au commit enregistré par le dépôt : une bibliothèque périmée est remplacée, un autre commit arrête le script avec la commande `git submodule update` à lancer, et ce qui n'a pas pu être vérifié est annoncé.
+
 | Symptôme | Cause probable | Remède |
 |----------|----------------|--------|
 | `Could not load file or assembly` à la première cellule | Sous-module non initialisé, ou dossier `.deploy/` absent | La commande `git submodule` ci-dessus ; à défaut, le script de déploiement |
