@@ -22,7 +22,7 @@
 # rendu (4) au lieu de (4,), tuple de tuples sans parentheses exterieures,
 # listes sans crochets ni quotes, largeur de champ des colonnes, espaces
 # autour des parentheses et des fleches. Leur parite semantique est portee par
-# `twin_pairs.d/gametheory-03b-chambres-murs-chemins-lean.yaml`, pas par cet
+# `twin_pairs.d/GameTheory/gametheory-03b-chambres-murs-chemins-lean.yaml`, pas par cet
 # organe.
 #
 # Ecarts de forme DECLARES :

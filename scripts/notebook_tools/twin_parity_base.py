@@ -29,7 +29,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from twin_pairs_layout import PairPaths, resolve_pair_paths as _resolve_pair_paths
+from twin_pairs_layout import (
+    PairPaths,
+    audit_dirs_for as _audit_dirs_for,
+    descriptor_map as _descriptor_map,
+    discover_fiches as _discover_fiches,
+    invalidate_descriptor_cache as _invalidate_descriptor_cache,
+    resolve_pair_paths as _resolve_pair_paths,
+)
 
 
 def cotes_declarees(pair: dict) -> tuple:
@@ -149,13 +156,42 @@ def est_documentation_registre(nom: str) -> bool:
     return nom.startswith("_")
 
 
-def resolve_pair_paths(registry_dir: Path, slug: str, family: str | None) -> PairPaths:
-    """Resout la paire et ses deux emplacements d'audits pendant la migration.
+def resolve_pair_paths(
+    registry_dir: Path,
+    slug: str,
+    family: str | None,
+    notebooks=None,
+    myia_root=None,
+) -> PairPaths:
+    """Resout la paire et ses emplacements d'audits pendant la migration.
 
     Le detail des chemins est centralise dans ``twin_pairs_layout`` afin que
-    l'organe de parite et ses lecteurs partagent le meme contrat.
+    l'organe de parite et ses lecteurs partagent le meme contrat. La regle de
+    placement (#31742) a deux etages : `family` s'il designe un repertoire
+    reel, sinon le repertoire parent du carnet -- d'ou les `notebooks` et le
+    `myia_root` en parametres optionnels.
     """
-    return _resolve_pair_paths(registry_dir, slug, family)
+    return _resolve_pair_paths(registry_dir, slug, family, notebooks, myia_root)
+
+
+def discover_fiches(registry_dir: Path):
+    """Decouverte recursive des fiches du registre, plate ou miroir (#31742)."""
+    return _discover_fiches(registry_dir)
+
+
+def audit_dirs_for(registry_dir: Path, slug: str):
+    """Emplacements d'audits d'une paire (adjacent au descripteur + plat)."""
+    return _audit_dirs_for(registry_dir, slug)
+
+
+def descriptor_map(registry_dir: Path):
+    """Table ``{slug: descripteur}`` memorisee par registre."""
+    return _descriptor_map(registry_dir)
+
+
+def invalidate_descriptor_cache(registry_dir: Path | None = None) -> None:
+    """Vide la table memorisee (la migration deplace les descripteurs)."""
+    return _invalidate_descriptor_cache(registry_dir)
 
 
 def squash_base_ref(organ, repo_root) -> str:

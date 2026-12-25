@@ -20,7 +20,7 @@
 #     l'optimiseur gradient projeté).
 # Côté C# : non déclaré dans cette entrée (le jumeau C# a une structure de cellules
 # différente — 31 cellules, 12 de code — et n'est pas comparé ligne à ligne ici ;
-# la paire Python/C# reste attestée par twin_pairs.d/gametheory-14-differentialgames.yaml).
+# la paire Python/C# reste attestée par twin_pairs.d/GameTheory/gametheory-14-differentialgames.yaml).
 #
 # Cellule non comparée : c38 (index brut 39 côté Python depuis la vignette, #33150 ;
 # aucun flux texte des deux côtés — figure seule, SVG plotters côté Rust contre PNG

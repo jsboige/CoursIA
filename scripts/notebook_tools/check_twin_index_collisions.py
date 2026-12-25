@@ -86,6 +86,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_twin_parity import audit_index  # noqa: E402
+from twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 from twin_index_collision_verdict import (  # noqa: E402,F401
     ATTEST_NAME_RE,
     attestation_date,
@@ -123,11 +124,8 @@ def _git(repo: Path, *args: str) -> str:
 def registry_of_ref(ref: str, repo: Path, registry_rel: str = REGISTRY_REL) -> dict:
     """{paire: {index: [noms]}} tel que le voit `ref`, SANS checkout.
 
-    Seuls comptent les fichiers a DEUX composants sous le registre
-    (`<paire>/<nom>.yaml`) : les `<paire>.yaml` a la racine du registre sont
-    les fichiers d'intention legacy, et le garde CI les ignore (il itere les
-    repertoires). Les lire ici fabriquerait un verdict que le garde ne rend
-    pas.
+    Seuls les fichiers d'audit au nom ordinal-date comptent, dans le dossier
+    de la paire, en disposition plate ou miroir. Les fiches sont ignorees.
     """
     prefix = registry_rel.rstrip("/") + "/"
     out = _git(repo, "ls-tree", "-r", "--name-only", ref, "--", registry_rel)
@@ -137,9 +135,11 @@ def registry_of_ref(ref: str, repo: Path, registry_rel: str = REGISTRY_REL) -> d
         if not line or not line.startswith(prefix):
             continue
         rest = line[len(prefix):].split("/")
-        if len(rest) != 2 or not rest[1].endswith(".yaml"):
+        if len(rest) < 2 or not rest[-1].endswith(".yaml"):
             continue
-        reg[rest[0]][audit_index(rest[1])].append(rest[1])
+        if not AUDIT_NAME_RE.match(rest[-1]):
+            continue
+        reg[rest[-2]][audit_index(rest[-1])].append(rest[-1])
     return {p: {k: sorted(v) for k, v in d.items()} for p, d in reg.items()}
 
 
@@ -149,9 +149,10 @@ def registry_of_worktree(repo: Path, registry_rel: str = REGISTRY_REL) -> dict:
     reg: dict = defaultdict(lambda: defaultdict(list))
     if not base.is_dir():
         return {}
-    for pair_dir in sorted(p for p in base.iterdir() if p.is_dir()):
-        for f in sorted(pair_dir.glob("*.yaml")):
-            reg[pair_dir.name][audit_index(f.name)].append(f.name)
+    for f in sorted(base.rglob("*.yaml")):
+        if f.parent == base or not AUDIT_NAME_RE.match(f.name):
+            continue
+        reg[f.parent.name][audit_index(f.name)].append(f.name)
     return {p: {k: sorted(v) for k, v in d.items()} for p, d in reg.items()}
 
 

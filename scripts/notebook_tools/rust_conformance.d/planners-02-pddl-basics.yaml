@@ -3,7 +3,7 @@
 # Les trois carnets n'ont pas la même structure de cellules (Python 59 cellules,
 # C# 37, Rust 57) : la correspondance est ÉCRITE, grandeur par grandeur, depuis
 # les sorties commitées. Les moteurs diffèrent par conception (cf.
-# twin_pairs.d/planners-2-pddl-basics.yaml) : Python = unified-planning 1.3.0 +
+# twin_pairs.d/SymbolicAI/Planners/planners-2-pddl-basics.yaml) : Python = unified-planning 1.3.0 +
 # pyperplan, C# = BFS from-scratch + Fast Downward, Rust = crates `pddl` 0.5.0
 # (analyse syntaxique typée) + `miniplan` 0.5.0 (grounding + recherche).
 #

@@ -4,7 +4,7 @@
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb
   # Le cote C# n'est pas mesure ici : son graphe de travail compte 13 villes
-  # et 80 arcs (voir known_differences de twin_pairs.d/search-02-uninformed.yaml),
+  # et 80 arcs (voir known_differences de twin_pairs.d/Search/Part1-Foundations/search-02-uninformed.yaml),
   # la ou Python et Rust partagent les 12 villes / 18 routes du carnet Python.
   # Comparer ses distances aux deux autres reviendrait a comparer deux graphes.
   measures:

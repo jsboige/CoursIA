@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 81a392ec948441c706e8c1e9030f7f8c7b1ad073
+csharp_sha: 0eabf8fa3be897f9f8ef12fa3490e18dca817fcf
+content_python_sha: 4192fa2279b12938bb288e8eddeb6f37e8729d49dfa64571f9ad7a8813f3406f
+content_csharp_sha: 5e6b8bf19ce3a9a3d5303edbf35d148b943f8aa156d6e3a332cb03a57f48c695
+reason: 'replay #32023: seule la chaine du chemin twin_pairs.d passe au miroir, contenu
+  et sorties inchanges'
+audit_kind: manual

@@ -106,18 +106,22 @@ TERMINAL_MIN_OVERLAP_RATIO = 0.5
 
 # Artefacts générés, à recouvrement structurel permanent et signal nul
 # (#13615 : une garde qui rapporte tout ne rapporte rien). Le yaml de NIVEAU
-# PAIRE du registre des jumeaux (un segment de chemin sous twin_pairs.d/) en
-# est un : chaque attestation --update d'une paire le touche. Les fichiers de
-# JOURNAL par entrée, un niveau plus bas, sont du SIGNAL et non du bruit --
-# deux PRs ouvertes partageant un seul NNNN-<lane>.yaml, c'est exactement la
-# remédiation de doublon que cet organe existe pour signaler (mesuré :
-# #23515/#23520, 2026-10-30, angle mort de l'exclusion blanket précédente).
+# PAIRE du registre des jumeaux est un tel artefact : chaque attestation
+# --update d'une paire le touche. Le registre a été miroiré (#31742) : le
+# fichier de paire est désormais à deux segments sous twin_pairs.d/
+# (`<famille>/<paire>.yaml`), là où il n'y en avait qu'un avant la migration.
+# Les fichiers de JOURNAL par entrée, un niveau plus bas, sont du SIGNAL et
+# non du bruit -- deux PRs ouvertes partageant un seul NNNN-<lane>.yaml,
+# c'est exactement la remédiation de doublon que cet organe existe pour
+# signaler (mesuré : #23515/#23520, 2026-10-30, angle mort de l'exclusion
+# blanket précédente).
 EXCLUDED_EXACT_PATHS = frozenset({
     "COURSE_CATALOG.generated.json",
     "COURSE_CATALOG.generated.md",
 })
 EXCLUDED_PATH_RES = (
     re.compile(r"^scripts/notebook_tools/twin_pairs\.d/[^/]+\.yaml$"),
+    re.compile(r"^scripts/notebook_tools/twin_pairs\.d/[^/]+/[^/]+\.yaml$"),
 )
 
 # Mots-clés de corps citant une issue (le titre porte déjà le `#N` nu par
