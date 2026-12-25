@@ -431,7 +431,8 @@ def test_stack_down_cas_fondateur_d6dd2ae(tmp_path):
     notebook tel qu'il etait SUR la branche fix/11725-aspire-paths a ce
     commit, on scanne, et on exige >=5 findings STACK_DOWN_* distincts.
     Test sans CI : si la branche n'existe pas localement, skip."""
-    target = "MyIA.AI.Notebooks/GenAI/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb"
+    # Chemin d'epoque : `git show <sha>:<chemin>` ne connait pas les noms posterieurs.
+    target = "MyIA.AI.Notebooks/GenAI/Aspire/02-Aspire-GenAiStack-Reel.ipynb"
     # Sanity check : la branche doit exister localement.
     res = subprocess.run(
         ["git", "cat-file", "-e", "d6dd2ae68^{commit}"],
@@ -459,7 +460,7 @@ def test_stack_down_cas_repare_c98e48196(tmp_path):
     (voie-2 ai-01 appliquee : cell11/cell15 restaurees depuis main) ->
     0 finding STACK_DOWN. C'est la preuve que l'instrument suit
     effectivement le signal qu'il pretend mesurer."""
-    target = "MyIA.AI.Notebooks/GenAI/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb"
+    target = "MyIA.AI.Notebooks/GenAI/Aspire/02-Aspire-GenAiStack-Reel.ipynb"
     res = subprocess.run(
         ["git", "cat-file", "-e", "c98e48196^{commit}"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO_ROOT,
