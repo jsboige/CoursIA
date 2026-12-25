@@ -888,7 +888,7 @@ class TestComposeReferencedKeys:
 # extension added 5 paths, the #13955 follow-up added a 6th:
 #
 #   - ML/DataScienceWithAgents/AgenticDataScience/.env  (ECE TP series)
-#   - ML/DataScienceWithAgents/07-Orchestration-d-Agents/.env    (Lab11, OPENAI+OPENROUTER, #13955)
+#   - ML/OrchestrationAgents/.env    (Lab11, OPENAI+OPENROUTER, #13955 ; ex-07-Orchestration-d-Agents)
 #   - SemanticKernel/.env                               (0-AI-settings + 09-CLR)
 #   - SymbolicAI/SmartContracts/.env                    (Solidity / foundry)
 #   - QuantConnect/.env                                 (LLM summary channel)
@@ -913,7 +913,7 @@ class TestNotebookTargetEnvs:
         # with the .env path; we match by suffix to be tolerant of any
         # future restructuring of parents above the notebook series).
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/AgenticDataScience/.env",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/.env",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents/.env",
         "MyIA.AI.Notebooks/SemanticKernel/.env",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/.env",
         "MyIA.AI.Notebooks/QuantConnect/.env",

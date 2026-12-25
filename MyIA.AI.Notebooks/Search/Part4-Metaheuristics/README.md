@@ -93,6 +93,8 @@ Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce ré
 
 Les jumeaux partagent la ligne de leur numéro : MGS-20 existe en Python (le carnet d'origine) et en C# (son portage). **Numérotation :** MGS-21 a été livré avant MGS-20, car le plan croisé ne dépend pas du langage de composition.
 
+**Hors parcours — la synthèse de programmes par optimisation.** Le sujet ouvert par [#30417](https://github.com/jsboige/CoursIA/issues/30417) (recherche évolutive de *programmes* dans l'esprit de FunSearch / AlphaEvolve : un génome qui est un programme, un évaluateur systématique, une correction certifiée par un oracle exact) avait été envisagé un temps comme un carnet `MGS-22-Synthese-de-Programmes`, à côté du moteur génétique de cette partie. Le numéro MGS-22 appartient désormais à la sous-série [MGS vs mealpy](#sous-séries-découverte), et le sujet est **tenu par la série Sudoku**, pas par un carnet MGS : c'est [Sudoku-25 — AlexNot, budget d'audits égal](../../Sudoku/Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) qui compare l'énumération et la recherche évolutive de recettes à nombre d'audits égal, sous une grammaire commune et contre l'oracle exact. Aucun carnet de synthèse de programmes n'est donc à ajouter ici ; les modules de recettes qu'il consomme (`recipe_kernel`, `recipe_search`, `recipe_evolution`, `recipe_compare`) vivent dans [`Sudoku/scripts/`](../../Sudoku/scripts/).
+
 ## Objectifs d'apprentissage
 
 À l'issue de cette partie, vous serez capable de :
