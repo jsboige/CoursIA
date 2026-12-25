@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: f337b4dda7ca9d6aacf81414a39c7bb4c15b4248
+csharp_sha: 0e98826b5316b50b32b83f4ad7170431a7b773a5
+content_python_sha: 2fca60d95d53ae27b56688525324c6777575daf35bc4788a3615c2f19382fc48
+content_csharp_sha: 3103dbf3478e02a3cc0dcf7884e8f764a016cbc8103d22c32f2ef606795d9e06
+rust_sha: a1797aaeae23f0cd5c287e42635254d454b14a8d
+content_rust_sha: b4d0336403a9266ca717792d6eb1f4d3c95cbddf8dd709829a808481d8d61468
+reason: 'Lecture du diff Rust seul (cellule markdown 1) : ligne petgraph des tables
+  de licences ou nom de tag petgraph@vX.Y.Z ; ni code ni sortie. Python et C# inchanges
+  (empreinte) ; ces crates Rust n''y ont pas d''equivalent a reporter.'
+audit_kind: manual

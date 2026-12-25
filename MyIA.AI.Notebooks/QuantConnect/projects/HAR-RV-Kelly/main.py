@@ -6,6 +6,9 @@ from collections import deque
 from datetime import date
 
 from risk_kernel import RiskKernel, check_mode
+from har_variance import (annualized_variance, check_variance_mode,
+                          daily_variance, fit_har, naive_daily_variance,
+                          target_weight)
 
 # Noyau de risque deterministe (#24698), parametre `kernel` : off (defaut, code
 # inchange) | cap90 | kernel_nocb | kernel. Le noyau vit dans risk_kernel.py,
@@ -21,7 +24,16 @@ from risk_kernel import RiskKernel, check_mode
 # repartant de e0. Le noyau `kernel` ne s'applique qu'au chemin strategie :
 # la combinaison mode != 'strategy' x kernel != 'off' est refusee dans
 # `initialize` (garde croise, cf #26547 / #26548).
-MODES = ("strategy", "naivevol", "spy", "6040", "ew6")
+#
+# Variance prevue (#34558) : parametre `variance`. `corrected` (defaut) annualise
+# par 252 une moyenne arithmetique corrigee du biais logarithmique ; `legacy`
+# rejoue le calcul d'origine (cf har_variance.py). Les modes `voltarget` et
+# `voltargetnaive` dimensionnent chaque ligne sur la seule variance prevue (HAR
+# ou moyenne des 22 dernieres), sans rendement moyen estime.
+MODES = ("strategy", "naivevol", "voltarget", "voltargetnaive",
+         "spy", "6040", "ew6")
+VOLTARGET_MODES = ("voltarget", "voltargetnaive")
+NAIVE_MODES = ("naivevol", "voltargetnaive")
 F1_END = date(2025, 1, 1)
 
 
@@ -48,8 +60,13 @@ class HarrvKellyAlgorithm(QCAlgorithm):
     `off` (default) leaves the strategy unchanged.
 
     Measurement modes (#26329): `mode=naivevol` swaps the HAR forecast for
-    exp(mean of last 22 log RV); `mode=spy|6040|ew6` are held references
-    rebalanced on the same Mondays (6040 adds BND to the universe).
+    the mean of the last 22 daily RV (exp of the mean log under
+    `variance=legacy`); `mode=spy|6040|ew6` are held references rebalanced on
+    the same Mondays (6040 adds BND to the universe).
+
+    Variance (#34558): `variance=corrected` (default) or `legacy` (original
+    scaling and log bias). `mode=voltarget|voltargetnaive` size each line as
+    target_vol / forecast_vol / 6, long only, with no estimated mean return.
     """
 
     def initialize(self):
@@ -85,11 +102,14 @@ class HarrvKellyAlgorithm(QCAlgorithm):
         self.refit_freq = 22
         self.kelly_fraction = 0.25
         self.forecast_horizon = 5
+        self.variance = self.get_parameter("variance", "corrected")
+        check_variance_mode(self.variance)
+        self.target_vol = float(self.get_parameter("target_vol", "0.10"))
 
         # Per-asset state
         self.daily_rv = {t: deque(maxlen=self.train_window + 50) for t in self.tickers}
         self.daily_ret = {t: deque(maxlen=50) for t in self.tickers}
-        self.har_coefs = {t: None for t in self.tickers}
+        self.har_fit = {t: None for t in self.tickers}
         self.last_fit_day = {t: -100 for t in self.tickers}
 
         self.day_count = 0
@@ -115,6 +135,20 @@ class HarrvKellyAlgorithm(QCAlgorithm):
         self.first_rebalance = None    # date du premier reequilibrage effectif
         self.n_fills = 0               # ordres remplis (mode strategie)
         self.fill_lag_sum = 0.0        # somme envoye -> remplacement, secondes
+
+        # Calibration de la variance (#34558) : chaque prevision utilisee est
+        # comparee a la moyenne des r^2 des `forecast_horizon` seances suivantes.
+        self.pending = {t: [] for t in self.tickers}
+        self.sum_predicted = 0.0
+        self.sum_realized = 0.0
+        self.n_scored = 0
+        self.n_zero_returns = 0
+        self.n_returns = 0
+        # En mode `strategy` corrige, le poids `legacy` est recalcule en ombre
+        # (sans ordre) pour compter les poids que la correction deplace.
+        self.n_compared = 0
+        self.n_changed = 0
+        self.gross_sum = 0.0
 
         # --- Noyau de risque deterministe (#24698) ---------------------------
         self.kernel = self.get_parameter("kernel", "off")
@@ -152,6 +186,8 @@ class HarrvKellyAlgorithm(QCAlgorithm):
                     r = np.log(curr / prev)
                     self.daily_rv[ticker].append(r ** 2)
                     self.daily_ret[ticker].append(r)
+                    if not self.is_warming_up:
+                        self._score(ticker, r ** 2)
         self.day_count += 1
         if not self.is_warming_up and data.bars.contains_key(self.symbols["SPY"]):
             # Trace en ombre (#18923) : une cloture par seance, seance k dans e{k % 5}.
@@ -187,45 +223,34 @@ class HarrvKellyAlgorithm(QCAlgorithm):
             return
 
         weights = {}
+        legacy_weights = {}
+        shadow = self.mode == "strategy" and self.variance == "corrected"
         for ticker in self.tickers:
-            sym = self.symbols[ticker]
             if len(self.daily_rv[ticker]) < self.train_window:
                 continue
 
-            if self.mode == "naivevol":
-                rv = np.array(self.daily_rv[ticker])
-                var_forecast = float(np.exp(np.mean(
-                    np.log(np.maximum(rv[-22:], 1e-12))))) if len(rv) >= 22 else None
-            else:
-                var_forecast = self._har_forecast(ticker)
-            if var_forecast is None or var_forecast <= 0:
+            var_ann = self._annual_variance(ticker, self.variance)
+            if var_ann is None or var_ann <= 0:
                 continue
 
-            vol_ann = np.sqrt(var_forecast * 252 / self.forecast_horizon)
-
-            # Direction via 5-day momentum
             rets = list(self.daily_ret[ticker])
             if len(rets) < 5:
                 continue
-            mom_5d = sum(rets[-5:])
-            direction = 1.0 if mom_5d > 0 else 0.0
 
-            # Kelly sizing: f = mu / sigma^2, scaled by fraction
-            mu_daily = np.mean(rets[-20:]) if len(rets) >= 20 else 0.0
-            mu_ann = mu_daily * 252
-            var_ann = vol_ann ** 2
-
-            if var_ann > 1e-8:
-                kelly_full = mu_ann / var_ann
-                kelly_adj = max(0, kelly_full * self.kelly_fraction)
-                w = min(kelly_adj, 0.30) * direction
-                if kelly_adj > 0.30 and direction > 0:
-                    self.n_capped += 1
-                if w > 0:
-                    self.n_weights += 1
-            else:
-                w = 0.0
+            w = self._line_weight(var_ann, rets)
+            if w > 0:
+                self.n_weights += 1
             weights[ticker] = w
+            self.pending[ticker].append(
+                [var_ann / 252, 0.0, 0])  # prevu, somme realisee, seances
+
+            if shadow:
+                legacy_var = self._annual_variance(ticker, "legacy")
+                legacy_weights[ticker] = self._line_weight(
+                    legacy_var, rets, count=False)
+
+        if shadow and weights:
+            self._count_changes(weights, legacy_weights)
 
         total = sum(weights.values())
         if weights:
@@ -236,6 +261,8 @@ class HarrvKellyAlgorithm(QCAlgorithm):
                 self.n_renormalized += 1
         if total > 1.0:
             weights = {t: w / total for t, w in weights.items()}
+        if weights:
+            self.gross_sum += sum(weights.values())
 
         weights = self.risk.cap(weights)
         if self.risk.rebalance(weights):
@@ -250,69 +277,68 @@ class HarrvKellyAlgorithm(QCAlgorithm):
             else:
                 self.liquidate(sym)
 
-    def _har_forecast(self, ticker):
-        rv = np.array(self.daily_rv[ticker])
-        n = len(rv)
-        if n < self.train_window:
-            return None
-        rv = rv[-self.train_window:]
+    def _line_weight(self, var_ann, rets, count=True):
+        """Poids d'une ligne avant renormalisation, plafonne a 0,30."""
+        if var_ann is None or var_ann <= 1e-8:
+            return 0.0
+        if self.mode in VOLTARGET_MODES:
+            raw = target_weight(var_ann, self.target_vol, len(self.tickers))
+            direction = 1.0
+        else:
+            # Direction via 5-day momentum, Kelly f = mu / sigma^2, fraction 1/4.
+            direction = 1.0 if sum(rets[-5:]) > 0 else 0.0
+            mu_ann = (np.mean(rets[-20:]) if len(rets) >= 20 else 0.0) * 252
+            raw = max(0, mu_ann / var_ann * self.kelly_fraction)
+        if count and raw > 0.30 and direction > 0:
+            self.n_capped += 1
+        return min(raw, 0.30) * direction
 
-        should_refit = (self.day_count - self.last_fit_day[ticker]) >= self.refit_freq
+    def _annual_variance(self, ticker, variance):
+        rv = np.array(self.daily_rv[ticker])[-self.train_window:]
+        if self.mode in NAIVE_MODES:
+            daily = naive_daily_variance(rv, variance)
+        else:
+            fit = self._har_fit(ticker, rv)
+            if fit is None:
+                return None
+            daily = daily_variance(rv, fit, self.forecast_horizon, variance)
+        return annualized_variance(daily, self.forecast_horizon, variance)
 
-        if should_refit or self.har_coefs[ticker] is None:
-            coefs = self._fit_har(rv)
-            if coefs is not None:
-                self.har_coefs[ticker] = coefs
+    def _har_fit(self, ticker, rv):
+        due = (self.day_count - self.last_fit_day[ticker]) >= self.refit_freq
+        if due or self.har_fit[ticker] is None:
+            fit = fit_har(rv)
+            if fit is not None:
+                self.har_fit[ticker] = fit
                 self.last_fit_day[ticker] = self.day_count
+        return self.har_fit[ticker]
 
-        if self.har_coefs[ticker] is None:
-            return None
+    def _score(self, ticker, realized):
+        self.n_returns += 1
+        if realized == 0:
+            self.n_zero_returns += 1
+        open_forecasts = []
+        for item in self.pending[ticker]:
+            item[1] += realized
+            item[2] += 1
+            if item[2] < self.forecast_horizon:
+                open_forecasts.append(item)
+                continue
+            self.sum_predicted += item[0]
+            self.sum_realized += item[1] / item[2]
+            self.n_scored += 1
+        self.pending[ticker] = open_forecasts
 
-        log_rv = np.log(np.maximum(rv, 1e-12))
-        rv_d = log_rv[-1]
-        rv_w = float(np.mean(log_rv[-5:])) if len(log_rv) >= 5 else rv_d
-        rv_m = float(np.mean(log_rv[-22:])) if len(log_rv) >= 22 else rv_w
-
-        b0, bd, bw, bm = self.har_coefs[ticker]
-        log_rv_pred = b0 + bd * rv_d + bw * rv_w + bm * rv_m
-
-        hist = list(log_rv)
-        for _ in range(self.forecast_horizon - 1):
-            tail = hist[-22:]
-            d = tail[-1]
-            w = float(np.mean(tail[-5:]))
-            m = float(np.mean(tail))
-            pred = b0 + bd * d + bw * w + bm * m
-            hist.append(pred)
-
-        avg_log_rv = float(np.mean(hist[len(log_rv):]))
-        return np.exp(avg_log_rv)
-
-    def _fit_har(self, rv):
-        log_rv = np.log(np.maximum(rv, 1e-12))
-        n = len(log_rv)
-        if n < 50:
-            return None
-
-        y = []
-        X = []
-        for i in range(22, n - 1):
-            y.append(log_rv[i + 1])
-            rv_d = log_rv[i]
-            rv_w = float(np.mean(log_rv[max(0, i - 4):i + 1]))
-            rv_m = float(np.mean(log_rv[max(0, i - 21):i + 1]))
-            X.append([1.0, rv_d, rv_w, rv_m])
-
-        if len(y) < 30:
-            return None
-
-        X = np.array(X)
-        y = np.array(y)
-        try:
-            coefs, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-            return tuple(coefs)
-        except Exception:
-            return None
+    def _count_changes(self, weights, legacy_weights):
+        def normalized(w):
+            total = sum(w.values())
+            return {t: v / total for t, v in w.items()} if total > 1.0 else w
+        new = normalized(weights)
+        old = normalized(legacy_weights)
+        for ticker, w in new.items():
+            self.n_compared += 1
+            if abs(w - old.get(ticker, 0.0)) > 1e-6:
+                self.n_changed += 1
 
     def on_order_event(self, order_event):
         # Propriete #20264 : delai envoye -> remplacement (observation pure,
@@ -330,6 +356,20 @@ class HarrvKellyAlgorithm(QCAlgorithm):
 
     def on_end_of_algorithm(self):
         self.set_runtime_statistic("Mode", self.mode)
+        self.set_runtime_statistic("Variance", self.variance)
+        if self.n_scored:
+            self.set_runtime_statistic(
+                "Variance prevue/realisee",
+                f"{self.sum_predicted / self.sum_realized:.3f} ({self.n_scored})")
+        if self.n_returns:
+            self.set_runtime_statistic(
+                "Rendements nuls", f"{self.n_zero_returns}/{self.n_returns}")
+        if self.n_compared:
+            self.set_runtime_statistic(
+                "Poids changes vs legacy", f"{self.n_changed}/{self.n_compared}")
+        if self.n_rebalances:
+            self.set_runtime_statistic(
+                "Exposition moyenne", f"{self.gross_sum / self.n_rebalances:.3f}")
         for name, value in self.risk.statistics().items():
             self.set_runtime_statistic(name, value)
         if self.n_rebalances:

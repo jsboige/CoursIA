@@ -137,7 +137,7 @@ from notebook_walk import iter_notebooks  # noqa: E402
 # les scripts du dépôt importent (`_inside_fence_lines` pour
 # `fix_hint_headings` et `fix_math_delims`, `_is_frontmatter_block` et
 # `_is_repr_quoted_entry` pour les suites de test).
-from markdown_rendering_scan import (  # noqa: E402
+from prose.markdown_rendering_scan import (  # noqa: E402
     ERROR,
     RULE_SEVERITY,
     WARN,
