@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: 693b36350bc695023cb1f474b579fe5c2f720394
+csharp_sha: 52fcc1a83bf7ae0586f0bd273e85ce480c9634a7
+content_python_sha: 52a5892533db5d413061d2e64557197993e5e9ecb446a960df8796d55c0791c4
+content_csharp_sha: 73237293c1e8c6ffbe6546127f2acbb44d5203bb586a34f6552ee412b8480b52
+rust_sha: 56dff4acb49d9469fe8c2e5bad1803d4defcfac1
+content_rust_sha: 41bc5c791b9c6fb78db33d53a427a2f69fcc15a37507cc686883a0f32c82783e
+reason: 'reparation #32023 : blobs notebooks deplaces par les fusions main, parite
+  re-mesuree firsthand, re-attestation a la tete'
+audit_kind: manual
