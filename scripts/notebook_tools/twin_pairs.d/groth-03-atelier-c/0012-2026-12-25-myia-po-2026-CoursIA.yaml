@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 226a439335b144fcef73650d139c247c16226956
+csharp_sha: 80c2ff07f905b426a3f4f11d9d89244ed22c0e91
+content_python_sha: 3577fbe1f2282b2754d14109b97b056dc7abdc5dcb268e033e09b4c739b52a4c
+content_csharp_sha: 1182ae12a3ec5c861d3a156232fd69b94dfc6a30fec6bba0ec96b5ba9d24f218
+reason: 'Re-execution du carnet C# apres le remede output-flood : source d une seule
+  cellule change (g3co01, AfficherModuleLean assemble le listing en un objet de sortie
+  ; texte affiche identique apres normalisation CRLF -> LF, 1 135 CR en moins, un
+  par ancien objet) ; jumeau Python non touche ; 42 cellules, 18 cellules de code,
+  0 erreur de chaque cote, sequence des types identique ; ecarts de prose entre les
+  deux cotes inchanges depuis l attestation 0011 (1 markdown identique, 23 differents
+  par des lignes propres au jumeau).'
+audit_kind: manual
