@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 9fed6168ab4f21d37aadfc59ecb85f026905ecf8
+csharp_sha: ad6509f1204dacc4688583ec7538f8499e4036cc
+content_python_sha: e6a81640d660cc85351056903f2738109ba22c325d02a850f8efc0b600381d6d
+content_csharp_sha: 84ce94e73729c92745ceab2b8fa35fe48cc9e08654c25795357671dd9f4f8027
+rust_sha: 6bd2d19b4bb53e58c57da318cd745071c983d69e
+content_rust_sha: 2ac1350528f8019328d09d643286dc3704fbe2b8fbe178e772455a093bdd21fa
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté b42194319a5f
+  / contenu fffe8b882296 (attestation scripts/notebook_tools/twin_pairs.d/signalprocessing-06-le-signal-multidimensionnel-image-c/0007-2026-12-24-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
