@@ -319,10 +319,18 @@ def _present_at_base(base: str, ref: str):
     naitre des findings que personne n'y a ajoutes. Une PR qui modifie le seul
     jumeau Python vise par un tel lien n'a rien introduit ; sans cette lecture
     de la base, la cible presente dans le diff suffisait a lui imputer la dette.
-    Base illisible = ensemble vide, donc fail-closed : l'imputation reste entiere.
+    Le point de depart doit etre unique : sans ancetre commun, ou avec un
+    historique croise qui en a plusieurs, rien ne dit ce que la PR a herite.
+    Dans ces cas comme pour une base illisible, l'ensemble rendu est vide, donc
+    fail-closed : l'imputation reste entiere.
     """
-    rc, out = _git(base, "merge-base", base, ref)
-    depart = out.strip() if rc == 0 and out.strip() else base
+    rc, out = _git(base, "merge-base", "--all", base, ref)
+    departs = out.split() if rc == 0 else []
+    if len(departs) != 1:
+        print(f"WARN: {len(departs)} base(s) de fusion entre {base} et {ref}, dette de "
+              "base inconnue (fail-closed).", file=sys.stderr)
+        return set()
+    depart = departs[0]
     try:
         findings, _stats = scan(depart)
     except (OSError, ValueError) as exc:

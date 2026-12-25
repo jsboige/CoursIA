@@ -156,7 +156,7 @@ def test_le_perimetre_est_mesure_sur_la_ref_mesuree_pas_sur_le_head_du_checkout(
     # il ne doit pas bloquer. Avant le correctif, le diff du commit de merge
     # l'impliquait et la porte rendait un rouge sur un contenu non porte.
     diagnostic = _cli(depot, "--ref", tete_pr, "--check", "--diff-base", base)
-    assert "1 NEW finding(s) hors diff ou deja sur la base (non bloquants)" in diagnostic
+    assert "WARN: 1 NEW finding(s)" in diagnostic and "«regle»" in diagnostic
     assert "0 NEW finding" in diagnostic
 
     # Non-regression : quand la PR touche bien le carnet, le finding bloque.
@@ -200,3 +200,48 @@ def test_creer_le_jumeau_csharp_impute_les_liens_qu_il_rend_fautifs(depot):
     tete = _commit(depot, "PR : le jumeau C# arrive")
     diagnostic = _cli(depot, "--ref", tete, "--check", "--diff-base", base, code=1)
     assert "FAIL: 1 NEW finding(s)" in diagnostic
+
+
+def _fusion(depot, autre, message):
+    _git(depot, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+         "-c", "commit.gpgsign=false", "merge", "--no-ff", "-qm", message, autre)
+    return _git(depot, "rev-parse", "HEAD")
+
+
+def test_sans_ancetre_commun_aucun_lien_n_est_excuse(depot):
+    """Deux refs lisibles sans ancetre commun portent le meme lien, absent du
+    baseline. Rien ne dit que la PR en a herite : il lui reste impute."""
+    _ecrire(depot, CARNET, "mesure")
+    _cli(depot, "--ref", _commit(depot, "carnet sans lien"), "--baseline")
+    _ecrire(depot, CARNET, f"[regle]({CIBLE})")
+    base = _commit(depot, "lien sur la base")
+
+    _git(depot, "checkout", "-q", "--orphan", "pr")
+    tete = _commit(depot, "meme arbre, sans ancetre commun")
+    diagnostic = _cli(depot, "--ref", tete, "--check", "--diff-base", base, code=1)
+    assert "FAIL: 1 NEW finding(s)" in diagnostic and "«regle»" in diagnostic
+
+
+def test_un_historique_croise_n_excuse_aucun_lien(depot):
+    """`main` et la PR se sont fusionnees l'une l'autre : deux bases de fusion,
+    dont une seule porte le lien. Le verdict ne depend pas de celle que git
+    rendrait en premier."""
+    _ecrire(depot, CARNET, "mesure")
+    amorce = _commit(depot, "carnet sans lien")
+    _cli(depot, "--ref", amorce, "--baseline")
+
+    _git(depot, "checkout", "-q", "-b", "tronc")
+    _ecrire(depot, CARNET, f"[regle]({CIBLE})")
+    lien = _commit(depot, "tronc : lien")
+    _git(depot, "checkout", "-q", "-b", "pr", amorce)
+    _ecrire(depot, "GameTheory-16-Autre-CSharp.ipynb", "autre")
+    autre = _commit(depot, "PR : autre carnet")
+    _fusion(depot, lien, "tronc dans PR")
+    _ecrire(depot, CIBLE, "Mesure, relue")
+    tete = _commit(depot, "PR : le jumeau Python vise change")
+    _git(depot, "checkout", "-q", "tronc")
+    base = _fusion(depot, autre, "PR dans tronc")
+    assert len(_git(depot, "merge-base", "--all", base, tete).split()) == 2
+
+    diagnostic = _cli(depot, "--ref", tete, "--check", "--diff-base", base, code=1)
+    assert "FAIL: 1 NEW finding(s)" in diagnostic and "«regle»" in diagnostic
