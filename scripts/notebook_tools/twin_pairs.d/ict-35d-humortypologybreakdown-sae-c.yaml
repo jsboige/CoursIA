@@ -1,0 +1,48 @@
+- name: "ICT-35d-HumorTypologyBreakdown-SAE C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: >-
+    La mesure est portee par les modules Python `ict/humor_pairs.py`,
+    `ict/humor_typology.py` et `ict/humor_power.py`, en NumPy : ils ne sont pas
+    invocables depuis le noyau .NET Interactive, et les traces `.npz` sont des
+    artefacts committes que la source lit deja. Le jumeau C# n'introduit aucun
+    moteur de substitution : il rend la meme semantique en bibliotheque de base
+    seule (aucun paquet NuGet, aucun reseau) sur les memes entrees (meme corpus,
+    meme typologie, memes traces, meme graine 42, meme protocole). Chaque valeur
+    affichee est recalculee en C# puis comparee, par une assertion qui leve, a
+    une reference litterale produite en executant les modules Python sur les
+    memes traces.
+  known_differences:
+    - >-
+      Cellules de code propres au port : le generateur PCG64 (avec ses temoins
+      contre numpy) et le lecteur NPY/NPZ. La source les tient de numpy.
+    - >-
+      Aleatoire : le flux PCG64 de numpy est rejoue bit a bit (etat et increment
+      128 bits, moitie basse d'abord, permutation de Fisher-Yates a rejet par
+      masque, entiers bornes par la methode de Lemire pour le flip de signe et le
+      bootstrap).
+    - >-
+      Mesure : la source materialise la matrice des moyennes nulles (tirages x
+      features) ; le jumeau la parcourt colonne par colonne et saute les colonnes
+      entierement nulles, dans le meme ordre de sommation, pour que les egalites
+      entre tirages restent exactes. Les reels sont compares a 1e-9 relatif, les
+      chaines affichees caractere pour caractere.
+    - >-
+      Exercice 1 : la consigne C# demande de reclasser joke-p10 et joke-p16. La
+      consigne Python cite aussi joke-p13 vers « sociale », type que l'annotation
+      lui donne deja.
+    - >-
+      Exercices : stubs compilables avec marqueur TODO etudiant et message
+      « Exercice a completer » ; aucune solution.
+    - >-
+      Liens : la source Python porte en plus le lien vers le jumeau C# ; le
+      jumeau pointe vers la source Python, et vers la version C# d'ICT-35c.
+    - >-
+      Fichiers et culture : le noyau .net-csharp travaille depuis le repertoire du
+      carnet et remonte l'arborescence pour trouver `traces/` et
+      `GameTheory/humour_banc/` ; le point decimal est epingle par
+      CultureInfo.InvariantCulture. La banniere reseau du noyau .NET est retiree
+      par `scripts/notebook_tools/strip_probe_banner.py` apres execution.

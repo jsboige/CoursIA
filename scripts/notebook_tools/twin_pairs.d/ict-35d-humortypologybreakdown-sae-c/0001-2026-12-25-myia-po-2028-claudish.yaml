@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: d0bff030ed34e042ee03ee7a306eef230ba58142
+csharp_sha: 35e712780723510d029dc0102030063f019af251
+content_python_sha: ee9453f1cb3fefb3f41158614bf8df88ca27dad2ab3bc49a86e5c94493c83fb8
+content_csharp_sha: 24615ce47f045ae0bccf690a54e4d40b1128623a858d30b6da109f937726f6fc
+reason: 'Premiere attestation : les deux carnets relus cellule par cellule ; le jumeau
+  C# execute sous .net-csharp sans erreur, ses assertions reprennent les valeurs des
+  modules Python sur les memes traces ; les differences connues sont declarees dans
+  le fichier d''intention.'
+audit_kind: manual
