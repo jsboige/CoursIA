@@ -1,0 +1,20 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: d72a8a77610211a34c1617e1781f8b6d3f3c995e
+csharp_sha: 5f320b5bd430582dc42fa7c0cfba71aea5a41cd0
+content_python_sha: 009ab9c10b14d9220538e5f8c90286f22e5e33f49c74dc7bea779e66915bc779
+content_csharp_sha: 0071758e35741bdecd4e08c21e150c81f6f5815e76f1f514f411fb69c341a7c6
+reason: 'Manual first attestation. Both notebooks were read cell by cell: the C# twin
+  mirrors the 32-cell structure, the h2/h3 section titles and the three exercise stubs
+  of the Python source, and replays the same inputs (S2 Euler dynamics, Gray-Scott
+  32x32 with disk ablation, biased walk, Pearson 64x64 field protocol with 5 random
+  ablations). Deterministic quantities are reproduced exactly and asserted for equality
+  (S2 anchor 8.8890, I_stake(S2) +0.9999, demo_contrast drift -1.0000 exact). The
+  random cells cannot reproduce NumPy''s PCG64 stream in the BCL, so they are judged
+  on declared invariants: sign, ordering, and dispersion bands measured on the Python
+  twin by a seed sweep (anchor, I_stake, sigma(S4), repair_gain). The S4 noise seed
+  differs (124 instead of 123) under a declared mechanical rule, because the 20-step
+  sigma estimator is bimodal and the literal seed falls in the degenerate branch;
+  the measuring cell prints the dispersion over 28 neighbouring seeds. The dual gate
+  verdict matches the source''s: field OK, scalar FAIL, ENJEU-2 partial FAIL.'
+audit_kind: manual
