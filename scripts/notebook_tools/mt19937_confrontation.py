@@ -363,6 +363,18 @@ def ops_de(copie: Copie, repo: Path) -> list[Op]:
     if n == "Frontieres09":
         return [op_uniformes("g.NextUnit()"),
                 op_intervalle("randint", "g.NextInclusive(a, b)")]
+    if n == "Geometry03b":
+        paires = [(0.0, 1.0), (3.0, 9.0), (-5.0, 5.0), (0.0, 100.0), (10.0, 1000000.0)] * 20
+
+        def uniformes(seed: int) -> list[float]:
+            r = random.Random(seed)
+            return [r.uniform(a, b) for a, b in paires]
+
+        litteral = "new (double, double)[] { " + ", ".join(
+            f"({a}, {b})" for a, b in paires) + " }"
+        return [op_uniformes("g.Random()"),
+                Op("uniform", f"foreach (var (a, b) in {litteral}) o.Add(F(g.Uniform(a, b)));",
+                   uniformes, exact=False)]
     communs = [op_randbelow("g.RandBelow(n)"), op_bits(BITS_64 if n == "ICT04c" else BITS_31)]
     if n == "ICT03":
         return communs + [op_choice("g.Choice(R(n))"), op_shuffle(),
@@ -403,7 +415,7 @@ def generateur(copie: Copie, classe: str) -> str:
     """Expression C# construisant le generateur amorce par `Seed`."""
     if copie.nom == "DecPyMC06":
         return "Semer(Seed)"
-    if copie.nom in ("GenAI13c", "GT16e", "Frontieres09"):
+    if copie.nom in ("GenAI13c", "GT16e", "Frontieres09", "Geometry03b"):
         cast = "ulong" if copie.nom == "GenAI13c" else "uint"
         return f"new {classe}(({cast})Seed)"
     return f"new {classe}(Seed)"

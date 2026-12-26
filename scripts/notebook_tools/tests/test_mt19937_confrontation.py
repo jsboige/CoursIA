@@ -61,11 +61,15 @@ def test_chaque_methode_publique_extraite_est_appelee():
         assert not oublies, f"{c.nom} : methodes non confrontees {oublies}"
 
 
-def test_exclusion_normal_uniform_permutation_tient_pour_la_lignee_cpython():
+def test_exclusion_normal_permutation_tient_pour_la_lignee_cpython():
     for c in organ.COPIES:
         if c.lignee == "cpython":
             code = organ.extraire(REPO, c)
-            assert not re.search(r"\b(Normal|Uniform|Permutation|Gauss)\s*\(", code), c.nom
+            absentes = ("Normal", "Permutation", "Gauss")
+            if c.nom != "Geometry03b":
+                absentes += ("Uniform",)
+            motif = r"\b(?:" + "|".join(absentes) + r")\s*\("
+            assert not re.search(motif, code), c.nom
 
 
 # -------------------------------------------------------------------- jugement

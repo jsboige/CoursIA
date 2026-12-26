@@ -355,7 +355,7 @@ def scan_classe3(
 # ---------------------------------------------------------------------------
 
 def default_knots_dir(repo_root: Path) -> Path:
-    return repo_root / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Noeuds"
+    return repo_root / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Noeuds"
 
 
 def discover_knots_notebooks(knots_dir: Path) -> list[Path]:
