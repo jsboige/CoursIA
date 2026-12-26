@@ -1,9 +1,9 @@
 # Grothendieck dans Lean — catégories, sites, faisceaux et séries formelles
 
-[↑ Série Lean](../README.md) · [Parcours de notebooks](../../../README.md)
+[↑ Série Lean](../../../SymbolicAI/Lean/README.md) · [Parcours de notebooks](../../../README.md)
 
 Que peut-on lire directement dans un noyau de preuve ? Cette sous-série de la série
-[Lean](../README.md) prend l'appareil catégorique que Mathlib met à disposition et le
+[Lean](../../../SymbolicAI/Lean/README.md) prend l'appareil catégorique que Mathlib met à disposition et le
 parcourt par la source : catégories, foncteurs, transformations naturelles et adjonctions,
 puis cribles, topologies, faisceaux et schémas, enfin séries formelles et groupes formels.
 Les carnets natifs importent les modules de Mathlib et les lacs du dossier — ils ne les
@@ -22,7 +22,7 @@ par WSL sous Windows. Le jumeau C# de GROTH-03, sous noyau `.net-csharp`, fait l
 choses **depuis .NET** : lecture des sources par `File.ReadAllText`, compilation des extraits par
 `Process.Start` (direct ou par WSL, selon le système), et
 recoupement du compte des `sorry` avec l'organe canonique du dépôt. Une entrée sans
-prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
+prérequis existe : [Grothendieck en images](../../../SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 
 ## Comment lire ce README — Découverte
 
@@ -273,9 +273,9 @@ build d'AxiomMath/Stacks et ne change pas le périmètre du lake GROTH.
 
 ## Ressources — tous niveaux
 
-- [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) : visite
+- [Grothendieck en images](../../../SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) : visite
   visuelle des abstractions grothendieckiennes, sans prérequis.
-- [Série Lean](../README.md) : le parcours complet de la série et la place de cette
+- [Série Lean](../../../SymbolicAI/Lean/README.md) : le parcours complet de la série et la place de cette
   sous-série dans son fil rouge.
 - Les README des lacs : [`grothendieck_lean`](grothendieck_lean/README.md),
   [`formal_groups_lean`](formal_groups_lean/README.md) et [`gkdim_lean`](gkdim_lean/README.md)
