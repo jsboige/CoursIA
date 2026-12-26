@@ -2,12 +2,12 @@
 # Rebuild five Tweety shade jars for IKVM 8.x compilation (issue #10411):
 # bipolar-1.21, social-1.21, setaf-1.21, weighted-1.30, extended-1.30.
 #
-# Like rebuild-causal.sh (c.210), all 5 Maven jars from Maven Central are
+# Like rebuild-causal-1.30.sh (c.210), all 5 Maven jars from Maven Central are
 # bytecode major 59 (Java 15), which IKVM 8.x silently drops (IKVM0101
 # warning). Strategy: source-recompile the dep chain from sources using
 # javac --release 8, then shade into a fat-jar consumable by IKVM 8.x.
 #
-# Pipeline mirrors rebuild-causal.sh (c.210). A SINGLE compilation chain is
+# Pipeline mirrors rebuild-causal-1.30.sh (c.210). A SINGLE compilation chain is
 # used for all 5 modules — dung-1.21 itself imports org.tweetyproject.logics.pl
 # and org.tweetyproject.logics.commons, so we cannot skip them. commons sources
 # (GitHub tarball) include a logics.commons subset which we drop before shade
@@ -130,7 +130,7 @@ for v in 1.21 1.30; do
   done
 done
 
-# Math transitive deps (same as rebuild-causal.sh).
+# Math transitive deps (same as rebuild-causal-1.30.sh).
 _M2A="https://"
 _M2B="repo1.maven.org/maven2"
 M2="${_M2A}${_M2B}"
@@ -318,8 +318,8 @@ PYEOF
 # Implementation: the rewrites are inline Python heredocs. They regenerate the
 # patched file from scratch using a regex-based transform that converts
 # arrow-case `switch` patterns to classic if-else chains. Sensitive to source
-# formatting — keep README.md §dung-1.30 reasoner patch in sync if Tweety
-# upstream changes the switch statement shape.
+# formatting — if Tweety upstream changes the switch statement shape, patch
+# this heredoc itself (the patch lives here, not in README.md).
 PATCH_PY="$(mktemp -d)/c211_switch_patch.py"
 cat > "$PATCH_PY" <<'PYEOF'
 import re, sys, pathlib, os
