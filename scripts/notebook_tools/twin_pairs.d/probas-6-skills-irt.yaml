@@ -1,6 +1,6 @@
 - name: Probas-6 Skills-IRT
   family: Probas/Infer.NET-PyMC
-  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb
+  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
@@ -36,7 +36,7 @@
     Message Passing, modele compile en code d''inference) ; Python PyMC = echantillonnage MCMC (NUTS/HMC par defaut) + ADVI
     (variationnel) sur backend PyTensor. Memes concepts, paradigmes d''inference differents.'
   - '2026-11-03 (myia-po-2028:CoursIA, PR #24445, commit 8d45d8c4a4) : realignment markdown-only des lectures
-    de PyMC-06-Skills-IRT -- cellules 2/19 (PyMC version 6.3.2 au lieu de 5.28.5 ; AUC (IRT) 0.784 au lieu de
+    de PyMC-06-Skills-IRT-Python -- cellules 2/19 (PyMC version 6.3.2 au lieu de 5.28.5 ; AUC (IRT) 0.784 au lieu de
     0.788, ~78 % du temps). 3 remplacements, code byte-identique, sorties et execution_count intacts (exception
     C.2 markdown). Jumeau C# Infer-7 non touche. --update en DERNIERE operation (cf #8957).'
   - '2026-11-25 (myia-po-2023:CoursIA, PR #28541, HEAD 575fc1b53cd) : python_sha rebaseline -- deplacement

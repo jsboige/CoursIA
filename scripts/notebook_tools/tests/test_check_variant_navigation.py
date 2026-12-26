@@ -38,7 +38,7 @@ FAMILY = "Probas/Infer.NET-PyMC"
 PY_DIR = "MyIA.AI.Notebooks/Probas/PyMC"
 CS_DIR = "MyIA.AI.Notebooks/Probas/Infer"
 
-PY_NOTEBOOK = f"{PY_DIR}/PyMC-01-Setup.ipynb"
+PY_NOTEBOOK = f"{PY_DIR}/PyMC-01-Setup-Python.ipynb"
 CS_NOTEBOOK = f"{CS_DIR}/Infer-01-Setup-CSharp.ipynb"
 
 ENTRY = f"""- name: Probas-1 Setup
@@ -95,7 +95,7 @@ class VariantNavigationFixture(unittest.TestCase):
         _write_nb(
             self.root / CS_NOTEBOOK,
             _nb(
-                "# Infer-01\n\n**Variante jumelle** : [PyMC-01-Setup](../PyMC/PyMC-01-Setup.ipynb)"
+                "# Infer-01\n\n**Variante jumelle** : [PyMC-01-Setup-Python](../PyMC/PyMC-01-Setup-Python.ipynb)"
                 f" — correspondance : {TYPE_EQUIVALENCE} · noyau : `.net-csharp` (Infer.NET)\n",
                 kernel=".net-csharp",
             ),
@@ -109,7 +109,7 @@ class VariantNavigationFixture(unittest.TestCase):
         readme.parent.mkdir(parents=True, exist_ok=True)
         readme.write_text(
             "# Probas\n\n"
-            "| 01 | [C#](Infer/Infer-01-Setup-CSharp.ipynb) · [Python](PyMC/PyMC-01-Setup.ipynb) |\n"
+            "| 01 | [C#](Infer/Infer-01-Setup-CSharp.ipynb) · [Python](PyMC/PyMC-01-Setup-Python.ipynb) |\n"
             "| 02 | [C#](Infer/Infer-02-Non-Attestee.ipynb) · "
             "[Python](PyMC/PyMC-02-Non-Attestee.ipynb) |\n",
             encoding="utf-8",
@@ -185,7 +185,7 @@ class TestNonConcordances(VariantNavigationFixture):
         _write_nb(
             self.root / CS_NOTEBOOK,
             _nb(
-                "# Infer-01\n\n**Variante jumelle** : [PyMC-01-Setup](../PyMC/PyMC-01-Setup.ipynb)"
+                "# Infer-01\n\n**Variante jumelle** : [PyMC-01-Setup-Python](../PyMC/PyMC-01-Setup-Python.ipynb)"
                 f" — correspondance : {TYPE_EQUIVALENCE} · noyau : `.net-csharp`\n",
                 kernel=".net-csharp",
             ),
@@ -333,7 +333,7 @@ class TestCleDeNotion(unittest.TestCase):
     def test_cle_distincte_pour_des_notions_differentes(self):
         dirs = (PY_DIR, CS_DIR)
         self.assertNotEqual(
-            notion_key(f"{PY_DIR}/PyMC-01-Setup.ipynb", dirs),
+            notion_key(f"{PY_DIR}/PyMC-01-Setup-Python.ipynb", dirs),
             notion_key(f"{CS_DIR}/Infer-02-Gaussian-Mixtures-CSharp.ipynb", dirs),
         )
 

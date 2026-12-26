@@ -136,4 +136,4 @@ Les carnets Python déclarent le noyau `python3`, sauf ceux des paliers 04, 05, 
 
 ## Pour aller plus loin — recherche
 
-Comparer [l'intervention par graphe de facteurs](../Infer/Infer-05-Causal-Inference-CSharp.ipynb), [l'opérateur `pm.do`](../PyMC/PyMC-05-Causal-Inference.ipynb) et [le contrefactuel logique](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). L'[émergence causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) pose une question différente : à quelle échelle décrire le système pour rendre ses transitions plus informatives ?
+Comparer [l'intervention par graphe de facteurs](../Infer/Infer-05-Causal-Inference-CSharp.ipynb), [l'opérateur `pm.do`](../PyMC/PyMC-05-Causal-Inference-Python.ipynb) et [le contrefactuel logique](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). L'[émergence causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) pose une question différente : à quelle échelle décrire le système pour rendre ses transitions plus informatives ?

@@ -7,7 +7,7 @@ Organes natifs reellement presents dans le depot (inventaire first-hand c.293) :
 - ``Quasi-Experimental.make_panel_did`` et ``Quasi-Experimental.iv_replay``
   dans ``Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb``
 - ``PyMC-05.enumerate_scm`` et ``PyMC-05.p_y_given_m_x``
-  dans ``Probas/PyMC/PyMC-05-Causal-Inference.ipynb``
+  dans ``Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb``
 
 Notes
 -----
@@ -34,7 +34,7 @@ natifs, faute de cible importable. L'etat reel, adaptateur par adaptateur :
 - :mod:`~ict.bridges.pymc_enumerate` -- **cablage canonique**. Importe
   ``enumerate_scm`` (cellule 5), ``p_y_given_m_x`` et ``FRONT_SCM``
   (cellule 20) depuis ``pymc_causal_organs``, le module qui vit a cote de
-  ``PyMC-05-Causal-Inference.ipynb`` (PR #14133, mergee). ``FRONT_DOOR_SCM``
+  ``PyMC-05-Causal-Inference-Python.ipynb`` (PR #14133, mergee). ``FRONT_DOOR_SCM``
   survit comme **alias** du meme objet : c'est le nom que consomme
   ``ict/tests/test_bridges.py``. Verrouille par les memes gates que
   l'adaptateur ci-dessus (identite d'objet, ``__module__``, absence de

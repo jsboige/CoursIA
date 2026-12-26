@@ -14054,17 +14054,17 @@ L’espérance lognormale dépend des deux paramètres. Mélanger arbitrairement
 - [Effet du partial pooling sur vingt segments](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb).
 - [Inférence par échantillonnage dans PyMC](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.sample.html).
 - [Algorithmes d’inférence d’Infer.NET](https://dotnet.github.io/infer/userguide/Working%20with%20different%20inference%20algorithms.html).",,,,,,,,01466ce1b40745f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,09a1912e,markdown,fr,9ede440dcb7355f4,"# Actuariat-01 : Du risque à la prime — prime pure, chargement, prime commerciale
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,09a1912e,markdown,fr,dac80908e90cf9e7,"# Actuariat-01 : Du risque à la prime — prime pure, chargement, prime commerciale
 
 **Navigation** : [<< DecPyMC-02 (utilité de l'argent, prime de risque)](../DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | [Index PyMC](../DecPyMC/README.md) | [Index DecisionTheory](../README.md) | [Version C#](Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb)
 
 **Objectif** : répondre à une question concrète d'actuariat — *comment passer d'une distribution de sinistres à un tarif commercialement justifiable ?* Nous distinguons trois régimes que la théorie de la décision bayésienne classique mélange : le régime **fréquentiste** (paramètres connus, prime pure déterministe), le régime **bayésien** (incertitude sur les paramètres, la prime pure devient une distribution) et le régime **commercial** (le chargement transforme une estimation technique en prix de marché).
 
-**Dans la série** : ce carnet pose le coût attendu du risque transféré et la construction d’un tarif ; il complète la jambe assurance de la Théorie des Jeux, où GT-17a/17b étudient l’antisélection et le screening du côté marché.
+**Dans la série** : ce carnet pose le coût attendu du risque transféré et la construction d’un tarif ; il complète la jambe assurance de la Théorie des Jeux, où [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) étudie l’antisélection et le screening du côté marché.
 
 **Prérequis** : [DecPyMC-02](../DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) (utilité, équivalent certain, prime de risque) et des bases de PyMC. Aucun prérequis en actuariat : chaque terme du métier est défini à sa première apparition.
 
-**Durée estimée** : ~45 min.",,,,,,,,9ede440dcb7355f4,,,,,,,,,,,,,,,
+**Durée estimée** : ~45 min.",,,,,,,,dac80908e90cf9e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,6f21fbf2,markdown,fr,95e434e9fac920ff,"***
 ## 1. La charnière : deux primes qui n'ont pas le même objet
 
@@ -14460,12 +14460,12 @@ ax1.legend(h1 + h2, l1 + l2, loc=""center right"", fontsize=8)
 plt.title(""Sensibilité au chargement : trop bas, l'assureur perd ; trop haut, l'assuré part"")
 plt.tight_layout()
 plt.show()",,,,,,,,1e36af55c28c63bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,0853801a,markdown,fr,6500ebcac7028a1d,"### Interprétation — monter le chargement, c'est pousser l'assuré vers la sortie
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,0853801a,markdown,fr,e877dfdaa1066bb3,"### Interprétation — monter le chargement, c'est pousser l'assuré vers la sortie
 
-Trop bas, le chargement laisse l'assureur en perte technique trop souvent ; plus il monte, plus la marge par tête croît — *dans un monde où l'assuré reste*. Mais l'assuré n'est pas captif : si le prix dépasse sa disposition à payer, il résilie, et ce sont les **moins risqués** qui partent les premiers (ils trouvent mieux ailleurs, et ils y ont le plus intérêt). Simulons cette spirale d'antisélection, miroir exact du marché des citrons de GT-17a :
+Trop bas, le chargement laisse l'assureur en perte technique trop souvent ; plus il monte, plus la marge par tête croît — *dans un monde où l'assuré reste*. Mais l'assuré n'est pas captif : si le prix dépasse sa disposition à payer, il résilie, et ce sont les **moins risqués** qui partent les premiers (ils trouvent mieux ailleurs, et ils y ont le plus intérêt). Simulons cette spirale d'antisélection, miroir exact du marché des citrons de MultiAgentRL-01 :
 
 La figure le montre : la probabilité de perte technique (courbe rouge) décroît quand le chargement monte, tandis que la marge espérée par tête (courbe verte) croît — le pointillé marque le chargement standard de 10 %.
-",,,,,,,,6500ebcac7028a1d,,,,,,,,,,,,,,,
+",,,,,,,,e877dfdaa1066bb3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,27856095,code,fr,7c5bd1f489d7ad7f,"# Spirale d'antisélection : deux types cachés, tarification au mélange
 E_S_B = PORTEFEUILLES[""B_rc_med""][""E_S""]
 lam_bon, lam_mauvais = 0.03, 0.09
@@ -14486,12 +14486,12 @@ for tour in range(6):
 
 print(f""Disposition à payer d'un bon risque : {P_max_bon:.0f} EUR/an"")
 print(pd.DataFrame(tours).to_string(index=False))",,,,,,,,7c5bd1f489d7ad7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,4bf07817,markdown,fr,274066e61957aa84,"### Interprétation — la spirale d'antisélection en six tours
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,4bf07817,markdown,fr,6bb2d845c3695e6b,"### Interprétation — la spirale d'antisélection en six tours
 
-Le prix au mélange dépasse immédiatement la disposition à payer des bons risques : ils partent, le portefeuille restant se dégrade, la prime pure du mélange monte, et le prix suit — jusqu'à un pool composé presque uniquement de mauvais risques, tarifé environ trois fois la prime pure initiale des bons. **Tarifer au mélange sans information, c'est organiser la sélection adverse contre soi-même** : c'est exactement le diagnostic d'Akerlof (GT-17a), relu du côté assureur. La réponse du marché — des gammes de contrats qui séparent les types (franchise contre prime réduite, bonus-malus) — est le screening de Rothschild-Stiglitz et Wilson traité par GT-17b. La théorie de la décision fournit le *prix* ; la théorie des jeux explique pourquoi un seul prix ne suffit pas.
+Le prix au mélange dépasse immédiatement la disposition à payer des bons risques : ils partent, le portefeuille restant se dégrade, la prime pure du mélange monte, et le prix suit — jusqu'à un pool composé presque uniquement de mauvais risques, tarifé environ trois fois la prime pure initiale des bons. **Tarifer au mélange sans information, c'est organiser la sélection adverse contre soi-même** : c'est exactement le diagnostic d'Akerlof (MultiAgentRL-01), relu du côté assureur. La réponse du marché — des gammes de contrats qui séparent les types (franchise contre prime réduite, bonus-malus) — est le screening de Rothschild-Stiglitz et Wilson traité par MultiAgentRL-01. La théorie de la décision fournit le *prix* ; la théorie des jeux explique pourquoi un seul prix ne suffit pas.
 
 Le prix au mélange passe ainsi de 10 988 EUR au premier tour à 16 205 EUR au sixième, pour une disposition à payer des bons risques de 6 180 EUR.
-",,,,,,,,274066e61957aa84,,,,,,,,,,,,,,,
+",,,,,,,,6bb2d845c3695e6b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,2deb4106,markdown,fr,03bc8608a1adf493,"### Exercice 3 : décision tarifaire sur trois profils opposés
 
 Trois portefeuilles vous sont confiés : (1) A_auto, paramètres connus, grand volume ; (2) B_rc_mature, 30 ans d'historique ; (3) B_rc_jeune, 3 ans d'historique. Pour chacun, indiquer le chargement de sécurité approprié et la stratégie (tarifer au standard / sur-tarifer provisoirement / refuser et mutualiser plus longtemps).
@@ -14535,10 +14535,10 @@ L'**incertitude**, pas la moyenne : l'écart-type sur `lam` vaut `0.0147` pour l
 
 </details>
 ",,,,,,,,b5d01d448e997c73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,5887b499,markdown,fr,c95897363efff581,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb,5887b499,markdown,fr,4da7ef959e2bb012,"***
 ## En synthèse
 
-Ce notebook a défait l'amalgame entre trois primes qui n'ont pas le même objet : la **prime de risque** décisionnelle (le prix subjectif du risque pour un individu), la **prime pure** $\pi = \lambda\,\mathbb{E}[S]$ (le coût attendu du risque transféré) et la **prime commerciale** $P = \pi/(1-c)$ (un prix de marché). Le chargement $c$ n'y est pas une marge parmi d'autres : il couvre l'incertitude d'estimation — le régime bayésien montre que $\pi$ est une distribution dont la largeur dépend de la profondeur d'historique —, la provision pour risques, les frais et la marge. Et la tarification ne se conclut jamais seule : monté trop haut, le prix déclenche la spirale d'antisélection qui vide le portefeuille de ses bons risques — le pont vers la jambe marché (GT-17a/17b) de cette même relation entre théorie de la décision et théorie des jeux.
+Ce notebook a défait l'amalgame entre trois primes qui n'ont pas le même objet : la **prime de risque** décisionnelle (le prix subjectif du risque pour un individu), la **prime pure** $\pi = \lambda\,\mathbb{E}[S]$ (le coût attendu du risque transféré) et la **prime commerciale** $P = \pi/(1-c)$ (un prix de marché). Le chargement $c$ n'y est pas une marge parmi d'autres : il couvre l'incertitude d'estimation — le régime bayésien montre que $\pi$ est une distribution dont la largeur dépend de la profondeur d'historique —, la provision pour risques, les frais et la marge. Et la tarification ne se conclut jamais seule : monté trop haut, le prix déclenche la spirale d'antisélection qui vide le portefeuille de ses bons risques — le pont vers la jambe marché (MultiAgentRL-01) de cette même relation entre théorie de la décision et théorie des jeux.
 
 ## Pour aller plus loin
 
@@ -14549,9 +14549,9 @@ Ce notebook a défait l'amalgame entre trois primes qui n'ont pas le même objet
 
 - Kaas, Goovaerts, Dhaene & Denuit, *Modern Actuarial Risk Theory*, Springer (2008) — chapitres 1 et 5 (prime pure, chargements, lois composées)
 - Bühlmann & Gisler, *A Course in Credibility Theory and its Applications*, Springer (2005)
-- Akerlof (1970), *The Market for Lemons*, QJE 84(3) — lu côté marché dans GT-17a
-- Rothschild & Stiglitz (1976), *Equilibrium in Competitive Insurance Markets*, QJE 90(4) — GT-17b
-- Provenance de production : EPIC #12904, jambe actuarielle de la Théorie de la Décision, volet T1 (ce carnet) ; T3 (crédibilité), T4 (ruine et capital) et T5 (valeur de l’information) sont les prolongements cités ci-dessus.",,,,,,,,c95897363efff581,,,,,,,,,,,,,,,
+- Akerlof (1970), *The Market for Lemons*, QJE 84(3) — lu côté marché dans MultiAgentRL-01
+- Rothschild & Stiglitz (1976), *Equilibrium in Competitive Insurance Markets*, QJE 90(4) — MultiAgentRL-01
+- Provenance de production : EPIC #12904, jambe actuarielle de la Théorie de la Décision, volet T1 (ce carnet) ; T3 (crédibilité), T4 (ruine et capital) et T5 (valeur de l'information) sont les prolongements cités ci-dessus.",,,,,,,,4da7ef959e2bb012,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb,5642543fb047,markdown,fr,99e7ebf0411db1f0,"# Actuariat-02 — Fréquence × sévérité hiérarchique en C#
 
 **Navigation** · [Sommaire de l’actuariat](README.md) · [Version Python](Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) · [Prime pure et chargement](Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb) · [Crédibilité de Bühlmann–Straub](Actuariat-03-Actuarial-Credibility-CSharp.ipynb)
@@ -17647,7 +17647,7 @@ Non — et c'est le point du carnet : une borne est un **théorème de comportem
 
 </details>
 ",,,,,,,,cf3f120ee18d5ec9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb,1a18dcc4,markdown,fr,693b3dbf6a282814,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb,1a18dcc4,markdown,fr,e5634f6779a77970,"***
 ## En synthèse
 
 Le chargement (T1) couvrait le coût *attendu* du risque ; le capital couvre ses **trajectoires défavorables**. Ce notebook en a quantifié les trois lois. (1) **La forme commande le capital** : à prime pure et chargement identiques, le portefeuille rare/lourd exige plusieurs fois le capital du portefeuille fréquent/léger — l'espérance ne protège pas le bilan, la concentration le menace. (2) **La borne de Lundberg est un théorème de comportement, pas un outil de calibrage** : elle tient, elle prouve la décroissance exponentielle, mais elle est trop lâche pour dimensionner le capital — la simulation fait le travail. (3) **L'ignorance se paie en capital, et asymétriquement** : propager le posterior de $\lambda$ vers la ruine donne une distribution dont le quantile pessimiste — pas la moyenne — doit provisionner. Et la décision finale (capital / réassurance / attente) est séquentielle : elle se révisera à mesure que l'expérience resserre le posterior.
@@ -17655,23 +17655,23 @@ Le chargement (T1) couvrait le coût *attendu* du risque ; le capital couvre ses
 ## Pour aller plus loin
 
 - [Index de la série Probas](../../README.md) — le fil complet de la série, et la place de la sous-série assurance dans l'arc décision.
-- La valeur de l'information en souscription — combien vaut un questionnaire qui sépare les types *avant* de devoir provisionner pour l'ignorance —, la crédibilité de Bühlmann-Straub — resserrer le posterior en empruntant le collectif —, et le pont marché (GT-17a/17b) d'où viennent les types.
+- La valeur de l'information en souscription — combien vaut un questionnaire qui sépare les types *avant* de devoir provisionner pour l'ignorance —, la crédibilité de Bühlmann-Straub — resserrer le posterior en empruntant le collectif —, et le pont marché ([MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb)) d'où viennent les types.
 
 ## Références et provenance
 
 - Asmussen & Albrecher, *Ruin Probabilities*, 2e éd., World Scientific (2010) — chapitres 1-3 (Cramér-Lundberg, coefficient d'ajustement, borne de Lundberg)
 - Kaas, Goovaerts, Dhaene & Denuit, *Modern Actuarial Risk Theory*, Springer (2008) — chapitre 4 (ruine et capital)
 - Bühlmann & Gisler, *A Course in Credibility Theory and its Applications*, Springer (2005)
-- Provenance de production : EPIC #12904, jambe actuarielle de la Théorie de la Décision, volet T4 (ce carnet), à la suite du volet T1 (#12909) ; T3 (crédibilité) et T5 (valeur de l’information) sont les prolongements cités ci-dessus.",,,,,,,,693b3dbf6a282814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,0886c895,markdown,fr,5bddfc291c923301,"# Actuariat-05 — Valeur de l'information en souscription
+- Provenance de production : EPIC #12904, jambe actuarielle de la Théorie de la Décision, volet T4 (ce carnet), à la suite du volet T1 (#12909) ; T3 (crédibilité) et T5 (valeur de l'information) sont les prolongements cités ci-dessus.",,,,,,,,e5634f6779a77970,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,0886c895,markdown,fr,75f0e98ef918522a,"# Actuariat-05 — Valeur de l'information en souscription
 
 **Question de décision.** Avant d'accepter un candidat à l'assurance, faut-il payer pour mieux connaître son risque ? Un questionnaire, un examen médical ou une donnée télématique peut être corrélé au risque sans changer la décision : sa valeur dépend des décisions qu'il modifie et de son coût.
 
 Ce notebook applique les critères **EVPI** et **EVSI** de l'analyse de décision à la souscription, puis propage l'incertitude de calibration des signaux avec PyMC. Il examine aussi l'autre côté du marché : lorsqu'un assuré porte lui-même un signal coûteux, le mécanisme de séparation de Spence permet de relier la décision actuarielle à la théorie des jeux.
 
-Dans l'arc Actuariat, il reprend l'antisélection d'[Actuariat-01](Actuariat-01-Prime-Pure-Chargement-Python.ipynb), où les bons risques quittent le portefeuille tarifé au prix moyen tandis que les mauvais y restent, puis le risque estimé sous incertitude d'[Actuariat-04](Actuariat-04-Ruine-Lundberg-Python.ipynb), où provisionner à la moyenne du posterior ignore sa moitié droite. Il mobilise le cadre EVPI/EVSI de [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) et le modèle de signalisation de Spence (GT-17b).
-",,,,,,,,5bddfc291c923301,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,ae887d02,markdown,fr,9f22bf5035a5b2bb,"## Objectifs d'apprentissage
+Dans l'arc Actuariat, il reprend l'antisélection d'[Actuariat-01](Actuariat-01-Prime-Pure-Chargement-Python.ipynb), où les bons risques quittent le portefeuille tarifé au prix moyen tandis que les mauvais y restent, puis le risque estimé sous incertitude d'[Actuariat-04](Actuariat-04-Ruine-Lundberg-Python.ipynb), où provisionner à la moyenne du posterior ignore sa moitié droite. Il mobilise le cadre EVPI/EVSI de [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) et le modèle de signalisation de Spence ([MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb)).
+",,,,,,,,75f0e98ef918522a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,ae887d02,markdown,fr,f3e405106f5ae338,"## Objectifs d'apprentissage
 
 1. Poser la **décision de souscription** (accepter / refuser un candidat) comme un problème de
    décision sous incertitude, avec un seuil d'acceptation dérivable à la main.
@@ -17684,8 +17684,8 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Sousc
 5. Propager l'**incertitude de calibration** du signal (PyMC) : l'EVSI elle-même devient une
    distribution — la décision d'achat peut être robuste ou en zone grise.
 6. Construire le **miroir de Spence** : quand c'est l'assuré qui paie le signal, l'équilibre
-   séparateur émerge — le lien explicite avec GT-17b.
-7. Comparer **signal et expérience** : combien d'années sans sinistre valent un examen médical ?",,,,,,,,9f22bf5035a5b2bb,,,,,,,,,,,,,,,
+   séparateur émerge — le lien explicite avec [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb).
+7. Comparer **signal et expérience** : combien d'années sans sinistre valent un examen médical ?",,,,,,,,f3e405106f5ae338,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,116cf5e4,code,fr,d809990db6a6e6c0,"import warnings
 
 import numpy as np
@@ -18024,14 +18024,14 @@ d'acheter le signal, c'est d'**acheter de l'information sur le signal** (agrandi
 calibration) — la valeur d'information s'applique récursivement à elle-même. C'est aussi une
 réponse au point EVSI ≈ 0 de la section 4 : ce n'est pas un verdict définitif, c'est une
 estimation entourée d'incertitude, et le calcul dit laquelle.",,,,,,,,1577eee2489dc4be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,0f249f81,markdown,fr,3c68259043881fc8,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,0f249f81,markdown,fr,7e3358369848e878,"***
 ## 7. Le miroir de Spence : qui paie le signal ?
 
-Jusqu'ici l'assureur achetait l'information. La théorie des jeux (GT-17b, Rothschild–Stiglitz et
-Spence) regarde la même situation par l'autre bout : **c'est l'assuré qui paie un signal coûteux**
+Jusqu'ici l'assureur achetait l'information. La théorie des jeux (Rothschild–Stiglitz et
+Spence, dans [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb)) regarde la même situation par l'autre bout : **c'est l'assuré qui paie un signal coûteux**
 pour se révéler bon risque. Passer la télématique coûte 500 € ; en échange, l'assureur tarife à la
 prime du type révélé (prime pure + chargement) au lieu du pool. Calculons ce que chaque type
-gagne à porter le boîtier :",,,,,,,,3c68259043881fc8,,,,,,,,,,,,,,,
+gagne à porter le boîtier :",,,,,,,,7e3358369848e878,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,d197f801,code,fr,b69280fc3edab9bb,"tarif_g = PI_G * (1 + THETA)
 tarif_b = PI_B * (1 + THETA)
 cout_boitier = 500.0
@@ -18045,7 +18045,7 @@ print(f""tarif mauvais risque     : {tarif_b:.0f} EUR/an  -> surcout du boitier 
 print(f""\ncout maximal du boitier separateur : c* = economie du bon risque = {economie_bon:.0f} EUR/an"")
 print(""bon risque adopte le boitier ssi c* > cout ; le mauvais risque ne l'adopte jamais (il paierait"")
 print(""le boitier ET son tarif juste : double penalite). Le boitier separe les types tout seul."")",,,,,,,,b69280fc3edab9bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,94bd519a,markdown,fr,24eee63c27366200,"### Interprétation de l'équilibre séparateur du boîtier télématique
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,94bd519a,markdown,fr,b60235f6f0a248f3,"### Interprétation de l'équilibre séparateur du boîtier télématique
 
 Le boîtier télématique **sépare les types sans que l'assureur ne décide rien** : le bon risque
 économise 990 €/an de prime en payant 500 € de boîtier (net +490 : il adopte), le mauvais risque
@@ -18054,11 +18054,11 @@ perdrait 2 310 € de prime plus le boîtier (il refuse). Un équilibre séparat
 EVSI nette négative pour l'assureur, mais **portée par l'assuré elle trie gratuitement** les
 candidats à l'entrée. C'est exactement le théorème de Spence lu à l'envers : le signal coûteux
 n'a pas besoin d'être *acheté* par celui qui valorise l'information, il suffit que son coût soit
-**différentiel** entre types. La limite (Rothschild–Stiglitz, GT-17b) : une fois les bons risques
+**différentiel** entre types. La limite (Rothschild–Stiglitz, dans MultiAgentRL-01) : une fois les bons risques
 partis au tarif révélateur, le pool restant est 100 % mauvais risque et le tarif pool 2 640 €
 devient intenable — l'assureur doit le monter à 4 950 €, et le pool disparaît. La séparation
 complète n'est pas toujours un équilibre de marché viable ; c'est toute la littérature des
-contrats d'assurance à l'équilibre, dont GT-17b donne la version complète.",,,,,,,,24eee63c27366200,,,,,,,,,,,,,,,
+contrats d'assurance à l'équilibre, dont MultiAgentRL-01 donne la version complète.",,,,,,,,b60235f6f0a248f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,1a9961a4,markdown,fr,7549b05e2c6e1fd9,"### Exercice 3 : le coût séparateur maximal
 
 Le fabricant du boîtier propose trois formules : Essential (400 €/an, sens 0.80 / spec 0.95),
@@ -18130,7 +18130,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Sousc
 
 **Ce que ce carnet ajoute à la série** : l'information n'est pas un bien qu'on achète plus on veut — c'est un **levier de décision**, et sa valeur se lit en décisions changées. Le carnet y ajoute la face invisible côté assureur : quand le signal est porté par l'assuré, ce n'est plus l'assureur qui décide mais le marché, et la valeur de l'information change de camp.
 ",,,,,,,,84e162c608311f14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,bb42572e,markdown,fr,f76e4282db3e3106,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,bb42572e,markdown,fr,cd4611ad4adc7b4f,"## Vérifiez votre compréhension
 
 **1. Le questionnaire a un taux de faux positifs sur signal positif de `0.329` et un `EVSI` de `0.0`. Un signal aussi lié au risque ne peut-il rien valoir ?**
 
@@ -18144,11 +18144,11 @@ Si, et c'est exactement ce que le carnet mesure : le questionnaire **ne fait fra
 
 <details><summary>Réponse</summary>
 
-Parce que **ce n'est pas le même produit** : l'assureur achète une information (`500.0` pour une `EVSI 478.3`, soit `-21.7` net en one-shot), tandis que l'assuré achète un **séparateur** dont le coût maximal est `c* = 990 EUR/an` et qui lui fait gagner `tarif bon risque revele  : 1650 EUR/an` au lieu du `tarif au pool            : 2640 EUR/an`. Le mauvais risque, lui, n'adopte jamais le boîtier — il paierait le boîtier *et* son tarif juste, soit une double pénalité. Ce qui change la valeur de l'information, ce n'est pas sa qualité, c'est **qui la paie et pour quoi** : le carnet renvoie ce mécanisme au marché des signaux (Spence, GT-17b), et le carnet T1 en donnait la contrepartie côté assureur.
+Parce que **ce n'est pas le même produit** : l'assureur achète une information (`500.0` pour une `EVSI 478.3`, soit `-21.7` net en one-shot), tandis que l'assuré achète un **séparateur** dont le coût maximal est `c* = 990 EUR/an` et qui lui fait gagner `tarif bon risque revele  : 1650 EUR/an` au lieu du `tarif au pool            : 2640 EUR/an`. Le mauvais risque, lui, n'adopte jamais le boîtier — il paierait le boîtier *et* son tarif juste, soit une double pénalité. Ce qui change la valeur de l'information, ce n'est pas sa qualité, c'est **qui la paie et pour quoi** : le carnet renvoie ce mécanisme au marché des signaux (Spence, dans MultiAgentRL-01), et le carnet T1 en donnait la contrepartie côté assureur.
 
 </details>
-",,,,,,,,f76e4282db3e3106,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,4365b037,markdown,fr,7397fea92378ee5c,"***
+",,,,,,,,cd4611ad4adc7b4f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,4365b037,markdown,fr,38ecfbe622b58b5f,"***
 ## En synthèse
 
 | Levier d'information | Valeur (EVSI) | Coût | Verdict |
@@ -18166,29 +18166,29 @@ d'information. (3) Un signal corrélé au risque mais qui ne franchit jamais le 
 *nulle* : la valeur d'une information se mesure en décisions changées. (4) L'EVSI estimée porte
 l'incertitude de sa calibration — propagée par PyMC, elle transforme la décision d'achat en
 statistique (robuste / zone grise). (5) Le même signal physique, porté par l'assuré au lieu de
-l'assureur, devient un mécanisme de séparation de marché (Spence, GT-17b) — qui paie l'information
+l'assureur, devient un mécanisme de séparation de marché (Spence, dans MultiAgentRL-01) — qui paie l'information
 change ce qu'elle vaut. (6) L'expérience est une source d'information gratuite mais lente : les
 sinistres rares s'apprennent en années, les signaux les lisent en une fois.
 
 **Apport PyMC.** Le Beta-Binomial de calibration transforme des comptages d'étude en posterior de
 sensibilité/spécificité ; la propagation vectorisée des tirages vers `evsi_signal` donne la
 distribution postérieure de l'EVSI — le même geste que le prix de l'ignorance de T4, ici appliqué
-à la *qualité de l'outil de mesure* plutôt qu'au risque mesuré.",,,,,,,,7397fea92378ee5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,29cefe49,markdown,fr,ebe1da339867a891,"## Sources et provenance
+à la *qualité de l'outil de mesure* plutôt qu'au risque mesuré.",,,,,,,,38ecfbe622b58b5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,29cefe49,markdown,fr,fcdeea5ade6481fa,"## Sources et provenance
 
 - **DecPyMC-05 — Valeur de l'Information** : EVPI/EVSI, hiérarchie, calculateur générique, MCMC — l'appareil formel de ce notebook.
 - **Actuariat-01 — Prime pure et chargement** (T1) : fréquence × sévérité, antisélection, spirale d'Akerlof.
 - **Actuariat-04 — Ruine et capital** (T4) : prix de l'ignorance, propagation de posterior vers la ruine.
 - **DecPyMC-07 — Décision séquentielle** : la structure de politique optimale derrière « tester puis décider ».
-- Spence (1973), *Job Market Signaling* ; Rothschild & Stiglitz (1976), *Equilibrium in Competitive Insurance Markets* — le côté marché, traité dans la série GameTheory (GT-17a/17b).
-- Raiffa & Schlaiffer (1961), *Applied Statistical Decision Theory* — EVPI/EVSI appliqués, chapitre souscription.",,,,,,,,ebe1da339867a891,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,33e454f0,markdown,fr,4638fb2e87541dae,"## Pour aller plus loin
+- Spence (1973), *Job Market Signaling* ; Rothschild & Stiglitz (1976), *Equilibrium in Competitive Insurance Markets* — le côté marché, traité dans [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb).
+- Raiffa & Schlaiffer (1961), *Applied Statistical Decision Theory* — EVPI/EVSI appliqués, chapitre souscription.",,,,,,,,fcdeea5ade6481fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb,33e454f0,markdown,fr,3e694d0616dbfb91,"## Pour aller plus loin
 
 - [Index de la série Probas](../../README.md) — le fil complet de la série, et la place de la sous-série assurance dans l'arc décision.
 - [Série Decision Theory](../README.md) et son carnet de racine [`ReglesDeDecision-01`](../ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) — les règles de décision (EDT, CDT, CCDT, UDT) dont l'arc assurance est l'application.
 - La décision séquentielle (« tester, puis décider, puis tester encore ») : la structure de politique optimale derrière le seuil dérivé à la main, et ce que coûte l'attente d'un signal supplémentaire.
 - Le prix de l'ignorance côté capital (T4) : provisionner pour une incertitude qu'on pourrait acheter, c'est payer deux fois la même chose.
-- Le pendant côté marché de la série GameTheory (GT-17a/17b) : Rothschild-Stiglitz et le signal, lus du côté de l'assuré et non de l'assureur.",,,,,,,,4638fb2e87541dae,,,,,,,,,,,,,,,
+- Le pendant côté marché de [MultiAgentRL-01](../../../GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb) : Rothschild-Stiglitz et le signal, lus du côté de l'assuré et non de l'assureur.",,,,,,,,3e694d0616dbfb91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb,ba55a30a,markdown,fr,f9ed5d259a7fcf11,"# DecPyMC-01-Utility-Foundations-Python : Axiomes et Fondements
 **Série** : Programmation Probabiliste avec PyMC (1/7)  
 **Durée estimee** : 50 minutes  

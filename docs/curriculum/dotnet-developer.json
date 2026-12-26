@@ -45,8 +45,8 @@
         "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
         "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
-        "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
-        "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb"
+        "GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb"
       ]
     },
     {
@@ -56,14 +56,14 @@
         "semantic-kernel-agents"
       ],
       "notebooks": [
-        "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/02-Aspire-GenAiStack-Reel.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb",
-        "GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb",
-        "GenAI/Integrations-DotNet/Scrutor/01-Scrutor-Endpoints-Par-Convention.ipynb"
+        "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb"
       ]
     },
     {
