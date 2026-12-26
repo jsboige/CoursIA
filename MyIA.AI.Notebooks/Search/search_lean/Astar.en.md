@@ -306,7 +306,7 @@ The same inequality holds under admissibility alone (`admissible_prefix_bound`, 
 
 **Scope — what this theorem does not say.** This is the mathematical inequality that grounds, in the usual presentations of A*, the absence of re-expansion of closed vertices. "No re-expansion" itself assumes a priority queue and a closed set, which the lake does not model: it is not a theorem of this lake.
 
-**Proof** (1 line): `g n' + h n' = g n + cost n n' + h n' ≥ g n + h n` by consistency (`h n ≤ cost n n' + h n'`), hence `linarith` after rewriting `g n'`.
+**Proof**: `g n' + h n' = g n + cost n n' + h n' ≥ g n + h n` by consistency (`h n ≤ cost n n' + h n'`), hence `linarith` after rewriting `g n'`.
 
 Abstraction note: `g` is left as a parameter (not computed) — the result holds for any already-traversed cost function satisfying the per-arc advancement relation, independently of the specific path taken to reach it.
 
