@@ -285,6 +285,23 @@ def test_une_moitie_de_dichotomie_ne_puise_pas_dans_le_reste() -> None:
     assert [pr["pr"] for pr in choisis] == [1, 2]
 
 
+def test_moitie_de_dichotomie_singleton_reste_isolee() -> None:
+    approuvees = [
+        _pr(n, reviews={"nodes": [{"commit": {"oid": f"t{n}"}}]})
+        for n in range(2, 5)
+    ]
+    forge = Forge(
+        [_pr(1), *approuvees],
+        {f"t{n}": SAUTEE for n in range(1, 5)},
+    )
+    etat = _etat(a_scinder=[{"prs": [1, 99], "origine": "dichotomie"}])
+
+    choisis, approuvees_hors_lot = lot_reel.choisir(forge, etat, [])
+
+    assert [pr["pr"] for pr in choisis] == [1]
+    assert approuvees_hors_lot == 3
+
+
 def test_une_panne_non_attribuee_finit_par_isoler_la_pr_fautive() -> None:
     for nombre_prs in (8, 25, 40):
         forge = Forge(
