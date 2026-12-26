@@ -347,8 +347,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/StableMarriage/GaleShapley.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/StableMarriage/GaleShapley_en.lean",
-   "sha1_fr": "ab6e8dcbf64e90084583dea66b29ff56a2fb41b6",
-   "sha1_en": "1f755de3f69097c064b5492eeea299869d0c053f"
+   "sha1_fr": "54d5343d57301d4b612228b22817780bf0c1e482",
+   "sha1_en": "e722f79144bfa70227d8427d304ad6f8c9940eb2"
   },
   {
    "kind": "lean",
@@ -2052,36 +2052,50 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar_en.lean",
-   "sha1_fr": "ee3310a867a93286f44aadbaf2a3db7491bda4e8",
-   "sha1_en": "726dfedcb1182af83f792a922a0f03765efea109"
+   "sha1_fr": "e4ee7528338fada458d03828081769789b7896df",
+   "sha1_en": "2830a628a049ec5a104030c9b6ecdaa4be0d26e2"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Consistency.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Consistency_en.lean",
-   "sha1_fr": "ddf476a5e246c53c1289acc3fe74dcb2cbb45e77",
-   "sha1_en": "106df4696ea2c6a4398e5453d87573cb44c3cdb3"
+   "sha1_fr": "df65ec073c2aa232d275c197267202b6bee351a3",
+   "sha1_en": "03660b7966ed19c93730d1191970d99d6c51bd12"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Examples.lean",
+   "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Examples_en.lean",
+   "sha1_fr": "7001a09d4698bd5e6be6005ee723150a960247fe",
+   "sha1_en": "f975e7e069ccabef3fec93cda96130ac05ce1dbc"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Graph.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Graph_en.lean",
-   "sha1_fr": "2436b08a2580367d18da471f6de2d6f73e98a573",
-   "sha1_en": "60ee4ac64c0adadcae99a92a399f52757966bd18"
+   "sha1_fr": "a17d5cd16cb502f09a525ddb3169e7b81d4a19b4",
+   "sha1_en": "3d8418e8340b299a8a3a2f4606a38f7427bc5d2e"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Heuristic.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Heuristic_en.lean",
-   "sha1_fr": "192cb7c9a65ad7e4223e0f201095e3c43016efdd",
-   "sha1_en": "4d4165f3f4ef31e9fd8e4c3f804bbfc087a84c2d"
+   "sha1_fr": "f3a8da9fe274f176de106ea542886647db22f9cf",
+   "sha1_en": "c2a16dfa7fc4cbf15d620cd350b5d868815751c3"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/OptimalCost.lean",
+   "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/OptimalCost_en.lean",
+   "sha1_fr": "4b3dddad749ed4664b213628213137938478a8aa",
+   "sha1_en": "ad86bca838af20a478b543c1de0023e778c23fd6"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Optimality.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Optimality_en.lean",
-   "sha1_fr": "c3fd147869d66a9a60ff0ef045d40b43e758d3c3",
-   "sha1_en": "7dc5403617e8f8dcc1d9b832a387ada818cac941"
+   "sha1_fr": "78f193df73dc8d5b091c8e73be73f320de5a6505",
+   "sha1_en": "288704a33810aa080ee0dfa80e83cdeb9190a504"
   },
   {
    "kind": "lean",
@@ -2094,8 +2108,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "ff40b09b3f2dc1e148fe2ee6f38f04e8c13b7f15",
-   "sha1_en": "216b8fe4019120b1e48d9b1607d75a827e2edca6"
+   "sha1_fr": "067edc0b7b6815881f011936c19ff9acc9d2dea9",
+   "sha1_en": "c0dc2938bb2240be946cae0fe0ad2f1fd0b46817"
   },
   {
    "kind": "lean",
@@ -2173,6 +2187,13 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Singles_en.lean",
    "sha1_fr": "f4acf4293143b279b4efa8057da24dd39affa5b0",
    "sha1_en": "51c4a9ed4c5d7b7750b9d9f0ff3ecf4106439d55"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Stalled.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Stalled_en.lean",
+   "sha1_fr": "1cef51d5cfbc81efff3256f5062536ccf44c17a4",
+   "sha1_en": "142191e47022a700828c11e53a972fe29b63c57f"
   },
   {
    "kind": "lean",
@@ -3318,7 +3339,7 @@
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
    "sha1_fr": "8cce07a06089537d305c54019280fe7935c0df7b",
-   "sha1_en": "e1531005f2eee9f338a83f22e986b2e8ddb1be07"
+   "sha1_en": "7144589e2dc8a968c90d15f30dbc19861ec178a0"
   },
   {
    "kind": "readme",
@@ -3651,6 +3672,13 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerIdentity.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerIdentity_en.lean",
+   "sha1_fr": "86d9504c2b4a01562edab71bbec9445c8711f90a",
+   "sha1_en": "fee95446fd9620d85ead3e08245190bdff972180"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerOperator.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerOperator_en.lean",
    "sha1_fr": "49d73c2d683326f46ecebb477475c04debdbc1bb",
@@ -3702,7 +3730,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/README.en.md",
-   "sha1_fr": "cb7726a6c13d4c27a54ea6c8d636719f6be75837",
+   "sha1_fr": "72d7ca4c9d45bba7b17f482c46549ac69e05911c",
    "sha1_en": "51fdeebf75364bf10ee89a74e613b336906b5cd6"
   },
   {
@@ -3933,7 +3961,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 428
+  "lean": 432
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",
