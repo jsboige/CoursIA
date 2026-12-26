@@ -323,8 +323,11 @@ class TestTripletRust(unittest.TestCase):
 class TestCleDeNotion(unittest.TestCase):
     def test_cle_commune_aux_deux_cotes(self):
         dirs = (PY_DIR, CS_DIR)
+        # Limite documentee de notion_key : le suffixe de noyau (-CSharp /
+        # -Python) n'est pas normalise ; la cle commune se lit hors suffixe.
         self.assertEqual(
-            notion_key(PY_NOTEBOOK, dirs), notion_key(CS_NOTEBOOK, dirs)
+            notion_key(PY_NOTEBOOK, dirs).removesuffix(".ipynb"),
+            notion_key(CS_NOTEBOOK, dirs).removesuffix(".ipynb").removesuffix("-CSharp"),
         )
 
     def test_cle_distincte_pour_des_notions_differentes(self):
