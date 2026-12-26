@@ -7406,7 +7406,7 @@ Ce notebook a couvert les réseaux bayesiens : structure DAG, CPT, D-separation,
 | Gamma | Priors sur precisions |
 
 > **Apport des réseaux bayesiens** : Ils permettent le raisonnement abductif (des effets vers les causes), essentiel pour le diagnostic medical, le debogage et l'analyse causale. La distinction observation vs intervention (do-calculus de Pearl) est fondamentale pour la science des données.",,,,,,,,957cd71f9e99ac42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,markdown,fr,3fe7dbeeb4e87126,"# Infer-05-Causal-Inference : Inférence Causale et do-calculus
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,markdown,fr,e1aa03b1f4034afc,"# Infer-05-Causal-Inference : Inférence Causale et do-calculus
 
 **Série** : Programmation Probabiliste avec Infer.NET (5/18)
 **Durée estimee** : 65 minutes
@@ -7429,8 +7429,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a12413d2cab,mark
 |-----------|---------|
 | [Infer-04-Bayesian-Networks](Infer-04-Bayesian-Networks.ipynb) | [Infer-06-Skills-IRT](Infer-06-Skills-IRT.ipynb) |
 
-> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce dépôt, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference](../PyMC/PyMC-05-Causal-Inference.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'échelle, [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)).
-",,,,,,,,3fe7dbeeb4e87126,,,,,,,,,,,,,,,
+> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce dépôt, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference-Python](../PyMC/PyMC-05-Causal-Inference-Python.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks-Python](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'échelle, [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)).
+",,,,,,,,e1aa03b1f4034afc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1a5627132eb9,markdown,fr,0bb1f2c3ea13a488,"## 1. Pourquoi la causalite ? — L'échelle de Pearl
 
 La probabilité seule répond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :
@@ -7550,9 +7550,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,f66599cbb521,mark
 
 > **Prong-B (non-trivialite)** : ce résultat n'est pas une lecture triviale de CPT. Un réseau bayesien observationnel calcule `P(Storm|Barometre baisse)` mais ne sait **pas** calculer `do(Barometre baisse)` seul — il a fallu **mutiler le graphe** (couper l'arc entrant). Les deux quantites **différent visiblement**, ce qui prouve que le `do()` fait un travail réel.
 ",,,,,,,,b20307d07706a7b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,71768407d142,markdown,fr,087995cf12b8002f,"## 4. Réseau Sprinkler — cross-check avec PyMC-4
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,71768407d142,markdown,fr,99c2853135d3dd22,"## 4. Réseau Sprinkler — cross-check avec PyMC-4
 
-Verifions sur le réseau canonique de Pearl (Cloudy -> {Sprinkler, Rain} -> WetGrass, déjà construit en [Infer-4](Infer-04-Bayesian-Networks.ipynb)) que nos valeurs Infer.NET recoupent le jumeau Python/PyMC. La requête `P(Cloudy | Rain=True)` vs `P(Cloudy | do(Rain=True))` vaut **0.800 vs 0.500** dans [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) (section 8).",,,,,,,,087995cf12b8002f,,,,,,,,,,,,,,,
+Verifions sur le réseau canonique de Pearl (Cloudy -> {Sprinkler, Rain} -> WetGrass, déjà construit en [Infer-4](Infer-04-Bayesian-Networks.ipynb)) que nos valeurs Infer.NET recoupent le jumeau Python/PyMC. La requête `P(Cloudy | Rain=True)` vs `P(Cloudy | do(Rain=True))` vaut **0.800 vs 0.500** dans [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) (section 8).",,,,,,,,99c2853135d3dd22,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,6ce1d6953d77,code,fr,4e86b4c85d4bc366,"// Reseau Sprinkler (Pearl 4 noeuds) — meme structure qu'Infer-4
 Variable<bool> cloudySpr = Variable.Bernoulli(0.5).Named(""cloudySpr"");
 Variable<bool> sprinklerSpr = Variable.New<bool>().Named(""sprinklerSpr"");
@@ -8001,14 +8001,14 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,1f39b5a055ca,code
 // Etape 2 : coder des CPT produisant un renversement
 // Etape 3 : montrer P(Y|X) agrege != P(Y|do(X)) et expliquer le mecanisme
 Console.WriteLine(""Exercice 4 a completer : concevoir un paradoxe de Simpson (renversement agrege vs conditionnel)."");",,,,,,,,0a1082939dc996ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,infer22-constell-bridge,markdown,fr,f48764f48b5a1815,"## Constellation causale -- le do-calculus en quatre paradigmes
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,infer22-constell-bridge,markdown,fr,6a8efdc063860816,"## Constellation causale -- le do-calculus en quatre paradigmes
 
 Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du langage** : les trois règles d'identification d'un effet causal ne dependent pas de l'implementation. Ce dépôt le met en oeuvre dans **quatre paradigmes** distincts, qui choisissent chacun ce qu'ils **calculent** versus ce sur quoi ils **raisonnent**.
 
 | Paradigme | Moteur / langage | Idiome du `do(X)` | Notebook | Ce qu'il apporte |
 |-----------|------------------|-------------------|----------|------------------|
 | **Probabiliste distributionnel** | Infer.NET (C#) | **Mutilation de graphe** : `Variable.Bernoulli(1.0)` force la valeur et coupe l'arc parent | ce notebook | Effet causal **calcule** par message passing déterministe (EP/VMP) sur le graphe mutile |
-| **Probabiliste (transformation)** | PyMC (Python) | Opérateur natif `pm.do` : l'intervention est une **transformation de modèle de première classe** | [PyMC-5](../PyMC/PyMC-05-Causal-Inference.ipynb) | `do` rebranche comme un opérateur du langage probabiliste |
+| **Probabiliste (transformation)** | PyMC (Python) | Opérateur natif `pm.do` : l'intervention est une **transformation de modèle de première classe** | [PyMC-5](../PyMC/PyMC-05-Causal-Inference-Python.ipynb) | `do` rebranche comme un opérateur du langage probabiliste |
 | **Symbolique propositionnel** | Tweety (Java) | **Raisonneur contrefactuel** : logique classique, preuves argumentatives (pas de probabilités) | [Tweety-11](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) | Raisonnement **qualitatif** : ""X cause-t-il Y ?"" sans chiffres |
 | **Emergence causale (échelle)** | PyPhi (Python) | **Intervention sur la partition** : `do_coarse_grain` / `do_blackbox` force une échelle macro et mesure l'information effective (EI) | [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) | Le `do` s'applique a l'**échelle** : quelle description (micro vs macro) est causalement la plus forte (Hoel 2013, Jansma & Hoel 2025) |
 
@@ -8019,12 +8019,12 @@ Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du lang
 | `P(Storm \| Barometre baisse)` (observation) | **0,656** | **0,656** |
 | `P(Storm \| do(Barometre baisse))` (intervention) | **0,310** | **0,310** |
 
-L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observation a l'intervention est le **signal que le moteur fait un vrai travail causal** (mutilation, pas une simple lecture de CPT) -- et les deux moteurs, malgre leurs idiomes différents (mutilation Infer.NET vs `pm.do` PyMC), convergent vers les mêmes valeurs. Sur le réseau Sprinkler, `P(Cloudy|Rain)=0,800` vs `P(Cloudy|do(Rain))=0,500` (sec 4 ici, et [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) sec 8).
+L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observation a l'intervention est le **signal que le moteur fait un vrai travail causal** (mutilation, pas une simple lecture de CPT) -- et les deux moteurs, malgre leurs idiomes différents (mutilation Infer.NET vs `pm.do` PyMC), convergent vers les mêmes valeurs. Sur le réseau Sprinkler, `P(Cloudy|Rain)=0,800` vs `P(Cloudy|do(Rain))=0,500` (sec 4 ici, et [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) sec 8).
 
 **L'angle ICT (emergence causale).** Le quatrieme paradigme, [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), deplace la question : au lieu d'intervenir sur une **variable** (`do(X=x)`), il intervient sur l'**échelle de description** (`do_coarse_grain`) et mesure quelle partition (micro vs macro) maximise l'**information effective**. C'est le même opérateur d'intervention de Pearl, applique a la granularite du modèle plutot qu'a la valeur d'un noeud -- d'ou l'expression *emergence causale* (la macro peut être causalement plus forte que la micro).
 
-**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**échelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilités déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne échelle de description.",,,,,,,,f48764f48b5a1815,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,markdown,fr,15820cc664aafefa,"## 12. Synthese
+**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**échelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilités déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne échelle de description.",,,,,,,,6a8efdc063860816,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,markdown,fr,d9b4c89b6c0ee950,"## 12. Synthese
 
 | Niveau | Question | Opérateur | Méthode Infer.NET |
 |--------|----------|-----------|-------------------|
@@ -8047,13 +8047,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb,41d4daeba16c,mark
 - **[Notebook-pont — du graphe causal au do-calculus](../Causalite/Causalite-01-Calcul-Do-Python.ipynb)** : l'armature formelle unifiée de Pearl (échelle + 3 règles) exécutée sur l'outil de référence `dowhy` (identification backdoor/front-door + estimation + réfutation), qui relie cette série à Tweety-11, PyMC-5 et ICT-5.
 
 - **Pont symbolique** : [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) traite le `do()` et les contrefactuels en **Java/Tweety** (raisonnement propositionnel) — même échelle de Pearl, paradigme différent.
-- **Pont Python** : [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb) demontre la même distinction `P(Cloudy|Rain)` vs `P(Cloudy|do(Rain))` en MCMC.
+- **Pont Python** : [PyMC-04-Bayesian-Networks-Python](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) demontre la même distinction `P(Cloudy|Rain)` vs `P(Cloudy|do(Rain))` en MCMC.
 - **Références** : Pearl (2000) *Causality* ; Pearl, Glymour & Jewell (2016) *Causal Inference in Statistics : A Primer* ; Shpitser & Pearl (2006) *Identification of Conditional Interventional Effects*.
 
 ***
 
 [← DecInfer-08-Thompson-Sampling](../DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Retour a la série](README.md)
-",,,,,,,,15820cc664aafefa,,,,,,,,,,,,,,,
+",,,,,,,,d9b4c89b6c0ee950,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb,acede045,markdown,fr,dd06f4c23f4a3c7d,"# Infer-06-Skills-IRT : Évaluation de Competences et Psychometrie
 
 **Série** : Programmation Probabiliste avec Infer.NET (6/18)  
@@ -10626,11 +10626,11 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb
 
 - **TrueSkill** — Herbrich, R., Minka, T. & Graepel, T. (2006). *TrueSkill(TM): A Bayesian Skill Rating System*. **NIPS 19** (2006), actes parus en 2007 chez MIT Press, p. 569-576. La matière première de cette lettre : les formes fermées V(t), W(t) de la mise à jour à 2 joueurs.
 ",,,,,,,,3085e7424b2470b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-intro,markdown,fr,b68bc5e4c376610e,"## 1. La vraie contribution algorithmique du papier TrueSkill
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-intro,markdown,fr,2872d86fbaa1b5d7,"## 1. La vraie contribution algorithmique du papier TrueSkill
 
 Tout au long d'[Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb), nous avons laissé le **moteur d'Expectation Propagation (EP)** d'Infer.NET calculer les postérieurs des skills. C'est rigoureux, mais cela masque **la vraie contribution algorithmique du papier TrueSkill** : dans le cas à 2 joueurs, la mise à jour admet une **forme fermée exacte** — O(1) par match, sans aucune inférence itérative. C'est ce qui rend TrueSkill déployable en production sur des millions de joueurs (Xbox Live), où relancer EP à chaque match serait prohibitif.
 
-> **Source primaire** : Herbrich, Minka & Graepel, *TrueSkill(TM): A Bayesian Skill Rating System*, **NIPS 19 (2006)**, actes parus en 2007 chez MIT Press (p. 569-576). Le jumeau [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) expose la même dérivation (section 7 bis).
+> **Source primaire** : Herbrich, Minka & Graepel, *TrueSkill(TM): A Bayesian Skill Rating System*, **NIPS 19 (2006)**, actes parus en 2007 chez MIT Press (p. 569-576). Le jumeau [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) expose la même dérivation (section 7 bis).
 
 ### Le problème : une vraisemblance « inégale » non-Gaussienne
 
@@ -10657,7 +10657,7 @@ $$(\sigma_w^2)' = \sigma_w^2\!\left(1 - \frac{\sigma_w^2}{c^2}\,W(t)\right), \qq
 ### La dynamique entre les matchs : le terme $\tau^2$
 
 En production, TrueSkill **ajoute** du bruit au skill avant chaque match : $\sigma^2 \leftarrow \sigma^2 + \tau^2$. L'incertitude ne décroît donc pas indéfiniment — elle atteint un équilibre entre la contraction (information du match) et la regrowth ($\tau^2$). Un joueur inactif voit son incertitude **augmenter**, ce qui justifie de repondérer rapidement ses premiers matchs de retour. La section 5 d'Infer-07 constate cette limite (les skills y restent fixes) et renvoie sur ce point à la section 3.5 du *Model-Based Machine Learning* : $\tau^2$ n'y est pas mis en oeuvre, et ne l'est pas davantage ici.
-",,,,,,,,b68bc5e4c376610e,,,,,,,,,,,,,,,
+",,,,,,,,2872d86fbaa1b5d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a102,code,fr,47d3e0b0cc418e8c,"#r ""nuget: MathNet.Numerics""
 ",,,,,,,,47d3e0b0cc418e8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a103,code,fr,b9c5e590234aa207,"// Demonstration numerique : la mise a jour closed-form EP (V(t), W(t)) que le moteur
@@ -10934,7 +10934,7 @@ Le moteur EP redevient l'outil général dès que le modèle s'écarte du cas ca
 
 
 Les sections 3 et 4 étendent la lettre aux matchs couplés : EP doit alors itérer vers un point fixe — que le diagnostic rapproche du postérieur exact (quadrature 1D) à ~0,06 % près sur ce scénario, la skewness du marginal exact étant la seule signature que la projection gaussienne ne peut pas reproduire —, et l'ordonnancement des messages — séquentiel ou parallèle — fixe la vitesse de convergence sans changer la limite.",,,,,,,,be6696cae4e6df32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae5c9dbe,markdown,fr,8b55987761e22f8c,"# Infer.NET 07b (Python) — TrueSkill : formules fermées, du cours au service web
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae5c9dbe,markdown,fr,277ffa012b4bc8a8,"# Infer.NET 07b (Python) — TrueSkill : formules fermées, du cours au service web
 
 **Série** : Programmation Probabiliste avec Infer.NET (7b/19)  
 **Durée estimée** : 30 minutes  
@@ -10950,7 +10950,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb
 
 **Jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb`** et compagnon de `Infer-07-TrueSkill.ipynb`.
 
-**Carnet voisin, autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) traite le **même modèle** de compétences par **échantillonnage MCMC** (NUTS, un `pm.Potential` par contrainte), là où ce carnet dérive les **formules fermées EP** — sa section 7 compare les deux régimes et sa section 7 bis introduit le noyau EP que ce carnet déroule intégralement.
+**Carnet voisin, autre régime d'inférence** : [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) traite le **même modèle** de compétences par **échantillonnage MCMC** (NUTS, un `pm.Potential` par contrainte), là où ce carnet dérive les **formules fermées EP** — sa section 7 compare les deux régimes et sa section 7 bis introduit le noyau EP que ce carnet déroule intégralement.
 
 Ce carnet porte les **formules fermées EP** de TrueSkill (Herbrich, Minka, Graepel — *TrueSkill(TM): A Bayesian Skill Rating System*, NIPS 19 / 2006) en Python pur (`math.erf`), puis les expose comme un **service web** via Jupyter Kernel Gateway, sur le modèle du précédent `Z3-02-Sudoku-Python` (Epic #19571, pli 0 v2).
 
@@ -10960,7 +10960,7 @@ Objectifs pédagogiques :
 3. Traiter le **match nul** (troncature bilatérale, marge de nul).
 4. Exposer le modèle comme un **endpoint REST** (`POST /probas/trueskill`), un seul fichier pour deux usages : le carnet qu'on lit et le service qu'on appelle.
 
-L'organe natif du calcul est la **forme fermée EP**, implémentée ici en Python ; la bibliothèque publique `trueskill` (Heungsub Lee) sert **uniquement de vérification indépendante** dans les tests, jamais d'organe de calcul (règle *organ-first*).",,,,,,,,8b55987761e22f8c,,,,,,,,,,,,,,,
+L'organe natif du calcul est la **forme fermée EP**, implémentée ici en Python ; la bibliothèque publique `trueskill` (Heungsub Lee) sert **uniquement de vérification indépendante** dans les tests, jamais d'organe de calcul (règle *organ-first*).",,,,,,,,277ffa012b4bc8a8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae819f4e,code,fr,2133fb7cb2e36eb5,"# Imports
 import json
 import math
@@ -11351,17 +11351,17 @@ curl -X POST http://localhost:PORT/probas/trueskill \
      -d '{""games"": [{""teams"": [[""A""],[""B""]], ""ranks"": [1,2]}]}'
 ```
 ",,,,,,,,3c645ccdb259ed4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,562ae999,markdown,fr,16bab6dc293879ba,"## Recapitulatif
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,562ae999,markdown,fr,779460f09be6935f,"## Recapitulatif
 
 - **Formules fermées EP** (`V`, `W`, `match_update`) : en 1v1 elles donnent **exactement les moments gaussiens** de la mise à jour EP (appariement de moments), identiques à Infer-07 et au jumeau C# ; la loi postérieure complète, elle, n'a pas de forme fermée.
 - **Apprentissage en ligne** : équipes = sommes, répartition proportionnelle à la variance ; free-for-all par paires de rangs consécutifs.
 - **Match nul** : troncature bilatérale, marge de nul, rapprochement des compétences. La section 4 l'**illustre** par une mise à jour à troncature réduite ; la marge de nul exacte (`V_draw`, `W_draw`) vit dans le cœur du service (section 5), vérifiée par les tests.
 - **Service web** : `POST /probas/trueskill`, un seul fichier pour le carnet et le service, cœur partagé `trueskill_core.py` vérifié contre la référence indépendante `trueskill`.
-- **Autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) échantillonne la loi postérieure complète par MCMC (NUTS) ; ce carnet calcule ses moments par mise à jour analytique — sa section 7 compare les deux.
+- **Autre régime d'inférence** : [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) échantillonne la loi postérieure complète par MCMC (NUTS) ; ce carnet calcule ses moments par mise à jour analytique — sa section 7 compare les deux.
 
 **Provenance** : jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb` ; formules de Herbrich-Minka-Graepel (NIPS 19 / 2006) ; pattern de service repris de `Z3-02-Sudoku-Python` (Epic #19571).
-",,,,,,,,16bab6dc293879ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,fr,62332fd5c144ed3b,"# Infer-08-Classification : Classification Bayesienne
+",,,,,,,,779460f09be6935f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,fr,3d38cf31ada5f3be,"# Infer-08-Classification : Classification Bayesienne
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/18)  
 **Durée estimee** : 50 minutes  
@@ -11384,7 +11384,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,f
 |-----------|--------|
 | [Infer-07b-TrueSkill-Formules-Fermees-CSharp](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | [Infer-09-Model-Sélection](Infer-09-Model-Selection.ipynb) |
 
-**Variante jumelle** : [PyMC-08-Classification](../PyMC/PyMC-08-Classification.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; le jumeau Python ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin) et échantillonne la frontière de décision depuis le posterior ; l'apprentissage des poids y est un exercice, alors qu'il est traité ici.
+**Variante jumelle** : [PyMC-08-Classification-Python](../PyMC/PyMC-08-Classification-Python.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; le jumeau Python ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin) et échantillonne la frontière de décision depuis le posterior ; l'apprentissage des poids y est un exercice, alors qu'il est traité ici.
 
 ***
 
@@ -11395,7 +11395,7 @@ Ce notebook est distillé des sources fondatrices suivantes (audit fidélité, v
 - **Bayes Point Machine** — Herbrich, R., Graepel, T. & Campbell, C. (2001). *Bayes Point Machines*. Journal of Machine Learning Research, 1:245–279. DOI: 10.1162/153244301753683717. Papier fondateur : le BPM approxime la prédiction bayésienne complète par un unique point représentatif (le « Bayes point »), estimé par Expectation Propagation.
 - **Régression logistique bayésienne (probit, EP)** — Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. §4.3 (Probit Regression), §4.5 (Bayesian Logistic Regression).
 - **Exemple de référence Infer.NET** — dépôt [`dotnet/infer`](https://github.com/dotnet/infer), dossier `Examples` (Bayes Point Machine, classification). Implémentation canonique C# dont ce notebook est dérivé.
-",,,,,,,,62332fd5c144ed3b,,,,,,,,,,,,,,,
+",,,,,,,,3d38cf31ada5f3be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,24ba6ecc,markdown,fr,6700c19a924e98cd,"## 1. Configuration
 
 Cette section prepare l'environnement pour les modèles de classification bayesienne. Contrairement aux classifieurs déterministes, l'approche bayesienne fournit non seulement une prediction mais aussi une mesure de confiance via des distributions de probabilité.",,,,,,,,6700c19a924e98cd,,,,,,,,,,,,,,,

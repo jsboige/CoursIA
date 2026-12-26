@@ -989,7 +989,7 @@ class TestPedagogicalRolesRegistry:
             pytest.skip("registre absent de cet arbre")
         cites = [
             "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
-            "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
+            "GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb",
             "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
             "GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb",
             "GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb",

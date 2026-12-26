@@ -1,0 +1,19 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: e00b6c3a1c53aa8613c120fb3bca8ae9e053d68a
+csharp_sha: c2e23aa757451718d4ef0f34df37405cfcf0b9cd
+content_python_sha: 62769e7a42304410f69c7efed67f77dc7132b87c433f8d41b234c8817acfae46
+content_csharp_sha: 6350b805cf7f73530f411a648d7f818bcaf31aa426016fb0f3c329dda56503ad
+rust_sha: 4ecaa8a70e3cb4ee1af45ef449f8aa3a77d8529c
+content_rust_sha: 1720e88b0a77618d869c0def8106fde0698c5f5db3bd099e5e154d7c11fbbf4d
+reason: 'Finding F2 de l''audit Hermes (relaye par le coordinateur le 2026-12-25 22:36Z)
+  : la table du temps 2 listait le conditionnel H(X1|X2) et le perdu par projection
+  H(X1) - I(X1;X2) comme deux mesures alors que ce sont le meme nombre (identite H(X1|X2)
+  = H(X1) - I(X1;X2) = H(X1,X2) - H(X2)), et la conclusion affirmait que le conditionnel
+  n''avait pas ete isole directement alors que la cellule l''imprime. Markdown seul
+  sur les trois jumeaux : introduction, section temps 2, conclusion (3 cellules par
+  cote) ; code, sorties et execution_count inchanges, remplacement au niveau des octets,
+  verification que seules les sources markdown visees ont change. Le texte est identique
+  sur les trois cotes, seule la valeur imprimee differe (2.3335 nats en Python et
+  Rust, 2.3164 nats en C#), reprise de la sortie existante.'
+audit_kind: manual

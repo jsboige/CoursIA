@@ -2,7 +2,7 @@
 
 [← DataScienceWithAgents (série parente)](../README.md) | [02-ML-Cours (prérequis)](../02-ML-Cours/README.md) | [PythonDonnees (01, fondations) →](../../PythonDonnees/README.md)
 
-**Kernel** : Python 3 (`coursia-ml-training` pour 3.4c, 3.7, 3.9, 3.9d, 3.12 et 3.13) · **Bibliothèques** : NumPy (implémentations from scratch), matplotlib, torch (moteur principal de 3.6b à 3.13 ; parité ailleurs), torchvision, diffusers (3.10) · **Niveau** : intermédiaire (post socle ML) · **CPU** : oui (exceptions : famille compression 3.9b/3.9d/3.9e/3.9g, recette complète ResNet-20 sur GPU, recette CPU de 6 époques sinon — 3.9, formats flottants, s'exécute entièrement sur CPU ; [3.7](3.7-Distillation-Maitre-Eleve.ipynb), dont la recette complète (40 époques, 3 graines, balayage de température) tourne sur GPU et la recette CPU compte 6 époques sur 1 graine ; 3.6c tourne sur CPU ; 3.13b : deux cartes CUDA et conteneur Linux requis — `nccl` n'existe pas sous Windows, exécution via l'image PyTorch officielle, dite comme tel dans le carnet)
+**Kernel** : Python 3 (`coursia-ml-training` pour 3.4c, 3.7, 3.9, 3.9d, 3.12 et 3.13) · Rust (evcxr, jumeau Rust de 3.0c) · **Bibliothèques** : NumPy (implémentations from scratch), matplotlib, torch (moteur principal de 3.6b à 3.13 ; parité ailleurs), torchvision, diffusers (3.10), candle et ndarray (jumeau Rust de 3.0c) · **Niveau** : intermédiaire (post socle ML) · **CPU** : oui (exceptions : famille compression 3.9b/3.9d/3.9e/3.9g, recette complète ResNet-20 sur GPU, recette CPU de 6 époques sinon — 3.9, formats flottants, s'exécute entièrement sur CPU ; [3.7](3.7-Distillation-Maitre-Eleve.ipynb), dont la recette complète (40 époques, 3 graines, balayage de température) tourne sur GPU et la recette CPU compte 6 époques sur 1 graine ; 3.6c tourne sur CPU ; 3.13b : deux cartes CUDA et conteneur Linux requis — `nccl` n'existe pas sous Windows, exécution via l'image PyTorch officielle, dite comme tel dans le carnet)
 
 ## Pourquoi cette série — découverte
 
@@ -32,7 +32,7 @@ Chaque section annonce son public dans son titre : découverte, Licence, recherc
 
 ## Parcours principal — Licence
 
-Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les jumeaux C# (3.0, 3.0b, 3.1, 3.2 et 3.4d) tournent sous le noyau `.net-csharp` ; les carnets Python, sous un noyau Python 3 (voir « Installation »).
+Le parcours suit l'ordre des numéros : chaque carnet suppose les précédents lus, sauf mention contraire dans sa colonne. Les carnets lettrés d'un palier ne sont pas des étapes : ils en approfondissent un aspect et se lisent sous « Approfondissements ». Les jumeaux C# (3.0, 3.0b, 3.1, 3.2 et 3.4d) tournent sous le noyau `.net-csharp` ; les carnets Python, sous un noyau Python 3 (voir « Installation ») ; le jumeau Rust de 3.0c, sous le noyau `rust` (evcxr).
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
@@ -68,7 +68,11 @@ Les carnets suivants approfondissent ce palier.
 
 - **3.0b** — [3.0b-Tenseurs-Strides-Vues](3.0b-Tenseurs-Strides-Vues-Python.ipynb) · [C#](3.0b-Tenseurs-Strides-Vues-CSharp.ipynb) — Le support mémoire du tenseur ouvert à la main : buffer, offset, forme et strides en NumPy pur, puis parité mesurée avec PyTorch (vues, `expand` à stride nul, `view` et le gradient qui traverse). **L'adresse comme formule** : toute opération « sans copie » (transposée, slicing, diffusion, fenêtres glissantes/im2col) ne fait que réécrire les pas. *Mesures dans le carnet* : formule d'adresse vérifiée à la main sur chaque construction `as_strided` ; transposée = pas échangés, `shares_memory` vrai ; broadcast 3×4 stocké sur 32 octets (repeat : 96) ; parité torch/numpy des constructions ; `view` sur non contigu → `RuntimeError` capturé ; débit par élément utile dégradé ×2,9 (1 élément par ligne de 64 o, buffer 128 Mo > cache) ; 16 patchs `im2col` égaux à la double boucle ; 4 exercices. *Prérequis en plus* : la navigation du carnet le place entre le 3.0 et le 3.1 ; il manipule des tableaux NumPy (buffer, offset, forme, strides).
 
-- **3.0c** — [3.0c-Le-Neurone-Formel](3.0c-Le-Neurone-Formel-Python.ipynb) — Le neurone formel (perceptron) écrit à la main : biais et fonctions d'activation (step, sigmoide, tanh, ReLU), puis le plafond du neurone seul sur XOR qui motive la couche cachée non linéaire ; parité avec `torch.nn.Linear` et pont explicite vers le MLP qui résout XOR. *Mesures dans le carnet* : plafond XOR du neurone seul 75,00 % ; taux d'erreur 50,00 % sans biais ; parité NumPy / `torch.nn.Linear` à 2,76e-07 (seuil 1e-5) ; le MLP résout les quatre points de XOR (pont vers 3.1) ; 3 exercices. *Prérequis en plus* : la navigation du carnet le place entre le 3.0b et le 3.1 ; il suppose les formes et l'axe du lot vus en 3.0b ; il manipule des tableaux NumPy et torch (CPU, aucun calcul n'exige de GPU).
+- **3.0c** — [3.0c-Le-Neurone-Formel](3.0c-Le-Neurone-Formel-Python.ipynb) · [Rust](3.0c-Le-Neurone-Formel-Rust.ipynb) — Le neurone formel (perceptron) écrit à la main : biais et fonctions d'activation (step, sigmoide, tanh, ReLU), puis le plafond du neurone seul sur XOR qui motive la couche cachée non linéaire ; parité avec `torch.nn.Linear` et pont explicite vers le MLP qui résout XOR. *Mesures dans le carnet* : plafond XOR du neurone seul 75,00 % ; taux d'erreur 50,00 % sans biais ; parité NumPy / `torch.nn.Linear` à 2,76e-07 (seuil 1e-5) ; le MLP résout les quatre points de XOR (pont vers 3.1) ; 3 exercices. *Prérequis en plus* : la navigation du carnet le place entre le 3.0b et le 3.1 ; il suppose les formes et l'axe du lot vus en 3.0b ; il manipule des tableaux NumPy et torch (CPU, aucun calcul n'exige de GPU).
+
+#### 3.0c — Parité Python / Rust et confrontation à `candle_nn::Linear`
+
+[Python — Le neurone formel](3.0c-Le-Neurone-Formel-Python.ipynb) · [Rust — Le neurone formel](3.0c-Le-Neurone-Formel-Rust.ipynb). Le jumeau Rust rejoue le même fil sous le noyau `rust` (evcxr) : le neurone seuil et ses activations sont écrits à la main sur `candle`, la couche dense l'est sur `ndarray` et est confrontée à `candle_nn::Linear` — le pendant de `torch.nn.Linear` côté Python —, et le MLP qui résout XOR est assemblé par `candle_nn::seq`. Les valeurs affichées sont celles du carnet Python : les tirages que la source fait à l'exécution sont recopiés en constantes côté Rust, et le registre de conformité compare les deux carnets ligne à ligne. Les figures sont des SVG tracés par `plotters`, de mêmes dimensions que les figures matplotlib de la source ; les exercices restent non résolus des deux côtés. Les écarts de forme sont déclarés dans le registre de paire `twin_pairs.d/ml-datascience-3-0c-neurone-formel.yaml`.
 
 #### 3.0b — Parité Python / C# et contrats de stockage
 
@@ -220,6 +224,16 @@ pip install numpy matplotlib
 pip install torch torchvision
 pip install diffusers
 ```
+
+Le jumeau Rust de [3.0c](3.0c-Le-Neurone-Formel-Rust.ipynb) demande le noyau `rust` (evcxr), distinct du noyau Python :
+
+```bash
+rustup component add rust-src
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+```
+
+Les crates sont déclarées en tête de carnet (`:dep`) : `candle-core` et `candle-nn` 0.11.1, `ndarray` 0.17.2, `plotters` 0.3.7, plus la crate `myia_nb` du dépôt. La première exécution compile ces crates : elle demande quelques minutes, les suivantes sont bien plus rapides.
 
 Tous les notebooks tournent sur CPU — la plupart en moins de dix minutes. Exceptions : la famille compression ([3.9b](3.9b-Compression-Pruning-from-scratch.ipynb), [3.9d](3.9d-Quantization-INT8-Calibration-Python.ipynb), [3.9e](3.9e-Compression-SOTA.ipynb), [3.9f](_archive/3.9f-Compression-Pruning-SOTA.ipynb), [3.9g](3.9g-Compression-Comparatif-A-vs-B.ipynb)) entraîne ResNet-20 sur CIFAR-10 — la recette complète (40 époques, bras de réentraînement compris pour 3.9b) exige un GPU ; sur CPU ces notebooks tournent une recette réduite de 6 époques (3 pour les bras de 3.9b), le témoin GPU de 3.9d (0,8984) servant de référence croisée. [3.9](3.9-Compression-Quantization-FP.ipynb), lui, s'exécute entièrement sur CPU : ses mesures portent sur les formats flottants, sans entraînement de ResNet-20 (la partie entière est le carnet 3.9d). [3.7](3.7-Distillation-Maitre-Eleve.ipynb) s'exécute sur les deux : sa recette complète (40 époques, 3 graines, balayage de température) est celle de l'exécution committée, sur GPU — et le carnet passe seul à une recette réduite (6 époques, 1 graine) sans GPU. Et [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb) s'exécute sur CPU pour ses 16 entraînements.
 
