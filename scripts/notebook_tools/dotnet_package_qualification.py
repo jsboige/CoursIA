@@ -241,12 +241,17 @@ def analyser_nuspec(texte: str) -> dict[str, Any]:
     licence = texte_de(metadonnees, ["license"])
     # Un nom de fichier de licence (`LICENSE`, `LICENSE.md`) n'est pas une
     # expression SPDX : il ne dit rien de la licence, on le laisse vide
-    # plutot que de publier un nom de fichier comme une licence.
+    # plutot que de publier un nom de fichier comme une licence. Le nom est
+    # garde a part (`licence_fichier`) pour que la mesure affiche « fichier
+    # LICENSE, à lire » au lieu de « inconnue » (cas pythonnet 3.1.0, #34974).
+    licence_fichier = ""
     if re.fullmatch(r"(?i)(LICENSE|LICENCE)(\.\w+)?", licence):
+        licence_fichier = licence
         licence = ""
     licence_url = texte_de(metadonnees, ["licenseUrl"])
     return {
         "licence": licence,
+        "licence_fichier": licence_fichier,
         "licence_url": licence_url,
         "description": texte_de(metadonnees, ["description"]),
         "auteurs": texte_de(metadonnees, ["authors"]),
@@ -414,6 +419,10 @@ def mesurer(
         # les deux sont lus a la source, la fiche d'abord.
         if not mesure.licence and analyse.get("licence"):
             mesure.licence = str(analyse["licence"])
+        # Licence declaree par fichier : le nom du fichier n'est pas une
+        # expression SPDX, on le dit tel quel plutot que de rendre « inconnue ».
+        if not mesure.licence and analyse.get("licence_fichier"):
+            mesure.licence = f"fichier {analyse['licence_fichier']}, à lire"
         if not mesure.licence_url and analyse.get("licence_url"):
             mesure.licence_url = str(analyse["licence_url"])
         mesure.cadres_cibles = [str(c) for c in analyse.get("cadres_cibles", [])]
