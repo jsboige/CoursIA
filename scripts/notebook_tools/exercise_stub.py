@@ -20,31 +20,33 @@ can occupy -- measured on the tree: 80 standalone `sorry` statements and
 of a variable named `sorry`. The other markers stay on the RAW source,
 because a student exercise announces itself in a comment
 (`// TODO etudiant : ...`).
+
+HOW the source is stripped (#34815). The first version removed the string
+LITERALS first and the comments afterwards, on the assumption that a
+comment marker inside a literal must not be read as a comment. That
+assumption holds in one direction only: the same inversion happens in the
+other one. A quote character that does not open a real literal -- an
+elision in a French comment (`l'algorithme`), a quote inside a comment
+(`-- voir "Nat.add_comm`), the prime of a Lean identifier (`n'`) -- opens
+a PHANTOM literal; it closes on the next quote character and erases
+everything in between, a real `sorry` included. The scan then missed the
+leak it exists to catch.
+
+The strip is therefore ONE pass, left to right: at each position, a
+comment marker opens a comment, a quote opens a literal, anything else is
+code. A quote inside a comment is never a quote, and a comment marker
+inside a literal is never a comment -- the two are decided by POSITION,
+not by a fixed order of removals.
 """
 from __future__ import annotations
 
+import keyword
 import re
 
 # The markers a student cell announces itself with, read on the RAW source.
 TODO_MARKER_RE = re.compile(
     r"(TODO[_ ]étudiant|TODO[_ ]etudiant|TODO[_ ]student|à compléter|a completer)", re.I
 )
-
-# A string literal: double-quoted (C#, Python), single-quoted (Python),
-# backtick (C# raw), a Rust raw string `r"..."` / `r#"..."#`, or a
-# triple-quoted Python string.
-_STRING_LITERAL_RE = re.compile(
-    r"""r\#*"(?:[^"]|\#(?!\#))*"\#*"""
-    r"""|@?"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`"""
-    r"""|\"\"\"(?:.|\n)*?\"\"\"|'''(?:.|\n)*?'''""",
-    re.I,
-)
-# A comment: `//` (C#), `#` (Python), `--` (Lean). The literals are already
-# gone, so any such marker left is a comment.
-_COMMENT_RE = re.compile(r"(//|#|--).*$", re.M)
-# A block comment: `/- ... -/` (Lean, may span lines) and `/* ... */` (C#).
-_LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.S)
-_CSHARP_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
 
 # The placeholder positions, once the literals and the comments are gone:
 #   - a statement on its own line: `sorry` / `admit`
@@ -57,19 +59,158 @@ SORRY_PLACEHOLDER_RE = re.compile(
     re.I,
 )
 
+# The Python string prefixes: `f'...'`, `r"..."`, `b'...'`, `u"..."` and their
+# two-letter combinations. An apostrophe right after one of them opens a
+# literal; an apostrophe right after any other identifier is the Lean prime
+# of a name (`n'`), not a quote.
+_PY_STRING_PREFIXES = frozenset(
+    {"f", "r", "b", "u", "rb", "fr", "br", "rf"}
+)
+
+# A Rust raw string: `r"..."`, `r#"..."#`, `r##"..."##`.
+_RUST_RAW_RE = re.compile(r'r(#*)"')
+
+
+def _is_word_char(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
+
+
+def _apostrophe_is_prime(src: str, i: int) -> bool:
+    """Whether the apostrophe at `i` is the prime of an identifier (`n'`).
+
+    Lean names carry a prime (`n'`, `k₁'`); it is not a quote. Two
+    exceptions, both Python: the string prefix, where the apostrophe DOES
+    open a literal (`f'{x}'`), and the keyword, where the apostrophe opens
+    a literal too (`return'x'`).
+    """
+    j = i - 1
+    while j >= 0 and _is_word_char(src[j]):
+        j -= 1
+    ident = src[j + 1:i].lower()
+    if not ident:
+        return False
+    if ident in _PY_STRING_PREFIXES or keyword.iskeyword(ident):
+        return False
+    return True
+
+
+def _strip_literals_and_comments(src: str) -> str:
+    """The source without its comments and its string literals.
+
+    One left-to-right pass: a comment marker opens a comment, a quote opens
+    a literal, anything else is code. The two kinds are recognised by
+    POSITION -- a quote inside a comment is a quote of the comment, and a
+    comment marker inside a literal belongs to the literal.
+    """
+    out: list[str] = []
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+
+        # --- comments, read before the quotes -----------------------------
+        if ch == "/" and nxt == "*":  # C# block comment
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+            continue
+        if ch == "/" and nxt == "-":  # Lean block comment
+            j = src.find("-/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+            continue
+        if ch == "-" and nxt == "-":  # Lean line comment
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            out.append(" ")
+            continue
+        if ch == "/" and nxt == "/":  # C# line comment
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            out.append(" ")
+            continue
+        if ch == "#":  # Python line comment
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            out.append(" ")
+            continue
+
+        # --- literals ------------------------------------------------------
+        if ch == '"' and src[i:i + 3] == '"""':  # triple-quoted
+            j = src.find('"""', i + 3)
+            i = n if j < 0 else j + 3
+            out.append(" ")
+            continue
+        if ch == "'" and src[i:i + 3] == "'''":  # triple-quoted
+            j = src.find("'''", i + 3)
+            i = n if j < 0 else j + 3
+            out.append(" ")
+            continue
+        if ch == "@" and nxt == '"':  # C# verbatim string, "" escapes a quote
+            j = i + 2
+            while j < n:
+                if src[j] == '"':
+                    if src[j + 1:j + 2] == '"':
+                        j += 2
+                        continue
+                    break
+                j += 1
+            i = n if j >= n else j + 1
+            out.append(" ")
+            continue
+        if ch == "r":  # Rust raw string, r"..." / r#"..."#
+            m = _RUST_RAW_RE.match(src, i)
+            if m:
+                hashes = m.group(1)
+                j = src.find('"' + hashes, m.end())
+                i = n if j < 0 else j + len(hashes) + 1
+                out.append(" ")
+                continue
+        if ch == '"':  # simple string, backslash escapes a quote
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == '"':
+                    break
+                j += 1
+            i = n if j >= n else j + 1
+            out.append(" ")
+            continue
+        if ch == "'" and not _apostrophe_is_prime(src, i):  # simple string
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == "'":
+                    break
+                j += 1
+            i = n if j >= n else j + 1
+            out.append(" ")
+            continue
+        if ch == "`":  # C# raw string
+            j = src.find("`", i + 1)
+            i = n if j < 0 else j + 1
+            out.append(" ")
+            continue
+
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
 
 def code_only(src: str) -> str:
     """The source without its string literals and its comments -- the part
     where a `sorry` can only be a placeholder.
 
-    The literals go first, so a comment marker inside a literal is not read
-    as a comment; the block comments go before the line comments, so a
-    `/- ... -/` (Lean) or a `/* ... */` (C#) is removed as a whole.
+    The strip is a single pass that reads the comments and the literals in
+    the order the source presents them (#34815): a quote inside a comment
+    never opens a literal, and a comment marker inside a literal never
+    opens a comment.
     """
-    text = _STRING_LITERAL_RE.sub(" ", src)
-    text = _LEAN_BLOCK_COMMENT_RE.sub(" ", text)
-    text = _CSHARP_BLOCK_COMMENT_RE.sub(" ", text)
-    return _COMMENT_RE.sub(" ", text)
+    return _strip_literals_and_comments(src)
 
 
 def is_exercise_stub(src: str) -> bool:
