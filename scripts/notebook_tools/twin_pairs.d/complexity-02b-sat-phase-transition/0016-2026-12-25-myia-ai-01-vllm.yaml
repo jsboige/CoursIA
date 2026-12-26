@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: fd31c1618d030100ab91a6feeff89fa6d19f0cb8
+csharp_sha: 8cccb5cfe7d486a1424353bd845bc04ea2e0d178
+content_python_sha: 22efc5513ca1f0007b52de3189e69126bda2f8e761b80596bc3766c11290f73f
+content_csharp_sha: 3065edb1760ff6175aa767ec7926beed0bbf67a103034a14c2c5612b77e5dd26
+rust_sha: 7bec13fd8e7c0b32c2397c7dddf396b63ff2ff76
+content_rust_sha: 9baacf9eb7aabd254837a1d3f8190411336e638b55e41e2acc948aae5a146142
+reason: 'relu le carnet Python : dix corrections markdown de la fiche #34236 (cellules
+  38, 37, 39, 14, 20, 22, 3) ; C# sans ces phrases ; Rust inchange, ecart declare
+  dans known_differences (cellule 38 reponse 1) (#34647)'
+audit_kind: manual

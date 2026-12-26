@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 9b6eb9e0e61b97460896ab50cce9924ffa17d1a8
+csharp_sha: 08255f9a1234a9f9496f729cf0cf3077816e8144
+content_python_sha: 1c62d768a31f55a33f0d0c37d4f83b744790cb1a736cf175fa8e75f826cdc55b
+content_csharp_sha: abe1b4de08bc967397f2f6a5a08d9768c88cf48ca09fbee30cef9a0890297f73
+reason: 'audit manuel cellule par cellule d''origin/main a HEAD : le capstone 06-JTMS
+  descend dans Argumentation-06-JTMS/ (#31803). Dans la ligne de navigation de chaque
+  cote, le lien Suivant 06-JTMS-Python prend le prefixe de ce dossier ; meme retarget
+  des deux cotes. Code et sorties inchanges.'
+audit_kind: manual

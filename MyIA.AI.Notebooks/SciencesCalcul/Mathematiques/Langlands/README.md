@@ -6,6 +6,8 @@ Le geste de la série : rendre chaque identité **calculée dans une sortie** �
 
 ## Parcours principal
 
+Les n°02 et n°06 manquent dans les noms de fichiers alors que leurs carnets existent : [02-monstrous-moonshine-invariant-j.ipynb](02-monstrous-moonshine-invariant-j.ipynb) et [06-operateurs-de-hecke-natif.ipynb](06-operateurs-de-hecke-natif.ipynb) portent un nom court, sans le préfixe `LANGLANDS` de la série. Les jumeaux Rust des n°04 et n°08 sont au nom court aussi, mais leur numéro est également porté par un carnet `LANGLANDS-…`. Le recensement de ces écarts et les renommages qui les ferment sont suivis dans [#26707](https://github.com/jsboige/CoursIA/issues/26707).
+
 | # | Notebook | Source / écho | Ce qu'on y apprend | Outil |
 |---|----------|---------------|-------------------|-------|
 | 01 | [LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb](LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb) | *A Course in Arithmetic* ch. VII ; pont Γ₀(11) courbe 11a1 ↔ η²η₁₁² ; formule `coeffHeckeT` du lake | De SL₂(ℤ) aux opérateurs de Hecke : les q-expansions exactes à coefficients entiers, et le pont vers la courbe elliptique 11a1 | Python stdlib |
