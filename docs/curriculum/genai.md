@@ -20,9 +20,9 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 351 |
+| Notebooks | 355 |
 | PRODUCTION | 0 |
-| BETA | 326 |
+| BETA | 330 |
 | ALPHA | 25 |
 
 ## GenAI/00-GenAI-Environment (10 notebooks)
@@ -56,11 +56,12 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 10 | [3D-12 — Perte équilibrée : pourquoi la cross-entropy…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb) | BETA | Oui |
 | 11 | [3D-13 — Le jouet 64³ sur GPU : l'effondrement mesuré,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb) | ALPHA | Non |
 
-## GenAI/AgentFramework (1 notebooks)
+## GenAI/AgentFramework (2 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Jeu de devinette : Père Fouras vs Laurent Jalabert](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb) | BETA | Non |
+| 1 | [AgentFramework-08-MCP : Model Context Protocol et…](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-08-MCP-Python.ipynb) | BETA | Oui |
+| 2 | [Jeu de devinette : Père Fouras vs Laurent Jalabert](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb) | BETA | Non |
 
 ## GenAI/Audio (52 notebooks)
 
@@ -169,13 +170,14 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 21 | [FT-06: Vision-language LoRA — fine-tuning the decoder…](../../MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python_en.ipynb) | BETA | Non |
 | 22 | [FT-07 — Anatomie mémoire d'un pas d'entraînement, et…](../../MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb) | BETA | Non |
 
-## GenAI/HumorDetection (1 notebooks)
+## GenAI/HumorDetection (2 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb) | BETA | Oui |
+| 2 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb) | BETA | Oui |
 
-## GenAI/Image (36 notebooks)
+## GenAI/Image (37 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -202,41 +204,42 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 21 | [Génération d’un patron de point de croix à partir d’une…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) | ALPHA | Non |
 | 22 | [MiniMax H3 (Hailuo) — Génération d'images par le…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb) | BETA | Non |
 | 23 | [AesCode-8B — Documents visuels générés comme code](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb) | BETA | Non |
-| 24 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-CSharp.ipynb) | BETA | Oui |
-| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | BETA | Non |
-| 26 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-CSharp.ipynb) | BETA | Oui |
-| 27 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb) | BETA | Non |
-| 28 | [05-0 — Générateurs symboliques : l'art algorithmique…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb) | BETA | Oui |
-| 29 | [Les 7 groupes de frieze — art génératif de symétrie 1D](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | BETA | Oui |
-| 30 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | BETA | Oui |
-| 31 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | BETA | Oui |
-| 32 | [Les 17 groupes de pavage — fermer un groupe, lire sa…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | BETA | Oui |
-| 33 | [05-0g — Groupes de rosace : ce que le plan autorise…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | BETA | Oui |
-| 34 | [05-1 — GANs : des portraits adversariaux au moment NFT](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | BETA | Non |
-| 35 | [05-2 — DiscoDiffusion : la CLIP-guided diffusion…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | BETA | Non |
-| 36 | [05-3 — CLIPasso : le sketching sémantique par CLIP…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | BETA | Non |
+| 24 | [Décrire une image par une phrase : le modèle, la…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-7-Description-Ecart-Humain-Python.ipynb) | BETA | Non |
+| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-CSharp.ipynb) | BETA | Oui |
+| 26 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | BETA | Non |
+| 27 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-CSharp.ipynb) | BETA | Oui |
+| 28 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb) | BETA | Non |
+| 29 | [05-0 — Générateurs symboliques : l'art algorithmique…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb) | BETA | Oui |
+| 30 | [Les 7 groupes de frieze — art génératif de symétrie 1D](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | BETA | Oui |
+| 31 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | BETA | Oui |
+| 32 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | BETA | Oui |
+| 33 | [Les 17 groupes de pavage — fermer un groupe, lire sa…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | BETA | Oui |
+| 34 | [05-0g — Groupes de rosace : ce que le plan autorise…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | BETA | Oui |
+| 35 | [05-1 — GANs : des portraits adversariaux au moment NFT](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | BETA | Non |
+| 36 | [05-2 — DiscoDiffusion : la CLIP-guided diffusion…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | BETA | Non |
+| 37 | [05-3 — CLIPasso : le sketching sémantique par CLIP…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | BETA | Non |
 
 ## GenAI/Integrations-DotNet (17 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [EF Core : des requêtes vérifiées à la compilation](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb) | BETA | Oui |
-| 2 | [Aspire : orchestrer notre pile GenAI en C#](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb) | BETA | Non |
-| 3 | [Aspire : orchestrer la pile GenAI réelle du cluster](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/02-Aspire-GenAiStack-Reel.ipynb) | BETA | Non |
-| 4 | [Aspire 3 : Observabilite .NET moderne — Serilog,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb) | BETA | Non |
-| 5 | [Aspire : un agent streaming en C# — Channels,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/04-Aspire-Streaming-Agent.ipynb) | BETA | Non |
-| 6 | [Aspire : des tests d'intégration modernes —…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb) | BETA | Oui |
-| 7 | [Aspire : garde-fous du code d'agent — l'analyseur…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb) | BETA | Oui |
-| 8 | [Aspire : le routeur MultiConnector — vetting en ligne,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb) | BETA | Non |
+| 1 | [EF Core : des requêtes vérifiées à la compilation](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb) | BETA | Oui |
+| 2 | [Aspire : orchestrer notre pile GenAI en C#](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb) | BETA | Non |
+| 3 | [Aspire : orchestrer la pile GenAI réelle du cluster](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb) | BETA | Non |
+| 4 | [Aspire 3 : Observabilite .NET moderne — Serilog,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb) | BETA | Non |
+| 5 | [Aspire : un agent streaming en C# — Channels,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-04-Streaming-Agent-CSharp.ipynb) | BETA | Non |
+| 6 | [Aspire : des tests d'intégration modernes —…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb) | BETA | Oui |
+| 7 | [Aspire : garde-fous du code d'agent — l'analyseur…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb) | BETA | Oui |
+| 8 | [Aspire : le routeur MultiConnector — vetting en ligne,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb) | BETA | Non |
 | 9 | [Aspire : l'asynchrone aux frontières natives -…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb) | BETA | Oui |
-| 10 | [Aspire : le harness Copilot SDK — CopilotClient,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/09-Aspire-Harness-CopilotSdk.ipynb) | BETA | Oui |
-| 11 | [Aspire AppHost : orchestrer un frontend Vite/pnpm](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/10-Aspire-AppHost-Frontend.ipynb) | ALPHA | Oui |
-| 12 | [Aspire AppHost : orchestrer un harness d'agent comme…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/11-Aspire-Copilot-Harness-AppHost.ipynb) | BETA | Oui |
-| 13 | [CSharpRepl attache a un process .NET vivant](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CSharpRepl/CSharpRepl-Live-Patching.ipynb) | ALPHA | Oui |
-| 14 | [GitHub Copilot SDK en C# : binding, streaming, Scrutor](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb) | BETA | Non |
-| 15 | [Orleans × Aspire : le silo orchestré, les identités…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/02-Orleans-Aspire-CoHost.ipynb) | BETA | Oui |
-| 16 | [Orleans × Aspire : un cluster de deux silos, l'état…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/04-Orleans-Aspire-Cluster-Redis.ipynb) | BETA | Non |
-| 17 | [Scrutor et minimal API : des endpoints par convention](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/01-Scrutor-Endpoints-Par-Convention.ipynb) | BETA | Non |
+| 10 | [Aspire : le harness Copilot SDK — CopilotClient,…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb) | BETA | Oui |
+| 11 | [Aspire AppHost : orchestrer un frontend Vite/pnpm](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-10-AppHost-Frontend-CSharp.ipynb) | ALPHA | Oui |
+| 12 | [Aspire AppHost : orchestrer un harness d'agent comme…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-11-Copilot-Harness-AppHost-CSharp.ipynb) | BETA | Oui |
+| 13 | [CSharpRepl attache a un process .NET vivant](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CSharpRepl/CSharpRepl-01-Live-Patching-CSharp.ipynb) | ALPHA | Oui |
+| 14 | [GitHub Copilot SDK en C# : binding, streaming, Scrutor](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb) | BETA | Non |
+| 15 | [Orleans × Aspire : le silo orchestré, les identités…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb) | BETA | Oui |
+| 16 | [Orleans × Aspire : un cluster de deux silos, l'état…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-04-Aspire-Cluster-Redis-CSharp.ipynb) | BETA | Non |
+| 17 | [Scrutor et minimal API : des endpoints par convention](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb) | BETA | Non |
 
 ## GenAI/Plateformes-Conversationnelles (20 notebooks)
 
@@ -254,13 +257,13 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 10 | [Presenter AI Engine par son API — instance jetable…](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb) | BETA | Non |
 | 11 | [Parcours QA — ce que l'API ne voit pas](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb) | ALPHA | Non |
 | 12 | [Auditer la conformité visuelle — ce que le smoke test…](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb) | ALPHA | Oui |
-| 13 | [Parcours QA-OWUI — Notebook chapeau de la mission](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/00-Parcours-QA-OWUI.ipynb) | ALPHA | Oui |
-| 14 | [Module 01 — Découverte de Playwright & Open WebUI](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/01-Decouverte-QA-OWUI.ipynb) | BETA | Oui |
-| 15 | [Module 02 — Navigation & Authentification](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/02-navigation-authentification/02-Navigation-Auth-QA-OWUI.ipynb) | BETA | Oui |
-| 16 | [Module 03 — Chat & Streaming LLM](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) | BETA | Oui |
-| 17 | [Module 04 — RAG, Outils MCP & Fonctionnalités avancées](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/04-rag-tools-avances/04-RAG-Tools-QA-OWUI.ipynb) | BETA | Oui |
-| 18 | [Module 05 — Multi-tenant, API Testing & CI/CD](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/05-multi-tenant-ci/05-Multi-Tenant-CI-QA-OWUI.ipynb) | BETA | Oui |
-| 19 | [Module 06 — Tester les nouveautés v0.10 (« l'ère…](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/06-nouveautes-v0.10/06-Nouveautes-v0.10-QA-OWUI.ipynb) | BETA | Non |
+| 13 | [Parcours QA-OWUI — Notebook chapeau de la mission](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/OWUI-00-Parcours-QA-Python.ipynb) | ALPHA | Oui |
+| 14 | [Module 01 — Découverte de Playwright & Open WebUI](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/OWUI-01-Decouverte-QA-Python.ipynb) | BETA | Oui |
+| 15 | [Module 02 — Navigation & Authentification](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/02-navigation-authentification/OWUI-02-Navigation-Auth-QA-Python.ipynb) | BETA | Oui |
+| 16 | [Module 03 — Chat & Streaming LLM](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb) | BETA | Oui |
+| 17 | [Module 04 — RAG, Outils MCP & Fonctionnalités avancées](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/04-rag-tools-avances/OWUI-04-RAG-Tools-QA-Python.ipynb) | BETA | Oui |
+| 18 | [Module 05 — Multi-tenant, API Testing & CI/CD](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/05-multi-tenant-ci/OWUI-05-Multi-Tenant-CI-QA-Python.ipynb) | BETA | Oui |
+| 19 | [Module 06 — Tester les nouveautés v0.10 (« l'ère…](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/06-nouveautes-v0.10/OWUI-06-Nouveautes-v0.10-QA-Python.ipynb) | BETA | Non |
 | 20 | [Différencier plusieurs assistants — mesurer ce qu'un…](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/differencier-les-assistants.ipynb) | BETA | Non |
 
 ## GenAI/PostTraining (29 notebooks)
@@ -438,7 +441,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 6 | [Claude Code via Claudish](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | BETA | Non |
 | 7 | [Garde-fous Roslyn pour le code genere par agent](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) | BETA | Oui |
 
-## GenAI/Video (23 notebooks)
+## GenAI/Video (24 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -454,14 +457,15 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 10 | [SVD - Stable Video Diffusion (Image-to-Video)](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) | BETA | Non |
 | 11 | [Generation Audiovisuelle Conjointe avec LTX-2 (Video +…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) | BETA | Non |
 | 12 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
-| 13 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
-| 14 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |
-| 15 | [Comparaison Multi-Modèles de Generation Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | BETA | Non |
-| 16 | [Orchestration de Pipelines Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | ALPHA | Non |
-| 17 | [ComfyUI - Workflows Video via API](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | BETA | Non |
-| 18 | [Generation de Videos Educatives](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb) | BETA | Non |
-| 19 | [Workflows Video Creatifs](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb) | BETA | Non |
-| 20 | [Sora API - Generation Video Cloud](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | BETA | Non |
-| 21 | [Pipeline Video de Production](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb) | BETA | Non |
-| 22 | [MiniMax H3 (Hailuo) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | BETA | Non |
-| 23 | [MiniMax video-01 (v1) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | BETA | Non |
+| 13 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Rust.ipynb) | BETA | Non |
+| 14 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
+| 15 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |
+| 16 | [Comparaison Multi-Modèles de Generation Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | BETA | Non |
+| 17 | [Orchestration de Pipelines Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | ALPHA | Non |
+| 18 | [ComfyUI - Workflows Video via API](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | BETA | Non |
+| 19 | [Generation de Videos Educatives](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb) | BETA | Non |
+| 20 | [Workflows Video Creatifs](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb) | BETA | Non |
+| 21 | [Sora API - Generation Video Cloud](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | BETA | Non |
+| 22 | [Pipeline Video de Production](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb) | BETA | Non |
+| 23 | [MiniMax H3 (Hailuo) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | BETA | Non |
+| 24 | [MiniMax video-01 (v1) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | BETA | Non |

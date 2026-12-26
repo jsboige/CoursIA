@@ -1,0 +1,15 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: 24914df736d566807113cfc5bb923a5c54b72997
+csharp_sha: e206b70f4b9e7c4ef47cce0384375c9eb4a5edab
+content_python_sha: 47b66f4a1db3cf2191fb45cdd09a2520b35fc1221ed9e8d6d5d68425b80a1e83
+content_csharp_sha: 8e4f9e8c2a5baba4b691d5a6fab42d3efe195adb720006dde17ecfa1970c20fe
+reason: 'Relecture integrale des deux cotes a tete 74a2c7c2c34 : 16 cellules de code
+  de chaque cote, toutes executees (execution_count 1..16), 0 sortie d''erreur ; sorties
+  comparees cellule par cellule (hypotheses 62/163/109 caracteres, max d''ecart =
+  0 sur les 5 points, 4 pseudo-restes PROUVE, CS a 0 iteration, det CYCLIC 741 caracteres,
+  12 faits dont 6 derives, 1347/2450 vs 11/70 -> FAUX, ecart generateur 1.01e-04,
+  repartition [0.5885 0.2005 0.211], 3 exercices en stub) ; les ecarts de forme (481/1225
+  simplifie, lignes de moteur ajoutees, durees) sont declares dans known_differences
+  et l''alignement structurel est a 0 ecart non declare.'
+audit_kind: manual

@@ -1,7 +1,7 @@
 - name: "KNOTS-09-Geometries-Thurston-Orbifoldes C#"
-  family: SymbolicAI/Lean/Noeuds
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Noeuds
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Correctif du 2026-12-26 (myia-po-2026:CoursIA) : cote C#, la cell-009 (rapport Sol) et la cell-024 (volumes) rassemblent leurs lignes dans une List<string> et les ecrivent en un seul Console.WriteLine, au lieu d'une ecriture par ligne qui produisait un objet de sortie par ligne (cliquet Output-flood, 789 -> 800 objets, plafond 400). Le texte imprime est identique ; cote C# re-execute (13/13 cellules, 0 erreur) ; le jumeau Python est inchange, ses sorties etant deja ecrites en un bloc par cellule. Derive de contenu unilaterale, re-attestee par --update --reason apres relecture."

@@ -1,0 +1,68 @@
+- name: "ICT-35b-HumorCausalPairs-SAE C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: >-
+    L'organe canonique du depot pour cette mesure est le module Python local
+    `ict/humor_pairs.py` (corpus humour_banc, construction et validation des 30
+    paires minimales, mesure pre-registree `measure_humor_differential` : null
+    croise a 2048 tirages, jambe feature-z par flip de signe intra-paire,
+    controle d'edition, verdict pre-registre). Ce module est en NumPy et n'a pas
+    d'equivalent .NET qualifie : aucune bibliotheque de reference n'est
+    installable dans le noyau .NET Interactive, et les traces `.npz` sont des
+    artefacts committes que la source lit deja. Le chemin SOTA est donc le pont
+    qualifie Python.NET (`pythonnet` 3.1.0 epingle + `Config/PythonNetLoader.cs`),
+    effectivement branche et execute sur le noyau `.net-csharp` : le cote C#
+    appelle les organes Python natifs au lieu de les reimplementer. Verdict
+    SOTA-OK : la source et le jumeau sont deux des ways d'acceder au MEME
+    moteur, comparees valeur par valeur, et la sortie commitee est la vraie
+    sortie de cet organe. L'accretion 'from scratch' (BCL .NET seule,
+    ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) est livree a cote et
+    n'est pas un jumeau.
+  engines:
+    python: {engine: "ict package on numpy", entry: "ict.humor_pairs.load_corpus_dur, build_pairs, build_prompts_json, measure_humor_differential"}
+    csharp: {engine: "ict package on numpy", entry: "pont Python.NET qualifie (pythonnet 3.1.0) : PythonNetLoader.Initialize + Py.CreateScope + scope.Exec, memes points d'entree `ict.humor_pairs` que le cote Python"}
+  implementation_independence: same-engine
+  known_differences:
+    - >-
+      Jumeau de pont : les deux cotes obtiennent le resultat du MEME moteur (le
+      paquet local `ict` sur numpy) -- le cote C# y accede par le pont
+      Python.NET qualifie. La parite est donc verifiee par construction :
+      chaque valeur affichee par la source est retrouvee par le pont et portee
+      par une assertion executable (tolerance = demi-unite d'affichage de la
+      source : 5e-5 sur les valeurs a 4 decimales, 5e-3 sur celles a 2
+      decimales). Verdict dual identique a la source : INCONCLUSIVE sur les
+      deux bras (trained et control), 0 feature au-dela de |z| > 3 de chaque
+      cote, recouvrement top-10 nul entre les deux bras.
+    - >-
+      Ce qui est asserte : 120 instances de corpus et les 5 etiquettes de sa
+      distribution (48/38/14/13/7) ; 30 paires et le contrat prompts-json
+      30/30/30 ; l'apercu des 8 premieres paires (identifiant et 4 longueurs de
+      texte chacune) ; le manifeste de la trace trained (modele, SAE, couche
+      12/24, frac 0.5217, d_sae 32768, k 50, graine 42, 90 prompts, 1868 tokens,
+      L0 mesure 50.00) ; les 6 mesures de la jambe trained ; les 6 mesures de la
+      jambe control plus le recouvrement des top-10 ; les identifiants et les z
+      des top-5 de chaque bras.
+    - >-
+      La cellule de mesure control rejoue les DEUX mesures (trained puis
+      control) : le recouvrement des top-10 est une COMPARAISON entre les deux
+      bras, pas une propriete d'un bras seul. Les deux appels sont deterministes
+      (graine 42), le second ne fait que rejouer le premier.
+    - >-
+      La source trace une figure matplotlib de la distribution des z ; le jumeau
+      C# n'a pas de bibliotheque graphique : il affiche les memes nombres, sans
+      la figure.
+    - >-
+      Les trois exercices (delta par paire, zone reduite au dernier token,
+      stabilite des top features) sont des stubs C# (`S1Step`, `S3Step`,
+      `CustomStep`) qui rendent l'entree et affichent 'Exercice a completer --
+      TODO etudiant' : aucune erreur volontaire (regle C.1 du depot) ; les
+      consignes, les indices et les references de section de la source sont
+      conserves.
+    - >-
+      Accretion 'from scratch' livree a cote : ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb
+      (BCL .NET seule, aucun paquet NuGet ni reseau) reecrit les mesures en C#
+      autonome. Ce n'est pas un jumeau : aucune entree de registre, et le carnet
+      Python ne le presente pas comme sa 'Version C#'.
