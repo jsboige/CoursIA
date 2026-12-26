@@ -72,9 +72,13 @@ print(r.subs(echange, simultaneous=True))
 
 Le premier remplacement donne $3y$. Le second transforme cette expression en $3x$. La substitution simultanée donne au contraire $2x+y$. Pour comprendre ce que `subs` peut retrouver, inspectez `sp.srepr(r)`, puis `r.func` et `r.args`. Un regroupement évident sur le papier peut manquer dans l'arbre. Essayez de remplacer $x+y$ dans $2x+2y$ avant et après factorisation.
 
+Les hypothèses participent à l'identité d'un symbole : deux symboles affichés sous le même nom mais créés avec des hypothèses différentes ne sont pas nécessairement égaux. Une propriété comme `is_positive` peut répondre `True`, `False` ou `None` : ce dernier résultat signifie que SymPy ne sait pas conclure.
+
 ### Une égalité et son domaine
 
 Dans **02**, $x^4-5x^2+4$ laisse voir immédiatement sa valeur en zéro. Le produit $(x-2)(x-1)(x+1)(x+2)$ livre ses racines. `==` distingue les deux arbres. En développant leur différence avec `expand`, on obtient le polynôme nul. La comparaison structurelle et le calcul algébrique ont répondu à deux questions différentes.
+
+Si `simplify` ne réduit pas la différence de deux expressions à zéro, cela ne prouve pas qu'elles diffèrent : la simplification peut simplement ne pas aboutir.
 
 La transformation dépend aussi du domaine. Sur les rationnels, `factor` laisse $x^2-2$ intact. En autorisant √2 dans les coefficients, on obtient deux facteurs linéaires. À l'inverse, réduire $(x^2-1)/(x-1)$ à $x+1$ fait disparaître de l'écriture l'interdiction de substituer $x=1$. Conservez cette exclusion avec le résultat.
 
@@ -98,6 +102,8 @@ Pour $\sin x=a$ sur les réels, cherchez dans le `ConditionSet` la condition $-1
 
 Le type du résultat renseigne sur ce que le calcul a accompli. Une primitive de $e^{-x^2}$ fait intervenir la fonction d'erreur `erf`. Pour $e^{\sin x}$, le carnet obtient un objet `Integral` encore à évaluer. Avec une série, c'est le terme `O(...)` qui garde la trace de ce que l'on néglige. À $x=1$, l'erreur des polynômes de Taylor du sinus descend d'environ $8{,}14\times10^{-3}$ au degré trois à $2{,}49\times10^{-8}$ au degré neuf. Que vaut ce gain si l'on s'éloigne du point de développement ?
 
+Pour une limite, la direction compte aussi : $1/x$ tend vers $+\infty$ à droite de zéro et vers $-\infty$ à gauche ; il n'a donc pas de limite bilatérale en zéro.
+
 ### Un refroidissement modulé
 
 Le taux de perte de chaleur varie au cours du temps. Avec une pulsation $\omega$ non nulle, **05** demande à `dsolve` de résoudre
@@ -118,6 +124,8 @@ Pour $k_0=C_0=1$, $\varepsilon=0{,}5$ et $\omega=3$, la formule donne une réfé
 
 Pourquoi l'écart peut-il dépasser la tolérance ? Le solveur ajuste son pas en fonction d'une estimation locale de l'erreur. Le tableau compare la trajectoire accumulée à la solution exacte. Les erreurs de chaque pas se cumulent d'un bout à l'autre de l'intervalle, et aucune ligne du tableau ne descend sous la tolérance demandée.
 
+Pour distinguer les deux tolérances, comparez aussi les résultats avec `atol=1e-14` puis `atol=1e-2` : près de zéro, une tolérance absolue grande devant la solution peut dominer le contrôle relatif.
+
 **Exercice.** Sur le cas plus raide du carnet, étudiez le schéma d'Euler explicite. Pour $y'=-\lambda y$ avec $\lambda>0$, chaque pas multiplie la valeur précédente par $1-h\lambda$. Pour quelles valeurs de $h$ ce facteur reste-t-il entre −1 et 1 ? Parmi ces pas, lesquels préservent aussi la positivité ? Revenez enfin au coefficient modulé du cas de base. Sur l'intervalle de 0 à 10, cherchez le plus grand pas testé qui maintient l'écart relatif maximal à la solution exacte sous un pour cent. Vous venez de poser trois exigences différentes.
 
 ### Une matrice comme témoin
@@ -134,11 +142,15 @@ Déclarez $x$ réel. SymPy réduit `sqrt(x**2)` à $|x|$. Déclarez-le positif e
 
 La cible choisie a aussi son importance. Un même nom dans le code généré peut désigner des fonctions différentes. Lisez `f.__globals__`, puis comparez `log(-1)`. La bibliothèque `math` signale une erreur de domaine. Sur une entrée réelle, NumPy renvoie `nan` avec un avertissement. En calcul symbolique complexe, SymPy donne $i\pi$. Une fonction par morceaux peut même déclencher un avertissement pour une branche écartée, car le calcul vectorisé évalue ses arguments avant de sélectionner les valeurs.
 
+Une fonction symbolique inconnue peut aussi être acceptée par `lambdify` à la construction puis provoquer un `NameError` à l'appel ; l'argument `modules` permet de fournir son implémentation. Pour une dérivée approchée par différence finie, diminuer indéfiniment le pas n'améliore pas toujours le résultat : l'annulation finit par amplifier l'arrondi. Le carnet compare cette approximation à la dérivée exacte compilée.
+
 Dernier essai numérique. La petite racine de $x^2-bx+1=0$ pour $b=10^8$ est proche de $10^{-8}$. La formule usuelle soustrait deux nombres voisins et donne ici une erreur relative d'environ 25 %. Multipliez par la quantité conjuguée pour obtenir $2/(b+(b^2-4)^{1/2})$. L'erreur affichée tombe à zéro à la précision de la comparaison. L'expression exacte permet encore de lire une correction de l'ordre de $10^{-24}$.
 
 ### Deux droites dans une grille
 
 En **08**, on cherche les points entiers du carré $[-s,s]^2$ qui vérifient $uv+u^2=0$. En résolvant pour $v$, le carnet obtient $v=-u$. Que se passe-t-il quand $u=0$ ? La factorisation $u(u+v)$ révèle la seconde droite. Chacune apporte $2s+1$ points. L'origine a été comptée deux fois. Il reste donc $4s+1$ points.
+
+Avant ce dénombrement, le carnet distingue les deux obligations d'une récurrence : la base, vérifiée par substitution, et le pas, ramené à une identité polynomiale. Tester plusieurs cas ne remplace ni l'une ni l'autre. Il montre aussi pourquoi les hypothèses comptent : pour $x=y=-1$, l'identité $\log(x)+\log(y)=\log(xy)$ échoue avec la branche complexe principale ; la positivité permet de l'appliquer dans le cadre réel étudié.
 
 On peut tester cette formule pour plusieurs tailles, la déduire du dénombrement, puis chercher le même énoncé dans [le fichier Lean de géométrie](../../SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean). Le théorème `zeros_grid_count` porte sur tout entier naturel $s$. Le carnet lit le fichier et le [manifeste de vérification](../../../scripts/lean/ci_lakes.json). La compilation du projet Lean est une opération distincte.
 
@@ -164,7 +176,7 @@ Sous PowerShell, utilisez `.\.venv-sympy\Scripts\Activate.ps1` pour l'activation
 
 La substitution de **05** établit que l'expression proposée satisfait l'équation. Comment exclure une autre trajectoire de même valeur initiale ? Pour une équation $y'=a(t)y$ à coefficient continu, le produit de $y(t)$ par $\exp(-\int_0^t a(r)\,dr)$ a une dérivée nulle. Sa valeur est donc fixée par $y(0)$. C'est l'argument que formalise `linearODE_closed_form` dans [GrokkingLemmas.lean](../../ML/learning_theory_lean/EffectiveTheory/GrokkingLemmas.lean). Pour le refroidissement, prenez $a(t)=-k_0(1+\varepsilon\cos(\omega t))$.
 
-Dans le même fichier, `meanZero_invariant` étudie une somme initialement nulle le long d'un flot d'apprentissage sous des hypothèses supplémentaires. On peut en comparer la conclusion à l'essai de **05** avec $C_0=0$. Pour contrôler le code du solveur ou borner son erreur numérique, il faudrait encore relier ses opérations à l'équation continue.
+Dans le même fichier, `meanZero_invariant` étudie une somme initialement nulle le long d'un flot d'apprentissage. Ses hypothèses comprennent le suivi du flot, la non-annulation de $Z_0$, la continuité du coefficient et la condition initiale nulle. On peut comparer sa conclusion à l'essai numérique de **05** avec $C_0=0$, puis au contre-témoin $C_0=10^{-3}$, qui donne une solution non nulle. Cette comparaison ne certifie pas le solveur : pour contrôler son code ou borner son erreur numérique, il faudrait encore relier ses opérations à l'équation continue.
 
 ## Ressources
 

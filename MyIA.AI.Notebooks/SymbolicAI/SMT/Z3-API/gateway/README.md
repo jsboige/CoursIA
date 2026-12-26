@@ -22,7 +22,13 @@ Hors serveur, la cellule annotée `# POST /sudoku/solve` reprend le puzzle de d�
 
 ## Démarrage
 
-Depuis ce dossier, dans un environnement Python dédié, installez [les dépendances du service](requirements.txt) et de quoi exécuter le carnet. Le début du cours importe aussi Matplotlib pour dessiner les grilles.
+Depuis la racine du dépôt, placez-vous dans le dossier du service :
+
+```bash
+cd MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway
+```
+
+Dans un environnement Python dédié, installez [les dépendances du service](requirements.txt) et de quoi exécuter le carnet. Le début du cours importe aussi Matplotlib pour dessiner les grilles.
 
 ```bash
 python -m pip install -r requirements.txt ipykernel matplotlib
@@ -69,7 +75,13 @@ Les trois réponses suivantes ont été enregistrées le 13 novembre 2026 avec l
 
 ```json
 {"status": "sat", "solution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179", "time_ms": 58.65}
+```
+
+```json
 {"status": "unsat", "solution": null, "time_ms": 26.426}
+```
+
+```json
 {"status": "invalid", "solution": null, "time_ms": 0.01}
 ```
 
@@ -79,10 +91,24 @@ La première correspond au puzzle facile ci-dessus, la seconde à deux 5 sur sa 
 {"status": "error", "error": "kernel core unavailable", "detail": "module z3_sudoku_core.py introuvable ; dossiers essayes : ..."}
 ```
 
+Le journal suivant montre un démarrage historique du 13 novembre 2026, sur le port 8901 ; il ne constitue pas un nouveau test :
+
+```text
+[gateway] dossier servi : <dossier gateway>
+[gateway] endpoint      : http://127.0.0.1:8901/sudoku/solve
+[I 2026-11-13 10:10:30.878 KernelGatewayApp] Registering resource: /sudoku/solve, methods: (['POST'])
+[I 2026-11-13 10:10:30.878 KernelGatewayApp] Registering resource: /_api/spec/swagger.json, methods: (GET)
+[I 2026-11-13 10:10:30.891 KernelGatewayApp] Jupyter Kernel Gateway 3.0.1 is available at http://127.0.0.1:8901
+[I 2026-11-13 10:10:31.086 KernelGatewayApp] Kernel started: ccfc535e-6688-4067-b131-374a369706e5
+```
+
 Le pré-contrôle refuse quant à lui le démarrage avant de servir la route. Trace historique du 25 octobre 2026, où le cœur était absent :
 
 ```text
-$ python run_gateway.py --check-only
+$ python run_gateway.py --check-only          # depuis le bon dossier
+[gateway] preflight OK : <dossier gateway>
+
+$ python run_gateway.py --check-only          # cœur absent
 [gateway] coeur absent : <dossier>/z3_sudoku_core.py
 [gateway] demarrage refuse : dans cet etat le service repondrait 200
 sur /_api/spec/swagger.json sans jamais repondre sur /sudoku/solve (voir #22439).
