@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 3324f24efdd37018404485673e00c68e602b98ee
+csharp_sha: 74d8696bd60c25882018865ee865c8ed47163631
+content_python_sha: a804b597c34d6e568d5d7a784fd697bba0fc86b25606d4f10f0a51a94a45e9bc
+content_csharp_sha: 764799e6713f3c05ed8699cfd38ea18c154ee364154bc952dd1f12d0c5cf38c1
+reason: jumeau C# livre (17 cellules executees, 0 erreur), parite 102 lignes / 87
+  identiques / 15 ecarts attribues a la reecriture de ict/time_arrow.py du 2026-12-20
+  posterieure aux sorties de la source
+audit_kind: manual

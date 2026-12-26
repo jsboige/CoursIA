@@ -140,7 +140,7 @@ _MISLABEL_TRAILER = (
     "Rationale: pure ABSENCE of a claimed value is the sibling stale-claim "
     "detector's job; this one only reports CONTRADICTIONS between an "
     "adjacent code cell's stream and the markdown that describes it. See "
-    "`python scripts/check_factual_mislabel.py --help`."
+    "`python scripts/ci/check_factual_mislabel.py --help`."
 )
 
 _LISTING_ABSTAIN = (

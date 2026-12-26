@@ -1,299 +1,143 @@
-# decision_theory_lean — Théorie de la décision (Lean 4)
+# Théorie de la décision en Lean — Que prouve un calcul de valeur ?
 
-Lake **à la racine de la série `Probas`**, formalisant des résultats canoniques de
-théorie de la décision — visible des deux pistes de la série (Infer.NET / PyMC).
+[↑ Théorie de la décision](../README.md) · [Comparer des décisions avec et sans information](../voi/README.md) · [English](README.en.md)
 
-Trois modules livrés :
+Une machine rapporte deux unités à chaque tour. Si chaque tour à venir compte moitié moins que le précédent, les trois premiers gains valent ensemble 3,5 et la suite entière vaut 4. Vous savez maintenant évaluer cette machine. Que faudrait-il encore démontrer pour affirmer que vous avez intérêt à la choisir à chaque tour ?
 
-- **Gittins** : le problème du **bandit manchot multi-bras** (multi-armed bandit) et
-  l'**indice de Gittins** (Gittins 1979, Weber 1992) — la politique optimale pour le
-  bandit actualisé à horizon infini. Les **briques de l'actualisation géométrique
-  sont entièrement prouvées** (PR #2911) ; le **théorème phare d'optimalité est
-  énoncé mais intraitable** dans le Mathlib actuel (pas de formalisation
-  MDP/Bellman), maintenu en `sorry`.
-- **Utility** : la **représentation d'utilité espérée** de **von Neumann–Morgenstern**
-  (`See #4049`). Le module formalise les **quatre axiomes vNM** (complétude,
-  transitivité, indépendance, continuité/Archimède) sur les loteries, prouve **sans
-  aucun `sorry`** la **direction saine** du théorème (existence d'une représentation
-  ⟹ rationalité, i.e. les quatre axiomes) et la **stabilité affine** (cardinalité :
-  l'utilité n'est déterminée qu'à transformation affine positive près). La **direction
-  d'existence** (rationalité ⟹ représentation, Herstein–Milnor 1953) est documentée
-  comme **jalon ouvert**.
-- **Coherence** : la **cohérence de de Finetti / Dutch Book** (`See #4050`, #4193,
-  #4244). Le module prouve **sans aucun `sorry`** la **direction constructive** du
-  théorème de cohérence (cas fini) : des prix de pari violant l'inclusion–exclusion
-  exposent l'agent à un *Dutch Book* explicite (livret de paris à perte sûre, mises
-  concrètes `(1,1,−1,−1)` ou l'inverse), via l'identité d'inclusion–exclusion des
-  indicatrices. Sa contraposée donne « cohérence ⟹ additivité ». **Le cas mono-ticket
-  est entièrement clos** (`single_coherent_iff_prob_bounds`, #4193 : la cohérence d'un
-  ticket unique équivaut aux bornes de probabilité `0 ≤ q ≤ 1`), et **des poids
-  additifs normalisés on dérive une fonction de prix mono-cohérente**
-  (`priceFromWeights_single_coherent`, #4244). La **réciproque complète** sur livrets de
+Le passage d’un calcul à une règle de décision est le fil conducteur de ce projet Lean. On le retrouve en classant des loteries, en fixant le prix de paris ou en choisissant entre les bras d’un bandit. Dans chaque cas, commencez par repérer ce que la définition accorde au décideur. Lisez ensuite le théorème en cherchant ce qu’il ajoute.
 
-  taille arbitraire (`coherent_iff_probability`, qui fait de `q` une mesure de
-  probabilité) nécessite la séparation d'hyperplans / dualité LP en dimension finie et
-  reste un **jalon ouvert** (délibérément non `sorry`-backed).
+## Comment lire ce README — Découverte
 
-Notebook compagnon Lean :
-[`DecInfer/DecInfer-07b-Gittins-Lean.ipynb`](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Statut
+- **Pour partir d’un calcul**, retrouvez la somme géométrique dans le module `Gittins`.
+- **Pour étudier les choix sous risque**, comparez deux loteries avec `Utility` puis cherchez des prix incompatibles dans `Coherence`.
+- **Pour vérifier une preuve**, ouvrez le fichier Lean, lisez ses hypothèses et examinez les dépendances de l’énoncé avec `#print axioms`.
 
-- **Toolchain** : `leanprover/lean4:v4.33.0`
-- **Sorry** : **1** (la preuve de `gittins_optimality`, `Gittins/GittinsTheorem.lean`) —
-  voir « État honnête » ci-dessous. `Gittins/Discount.lean` = **0 sorry** (entièrement
-  prouvé), `Gittins/Basic.lean` = 0. `gittins_index_known_arm` et
-  `gittins_index_monotone_discount` = **0 sorry** (prouvés, ce dernier via le port
-  `Float→ℝ` PR #5272). Les modules **`Utility` et `Coherence` entiers = 0 sorry**
-  (entièrement prouvés, jalon ouvert documenté non `sorry`-backed).
-- **i18n (#4980)** : les modules `Gittins` existent en siblings FR + EN
-  (`Basic_en`/`Discount_en`/`GittinsTheorem_en`, `namespace Gittins_en`), preuves
-  byte-identiques (le sorry INTRINSIC restant de `gittins_optimality` est miroité
-  fidèlement — d'où le total lake standalone-sorry = 2). `Utility` et `Coherence`
-  disposent aussi de leurs siblings EN.
-- **Build** : `lake build Gittins Utility Coherence` (dépend de Mathlib4)
-- **Dépendances** : Mathlib4 (pin `db584cd6`, toolchain `v4.33.0`) — analyse réelle pour les lemmes
-  d'actualisation, structure ordonnée et affine de `ℝ` pour vNM, théorie des `Finset`
-  / inclusion–exclusion pour la cohérence de de Finetti
+## Parcours principal — Découverte
 
-## Ce qui est formalisé
+| Question | Carnet compagnon | Ce qu'on y apprend | Source à ouvrir |
+|---|---|---|---|
+| Combien vaut une suite de gains ? | [DecInfer 07b, bandits](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb) | Passer d’une somme finie à une valeur actualisée. | [Actualisation](Gittins/Discount.lean) et [exemples](Gittins/Panel.lean) |
+| Que conserve un changement d’échelle ? | [DecInfer 01b, utilité espérée](../DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) | Déduire des propriétés de préférence à partir d’une représentation. | [Loteries](Utility/Basic.lean), [axiomes](Utility/Axioms.lean) et [représentation](Utility/Representation.lean) |
+| Quand un tarif impose-t-il une perte certaine ? | [DecInfer 01c, cohérence](../DecInfer/DecInfer-01c-Coherence-Lean.ipynb) | Construire un portefeuille de paris dont le gain net est indépendant de l’issue. | [Événements](Coherence/Basic.lean), [paris](Coherence/DutchBook.lean) et [primes](Coherence/Premium.lean) |
 
-Un **bandit manchot multi-bras** : à chaque étape, une politique choisit l'un de
-plusieurs bras (`BanditArm`) et observe une récompense ; l'objectif est de maximiser
-la récompense actualisée espérée totale (actualisation `γ ∈ (0,1)`). L'**indice de
-Gittins** d'un bras est le point fixe d'un problème d'arrêt optimal ; la **politique
-à indice de Gittins** (jouer le bras d'indice le plus élevé) est optimale pour le
-bandit actualisé.
+### Commencer le décompte au bon endroit
 
-La formalisation est scindée en une couche **prouvée** et une couche **énoncée** :
+Dans `geometricPartialSum γ n`, les puissances vont de 0 à `n − 1`. Le premier gain est immédiat. Pour une récompense constante de 2 et un facteur γ de 1/2, on obtient après trois tours `2 × (1 + 1/2 + 1/4) = 3,5`. Le quatrième tour ajoute 0,25. Quelle part de la valeur totale reste-t-il alors à recevoir ?
 
-- **Prouvé** (`Discount.lean`) : les identités de série géométrique sous-tendant la
-  valeur actualisée — `∑' γ^n = 1/(1-γ)`, `∑' γ^n·r = r/(1-γ)`, et
-  `discount_monotone` (γ₁ ≤ γ₂ ⇒ ∑' γ₁^n ≤ ∑' γ₂^n). `discount_monotone` est prouvé
-  **en forme close** via `geometric_series_converges` +
-  `one_div_le_one_div_of_le`, en contournant l'absence de `tsum_le_tsum` sur le `ℝ`
-  nu dans la version de Mathlib alors utilisée (`v4.31.0-rc1`, aujourd'hui `v4.33.0`).
-- **Énoncé, intractable** (`GittinsTheorem.lean`) : `gittinsIndex` (arrêt optimal),
-  `discountedValue` (l'opérateur de valeur espérée `V` — **défini**, non `sorry` :
-  `∑' γⁿ·r` via le `tsum` de Mathlib, de sorte que l'énoncé du théorème n'est plus
-  circulaire), `gittins_optimality` (le théorème central — la politique à indice maximise
-  la valeur `discountedValue`). Le **`sorry` résiduel** est la preuve de
-  `gittins_optimality` (opérateur de Bellman / récurrence sur l'horizon) ;
-  c'est la **barrière A** (MDP/Bellman), research-level.
-- **Prouvé** (`GittinsTheorem.lean`) : `gittins_index_known_arm` (indice d'un bras connu)
-  et `gittins_index_monotone_discount` (monotonie en γ de l'indice, PR #5272 via le port
-  `Float→ℝ` qui a fermé la **barrière B** Float-order).
+Le résultat `geometricPartialSum_closed` donne la somme des puissances sous la forme `(1 − γⁿ) / (1 − γ)` pour γ différent de 1. Dans [Panel.lean](Gittins/Panel.lean), `panel_partial_sums_tendsto` établit la convergence des sommes multipliées par la récompense pour `0 < γ < 1`. Retrouvez aussi l’exemple `panel_quarter_partial_sum`. Avec γ égal à 1/4, trois termes de la somme des puissances donnent 21/16.
 
-### Représentation d'utilité espérée (von Neumann–Morgenstern)
+### Du calcul à la politique de choix
 
-Le module **`Utility`** formalise le théorème de **représentation d'utilité
-espérée** (von Neumann–Morgenstern 1944) : un agent classe des **loteries**
-(distributions de probabilité à support fini sur un ensemble fini d'issues `α`) selon
-une **préférence** `P p q` (« `p` faiblement préférée à `q` »). Ce théorème relie le
-comportement axiomatique au **maximisation d'utilité espérée** : `P` satisfait les
-quatre axiomes vNM **si et seulement si** il existe une utilité `u : α → ℝ` telle que
-`P p q ↔ E_p[u] ≥ E_q[u]`, unique à transformation affine positive près.
+Ouvrez [la définition d’un bras](Gittins/Basic.lean), puis [celle de l’indice](Gittins/GittinsTheorem.lean). La moyenne `trueMean` est connue. La fonction `gittinsIndex` renvoie cette moyenne quels que soient l’historique et le facteur d’actualisation. Dans ce modèle, attendre une observation de plus ne change donc pas l’indice.
 
-La formalisation livre **sans aucun `sorry`** la **direction saine** et la
-**stabilité affine** :
+Le théorème `gittinsPolicy_eq_greedyPolicy` établit que la politique d’indice choisit comme la politique qui prend la meilleure moyenne. L’énoncé `gittins_optimality` demande davantage. Pour `0 < γ < 1` et des moyennes positives ou nulles, il compare la valeur actualisée obtenue à celle de toute autre politique. Sa preuve contient encore `sorry`, y compris dans la [version anglaise](Gittins/GittinsTheorem_en.lean). Pour étudier un bras dont on apprend progressivement le rendement, il faudrait aussi enrichir le modèle d’incertitude.
 
-- **Prouvé** (`Representation.lean`) :
-  - `expected_utility_rep_is_rational` — **direction saine** : si une utilité `u`
-    représente `P` (`P p q ↔ E_p[u] ≥ E_q[u]`), alors `P` est **rationnelle**
-    (satisfait les quatre axiomes). Chaque axiome se réduit à un fait élémentaire sur
-    l'ordre et la structure affine de `ℝ` : la complétude vient de la totalité de `≥`
-    sur `ℝ`, la transitivité de sa transitivité, l'indépendance de l'**affinité de
-    l'espérance** (`E_{t·p+(1-t)·r}[u] = t·E_p[u]+(1-t)·E_r[u]`), la continuité de
-    l'existence d'un **point de croisement** de l'interpolation affine.
-  - `affine_rep_is_rep` — **cardinalité / stabilité affine** : si `u` représente
-    `P`, toute transformée affine positive `a·u + b` (avec `a > 0`) représente aussi
-    `P`. C'est la raison pour laquelle seules les **différences** d'utilité (pas les
-    niveaux) sont identifiées par les données de choix.
-- **Énoncé, jalon ouvert** (direction d'existence) : la réciproque — **toute
-  préférence rationnelle admet une représentation d'utilité espérée** — est la moitié
-  substantielle du théorème (Herstein & Milnor, 1953). Sa preuve procède en montrant
-  que la préférence est représentée par un **fonctionnel linéaire** sur le simplexe
-  des loteries (l'indépendance donne la linéarité le long des mélanges, la continuité
-  l'étend à l'intérieur), puis que ce fonctionnel est une espérance `E_p[u]` pour un
-  certain `u : α → ℝ`. Cela requiert un argument non trivial de séparation / algèbre
-  linéaire et est laissé comme **jalon naturel**. Il est délibérément **non énoncé
-  comme un `sorry`** : la bibliothèque actuelle est entièrement `sorry`-free.
+## Installation — Reproduire une vérification
 
-Les primitives (`Utility/Basic.lean`) : `Lottery` (loterie à support fini sur un
-`Fintype`), `expectation`, le mélange convexe `mix`, et les identités affine
-d'espérance (`expectation_mix`, `expectation_affine`). Les quatre axiomes sont
-définis dans `Utility/Axioms.lean`.
+Utilisez Lake depuis ce répertoire avec la [version de Lean fixée par le projet](lean-toolchain), 4.33.0. Le [fichier de configuration](lakefile.lean) fixe également la révision de Mathlib et inclut les modules anglais. Prévoyez le téléchargement des dépendances lors du premier lancement. Sous Windows, lancez ces commandes dans WSL.
 
-#### Lien avec la piste Infer.NET / PyMC
+```bash
+lake build Gittins Utility Coherence
+```
 
-La formalisation est le **fondement théorique des décisions** prises dans les
-notebooks d'inférence bayésienne de la série `Probas` :
+Dans un fichier Lean d’essai à la racine du projet, comparez les dépendances de deux énoncés.
 
-- **Infer-5** (Infer.NET) : les utilités à *moyenne a posteriori* calculées là sont
-  une instance de `expectation` sur une **postérieure bayésienne** ; la
-  représentation vNM justifie de **classer les actions par utilité espérée**.
-- **PyMC-1** (PyMC) : les estimations d'utilité espérée par **échantillonnage de la
-  postérieure** approximent le même opérateur `expectation` ; l'**unicité affine**
-  explique pourquoi seules les **différences** d'utilité (pas les niveaux) sont
-  identifiables à partir des données de choix.
+```lean
+import Gittins
 
-### Cohérence de de Finetti / Dutch Book
+#print axioms Gittins.panel_partial_sums_tendsto
+#print axioms Gittins.gittins_optimality
+```
 
-Le module **`Coherence`** formalise l'argument du **Dutch Book** de de Finetti (1937) :
-la **fondation conceptuelle des probabilités**. Un agent attribue un prix unitaire
-`q A` (en €) à chaque événement `A` — un ticket qui paie 1 € si `A` se réalise — et
-achète ET vend au même prix (pas de spread). Le théorème dit que des prix **cohérents**
-(sans pari à perte sûre) coïncident avec les **mesures de probabilité** (additives,
-normalisées). La **cohérence force donc les axiomes de Kolmogorov** : pourquoi
-`P(A∪B) = P(A) + P(B) − P(A∩B)` plutôt qu'une fonction de croyance arbitraire ? Parce
-que sinon, un arbitragiste construit un livret de paris à **perte sûre**.
+Avec `lake env lean Essai.lean`, cherchez `sorryAx` dans le second résultat. Une compilation peut aboutir en présence d’une preuve admise. Le carnet 07b explore aussi des formulations avec des nombres flottants. Pour savoir exactement ce qui est établi sur les réels avec Mathlib, revenez aux fichiers de la bibliothèque.
 
-La formalisation livre **sans aucun `sorry`** la **direction constructive** et sa
-contraposée :
+## Approfondissements — Deux sens du mot cohérence
 
-- **Prouvé** (`DutchBook.lean`) :
-  - `ind_inclusion_exclusion` — la clé de voûte : l'identité d'inclusion–exclusion des
-    indicatrices `𝟙_A + 𝟙_B − 𝟙_{A∩B} − 𝟙_{A∪B} = 0` en tout état (disjonction sur
-    `(ω ∈ A, ω ∈ B)`).
-  - `non_additive_implies_dutch_book` — **direction constructive** : si les prix
-    violent l'inclusion–exclusion (`δ := q(A∪B)+q(A∩B)−q A−q B ≠ 0`), un **Dutch Book
-    existe avec mises explicites**. L'identité des indicatrices rend le gain du livret
-    `(1,1,−1,−1)` exactement égal à `δ` en tout état ; on choisit le signe des mises
-    pour garantir une perte stricte.
-  - `coherent_on_implies_additive` — **contraposée** : si aucun Dutch Book n'existe
-    sur `(A, B, A∩B, A∪B)`, alors `q` satisfait l'inclusion–exclusion.
-- **Prouvé** (`Probability.lean`) — le **cas mono-ticket est entièrement clos** :
-  - `single_coherent_iff_prob_bounds` (PR #4193) — **iff** entre cohérence d'un ticket
-    unique et bornes de probabilité : une fonction de prix `q` évite tout Dutch Book
-    mono-ticket **si et seulement si** `0 ≤ q(A) ≤ 1` pour tout `A`. La preuve procède
-    par trichotomie sur le signe de la mise, construisant un **Dutch Book explicite**
-    pour chaque borne violée (`q < 0`, `q > 1`, `q(∅) > 0`, `q(univ) < 1`).
-  - `priceFromWeights_single_coherent` (PR #4244) — **des poids à la cohérence** : à
-    partir de poids `p : Ω → ℝ` additifs et normalisés, la fonction de prix dérivée
-    `q A = ∑_{ω∈A} p ω` est mono-cohérente. C'est le pont « poids de probabilité ⟹
-    prix cohérent » (la moitié additive du `coherent_iff_probability` complet).
-- **Énoncé, jalon ouvert** (réciproque complète) : la direction « additivité + normalisation
-  ⟹ cohérence » (le `coherent_iff_probability` complet, qui fait de `q` une mesure de
-  probabilité) nécessite la **séparation d'hyperplans / dualité LP** en dimension
+### Classer des loteries
 
-  finie. Elle est laissée comme **jalon naturel** et **délibérément non `sorry`-backed**
-  — la bibliothèque reste entièrement `sorry`-free. Cette structure (une direction
-  prouvée + la réciproque ouverte documentée) est cohérente avec le module `Utility`
-  du même lake (direction saine prouvée, existence Herstein–Milnor ouverte).
+Une première loterie donne une utilité de 0 ou 4 avec la même probabilité. Une seconde donne 2 avec certitude. Leur espérance vaut 2. Appliquez à chaque utilité la transformation `u ↦ 3u + 1`. Les deux espérances valent désormais 7 et l’indifférence est conservée.
+
+Dans [Representation.lean](Utility/Representation.lean), `affine_rep_is_rep` généralise cette stabilité à toute transformation affine de pente strictement positive. Les résultats sur la préférence stricte et l’indifférence précisent comment lire les comparaisons d’espérances. Le théorème `expected_utility_rep_is_rational` part d’une utilité qui représente déjà la préférence et en déduit complétude, transitivité, indépendance et continuité. Construire une telle utilité à partir des seuls axiomes reste une direction ouverte dans ce projet.
+
+### Donner un prix à des événements
+
+Un ticket paie une unité si son événement se réalise. Prenez deux événements disjoints A et B. Leurs tickets valent 0,40 et 0,35. Un ticket couvrant leur union vaut 0,80. Acheter les deux premiers et vendre le dernier procure immédiatement 0,05. À l’échéance, les paiements se compensent dans tous les cas. Pour la contrepartie, la perte est certaine.
+
+Pour des événements qui se recouvrent, [DutchBook.lean](Coherence/DutchBook.lean) ajoute le ticket d’intersection. L’identité des indicatrices permet de choisir le sens des mises selon le signe de l’écart de prix. [Probability.lean](Coherence/Probability.lean) distingue alors plusieurs garanties.
+
+- Sur un seul ticket, les prix doivent rester entre 0 et 1, avec un prix nul pour l’événement impossible et un prix de 1 pour l’événement certain.
+- Pour les quatre tickets d’inclusion-exclusion, `priceFromWeights_coherent_on` établit la cohérence des prix issus de poids positifs ou nuls de somme 1.
+- L’équivalence générale pour des portefeuilles de taille arbitraire reste à établir ici. [Premium.lean](Coherence/Premium.lean) applique le cas des quatre tickets à un tarif d’assurance.
+
+## Pour aller plus loin — Recherche
+
+Reprenez la machine du début et supposez que sa moyenne soit inconnue. Après une récompense faible, une politique pourrait changer de bras. Quelle information devrait figurer dans l’état pour que la valeur d’une observation future puisse infléchir le choix ? Comparez votre proposition à [l’exemple où un signal modifie la décision de forer](../voi/README.md).
+
+### Ce qui est formalisé
+
+Le problème général du bandit actualisé consiste à choisir des bras incertains en tenant compte des observations et de leur valeur future. Le projet en formalise ici un **modèle à moyennes connues** : `BanditArm` porte `trueMean`, l'indice est défini comme cette moyenne et la valeur actualisée somme les moyennes choisies. Ce n'est ni une définition de l'indice général par arrêt optimal, ni une espérance probabiliste formalisée. Les identités géométriques sont prouvées ; l'optimalité de la politique dans ce modèle est énoncée mais sa preuve reste admise.
+
+La représentation de von Neumann–Morgenstern relie les préférences entre loteries à l'espérance d'une fonction d'utilité. Ici, l'existence d'une représentation entraîne les axiomes de rationalité ; la construction inverse reste ouverte. La complétude et la transitivité découlent de l'ordre des réels, l'indépendance de l'affinité de l'espérance et la continuité d'une interpolation. Une transformation affine positive préserve une représentation existante : ce résultat ne démontre pas à lui seul l'unicité de toutes les représentations. Les primitives comprennent les loteries finies, leur espérance et leur mélange convexe.
+
+La cohérence de de Finetti relie les prix de paris à l'absence de perte certaine. Le projet construit un Dutch Book lorsque l'inclusion–exclusion est violée et en déduit une condition d'additivité. Il traite aussi les prix d'un ticket unique et certains portefeuilles issus de poids normalisés. L'équivalence générale pour des portefeuilles arbitraires reste ouverte.
 
 #### Mécanisme du Dutch Book — pourquoi la cohérence force l'additivité
 
 ```mermaid
 flowchart TD
-    Q["Prix unitaire q A : un ticket paie 1 € si A se réalise<br/>achète = vend au même prix (pas de spread)"]
-    Q --> T{"q viole-t-il l'inclusion–exclusion ?<br/>δ := q(A∪B)+q(A∩B)−q A−q B"}
-    T -->|"OUI (δ ≠ 0, prix incohérents)"| DB["Dutch Book : mises (1, 1, −1, −1)<br/>sur (A, B, A∩B, A∪B)"]
-    DB --> G["Gain du livret = δ en tout état<br/>(ind_inclusion_exclusion :<br/>𝟙_A+𝟙_B−𝟙_{A∩B}−𝟙_{A∪B} = 0)"]
-    G --> LOSS["Signe des mises choisi ⟹<br/>perte stricte et sûre pour l'agent"]
-    LOSS --> NEG["Un prix cohérent ne peut pas violer<br/>l'inclusion–exclusion (contraposée)"]
-    T -->|"NON (δ = 0 pour tout A,B)"| ADD["q cohérent ⟹ additif<br/>(coherent_on_implies_additive)"]
-    ADD --> K["⟹ axiomes de Kolmogorov :<br/>q est une mesure de probabilité"]
+    P[Prix des tickets sur A, B, leur intersection et leur union]
+    P --> D{Inclusion-exclusion violée ?}
+    D -->|Oui| B[Mises opposées sur les quatre tickets]
+    B --> C[Les paiements dépendant de l'état se compensent]
+    C --> L[Le signe des mises donne une perte certaine]
+    L --> A[Par contraposée : cohérence implique inclusion-exclusion]
 ```
 
-Les primitives (`Basic.lean`) : `Event` (= `Finset Ω`), `Price` (= `Event Ω → ℝ`),
-et l'indicatrice `ind` comme réel.
+#### Pourquoi des probabilités ?
 
-#### Pourquoi des probabilités ? — fondement épistémique
+L'argument relie les prix de paris cohérents à des contraintes que satisfont les probabilités. Il fournit ainsi une motivation épistémique pour les distributions utilisées dans les parcours Infer.NET et PyMC, distincte des préférences sous risque étudiées par `Utility`. Les résultats effectivement prouvés sont ceux indiqués ci-dessus, pas une équivalence générale déjà établie.
 
-Cette formalisation répond à la question fondatrice de toute la série `Probas` :
-**pourquoi des probabilités (additives, normalisées) ?** Les notebooks d'inférence
-bayésienne (Infer-5, PyMC-5) manipulent des distributions postérieures comme des
-probabilités au sens de Kolmogorov ; le théorème de cohérence justifie ce cadre
-comme **le seul exempt d'arbitrage** — un fondement non utilitaire (contrairement à
-vNM, qui porte sur les *préférences* sous risque), mais purement *épistémique*.
+### Modules
 
-## Modules
+| Fichier | Contenu |
+|---|---|
+| [Gittins/Basic.lean](Gittins/Basic.lean) | Bras, instances, politiques et historiques. |
+| [Gittins/Discount.lean](Gittins/Discount.lean) | Sommes géométriques et actualisation. |
+| [Gittins/Panel.lean](Gittins/Panel.lean) | Exemples et convergence des sommes partielles actualisées. |
+| [Gittins/GittinsTheorem.lean](Gittins/GittinsTheorem.lean) | Indice à moyenne connue, politique et énoncé d'optimalité admis. |
+| [Gittins.lean](Gittins.lean) | Imports du module. |
+| [Utility/Basic.lean](Utility/Basic.lean) | Loteries, espérance et mélange convexe. |
+| [Utility/Axioms.lean](Utility/Axioms.lean) | Axiomes de préférence. |
+| [Utility/Representation.lean](Utility/Representation.lean) | Représentation, rationalité et stabilité affine. |
+| [Utility.lean](Utility.lean) | Imports du module. |
+| [Coherence/Basic.lean](Coherence/Basic.lean) | Événements, prix et indicatrices. |
+| [Coherence/DutchBook.lean](Coherence/DutchBook.lean) | Livrets de paris et inclusion-exclusion. |
+| [Coherence/Probability.lean](Coherence/Probability.lean) | Prix cohérents et probabilités dans les cas formalisés. |
+| [Coherence/Premium.lean](Coherence/Premium.lean) | Application des prix cohérents aux primes d'assurance. |
+| [Coherence.lean](Coherence.lean) | Imports du module. |
 
-| Fichier | Lignes | sorry | Contenu |
-|---------|--------|-------|---------|
-| `Gittins/Basic.lean` | 41 | 0 | Types fondamentaux — `BanditArm`, `BanditInstance` (bras + actualisation γ), `Policy := Nat → Nat`, `RewardHistory`, `pullCount`, `empiricalMean`. Lean 4 pur, sans Mathlib. |
-| `Gittins/Discount.lean` | 109 | 0 | Actualisation géométrique **prouvée** via l'analyse réelle de Mathlib : `geometric_series_converges`, `one_minus_gamma_pos`, `present_value_constant`, `discount_monotone`. **Compagnon somme partielle finie** (PR #4252) : `geometricPartialSum γ n = ∑₀..n γ^k` avec `geometricPartialSum_zero`/`_succ` (récurrence télescopique) et `geometricPartialSum_closed` (forme close `(1−γ^n)/(1−γ)`). |
-| `Gittins/GittinsTheorem.lean` | 204 | 1 | Théorème phare **partiellement prouvé** : `gittinsIndex` (def prouvée = `trueMean` dans le modèle à moyenne connue), `gittinsPolicy` (argmax), `gittins_index_known_arm` (**prouvé** `rfl`), `gittins_index_monotone_discount` (**prouvé** PR #5272 — port `Float→ℝ`, barrière B fermée), `discountedValue` (l'opérateur de valeur `V`, **def** — énoncé non circulaire), `gittins_optimality` (sorry — MDP-intrinsic). Voir « État honnête » ci-dessous. (`gittins_beats_greedy` = placeholder `: True := trivial`, pas un sorry.) |
-| `Gittins.lean` | 36 | 0 | Imports parapluie |
-| `Utility/Basic.lean` | 96 | 0 | Primitives vNM — `Lottery` (loterie sur `Fintype`), `expectation`, mélange convexe `mix` (preuve de validité), identités affine d'espérance (`expectation_mix`, `expectation_add`, `expectation_smul`, `expectation_const`, `expectation_affine`). |
-| `Utility/Axioms.lean` | 77 | 0 | Les **quatre axiomes vNM** — `IsComplete`, `IsTransitive`, `IsIndependent`, `IsContinuous` (solvabilité des mélanges), `IsRational`, plus `StrictPref`. |
-| `Utility/Representation.lean` | 348 | 0 | **Direction saine prouvée** (`rep_complete`, `rep_transitive`, `rep_independent`, `rep_continuous`, `expected_utility_rep_is_rational`) + **stabilité affine** (`affine_rep_is_rep`) + **caractérisation stricte/indifférence** (PR #4250 : `rep_strict_iff` `StrictPref ↔ E_p > E_q`, `rep_indifference_iff` `(P p q ∧ P q p) ↔ E_p = E_q`, `strict_irrefl`). Direction d'existence documentée comme jalon ouvert. |
-| `Utility.lean` | 45 | 0 | Imports parapluie + doc de statut |
-| `Coherence/Basic.lean` | 52 | 0 | Primitives de Finetti — `Event` (= `Finset Ω`), `Price` (= `Event Ω → ℝ`), indicatrice `ind`, et la clé de voûte `ind_inclusion_exclusion` (inclusion–exclusion des indicatrices). |
-| `Coherence/DutchBook.lean` | 101 | 0 | **Direction constructive prouvée** (`non_additive_implies_dutch_book`, mises explicites `(1,1,−1,−1)`/inverse) + contraposée `coherent_on_implies_additive`. Réciproque (dualité LP) documentée comme jalon ouvert. |
-| `Coherence/Probability.lean` | 367 | 0 | **Cohérence mono-ticket** (PR #4193 : `single_coherent_iff_prob_bounds` — *iff* entre cohérence d'un ticket unique et bornes de probabilité `0 ≤ q ≤ 1`, via trichotomie du signe de la mise + Dutch Books explicites pour chaque borne violée) + **des poids à la cohérence** (PR #4244 : `priceFromWeights_single_coherent` — des poids additifs normalisés on dérive une fonction de prix mono-cohérente). Le `coherent_iff_probability` complet (livrets de taille arbitraire) reste ouvert. |
-| `Coherence.lean` | 49 | 0 | Imports parapluie + doc de statut |
+### État du verrou Gittins
 
-## État honnête du verrou Gittins (déc. 2026, #4039)
+| Élément | État dans le modèle | Limite |
+|---|---|---|
+| `gittinsIndex` et `gittins_index_known_arm` | Définition par `trueMean` et égalité définitionnelle | Aucun apprentissage ni arrêt optimal général. |
+| `discountedValue` | Somme actualisée des moyennes des bras choisis | Pas d'espérance sur une loi de récompense. |
+| `gittins_optimality` | Énoncé pour le modèle à moyennes connues | Preuve admise par `sorry`. |
 
-La formalization du module `Gittins` se scinde en deux couches distinctes, l'une
-**prouvée** et l'autre **INTRINSIC** (deux barrières réelles, pas du placeholder).
+L'ancien obstacle d'ordre sur `Float` a été évité par le passage à `ℝ` (#5272) : la réflexivité s'applique aux réels, tandis que `NaN ≤ NaN` ne vaut pas pour les flottants. `gittins_index_monotone_discount` exprime cette égalité dans le modèle actuel. `gittins_beats_greedy` est un témoin `True := trivial`, pas une comparaison substantielle. La définition de `discountedValue` a remplacé un ancien site admis (#24705) ; elle donne un sens à l'énoncé indépendamment de sa preuve.
 
-### Couche prouvée (modèle à moyenne connue)
+#### Pourquoi la question générale reste ouverte
 
-`BanditArm` (cf `Basic.lean`) ne porte que `trueMean : ℝ` — pas de
-postérieure, pas d'incertitude. Dans ce modèle l'indice de Gittins **égale la
-vraie moyenne** : c'est la valeur de retraite `λ` à laquelle jouer le bras
-indéfiniment (`μ·Σγⁿ = μ/(1−γ)`, cf `present_value_constant`) est indifférent à
-retrérer à `λ` (`λ/(1−γ)`), i.e. `λ = μ`. D'où deux sites **prouvés** :
+Pour le problème général, une formalisation devrait représenter l'incertitude, l'évolution des connaissances et l'arrêt optimal, puis justifier le choix d'une politique. La note historique mentionne notamment programmation dynamique, décomposabilité des indices et récurrence sur l'horizon. Ces besoins ne prouvent pas que l'énoncé simplifié actuel exige toutes ces constructions : sa preuve reste à examiner séparément. Voir [l'issue #34879](https://github.com/jsboige/CoursIA/issues/34879).
 
-- `gittinsIndex` (def) — calibré sur `arm.trueMean` ;
-- `gittins_index_known_arm` — `sorry` → **`rfl`** (égalité définitionnelle).
+Dans `Discount.lean`, `geometric_series_converges`, `present_value_constant` et `discount_monotone` établissent les identités d'actualisation ; les sommes partielles et leur forme close sont également présentes (#4252). Dans `Representation.lean`, `rep_complete`, `rep_transitive`, `rep_independent` et `rep_continuous` contribuent à la direction de représentation vers rationalité ; `rep_strict_iff` et `rep_indifference_iff` caractérisent préférence stricte et indifférence (#4250).
 
-### Couche INTRINSIC — 1 site sorry restant (barrière MDP)
+Dans `DutchBook.lean`, `non_additive_implies_dutch_book` utilise des mises explicites sur les tickets de A, B, leur intersection et leur union ; `coherent_on_implies_additive` en est la contraposée. `single_coherent_iff_prob_bounds` traite les bornes pour un ticket (#4193), et `priceFromWeights_single_coherent` construit des prix mono-cohérents à partir de poids appropriés (#4244). Pour un parcours connexe, [Infer](../../Infer/README.md) et [PyMC](../../PyMC/README.md) appliquent le calcul d'espérances à des distributions postérieures.
 
-| Site | Barrière | Nature |
-|------|----------|--------|
-| `gittins_optimality` (preuve, l.133) | **MDP-intrinsic** | Opérateur de Bellman / programmation dynamique + décomposabilité de l'indice + récurrence sur l'horizon = formalization MDP/arrêt-optimal complète |
+## Ressources — Tous niveaux
 
-L'ancien second site — `V`, l'opérateur de valeur espérée — est **défini** depuis la
-PR de ce dépôt (`discountedValue` : `∑' γⁿ·r` sur le `tsum` de Mathlib) : ce n'est
-plus un `sorry`, et l'énoncé de `gittins_optimality` n'est plus circulaire. Le
-théorème central (`gittins_optimality`) reste le **vrai** mur court-terme (MDP
-absent de Mathlib). Ce n'est pas un placeholder : le site sorry documente
-**précisément** ce qui manque.
-
-> **Barrière B (Float-order) FERMÉE — PR #5272.** `gittins_index_monotone_discount`
-> était bloqué sur `arm.trueMean ≤ arm.trueMean` non prouvable en `Float` (IEEE 754 :
-> `NaN ≤ NaN` faux, pas d'instance `Preorder Float`). Levé par le port `Float→ℝ` de
-> `trueMean`/`discount` (recipe c.209, `lean-port-float-to-real-recipe`), close par
-> `le_refl` sur `ℝ`. Sorry 3→2. Ne reste que la barrière A (MDP/Bellman), research-level.
-
-## Pourquoi le théorème d'optimalité est intractable
-
-Une preuve complète de `gittins_optimality` requiert :
-
-1. Une **caractérisation par arrêt optimal** de l'indice de Gittins (valeur de
-   retraite / point fixe),
-2. La **décomposabilité de l'indice** entre bras indépendants,
-3. Une **récurrence sur l'horizon de planification**, et
-4. Une **espérance formelle** sur la distribution de récompense.
-
-Dans la version de Mathlib alors utilisée (`v4.31.0-rc1`, aujourd'hui `v4.33.0`), il n'y avait
-**aucune formalisation de MDP, de bandit ou d'équation de
-Bellman**, ni d'API d'espérance mesurée-théorique adaptée ici. Une preuve complète exigerait un volume
-de définitions support de niveau recherche, au-delà
-d'une seule PR. Le théorème est donc **énoncé** (avec l'énoncé précis préservé dans
-son docstring) plutôt qu'affaibli silencieusement.
-
-## Build
-
-```bash
-# Depuis ce répertoire (sous Windows : dans WSL)
-lake build Gittins Utility Coherence
-# Dépend de Mathlib4 — le premier build est lourd, les builds suivants utilisent le cache
-```
-
-## Notebook compagnon
-
-[`DecInfer/DecInfer-07b-Gittins-Lean.ipynb`](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb) — présentation
-pédagogique du problème du bandit et de l'indice de Gittins, reliant le matériel de
-programmation probabiliste Infer.NET à la formalisation Lean.
-
-## Voir aussi
-
-- **PR #2911** — `discount_monotone` prouvé en forme close (sorry 1→0)
-- **PR #24705** — `V` défini comme `discountedValue` (opérateur de valeur, `tsum`) : le sorry de `V` disparaît, l'énoncé de `gittins_optimality` n'est plus circulaire (sorry 2→1, lake 4→2 avec le sibling EN)
-- **`Probas/Infer/`** — série probabiliste Infer.NET (inférence bayésienne, priors conjugués) ; **Infer-5** = utilité espérée sous postérieure bayésienne
-- **`Probas/PyMC/`** — série PyMC ; **PyMC-1** = utilité espérée par échantillonnage de postérieure
-- **Epic #2651** — audit README/structure (série Lean)
+- [Imports du module sur les bandits](Gittins.lean) · [Utilité espérée](Utility.lean) · [Cohérence des prix](Coherence.lean)
+- [Modules anglais sur les bandits](Gittins_en.lean) · [Loteries](Utility_en.lean) · [Paris](Coherence_en.lean)
+- [Références sur les indices et l’arrêt optimal](Gittins/GittinsTheorem.lean) · [Fondements de la représentation des préférences](Utility/Representation.lean) · [Prix de paris et probabilités](Coherence/Probability.lean)

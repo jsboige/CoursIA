@@ -51,7 +51,7 @@
 | `Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 1 | 1 | 0 | 4 |
 | `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb` | 2 | 0 | 0 | 0 |
 | `03-3-Performance-Optimization.ipynb` | 0 | 0 | 2 | 0 |
-| `03-Chat-Streaming-QA-OWUI.ipynb` | 0 | 2 | 0 | 0 |
+| `OWUI-03-Chat-Streaming-QA-Python.ipynb` | 0 | 2 | 0 | 0 |
 
 ## Synthese executoire
 - **Drainable total** : 190 findings (RUNTIME_MEASURED + RUNTIME_HINT + AMBIGUOUS)
