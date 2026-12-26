@@ -72,7 +72,7 @@ Quand aucun secteur ne progresse, le programme autonome cible XLP et XLU sans en
 | 2025-01-01 → 2026-07-10 (hors échantillon) | Framework corrigé (`main_framework.py`) | 0,033 | 5,696 % | 12,6 % | 417 | 0 | `7eafc11c63cdaca93d1297d426360474` |
 | | autonome (`main.py`) | 0,050 | 5,961 % | 12,6 % | 85 | — | `8393d375f5277864dbe2e8ad386bae2b` |
 
-Le réglage expérimental `InsightWeightingPortfolioConstructionModel(lambda t: None)` divise les frais par 1,7. Les 743 ordres dépassent les 610 initialement attendus, notamment à cause des expirations. Le programme conserve le réglage quotidien. Sur les sept prédictions fixées d’avance, cinq ont tenu : la prédiction sur l’arrêt est fausse telle qu’écrite, et celle sur l’ablation est fausse sur le nombre d’ordres. Comme pour les demi-séances, ce n’est pas un verdict : la stratégie reste archivée.
+Le réglage expérimental `InsightWeightingPortfolioConstructionModel(lambda t: None)` divise les frais par 1,7. Les 743 ordres dépassent les 610 initialement attendus, notamment à cause des expirations. Le programme conserve le réglage quotidien. Sur les sept prédictions [fixées avant les backtests](https://github.com/jsboige/CoursIA/issues/20264#issuecomment-6215021287), cinq ont tenu : la prédiction sur l’arrêt est fausse telle qu’écrite, et celle sur l’ablation est fausse sur le nombre d’ordres. Comme pour les demi-séances, ce n’est pas un verdict : la stratégie reste archivée.
 
 </details>
 
