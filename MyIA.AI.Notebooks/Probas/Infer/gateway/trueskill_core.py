@@ -167,6 +167,9 @@ def _moments_bande(a: float, b: float) -> Tuple[float, float]:
 
 def V(t: float) -> float:
     """V(t) = phi(t) / Phi(t), fonction de troncature de Herbrich 2006."""
+    if t < 0.0:
+        # Phi(t) = phi(t) * sqrt(pi/2) * erfcx(-t/sqrt(2)).
+        return 1.0 / (_RACINE_PI_SUR_2 * _erfcx(-t / _RACINE_2))
     return _phi(t) / _Phi(t)
 
 
