@@ -155,6 +155,9 @@ ENTREES_APPLICATIVES: dict[str, str] = {
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/run_pipeline.py":
         "ligne de commande des huit phases que le carnet 04-13 presente : "
         "`python -m v4.run_pipeline --phase all` (README de 04-Applications)",
+    "MyIA.AI.Notebooks/GenAI/shared/helpers/colab_preflight.py":
+        "prevol autonome des parcours Colab, lance par le lecteur : "
+        "`python colab_preflight.py all` (README shared/helpers et docstring)",
 }
 
 #: Regle 6 : les GENERATEURS d'artefacts commites qu'un carnet REJOUE (#29128).
