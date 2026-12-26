@@ -6,7 +6,7 @@ Le geste de la série : rendre chaque identité **calculée dans une sortie** �
 
 ## Parcours principal
 
-Les n°02 et n°06 manquent dans les noms de fichiers alors que leurs carnets existent : [02-monstrous-moonshine-invariant-j.ipynb](02-monstrous-moonshine-invariant-j.ipynb) et [06-operateurs-de-hecke-natif.ipynb](06-operateurs-de-hecke-natif.ipynb) portent un nom court, sans le préfixe `LANGLANDS` de la série. Les jumeaux Rust des n°04 et n°08 sont au nom court aussi, mais leur numéro est également porté par un carnet `LANGLANDS-…`. Le recensement de ces écarts et les renommages qui les ferment sont suivis dans [#26707](https://github.com/jsboige/CoursIA/issues/26707).
+Les n° 02, 04 et 08 — et les jumeaux Rust des 04 et 08 — portent désormais le préfixe `LANGLANDS` de la série. Seul le n°06 garde un nom court : [06-operateurs-de-hecke-natif.ipynb](06-operateurs-de-hecke-natif.ipynb). Le recensement de ces écarts et les renommages qui les ferment sont suivis dans [#26707](https://github.com/jsboige/CoursIA/issues/26707).
 
 | # | Notebook | Source / écho | Ce qu'on y apprend | Outil |
 |---|----------|---------------|-------------------|-------|
