@@ -3,11 +3,16 @@
 # Écrite à la livraison par la lane myia-po-2028:CoursIA depuis les sorties commitées
 # des trois carnets. Référence Python, tolérance 0 partout.
 #
-# Rangs de cellules : Python 26 cellules, C# 28, Rust 34 (index bruts, markdown compris).
-# Le carnet Rust ajoute deux contrôles sans pendant Python, hors registre : la cellule 9
+# Rangs de cellules : Python 29 cellules, C# 31, Rust 34 (index bruts, markdown compris).
+# Le carnet Rust ajoute un contrôle sans pendant Python, hors registre : la cellule 9
 # (générateur `default_rng` réécrit en bibliothèque standard : 6 tirages et empreinte de
-# 100 000 tirages contre NumPy, avec la graine 43 en témoin négatif) et la cellule 23
-# (section 3.1, seuils à l'équilibre que le plus petit seuil laisse de côté).
+# 100 000 tirages contre NumPy, avec la graine 43 en témoin négatif).
+#
+# La section 3.1 (ce que le plus petit seuil laisse de côté) est portée par les trois
+# jumeaux depuis #34691 : Python cellule 20, C# cellule 22, Rust cellule 23. Ses mesures
+# sont les `s31_*` en fin de registre. Quand `g_sym` n'a plus de racine, Python affiche
+# `nan` et les deux autres `NaN` : cette colonne n'est pas mesurée, le nombre de racines
+# (0) l'est.
 #
 # Côté C#, le tirage (Random + Box-Muller, graine 2024) diffère de NumPy : les six
 # signaux sont déclarés absents, et l'organe vérifie que la valeur diffère bien.
@@ -602,12 +607,12 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 24
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
           absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
-          cell: 23
+          cell: 26
           pattern: '^\s*(\w+)\s*$'
           transform: text
         rust:
@@ -620,12 +625,12 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 25
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
           absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
-          cell: 24
+          cell: 27
           pattern: '^\s*(\w+)\s*$'
           transform: text
         rust:
@@ -638,15 +643,304 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 26
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
           absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
-          cell: 25
+          cell: 28
           pattern: '^\s*(\w+)\s*$'
           transform: text
         rust:
           cell: 31
           pattern: '^\s*(\w+)\s*$'
           transform: text
+    - id: s31_valeur_H_face_toujours_L
+      description: 'Section 3.1 (a) : valeur de H au signal 100 face à un adversaire qui ne joue jamais H'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_seconde_racine
+      description: 'Section 3.1 (b) : seconde racine k** de g_sym à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+    - id: s31_gsym_0
+      description: 'Section 3.1 (b) : g_sym(0) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_3
+      description: 'Section 3.1 (b) : g_sym(3) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_10
+      description: 'Section 3.1 (b) : g_sym(10) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_1000
+      description: 'Section 3.1 (b) : g_sym(1000) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_reponse_inf_n1
+      description: 'Section 3.1 (c) : seuil après 1 meilleure réponse, départ -inf'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_inf_n200
+      description: 'Section 3.1 (c) : seuil après 200 meilleures réponses, départ -inf'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_4_n200
+      description: 'Section 3.1 (c) : seuil après 200 meilleures réponses, départ 4.0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_5_n60
+      description: 'Section 3.1 (c) : seuil après 60 meilleures réponses, départ 5.0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_5_n200
+      description: 'Section 3.1 (c) : après 200 meilleures réponses, départ 5.0 (dépassement affiché)'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+        csharp:
+          cell: 22
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+        rust:
+          cell: 23
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+    - id: s31_racines_nb_0_30
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.30'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_0_34
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.34'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_min_0_34
+      description: 'Section 3.1 (d) : plus petit seuil k* à sigma = 0.34'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: s31_racines_nb_0_35
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.35'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_0_50
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.50'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_1_00
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 1.00'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int
