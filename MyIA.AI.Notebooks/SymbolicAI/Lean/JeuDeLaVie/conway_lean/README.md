@@ -20,7 +20,7 @@ Pour les lecteurs du Jeu de la Vie, le parcours va de cette expérience à la [q
 |---|---|---|
 | [Jeu de la Vie](../README.md) | Prévoir où sera le planeur, puis contrôler la position que rend un moteur rapide. | [Motifs et calcul](https://github.com/jsboige/CoursIA/issues/1647) et [correction de Hashlife](https://github.com/jsboige/CoursIA/issues/2162) |
 | Portrait de Conway en [Python](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) ou en [C#](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | Retrouver un jour de la semaine, décrire les chiffres d’un entier ou programmer avec des fractions. | [Algorithmes](https://github.com/jsboige/CoursIA/issues/1151) et [guide des modules](#modules) |
-| [Kochen–Specker](../../Lean-13-Kochen-Specker.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../Lean-13d-CHSH-Indeterminisme-Lean.ipynb) |
+| [Kochen–Specker](../../Lean-13-Kochen-Specker-Lean-Python.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../Lean-13d-CHSH-Indeterminisme-Lean.ipynb) |
 
 ## Parcours principal — De la découverte à l’expérimentation
 

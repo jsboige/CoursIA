@@ -419,7 +419,7 @@ def uncovered_notebooks() -> list[str]:
     les ecarte par construction, la garde est auto-resorbante, et le seul geste
     possible -- retirer le `---` du carnet -- est un choix de contenu, pas de
     perimetre. Les rapporter ici fait rougir la garde en permanence sur un etat
-    legitime (mesure 2026-10-10 : ``Lean-12-Sensitivity-Theorem.ipynb``, seul
+    legitime (mesure 2026-10-10 : ``Lean-12-Sensitivity-Theorem-Lean-Python.ipynb``, seul
     ecarte du sous-arbre SymbolicAI/Lean, et la cause du rouge de la jambe
     `Smoke test` de `quarto-render-list-freshness.yml`). Ils sont rendus a part
     par ``hr_blocked_notebooks()``, a titre informatif.
