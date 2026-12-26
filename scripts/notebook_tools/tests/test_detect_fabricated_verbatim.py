@@ -401,7 +401,7 @@ def test_le_temoin_infer_02_ne_conserve_que_le_vrai_ecart():
     carnet qui a ete alignee sur la sortie, pas l'organe qui a ete assoupli.
     """
     path = (Path(__file__).resolve().parents[3]
-            / "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb")
+            / "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb")
     if not path.exists():
         pytest.skip("carnet absent du checkout")
     result = _scan_notebook(path)

@@ -1,8 +1,8 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,cc50bb51,markdown,fr,54b4a62514112416,"# DecInfer-01-Utility-Foundations-CSharp : Axiomes et Fondements
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,cc50bb51,markdown,fr,ddb9bb0fe252b1a2,"# DecInfer-01-Utility-Foundations-CSharp : Axiomes et Fondements
 **Serie** : Programmation Probabiliste avec Infer.NET (1/10)  
 **Duree estimee** : 50 minutes  
-**Prerequis** : série Infer de [Infer-01-Setup](../../Infer/Infer-01-Setup.ipynb) à [Infer-07-TrueSkill](../../Infer/Infer-07-TrueSkill.ipynb) (modèles probabilistes de base)
+**Prerequis** : série Infer de [Infer-01-Setup-CSharp](../../Infer/Infer-01-Setup-CSharp.ipynb) à [Infer-07-TrueSkill-CSharp](../../Infer/Infer-07-TrueSkill-CSharp.ipynb) (modèles probabilistes de base)
 
 ***
 
@@ -19,9 +19,9 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations
 
 | Précédent | Suivant | Compagnon Lean |
 |-----------|--------|----------------|
-| [Infer-02b-Debugging-Bonnes-Pratiques](../../Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb) | [DecInfer-02-Utility-Money-CSharp](DecInfer-02-Utility-Money-CSharp.ipynb) | [01b — théorème de représentation](DecInfer-01b-ExpectedUtility-Lean.ipynb) · [01c — cohérence d'un parieur](DecInfer-01c-Coherence-Lean.ipynb) |
+| [Infer-02b-Debugging-Bonnes-Pratiques-CSharp](../../Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) | [DecInfer-02-Utility-Money-CSharp](DecInfer-02-Utility-Money-CSharp.ipynb) | [01b — théorème de représentation](DecInfer-01b-ExpectedUtility-Lean.ipynb) · [01c — cohérence d'un parieur](DecInfer-01c-Coherence-Lean.ipynb) |
 
-***",,,,,,,,54b4a62514112416,,,,,,,,,,,,,,,
+***",,,,,,,,ddb9bb0fe252b1a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,e6af883c,markdown,fr,56e0e34fd16c491e,"## 1. Introduction : Pourquoi l'Utilite ?
 
 ### Le problème de la decision sous incertitude
@@ -3858,10 +3858,10 @@ Dans [DecInfer-04-Decision-Networks-CSharp](DecInfer-04-Decision-Networks-CSharp
 - Keeney & Raiffa (1976) : Decisions with Multiple Objectives
 - Edwards & Barron (1994) : SMARTS and SMARTER
 - Russell & Norvig : AI, Chapter 16.4",,,,,,,,a1d42288dc12ee35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,eed22678,markdown,fr,34a879fa9771228c,"# DecInfer-04-Decision-Networks-CSharp : Réseaux de Decision
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,eed22678,markdown,fr,5e0dda8a441cdc18,"# DecInfer-04-Decision-Networks-CSharp : Réseaux de Decision
 **Série** : Programmation Probabiliste avec Infer.NET (5/10)  
 **Durée estimee** : 55 minutes  
-**Prérequis** : [Infer-03 — Factor Graphs](../../Infer/Infer-03-Factor-Graphs.ipynb), [DecInfer-01 — Axiomes et fondements](DecInfer-01-Utility-Foundations-CSharp.ipynb), [DecInfer-02 — Utilité de l'argent et aversion au risque](DecInfer-02-Utility-Money-CSharp.ipynb), [DecInfer-03 — Utilité multi-attributs](DecInfer-03-Multi-Attribute-CSharp.ipynb)
+**Prérequis** : [Infer-03 — Factor Graphs](../../Infer/Infer-03-Factor-Graphs-CSharp.ipynb), [DecInfer-01 — Axiomes et fondements](DecInfer-01-Utility-Foundations-CSharp.ipynb), [DecInfer-02 — Utilité de l'argent et aversion au risque](DecInfer-02-Utility-Money-CSharp.ipynb), [DecInfer-03 — Utilité multi-attributs](DecInfer-03-Multi-Attribute-CSharp.ipynb)
 
 ***
 
@@ -3882,7 +3882,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-C
 
 **Variante jumelle** : [DecPyMC-04-Decision-Networks-Python](../DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux exposent la même mécanique (diagrammes d'influence, arcs informationnels, backward induction, politique optimale, test de marché, décisions séquentielles, application MAUT) ; celui-ci visualise les factor graphs du réseau de diagnostic et du modèle MAUT et traite les décisions séquentielles par une approche pratique Infer.NET ; le jumeau Python visualise le DAG, traite le cas du test imparfait par une prévalence hiérarchique et quantifie l'incertitude du MAUT par simulation Monte Carlo.
 
-***",,,,,,,,34a879fa9771228c,,,,,,,,,,,,,,,
+***",,,,,,,,5e0dda8a441cdc18,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,d96a453b,markdown,fr,28dd45b6246a6aad,"## 1. Des Réseaux Bayesiens aux Réseaux de Decision
 
 **Rappel : Réseaux Bayesiens**
@@ -7430,7 +7430,7 @@ Le seuil est environ **P(Recession) = 38%**.
 3. **Robustesse** : Si votre estimation de P(Recession) est incertaine (ex: ""entre 20% et 40%""), la decision est **fragile** car elle depend crucialement de cette valeur.
 
 > **Bonne pratique** : Toujours effectuer une analyse de sensibilite avant de prendre une decision importante. Elle revele les paramètres critiques et les zones de fragilite.",,,,,,,,cc904e4fd023f4f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,9c0733f8,markdown,fr,a1c6ca0ab5023aed,"## 8. Système Expert Bayesien Multi-Sources avec Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,9c0733f8,markdown,fr,63ea492c42fdc878,"## 8. Système Expert Bayesien Multi-Sources avec Infer.NET
 
 ### Motivation
 
@@ -7446,16 +7446,16 @@ Ce modèle combine des patterns vus dans les notebooks précédents :
 
 | Pattern | Source | Application ici |
 |---------|--------|-----------------|
-| **Honest/Biased Worker** | [Infer-12-Crowdsourcing](../../Infer/Infer-12-Crowdsourcing.ipynb) | Modéliser la fiabilite de chaque source |
-| **Matrices de confusion** | [Infer-12-Crowdsourcing](../../Infer/Infer-12-Crowdsourcing.ipynb) | L'utilisateur peut confondre les symptomes |
-| **Precisions apprises** | [Infer-12-Crowdsourcing](../../Infer/Infer-12-Crowdsourcing.ipynb) | Inferer la fiabilite des logs |
+| **Honest/Biased Worker** | [Infer-12-Crowdsourcing-CSharp](../../Infer/Infer-12-Crowdsourcing-CSharp.ipynb) | Modéliser la fiabilite de chaque source |
+| **Matrices de confusion** | [Infer-12-Crowdsourcing-CSharp](../../Infer/Infer-12-Crowdsourcing-CSharp.ipynb) | L'utilisateur peut confondre les symptomes |
+| **Precisions apprises** | [Infer-12-Crowdsourcing-CSharp](../../Infer/Infer-12-Crowdsourcing-CSharp.ipynb) | Inferer la fiabilite des logs |
 
 ### Scénario
 
 Un ordinateur presente des problèmes. Trois sources d'information :
 1. **Logs système** : Scores de probabilité par type de panne
 2. **Avis utilisateur** : ""Je pense que c'est le disque"" (peut se tromper)
-3. **Capteur RAM** : Alerte true/false (très fiable pour la RAM)",,,,,,,,a1c6ca0ab5023aed,,,,,,,,,,,,,,,
+3. **Capteur RAM** : Alerte true/false (très fiable pour la RAM)",,,,,,,,63ea492c42fdc878,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,7c19bbe3,markdown,fr,6546207872db3d23,"### Implementation avec Infer.NET
 
 Le code suivant implemente un système expert bayesien complet avec Infer.NET, combinant trois sources d'information avec des fiabilites différentes :
@@ -10021,11 +10021,11 @@ Felicitations ! Vous avez termine les notebooks sur la Decision Theory.
 - Ng, Harada, Russell (1999) : Policy Invariance Under Reward Transformations
 - Kaelbling, Littman, Cassandra (1998) : Planning and Acting in Partially Observable Stochastic Domains
 - Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,3e99004fdaa5537b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,23bab8459723e973,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,542f04d23ea6629a,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/11)
 **Durée estimee** : 60 minutes
-**Prérequis** : [Infer-06-Skills-IRT](../../Infer/Infer-06-Skills-IRT.ipynb) (posterior Beta), [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) (bandits, epsilon-greedy, UCB1)
+**Prérequis** : [Infer-06-Skills-IRT-CSharp](../../Infer/Infer-06-Skills-IRT-CSharp.ipynb) (posterior Beta), [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) (bandits, epsilon-greedy, UCB1)
 
 ***
 
@@ -10044,7 +10044,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
 
 > **Pont inter-series** : le traitement des bandits en [DecInfer-07](DecInfer-07-Sequential.ipynb) section 8 implemente epsilon-greedy, UCB1 et un exercice de Thompson **manuel** (comptage des succès/échecs, formule conjuguee codee a la main). Ce notebook en est le versant **moteur** : Infer.NET calcule le posterior Beta de chaque bras par inference variationnelle, et Thompson echantillonne depuis ce posterior.
-> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,23bab8459723e973,,,,,,,,,,,,,,,
+> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference-CSharp](../../Infer/Infer-05-Causal-Inference-CSharp.ipynb).",,,,,,,,542f04d23ea6629a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-e1a1df7a,markdown,fr,ad23d47ce59090f0,"## 1. Exploration vs exploitation — pourquoi Thompson ?
 
 Un **bandit multi-bras** (Robbins, 1952) : K bras, chacun d'une récompense Bernoulli de moyenne inconnue theta_k. A chaque pas de temps on choisit un bras, on percoit une récompense 0/1, et on cherche a **maximiser la récompense cumulee**. Le dilemme :
@@ -10524,7 +10524,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 // Etape 2 : lancer Thompson avec prior Beta(50,50) (informatif)
 // Etape 3 : comparer les regrets et interpreter (quand un prior informatif aide/nuit)
 Console.WriteLine(""Exercice 3 a completer : impact du prior informatif Beta(50,50) sur Thompson."");",,,,,,,,144e3540b0c2bff3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-4b9a1107,markdown,fr,20977e11ea80ca77,"## 10. Synthese
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-4b9a1107,markdown,fr,bede73b9b4368662,"## 10. Synthese
 
 | Politique | Exploration | Calcul du posterior | Origine |
 |-----------|-------------|---------------------|---------|
@@ -10546,7 +10546,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 
 ***
 
-[<- DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Infer-05-Causal-Inference ->](../../Infer/Infer-05-Causal-Inference.ipynb) | [Retour a la série](README.md)",,,,,,,,20977e11ea80ca77,,,,,,,,,,,,,,,
+[<- DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Infer-05-Causal-Inference ->](../../Infer/Infer-05-Causal-Inference-CSharp.ipynb) | [Retour a la série](README.md)",,,,,,,,bede73b9b4368662,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,cf3316a3,markdown,fr,100b085201120caf,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
@@ -14977,7 +14977,7 @@ if (diagnostic is { } constat)
 }
 else
     Console.WriteLine(""À compléter : segment et seuil sur la grille."");",,,,,,,,ecf510594f74e45c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb,cb4d4b81062d,markdown,fr,f0641896217c6b06,"## À retenir
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb,cb4d4b81062d,markdown,fr,9e23d5ef5c983a19,"## À retenir
 
 - Les références séparée et commune tirent des conséquences opposées de l’hétérogénéité.
 - La mise en commun partielle estime la force du collectif à partir des données.
@@ -15004,8 +15004,8 @@ Une grande hétérogénéité signifie qu’une prime commune gomme des différe
 ## Pour aller plus loin
 
 - [Crédibilité de Bühlmann–Straub](Actuariat-03-Actuarial-Credibility-Python.ipynb).
-- [Modèles hiérarchiques en Infer.NET](../../../Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb) et [en PyMC](../../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb).
-- [Diagnostic des divergences NUTS](https://www.pymc.io/projects/examples/en/latest/diagnostics_and_criticism/Diagnosing_biased_Inference_with_Divergences.html).",,,,,,,,f0641896217c6b06,,,,,,,,,,,,,,,
+- [Modèles hiérarchiques en Infer.NET](../../../Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) et [en PyMC](../../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb).
+- [Diagnostic des divergences NUTS](https://www.pymc.io/projects/examples/en/latest/diagnostics_and_criticism/Diagnosing_biased_Inference_with_Divergences.html).",,,,,,,,9e23d5ef5c983a19,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb,a5205cfa,markdown,fr,880f76778559cd94,"# Actuariat-02 — Fréquence × sévérité hiérarchique : le partial pooling qui rétablit la vérité
 
 [Version C#](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb)
@@ -22400,10 +22400,10 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Pytho
 **Retour au sommaire** : [Index Probas](../../README.md)
 
 **Navigation** : [<< DecPyMC-02](DecPyMC-02-Utility-Money-Python.ipynb) | [DecPyMC-04 >>](DecPyMC-04-Decision-Networks-Python.ipynb)",,,,,,,,e427a62bb0a705cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,4d1dbaac,markdown,fr,17b8dd30ec8c4023,"# DecPyMC-04-Decision-Networks-Python : Réseaux de Decision
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,4d1dbaac,markdown,fr,583d56cad752da4c,"# DecPyMC-04-Decision-Networks-Python : Réseaux de Decision
 **Série** : Programmation Probabiliste avec PyMC (4/7)  
 **Durée estimee** : 55 minutes  
-**Prérequis** : [PyMC-03 — Graphes de facteurs](../../PyMC/PyMC-03-Factor-Graphs-Python.ipynb) (graphes probabilistes), [DecPyMC-01 — Fondements de l'utilité](DecPyMC-01-Utility-Foundations-Python.ipynb), [DecPyMC-02 — Utilité de l'argent et aversion au risque](DecPyMC-02-Utility-Money-Python.ipynb) et [DecPyMC-03 — Utilité multi-attributs](DecPyMC-03-Multi-Attribute-Python.ipynb)
+**Prérequis** : [PyMC-03 — Graphes de facteurs](../../PyMC/PyMC-03-Factor-Graphs.ipynb) (graphes probabilistes), [DecPyMC-01 — Fondements de l'utilité](DecPyMC-01-Utility-Foundations-Python.ipynb), [DecPyMC-02 — Utilité de l'argent et aversion au risque](DecPyMC-02-Utility-Money-Python.ipynb) et [DecPyMC-03 — Utilité multi-attributs](DecPyMC-03-Multi-Attribute-Python.ipynb)
 
 ***
 
@@ -22424,7 +22424,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Pyt
 
 **Variante jumelle** : [DecInfer-04-Decision-Networks-CSharp](../DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) — correspondance : équivalence vérifiée · noyau : `python3` (PyMC) · différence utile : les deux jumeaux exposent la même mécanique (diagrammes d'influence, arcs informationnels, backward induction, politique optimale, test de marché, décisions séquentielles, application MAUT) ; celui-ci visualise le DAG, traite le cas du test imparfait par une prévalence hiérarchique et quantifie l'incertitude du MAUT par simulation Monte Carlo ; le jumeau C# visualise les factor graphs du réseau de diagnostic et du modèle MAUT et traite les décisions séquentielles par une approche pratique Infer.NET.
 
-***",,,,,,,,17b8dd30ec8c4023,,,,,,,,,,,,,,,
+***",,,,,,,,583d56cad752da4c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,d7c821db,markdown,fr,28dd45b6246a6aad,"## 1. Des Réseaux Bayesiens aux Réseaux de Decision
 
 **Rappel : Réseaux Bayesiens**

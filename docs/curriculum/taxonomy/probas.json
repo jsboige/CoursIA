@@ -9,13 +9,13 @@
     "exercise"
   ],
   "notebooks": [
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
-    "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb",
@@ -65,7 +65,7 @@
       "decimal_path": "1.1.1",
       "depth": 2,
       "label_fr": "Mise en place et premier modèle",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -73,7 +73,7 @@
       "decimal_path": "1.1.2",
       "depth": 2,
       "label_fr": "Premiers modèles et apprentissage en ligne",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -81,7 +81,7 @@
       "decimal_path": "1.1.3",
       "depth": 2,
       "label_fr": "Distributions gaussiennes et mélanges",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -89,7 +89,7 @@
       "decimal_path": "1.1.4",
       "depth": 2,
       "label_fr": "Graphes de facteurs et inférence discrète",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -97,7 +97,7 @@
       "decimal_path": "1.1.5",
       "depth": 2,
       "label_fr": "Réseaux bayésiens",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -105,7 +105,7 @@
       "decimal_path": "1.1.6",
       "depth": 2,
       "label_fr": "Inférence causale et do-calculus",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -113,7 +113,7 @@
       "decimal_path": "1.1.7",
       "depth": 2,
       "label_fr": "Débogage et bonnes pratiques",
-      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb"
     },
     {
       "level": "subseries",
@@ -379,11 +379,11 @@
       "definition_en": "A paradigm in which a generative probabilistic model is declared in code and the engine performs the Bayesian inference (computing posteriors from the observations).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "42dba707"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "7d81c7cb"
         },
         {
@@ -404,7 +404,7 @@
       "definition_en": "Building-block distributions of a probabilistic model: Bernoulli and discrete for categorical variables, Gaussian and Gamma for reals, Beta and Dirichlet for probabilities.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "3b0d2370"
         }
       ],
@@ -423,11 +423,11 @@
       "definition_en": "Updating a prior distribution into a posterior distribution via Bayes' theorem as observations accumulate.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "24e5f668"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "kp3m20jmh8"
         },
         {
@@ -450,15 +450,15 @@
       "definition_en": "Distribution of the latent variables after conditioning on the observed evidence; the output of inference.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "ea58dca2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "b2b44f27"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "d9afb302"
         },
         {
@@ -497,11 +497,11 @@
       "definition_en": "A (prior, likelihood) pair for which the posterior stays in the same family, making inference exact and closed-form.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "dfe88a85"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "c23c8e87"
         },
         {
@@ -532,11 +532,11 @@
       "definition_en": "Formula that inverts a conditioning: the probability of a hypothesis given an observation is proportional to the likelihood of the observation under that hypothesis times the prior probability of the hypothesis.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "49bb3283"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "ed7b4853"
         },
         {
@@ -569,11 +569,11 @@
       "definition_en": "The two ingredients of a Bayesian model: the prior encodes the belief before the data, the likelihood states how the data are generated given the parameters; their normalised product is the posterior.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "kp3m20jmh8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "gmwk6d9jwa8"
         },
         {
@@ -600,11 +600,11 @@
       "definition_en": "Ratio of the probabilities of the same observation under two hypotheses; it measures the strength of a piece of evidence and multiplies the prior odds to give the posterior odds.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "135cee1f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "sb08nqbu2xo"
         }
       ],
@@ -623,15 +623,15 @@
       "definition_en": "Distribution of a future observation obtained by averaging the likelihood over the posterior of the parameters; it combines parameter uncertainty and observation noise.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "c3c11afa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "05fd9ec1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "4lc7vfku415"
         },
         {
@@ -674,19 +674,19 @@
       "definition_en": "Bayesian updating in successive batches, where the posterior of one step serves as the prior of the next, without reprocessing the data already seen.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "bc00dab2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "d3ccacb3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "c0711e49"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "torgwp4e0jr"
         },
         {
@@ -714,11 +714,11 @@
       "definition_en": "Distinction between uncertainty about the parameters, which data reduce, and the intrinsic variability of the observations, which remains; the predictive variance adds the two.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "05fd9ec1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "kh0nkt1drvg"
         },
         {
@@ -741,11 +741,11 @@
       "definition_en": "Study of how the posterior moves when the prior changes: its influence is strong with few data and fades as data accumulate.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "a75ff186"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "296b6925"
         },
         {
@@ -773,11 +773,11 @@
       "definition_en": "Set of values to which the prior gives non-zero probability; an observation incompatible with this support makes the model inconsistent and makes inference fail.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "a9dc8cd5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "bf173d0e"
         },
         {
@@ -804,11 +804,11 @@
       "definition_en": "For a Gaussian mean with known noise, the posterior precision (inverse variance) is the sum of the prior and data precisions, and the posterior mean is their precision-weighted average.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "enrich13410-infer1b-c12"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "9e8de416"
         },
         {
@@ -831,7 +831,7 @@
       "definition_en": "Gaussian distribution whose values are constrained to an interval, used when the modelled quantity cannot leave certain bounds (a positive duration, for instance).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "ftpakk1jco9"
         },
         {
@@ -858,15 +858,15 @@
       "definition_en": "Model whose posterior has no closed form because the prior and the likelihood are not matched; inference then relies on a deterministic approximation or on sampling.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "ca7e384e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "657f75a5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "a8595e01"
         },
         {
@@ -901,11 +901,11 @@
       "definition_en": "Belief-revision puzzle: after an informed host opens a losing door, switching doors raises the probability of winning from one third to two thirds.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "fc9fc7cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "274f88c9"
         },
         {
@@ -936,7 +936,7 @@
       "definition_en": "A probabilistic-programming library (now in ML.NET) that compiles the declared model and runs an inference algorithm over its variables.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "01b459aa"
         }
       ],
@@ -955,11 +955,11 @@
       "definition_en": "`Variable<T>` objects representing random quantities (Bernoulli, Gaussian, ...) that carry their priors in the declared model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "ebf38ca6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "hifwis3sou8"
         }
       ],
@@ -978,19 +978,19 @@
       "definition_en": "Variational approximation inference that exchanges messages between factors to estimate posteriors; the notebooks select it for mixture models with a discrete latent variable.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "3f8eca81390f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "f4c63c04e1bb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "dc2083be"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "b3cf74e4"
         }
       ],
@@ -1010,27 +1010,27 @@
       "definition_en": "Approximate inference that fits local distributions to approximate the exact posterior, in contrast to VMP's variational character; it is Infer.NET's default algorithm.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "3f8eca81390f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "sh6ls6w113e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "enrich13410-infer1b-c21"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "f4c63c04e1bb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "gablmpih1mj"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "dc2083be"
         }
       ],
@@ -1049,11 +1049,11 @@
       "definition_en": "The engine translates the declared model into specialised inference code; compiling once and then changing only the observed values avoids paying for compilation on every query.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "enrich13410-infer1b-c21"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "enrich13410-infer1b-c40"
         },
         {
@@ -1080,19 +1080,19 @@
       "definition_en": "`Variable.If`, `Variable.IfNot`, `Variable.Case` and `Variable.Switch` blocks (or `pm.math.switch` in PyMC) that make part of the model depend on the value of a still-unknown random variable.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "9dca03c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "umwfz1ze02"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "a6107f94"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "388daa33"
         },
         {
@@ -1115,7 +1115,7 @@
       "definition_en": "`Range` and `VariableArray` objects that declare a whole family of indexed variables (one per observation) at once instead of writing them one by one.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "0ad3q33z94xb"
         }
       ],
@@ -1134,11 +1134,11 @@
       "definition_en": "Criteria for choosing between expectation propagation, variational message passing and sampling, depending on model structure (conjugacy, discrete variables, mixtures) and on the quality of uncertainty required.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "3f8eca81390f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "1f0748dd"
         },
         {
@@ -1166,19 +1166,19 @@
       "definition_en": "Tracking the posterior against the number of iterations to check that it settles; an oscillation or a divergence signals a model ill-suited to the algorithm.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "02f6f2fa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "6beeaa71"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "a8595e01"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "b8595c02"
         }
       ],
@@ -1197,15 +1197,15 @@
       "definition_en": "Diagnostic routine for a model that fails or returns a suspicious result: check prior supports, read the factor graph, simplify the model, compare algorithms and inspect the diagnostics.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "88j4a6u22li"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "b6eceb8b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "26679033"
         },
         {
@@ -1228,7 +1228,7 @@
       "definition_en": "Family of graphs that make a model's probabilistic dependency structure explicit, to guide and teach inference.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "b6d11f9e"
         }
       ],
@@ -1247,27 +1247,27 @@
       "definition_en": "Bipartite graph of variables and factor (function) nodes over which message-passing inference runs; the canonical form used by Infer.NET.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "b6d11f9e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "e2bd5870"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
           "cell_id": "blaktc15im5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "wp3x84ecmwm"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
           "cell_id": "z0rfo6ik1qh"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "8bb873fa"
         },
         {
@@ -1294,11 +1294,11 @@
       "definition_en": "Directed graph of conditional probability tables encoding the domain's conditional independencies; see AIMA 4e ch. 17 (3e ch. 14).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "10ad9e61"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "34a6aa88"
         },
         {
@@ -1322,11 +1322,11 @@
       "definition_en": "Structural graph criterion deciding conditional independence between variables; see AIMA 4e ch. 17.3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "615d8be4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "29bc2eb0"
         },
         {
@@ -1353,11 +1353,11 @@
       "definition_en": "Two causes of a shared effect becoming statistically dependent once the effect is observed; see AIMA 4e ch. 17.3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "df755952"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "66769df0"
         },
         {
@@ -1392,7 +1392,7 @@
       "definition_en": "Table giving, for each combination of values of a node's parents, the distribution of that node; the product of all node tables defines the joint distribution of the network.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "34a6aa88"
         },
         {
@@ -1419,11 +1419,11 @@
       "definition_en": "Computing the distribution of a network variable, without evidence (prior marginal) or after fixing the value of other variables (conditional query).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "c9a38dab"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "f5e89e66"
         },
         {
@@ -1451,11 +1451,11 @@
       "definition_en": "Bayesian network that encodes domain knowledge (causes, symptoms, reliability of the evidence) and returns a probabilistic diagnosis from the available observations.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "1ae3dbf2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "7cb8cbb6"
         },
         {
@@ -1522,7 +1522,7 @@
       "definition_en": "Pearl's framework for reasoning in terms of interventions and counterfactuals rather than bare association; see AIMA 4e ch. 18 and 20 (Pearl).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "1a5627132eb9"
         },
         {
@@ -1546,7 +1546,7 @@
       "definition_en": "System of structural equations (a function per variable plus exogenous noise) grounding the causal reading of a graph.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "d0f03c183fca"
         },
         {
@@ -1573,7 +1573,7 @@
       "definition_en": "Three levels of question: observation, intervention (do), and counterfactual; see AIMA 4e ch. 20.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "1a5627132eb9"
         },
         {
@@ -1597,7 +1597,7 @@
       "definition_en": "Set of manipulation rules on do() intervention expressions that rewrite them as observable ones; Pearl's rules.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "cb4121b7afaf"
         },
         {
@@ -1621,11 +1621,11 @@
       "definition_en": "Identification criterion and (sum-over-a-Z-set) formula that estimates the causal effect by cutting the confounding paths.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "7e0f43fc28d2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "63bf5b6e6dda"
         },
         {
@@ -1653,11 +1653,11 @@
       "definition_en": "Identification criterion and formula that routes through an observable mediator when an unobserved confounder is present.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "f6d17c278a8e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "fab734cd4991"
         },
         {
@@ -1685,11 +1685,11 @@
       "definition_en": "Reversal of an observed association once a common confounder is conditioned on; illustration of correlation's failure as causation.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "9c5d859cf65e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "424580f7d8cd"
         },
         {
@@ -1716,15 +1716,15 @@
       "definition_en": "Decomposition of a total effect into a direct path and an indirect path through a mediator, plus Pearl 2001's natural effects (NDE/NIE).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "bab7e62f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "infer22-mediation-intro"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "infer22-mediation-code"
         },
         {
@@ -1752,19 +1752,19 @@
       "definition_en": "Setting a variable from outside cuts the arrows pointing into it: the resulting distribution, written P(Y | do(X)), generally differs from the conditional distribution P(Y | X) obtained by mere observation.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "3cf84c09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "d61c08d9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "8cbc0fda8120"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "965894bd88ad"
         },
         {
@@ -1800,11 +1800,11 @@
       "definition_en": "Third rung of the causal ladder: for an observed case, one first infers its latent factors (abduction), then modifies the model (action), then recomputes the outcome (prediction).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "b3037c01b965"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb",
           "cell_id": "7300698aebb9"
         },
         {
@@ -1832,11 +1832,11 @@
       "definition_en": "Generative model of weighted Gaussian components, robust to extraordinary events, inferred with Infer.NET or PyMC.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "iitn9jcy63"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "a2bd7ba0"
         },
         {
@@ -1864,7 +1864,7 @@
       "definition_en": "Unobserved discrete variable indicating which component each observation comes from; inference estimates both these assignments and the component parameters.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "umwfz1ze02"
         },
         {
@@ -1891,15 +1891,15 @@
       "definition_en": "Symmetry of a mixture: permuting the component labels leaves the likelihood unchanged, so inference may merge the components or return them in an arbitrary order; asymmetric priors break the symmetry.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
           "cell_id": "4e9a4543"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "b7352fbf"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "6e92fe00"
         }
       ],
@@ -2343,7 +2343,7 @@
           "cell_id": "a3e17fc4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
           "cell_id": "b3cf74e4"
         },
         {
@@ -2433,11 +2433,11 @@
       "definition_en": "Multi-level models in which the parameters of each group are drawn from a population distribution whose hyperparameters are themselves inferred.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "ed705418"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "ykn7nybgejj"
         },
         {
@@ -2586,11 +2586,11 @@
       "definition_en": "Choosing between candidate models according to the probability each one gives to the observed data once its parameters are integrated out.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "70b1d013"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "4c623710"
         }
       ],
@@ -2609,19 +2609,19 @@
       "definition_en": "Probability of the data under a model with all parameters integrated out (marginal likelihood); Infer.NET obtains it by placing the model inside a block conditioned on a Boolean evidence variable.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "9dca03c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "b6e7a18b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "6063b4c0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "17c45ea3"
         }
       ],
@@ -2640,15 +2640,15 @@
       "definition_en": "Ratio of the evidences of two models; it measures by how much the data shift the odds in favour of one over the other.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "cell_id": "enrich13410-infer1b-c66"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "4c623710"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
           "cell_id": "upj76rdkq"
         }
       ],

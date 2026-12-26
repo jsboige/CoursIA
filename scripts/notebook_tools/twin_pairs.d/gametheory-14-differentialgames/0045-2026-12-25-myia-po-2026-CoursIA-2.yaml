@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA-2
+python_sha: b0671a65e5dedeaf8498e3d9af9d192b9142ac06
+csharp_sha: ad113be7c86164e1cb823a29790acb5345d16a3c
+content_python_sha: 72ad029636894f39c36d5563cb6df07f42643b10274f41a67d89c133dc9a9345
+content_csharp_sha: 981b427839dbd65d9a9f548d1be71193e1f326d807f7c57755ede96b596f8ef8
+rust_sha: 168f1c8de4732ab8ba04dc43939924c8b924ecef
+content_rust_sha: fa14ea65ca22555113f4336ebfaa8b1adedfc9a4a32b2ff6ab99ded0e49c3007
+reason: Une seule ligne de referent/re-ecrite par le balayage de renommage canonique
+  (-CSharp) de la PR ; cote Python inchange
+audit_kind: manual

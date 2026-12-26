@@ -113,7 +113,7 @@ DEFAULT_SURFACES = (
 SIDE_KEYS = ("python", "csharp", "rust")
 
 # En-tete canonique d'une variante, dans une cellule markdown de carnet :
-#   **Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Setup.ipynb)
+#   **Variante jumelle** : [<label>](../<Serie>/<Nom>-<Langue>.ipynb)
 #   — correspondance : équivalence verifiee · noyau : `python3` (PyMC)
 HEADER_RE = re.compile(
     r"^\*\*Variante jumelle\*\*\s*:\s*\[(?P<label>[^\]]+)\]\((?P<path>[^)]+)\)"
@@ -352,7 +352,7 @@ def notebook_kernel(notebook: Path) -> str | None:
 def notion_key(path: str, dirs: tuple) -> str | None:
     """Cle de notion = nom du fichier sans le prefixe de famille.
 
-    `Infer-01-Setup.ipynb` et `PyMC-01-Setup-Python.ipynb` partagent la cle
+    `Infer-01-Setup-CSharp.ipynb` et `PyMC-01-Setup-Python.ipynb` partagent la cle
     `01-Setup` ; `DecInfer-01-Utility-Foundations-CSharp` et
     `DecPyMC-01-Utility-Foundations-Python` partagent `01-Utility-Foundations`.
 
