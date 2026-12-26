@@ -65,19 +65,32 @@ par son **tell**, puis appliquer le remède qui lui correspond.
 |---|------|----------------------|--------|
 | 1 | **CI par PR** — le check `Scripts Tests (CPU)` de la PR elle-même | la tête n'a pas encore été jugée par un lot | **voie de base** |
 | 2 | **Lot natif** — `scripts/ci/lot_reel.py` sur le runner réservé, statut `Lot (tests mutualisés)` | plusieurs PRs s'accumulent : un seul passage de la suite lourde pour toutes | **VOIE PRINCIPALE** |
-| 3 | **Lot local** — exécution hors du runner réservé (conteneur `lotlocal-*`) | **repli** : runner réservé indisponible ou saturé | **REPLI — jamais en première intention** |
+| 3 | **Lot local** — exécution hors du runner réservé (conteneur `lotlocal-*`) | qualification avant réservation du runner, runner réservé indisponible ou saturé, ou diagnostic d'un lot natif rouge | **REPLI — jamais en première intention** |
 
-**Règle (mandat du coordinateur, 26/12).** La voie 3 est un **repli**, pas une
-voie de travail : elle ne se décide pas « pour aller plus vite » ni « parce que
-la CI est rouge ». Elle ne s'engage **qu'après une porte VERTE** — un statut de
-lot credible, c'est-à-dire un statut `Lot (tests mutualisés)` posé par le
-coordinateur sur la tête exacte, avec la composition nommée (cf § « Le statut
-`Lot (tests mutualisés)` »). Un lot local joué sans cette porte produit un
-verdict **non crédible** : il n'est ni le statut du lot, ni la CI de la PR.
+**Règle (mandat du coordinateur, 26/12).** Le lot natif reste la voie
+principale. Le lot local est un **repli d'exécution** ; son admission et son
+résultat sont deux contrôles distincts :
 
-Le lot local garde un rôle réel : il sert à **qualifier** un lot (mesurer les
-trois tests sensibles sur l'arbre du lot avant d'engager le runner réservé) et à
-**déboguer** un lot natif rouge. Il ne remplace pas la voie 2.
+- **Admission mémoire avant lancement** : mesurer la mémoire disponible de la
+  machine qui exécutera le lot. Le lancement local n'est permis que si ce
+  contrôle est **VERT**, avec l'engagement de lancement écrit avant le geste.
+  Un statut GitHub vert ne mesure pas cette capacité.
+- **Résultat des tests** : le statut `Lot (tests mutualisés)` décrit un lot natif
+  réellement exécuté par `scripts/ci/lot_reel.py` sur une tête et une composition
+  précises (cf § « Le statut `Lot (tests mutualisés)` »). Il n'est ni une mesure
+  mémoire ni une autorisation préalable à un diagnostic local.
+
+Un lot local peut donc **qualifier** un lot avant réservation du runner, ou
+**déboguer** un lot natif rouge sans attendre un statut de lot vert. Dans ce
+second cas, le contrôle mémoire et l'engagement écrit restent requis avant le
+lancement local ; son résultat reste un diagnostic, jamais le statut du lot ni
+la CI de la PR.
+
+Le lot local n'est jamais la voie principale pour obtenir le verdict final :
+la voie native reste prioritaire. Le local sert à qualifier avant réservation,
+à déboguer un lot natif rouge, ou de repli quand le runner réservé est
+indisponible ou saturé. Dans tous les cas, son contrôle d'admission mémoire et
+l'engagement écrit sont requis avant le lancement.
 
 ## Le statut `Lot (tests mutualisés)` (#25510)
 
