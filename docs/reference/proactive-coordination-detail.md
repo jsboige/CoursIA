@@ -1,6 +1,6 @@
 # Coordination proactive — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-19
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Detail de [.claude/rules/proactive-coordination.md](../../.claude/rules/proactive-coordination.md). Voir aussi [subagents-reference.md](subagents-reference.md), [scripts-reference.md](scripts-reference.md).
 
@@ -77,6 +77,7 @@ Cette section existe pour que le tableau ne soit pas **re-inventé** : son absen
 
 - ScheduleWakeup horaire (~3540-3555s jitter) re-arme a chaque tour coord/worker interactif (ping-pong) — cf CLAUDE.md global "Multi-Machine Ping-Pong".
 - Le sous-agent async tourne **pendant** le sommeil entre wakeups : au reveil, recuperation notification + integre/PR.
+- **Cadence des lanes worker** : portée par le cron de session de chaque lane (la commande `continue` n'en fixe aucune) ; à relever par `CronList` dans la session, pas à supposer.
 
 ## Anti-patterns cycle normal (interdits)
 

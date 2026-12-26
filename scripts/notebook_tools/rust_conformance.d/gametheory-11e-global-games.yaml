@@ -1,0 +1,946 @@
+# Conformité différentielle de GameTheory-11e-Global-Games (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2028:CoursIA depuis les sorties commitées
+# des trois carnets. Référence Python, tolérance 0 partout.
+#
+# Rangs de cellules : Python 29 cellules, C# 31, Rust 34 (index bruts, markdown compris).
+# Le carnet Rust ajoute un contrôle sans pendant Python, hors registre : la cellule 9
+# (générateur `default_rng` réécrit en bibliothèque standard : 6 tirages et empreinte de
+# 100 000 tirages contre NumPy, avec la graine 43 en témoin négatif).
+#
+# La section 3.1 (ce que le plus petit seuil laisse de côté) est portée par les trois
+# jumeaux depuis #34691 : Python cellule 20, C# cellule 22, Rust cellule 23. Ses mesures
+# sont les `s31_*` en fin de registre. Quand `g_sym` n'a plus de racine, Python affiche
+# `nan` et les deux autres `NaN` : cette colonne n'est pas mesurée, le nombre de racines
+# (0) l'est.
+#
+# Côté C#, le tirage (Random + Box-Muller, graine 2024) diffère de NumPy : les six
+# signaux sont déclarés absents, et l'organe vérifie que la valeur diffère bien.
+- name: 'GameTheory-11e GlobalGames'
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-11e-Global-Games-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11e-Global-Games-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11e-Global-Games-Rust.ipynb
+  measures:
+    - id: phi0
+      description: 'Densité normale en 0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'phi\(0\) = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 3
+          pattern: 'phi\(0\) = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 2
+          pattern: 'phi\(0\) = ([0-9.]+)'
+          transform: float
+    - id: Phi0
+      description: 'Répartition normale en 0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'Phi\(0\) = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 3
+          pattern: 'Phi\(0\) = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 2
+          pattern: 'Phi\(0\) = ([0-9.]+)'
+          transform: float
+    - id: cout_C
+      description: 'Coût d''agir seul C'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'C = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 3
+          pattern: 'C = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 2
+          pattern: 'C = ([0-9.]+)'
+          transform: float
+    - id: nash_purs_theta_pos
+      description: 'Équilibres de Nash purs à theta = +0.5'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'theta = \+0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+        csharp:
+          cell: 7
+          pattern: 'theta = \+0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 5
+          pattern: 'theta = \+0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+    - id: nash_mixte_theta_pos
+      description: 'Équilibre mixte à theta = +0.5'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'theta = \+0\.5.*?Nash mixte p\* : ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'theta = \+0\.5.*?Nash mixte p\* : ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 5
+          pattern: 'theta = \+0\.5.*?Nash mixte p\* : ([0-9.]+)'
+          transform: float
+    - id: nash_purs_theta_neg
+      description: 'Équilibres de Nash purs à theta = -0.5'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'theta = -0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+        csharp:
+          cell: 7
+          pattern: 'theta = -0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 5
+          pattern: 'theta = -0\.5\s+Nash purs\s+: (\[[^\]]*\])'
+          transform: text
+    - id: nash_mixte_theta_neg
+      description: 'Équilibre mixte à theta = -0.5'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'theta = -0\.5.*?Nash mixte p\* : (aucun \(hors \[0,1\]\))'
+          transform: text
+        csharp:
+          cell: 7
+          pattern: 'theta = -0\.5.*?Nash mixte p\* : (aucun \(hors \[0,1\]\))'
+          transform: text
+        rust:
+          cell: 5
+          pattern: 'theta = -0\.5.*?Nash mixte p\* : (aucun \(hors \[0,1\]\))'
+          transform: text
+    - id: signaux_rng42
+      description: 'Six signaux tirés avec default_rng(42), trois décimales'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '6 signaux tirés : (\[[^\]]*\])'
+          transform: text
+        csharp:
+          absent: 'Le jumeau C# tire ses signaux avec Random et Box-Muller (graine 2024) : suite différente.'
+          cell: 10
+          pattern: '6 signaux tirés \(C#[^)]*\) : (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 11
+          pattern: '6 signaux tirés : (\[[^\]]*\])'
+          transform: text
+    - id: seuil_k_etoile
+      description: 'Plus petit seuil d''équilibre à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'plus petit seuil d''équilibre \(robuste\)\s+k\* = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'plus petit seuil d''équilibre \(robuste\)\s+k\* = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'plus petit seuil d''équilibre \(robuste\)\s+k\* = ([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_300
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.300'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.300\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.300\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.300\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_300
+      description: 'Plus petit seuil k* à sigma = 0.300'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.300\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.300\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.300\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_200
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.200'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.200\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.200\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.200\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_200
+      description: 'Plus petit seuil k* à sigma = 0.200'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.200\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.200\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.200\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_100
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.100'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.100\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.100\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.100\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_100
+      description: 'Plus petit seuil k* à sigma = 0.100'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.100\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.100\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.100\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_050
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.050'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.050\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.050\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.050\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_050
+      description: 'Plus petit seuil k* à sigma = 0.050'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.050\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.050\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.050\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_010
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.010'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.010\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.010\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.010\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_010
+      description: 'Plus petit seuil k* à sigma = 0.010'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.010\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.010\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.010\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: racines_nb_0_001
+      description: 'Nombre de seuils d''équilibre trouvés à sigma = 0.001'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.001\s+(\d+)\s+[0-9.]+'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.001\s+(\d+)\s+[0-9.]+'
+          transform: int
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.001\s+(\d+)\s+[0-9.]+'
+          transform: int
+    - id: racines_min_0_001
+      description: 'Plus petit seuil k* à sigma = 0.001'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '\n\s+0\.001\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: '\n\s+0\.001\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: '\n\s+0\.001\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: part_H
+      description: 'Probabilité de jouer H à theta = 1.2, sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'P\(jouer H à l''équilibre\) = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 17
+          pattern: 'P\(jouer H à l''équilibre\) = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 18
+          pattern: 'P\(jouer H à l''équilibre\) = ([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_300
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.300'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_200
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.200'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_100
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.100'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_050
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.050'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_010
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.010'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta12_0_001
+      description: 'P(les deux jouent H) à theta = 1.2, sigma = 0.001'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+1\.2.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+1\.2.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+1\.2.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_300
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.300'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_200
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.200'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_100
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.100'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_050
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.050'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_010
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.010'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: selection_theta08_0_001
+      description: 'P(les deux jouent H) à theta = 0.8, sigma = 0.001'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'theta = \+0\.8.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 19
+          pattern: 'theta = \+0\.8.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 20
+          pattern: 'theta = \+0\.8.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
+          transform: float
+    - id: exercice_1
+      description: 'Sortie du stub de l''exercice 1'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        csharp:
+          absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
+          cell: 26
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        rust:
+          cell: 27
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+    - id: exercice_2
+      description: 'Sortie du stub de l''exercice 2'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        csharp:
+          absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
+          cell: 27
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        rust:
+          cell: 29
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+    - id: exercice_3
+      description: 'Sortie du stub de l''exercice 3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        csharp:
+          absent: 'Le jumeau C# affiche `null` là où Python et Rust affichent `None`.'
+          cell: 28
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+        rust:
+          cell: 31
+          pattern: '^\s*(\w+)\s*$'
+          transform: text
+    - id: s31_valeur_H_face_toujours_L
+      description: 'Section 3.1 (a) : valeur de H au signal 100 face à un adversaire qui ne joue jamais H'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_seconde_racine
+      description: 'Section 3.1 (b) : seconde racine k** de g_sym à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'k\*\* = ([0-9.]+)'
+          transform: float
+    - id: s31_gsym_0
+      description: 'Section 3.1 (b) : g_sym(0) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_3
+      description: 'Section 3.1 (b) : g_sym(3) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_10
+      description: 'Section 3.1 (b) : g_sym(10) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_gsym_1000
+      description: 'Section 3.1 (b) : g_sym(1000) à sigma = 0.3'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
+          transform: float
+    - id: s31_reponse_inf_n1
+      description: 'Section 3.1 (c) : seuil après 1 meilleure réponse, départ -inf'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+-inf\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_inf_n200
+      description: 'Section 3.1 (c) : seuil après 200 meilleures réponses, départ -inf'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_4_n200
+      description: 'Section 3.1 (c) : seuil après 200 meilleures réponses, départ 4.0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_5_n60
+      description: 'Section 3.1 (c) : seuil après 60 meilleures réponses, départ 5.0'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
+          transform: float
+    - id: s31_reponse_5_n200
+      description: 'Section 3.1 (c) : après 200 meilleures réponses, départ 5.0 (dépassement affiché)'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+        csharp:
+          cell: 22
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+        rust:
+          cell: 23
+          pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
+          transform: text
+    - id: s31_racines_nb_0_30
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.30'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.30\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_0_34
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.34'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.34\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_min_0_34
+      description: 'Section 3.1 (d) : plus petit seuil k* à sigma = 0.34'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
+          transform: float
+    - id: s31_racines_nb_0_35
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.35'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.35\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_0_50
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 0.50'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+0\.50\s+(\d+)\s'
+          transform: int
+    - id: s31_racines_nb_1_00
+      description: 'Section 3.1 (d) : nombre de racines à sigma = 1.00'
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int
+        csharp:
+          cell: 22
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int
+        rust:
+          cell: 23
+          pattern: '\n\s+1\.00\s+(\d+)\s'
+          transform: int

@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 4c81caca1c9863296bbcd9d48fce001d877ede89
+csharp_sha: 07a7569e12bde817d21c0386fd33a0f17e7ac50a
+content_python_sha: dcb8b3f1341d602985484b57c225ff8a2ff4b726367b1f29bf0fd9dd8028e443
+content_csharp_sha: 251ccd086060eb673fd995b589c0e1d60e229ddae3fbed1270b4f92bc4536556
+rust_sha: 3d67a0c21e40f7a3758fa33b0c6ee24a8b9fa37b
+content_rust_sha: efb39b45b39f84f7bd5ddd15e0b1353f3c3ddbc4eda30bd27d87ea792cf68065
+reason: 'Jumeau Rust ajoute (portage #32245) : porte cellule par cellule depuis le
+  jumeau Python ; valeurs, actions et comptes de noeuds compares par le registre rust_conformance.d
+  (31 mesures, 0 divergence). Cote Python : seul le lien jumeau Rust de la navigation
+  est ajoute (markdown seul). Cote C# inchange depuis le dernier audit (mesure par
+  --fingerprint), non relu.'
+audit_kind: manual

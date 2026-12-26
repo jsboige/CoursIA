@@ -125,8 +125,8 @@ main : ils sont la projection du manifeste consolide du pli 1.1
 (`docs/curriculum/manifeste-dependances.json`), produite par
 
 ```bash
-python scripts/notebook_tools/emit_learning_requirements.py --write   # emettre
-python scripts/notebook_tools/emit_learning_requirements.py --check   # verifier
+python scripts/notebook_tools/curriculum/emit_learning_requirements.py --write   # emettre
+python scripts/notebook_tools/curriculum/emit_learning_requirements.py --check   # verifier
 ```
 
 `requirements-learning.txt` est versionne dans le depot, et les exclusions
