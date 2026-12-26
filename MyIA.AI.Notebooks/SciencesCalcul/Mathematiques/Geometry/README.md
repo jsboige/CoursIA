@@ -37,7 +37,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 ### Autour de 04
 
-[Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
+[Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) · [jumeau C# BCL-only](Geometry-04b-IMO-AG-30-CSharp.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
 
 ### Autour de 05
 
