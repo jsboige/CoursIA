@@ -18,9 +18,13 @@ TWEETY_NOTEBOOKS = [
     "Tweety-04-Belief-Revision-Python.ipynb",
     "Tweety-05-Abstract-Argumentation-Python.ipynb",
     "Tweety-06-Structured-Argumentation-Python.ipynb",
-    "Tweety-7-Advanced-Argumentation.ipynb",
     "Tweety-07-Extended-Frameworks-Python.ipynb",
     "Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+    "Tweety-08-Agent-Dialogues-Python.ipynb",
+    "Tweety-09-Preferences-Python.ipynb",
+    "Tweety-10-MLN-Python.ipynb",
+    "Tweety-11-Causal-Python.ipynb",
+    "Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
 ]
 
 

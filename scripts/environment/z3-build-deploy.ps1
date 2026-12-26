@@ -1,4 +1,4 @@
-# Z3.Linq Fork Build Script for CoursIA SymbolicAI Notebooks
+﻿# Z3.Linq Fork Build Script for CoursIA SymbolicAI Notebooks
 #
 # Builds the Z3.Linq wrapper fork (which adds int[][] / ExtractCollection /
 # CollectionHandling support) and gathers all DLLs the SMT/Z3 notebooks need
@@ -76,12 +76,52 @@ function Get-PinnedDependencyVersions {
     $pins = @{}
     $props = Join-Path $SubmodulePath "solutions\Directory.Packages.props"
     if (-not (Test-Path $props)) { return $pins }
-    foreach ($line in Get-Content $props) {
-        if ($line -match 'PackageVersion\s+Include\s*=\s*"([^"]+)"\s+Version\s*=\s*"([^"]+)"') {
-            $pins[$Matches[1].ToLowerInvariant()] = $Matches[2]
-        }
+    # Read as XML: an element may span several lines, attributes may be reordered.
+    $xml = [xml](Get-Content $props -Raw)
+    foreach ($node in $xml.SelectNodes("//*[local-name()='PackageVersion']")) {
+        $include = $node.GetAttribute("Include")
+        $version = $node.GetAttribute("Version")
+        if ($include -and $version) { $pins[$include.ToLowerInvariant()] = $version }
     }
     return $pins
+}
+
+# Expected submodule commit: the gitlink recorded in the parent repository's
+# index, i.e. what `git submodule update` restores. $null outside a submodule.
+function Get-SubmoduleCommitState {
+    param([string]$SubmodulePath)
+    # Windows PowerShell turns redirected native stderr into a terminating error
+    # under "Stop"; git answering "not a repository" is not one here.
+    $ErrorActionPreference = "SilentlyContinue"
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $null }
+    $super = git -C $SubmodulePath rev-parse --show-superproject-working-tree 2>$null
+    if (-not $super) { return $null }
+    $top = git -C $SubmodulePath rev-parse --show-toplevel
+    $relative = $top.Substring($super.Length).TrimStart('/')
+    $entry = git -C $super ls-files -s -- $relative
+    if ("$entry" -notmatch '^160000 ([0-9a-f]+)') { return $null }
+    $expected = $Matches[1]
+    return [pscustomobject]@{
+        Expected = $expected
+        Actual   = (git -C $SubmodulePath rev-parse HEAD)
+        Super    = $super
+        Path     = $relative
+    }
+}
+
+# The native solver ships without a version resource. The delivered libz3.dll is
+# the one of the pinned NuGet package, byte for byte: compare it to that.
+function Get-DeployedNativeState {
+    param([string]$DeployPath, [string]$NugetRoot, [string]$Z3Pin)
+    if (-not $Z3Pin) { return "unverified" }
+    $pattern = Join-Path $NugetRoot "microsoft.z3\$Z3Pin\runtimes\win-*\native\libz3.dll"
+    $packaged = @(Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue)
+    if ($packaged.Count -eq 0) { return "unverified" }
+    $delivered = (Get-FileHash (Join-Path $DeployPath "libz3.dll") -Algorithm SHA256).Hash
+    foreach ($candidate in $packaged) {
+        if ((Get-FileHash $candidate.FullName -Algorithm SHA256).Hash -eq $delivered) { return "ok" }
+    }
+    return "stale"
 }
 
 function Test-DependencyVersionMatches {
@@ -140,13 +180,28 @@ function Get-DeployedDependencyDrift {
 # delivered dependency versions match the pins.
 $requiredDlls = @("Z3.Linq.dll", "Microsoft.Z3.dll", "libz3.dll", "ExpressionUtils.dll")
 $requiredNested = @("net8.0\Z3.Linq.dll")
+$nugetRoot = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE ".nuget\packages" }
+$commit = Get-SubmoduleCommitState -SubmodulePath $submodule
+$commitDiffers = $commit -and ($commit.Actual -ne $commit.Expected)
 $complete = $false
+$unverified = @()
 if ((Test-Path $deployDir) -and -not $Force) {
+    # Building from another commit would not repair anything: refuse.
+    if ($commitDiffers) {
+        Write-Host "ERROR: the submodule is at commit $($commit.Actual), the repository expects $($commit.Expected)." -ForegroundColor Red
+        Write-Host "  Run: git -C `"$($commit.Super)`" submodule update --init -- `"$($commit.Path)`"" -ForegroundColor Yellow
+        Write-Host "  or use -Force to build from the commit that is checked out." -ForegroundColor Yellow
+        exit 1
+    }
     $missing = $requiredDlls | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
     $missingNested = $requiredNested | Where-Object { -not (Test-Path (Join-Path $deployDir $_)) }
     if (-not $missing -and -not $missingNested) {
+        if (-not $commit) { $unverified += "submodule commit (no parent repository)" }
         $pins = Get-PinnedDependencyVersions -SubmodulePath $submodule
         $drift = @(Get-DeployedDependencyDrift -DeployPath $deployDir -Pins $pins)
+        $native = Get-DeployedNativeState -DeployPath $deployDir -NugetRoot $nugetRoot -Z3Pin $pins["microsoft.z3"]
+        if ($native -eq "stale") { $drift += "libz3.dll: not the binary of Microsoft.Z3 $($pins['microsoft.z3'])" }
+        if ($native -eq "unverified") { $unverified += "libz3.dll (pinned package not in the NuGet cache)" }
         if ($drift.Count -eq 0) {
             $complete = $true
         } else {
@@ -156,8 +211,15 @@ if ((Test-Path $deployDir) -and -not $Force) {
     }
 }
 if ($complete) {
-    Write-Host ".deploy/ already complete (4 root DLLs + net8.0 variant present). Use -Force to rebuild." -ForegroundColor Green
+    if ($unverified.Count -eq 0) {
+        Write-Host ".deploy/ already complete (versions match the pins, submodule at the expected commit). Use -Force to rebuild." -ForegroundColor Green
+    } else {
+        Write-Host ".deploy/ already complete, verification incomplete. Not verified: $($unverified -join '; '). Use -Force to rebuild." -ForegroundColor Yellow
+    }
     exit 0
+}
+if ($commitDiffers) {
+    Write-Host "WARNING: building from commit $($commit.Actual), the repository expects $($commit.Expected)." -ForegroundColor Yellow
 }
 
 # --- build the wrapper csproj ----------------------------------------------------------
@@ -211,7 +273,6 @@ Copy-Item (Join-Path $buildOutNet8 "libz3.dll") $deployDir -Force
 #    Microsoft.Z3 + MiaPlaza.ExpressionUtils are netstandard2.0; dotnet build of a
 #    library does not copy managed deps into bin/ (resolved at runtime via deps.json),
 #    but #r path-loads in a notebook need them on disk. Pin via the package cache.
-$nugetRoot = Join-Path $env:USERPROFILE ".nuget\packages"
 if (-not (Test-Path $nugetRoot)) {
     Write-Host "ERROR: NuGet package cache not found at $nugetRoot" -ForegroundColor Red
     Write-Host "  (run the build once to restore packages, or set NUGET_PACKAGES)" -ForegroundColor Yellow

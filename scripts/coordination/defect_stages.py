@@ -99,8 +99,21 @@ SEARCH_RETRY_PAUSE_SECONDS = 65.0
 #: Une passerelle qui repond 5xx est un incident TRANSITIF : la mesure
 #: rejoue le meme appel. Ce n'est pas une lecture impossible -- se priver
 #: d'une mesure entiere pour un 502 serait le pire des deux.
+#:
+#: Une reponse HTTP TRONQUEE est du meme ordre, et elle s'ecrit dans le
+#: langage de l'outil : `gh` est ecrit en Go, et `encoding/json` dit
+#: "unexpected end of JSON input" quand le corps recu s'arrete au milieu.
+#: Le module `json` de Python n'ecrit jamais cette phrase -- mesure : la
+#: chaine est presente UNE fois dans le binaire `gh` et ABSENTE de
+#: `json/*.py`. La lire comme une erreur de parsing Python serait faux :
+#: elle dit que le SOUS-PROCESSUS `gh` a recu un corps incomplet.
+#: "unexpected EOF" (trois occurrences dans le meme binaire) dit la meme
+#: chose du cote du transport, et "context deadline exceeded" dit que la
+#: requete a expire -- les trois se rejouent comme un 502.
 _SEARCH_TRANSIENT_MARKERS = ("rate limit", "http 500", "http 502", "http 503",
-                             "http 504", "bad gateway", "timeout")
+                             "http 504", "bad gateway", "timeout",
+                             "unexpected end of json input", "unexpected eof",
+                             "context deadline exceeded")
 
 _LAST_SEARCH_AT: float | None = None
 

@@ -40,7 +40,7 @@ repos:
           interfaces (LAN IPv4, WSL/Docker bridge, link-local IPv6, public IPv6
           GUA) at every kernel re-execution. Output-only strip — no source
           change, execution_count preserved, see #2727/#2733/#6309.
-        entry: python scripts/notebook_tools/strip_probe_banner.py --apply
+        entry: python scripts/notebook_tools/strip_probe_banner.py --variant both --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
@@ -239,13 +239,14 @@ repos:
           Catches the "stale path" class measured in KNOTS-01 (post-#20134 V5.3)
           where a cell cites a module that has moved, been renamed, or never
           existed at the claimed location. Pre-commit refuses the commit on
-          any mismatch. Scope is KNOTS-01 only (filter `Lean/Noeuds/`); the
+          any mismatch. Scope is KNOTS-01 only (filter
+          `SciencesCalcul/Mathematiques/Noeuds/`); the
           classes 2 and 3 of the same issue are carried by the sibling hook
           `knots-extracts-class23` below. See #21007.
         entry: python scripts/notebook_tools/check_knots_extracts.py
         language: system
         pass_filenames: true
-        files: '^MyIA\.AI\.Notebooks/SymbolicAI/Lean/Noeuds/.*\.ipynb$'
+        files: '^MyIA\.AI\.Notebooks/SciencesCalcul/Mathematiques/Noeuds/.*\.ipynb$'
         stages: [pre-commit]
 
       - id: vendored-data-consumers
@@ -263,7 +264,7 @@ repos:
           blocking verdict is available by running the script without
           ``--advisory`` (a PR reviewer, or the author who wants the check).
           Acceptance path chosen for #20628: the "organ" one, this hook.
-        entry: python scripts/notebook_tools/list_data_consumers.py --advisory
+        entry: python scripts/notebook_tools/dependances/list_data_consumers.py --advisory
         language: system
         pass_filenames: false
         files: '^MyIA\.AI\.Notebooks/SymbolicAI/ArgumentAnalysis/(ontologies/.*\.owl|data/.*taxonomy.*\.csv)$'
@@ -296,5 +297,5 @@ repos:
         entry: python scripts/notebook_tools/scan_knots_extracts.py
         language: system
         pass_filenames: false
-        files: '^MyIA\.AI\.Notebooks/SymbolicAI/Lean/Noeuds/.*\.(ipynb|lean)$'
+        files: '^MyIA\.AI\.Notebooks/SciencesCalcul/Mathematiques/Noeuds/.*\.(ipynb|lean)$'
         stages: [pre-commit]

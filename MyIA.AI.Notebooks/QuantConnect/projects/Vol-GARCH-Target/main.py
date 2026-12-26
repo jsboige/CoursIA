@@ -6,34 +6,53 @@ from collections import deque
 
 
 class GarchVolTargetAlgorithm(QCAlgorithm):
-    """GARCH(1,1) volatility targeting on a multi-asset portfolio.
+    """GARCH(1,1) volatility forecasts on a multi-asset, trend-filtered portfolio.
 
-    Forecasts next-day variance using a rolling GARCH(1,1) model fitted
-    via variance-targeting MLE, then sizes each position inversely
-    proportional to its forecasted volatility so that each asset
-    contributes equally to portfolio risk.
+    Forecasts next-day variance with a rolling GARCH(1,1) model fitted by a
+    variance-targeting grid search. Long only: an asset is held when its price
+    is above its 200-day simple moving average (SMA200).
 
-    No directional prediction -- pure risk budgeting. Uses SMA200 trend
-    filter for direction (long only, no shorts).
+    Default sizing (mode strategy): each held asset gets
+    min(10 % / forecast volatility, 30 %), and the weights are divided by
+    their sum when it exceeds 1. This is not an equal risk contribution:
+    with a 10 % target, the 30 % cap binds whenever the forecast volatility
+    of an asset is below 33.3 %. Where the cap binds, the forecast does not
+    move the weight, and the portfolio is an equal-weight basket of the
+    assets above their SMA200 (30 % each, or 1/k when four or more qualify).
+    How often the cap binds is counted at the end of each backtest (#34690,
+    figures in the README). The modes flat, portfolio and portfolio-rv21
+    below isolate what the forecast contributes.
 
     Assets: SPY, EFA, EEM, TLT, GLD, DBC (AQR-style multi-asset).
     Backtest: 2018-01-01 -> 2025-01-01 par defaut (parametres start_date / end_date, %Y%m%d)
 
-    Parametre mode (#21778) :
-    - strategy (defaut) : la strategie ci-dessus ;
+    Parametre mode (#21778, #34690) :
+    - strategy (defaut) : la regle ci-dessus ;
     - spy : SPY detenu ;
     - 6040 : SPY 60 %, BND 40 % ;
-    - rv21 : la strategie, avec pour seule difference la variance des 21 derniers
-      rendements journaliers a la place de la prevision GARCH.
+    - rv21 : la regle de strategy, avec pour seule difference la variance des 21 derniers
+      rendements journaliers a la place de la prevision GARCH ;
+    - flat : 30 % par actif au-dessus de sa SMA200, meme normalisation, aucune prevision
+      de variance. Temoin : ce que strategy doit au filtre de tendance et au plafond ;
+    - portfolio : poids inverses a la volatilite prevue par GARCH parmi les actifs
+      au-dessus de leur SMA200, puis un seul facteur
+      min(10 % / volatilite prevue du portefeuille, 1). Pas de plafond par actif, pas
+      d'emprunt. Dans ce mode, la prevision decide des poids ;
+    - portfolio-rv21 : la regle de portfolio, avec la variance des 21 derniers rendements.
+      Temoin : ce que portfolio doit a GARCH plutot qu'a une variance glissante.
     Les references spy et 6040 se reequilibrent au debut de chaque mois, une minute apres
     l'ouverture ; dans ces deux modes, rebalance() sort aussitot. Trace journaliere "shadow"
     (e0..e4, #18923) : valeur du portefeuille a l'ouverture de chaque seance de SPY.
+    Compteurs de la mesure (#34690) : une ligne de journal en fin de backtest ; ils ne
+    passent aucun ordre.
     """
+
+    MODES = ("strategy", "spy", "6040", "rv21", "flat", "portfolio", "portfolio-rv21")
 
     def initialize(self):
         self._mode = self.get_parameter("mode", "strategy").lower()
-        if self._mode not in ("strategy", "spy", "6040", "rv21"):
-            raise ValueError(f"unknown mode parameter: {self._mode} (strategy | spy | 6040 | rv21)")
+        if self._mode not in self.MODES:
+            raise ValueError(f"unknown mode parameter: {self._mode} ({' | '.join(self.MODES)})")
         start_date_param = self._parse_date_param("start_date")
         end_date_param = self._parse_date_param("end_date")
         if start_date_param is not None:
@@ -86,6 +105,18 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
 
         self.day_count = 0
 
+        # #34690 : compteurs de la mesure, lus dans le journal en fin de backtest.
+        self._n_rebalances = 0   # lundis ou au moins un actif a ses 500 rendements
+        self._n_invested = 0     # dont lundis avec au moins un poids non nul
+        self._n_weights = 0      # poids non nuls
+        self._n_capped = 0       # strategy, rv21 : poids ou 0,10 / volatilite atteint 0,30
+        self._n_normalised = 0   # strategy, rv21, flat : lundis ou la somme depasse 1
+        self._n_scaled = 0       # portfolio : lundis investis ou le facteur est sous 1
+        self._n_max_over_30 = 0  # lundis investis ou le plus gros poids depasse 30 %
+        self._n_max_over_50 = 0  # idem, 50 %
+        self._gross = []         # somme des poids vises, par lundi
+        self._n_partial_days = 0  # seances ou une partie seulement des actifs recoit un rendement
+
         # Rebalance weekly (Monday)
         self.schedule.on(
             self.date_rules.every(DayOfWeek.MONDAY),
@@ -135,6 +166,7 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
         self._closes += 1
 
     def on_data(self, data: Slice):
+        appended = 0
         for ticker, sym in self.symbols.items():
             if not data.ContainsKey(sym):
                 continue
@@ -145,6 +177,11 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
             if log_return is not None:
                 self.returns[ticker].append(log_return)
                 self.return_count[ticker] += 1
+                appended += 1
+        # #34690 : les modes portfolio correlent les 500 derniers rendements de chaque actif
+        # et les supposent de memes seances. Une seance ou seuls certains actifs recoivent un
+        # rendement decale ces fenetres ; elle est comptee et le journal de fin en rend compte.
+        self._n_partial_days += int(0 < appended < len(self.tickers))
         self.day_count += 1
 
     def _daily_log_return(self, ticker, bar):
@@ -210,15 +247,26 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
         if self.is_warming_up or self._mode in ("spy", "6040"):
             return
 
+        portfolio_rule = self._mode in ("portfolio", "portfolio-rv21")
+        eligible = 0
         weights = {}
+        vols = {}  # modes portfolio : volatilite annuelle prevue des actifs retenus
         for ticker in self.tickers:
             sym = self.symbols[ticker]
             if len(self.returns[ticker]) < self.train_window:
                 continue
             if not self.sma_ind[ticker].IsReady:
                 continue
+            eligible += 1
 
-            if self._mode == "rv21":
+            if self._mode == "flat":
+                # Temoin sans prevision : le plafond, applique a tout actif en tendance.
+                price = float(self.securities[sym].price)
+                above = price > float(self.sma_ind[ticker].Current.Value)
+                weights[ticker] = 0.30 if above else 0.0
+                continue
+
+            if self._mode in ("rv21", "portfolio-rv21"):
                 var_forecast = float(np.var(np.array(self.returns[ticker])[-21:]))
             else:
                 var_forecast = self._garch_forecast(ticker)
@@ -231,17 +279,29 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
             price = float(self.securities[sym].price)
             direction = 1.0 if price > float(self.sma_ind[ticker].Current.Value) else 0.0
 
+            if portfolio_rule:
+                if direction > 0 and vol_ann > 0.01:
+                    vols[ticker] = float(vol_ann)
+                continue
+
             # Inverse-vol sizing
             if vol_ann > 0.01:
                 w = (self.vol_target_ann / vol_ann) * direction
+                self._n_capped += int(w >= 0.30)
                 w = min(w, 0.30)
             else:
                 w = 0.0
             weights[ticker] = w
 
-        total = sum(weights.values())
-        if total > 1.0:
-            weights = {t: w / total for t, w in weights.items()}
+        if portfolio_rule:
+            weights = self._portfolio_weights(vols, self.vol_target_ann)
+        else:
+            total = sum(weights.values())
+            if total > 1.0:
+                weights = {t: w / total for t, w in weights.items()}
+                self._n_normalised += 1
+        if eligible:
+            self._count_targets(weights)
 
         for ticker in self.tickers:
             sym = self.symbols[ticker]
@@ -250,6 +310,57 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
                 self.set_holdings(sym, w)
             else:
                 self.liquidate(sym)
+
+    def _portfolio_weights(self, vols: dict, target: float) -> dict:
+        """Poids en inverse de la volatilite, a l'echelle d'une volatilite de portefeuille.
+
+        `vols` : volatilite annuelle prevue des actifs retenus. Les correlations sont
+        celles des `train_window` derniers rendements journaliers. Le facteur vaut 1 au
+        plus : la somme des poids ne depasse jamais 1 (pas d'emprunt). Meme regle que le
+        mode `portfolio` de Vol-Ensemble-Conservative ; chaque projet QC est envoye seul,
+        la fonction y est donc recopiee.
+        """
+        if not vols:
+            return {}
+        names = list(vols)
+        v = np.array([vols[t] for t in names])
+        inv = (1.0 / v) / np.sum(1.0 / v)
+        if len(names) > 1:
+            corr = np.corrcoef([list(self.returns[t])[-self.train_window:] for t in names])
+        else:
+            corr = np.ones((1, 1))
+        risk = inv * v
+        vol = float(np.sqrt(risk @ corr @ risk))
+        scale = min(target / vol, 1.0) if vol > 0 else 0.0
+        self._n_scaled += int(scale < 1.0)
+        return {t: float(w * scale) for t, w in zip(names, inv)}
+
+    def _count_targets(self, weights: dict) -> None:
+        """Compteurs de la mesure #34690 sur les poids vises. Aucun effet sur les ordres."""
+        held = [w for w in weights.values() if w > 0.001]
+        self._n_rebalances += 1
+        self._gross.append(float(sum(held)))
+        if not held:
+            return
+        self._n_invested += 1
+        self._n_weights += len(held)
+        self._n_max_over_30 += int(max(held) > 0.30 + 1e-9)
+        self._n_max_over_50 += int(max(held) > 0.50)
+
+    def on_end_of_algorithm(self) -> None:
+        """Une ligne de journal par backtest : les compteurs de la mesure #34690."""
+        if self._mode in ("spy", "6040"):
+            return
+        received = [self.return_count[t] for t in self.tickers]
+        gross = float(np.mean(self._gross)) if self._gross else 0.0
+        self.log(
+            f"mesure-34690 mode={self._mode} rebalances={self._n_rebalances} "
+            f"invested={self._n_invested} weights={self._n_weights} "
+            f"capped={self._n_capped} normalised={self._n_normalised} "
+            f"scaled={self._n_scaled} max_over_30={self._n_max_over_30} "
+            f"max_over_50={self._n_max_over_50} gross={gross:.4f} "
+            f"returns={min(received)}..{max(received)} partial_days={self._n_partial_days}"
+        )
 
     def _garch_forecast(self, ticker):
         rets = np.array(self.returns[ticker])[-self.train_window:]
@@ -317,10 +428,12 @@ class GarchVolTargetAlgorithm(QCAlgorithm):
         v = float(np.var(rets[:min(50, n)]))
         ll = 0.0
         for i in range(n):
-            v = omega + alpha * rets[i] ** 2 + beta * v
+            # Noter rets[i] avec la variance connue avant lui, puis mettre
+            # la variance a jour (meme ordre que _cond_var_series, #34782).
             if v <= 1e-15:
                 return -1e30
             ll += -0.5 * (np.log(2 * np.pi) + np.log(v) + rets[i] ** 2 / v)
+            v = omega + alpha * rets[i] ** 2 + beta * v
         return ll
 
     def _cond_var_series(self, rets, omega, alpha, beta):

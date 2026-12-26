@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA
+python_sha: fbf4817b29a7627f78e4ee5b141c00bd2f094461
+csharp_sha: 9ba551b61f17e9f0df2b35f43bc9a11ddbbddfff
+content_python_sha: 8f68f05f3d4e3983b6492ff45dd2c27b18c4cbe0b837a87bc31797ac44711657
+content_csharp_sha: 0d6ba4dc7c290283ff919a085f7aad1a8c8c139b2bf202686962a1b52a840ff2
+reason: Mentions GT-17a/17b remplacees par MultiAgentRL-01 dans le markdown du carnet
+  Python (#34858) ; jumeau C# sans mention GT-17, aucune cellule de code touchee,
+  sorties inchangees
+audit_kind: manual

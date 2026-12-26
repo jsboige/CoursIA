@@ -19,7 +19,7 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import curriculum_qualification as cq  # noqa: E402
+from curriculum import curriculum_qualification as cq  # noqa: E402
 
 
 def _manifest(notebooks: list[dict]) -> dict:
@@ -88,11 +88,11 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
-    'MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb',
-    'MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb',
     'MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb',
-    'MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb',
     'MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })

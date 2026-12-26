@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 59f1a42725b605cfcdf2cec2c3408f04f39b1adf
+csharp_sha: 30ef4e1831ba2beeb47ac724dcbdd003be89016d
+content_python_sha: a207ffc42b007bd4e09f36279fa32290b01d14acc8d23372239f19ba796bfa93
+content_csharp_sha: 59dfb65b7276768e54b1745407218f15aca735aba539c3a6ba7be83362c76856
+reason: 'Renommage #31805 : les noms de fichiers des carnets 05-0b et 05-0c sont reecrits
+  dans la cellule 9 des deux cotes et le lien de navigation de la cellule 0 ; la cellule
+  12 cote Python seulement porte en plus la constante CARNET_05B. 20 cellules des
+  deux cotes. Les deux carnets sont re-executes, aucune ligne de sortie ne change.
+  Parite semantique conservee.'
+audit_kind: manual

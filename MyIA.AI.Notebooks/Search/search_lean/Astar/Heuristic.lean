@@ -10,15 +10,24 @@ heuristique `h : V → NNReal` est :
 
 - **admissible** si `h n ≤ hStar n` pour tout sommet `n` : elle ne surestime
   jamais le coût optimal restant ;
-- **consistante** (ou monotone) si `h n ≤ edge n n' + h n'` pour tout arc
-  `n → n'` : c'est la « relaxation » de l'équation de Bellman (programmation
-  dynamique). La consistance implique l'admissibilité (voir `Optimality.lean`).
+- **consistante** (ou monotone) si `h n ≤ cost n n' + h n'` pour tout **arc
+  existant** `n → n'` : c'est la « relaxation » de l'équation de Bellman
+  (programmation dynamique). La consistance implique l'admissibilité (voir
+  `Consistency.lean`).
+
+**Arcs existants seulement** (#34880). Un arc absent n'est pas un arc de coût
+nul : l'inégalité de consistance ne porte que sur les couples reliés par un arc
+(`G.HasArc n n'`). Entre deux sommets sans arc dans les deux sens, rien ne relie
+`h n` à `h n'`. Exiger l'inégalité pour *tous* les couples de sommets imposerait au
+contraire `h n = h n'` (`unrestricted_consistency_eq`) et interdirait toute
+heuristique non constante sur un graphe à arcs rares (témoin `exHeuristic_consistent`
+dans `Astar/Examples.lean`).
 
 `hStar` reste ici abstrait ; sa propriété caractéristique de borne inférieure
 sur le coût des chemins menant au but est énoncée dans `Optimality.lean`
-(`IsTrueRemainingCost`). Pour un graphe fini, `hStar` se construit comme le minimum
-des coûts des chemins simples menant au but (minimum atteint, car les chemins
-simples sont en nombre fini).
+(`IsTrueRemainingCost`). Le coût optimal lui-même — borne inférieure **atteinte**
+par un chemin, sous hypothèses explicites — est construit dans `OptimalCost.lean`
+(`optimalCost`, `exists_optimal_pathFrom`).
 -/
 
 namespace Astar
@@ -31,11 +40,11 @@ def Admissible (h hStar : V → NNReal) : Prop :=
   ∀ n : V, h n ≤ hStar n
 
 /-- Heuristique **consistante** (monotone) : relaxation de l'équation de Bellman le
-    long de chaque arc. La consistance implique l'admissibilité
-    (`consistent_implies_admissible_bound`, cf `Astar/Consistency.lean`), et garantit en outre que la fonction `f = g + h`
-    est croissante le long des chemins, donc qu'A* ne ré-expande jamais un nœud. -/
+    long de chaque **arc existant**. La consistance implique l'admissibilité
+    (`consistent_implies_admissible_bound`, cf `Astar/Consistency.lean`), et fait croître
+    la quantité `f = g + h` le long d'un chemin (`consistent_prefix_bound`). -/
 def Consistent (h : V → NNReal) : Prop :=
-  ∀ n n' : V, h n ≤ G.edge n n' + h n'
+  ∀ n n' : V, G.HasArc n n' → h n ≤ G.cost n n' + h n'
 
 /-! ## Propriétés de base des prédicats `Admissible` / `Consistent`
 
@@ -72,8 +81,22 @@ theorem zero_admissible (hStar : V → NNReal) : Admissible (fun _ => (0 : NNRea
   fun _ => zero_le
 
 /-- **Connexion à Dijkstra (consistance).** L'heuristique nulle `h ≡ 0` est consistante
-    (`0 ≤ edge + 0` partout, trivial en `NNReal`). Le compagnon de `zero_admissible`. -/
+    (`0 ≤ cost + 0` sur chaque arc, trivial en `NNReal`). Le compagnon de `zero_admissible`. -/
 theorem zero_consistent : Consistent G (fun _ => (0 : NNReal)) :=
-  fun _ _ => zero_le
+  fun _ _ _ => zero_le
+
+/-- **La consistance non restreinte interdit toute variation entre sommets non
+    reliés.** Si l'inégalité `h n ≤ cost n n' + h n'` était exigée pour *tous* les
+    couples de sommets, deux sommets sans arc dans l'une ou l'autre direction auraient
+    des valeurs égales : c'est pourquoi `Consistent` quantifie sur les arcs existants. -/
+theorem unrestricted_consistency_eq {h : V → NNReal}
+    (hall : ∀ n n' : V, h n ≤ G.cost n n' + h n') {a b : V}
+    (hab : ¬ G.HasArc a b) (hba : ¬ G.HasArc b a) : h a = h b := by
+  have h₁ := hall a b
+  have h₂ := hall b a
+  rw [cost_eq_zero_of_not_hasArc hab] at h₁
+  rw [cost_eq_zero_of_not_hasArc hba] at h₂
+  simp only [zero_add] at h₁ h₂
+  exact le_antisymm h₁ h₂
 
 end Astar

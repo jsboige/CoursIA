@@ -17,7 +17,8 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -112,6 +113,14 @@
       "depth": 3,
       "label_fr": "Analyse dimensionnelle et similitude — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/07",
+      "decimal_path": "1.1.4.10",
+      "depth": 3,
+      "label_fr": "Lois d'échelle et exposants — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb"
     }
   ],
   "concepts": [
@@ -1878,6 +1887,288 @@
         "4eee9bb3-683e-5967-b47a-0e2d81e61f5d"
       ],
       "matches": []
+    },
+    {
+      "id": "40d027a0-e4c8-5562-980d-87631f2c17b4",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants",
+      "decimal_path": "7",
+      "depth": 0,
+      "label_fr": "Lois d'échelle et exposants",
+      "label_en": "Scaling laws and exponents",
+      "definition_fr": "Un tracé presque droit en coordonnées log-log suffit-il à conclure à une loi de puissance ? Le carnet répond sur une loi jouet de traînée, F(v) = a v + b v², dont on connaît la réponse : pente lue comme un exposant, exposant effectif sur une plage contre deux régimes asymptotiques, diagnostic d'un bon ajustement global qui prédit mal. C'est une loi jouet, pas une corrélation validée pour un fluide, une géométrie ou une plage de vitesses réels ; aucune mesure expérimentale n'est reprise.",
+      "definition_en": "Does an almost straight log-log plot suffice to conclude a power law? The notebook answers on a toy drag law, F(v) = a v + b v², whose answer is known: slope read as an exponent, effective exponent over a range against two asymptotic regimes, diagnosis of a good global fit that predicts poorly. It is a toy law, not a correlation validated for a real fluid, geometry or velocity range; no experimental measurement is used.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-model"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-end"
+        }
+      ],
+      "prerequisites": [
+        "abdefa99-dcf6-5508-9a9c-6ad5014acf9d",
+        "192dc151-f749-587f-86b0-02c73a41e281",
+        "d4c5780f-147e-50a7-9d18-1a335fc110ae"
+      ],
+      "matches": []
+    },
+    {
+      "id": "135b26f3-202b-565d-a25e-7007b27479f9",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-temoin-loi-jouet-grilles-entrelacees",
+      "decimal_path": "7.1",
+      "depth": 1,
+      "label_fr": "Un témoin dont on connaît la réponse : loi jouet et grilles entrelacées",
+      "label_en": "A witness with a known answer: toy law and interleaved grids",
+      "definition_fr": "Avec v* = a/b et F* = a v*, les deux termes de la loi jouet sont égaux à F* lorsque v = v*. On pose u = v/v* et f = F/F* : on travaille avec des logarithmes de rapports sans dimension. La grille logarithmique va de 10⁻³ à 10³ en 121 points ; le bruit est multiplicatif, gaussien d'écart type 0,04 en logarithme, indépendant entre les points et reproductible (germe 42). Deux grilles entrelacées sont fixées avant l'ajustement : 61 points d'indices pairs pour ajuster, 60 points d'indices impairs pour tester l'interpolation. Le cas sans bruit est conservé comme oracle, jamais utilisé pour entraîner les ajustements.",
+      "definition_en": "With v* = a/b and F* = a v*, the two terms of the toy law are equal to F* when v = v*. One sets u = v/v* and f = F/F*: the work uses logarithms of dimensionless ratios. The logarithmic grid runs from 10⁻³ to 10³ in 121 points; the noise is multiplicative, Gaussian with standard deviation 0.04 in logarithm, independent between points and reproducible (seed 42). Two interleaved grids are fixed before fitting: 61 even-index points for fitting, 60 odd-index points for testing interpolation. The noiseless case is kept as an oracle, never used to train the fits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-model"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-sample"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-sample-reading"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "f526cc71-c7ea-559e-a5b2-9c374f15097e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "af67c343-f900-57a4-87e8-4692059030c9",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-droite-log-log-r-carre-eleve",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "La droite en log-log : un R² élevé peut prédire mal",
+      "label_en": "The log-log line: a high R² can predict poorly",
+      "definition_fr": "Si f = c u^p, alors log f = log c + p log u. Une droite ajustée sur tous les points d'entraînement donne une pente de 1,498 pour un R² d'entraînement en log de 0,9793 ; deux droites ajustées loin du changement de régime (u ≤ 0,1 et u ≥ 10) donnent 1,019 et 1,987. Sur les mêmes 40 points réservés des régimes éloignés, la perte, une erreur quadratique moyenne sur log f, vaut 0,778 pour la droite globale contre 0,035 pour les deux régimes. La pente globale est intermédiaire : ce n'est pas l'exposant d'un régime. Les seuils sont fixés à partir du modèle jouet, pas choisis pour optimiser les scores, et les deux droites ne sont pas déclarées meilleures dans la transition, où elles n'ont pas été définies.",
+      "definition_en": "If f = c u^p, then log f = log c + p log u. A line fitted on all training points gives a slope of 1.498 for a training R² in log of 0.9793; two lines fitted far from the regime change (u ≤ 0.1 and u ≥ 10) give 1.019 and 1.987. On the same 40 reserved points of the distant regimes, the loss, a root mean square error on log f, is 0.778 for the global line against 0.035 for the two regimes. The global slope is intermediate: it is not the exponent of a regime. The thresholds are fixed from the toy model, not chosen to optimize scores, and the two lines are not declared better in the transition, where they were not defined.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-fit-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-fit"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-fit-reading"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "135b26f3-202b-565d-a25e-7007b27479f9",
+        "7051d769-856b-575f-a8d1-4f783f333df3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cc2e61c9-90c6-53f7-8c30-99a053473e8e",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-residus-structures-controle-qui-sait-echouer",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Résidus structurés : le contrôle qui sait échouer",
+      "label_en": "Structured residuals: the control that can fail",
+      "definition_fr": "Le carnet superpose les trois ajustements et les données, puis montre sur les points réservés seulement ce que les droites laissent inexpliqué : un résidu positif signifie une prédiction trop faible. Les résidus de la droite globale ne ressemblent pas à un nuage autour de zéro : leur signe varie de façon structurée avec la vitesse, et la courbure persiste malgré le bruit. Les deux ajustements locaux retirent l'essentiel de ce biais là où ils sont définis. Sur plusieurs décades, la variance totale du logarithme est grande : un résidu important à l'échelle de la prédiction peut rester modeste par rapport à cette variance, ce qu'un R² seul ne montre pas.",
+      "definition_en": "The notebook overlays the three fits and the data, then shows on the reserved points only what the lines leave unexplained: a positive residual means the prediction is too low. The residuals of the global line do not look like a cloud around zero: their sign varies in a structured way with velocity, and the curvature persists despite the noise. The two local fits remove most of this bias where they are defined. Over several decades, the total variance of the logarithm is large: a residual important on the scale of the prediction can remain modest relative to that variance, which an R² alone does not show.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-plot-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-plot"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-plot-reading"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-fit-reading"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "af67c343-f900-57a4-87e8-4692059030c9",
+        "5822cea8-95b5-5c5b-910a-02dfc4307ede"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a70c85d9-acc4-523d-99f3-5d5143c7bffb",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-exposant-local-derivee-et-difference-finie",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Exposant local : dérivée en log et différence finie",
+      "label_en": "Local exponent: logarithmic derivative and finite difference",
+      "definition_fr": "La loi jouet se dérive sans régression : l'exposant local est p(u) = d log f / d log u = u f'(u) / f(u) = (1 + 2u)/(1 + u), moyenne des exposants 1 et 2 pondérée par les contributions à la force. Elle est continue : les deux régimes ne sont pas séparés par un saut. Une différence finie centrée en log-vitesse (pas 10⁻⁴) la vérifie à trois positions, sans utiliser les ajustements : 1,009901 en u = 0,01, 1,500000 en u = 1 et 1,990099 en u = 100. À l'équilibre des deux contributions, la pente locale est leur moyenne arithmétique. L'accord entre différence finie et dérivée contrôle le calcul dans ce modèle. L'exercice 1 fait calculer une pente sécante entre deux vitesses.",
+      "definition_en": "The toy law is differentiated without regression: the local exponent is p(u) = d log f / d log u = u f'(u) / f(u) = (1 + 2u)/(1 + u), an average of the exponents 1 and 2 weighted by their contributions to the force. It is continuous: the two regimes are not separated by a jump. A centred finite difference in log-velocity (step 10⁻⁴) checks it at three positions without using the fits: 1.009901 at u = 0.01, 1.500000 at u = 1 and 1.990099 at u = 100. At the balance of the two contributions, the local slope is their arithmetic mean. The agreement between finite difference and derivative controls the computation within this model. Exercise 1 has a secant slope computed between two velocities.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle-reading"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-exo1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-stub1"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "135b26f3-202b-565d-a25e-7007b27479f9",
+        "48686e1b-847c-49e9-868e-c220ac3980dc"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "e57c7984-e471-53e5-ae38-68349a4cf044",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-invariance-par-changement-unites",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "Un exposant ne dépend pas des unités",
+      "label_en": "An exponent does not depend on the units",
+      "definition_fr": "Changer l'unité d'une valeur numérique décale son logarithme : la conversion multiplie u par 100 et f par 1000, ce qui translate les deux axes et laisse la pente inchangée. Sur le témoin pur f = 3 u^1,7, la pente vaut 1,700 avant et après conversion ; sur le modèle mixte, 1,498 avant et après. Le témoin pur retrouve un exposant constant ; changer d'unité ne change pas la pente, mais ne rend pas constante celle du modèle mixte. Ni le tracé ni les tests ne valident la loi jouet pour un fluide réel.",
+      "definition_en": "Changing the unit of a numerical value shifts its logarithm: the conversion multiplies u by 100 and f by 1000, which translates both axes and leaves the slope unchanged. On the pure witness f = 3 u^1.7, the slope is 1.700 before and after conversion; on the mixed model, 1.498 before and after. The pure witness recovers a constant exponent; changing units does not change the slope, but does not make that of the mixed model constant. Neither the plot nor the tests validate the toy law for a real fluid.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle-reading"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "a70c85d9-acc4-523d-99f3-5d5143c7bffb",
+        "549fd641-3fea-56f6-8cc2-5da78bc2f009"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d64466ff-4314-54a9-9ef0-a4e0dfd7181a",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-fenetre-d-observation-et-bloc-reserve",
+      "decimal_path": "7.6",
+      "depth": 1,
+      "label_fr": "Fenêtre d'observation et bloc réservé : les limites du protocole",
+      "label_en": "Observation window and held-out block: the limits of the protocol",
+      "definition_fr": "L'alternance ajuste et teste sur des plages comparables : elle ne teste pas l'extrapolation. Trois exercices repoussent la limite. Le premier fait calculer une pente sécante entre deux vitesses et demande ce qui se passe lorsque la paire encadre la transition. Le deuxième fait glisser des fenêtres de largeur fixe en log-vitesse, à ajuster sur les observations d'entraînement, et comparer la pente à l'oracle local. Le troisième remplace le partage alterné par un bloc final de vitesses réservé intégralement, la coupure étant figée avant de regarder les scores, et demande dans quel cas le modèle haut devient impossible à ajuster ; l'indice fait vérifier qu'il reste au moins deux vitesses du régime haut sous la coupure. Les stubs sont laissés à compléter.",
+      "definition_en": "The alternation fits and tests on comparable ranges: it does not test extrapolation. Three exercises push the limit. The first has a secant slope computed between two velocities and asks what happens when the pair straddles the transition. The second slides windows of fixed width in log-velocity, to be fitted on the training observations, and compares the slope to the local oracle. The third replaces the alternating split by a final block of velocities reserved in full, the cut being frozen before looking at the scores, and asks in which case the high model becomes impossible to fit; the hint has the reader check that at least two velocities of the high regime remain below the cut. The stubs are left to be completed.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-exo1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-stub1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-exo2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-stub2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-exo3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-stub3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-end"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "af67c343-f900-57a4-87e8-4692059030c9",
+        "a70c85d9-acc4-523d-99f3-5d5143c7bffb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ff2a453e-f220-5586-bd57-fa6298523eea",
+      "path": "sciencescalcul/exposants-lois-dechelle-et-exposants/exposants-ce-que-chaque-instrument-etablit",
+      "decimal_path": "7.7",
+      "depth": 1,
+      "label_fr": "Ce que chaque instrument établit, et ce qu'il n'établit pas",
+      "label_en": "What each instrument establishes, and what it does not",
+      "definition_fr": "Le tableau de synthèse sépare trois instruments. La droite en log-log établit un exposant ajusté sur une plage donnée, pas une puissance exacte, surtout si les résidus sont structurés. Le test réservé établit l'erreur prédictive sur la plage effectivement testée, pas l'extrapolation ni la validité pour un fluide réel. La dérivée analytique établit l'exposant local exact de la loi jouet, pas que cette loi est une mesure de la nature. On ne compare pas les deux droites locales à la droite globale dans la transition : le protocole n'y définit aucune prédiction locale, un score dans cette zone mesurerait une nouvelle hypothèse.",
+      "definition_en": "The summary table separates three instruments. The log-log line establishes an exponent fitted over a given range, not an exact power, especially if the residuals are structured. The held-out test establishes the predictive error on the range actually tested, not the extrapolation nor the validity for a real fluid. The analytical derivative establishes the exact local exponent of the toy law, not that this law is a measurement of nature. The two local lines are not compared to the global line in the transition: the protocol defines no local prediction there, a score in that zone would measure a new hypothesis.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-end"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-plot-reading"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+          "cell_id": "e07-oracle-reading"
+        }
+      ],
+      "prerequisites": [
+        "40d027a0-e4c8-5562-980d-87631f2c17b4",
+        "af67c343-f900-57a4-87e8-4692059030c9",
+        "a70c85d9-acc4-523d-99f3-5d5143c7bffb"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
     }
   ]
 }
