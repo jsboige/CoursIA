@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 539f23e12ff2c5e8b8582baa2235b9a97e171c97
+csharp_sha: 48d220b005fcc8bb13ec8853141d2e9bd94b4121
+content_python_sha: 0173d19c65f081622ea412383fa34595b7f66cee6b2d3183517421476acbc0d2
+content_csharp_sha: 1eb684f50db842e6305980abea2d882c1bc103d4de366a206efb4ca4b80955d2
+reason: 'Audit firsthand 2026-12-25 : carnet Python lu en entier (33 cellules), jumeau
+  C# execute cellule par cellule sur kernel .net-csharp (12 cellules, 0 erreur), invariants
+  verifies (sanity 0.6083 deterministe, best_trial = argmax, 0/150 suggestions identiques,
+  regimes A/B/C/D dans bandes), bandeaux de probe retires.'
+audit_kind: manual
