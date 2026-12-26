@@ -6,8 +6,8 @@
 
 Réponds par écrit, sans ouvrir les carnets :
 
-1. Que mesure le nombre de nœuds développés ? Que mesure le coût d'un chemin ?
-2. Si une recherche développe moins de nœuds, son chemin est-il forcément meilleur ?
+1. Que mesure le nombre d'extractions de la file de priorité ? Que mesure le coût d'un chemin ?
+2. Si une recherche effectue moins d'extractions, son chemin est-il forcément meilleur ?
 3. Une heuristique « admissible » (qui sous-estime toujours la distance restante) garantit-elle quoi, exactement ?
 
 Conserve tes réponses : le contrôle des acquis (fin de fiche) y reviendra.
@@ -16,8 +16,8 @@ Conserve tes réponses : le contrôle des acquis (fin de fiche) y reviendra.
 
 | # | Temps | Carnet | Pourquoi ce carnet, ici |
 |---|---:|---|---|
-| 1 | 10 min | [Search-02-Uninformed-Python.ipynb](Search-02-Uninformed-Python.ipynb) | La référence aveugle : BFS/Dijkstra trouvent le meilleur chemin sans aucune information sur le but. C'est le prix de la garantie. |
-| 2 | 13 min | [Search-03-Informed-Python.ipynb](Search-03-Informed-Python.ipynb) | L'heuristique admissible (Manhattan) guide la recherche : moins de nœuds, même garantie d'optimalité. |
+| 1 | 10 min | [Search-02-Uninformed-Python.ipynb](Search-02-Uninformed-Python.ipynb) | La recherche sans heuristique : BFS minimise le nombre d'étapes ; Dijkstra minimise le coût lorsque les arcs sont pondérés positivement. |
+| 2 | 13 min | [Search-03-Informed-Python.ipynb](Search-03-Informed-Python.ipynb) | L'heuristique admissible (Manhattan) guide A* tout en conservant la garantie d'optimalité sous les conditions du carnet. |
 | 3 | 20 min | [Search-03d-WeightedAstar-Python.ipynb](Search-03d-WeightedAstar-Python.ipynb) | Le compromis mesuré : le poids `W` de l'heuristique achète de la vitesse contre la garantie. C'est le cœur de la question du pli. |
 
 Tu peux sauter le carnet 2 si tu sais déjà ce qu'est une heuristique admissible : le carnet 3 suppose la notion, pas la démarche.
@@ -26,7 +26,7 @@ Tu peux sauter le carnet 2 si tu sais déjà ce qu'est une heuristique admissibl
 
 Sur la grille 25×25 de graine 42 du carnet 3 (coûts contrastés : route 1, herbe 3, marécage 8, murs infranchissables), les sorties commitées donnent :
 
-| Algorithme | Coût du chemin | Nœuds développés | Garantie |
+| Algorithme | Coût du chemin | Extractions de file | Garantie |
 |---|---:|---:|---|
 | A\* (`W = 1`, admissible) | **78** (optimal) | 472 | optimalité garantie |
 | Weighted A\* (`W = 2`) | 78 | 80 | coût ≤ 2 × optimal |
@@ -35,17 +35,17 @@ Sur la grille 25×25 de graine 42 du carnet 3 (coûts contrastés : route 1, her
 
 Source : `Search-03d-WeightedAstar-Python.ipynb`, cellule `aa008f41` (repères A\* / Greedy) et cellule `02135c13` (balayage de `W`).
 
-La lecture est double : `W = 2` divise les nœuds par presque 6 **sans perdre l'optimalité sur cette instance** ; `W = 3` en gagne encore un peu et perd 11 points de coût. Greedy est le plus rapide et le pire : foncer vers le but ne dit rien du prix du trajet. L'accélération vient de la confiance accordée à l'heuristique, pas d'une meilleure preuve.
+Le compteur affiché comme « nœuds développés » dans le carnet compte les extractions de la file, y compris d'éventuelles ré-extractions d'un même état : ce n'est pas nécessairement un nombre d'états distincts. `W = 2` divise les extractions par presque 6 **sans perdre l'optimalité sur cette instance** ; `W = 3` en effectue encore moins mais augmente le coût de 11. Greedy donne ici le chemin le plus coûteux du tableau : foncer vers le but ne dit rien du prix du trajet. Ces comptes ne mesurent pas le temps d'exécution.
 
 ## Exercice réel (intégré au carnet 3)
 
-Dans la cellule `aa008f41`, modifie le poids de `best_first` pour `W = 4` et relance : note le coût et le nombre de nœuds. La borne théorique (`coût ≤ W × optimal`) tient-elle ? Le coût augmente-t-il forcément quand `W` augmente ? Compare avec `W = 3` et `W = 5` du balayage : la courbe n'est pas monotone en général, elle l'est ici par accident d'instance.
+Exécute les cellules `32a831be` puis `aa008f41` en conservant intact l'appel `best_first(..., W=1)` : il fixe la référence `optimal`. Ajoute ensuite un appel distinct `w4_path, w4_cost, w4_extractions = best_first(grid, start, goal, W=4)` et affiche le coût et les extractions. Vérifie que `optimal` vaut toujours 78, puis exécute la cellule de balayage `02135c13`. La borne théorique (`coût ≤ W × optimal`) tient-elle ? Le coût augmente-t-il forcément quand `W` augmente ? Compare avec `W = 3` et `W = 5` du balayage : la courbe n'est pas monotone en général, elle l'est ici par accident d'instance.
 
 ## Contrôle des acquis (2 minutes)
 
 Reprends tes trois réponses du diagnostic et tranche :
 
-1. Moins de nœuds = meilleur chemin ? Non : Greedy en développe 60 contre 472 et rend un chemin 1,83 fois plus cher.
+1. Moins d'extractions = meilleur chemin ? Non : Greedy en effectue 60 contre 472 et rend un chemin 1,83 fois plus cher.
 2. L'admissibilité garantit quoi ? L'optimalité à `W = 1`. Dès que `W > 1`, la garantie devient une borne, pas une égalité.
 3. Quelle différence entre `W` grand et Greedy ? `W` garde une borne (`coût ≤ W × optimal`) ; Greedy (`g` ignoré) n'en a aucune.
 
