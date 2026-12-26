@@ -208,13 +208,16 @@ function submitForm(form, successMessage) {
     
     // Simulation d'envoi (remplacer par un vrai appel API)
     setTimeout(() => {
-        // Simuler un succès (remplacer par une vraie gestion d'erreur)
-        if (Math.random() > 0.1) { // 90% de chance de succès
+        // Simulation : la saisie valide aboutit toujours à un succès, sauf si le
+        // navigateur est hors ligne. Aucun tirage aléatoire : la démonstration
+        // montre le scénario réussi, et showErrorMessage reste branché pour un
+        // vrai appel API.
+        if (navigator.onLine) {
             showSuccessMessage(form, successMessage);
-            
+
             // Réinitialiser le formulaire
             form.reset();
-            
+
             // Analytics - tracker l'événement de contact
             if (typeof gtag !== 'undefined') {
                 gtag('event', 'contact_form_submit', {

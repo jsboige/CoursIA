@@ -6,6 +6,8 @@ Le geste « distillation » : prendre un énoncé ou une construction centrale d
 
 ## Parcours principal
 
+Le n°09 manque dans les noms de fichiers alors que son carnet existe : [09-congruences-tau-lacunarite-delta.ipynb](09-congruences-tau-lacunarite-delta.ipynb) porte un nom court, sans le préfixe `SERRE` de la série. Le carnet [30b-identites-rogers-ramanujan-Python.ipynb](30b-identites-rogers-ramanujan-Python.ipynb) est dans le même cas. Le recensement de ces écarts et les renommages qui les ferment sont suivis dans [#26707](https://github.com/jsboige/CoursIA/issues/26707).
+
 | # | Notebook | Ce qu'on y apprend | Source / écho | Outil | Pour approfondir |
 |---|----------|-------------------|---------------|-------|-------------------|
 | 01 | [SERRE-01-corps-finis-borne-hasse-Python.ipynb](SERRE-01-corps-finis-borne-hasse-Python.ipynb) | Compter les points d'une courbe elliptique sur un corps fini, et mesurer la borne de Hasse-Weil qui les encadre | *A Course in Arithmetic* ch. 1-2 (et en fond, la borne de Hasse-Weil que Serre a tant maniée) | Python stdlib + matplotlib | [01b](#autour-de-01) |
