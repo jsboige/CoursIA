@@ -1,6 +1,6 @@
 # Scripts Tests (CPU) — point de triage unique
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 **Issue d'origine** : [#17299](https://github.com/jsboige/CoursIA/issues/17299)
 **Check** : `Scripts Tests (CPU)` (workflow `.github/workflows/scripts-tests.yml`)
@@ -58,6 +58,39 @@ par son **tell**, puis appliquer le remède qui lui correspond.
    process git ne détient le lock, `rm` ciblé + rejeu des enfants.
 7. Tout **nouveau mode** identifié s'ajoute à cette table (commentaire), pas en
    knowledge dispersée.
+
+## Les trois voies pour obtenir un verdict (ordre de préférence)
+
+| # | Voie | Quand s'y appliquer | Statut |
+|---|------|----------------------|--------|
+| 1 | **CI par PR** — le check `Scripts Tests (CPU)` de la PR elle-même | la tête n'a pas encore été jugée par un lot | **voie de base** |
+| 2 | **Lot natif** — `scripts/ci/lot_reel.py` sur le runner réservé, statut `Lot (tests mutualisés)` | plusieurs PRs s'accumulent : un seul passage de la suite lourde pour toutes | **VOIE PRINCIPALE** |
+| 3 | **Lot local** — exécution hors du runner réservé (conteneur `lotlocal-*`) | qualification avant réservation du runner, runner réservé indisponible ou saturé, ou diagnostic d'un lot natif rouge | **REPLI — jamais en première intention** |
+
+**Règle (mandat du coordinateur, 26/12).** Le lot natif reste la voie
+principale. Le lot local est un **repli d'exécution** ; son admission et son
+résultat sont deux contrôles distincts :
+
+- **Admission mémoire avant lancement** : mesurer la mémoire disponible de la
+  machine qui exécutera le lot. Le lancement local n'est permis que si ce
+  contrôle est **VERT**, avec l'engagement de lancement écrit avant le geste.
+  Un statut GitHub vert ne mesure pas cette capacité.
+- **Résultat des tests** : le statut `Lot (tests mutualisés)` décrit un lot natif
+  réellement exécuté par `scripts/ci/lot_reel.py` sur une tête et une composition
+  précises (cf § « Le statut `Lot (tests mutualisés)` »). Il n'est ni une mesure
+  mémoire ni une autorisation préalable à un diagnostic local.
+
+Un lot local peut donc **qualifier** un lot avant réservation du runner, ou
+**déboguer** un lot natif rouge sans attendre un statut de lot vert. Dans ce
+second cas, le contrôle mémoire et l'engagement écrit restent requis avant le
+lancement local ; son résultat reste un diagnostic, jamais le statut du lot ni
+la CI de la PR.
+
+Le lot local n'est jamais la voie principale pour obtenir le verdict final :
+la voie native reste prioritaire. Le local sert à qualifier avant réservation,
+à déboguer un lot natif rouge, ou de repli quand le runner réservé est
+indisponible ou saturé. Dans tous les cas, son contrôle d'admission mémoire et
+l'engagement écrit sont requis avant le lancement.
 
 ## Le statut `Lot (tests mutualisés)` (#25510)
 
