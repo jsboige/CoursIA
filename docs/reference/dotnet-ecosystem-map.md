@@ -1,6 +1,6 @@
 # Carte de l'écosystème .NET — bibliothèques Python → paquets NuGet, et la forme de l'accrétion « from scratch »
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-26
 >
 > **Provenance** : [Epic #26070](https://github.com/jsboige/CoursIA/issues/26070) (Marathon de parité II — jumeaux Python/C#), issue conductrice [#34786](https://github.com/jsboige/CoursIA/issues/34786) (carte de l'écosystème .NET : qualifier les bibliothèques avant les jumeaux, et le prévoir dans les specs). Pendant .NET de la qualification Rust ([#32250](https://github.com/jsboige/CoursIA/issues/32250), [rust-ecosystem-map.md](rust-ecosystem-map.md)).
 >
