@@ -1,0 +1,18 @@
+- name: "Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques C#"
+  family: SciencesCalcul/Biologie/Dynamiques
+  python: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Rust.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Paire sans solveur des côtés Python et C# : le sujet du carnet est le calcul de descendances, la reconstruction de cartes géniques par la méthode de Sturtevant et l'épreuve statistique de ces cartes, écrits à la main dans le carnet source. Côté Python, NumPy sert au calcul de tableaux et aux tirages ; côté C#, tout est en BCL seule, sans paquet NuGet : populations en double[,], SeedSequence et générateur PCG64 de NumPy portés (repris de Compression-04b et étendus aux recettes de tirage employées ici), additions dans le même ordre que NumPy. Aucun moteur de cartographie génétique de référence n'est sauté : les algorithmes sont ce que le carnet instruit. Parité semantic : même progression, mêmes résultats, mêmes trois exercices en stubs."
+  engines:
+    python: {engine: "code du carnet", entry: "algorithmes ecrits dans le carnet, numpy pour les tableaux et les tirages"}
+    csharp: {engine: "code du carnet", entry: "BCL seule, double[,], generateur PCG64 porte dans le carnet"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "2026-12-25 (myia-po-2028:CoursIA, #30879) : jumeau C# créé depuis le carnet Python. Mêmes graines (GRAINE = 20261204) et mêmes tirages : les 165 lignes de la sortie Python se retrouvent toutes, dans l'ordre, dans la sortie C#. La sortie C# porte 30 lignes de plus, qui sont des messages de contrôle propres à ce jumeau. Structure différente : 47 cellules dont 22 de code côté C#, contre 55 cellules côté Python ; la correspondance n'est donc pas cellule à cellule."
+    - "Vérification propre au côté C# : des contrôles (Attendu, Exiger) comparent les lignes calculées aux valeurs recopiées des sorties Python et lèvent une exception en cas d'écart ; les séquences de référence produites par NumPy (dix graines) et l'état du générateur en fin de cellule sont aussi contrôlés. Le carnet Python n'a pas ces contrôles. Limite : la recette de tirage n'est pas générale (une autre loi de NumPy, ou une loi de Poisson de moyenne au moins égale à 10, n'est pas couverte)."
+    - "Modification du carnet Python dans la même livraison : lien vers le jumeau C# en cellule 0, et correction d'une phrase d'interprétation de la section 3 (« trois gènes éloignés » devient « les deux gènes les plus éloignés (les gènes 4 et 5) »), contredite par les sorties du carnet. Aucune cellule de code modifiée."
+    - "Côté Rust (antérieur, evcxr, bibliothèque standard seule) : conformité au carnet Python mesurée par rust_conformance.d/dynamiques-03-mendel-sturtevant-cartes-geniques.yaml, rejouée le 2026-12-25 sans divergence."
