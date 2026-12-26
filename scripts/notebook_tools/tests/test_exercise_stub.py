@@ -77,7 +77,7 @@ class TestApostropheInComment:
 # ---------------------------------------------------------------------------
 
 class TestLiteralsAreNotPlaceholders:
-    """The eight forms that must keep their `sorry` masked: the literal is
+    """The nine forms that must keep their `sorry` masked: the literal is
     a mention, not a placeholder."""
 
     @pytest.mark.parametrize("label,src", [
