@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 11583f8a1ec12d8690bb85869f046c0be4f3aa64
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: 1cc232c66cfa093d031f321a72b54c5d460da638fd291f879cf2d2d019c208d1
+reason: 'correctif #34730 : blocs 53/62 sur l API reelle du carnet C#, fin des PHANTOM_IN_FENCE
+  (revue 6509758152)'
+audit_kind: manual

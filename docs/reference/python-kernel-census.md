@@ -178,7 +178,7 @@ dans le dossier du 28/11).
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
 | `SciencesCalcul/Informatique/Compression/Compression-06c-…-Python.ipynb` | — | version non déclarée | exécuté par papermill le 2026-12-06, version non enregistrée |
 | `SymbolicAI/Lean/Galois/GALOIS-01-…-Python.ipynb` | 3.12.3 | sans barrière | SymPy, CPU |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | 3.12.3 | sans barrière | arithmétique, CPU |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb` | 3.12.3 | sans barrière | arithmétique, CPU |
 | `SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
 | `SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
 | `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | 3.12.3 | témoin | atteste l'image d'apprentissage |
@@ -273,7 +273,7 @@ la version **juste**, pas une dette.
 |---|---|---|
 | `SymbolicAI/Lean/Noeuds/KNOTS-05…` et `KNOTS-07…` | 3.12.3 | jamais rejoués au canon depuis #29548 (numpy 1.x) |
 | `SymbolicAI/Lean/Galois/GALOIS-01…` | 3.12.3 | carnet ajouté par #30201 |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07…` | 3.12.3 | carnet ajouté par #30144 |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07…` | 3.12.3 | carnet ajouté par #30144 |
 | `IIT/IIT-10-ModeleBoucle…` | 3.9.23 | carnet ajouté par #30198 (`pyphi`) |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | carnet ajouté par #30963, corrigé en markdown par #31115 (C.3 : pas de ré-exécution) |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv…` | 3.8.0 | hors du dossier du 28/11 |
@@ -305,7 +305,7 @@ Candidats déterministes CPU, sans barrière extérieure détectée à la lectur
 |---|---|---|
 | `GameTheory/GameTheory-11c-Global-Games-Python.ipynb` | 3.12.3 | jeu fini, CPU — **jumeau C#** : `GameTheory-11c-Global-Games-CSharp.ipynb` |
 | `SymbolicAI/Lean/Galois/GALOIS-01…-Python.ipynb` | 3.12.3 | SymPy, CPU — **sans jumeau C#** |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07…-Python.ipynb` | 3.12.3 | CPU — **jumeau C#** ; PR #31930 ouverte sur la paire, hors périmètre d'une autre lane |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07…-Python.ipynb` | 3.12.3 | CPU — **jumeau C#** ; PR #31930 ouverte sur la paire, hors périmètre d'une autre lane |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | **Python 3.8** : hors du champ du fixer 3.13 |
 
 **Contrainte de parité** : deux de ces carnets de cours sont **jumeaux** d'un carnet C#

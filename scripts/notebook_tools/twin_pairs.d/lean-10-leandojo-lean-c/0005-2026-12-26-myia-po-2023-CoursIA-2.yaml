@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2023:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 530deedbcec83ed897ba193130b79030809dd7cb
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: 9db7f4b75946e9e1a6d4d1feaf93b780b8b064c56a485a6428c43843853aa949
+reason: 'Verdict de paire SOTA-OK -> RECOVERABLE-LOCAL : en-tete (cellule 0) et corps
+  (cellule 35) du jumeau C# declarent la citation des sorties Python et le pont pythonnet
+  3.1.0 non implemente ; fiche bridge_verdict accordee. Markdown seul, cote Python
+  inchange. Point coordonnateur c0427-rev5.'
+audit_kind: manual
