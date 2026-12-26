@@ -323,6 +323,32 @@ def test_un_incident_de_passerelle_est_rejoue(monkeypatch):
     assert len(appels) == 2
 
 
+def test_une_reponse_tronquee_est_rejouee(monkeypatch):
+    """Un corps HTTP coupe est TRANSITIF : la mesure se rejoue.
+
+    La signature vient de Go : `gh` est ecrit en Go et son decodeur dit
+    "unexpected end of JSON input" quand le corps recu s'arrete au milieu.
+    Le module `json` de Python n'ecrit jamais cette phrase -- la chaine est
+    dans le binaire `gh`, absente de `json/*.py`. Sans elle dans les
+    marqueurs transitoires, une reponse tronquee tuait la mesure entiere
+    (sortie 2, defauts non mesures) au lieu de rejouer l'appel.
+    """
+    appels = []
+
+    def _faux_run(args, env=None):
+        appels.append(args)
+        if len(appels) == 1:
+            raise RuntimeError("gh: unexpected end of JSON input")
+        return "{\"data\": {}}"
+
+    monkeypatch.setattr(subject, "_run", _faux_run)
+    monkeypatch.setattr(subject, "SEARCH_RETRY_PAUSE_SECONDS", 0.0)
+    monkeypatch.setattr(subject, "SEARCH_MIN_INTERVAL_SECONDS", 0.0)
+    sortie = subject._run_search(["gh", "api"], {})
+    assert sortie == "{\"data\": {}}"
+    assert len(appels) == 2
+
+
 def test_une_erreur_de_lecture_du_pool_est_consignee(monkeypatch):
     """Le lecteur SECONDAIRE ne fait pas perdre la mesure principale."""
     def _faux_fetch(*args, **kwargs):

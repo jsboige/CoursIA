@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: 8593445c1a1798f10af958bf9528937d73c4b909
+csharp_sha: 10fb9c7c60686ea99bc73b52d14dd490e08b4033
+content_python_sha: 7008be1a66ce6b0f56b5782f3e17dbd22350b6d8ed1ed44b248520d38a1821cf
+content_csharp_sha: cdf04f165d8a96f51002a8b45f0a054da647168889c9ec74a8152092dbbe70bd
+reason: 'Lecture de premiere main : sorties du jumeau comparees aux sorties commitees
+  de la source et aux traces .npz, cellule par cellule.'
+audit_kind: manual
