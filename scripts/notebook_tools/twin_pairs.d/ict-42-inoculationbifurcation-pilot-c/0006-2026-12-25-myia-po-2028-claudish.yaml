@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: b805dfad4f8834d463e6f4362201e409d7c95418
+csharp_sha: e4c2e24904b263c523e93cf93fdbf61451cf4606
+content_python_sha: ccbf5b57e32f68de8e6ded05fc0adcf3618499f7c35e86539d447e3a8aa18909
+content_csharp_sha: c90815ec7dc186e779dddd59177ebadf49a0561cb941c34a37cdb5f049ae6fe3
+reason: 'Seul changement du carnet C# depuis l''attestation précédente : un lien de
+  navigation vers le jumeau C# d''ICT-42b dans la cellule de titre (diff vérifié ligne
+  à ligne). Code et sorties inchangés ; aucune nouvelle comparaison des résultats
+  avec la version Python.'
+audit_kind: manual
