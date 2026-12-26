@@ -80,7 +80,7 @@ def load_api_key() -> str:
                 if not value:
                     raise SystemExit("ERREUR: OPENAI_API_KEY vide dans master.env")
                 return value
-    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + MASTER_ENV)
+    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + str(MASTER_ENV))
 
 
 class CountingOpenAI(OpenAIChatCompletion):

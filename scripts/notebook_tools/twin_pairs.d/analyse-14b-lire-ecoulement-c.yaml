@@ -1,0 +1,18 @@
+- name: "ANALYSE-14b-Lire-Ecoulement C#"
+  family: SymbolicAI/Lean/Analyse
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  known_differences:
+    - "2026-12-25 (myia-ai-01:CoursIA-2) : les deux côtés recalculent le même champ modèle et contrôlent les valeurs affichées (h, rayon de cœur, amplitude, pente de vorticité, normes, énergie, intégrale BKM et rapports radiaux). Le côté Python produit quatre animations GIF avec NumPy/Matplotlib/Pillow ; le côté C# BCL-only rend des instantanés SVG. Les octets/tailles des GIF Python sont cités, pas recalculés."
+    - "2026-12-25 (myia-ai-01:CoursIA-2) : le Python initialise NumPy PCG64 par default_rng(31) ; le C# utilise System.Random(31), donc les coordonnées des 144 trajectoires ne sont pas bit-à-bit identiques. Le C# vérifie les invariants annoncés (144 trajectoires, 240 vecteurs, 92 pas, valeurs finies), pas l'égalité des échantillons."
+    - "2026-12-25 (myia-ai-01:CoursIA-2) : le carnet Python comporte 26 cellules et le jumeau C# 31 ; chacun porte six cellules de calcul et trois exercices exécutables laissés en TODO. Le total de cellules diffère par les transitions et explications propres au portage."
+  engines:
+    python:
+      engine: "NumPy, Matplotlib et Pillow"
+      entry: "default_rng(31), tableaux NumPy, gradients/trapézoïdes et rendu GIF dans les cellules 2.1–2.6"
+    csharp:
+      engine: ".NET BCL"
+      entry: "System.Math/System.Linq pour le champ et les intégrales ; formatteur image/svg+xml pour les instantanés"
+  implementation_independence: independent-rewrite

@@ -5,6 +5,10 @@
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Z3 EST le moteur SOTA SMT, branche NATIVEMENT des deux cotes : Microsoft.Z3 (NuGet officiel, `#r \"nuget: Microsoft.Z3\"` + `using Microsoft.Z3;`, API Context ctx.MkSolver/MkConst) et pyz3 (pip z3-solver, `from z3 import *`, API fonctionnelle Solver()/Int()) sont les deux bindings de la meme lib C++ Z3 sous-jacente — pas un pont intermediaire type IKVM/PythonNet. Parite firsthand sur le concept central (SMT de base, contrainte insatisfiable) cellule 5 des deux notebooks : Python pyz3 `s.check() -> unsat` (x>5 ET x<3) == C# Microsoft.Z3 `s.check() -> UNSATISFIABLE`, meme verdict du meme moteur. Aucune asymetrie de machinerie a corriger."
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+  implementation_independence: same-engine
   known_differences:
     - "Credit de la source 2026-12-12 (#19278, PR #31779, lane myia-po-2024:CoursIA-3) : cellules markdown seules, cote C# : une section Source credite le livre-ancrage de la serie (Yurichev, SAT/SMT by Example, edition du 12 fevrier 2023, chapitres et pages cites, chemin de la copie archivee au gisement). Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."
     - "2026-12-01 (myia-po-2027:CoursIA-2) PR #29729 : integration du rendu de TP #28283 (login liuyao0010-debug) dans Z3-01, cote Python seul. Les trois exercices rendus deviennent des exemples guides credites (code de l'etudiant repris tel quel), et un exercice de remplacement non derivable prend la place de chacun ; re-execution complete du carnet (14 cellules de code, 0 erreur). Cote C# intact : ses exercices restent ceux d'origine, asymetrie pedagogique assumee le temps qu'une PR miroir la resorbe (precedent #25501 cote Z3-04). Attestation, pas reparation de parite. --update en DERNIERE operation (cf #8957)."

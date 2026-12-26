@@ -1,16 +1,16 @@
 # Tricéphalie — coordinateur, titulaire, secrétaire
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-25
 
-La coordination CoursIA a **trois têtes**, chacune avec sa lane, sa skill et son artefact. Ce document dit **qui est qui** et **comment l'information circule** entre elles. La règle de lecture elle-même (inbox d'abord, puis énumération des dashboards) est portée par `CLAUDE.md` §A et par la skill `coordinate-adjoint` ; elle n'est pas redéfinie ici.
+La coordination CoursIA a **trois têtes**, chacune avec sa skill et son artefact (le secrétariat est porté par deux lanes depuis le 2026-12-21). Ce document dit **qui est qui** et **comment l'information circule** entre elles. La règle de lecture elle-même (inbox d'abord, puis énumération des dashboards) est portée par `CLAUDE.md` §A et par la skill `coordinate-adjoint` ; elle n'est pas redéfinie ici.
 
 | Tête | Lane | Skill | Rôle | Artefact |
 |---|---|---|---|---|
 | **Coordinateur** | `myia-ai-01:CoursIA` | `coordinate` | merge, clôture, arbitrage, politique de flotte | `workspace-CoursIA` (+ `global`) |
 | **Titulaire** | `myia-po-2025:CoursIA-2` | `coordinate-adjoint` | émet des dossiers `[ADJOINT PREFLIGHT]` que le coordinateur peut consulter ; `merge_ready` n'en exige plus depuis le 2026-11-05 | `workspace-CoursIA-2` |
-| **Secrétaire** | `myia-po-2028:CoursIA-3` | `adjoint-secretary` | attestation tierce du plus ancien au plus récent (plus de dossier exigé par `merge_ready` depuis le 2026-11-05), puis circulation : DMs nominatifs, alertes conflits / quota / runners | `workspace-CoursIA-3` |
+| **Secrétaire** | `myia-po-2028:CoursIA-3` (siège) et `myia-po-2026:CoursIA-3` | `adjoint-secretary` | attestation tierce du plus ancien au plus récent (plus de dossier exigé par `merge_ready` depuis le 2026-11-05), puis circulation : DMs nominatifs, alertes conflits / quota / runners | `workspace-CoursIA-3` |
 
-« Le secrétariat », « le secrétaire » et « le troisième dashboard » désignent `myia-po-2028:CoursIA-3` et son artefact `workspace-CoursIA-3`. Le siège était tenu par `myia-po-2026:CoursIA-3` jusqu'à la panne matérielle de cette machine (2026-10-09) ; `myia-po-2028` le reprend depuis le 2026-10-20, par mandat user.
+« Le secrétariat », « le secrétaire » et « le troisième dashboard » désignent les lanes du secrétariat — `myia-po-2028:CoursIA-3` (siège) et `myia-po-2026:CoursIA-3`, deux secrétaires depuis le 2026-12-21 — et leur artefact `workspace-CoursIA-3`. Le siège était tenu par `myia-po-2026:CoursIA-3` jusqu'à la panne matérielle de cette machine (2026-10-09) ; `myia-po-2028` le reprend depuis le 2026-10-20, par mandat user ; `myia-po-2026` tient de nouveau le secrétariat depuis le 2026-12-21.
 
 Ces clés sont des **identités**, pas une liste de lecture : le tableau dit qui est qui, jamais quoi lire.
 

@@ -23,7 +23,7 @@ Votre mission consiste à utiliser deux sources de données pour préparer la g�
 
 ## 3. Le Script d'Aide à la Préparation
 
-Le script [`preparer_donnees.py`](preparer_donnees.py) charge les deux CSV avec pandas, demande un indice de ligne pour le consultant et un identifiant pour la fiche de poste, puis affiche les deux sélections. Les CSV fournis servent à l'exercice de sélection, mais ne sont pas directement compatibles avec le script : la base contient `Nom` et `Poste` au lieu de `Nom du consultant` et `Titre du profil`, et les fiches contiennent `Titre` sans les colonnes `ID de la fiche` et `Titre du poste`. Le script s'arrête sur une `KeyError` avant la sélection.
+Le script [`preparer_donnees.py`](preparer_donnees.py) charge les deux CSV avec pandas (`Nom` et `Poste` pour la base consultants, `Titre` pour les fiches de poste), demande le consultant puis la fiche de poste, et affiche les deux sélections. La base consultants contient 55 profils, les fiches de poste 40 offres : le choix se fait par le **numéro de ligne** (à partir de 0) ou par le **nom** du consultant / le **titre** de la fiche.
 
 ### Exemple reproductible avec des données fictives
 
@@ -32,18 +32,18 @@ Dans un dossier de travail séparé, copiez le script dans `03-generation-dc/` e
 `Base consultants.csv` :
 
 ```csv
-Nom du consultant,Titre du profil,Expériences clés,Compétences
+Nom,Poste,Expériences clés,Compétences
 A,Études,Requêtes sur une base,Python et Agile
 ```
 
 `Fiches de poste client.csv` :
 
 ```csv
-ID de la fiche,Titre du poste,Description brute,Compétences clés
-17,Observatoire,Analyser avec Python,Python et SQL
+Titre,Description brute,Secteur,Compétences clés
+Observatoire,Analyser avec Python,Data,Python et SQL
 ```
 
-Avec pandas installé, lancez `python 03-generation-dc/preparer_donnees.py` depuis ce dossier de travail. Saisissez `0` pour choisir la première ligne et `17` pour la fiche. La sortie affiche notamment `Requêtes sur une base` et `Observatoire`.
+Avec pandas installé, lancez `python 03-generation-dc/preparer_donnees.py` depuis ce dossier de travail. Saisissez `0` pour choisir la première ligne de la base consultants et `0` pour la première fiche de poste (la numérotation des lignes commence à 0). La sortie affiche notamment `Requêtes sur une base` et `Observatoire`.
 
 Fournissez les deux sélections au LLM en distinguant les expériences attestées des compétences demandées. Par exemple, la fiche demande SQL, mais le profil ne précise pas le langage utilisé pour les requêtes : le dossier ne doit pas présenter une expérience SQL comme acquise.
 
