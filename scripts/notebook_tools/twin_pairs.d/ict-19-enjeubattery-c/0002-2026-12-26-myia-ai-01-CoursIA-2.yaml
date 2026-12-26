@@ -1,0 +1,23 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: 4aa7e5592e519c815f1599e48e9f4d7fb662d3e9
+csharp_sha: 369dfff3665ece0273ec222da18a158aa0d61f0b
+content_python_sha: 5a78e8820ac9fce080aae625ece40bc1029d318197e036b35264b356de83a0a0
+content_csharp_sha: fd29e55e8b0caa31b2755c7c77fc90d4e24c7459837a4b6e43e217ac1fc3b828
+reason: 'Lecture integrale des deux cotes (31 cellules du jumeau contre 32 de la source)
+  : meme plan de sections, memes graines (42/43/123), memes entrees de protocole (dynamique
+  Euler S2, Gray-Scott 32x32 avec ablation disque, marche biaisee, Pearson 64x64 avec
+  5 ablations aleatoires). Les 16 valeurs affichees par la source sont retrouvees
+  par le pont Python.NET et portees chacune par une assertion executable (tolerance
+  = demi-unite d''affichage : 5e-5 pour 4 decimales, 5e-7 pour 6 decimales) : demo_contrast
+  +0.9894 / -1.0000 / +1.9894, S2 ancre 8.8890 et I_stake +0.9999, S4 ancre 0.001096
+  et I_stake -0.5083, S5 ancre 12.2681 et I_stake -0.4651, I_thermo (0.0000 / +5.6249
+  / 0.0000), recovery_score agent ~+1.0013 et diffusion ~+0.0018, repair_gain +0.8217
+  +/- 0.2722. Trois assertions de porte (gate ENJEU-1 champ vraie, gate scalaire fausse,
+  gate ENJEU-2 partiel faux) et deux invariants de forme (retour de la restauratrice,
+  derive de la marche biaisee) ; la source n''affiche aucun nombre sur cette derniere
+  cellule, elle est donc jugee sur ses invariants declares. Le verdict dual est celui
+  de la source : gate champ OK, gate scalaire FAIL, ENJEU-2 partiel FAIL. Les trois
+  exercices sont des stubs C# sans erreur volontaire (C.1), consignes et indices de
+  la source conserves.'
+audit_kind: manual

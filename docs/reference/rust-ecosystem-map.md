@@ -1,6 +1,6 @@
 # Carte de l'écosystème Rust — correspondance bibliothèques → crates, série par série
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-25
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 1** [#26513](https://github.com/jsboige/CoursIA/issues/26513). Ce document est la table de correspondance que le pli 1 doit livrer. Il rend possibles le choix des carnets (pli 2) et le gabarit de portage (pli 3).
 >
@@ -181,7 +181,7 @@ Chaque bibliothèque et chaque module du dépôt importés par les sources Pytho
 | Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
 |---|---|---|---|---|
 | `numpy` | 87 (1, 2, 3a, 3b, 3c, 3d) | `Vec` et tableaux de `std` ; `ndarray` 0.17.2 pour l’algèbre matricielle | natif ou réécrit | [GameTheory-10-ForwardInduction-SPE](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb) c. 23 |
-| `pandas` | 15 (1, 2, 3b, 3c) | `struct` + impression alignée (`std`) | réécrit | [GameTheory-17b-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb) c. 1 |
+| `pandas` | 15 (1, 2, 3b, 3c) | `struct` + impression alignée (`std`) | réécrit | [MultiAgentRL-01-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Rust.ipynb) c. 1 |
 | `scipy`, par fonction : | 19 (1, 2, 3a, 3b, 3c) |  |  |  |
 | — `optimize.linprog` |  | `highs` 2.4.0, ou simplexe écrit dans la cellule | natif ou réécrit | [GameTheory-04k-Equilibre-Correle](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb) c. 5 ; [GameTheory-02e-IESDS-Rationalisation](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb) c. 19 |
 | — `optimize.minimize`, `minimize_scalar` |  | `argmin` 0.11.0 + `argmin-math` 0.5 (`NelderMead`) | natif | [GameTheory-05c-KKT-Dualite-Lagrangienne](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb) c. 12 |
@@ -273,7 +273,7 @@ Ces modules Python n’ont pas de crate équivalente : le carnet Rust porte lui-
 | `count_code_sorry` | 1 (3c) | `regex` 1.13.2 et `serde_json` 1.0.154 | [ChoixSocial-06b-Mobius-Coalitions-Lean](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb) c. 9 |
 | `dlx_certificates` | 1 (1) | `dlx` 0.8.5 (couverture exacte) | [Sudoku-18-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) c. 20 ; [Sudoku-02-DancingLinks](../../MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb) c. 4 |
 | `game_theory_utils` | 2 (3a) | jeu en forme normale et équilibres purs écrits dans la cellule | [GameTheory-02e-IESDS-Rationalisation](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb) c. 1 |
-| `search_helpers` | 4 (2) | tableau et figure de comparaison écrits dans la cellule | [GameTheory-17b-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb) c. 1 ; [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 17 |
+| `search_helpers` | 4 (2) | tableau et figure de comparaison écrits dans la cellule | [MultiAgentRL-01-Asymmetric-Information](../../MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Rust.ipynb) c. 1 ; [GameTheory-14-DifferentialGames](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb) c. 17 |
 | `solvers` | 1 (1) | `dlx` 0.8.5 et retour arrière écrit dans la cellule | [Sudoku-18-Comparison](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) c. 20 |
 | `generate_certified_corpus` | 1 (1) | unicité certifiée : solutions comptées avec un plafond, dans la cellule ; `dlx` 0.8.5 sait aussi les énumérer (`next_solution`), aucun carnet fusionné ne s’en sert pour compter | [Sudoku-22-SymmetryDistribution](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) c. 9 |
 | `inference_trace` | 1 (1) | trace d’inférence à écrire dans la cellule | aucune page portée |
@@ -439,7 +439,7 @@ Les 44 pages portées donnent la mesure des versions résolues : la cellule [SW-
 |---|---|---|---|---|
 | `jpype` | 11 (4c, 4h) | `j4rs` 0.25.3, le pont JVM vers Tweety | natif (pont) | [Argumentation-00-Setup-Tweety](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb) c. 9 |
 | `IKVM`, `IKVM.Image` (C#) | 21 et 19 (4c, 4h) | `j4rs` 0.25.3 | natif (pont) | [Argumentation-00-Setup-Tweety](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Rust.ipynb) c. 7 ; [Tweety-11-Causal](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Rust.ipynb) c. 4 |
-| `pythonnet` | 7 (4b, 4c, 4d, 4e) | aucune : le pont C# vers Python disparaît, le carnet Rust porte le calcul | sans objet | [Argumentation-06-JTMS](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb) c. 3 |
+| `pythonnet` | 7 (4b, 4c, 4d, 4e) | aucune : le pont C# vers Python disparaît, le carnet Rust porte le calcul | sans objet | [Argumentation-06-JTMS](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb) c. 3 |
 | `Microsoft.DotNet.Interactive` (C#, chargé par un chemin) | 2 (4d) | aucune : c’est l’hôte du carnet C#, un carnet Rust n’en a pas besoin | sans objet | à prouver |
 | `truststore` | 1 (4a) | aucune : l’injection du magasin de certificats est propre à Python | sans objet | à prouver |
 

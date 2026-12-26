@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: a4350e0fbbb38c24f99fa64ec1482efa1e499dc8
+csharp_sha: 595799f0db9ac4900ae2b668301a7105f6f109af
+content_python_sha: cd2b46b75c2308d197e87e803d2f7150954f4c88b3df6d784a262d69ea01ed79
+content_csharp_sha: ad74f5a1493315e09af7eb2ca319c49a3a7c21615630ba672cfaaa1a7715d6d9
+rust_sha: 153d594e2ea96e2a49a7eba871454818e3ef195a
+content_rust_sha: 30ead9db7efce50632d723d5e2a51541938f3b4e0ee8dfdbf102c42002e25656
+reason: 'correction review 6501407996: Q1 reformulee, reponses repliees, apres fusion
+  main'
+audit_kind: measured

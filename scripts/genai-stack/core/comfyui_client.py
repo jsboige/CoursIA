@@ -42,6 +42,11 @@ class ComfyUIConfig:
     max_retries: int = 3
     retry_delay: float = 1.0
     verify_ssl: bool = False
+    # URL de base complete, prioritaire sur host/port/protocol. Necessaire quand le
+    # service est heberge ailleurs que sur cette machine (ex. comfyui-qwen sur
+    # po-2023, expose en https://qwen-image-edit.myia.io) : `host`/`port` ne
+    # peuvent pas decrire une URL qui porte un chemin et un esquema https.
+    base_url: Optional[str] = None
 
 class ComfyUIError(Exception):
     """Exception de base pour le client ComfyUI"""
@@ -73,6 +78,8 @@ class ComfyUIClient:
             self.session.headers['Authorization'] = auth_val
 
     def _url(self, endpoint: str) -> str:
+        if self.config.base_url:
+            return f"{self.config.base_url.rstrip('/')}{endpoint}"
         return f"{self.config.protocol}://{self.config.host}:{self.config.port}{endpoint}"
 
     def _request(self, method: str, endpoint: str, **kwargs) -> requests.Response:
@@ -109,6 +116,22 @@ class ComfyUIClient:
             return True
         except Exception as e:
             logging.debug("is_reachable failed: %s", e)
+            return False
+
+    def is_alive(self) -> bool:
+        """Le service répond-il, même en refusant l'authentification ?
+
+        Distingue deux contrôles qui étaient confondus : la **disponibilité** du
+        service et l'**authentification** de l'appel. Un HTTP 401/403 prouve que
+        le service est vivant et protégé ; `is_reachable()` le compte comme un
+        échec, parce qu'il exige un accès réussi (status < 400).
+        """
+        url = self._url('/system_stats')
+        try:
+            reponse = self.session.get(url, timeout=min(self.config.timeout, 10))
+            return reponse.status_code < 500
+        except requests.RequestException as e:
+            logging.debug("is_alive failed: %s", e)
             return False
 
     def get_system_stats(self) -> Dict[str, Any]:

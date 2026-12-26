@@ -1,0 +1,15 @@
+- name: "CaseStudy-05 Boucle-Revisable"
+  family: CaseStudies
+  python: MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le moteur du carnet est Fast Downward. Les deux cotes l'invoquent par l'adaptateur de la serie SymbolicAI/Planners (fast_downward_backend.plan en Python, FastDownwardBackend.PlanJson en C#), meme domaine PDDL, meme recherche astar(lmcut()). La boucle observation / croyance / revision est ecrite de chaque cote (boucle_revisable.py, BoucleRevisable.cs) ; aucun planificateur n'est reecrit."
+  engines:
+    python: {engine: "Fast Downward", entry: "boucle_revisable.solve -> fast_downward_backend.plan"}
+    csharp: {engine: "Fast Downward", entry: "BoucleRevisable.Resoudre -> FastDownwardBackend.PlanJson"}
+  implementation_independence: same-engine
+  known_differences:
+    - "Le jumeau C# porte des assertions executables qui comparent ses valeurs a la sortie commitee du carnet Python (taches terminees, appels au planificateur, tentatives, journal d'evenements, quatre cas de refus)."
+    - "Les refus levent InvalidOperationException et ArgumentException cote C#, RuntimeError et ValueError cote Python."
+    - "Le C# normalise les fins de ligne de la sortie du planificateur avant de lire les actions : le pilote local emet des CRLF sous Windows."

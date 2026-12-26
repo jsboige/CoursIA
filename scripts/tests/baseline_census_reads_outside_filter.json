@@ -57,6 +57,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/ci/tests/test_lean_hosted_swap.py",
+      "path": ".github/actions/lean-build/action.yml",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/lean/tests/test_check_lean_derived_pages.py",
       "path": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Uniqueness.lean",
       "resolution": "racine"
@@ -93,7 +98,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -189,6 +194,11 @@
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer-CSharp.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
       "resolution": "racine"
     },
     {
@@ -678,7 +688,12 @@
     },
     {
       "test": "scripts/tests/test_axiom_matrix_wiring.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
+      "path": ".github/actions/lean-axiom/action.yml",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_axiom_matrix_wiring.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean",
       "resolution": "racine"
     },
     {
@@ -749,6 +764,11 @@
     {
       "test": "scripts/tests/test_check_double_use_biochem.py",
       "path": "docs/genai/securite-double-usage-inventaire.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_check_extraction_orphans.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
       "resolution": "racine"
     },
     {
@@ -933,12 +953,7 @@
     },
     {
       "test": "scripts/tests/test_chemins_series_perimes.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/tests/test_chemins_series_perimes.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -948,27 +963,27 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -983,7 +998,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1079,6 +1094,11 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "MyIA.AI.Notebooks/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP.ipynb",
       "resolution": "racine"
     },
     {
@@ -1188,6 +1208,11 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
       "path": "docs/reference/procedures-recurrentes.md",
       "resolution": "racine"
     },
@@ -1208,6 +1233,11 @@
     },
     {
       "test": "scripts/tests/test_lake_matrix_dispatch.py",
+      "path": ".github/actions/lean-build/action.yml",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lake_matrix_dispatch.py",
       "path": "MyIA.AI.Notebooks/GameTheory/lean_game_defs/lakefile.toml",
       "resolution": "racine"
     },
@@ -1224,6 +1254,11 @@
     {
       "test": "scripts/tests/test_lane_claim_locked_requires_closing_ref.py",
       "path": "docs/reference/kernels-runtime.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_lean_cache_key_manifest.py",
+      "path": ".github/actions/lean-build/action.yml",
       "resolution": "racine"
     },
     {
@@ -1434,6 +1469,36 @@
     {
       "test": "tests/test_tts_gateway_zonos3_route.py",
       "path": "docker-configurations/services/tts-multi/gateway/routing.py",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/GenAI/Texte/VALIDATION_TEXTE_FINAL.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/datasets/panier/README.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/AllWeather/config.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_gitignore_34244.py",
+      "path": "MyIA.AI.Notebooks/QuantConnect/projects/LowBeta-Industries-QC/measures/bab_legs.csv",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_fast_lane_strip_machine_paths.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-04-Islands.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
+      "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
       "resolution": "racine"
     }
   ]

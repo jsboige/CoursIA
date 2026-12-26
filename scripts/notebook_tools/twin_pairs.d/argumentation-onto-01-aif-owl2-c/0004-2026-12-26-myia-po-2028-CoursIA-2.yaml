@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA-2
+python_sha: a4a44dca1ca29fe3afbe22489e67c7d663aa87c6
+csharp_sha: 8a13030aea549edda45c6c84ac4e9f6df5c2e990
+content_python_sha: 75cb3cce17dc91f7f6427bcefa0cbf3bdd77c8167656ffaa6a78be81a01d221e
+content_csharp_sha: 8f72f3c7f021c22457c23570e06044b508f916c9bc3ba1ef6534df1c70336cba
+reason: 'reparation prose markdown C# (cellules 0, 12, 44, 46) : le jumeau C# avait
+  herite verbatim de la prose du jumeau Python (cellules 12, 44, 46 relues cote Python
+  : networkx+matplotlib, print, G_equiv -- justes cote Python) ; le C# a ete reecrit
+  sur son code reel (regex maison puis dotNetRDF 3.5.2 + SPARQL, SVG PlotSvg, Console.WriteLine).
+  0 cellule de code, 0 re-execution ; Python inchange.'
+audit_kind: manual

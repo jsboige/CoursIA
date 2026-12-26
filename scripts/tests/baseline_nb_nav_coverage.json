@@ -63,9 +63,9 @@
       "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
       "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
     ],
-    "ML/DataScienceWithAgents/04-Vision": [
-      "ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
-      "ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
+    "ML/Vision": [
+      "ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
     ],
     "ML/ML.Net": [
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
@@ -75,21 +75,21 @@
       "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     ],
     "Probas/PyMC": [
-      "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
+      "Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb",
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
     "QuantConnect/Python": [
       "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
     ],
     "QuantConnect/projects/Research-Executor": [
-      "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",
-      "QuantConnect/projects/Research-Executor/research_commodity_term_structure.ipynb",
-      "QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb",
-      "QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb",
-      "QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb",
-      "QuantConnect/projects/Research-Executor/research_piotroski_fscore.ipynb",
-      "QuantConnect/projects/Research-Executor/research_puppies_of_dow.ipynb",
-      "QuantConnect/projects/Research-Executor/research_volatility_regime_ml.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-01-Asset-Class-Momentum-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-02-Commodity-Term-Structure-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-04-Long-Short-Harvest-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-05-Macro-Factor-Rotation-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-06-Piotroski-FScore-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-07-Puppies-of-Dow-Python.ipynb",
+      "QuantConnect/projects/Research-Executor/QCExecutor-08-Volatility-Regime-ML-Python.ipynb",
       "QuantConnect/projects/Research-Executor/runner.ipynb"
     ],
     "QuantConnect/research": [
@@ -138,7 +138,7 @@
       "Sudoku/Sudoku-14-BDD-Rust.ipynb"
     ],
     "SymbolicAI/ArgumentAnalysis": [
-      "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
+      "SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"

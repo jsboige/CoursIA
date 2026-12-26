@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 # ICT — 4e fil de lecture : le problème de la représentation interne (généalogie de `p̂`, ICT-10 → ICT-17)
 
@@ -94,5 +94,5 @@ L'audit GitHub cross-notebooks **ne trouve aucun transport formel** de `p̂` ver
 - Doc companion obstruction/recollement : [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) (section « Quand le recollement échoue — que mesure le désaccord ? » : la prégnance de Thom comme propagation, et ce qu'il faudrait construire avant de parler de recollement).
 - Grille 3-régimes : [`docs/ict/synthese-invariants-dissociations-obstructions.md`](synthese-invariants-dissociations-obstructions.md) (le quatrième fil est orthogonal à cette grille).
 - Matrice de dissociations : [`docs/ict/dissociations-matrix.md`](dissociations-matrix.md) (la colonne `q_t` est indexée par le quatrième fil).
-- Distillation Thom 1991 : [`MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md) (orthogonale : catastrophes vs évolution du représentant).
+- Lecture Thom 1991 : [`MyIA.AI.Notebooks/IIT/ICT-Series/README.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) — le socle transverse est versé dans le README de la série (orthogonale : catastrophes vs évolution du représentant).
 - Issue-source : [#7735](https://github.com/jsboige/CoursIA/issues/7735) · Epic umbrella [#4588](https://github.com/jsboige/CoursIA/issues/4588) · Parapluie représentations [#7396](https://github.com/jsboige/CoursIA/issues/7396).
