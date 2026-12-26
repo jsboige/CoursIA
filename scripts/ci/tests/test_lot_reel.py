@@ -266,13 +266,54 @@ def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
     prs = [_pr(1), *approuvees]
     forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 32)})
     choisis, approuvees_hors_lot = lot_reel.choisir(
-        forge, _etat(a_scinder=[[1]]), []
+        forge, _etat(a_scinder=[{"prs": [1], "origine": "sans_execution"}]), []
     )
 
     assert len(choisis) == lot_reel.TAILLE_MAX
     assert 1 in [pr["pr"] for pr in choisis]
     assert sum(pr["approuvee"] for pr in choisis) == lot_reel.TAILLE_MAX - 1
     assert approuvees_hors_lot == 6
+
+
+def test_une_moitie_de_dichotomie_ne_puise_pas_dans_le_reste() -> None:
+    forge = Forge([_pr(n) for n in range(1, 5)],
+                  {f"t{n}": SAUTEE for n in range(1, 5)})
+    etat = _etat(a_scinder=[{"prs": [1, 2], "origine": "dichotomie"}])
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [pr["pr"] for pr in choisis] == [1, 2]
+
+
+def test_une_panne_non_attribuee_finit_par_isoler_la_pr_fautive() -> None:
+    for nombre_prs in (8, 25, 40):
+        forge = Forge(
+            [_pr(n) for n in range(1, nombre_prs + 1)],
+            {f"t{n}": SAUTEE for n in range(1, nombre_prs + 1)},
+        )
+        etat = _etat()
+        lot_initial = list(range(1, min(nombre_prs, lot_reel.TAILLE_MAX) + 1))
+        dernier_lot = lot_initial
+
+        for _ in range(nombre_prs * 2):
+            choisis, _ = lot_reel.choisir(forge, etat, [])
+            numeros = [pr["pr"] for pr in choisis]
+            assert numeros, f"la recherche s'est arretee avant d'isoler PR 3 ({nombre_prs})"
+            dernier_lot = numeros
+            run = _run("failure", 2) if 3 in numeros else _run("success")
+            suite = lot_reel.decider(_lot(*numeros), run, None)
+            if suite["scinder"]:
+                etat["a_scinder"] = suite["scinder"] + etat["a_scinder"]
+            if suite["verts"]:
+                for numero in suite["verts"]:
+                    forge._jambes[f"t{numero}"] = JOUEE
+            if suite["sans_verdict"]:
+                assert numeros == [3]
+                break
+        else:
+            pytest.fail(f"PR 3 pas isolee apres dichotomie pour {nombre_prs} PRs")
+
+        assert dernier_lot == [3]
 
 
 def test_suite_absente_ne_retient_pas_une_moitie() -> None:
@@ -302,7 +343,11 @@ def test_un_lot_rouge_sans_coupable_est_relance_puis_coupe() -> None:
     muet = {"verdict": "non-attribue", "inexpliques": ["t"], "coupables": {}}
     assert lot_reel.decider(_lot(1, 2, 3), _run("failure"), muet)["relancer"]
     suite = lot_reel.decider(_lot(1, 2, 3), _run("failure", 2), muet)
-    assert suite["scinder"] == [[1], [2, 3]] and suite["verts"] == [] and suite["rouges"] == {}
+    assert suite["scinder"] == [
+        {"prs": [1], "origine": "dichotomie"},
+        {"prs": [2, 3], "origine": "dichotomie"},
+    ]
+    assert suite["verts"] == [] and suite["rouges"] == {}
 
 
 def test_une_pr_seule_et_rouge_deux_fois_est_la_coupable() -> None:
@@ -452,7 +497,10 @@ def test_un_lot_annule_ne_verdit_aucune_pr(poste, conclusion) -> None:
     forge._run = _run(conclusion, 2)
     assert "2 moitie(s) a rejouer" in lot_reel.tour()
     assert forge.statuts == {} and forge.commentaires == [] and branches == ["lot/x"]
-    assert lot_reel.lire_etat()["a_scinder"] == [[1], [2]]
+    assert lot_reel.lire_etat()["a_scinder"] == [
+        {"prs": [1], "origine": "dichotomie"},
+        {"prs": [2], "origine": "dichotomie"},
+    ]
 
 
 def test_une_relance_repart_avec_un_delai_entier(poste) -> None:
@@ -519,8 +567,8 @@ def test_un_lancement_refuse_libere_la_place(poste, depart) -> None:
     assert lot_reel.lire_etat()["en_cours"] is None and branches == depart
     # Les memes PRs repartent au tour suivant, sans attendre l'intervalle.
     forge.refus = None
-    assert "[2, 3]" in lot_reel.tour() and len(depart) == 2
-    assert [p["pr"] for p in lot_reel.lire_etat()["en_cours"]["prs"]] == [2, 3]
+    assert "[2, 3, 1]" in lot_reel.tour() and len(depart) == 2
+    assert [p["pr"] for p in lot_reel.lire_etat()["en_cours"]["prs"]] == [2, 3, 1]
 
 
 @pytest.mark.parametrize("age, run, libere", [

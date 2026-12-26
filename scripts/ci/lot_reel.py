@@ -403,17 +403,34 @@ def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], in
         etats = pool.map(lambda pr: suite_lourde(forge.jambes(pr["tete"])), candidates)
         a_juger = [pr for pr, etat_pr in zip(candidates, etats) if etat_pr in A_JUGER]
 
-    # Une moitie interrompue garde la priorite, mais n'echappe pas au filtre : une
-    # PR dont la suite est absente ne peut ni retenir cette moitie ni son remplissage.
+    # Une entree issue de `liberer_sans_execution` n'a rien mesure et peut etre
+    # completee. Une entree issue de `decider` est une vraie moitie de dichotomie :
+    # la completer reintroduirait les PRs exclues et empecherait toute convergence.
     moitie_a_juger: list[dict] = []
+    origine = "dichotomie"  # anciens etats : origine inconnue, rester conservateur
     while etat["a_scinder"] and not moitie_a_juger:
-        moitie = set(etat["a_scinder"].pop(0))
+        entree = etat["a_scinder"].pop(0)
+        if isinstance(entree, dict):
+            numeros = entree.get("prs", [])
+            origine = entree.get("origine", "dichotomie")
+        else:
+            # Compatibilite avec les listes deja presentes dans etat.json.
+            numeros = entree
+            origine = "dichotomie"
+        moitie = set(numeros)
         moitie_a_juger = [pr for pr in a_juger if pr["pr"] in moitie]
 
-    if moitie_a_juger:
+    if moitie_a_juger and origine == "sans_execution":
         ids_moitie = {pr["pr"] for pr in moitie_a_juger}
         remplissage = [pr for pr in a_juger if pr["pr"] not in ids_moitie]
         selection = (moitie_a_juger + remplissage)[:TAILLE_MAX]
+    elif moitie_a_juger:
+        selection = moitie_a_juger[:TAILLE_MAX]
+        if len(moitie_a_juger) > TAILLE_MAX:
+            etat["a_scinder"].insert(0, {
+                "prs": [pr["pr"] for pr in moitie_a_juger[TAILLE_MAX:]],
+                "origine": origine,
+            })
     else:
         selection = a_juger[:TAILLE_MAX]
 
@@ -505,7 +522,11 @@ def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
             return {**suite, "rouges": {numeros[0]: rapport["inexpliques"]}}
         return {**suite, "sans_verdict": {numeros[0]: rapport.get("motif", "voir le run")}}
     milieu = len(numeros) // 2
-    return {**suite, "scinder": [numeros[:milieu], numeros[milieu:]]}
+    moities = [
+        {"prs": numeros[:milieu], "origine": "dichotomie"},
+        {"prs": numeros[milieu:], "origine": "dichotomie"},
+    ]
+    return {**suite, "scinder": moities}
 
 
 def commentaire(tete: str, tests: list[str], url: str) -> str:
@@ -622,7 +643,10 @@ def liberer_sans_execution(etat: dict) -> None:
     L'etat est ecrit avant le retrait de la branche, qui peut echouer lui aussi.
     """
     lot = etat["en_cours"]
-    etat["a_scinder"].insert(0, [p["pr"] for p in lot["prs"]])
+    etat["a_scinder"].insert(0, {
+        "prs": [p["pr"] for p in lot["prs"]],
+        "origine": "sans_execution",
+    })
     etat["en_cours"] = None
     ecrire_etat(etat)
     supprimer_branche(lot["branche"])
