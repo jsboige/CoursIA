@@ -1,0 +1,16 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 9492b3e7eb85f23c18c757079e6f64f4528dbcda
+content_python_sha: 827359a05a22d916824626be4f0adf37174a85f648ab1a4cee66b0e00c83d712
+rust_sha: 13f949e57829d908ca225d14c70e4a4a74c25ae0
+content_rust_sha: 4ead28ee09c237c8c5ad902f534a3f1b3275c3c944faeec7ca531ac5d6e1a981
+reason: '2026-12-26 (#33436, tranche T2c, lane myia-po-2024:CoursIA) : cote Python
+  seul edite, markdown seul -- la premiere cellule markdown porte desormais le bloc
+  `### Prérequis` (le socle reel : le modele reduit de GT-17, l''organe PettingZoo
+  de RL-07, le jeu matriciel a equilibre de Nash et les notions de self-play) et la
+  duree de seance (60 min) ; 0 cellule de code touchee, `execution_count` et sorties
+  inchangees (exception C.2 markdown-only, pas de re-execution due). Le jumeau Rust
+  n''est pas modifie : il declare deja un pre requis et une duree (~1 h), que cette
+  tranche reprend comme valeur unique de l''etape. Attestation refaite apres le commit
+  de contenu, en derniere operation (cf #8957).'
+audit_kind: manual

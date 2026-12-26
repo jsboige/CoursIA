@@ -1,0 +1,17 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 6e2bcb23771b3043b47aa3e6acc47750a3570a50
+csharp_sha: 11dad7849dfa26d746f4c3f668a13f1d430421e9
+content_python_sha: 438eef38853cab84e2cf47919cee77e61167b0a927bafa3776bc50a31b4c8ad0
+content_csharp_sha: 9f5416404564c66e2420b627d9990b94fdcbea8c22f41545a0ab39a475fee006
+reason: 'Relus les deux carnets apres correction #17357 (constats 1 a 3). Cellules
+  markdown communes byte-identiques, y compris les trois cellules de prose modifiees
+  (intro section 7, lecture de la section 7, A retenir) et les elements de reponse.
+  Code de la section 7 equivalent : les quatre lignes d=... et les deux lignes nouvelles
+  identiques des deux cotes. Sorties des autres cellules de code correspondantes identiques,
+  hors PNG contre SVG et accents du cote C#. Divergence structurelle : un assert Python
+  de plus, le cote C# portant le garde equivalent en throw new Exception (idiome du
+  carnet), que l''empreinte ne compte pas. Triptyque A_3 : asymetrie declaree (#29869)
+  ; titres et bloc Pour aller plus loin : differences preexistantes, non touchees.
+  Exercices 1 et 3 : stubs, messages identiques hors casse du nom de fonction.'
+audit_kind: manual
