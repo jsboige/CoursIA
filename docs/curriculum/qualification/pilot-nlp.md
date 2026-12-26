@@ -1,6 +1,6 @@
 # Série pilote `NLP` — qualification complète
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 Onze carnets, onze valeurs justifiées. La série `MyIA.AI.Notebooks/NLP` a été
 choisie comme pilote parce qu'elle est **assez petite pour être qualifiée
