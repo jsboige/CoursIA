@@ -3,10 +3,23 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
   parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: >-
+    Le jumeau C# appelle l'organe natif ict.salience_valence_dissociation par le pont
+    Python.NET (pythonnet 3.1.0 + Config/PythonNetLoader.cs) et retrouve les MEMES valeurs
+    que la source Python (meme module, memes graines, memes constantes) : les 13 quantites
+    mesurees concordent chiffre a chiffre apres arrondi, malgre un interpreteur different
+    (CPython 3.14 / numpy 2.4.4 cote jumeau ; CPython 3.13 / numpy 2.5.3 cote source).
+    Aucun paquet NuGet qualifie n'implemente ce module et la carte de reference
+    docs/reference/dotnet-ecosystem-map.md (fiche #34786) n'est pas encore produite :
+    le pont qualifie est donc la voie retenue. L'accrétion "from scratch" (BCL seule, RNG
+    xorshift64*) est un carnet DISTINCT, nomme comme tel et livre derriere le jumeau ; elle
+    n'a pas d'entree de paire.
   engines:
     python: {engine: "numpy (module ict.salience_valence_dissociation)", entry: "ict.salience_valence_dissociation.case_verdict / verdict_robust_across_seeds"}
-    csharp: {engine: "BCL .NET 10 (from-scratch, RNG xorshift64*)", entry: "SalienceValence.ComputeCaseVerdict / SalienceValence.VerdictRobustAcrossSeeds"}
-  implementation_independence: independent-rewrite
+    csharp: {engine: "numpy (module ict.salience_valence_dissociation)", entry: "Sv.Run (pont pythonnet 3.1.0 + Config/PythonNetLoader.cs) -> ict.salience_valence_dissociation.case_verdict / verdict_robust_across_seeds"}
+  implementation_independence: same-engine
   known_differences:
-    - "Portage C# de ICT-Dissociation-SaillancePregnance-Python.ipynb (issue #30841, case s ⟂ π de la matrice des dissociations ICT). Les deux cotes reimplementent le module ict.salience_valence_dissociation : le cote Python invoque le module (numpy), le cote C# reecrit la semantique a la main en BCL seule (aucun NuGet, aucun reseau). Trois differences declarees : (1) BCL seule -- pas de numpy cote C# ; (2) RNG different -- numpy.random.default_rng (PCG64) d'un cote, xorshift64* de l'autre : les valeurs sont RECALCULEES, donc non comparables chiffre a chiffre, seuls les REGIMES (verdicts, seuils, sens des correlations) sont comparables ; (3) assertions -- le cote C# porte des assertions de regime sur seuils nommes (tolerances declarees avant les calculs), absentes du cote Python. Execution reelle sur kernel .net-csharp : 13 cellules de code, 0 erreur, 0 avertissement, sorties committes."
-    - "Numerotation : les deux cotes partagent le meme numero de base (hors sequence numerotee de la serie ICT, cf README 'hors sequence numerotee') -- pas de derive de numerotation."
+    - "Jumeau (pont Python.NET) : le cote C# ne reimplemente pas la semantique, il APPELLE l'organe natif ict.salience_valence_dissociation via Python.NET et expose les resultats en JSON ; les valeurs mesurees sont identiques a celles de la source (meme module, memes graines). Les assertions de regime (tolerances Aff2 = 5e-3, Aff3 = 5e-4 declarees avant les calculs) sont portees par le cote C# et absentes du cote Python. Execution reelle sur kernel .net-csharp : 13 cellules de code, exec_count 1..13, 0 erreur, 0 avertissement, sorties committes."
+    - "Accrétion « from scratch » : MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb est un carnet DISTINCT (BCL seule, RNG xorshift64*), livre derriere le jumeau, sans entree de paire ; il n'est pas l'equivalent du jumeau et ses valeurs ne sont pas comparables chiffre a chiffre."
+    - "Numerotation : le jumeau et l'accrétion partagent le meme numero de base (hors sequence numerotee de la serie ICT, cf README) -- pas de derive de numerotation."
