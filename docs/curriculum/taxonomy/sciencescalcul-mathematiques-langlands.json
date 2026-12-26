@@ -1,0 +1,1828 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques/Langlands",
+      "decimal_path": "1.2.8",
+      "depth": 2,
+      "label_fr": "Langlands — formes modulaires et ponts"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/01",
+      "decimal_path": "1.2.8.1",
+      "depth": 3,
+      "label_fr": "Formes modulaires : de SL₂(ℤ) aux opérateurs de Hecke",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/02",
+      "decimal_path": "1.2.8.2",
+      "depth": 3,
+      "label_fr": "Monstrous Moonshine : l'invariant j et le monstre",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/03",
+      "decimal_path": "1.2.8.3",
+      "depth": 3,
+      "label_fr": "La chaîne de modularité : de l'équation de Fermat à Wiles",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/04",
+      "decimal_path": "1.2.8.4",
+      "depth": 3,
+      "label_fr": "Umbral Moonshine : les 24 réseaux de Niemeier et le parapluie",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/05",
+      "decimal_path": "1.2.8.5",
+      "depth": 3,
+      "label_fr": "Szpiro : Pasten 2026 rend N log log N inconditionnel",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/06",
+      "decimal_path": "1.2.8.6",
+      "depth": 3,
+      "label_fr": "Les opérateurs de Hecke T_p et U_p — compagnon natif du lake hecke_lean",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/07",
+      "decimal_path": "1.2.8.7",
+      "depth": 3,
+      "label_fr": "Chabauty–Kim : l'inégalité dimensionnelle par Iwasawa non commutative",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Langlands/08",
+      "decimal_path": "1.2.8.8",
+      "depth": 3,
+      "label_fr": "BSD : le rang et le coefficient directeur",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "22cb66f0-8168-5c5e-b931-f87e072db187",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Formes modulaires : de SL₂(ℤ) aux opérateurs de Hecke",
+      "label_en": "Modular forms: from SL₂(ℤ) to Hecke operators",
+      "definition_fr": "Carnet d'entrée de la série : il construit des q-expansions exactes à coefficients entiers — séries d'Eisenstein E₄ et E₆, discriminant Δ, forme propre de Γ₀(11) — et y lit l'action des opérateurs de Hecke T_p. Les calculs sont exacts (arithmétique entière, aucun flottant) et le pont vers la courbe elliptique 11a1 est contrôlé par deux méthodes indépendantes ; le carnet ne démontre ni la modularité ni la borne de Deligne.",
+      "definition_en": "Gateway notebook of the series: it builds exact q-expansions with integer coefficients — Eisenstein series E₄ and E₆, the discriminant Δ, the Γ₀(11) eigenform — and reads the action of Hecke operators T_p there. Computations are exact (integer arithmetic, no floating point) and the bridge to the elliptic curve 11a1 is checked by two independent methods; the notebook proves neither modularity nor Deligne's bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "f6a7e706"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "f208e763"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "ca8b81e0"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "1e88a47c-b872-507d-aa1f-ee80ba1ec384",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/q-expansions-anneau-series-formelles",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "q-expansions : séries formelles à coefficients entiers",
+      "label_en": "q-expansions: formal series with integer coefficients",
+      "definition_fr": "Une forme modulaire s'écrit comme série f(τ) = Σ a(n) qⁿ avec q = e^{2πiτ} ; le carnet manipule ces séries comme des listes de coefficients entiers tronquées à un ordre M, avec multiplication et exponentiation exactes (aucun flottant). La troncature est le seul cadre du calcul : un coefficient au-delà de M n'est ni calculé ni borné.",
+      "definition_en": "A modular form is written as a series f(τ) = Σ a(n) qⁿ with q = e^{2πiτ}; the notebook handles these series as lists of integer coefficients truncated at an order M, with exact multiplication and exponentiation (no floating point). The truncation is the whole setting of the computation: a coefficient beyond M is neither computed nor bounded.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "1b741cc5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "717d3e3b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "b0f6e1c0"
+        }
+      ],
+      "prerequisites": [
+        "22cb66f0-8168-5c5e-b931-f87e072db187"
+      ],
+      "matches": [
+        {
+          "concept": "e3d01c35-61b4-57f2-a312-796ddf85d864",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "0ff8e60a-e098-5be4-9837-3940ac91b011",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/domaine-fondamental-sl2z",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Domaine fondamental de SL₂(ℤ)",
+      "label_en": "Fundamental domain of SL₂(ℤ)",
+      "definition_fr": "La condition de modularité de poids k, f((aτ+b)/(cτ+d)) = (cτ+d)^k f(τ) pour toute matrice de SL₂(ℤ), se lit sur le demi-plan supérieur ; le carnet trace le domaine fondamental par une carte du disque et en contrôle les bords. C'est une vérification graphique du domaine, pas une preuve de la condition.",
+      "definition_en": "The weight-k modularity condition, f((aτ+b)/(cτ+d)) = (cτ+d)^k f(τ) for every matrix of SL₂(ℤ), is read on the upper half-plane; the notebook draws the fundamental domain through a disk map and checks its edges. This is a graphical check of the domain, not a proof of the condition.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "b5744d88"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "9f8d8a60"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "lect-domaine-fondamental"
+        }
+      ],
+      "prerequisites": [
+        "22cb66f0-8168-5c5e-b931-f87e072db187"
+      ],
+      "matches": []
+    },
+    {
+      "id": "736fa513-8411-5471-a05d-289915465a67",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/series-eisenstein-e4-e6",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Séries d'Eisenstein E₄ et E₆ : le poids est additif au produit",
+      "label_en": "Eisenstein series E₄ and E₆: weights add under multiplication",
+      "definition_fr": "E₄ = 1 + 240 Σ σ₃(n) qⁿ et E₆ = 1 − 504 Σ σ₅(n) qⁿ sont des formes modulaires de poids 4 et 6, et le poids est additif au produit : E₄³ et E₆² sont toutes deux de poids 12. Le carnet calcule ces séries à partir des sommes de diviseurs σ_k et compare E₄³ − E₆² à 1728 Δ.",
+      "definition_en": "E₄ = 1 + 240 Σ σ₃(n) qⁿ and E₆ = 1 − 504 Σ σ₅(n) qⁿ are modular forms of weights 4 and 6, and the weight is additive under multiplication: E₄³ and E₆² both have weight 12. The notebook computes these series from divisor sums σ_k and compares E₄³ − E₆² with 1728 Δ.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "d4b4b4eb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "1aa93200"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "f9c4bbad"
+        }
+      ],
+      "prerequisites": [
+        "22cb66f0-8168-5c5e-b931-f87e072db187"
+      ],
+      "matches": []
+    },
+    {
+      "id": "772be3ce-1c28-5297-8054-70efdcce918e",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/discriminant-delta-fonction-tau",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Discriminant Δ et fonction τ de Ramanujan",
+      "label_en": "Discriminant Δ and Ramanujan's function τ",
+      "definition_fr": "Δ = (E₄³ − E₆²)/1728 = q ∏(1 − qⁿ)²⁴ est le discriminant, de poids 12 et de premier coefficient 1 ; ses coefficients τ(n) sont calculés exactement par le produit d'Euler. Les deux séries sont construites indépendamment et leur identité est vérifiée coefficient par coefficient jusqu'à l'ordre de troncature.",
+      "definition_en": "Δ = (E₄³ − E₆²)/1728 = q ∏(1 − qⁿ)²⁴ is the discriminant, of weight 12 with leading coefficient 1; its coefficients τ(n) are computed exactly from the Euler product. The two series are built independently and their identity is checked coefficient by coefficient up to the truncation order.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "de917c04"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "7fb5ec7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "422a13aa"
+        }
+      ],
+      "prerequisites": [
+        "736fa513-8411-5471-a05d-289915465a67"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b3f6721a-6248-57c1-b6d9-ab3ced186688",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/borne-ramanujan-deligne-tau-p",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Borne de Ramanujan–Deligne sur τ(p)",
+      "label_en": "Ramanujan–Deligne bound on τ(p)",
+      "definition_fr": "La conjecture de Ramanujan, prouvée par Deligne (1974), borne le coefficient de la forme propre Δ : |τ(p)| ≤ 2 p^{11/2} pour p premier. Le carnet vérifie l'inégalité sur les premiers jusqu'à l'ordre de troncature et lit le rapport |τ(p)| / p^{11/2} ; c'est une vérification sur une fenêtre finie, pas une preuve de la borne.",
+      "definition_en": "The Ramanujan conjecture, proved by Deligne (1974), bounds the coefficient of the eigenform Δ: |τ(p)| ≤ 2 p^{11/2} for prime p. The notebook checks the inequality on the primes up to the truncation order and reads the ratio |τ(p)| / p^{11/2}; this is a check on a finite window, not a proof of the bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "aeb9e2a6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "bf93c284"
+        }
+      ],
+      "prerequisites": [
+        "772be3ce-1c28-5297-8054-70efdcce918e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15f3f63d-2436-5d1a-95c3-c7cda2679373",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/operateur-hecke-tp-coefficients",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Opérateur de Hecke T_p sur les coefficients",
+      "label_en": "Hecke operator T_p on coefficients",
+      "definition_fr": "Sur les coefficients, l'opérateur de Hecke T_p agit par (T_p f)_n = a(np) + p^{k−1} a(n/p) si p | n, et a(np) sinon ; le carnet l'implémente en arithmétique entière. Pour Δ, la forme est propre : T_p Δ = τ(p) Δ, ce que le calcul vérifie pour les petits premiers ; l'énoncé général reste cité.",
+      "definition_en": "On coefficients, the Hecke operator T_p acts by (T_p f)_n = a(np) + p^{k−1} a(n/p) if p | n, and a(np) otherwise; the notebook implements it in integer arithmetic. For Δ the form is an eigenform: T_p Δ = τ(p) Δ, which the computation checks for small primes; the general statement remains quoted.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "bed2d57a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "7115b7cd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "dfa8d577"
+        }
+      ],
+      "prerequisites": [
+        "1e88a47c-b872-507d-aa1f-ee80ba1ec384"
+      ],
+      "matches": []
+    },
+    {
+      "id": "71256233-1027-527f-a37f-43238d869444",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/gamma0-11-forme-propre-poids-2",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Γ₀(11) : une forme propre de poids 2",
+      "label_en": "Γ₀(11): a weight-2 eigenform",
+      "definition_fr": "Pour Γ₀(11), l'espace des formes cuspidales de poids 2 est de dimension 1 et engendré par f = η²(z) η²(11z) = q ∏(1 − qⁿ)²(1 − q^{11n})² ; le carnet calcule ses coefficients a₂ = −2, a₃ = −1 et vérifie la multiplicativité. Le groupe Γ₀(11) contraint les matrices par 11 | c ; la dimension 1 est une propriété de l'espace, pas une conséquence du calcul.",
+      "definition_en": "For Γ₀(11), the space of weight-2 cusp forms is one-dimensional, spanned by f = η²(z) η²(11z) = q ∏(1 − qⁿ)²(1 − q^{11n})²; the notebook computes its coefficients a₂ = −2, a₃ = −1 and checks multiplicativity. The group Γ₀(11) constrains matrices by 11 | c; the dimension 1 is a property of the space, not a consequence of the computation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "66d83417"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "b1717590"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "lect-gamma0-11"
+        }
+      ],
+      "prerequisites": [
+        "736fa513-8411-5471-a05d-289915465a67",
+        "15f3f63d-2436-5d1a-95c3-c7cda2679373"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5ed58310-d181-5a62-be6f-be9c3c50a0a3",
+      "path": "sciencescalcul/formes-modulaires-sl2z-operateurs-hecke/pont-courbe-elliptique-11a1",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "Le pont : compter les points de la courbe elliptique 11a1",
+      "label_en": "The bridge: counting points on the elliptic curve 11a1",
+      "definition_fr": "Le carnet compte les points de la courbe elliptique 11a1, y² + y = x³ − x² − 10x − 20, sur 𝔽_p et compare a_p = p + 1 − #E(𝔽_p) aux coefficients de la forme propre de Γ₀(11) pour les premiers p = 2…31. Deux calculs indépendants — énumération géométrique et produit de la forme — donnent la même suite ; c'est le pont modularité illustré sur une courbe, pas la preuve du théorème.",
+      "definition_en": "The notebook counts the points of the elliptic curve 11a1, y² + y = x³ − x² − 10x − 20, over 𝔽_p and compares a_p = p + 1 − #E(𝔽_p) with the coefficients of the Γ₀(11) eigenform for the primes p = 2…31. Two independent computations — geometric enumeration and the series product — give the same sequence; this is modularity illustrated on one curve, not a proof of the theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "d614e50f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "99cf773a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "4b0adbc2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "fb9a4293"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+          "cell_id": "210127d1"
+        }
+      ],
+      "prerequisites": [
+        "71256233-1027-527f-a37f-43238d869444"
+      ],
+      "matches": [
+        {
+          "concept": "86354aff-612a-5237-b209-9309070898a0",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "c9cb49ff-3328-50b9-9aa7-7074ea3de7ad",
+      "path": "sciencescalcul/monstrous-moonshine-invariant-j",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Monstrous Moonshine : l'invariant j et le groupe Monstre",
+      "label_en": "Monstrous Moonshine: the j-invariant and the Monster group",
+      "definition_fr": "Le carnet présente l'invariant j = E₄³/Δ = q⁻¹ + 744 + 196884 q + … comme un objet calculé et le groupe Monstre par ses dimensions de représentations irréductibles ; il confronte le coefficient 196884 à 196883 + 1. Le récit historique (Conway–Norton 1979, Borcherds) est cité ; les calculs portent sur des séries tronquées et des tables de dimensions publiées.",
+      "definition_en": "The notebook presents the j-invariant j = E₄³/Δ = q⁻¹ + 744 + 196884 q + … as a computed object and the Monster group through its irreducible representation dimensions; it confronts the coefficient 196884 with 196883 + 1. The historical story (Conway–Norton 1979, Borcherds) is quoted; the computations bear on truncated series and published dimension tables.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "61f4b77d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "db874e13"
+        }
+      ],
+      "prerequisites": [
+        "22cb66f0-8168-5c5e-b931-f87e072db187"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3ca50022-58ac-5259-9a7f-fb79833c7b02",
+      "path": "sciencescalcul/monstrous-moonshine-invariant-j/invariant-j-generateur-corps-fonctions-modulaires",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "L'invariant j : générateur du corps des fonctions modulaires",
+      "label_en": "The j-invariant: generator of the field of modular functions",
+      "definition_fr": "j = E₄³/Δ est holomorphe hors de la pointe, avec un pôle simple à l'infini : q⁻¹ + 744 + c₁q + c₂q² + … ; la constante 744 est une convention de normalisation. Le carnet construit j par le quotient exact des séries d'Eisenstein et du discriminant, avec la troncature pour cadre.",
+      "definition_en": "j = E₄³/Δ is holomorphic away from the cusp, with a simple pole at infinity: q⁻¹ + 744 + c₁q + c₂q² + … ; the constant 744 is a normalisation convention. The notebook builds j as the exact quotient of the Eisenstein series and the discriminant, inside the truncation setting.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "cf7fbe8c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "25e8a25f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "0b0a2539"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "5340bd6b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "ca9de1b5"
+        }
+      ],
+      "prerequisites": [
+        "c9cb49ff-3328-50b9-9aa7-7074ea3de7ad",
+        "772be3ce-1c28-5297-8054-70efdcce918e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "304cf1aa-9a17-5ce3-855c-240056b1ce3d",
+      "path": "sciencescalcul/monstrous-moonshine-invariant-j/decompositions-entieres-coefficients-j-monstre",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Décompositions entières des coefficients de j sur les dimensions du Monstre",
+      "label_en": "Integer decompositions of j's coefficients over Monster dimensions",
+      "definition_fr": "Les premiers coefficients de j se décomposent en combinaisons à coefficients positifs de dimensions de représentations irréductibles du Monstre : 196884 = 196883 + 1, puis 21493760 = 21296876 + 196883 + 1. Le carnet énumère ces décompositions pour c₁…c₃ et observe que c₄ résiste ; l'énoncé général (Monstrous Moonshine, Borcherds 1992) est cité, pas démontré.",
+      "definition_en": "The first coefficients of j decompose into positive integer combinations of irreducible Monster representation dimensions: 196884 = 196883 + 1, then 21493760 = 21296876 + 196883 + 1. The notebook enumerates these decompositions for c₁…c₃ and observes that c₄ resists; the general statement (Monstrous Moonshine, Borcherds 1992) is quoted, not proved.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "15aabfc8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "f53fd878"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "9e02e1b7"
+        }
+      ],
+      "prerequisites": [
+        "3ca50022-58ac-5259-9a7f-fb79833c7b02"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e8647b7d-c7b8-544f-963a-b55da2be00c8",
+      "path": "sciencescalcul/monstrous-moonshine-invariant-j/croissance-coefficients-j-rademacher",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Croissance des coefficients de j : Rademacher contre τ",
+      "label_en": "Growth of j's coefficients: Rademacher versus τ",
+      "definition_fr": "Les coefficients c_n de j croissent comme e^{4π√n} : Rademacher (1938) en donne un équivalent asymptotique exact. Le carnet compare cette croissance à celle de τ(n), polynomiale (|τ(n)| ≤ d(n) n^{11/2}), et lit le rapport log c_n / n → 0 : sous-exponentielle mais bien plus rapide que τ.",
+      "definition_en": "The coefficients c_n of j grow like e^{4π√n}: Rademacher (1938) gives an exact asymptotic equivalent. The notebook compares this growth with that of τ(n), which is polynomial (|τ(n)| ≤ d(n) n^{11/2}), and reads the ratio log c_n / n → 0: subexponential but much faster than τ.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "8a8900d9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "a1add3c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "f7d4554a"
+        }
+      ],
+      "prerequisites": [
+        "3ca50022-58ac-5259-9a7f-fb79833c7b02"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ba6ac5b6-41b3-52c6-9b7a-a91c4f8a22f4",
+      "path": "sciencescalcul/monstrous-moonshine-invariant-j/valeurs-speciales-j-1728-lambda-heegner",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Valeurs spéciales : j(i) = 1728, la fonction λ, le nombre de Heegner",
+      "label_en": "Special values: j(i) = 1728, the λ function, the Heegner number",
+      "definition_fr": "Valeurs spéciales calculées : j(i) = 1728 (zéro de E₆ au point fixe de S), l'expression j = 256(1 − λ + λ²)³ / (λ²(1 − λ)²) par la fonction λ, et le nombre quasi entier de Ramanujan e^{π√163} (Heegner). Les calculs utilisent l'arithmétique en précision arbitraire ; le caractère quasi entier est observé à la précision de travail, pas expliqué.",
+      "definition_en": "Computed special values: j(i) = 1728 (zero of E₆ at the fixed point of S), the expression j = 256(1 − λ + λ²)³ / (λ²(1 − λ)²) through the λ function, and Ramanujan's near-integer e^{π√163} (Heegner). The computations use arbitrary-precision arithmetic; the near-integer property is observed at working precision, not explained.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "ea9f9581"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "519df839"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "9dfa55c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "cell_id": "55340346"
+        }
+      ],
+      "prerequisites": [
+        "3ca50022-58ac-5259-9a7f-fb79833c7b02"
+      ],
+      "matches": []
+    },
+    {
+      "id": "72b01adc-be1c-5cfc-8951-4dfc48716c27",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "La chaîne de modularité : de l'équation de Fermat à Wiles",
+      "label_en": "The modularity chain: from Fermat's equation to Wiles",
+      "definition_fr": "Le carnet suit la chaîne de modularité qui relie une solution hypothétique de Fermat à une courbe de Frey puis à une forme modulaire, en miroir calculé du lac hecke_lean/Hecke/FltRoute.lean. Chaque maillon est soit calculé dans une sortie (discriminant, j, a_p), soit nommé comme cité (modularité de Wiles, descente de Ribet) ; la chaîne complète n'est pas une preuve de Fermat.",
+      "definition_en": "The notebook follows the modularity chain linking a hypothetical Fermat solution to a Frey curve and then to a modular form, as a computed mirror of the lake hecke_lean/Hecke/FltRoute.lean. Each link is either computed in an output (discriminant, j, a_p) or named as quoted (Wiles modularity, Ribet descent); the complete chain is not a proof of Fermat.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-28"
+        }
+      ],
+      "prerequisites": [
+        "15f3f63d-2436-5d1a-95c3-c7cda2679373"
+      ],
+      "matches": []
+    },
+    {
+      "id": "19748fdf-365e-58cb-8de0-794268048008",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/reductions-exposants-premiers-cas-n-4",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Réductions : n = 4, n = 3, puis les exposants premiers p ≥ 5",
+      "label_en": "Reductions: n = 4, n = 3, then prime exponents p ≥ 5",
+      "definition_fr": "L'équation a^p + b^p = c^p se ramène aux cas n = 4 et n = 3, puis aux exposants premiers p ≥ 5 (factorisation de l'exposant). Le carnet calcule la table des réductions pour les exposants composés jusqu'à une borne et vérifie que chacun retombe sur un cas premier ou sur n = 4.",
+      "definition_en": "The equation a^p + b^p = c^p reduces to the cases n = 4 and n = 3, then to prime exponents p ≥ 5 (factorisation of the exponent). The notebook computes the reduction table for composite exponents up to a bound and checks that each falls back to a prime case or to n = 4.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-02"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-03"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-04"
+        }
+      ],
+      "prerequisites": [
+        "72b01adc-be1c-5cfc-8951-4dfc48716c27"
+      ],
+      "matches": []
+    },
+    {
+      "id": "70409db3-5092-5941-afb2-8a076f35557f",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/courbe-de-frey-invariants-discriminant-j",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "La courbe de Frey : invariants, discriminant et j",
+      "label_en": "The Frey curve: invariants, discriminant and j",
+      "definition_fr": "À une solution hypothétique on associe la courbe de Frey y² = x(x − a^p)(x + b^p), dont le discriminant vaut Δ = 16 A² B² (A + B)² et c₄ = 16(A² + AB + B²) ; son j est rationnel avec un dénominateur en (abc)^{2p}. Les invariants sont calculés exactement en fractions ; la forme « hors package » (Tate) est citée.",
+      "definition_en": "To a hypothetical solution one attaches the Frey curve y² = x(x − a^p)(x + b^p), whose discriminant is Δ = 16 A² B² (A + B)² and c₄ = 16(A² + AB + B²); its j is rational with denominator in (abc)^{2p}. The invariants are computed exactly in fractions; the « hors package » form (Tate) is quoted.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-09"
+        }
+      ],
+      "prerequisites": [
+        "72b01adc-be1c-5cfc-8951-4dfc48716c27"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e4efbbf3-0453-51a0-99d5-1dc8ec6bdfdb",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/modularite-a-p-comptage-et-forme",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "La modularité : a_p compté d'un côté, lu dans la forme de l'autre",
+      "label_en": "Modularity: a_p counted on one side, read from the form on the other",
+      "definition_fr": "Le théorème de modularité (Taniyama–Shimura–Weil, Wiles 1995) associe à la courbe de Frey une forme de poids 2 de niveau 2 ; le carnet calcule a_p = p + 1 − #E(𝔽_p) d'un côté et les coefficients de la série de l'autre, et les compare. La concordance des deux colonnes est observée sur les premiers testés ; l'existence de la forme est citée.",
+      "definition_en": "The modularity theorem (Taniyama–Shimura–Weil, Wiles 1995) attaches to the Frey curve a weight-2 form of level 2; the notebook computes a_p = p + 1 − #E(𝔽_p) on one side and the series coefficients on the other, and compares them. The agreement of the two columns is observed on the tested primes; the existence of the form is quoted.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-11"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-12"
+        }
+      ],
+      "prerequisites": [
+        "70409db3-5092-5941-afb2-8a076f35557f",
+        "5ed58310-d181-5a62-be6f-be9c3c50a0a3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cbb1f716-6696-5952-9db5-61d6921b6b02",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/descente-ribet-niveau-2-indice-3",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "La descente de Ribet : le niveau 2 et l'indice 3",
+      "label_en": "Ribet's descent: level 2 and the index 3",
+      "definition_fr": "La descente de Ribet ramène le niveau à la forme de niveau 2 ; l'espace S₂(Γ₀(2)) est nul, ce que le carnet relie à l'indice 3 de Γ₀(2) dans SL₂(ℤ) et à la bijection avec les vecteurs non nuls de 𝔽₂². Le lac hecke_lean/Hecke/FltRoute.lean porte le côté formel ; le calcul vérifie l'indice et les classes, pas la nullité générale.",
+      "definition_en": "Ribet's descent lowers the level to the weight-2 level-2 form; the space S₂(Γ₀(2)) vanishes, which the notebook links to the index 3 of Γ₀(2) in SL₂(ℤ) and to the bijection with the nonzero vectors of 𝔽₂². The lake hecke_lean/Hecke/FltRoute.lean carries the formal side; the computation checks the index and the classes, not the general vanishing.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-13"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-18"
+        }
+      ],
+      "prerequisites": [
+        "e4efbbf3-0453-51a0-99d5-1dc8ec6bdfdb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9ddd472c-d6fc-56b4-a39e-6ab12545dec4",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/borne-hasse-a-p-carre-4p",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "La borne de Hasse contrôlée sans flottant",
+      "label_en": "The Hasse bound checked without floating point",
+      "definition_fr": "La borne de Hasse |a_p| ≤ 2√p s'écrit de manière entière a_p² ≤ 4p et se contrôle sans flottant sur les premiers testés, y compris le cas p = 23 de l'exercice. C'est un contrôle sur une fenêtre de premiers, pas une démonstration de la borne.",
+      "definition_en": "The Hasse bound |a_p| ≤ 2√p is written integrally as a_p² ≤ 4p and checked without floating point on the tested primes, including the case p = 23 of the exercise. This is a check on a window of primes, not a proof of the bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-27"
+        }
+      ],
+      "prerequisites": [
+        "e4efbbf3-0453-51a0-99d5-1dc8ec6bdfdb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6ab0e133-ef67-541e-9905-ccc96d86e159",
+      "path": "sciencescalcul/chaine-modularite-fermat-frey-ribet/epilogue-maillons-de-la-chaine",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Épilogue : le tableau des maillons",
+      "label_en": "Epilogue: the table of links",
+      "definition_fr": "L'épilogue du carnet dresse le tableau des maillons de la chaîne — réductions, courbe de Frey, modularité, descente — et dit pour chacun ce qui est calculé, ce qui est cité du lac hecke_lean, et ce qui reste supposé (la correspondance courbe → forme).",
+      "definition_en": "The notebook's epilogue tabulates the links of the chain — reductions, Frey curve, modularity, descent — and states for each what is computed, what is quoted from the lake hecke_lean, and what remains assumed (the curve → form correspondence).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
+          "cell_id": "cell-28"
+        }
+      ],
+      "prerequisites": [
+        "cbb1f716-6696-5952-9db5-61d6921b6b02",
+        "9ddd472c-d6fc-56b4-a39e-6ab12545dec4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ced0e37e-9272-56bf-9dd9-b5116a0e66e4",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Umbral Moonshine : les 24 réseaux de Niemeier",
+      "label_en": "Umbral Moonshine: the 24 Niemeier lattices",
+      "definition_fr": "Le carnet présente l'umbral moonshine de Cheng–Duncan–Harvey (2012–2013) par les 24 réseaux de Niemeier de rang 24, leurs systèmes de racines ADE et le réseau de Leech, et énumère les combinaisons ADE de rang 24. Le cadre est l'énumération exacte de données combinatoires ; les correspondances moonshine sont citées.",
+      "definition_en": "The notebook presents the umbral moonshine of Cheng–Duncan–Harvey (2012–2013) through the 24 Niemeier lattices of rank 24, their ADE root systems and the Leech lattice, and enumerates the ADE combinations of rank 24. The setting is the exact enumeration of combinatorial data; the moonshine correspondences are quoted.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "a6c86af2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "83f50b12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "680e0917"
+        }
+      ],
+      "prerequisites": [
+        "304cf1aa-9a17-5ce3-855c-240056b1ce3d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c9fd7f4f-634a-5ee2-bbbd-a843f590575f",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier/composantes-ade-rang-et-racines",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Composantes ADE : rang et nombre de racines",
+      "label_en": "ADE components: rank and number of roots",
+      "definition_fr": "Chaque composante ADE contribue un certain nombre de racines et un rang : A_n en porte n(n+1), D_n en porte 2n(n−1), E₆ 72, E₇ 126, E₈ 240. Le carnet calcule rang et nombre de racines de chaque composante et vérifie la table.",
+      "definition_en": "Each ADE component contributes a number of roots and a rank: A_n carries n(n+1), D_n carries 2n(n−1), E₆ 72, E₇ 126, E₈ 240. The notebook computes the rank and root count of each component and checks the table.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "d240239c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "98ede9f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "837f9323"
+        }
+      ],
+      "prerequisites": [
+        "ced0e37e-9272-56bf-9dd9-b5116a0e66e4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cc9d1a55-3477-5b41-849b-2e499bfdfa13",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier/vingt-quatre-reseaux-niemeier-rang-24",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Les 24 réseaux de Niemeier : rang 24, déterminant 1",
+      "label_en": "The 24 Niemeier lattices: rank 24, determinant 1",
+      "definition_fr": "Les 24 réseaux de Niemeier sont de rang 24, de déterminant 1, et leurs systèmes de racines se décomposent en composantes ADE ; le réseau de Leech est le seul sans racines. Le carnet calcule la décomposition de racines des 24 réseaux et compare le rang total à 24.",
+      "definition_en": "The 24 Niemeier lattices have rank 24, determinant 1, and their root systems split into ADE components; the Leech lattice is the only one without roots. The notebook computes the root decomposition of the 24 lattices and compares the total rank to 24.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "50623a49"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "a30ca5e7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "87b816fc"
+        }
+      ],
+      "prerequisites": [
+        "c9fd7f4f-634a-5ee2-bbbd-a843f590575f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d05d0c56-d7d1-56f6-8bf3-bfa9e243980c",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier/compositions-ade-rang-24",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Énumération des combinaisons ADE de rang 24",
+      "label_en": "Enumeration of rank-24 ADE combinations",
+      "definition_fr": "Le carnet énumère les compositions en composantes ADE de rang 24 : il en trouve 10 458 contre 23 réseaux de Niemeier à racines. La liste n'est pas la liste des réseaux : c'est une énumération de combinaisons qui montre pourquoi la correspondance n'est pas une bijection naïve.",
+      "definition_en": "The notebook enumerates the compositions into ADE components of rank 24: it finds 10 458 of them against 23 rootful Niemeier lattices. The list is not the list of lattices: it is an enumeration of combinations showing why the correspondence is not a naive bijection.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "e8234dfb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "2a75d20a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "feb4da6f"
+        }
+      ],
+      "prerequisites": [
+        "cc9d1a55-3477-5b41-849b-2e499bfdfa13"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f711a0b6-c53d-51e0-9752-d04f44bc6fd0",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier/facteur-24-observation",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Le facteur 24 : une observation, pas un théorème",
+      "label_en": "The factor 24: an observation, not a theorem",
+      "definition_fr": "Le facteur 24 apparaît dans les rapports de nombres de racines des réseaux de Niemeier ; le carnet le met en évidence sur la table et le présente comme une observation numérique, pas comme un théorème.",
+      "definition_en": "The factor 24 appears in the ratios of root counts of the Niemeier lattices; the notebook highlights it in the table and presents it as a numerical observation, not as a theorem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "80b94e6f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "f68a80b3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "beab8306"
+        }
+      ],
+      "prerequisites": [
+        "cc9d1a55-3477-5b41-849b-2e499bfdfa13"
+      ],
+      "matches": []
+    },
+    {
+      "id": "71f6f85b-76e4-5e58-ba39-8ea565a904db",
+      "path": "sciencescalcul/umbral-moonshine-reseaux-niemeier/a1-24-mathieu-moonshine-serie-h",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "A₁²⁴ : la série de Mathieu moonshine et les dimensions de M₂₄",
+      "label_en": "A₁²⁴: the Mathieu moonshine series and the M₂₄ dimensions",
+      "definition_fr": "Le cas A₁²⁴ donne la série de Mathieu moonshine H(τ) = 2q^{−1/8}(−1 + 45q + 231q² + 770q³ + …), dont les coefficients se comparent aux dimensions des représentations du groupe M₂₄ (par exemple 13915 = 10395 + 3520). Les coefficients cités sont ceux du tableau publié ; le carnet en vérifie les premières sommes.",
+      "definition_en": "The A₁²⁴ case yields the Mathieu moonshine series H(τ) = 2q^{−1/8}(−1 + 45q + 231q² + 770q³ + …), whose coefficients compare with the dimensions of the M₂₄ group representations (for instance 13915 = 10395 + 3520). The quoted coefficients come from the published table; the notebook checks their first sums.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "fcf28d46"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "516e97e9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
+          "cell_id": "233a7923"
+        }
+      ],
+      "prerequisites": [
+        "cc9d1a55-3477-5b41-849b-2e499bfdfa13"
+      ],
+      "matches": []
+    },
+    {
+      "id": "33d0e43e-f4fd-547e-ba92-490adb0979dd",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Szpiro : Pasten 2026 rend N log log N inconditionnel",
+      "label_en": "Szpiro: Pasten 2026 makes N log log N unconditional",
+      "definition_fr": "Le carnet rend calculable le versant élémentaire de la conjecture de Szpiro : la factorisation admissible N = D·M et le coût de ses facteurs, le théorème 1.1 de Pasten (2026) qui rend N log log N inconditionnel, et un proxy log|Δ| / log rad(|Δ|) sur des courbes y² = x³ + ax + b. C'est une lecture fidèle d'un préprint ; les théorèmes sont cités, les calculs portent sur des exemples.",
+      "definition_en": "The notebook makes the elementary side of Szpiro's conjecture computable: the admissible factorization N = D·M and the cost of its factors, Pasten's theorem 1.1 (2026) making N log log N unconditional, and a proxy log|Δ| / log rad(|Δ|) on curves y² = x³ + ax + b. It is a faithful reading of a preprint; theorems are quoted, computations bear on examples.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "d81b5db2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "a3554452"
+        }
+      ],
+      "prerequisites": [
+        "70409db3-5092-5941-afb2-8a076f35557f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "46030cac-0bdb-5423-b874-78c3b17e012e",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle/conjecture-szpiro-hauteur-et-discriminant",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Le paysage conjectural : Szpiro, Frey, hauteur",
+      "label_en": "The conjectural landscape: Szpiro, Frey, height",
+      "definition_fr": "La conjecture de Szpiro compare le discriminant minimal Δ d'une courbe elliptique à son radical ; le paysage conjectural (Szpiro, Frey) est posé avant tout calcul. Le carnet le rappelle et cite le contexte de la borne de Pasten sans en démontrer l'énoncé.",
+      "definition_en": "Szpiro's conjecture compares the minimal discriminant Δ of an elliptic curve with its radical; the conjectural landscape (Szpiro, Frey) is set before any computation. The notebook recalls it and quotes the context of Pasten's bound without proving the statement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "a3554452"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "d81b5db2"
+        }
+      ],
+      "prerequisites": [
+        "33d0e43e-f4fd-547e-ba92-490adb0979dd"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c1d3643c-84ff-5de7-ab07-9ee55ed82be4",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle/factorisation-admissible-n-dm-cout",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Factorisation admissible N = D·M et coût",
+      "label_en": "Admissible factorization N = D·M and its cost",
+      "definition_fr": "Une factorisation admissible N = D·M est une factorisation de l'entier N en deux facteurs dont le coût est M·φ(D)·log ℓ ; le carnet parcourt les sous-ensembles de facteurs premiers de N et calcule, pour N = 30, le coût de chaque choix de D et la meilleure borne. Il note les deux régimes du tableau et le cas trivial D = 1.",
+      "definition_en": "An admissible factorization N = D·M is a factorization of N into two factors whose cost is M·φ(D)·log ℓ; the notebook traverses the subsets of prime factors of N and computes, for N = 30, the cost of each choice of D and the best bound. It notes the two regimes of the table and the trivial case D = 1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "17e6e965"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "fe684576"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "e25e2394"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "f87cd992"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "add2f1e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "374b277a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "69d8f3cf"
+        }
+      ],
+      "prerequisites": [
+        "33d0e43e-f4fd-547e-ba92-490adb0979dd"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d0efef5a-6538-5a54-91b1-dcda95395eae",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle/ratio-log-discriminant-log-radical",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Proxy log|Δ| / log rad(|Δ|) sur des courbes",
+      "label_en": "Proxy log|Δ| / log rad(|Δ|) on curves",
+      "definition_fr": "Pour des courbes y² = x³ + ax + b, le carnet calcule Δ = −16(4a³ + 27b²) et compare log|Δ| à log rad(|Δ|) : le rapport oscille entre 1,5 et 6 sur l'échantillon choisi. C'est un proxy sur quelques courbes ; il ne mesure pas la hauteur de Faltings et ne constitue pas un test de la conjecture.",
+      "definition_en": "For curves y² = x³ + ax + b, the notebook computes Δ = −16(4a³ + 27b²) and compares log|Δ| with log rad(|Δ|): the ratio oscillates between 1.5 and 6 on the chosen sample. It is a proxy on a few curves; it does not measure the Faltings height and is not a test of the conjecture.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "be14f8eb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "1c1cd298"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "eded9ee7"
+        }
+      ],
+      "prerequisites": [
+        "c1d3643c-84ff-5de7-ab07-9ee55ed82be4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "37b9d6c1-f3d9-5a5e-ae3e-48031499dd48",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle/corollaires-inegalite-szpiro-pasten",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Les corollaires 1.2 et 1.3, en prose fidèle",
+      "label_en": "Corollaries 1.2 and 1.3, in faithful prose",
+      "definition_fr": "Le carnet transcrit en prose fidèle les corollaires 1.2 et 1.3 du préprint de Pasten et dit ce qu'ils ajoutent à la borne N log log N. Les énoncés sont cités avec leur numérotation ; aucun n'est établi ici.",
+      "definition_en": "The notebook faithfully transcribes in prose the corollaries 1.2 and 1.3 of Pasten's preprint and states what they add to the N log log N bound. The statements are quoted with their numbering; none is established here.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "c448e627"
+        }
+      ],
+      "prerequisites": [
+        "c1d3643c-84ff-5de7-ab07-9ee55ed82be4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8b017618-1520-5262-89fd-ff856b279fe0",
+      "path": "sciencescalcul/szpiro-pasten-2026-borne-inconditionnelle/bilan-ce-que-le-carnet-etablit",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "Bilan : calculé, cité, ouvert",
+      "label_en": "Assessment: computed, quoted, open",
+      "definition_fr": "La conclusion sépare ce que le carnet calcule (coût des factorisations admissibles, ratios de discriminants) de ce qu'il cite (théorème 1.1 et corollaires de Pasten) et de ce qui reste ouvert.",
+      "definition_en": "The conclusion separates what the notebook computes (cost of admissible factorizations, discriminant ratios) from what it quotes (Pasten's theorem 1.1 and corollaries) and what remains open.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
+          "cell_id": "a7dd985d"
+        }
+      ],
+      "prerequisites": [
+        "37b9d6c1-f3d9-5a5e-ae3e-48031499dd48",
+        "d0efef5a-6538-5a54-91b1-dcda95395eae"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1ca9224f-1359-52dc-9e4a-8ffddd1d0023",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean",
+      "decimal_path": "6",
+      "depth": 0,
+      "label_fr": "Opérateurs de Hecke natifs : compagnon du lac Lean hecke_lean",
+      "label_en": "Native Hecke operators: companion of the Lean lake hecke_lean",
+      "definition_fr": "Compagnon natif du lac Lean hecke_lean : le carnet charge les modules Hecke/HeckeOperator.lean, SevenPid.lean, ElevenPid.lean, ThirteenPid.lean et FltRoute.lean et fait exécuter par le noyau Lean 4 les signatures et les certificats d'axiomes des opérateurs de Hecke. Les vérifications de type sont résolues contre les .olean compilés du lac ; le carnet ne fait que les interroger.",
+      "definition_en": "Native companion of the Lean lake hecke_lean: the notebook loads the modules Hecke/HeckeOperator.lean, SevenPid.lean, ElevenPid.lean, ThirteenPid.lean and FltRoute.lean and has the Lean 4 kernel execute the signatures and axiom certificates of the Hecke operators. The type checks are resolved against the compiled .olean files of the lake; the notebook only queries them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur02"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur03"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "53ca9fa4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "murC0"
+        }
+      ],
+      "prerequisites": [
+        "15f3f63d-2436-5d1a-95c3-c7cda2679373"
+      ],
+      "matches": []
+    },
+    {
+      "id": "16b77b4a-83dd-5aeb-9f24-8b8c3c5e69c9",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/representants-triangulaires-partie-diagonale",
+      "decimal_path": "6.1",
+      "depth": 1,
+      "label_fr": "Les représentants γ_{p,j} et la partie diagonale",
+      "label_en": "The representatives γ_{p,j} and the diagonal part",
+      "definition_fr": "Pour p premier, l'opérateur T_p se définit par la somme sur les p + 1 classes à gauche Γ(1)\\{M ∈ M₂(ℤ) : det M = p} : les p matrices triangulaires γ_{p,j} = [[1, j], [0, p]] (j = 0…p−1) et la diagonale [[p, 0], [0, 1]]. Le lac porte heckeMatrix et heckeDiagMatrix avec leurs valeurs, déterminants et positivité ; le carnet en lit les signatures au noyau.",
+      "definition_en": "For prime p, the operator T_p is defined by the sum over the p + 1 left cosets Γ(1)\\{M ∈ M₂(ℤ) : det M = p}: the p triangular matrices γ_{p,j} = [[1, j], [0, p]] (j = 0…p−1) and the diagonal [[p, 0], [0, 1]]. The lake carries heckeMatrix and heckeDiagMatrix with their values, determinants and positivity; the notebook reads their signatures from the kernel.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "18660c89"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "b410509f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "ae46b667"
+        }
+      ],
+      "prerequisites": [
+        "1ca9224f-1359-52dc-9e4a-8ffddd1d0023"
+      ],
+      "matches": []
+    },
+    {
+      "id": "24a2b02d-7775-5f04-91fb-c3a6eb2e7ce2",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/action-slash-poids-k-demi-plan",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "L'action de slash de poids k sur le demi-plan supérieur",
+      "label_en": "The weight-k slash action on the upper half-plane",
+      "definition_fr": "L'action de slash de poids k sur le demi-plan supérieur, (f |[k] γ)(τ) = det(γ)^{k−1} σ(γ) (cτ + d)^{−k} f(γ·τ), se décompose sur les deux représentants : le triangulaire envoie τ sur (τ + j)/p, la diagonale sur pτ. Le carnet fait calculer par le noyau les deux comportements et la formule ponctuelle.",
+      "definition_en": "The weight-k slash action on the upper half-plane, (f |[k] γ)(τ) = det(γ)^{k−1} σ(γ) (cτ + d)^{−k} f(γ·τ), splits over the two representatives: the triangular one maps τ to (τ + j)/p, the diagonal one to pτ. The notebook has the kernel compute both behaviours and the pointwise formula.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "4085bbb7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "93715a78"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "17808d3f"
+        }
+      ],
+      "prerequisites": [
+        "1ca9224f-1359-52dc-9e4a-8ffddd1d0023"
+      ],
+      "matches": []
+    },
+    {
+      "id": "39eb6eb5-67d2-5fd3-8b9c-e08b3ab93412",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/operateurs-tp-up-definitions-lineaires",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "Les opérateurs U_p et T_p : définitions, formule ponctuelle, linéarité",
+      "label_en": "The operators U_p and T_p: definitions, pointwise formula, linearity",
+      "definition_fr": "Les opérateurs sont U_p f = Σ_{j=0}^{p−1} f |[k] γ_{p,j} et T_p f = U_p f + f |[k] diag(p, 1) ; le lac en donne la définition, la lecture ponctuelle (T_p f)(τ) = p^{−1} Σ_j f((τ+j)/p) + p^{k−1} f(pτ) et la linéarité (addition, scalaire, soustraction, opposé). Le carnet vérifie ces enveloppes au noyau, dont le cas dégénéré T₀ = id.",
+      "definition_en": "The operators are U_p f = Σ_{j=0}^{p−1} f |[k] γ_{p,j} and T_p f = U_p f + f |[k] diag(p, 1); the lake gives the definition, the pointwise reading (T_p f)(τ) = p^{−1} Σ_j f((τ+j)/p) + p^{k−1} f(pτ) and linearity (addition, scalar, subtraction, negation). The notebook checks these wrappers in the kernel, including the degenerate case T₀ = id.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "a61cae05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "6f280f10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "40a10ea9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "c7579bd4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "1f30137e"
+        }
+      ],
+      "prerequisites": [
+        "24a2b02d-7775-5f04-91fb-c3a6eb2e7ce2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e04d75c9-2ee5-54ce-b59f-6e9548f3dbb4",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/formule-coefficients-tp",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "La formule des coefficients de T_p",
+      "label_en": "The coefficient formula for T_p",
+      "definition_fr": "La formule des coefficients, (T_p f)_n = a(np) + p^{k−1} a(n/p) si p | n et a(np) sinon, est encodée par une définition coeffHeckeT et deux lectures conditionnelles ; le carnet en calcule des exemples au poids 12, où p^{11} (2048, 177147, 48828125) écrase l'échantillonnage a(np). Les égalités closes sont validées en silence par Lean.",
+      "definition_en": "The coefficient formula, (T_p f)_n = a(np) + p^{k−1} a(n/p) if p | n and a(np) otherwise, is encoded by a definition coeffHeckeT and two conditional lemmas; the notebook computes examples at weight 12, where p^{11} (2048, 177147, 48828125) crushes the a(np) sampling. The closed equalities are silently validated by Lean.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "f8614d9f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "e2a3663b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "894c1899"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "6c022732"
+        }
+      ],
+      "prerequisites": [
+        "39eb6eb5-67d2-5fd3-8b9c-e08b3ab93412"
+      ],
+      "matches": []
+    },
+    {
+      "id": "10201040-b8ba-5163-a0fc-7a3ea323dbb1",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/route-kummer-corps-cyclotomiques",
+      "decimal_path": "6.5",
+      "depth": 1,
+      "label_fr": "Première route, Kummer : la factorialité des corps cyclotomiques",
+      "label_en": "First route, Kummer: factoriality of cyclotomic fields",
+      "definition_fr": "La route historique de Kummer passe par la factorialité de Z[ζ_p] : le lac prouve que Z[ζ₇], Z[ζ₁₁] et Z[ζ₁₃] sont principaux, par élimination des premiers sous une borne de Minkowski et, pour p = 13, par un corps de certificats 𝔽₂₇ = 𝔽₃[θ]/(θ³ − θ − 1). Le carnet exécute ces éliminations, y compris l'ordre de 2 dans (Z/11ℤ)× et la relation θ³ = θ + 1.",
+      "definition_en": "Kummer's historical route goes through the factoriality of Z[ζ_p]: the lake proves that Z[ζ₇], Z[ζ₁₁] and Z[ζ₁₃] are principal, by elimination of primes under a Minkowski bound and, for p = 13, through the certificate field 𝔽₂₇ = 𝔽₃[θ]/(θ³ − θ − 1). The notebook runs these eliminations, including the order of 2 in (Z/11Z)× and the relation θ³ = θ + 1.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "a1f60b2c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "b2c71d3e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "c3d82e4f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "d4e93f5a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "e5f04a6b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "f6a15b7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "a7b26c8d"
+        }
+      ],
+      "prerequisites": [
+        "1ca9224f-1359-52dc-9e4a-8ffddd1d0023"
+      ],
+      "matches": [
+        {
+          "concept": "d6286b17-a2ff-567d-99a5-50e5ae6d6c98",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "b47506be-b4d8-5600-91a3-c4834e8c75e1",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/modularite-forme-propre-a-p",
+      "decimal_path": "6.6",
+      "depth": 1,
+      "label_fr": "La chaîne de modularité : où entrent les opérateurs de Hecke",
+      "label_en": "The modularity chain: where the Hecke operators enter",
+      "definition_fr": "La modularité apparie une courbe elliptique E sur ℚ à une forme propre de poids 2 de niveau N = conducteur de E : a_p(f) = p + 1 − #E(𝔽_p) = a_p(E), et T_p f = a_p(E) f. Le carnet lit où les opérateurs de Hecke entrent dans cette égalité et ce que le lac suppose (l'étape 4, Wiles 1995, n'est pas formalisée).",
+      "definition_en": "Modularity pairs an elliptic curve E over ℚ with a weight-2 eigenform of level N = the conductor of E: a_p(f) = p + 1 − #E(𝔽_p) = a_p(E), and T_p f = a_p(E) f. The notebook reads where the Hecke operators enter this equality and what the lake assumes (step 4, Wiles 1995, is not formalised).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur70"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur71"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "mur74"
+        }
+      ],
+      "prerequisites": [
+        "e04d75c9-2ee5-54ce-b59f-6e9548f3dbb4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1ef7fc74-d117-5407-bb91-391d3d787556",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/courbe-de-frey-s2-gamma0-2-nul",
+      "decimal_path": "6.7",
+      "depth": 1,
+      "label_fr": "Seconde route : la courbe de Frey meurt dans S₂(Γ₀(2)) = 0",
+      "label_en": "Second route: the Frey curve dies in S₂(Γ₀(2)) = 0",
+      "definition_fr": "La seconde route vers Fermat : la courbe de Frey normalisée (a ≡ c mod 8 par le carré des impairs) est portée vers S₂(Γ₀(2)), espace nul du lac — la norme cuspidale relève le poids 2 au poids 6 et Mathlib donne la nullité. Le carnet exécute cette route jusqu'au bilan conditionnel flt_of_full_route ; le raccord avec Γ₀(N) est celui des représentants de la section 2.",
+      "definition_en": "The second route to Fermat: the normalised Frey curve (a ≡ c mod 8 from the square of odd numbers) is carried to S₂(Γ₀(2)), the vanishing space of the lake — the cuspidal norm lifts weight 2 to weight 6 and Mathlib gives the vanishing. The notebook runs this route to the conditional statement flt_of_full_route; the link with Γ₀(N) is that of the representatives of section 2.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "b9d4f6a2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "e1f6a0c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "f2a7b1d2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "a3b8c2e3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "b4c9d3f4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "d0e59fb0"
+        }
+      ],
+      "prerequisites": [
+        "b47506be-b4d8-5600-91a3-c4834e8c75e1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d8fbd901-abd9-524b-9408-4108388c6179",
+      "path": "sciencescalcul/operateurs-hecke-natif-lean/transparence-axiomes-sans-sorry",
+      "decimal_path": "6.8",
+      "depth": 1,
+      "label_fr": "Transparence axiomatique : trois certificats sans sorry",
+      "label_en": "Axiom transparency: three certificates without sorry",
+      "definition_fr": "Chaque #print axioms exécuté au fil des sections revient avec les seuls axiomes standards (sans sorryAx) ; le carnet le corrobore par échantillonnage sur trois théorèmes représentatifs — analyse (slash_heckeMatrix_apply), combinatoire (coeffHeckeT_of_dvd), structure (heckeT_smul). L'absence de sorry sur tout le lac est un fait du build, le carnet n'en vérifie qu'un échantillon.",
+      "definition_en": "Each #print axioms run along the sections returns only the standard axioms (no sorryAx); the notebook corroborates this by sampling three representative theorems — analysis (slash_heckeMatrix_apply), combinatorics (coeffHeckeT_of_dvd), structure (heckeT_smul). The absence of sorry in the whole lake is a fact of the build, the notebook only checks a sample.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "ac200883"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "3b98122e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "cell_id": "536ac08f"
+        }
+      ],
+      "prerequisites": [
+        "e04d75c9-2ee5-54ce-b59f-6e9548f3dbb4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7957a195-4370-554e-96de-7de782b1dd6b",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa",
+      "decimal_path": "7",
+      "depth": 0,
+      "label_fr": "Chabauty–Kim : l'inégalité dimensionnelle par Iwasawa non commutative",
+      "label_en": "Chabauty–Kim: the dimension inequality via noncommutative Iwasawa theory",
+      "definition_fr": "Le carnet lit le préprint de Zehavi (arXiv:2611.18218v1, 13/11/2026, non relu) qui démontre l'inégalité dimensionnelle de Chabauty–Kim par la théorie d'Iwasawa non commutative : il calcule la dimension d_λ des représentations de Sp_{2g}, les nombres de Witt de l'algèbre de Lie libre, les polynômes de Chebyshev rescalés et compare les deux bornes du théorème 1.1. Ce qui est calculé est séparé de ce qui est cité ; le préprint n'est pas un résultat acquis.",
+      "definition_en": "The notebook reads Zehavi's preprint (arXiv:2611.18218v1, 13/11/2026, not peer-reviewed) proving the Chabauty–Kim dimension inequality via noncommutative Iwasawa theory: it computes the dimension d_λ of Sp_{2g} representations, the Witt numbers of the free Lie algebra, the rescaled Chebyshev polynomials and compares the two bounds of theorem 1.1. What is computed is separated from what is quoted; the preprint is not an established result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "ad09d3a6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "9591d0bf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "c1be2822"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "f16bbb53"
+        }
+      ],
+      "prerequisites": [
+        "e4efbbf3-0453-51a0-99d5-1dc8ec6bdfdb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a9474877-e3bd-5b39-807e-01c201460d0b",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/dimension-d-lambda-trois-routes",
+      "decimal_path": "7.1",
+      "depth": 1,
+      "label_fr": "La dimension d_λ par trois routes indépendantes",
+      "label_en": "The dimension d_λ by three independent routes",
+      "definition_fr": "d_λ := dim V_{λ,s} est la dimension de la représentation irréductible de GSp_{2g} de poids dominant λ = (λ₁ ≥ … ≥ λ_g ≥ 0) pour le système de racines C_g (ρ = (g, g−1, …, 1)). Le carnet la calcule par trois routes indépendantes — produit sur les racines positives, formule close par famille de racines, somme sur le groupe de Weyl — et les trouve concordantes sur 33 poids.",
+      "definition_en": "d_λ := dim V_{λ,s} is the dimension of the irreducible representation of GSp_{2g} with dominant weight λ = (λ₁ ≥ … ≥ λ_g ≥ 0) for the root system C_g (ρ = (g, g−1, …, 1)). The notebook computes it by three independent routes — product over positive roots, closed formula by root family, sum over the Weyl group — and finds them matching on 33 weights.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "911af4ba"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "4f618929"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "fdff4f99"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "1435e96b"
+        }
+      ],
+      "prerequisites": [
+        "7957a195-4370-554e-96de-7de782b1dd6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "52f091c4-67fe-5373-b4dc-f0b79702dda5",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/deux-bornes-triviales-non-triviales",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "Pourquoi un minimum de deux bornes",
+      "label_en": "Why a minimum of two bounds",
+      "definition_fr": "Le théorème 1.1 amalgame une borne triviale dim H² ≪ d_λ et une borne non triviale dim Ker η ≪ (1 + ‖λ‖)^{D−g−1}/d_λ valable hors d'un ensemble fini de poids, avec D = 2g² + g. La Remark 3.2 donne le critère d_λ > (1 + ‖λ‖)^{g² − 1/2} où la seconde l'emporte ; le carnet calcule D et dresse la table des deux bornes.",
+      "definition_en": "Theorem 1.1 combines a trivial bound dim H² ≪ d_λ and a non-trivial bound dim Ker η ≪ (1 + ‖λ‖)^{D−g−1}/d_λ valid outside a finite set of weights, with D = 2g² + g. Remark 3.2 gives the criterion d_λ > (1 + ‖λ‖)^{g² − 1/2} where the second wins; the notebook computes D and tabulates the two bounds.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "9e86de10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "d3f43e92"
+        }
+      ],
+      "prerequisites": [
+        "a9474877-e3bd-5b39-807e-01c201460d0b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7a68c998-7eb7-515f-8274-b4ddb55d44ef",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/algebre-de-lie-libre-nombres-de-witt",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Algèbre de Lie libre, nombres de Witt et série de Hilbert",
+      "label_en": "Free Lie algebra, Witt numbers and Hilbert series",
+      "definition_fr": "L'algèbre de Lie graduée L = 𝔏(V)/(ρ) est un quotient de l'algèbre de Lie libre sur V = H¹_et(C̄; ℚ_p) de dimension 2g ; la dimension b_k de sa pièce de degré k est majorée par le nombre de Witt sur 2g générateurs. Le carnet calcule les nombres de Witt et la série de Hilbert de l'algèbre libre, y compris le terme quadratique avec ½.",
+      "definition_en": "The graded Lie algebra L = 𝔏(V)/(ρ) is a quotient of the free Lie algebra on V = H¹_et(C̄; ℚ_p) of dimension 2g; the dimension b_k of its degree-k piece is bounded by the Witt number on 2g generators. The notebook computes the Witt numbers and the Hilbert series of the free algebra, including the quadratic term with ½.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "4e4ed3a6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "d1bf615e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "2ed39f5c"
+        }
+      ],
+      "prerequisites": [
+        "7957a195-4370-554e-96de-7de782b1dd6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "34235dd4-5a3c-5127-b129-aa487dc823d3",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/caractere-de-filip-chebyshev-rescale",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Le caractère de Filip et les polynômes de Chebyshev rescalés",
+      "label_en": "Filip's character and the rescaled Chebyshev polynomials",
+      "definition_fr": "La formule de Filip exprime le caractère de la pièce de degré n de L sur USp(2g) : χ_n(u) = (1/n) Σ_{d|n} μ(n/d) P_d(χ_V(u^{n/d})), où P_d est le polynôme de Chebyshev rescalé. Le carnet implémente la fonction de Möbius μ et les P_d, et les applique au caractère standard.",
+      "definition_en": "Filip's formula expresses the character of the degree-n piece of L on USp(2g): χ_n(u) = (1/n) Σ_{d|n} μ(n/d) P_d(χ_V(u^{n/d})), where P_d is the rescaled Chebyshev polynomial. The notebook implements the Möbius function μ and the P_d, and applies them to the standard character.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "0cf0d968"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "9c30ff8e"
+        }
+      ],
+      "prerequisites": [
+        "7957a195-4370-554e-96de-7de782b1dd6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "56411e84-f1f5-5f69-877d-3190a75292ea",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/architecture-preuve-borne-h2",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "L'architecture de la preuve : pourquoi borner H² suffit",
+      "label_en": "The architecture of the proof: why bounding H² suffices",
+      "definition_fr": "L'architecture de la preuve repose sur trois pièces : la dimension locale dim U_n = Σ_{k≤n} b_k (comparaison étale/de Rham d'Olsson), la majoration dim F⁰gr_k U ≪ g^k de Kim, et la borne de H²(G, V). Le carnet vérifie la forme des deux membres de la condition de Chabauty–Kim.",
+      "definition_en": "The architecture of the proof rests on three pieces: the local dimension dim U_n = Σ_{k≤n} b_k (Olsson's étale/de Rham comparison), Kim's bound dim F⁰gr_k U ≪ g^k, and the bound on H²(G, V). The notebook checks the shape of both sides of the Chabauty–Kim condition.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "24bc9d33"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "c847b6ee"
+        }
+      ],
+      "prerequisites": [
+        "52f091c4-67fe-5373-b4dc-f0b79702dda5",
+        "7a68c998-7eb7-515f-8274-b4ddb55d44ef"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d251bbdd-8d94-523f-a777-59b6a43a2c16",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/cas-n-1-chabauty-classique",
+      "decimal_path": "7.6",
+      "depth": 1,
+      "label_fr": "Le cas n = 1 : Chabauty classique",
+      "label_en": "The case n = 1: classical Chabauty",
+      "definition_fr": "À la troncature n = 1, U₁^ét est la partie abélienne V = T_p(J) ⊗ ℚ_p de dimension 2g et dim H¹(G, V) est le rang de Mordell–Weil de la jacobienne ; la condition de Kim s'écrit r < dim(U₁^dR/F⁰) ≤ 2g − g, plus faible que la condition classique de Chabauty r < g. L'exemple de référence est la cubique de Selmer.",
+      "definition_en": "At truncation n = 1, U₁^ét is the abelian part V = T_p(J) ⊗ ℚ_p of dimension 2g and dim H¹(G, V) is the Mordell–Weil rank of the Jacobian; Kim's condition reads r < dim(U₁^dR/F⁰) ≤ 2g − g, weaker than the classical Chabauty condition r < g. The reference example is the Selmer cubic.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "d4129d27"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "02e40b60"
+        }
+      ],
+      "prerequisites": [
+        "56411e84-f1f5-5f69-877d-3190a75292ea"
+      ],
+      "matches": []
+    },
+    {
+      "id": "aa8b7576-c5e2-5f9f-8730-459755b39535",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/faltings-lean-mordell-finitude",
+      "decimal_path": "7.7",
+      "depth": 1,
+      "label_fr": "Faltings en Lean (AxiomMath/Mordell) : finitude, pas détermination",
+      "label_en": "Faltings in Lean (AxiomMath/Mordell): finiteness, not determination",
+      "definition_fr": "Le dépôt AxiomMath/Mordell formalise en Lean 4 le théorème de Faltings (finitude de C(k) pour g ≥ 2) à la manière de Bombieri–Vojta ; le carnet confronte ces deux énoncés — finitude (une propriété) contre détermination effective (la liste des points) — et écarte la confusion avec la hauteur de Faltings du carnet 05. Une recherche bornée donne trois points concrets, sans certifier la complétude.",
+      "definition_en": "The AxiomMath/Mordell repository formalises Faltings' theorem in Lean 4 (finiteness of C(k) for g ≥ 2) after Bombieri–Vojta; the notebook confronts the two statements — finiteness (a property) against effective determination (the list of points) — and clears the confusion with the Faltings height of notebook 05. A bounded search yields three concrete points without certifying completeness.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "903f0226"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "ee44d0d7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "de82b02d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "ba8991e0"
+        }
+      ],
+      "prerequisites": [
+        "7957a195-4370-554e-96de-7de782b1dd6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4edae70a-e2f3-5b04-9ef2-8097a9c1dc49",
+      "path": "sciencescalcul/chabauty-kim-inegalite-dimensionnelle-iwasawa/pont-limites-explicites-bilan",
+      "decimal_path": "7.8",
+      "depth": 1,
+      "label_fr": "Le pont et les limites explicites : bilan",
+      "label_en": "The bridge and explicit limits: assessment",
+      "definition_fr": "Le bilan rassemble ce qui a été exécuté dans le carnet, ce qui est cité du préprint et ce que la borne explicite ne certifie pas : la recherche bornée produit une liste de points, pas une preuve de complétude.",
+      "definition_en": "The assessment gathers what the notebook executed, what is quoted from the preprint and what the explicit bound does not certify: the bounded search produces a list of points, not a proof of completeness.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "c8461037"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+          "cell_id": "f16bbb53"
+        }
+      ],
+      "prerequisites": [
+        "d251bbdd-8d94-523f-a777-59b6a43a2c16",
+        "aa8b7576-c5e2-5f9f-8730-459755b39535"
+      ],
+      "matches": []
+    },
+    {
+      "id": "424fea66-497c-54c3-9baf-f5af361ded17",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur",
+      "decimal_path": "8",
+      "depth": 0,
+      "label_fr": "BSD : le rang et le coefficient directeur",
+      "label_en": "BSD: the rank and the leading coefficient",
+      "definition_fr": "Le carnet calcule le versant élémentaire de Birch–Swinnerton-Dyer pour les courbes 11a1 et 37a1 : a_p = p + 1 − #E(𝔽_p), la borne de Hasse, les points affins et le produit partiel d'Euler ∏_{p≤x} #E(𝔽_p)/p. Il cite le théorème 1.1 des manuscrits 386 d'openai/math (19/12/2026, « raw research data », non relus) et le comparateur « weak BSD » ; le carnet illustre, il ne démontre pas BSD.",
+      "definition_en": "The notebook computes the elementary side of Birch–Swinnerton-Dyer for the curves 11a1 and 37a1: a_p = p + 1 − #E(𝔽_p), the Hasse bound, the affine points and the Euler partial product ∏_{p≤x} #E(𝔽_p)/p. It quotes theorem 1.1 of the openai/math family 386 manuscripts (19/12/2026, « raw research data », not peer-reviewed) and the « weak BSD » comparator; the notebook illustrates, it does not prove BSD.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "8b4fafd5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "b6f1a027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "174d1f59"
+        }
+      ],
+      "prerequisites": [
+        "5ed58310-d181-5a62-be6f-be9c3c50a0a3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b4fb104a-e5bf-50e3-a812-07e16be5403f",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/coefficients-a-p-courbes-11a1-37a1",
+      "decimal_path": "8.1",
+      "depth": 1,
+      "label_fr": "a_p = p + 1 − #E(𝔽_p) : 11a1 et 37a1",
+      "label_en": "a_p = p + 1 − #E(𝔽_p): 11a1 and 37a1",
+      "definition_fr": "a_p = p + 1 − #E(𝔽_p) est calculé pour 11a1 (y² + y = x³ − x² − 10x − 20, discriminant −11⁵) et 37a1 (y² + y = x³ − x) par double histogramme ; le premier de mauvaise réduction manque dans la suite. Les suites observées : 11a1 donne −2, −1, 1, −2, 4, −2, 0, −1, 0 sur 2, 3, 5, 7, 13, 17, 19, 23, 29.",
+      "definition_en": "a_p = p + 1 − #E(𝔽_p) is computed for 11a1 (y² + y = x³ − x² − 10x − 20, discriminant −11⁵) and 37a1 (y² + y = x³ − x) by double histogram; the first prime of bad reduction is missing from the sequence. The observed sequences: 11a1 gives −2, −1, 1, −2, 4, −2, 0, −1, 0 on 2, 3, 5, 7, 13, 17, 19, 23, 29.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "78a7ab56"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "bc1eb259"
+        }
+      ],
+      "prerequisites": [
+        "424fea66-497c-54c3-9baf-f5af361ded17"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8612edff-92b4-5df9-bd56-58644acac0bd",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/borne-hasse-zero-ecart",
+      "decimal_path": "8.2",
+      "depth": 1,
+      "label_fr": "La borne de Hasse : zéro écart sur les bons premiers",
+      "label_en": "The Hasse bound: zero violation on good primes",
+      "definition_fr": "La borne de Hasse |a_p| ≤ 2√p s'écrit de façon entière a_p² ≤ 4p et donne zéro écart sur 429 bons premiers ≤ 3000 et 668 ≤ 5000 pour les deux courbes ; les maxima observés de |a_p|/√p sont 1,966 (11a1) et 1,993 (37a1). Le théorème est cité ; le test est un contrôle exact sans flottant.",
+      "definition_en": "The Hasse bound |a_p| ≤ 2√p is written integrally as a_p² ≤ 4p and gives zero violation on 429 good primes ≤ 3000 and 668 ≤ 5000 for both curves; the observed maxima of |a_p|/√p are 1.966 (11a1) and 1.993 (37a1). The theorem is quoted; the test is an exact check without floating point.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "5a92b6aa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "4c48c6ae"
+        }
+      ],
+      "prerequisites": [
+        "b4fb104a-e5bf-50e3-a812-07e16be5403f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "01019665-1d4d-5d96-8995-740c3e0d1a6a",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/points-affins-paires-symetrie",
+      "decimal_path": "8.3",
+      "depth": 1,
+      "label_fr": "Points affins : la symétrie y ↦ −y − 1",
+      "label_en": "Affine points: the symmetry y ↦ −y − 1",
+      "definition_fr": "Dans la fenêtre |x| ≤ 10, |y| ≤ 20, 11a1 donne 2 points affins et 37a1 en donne 10 ; l'équation y² + y = f(x) est invariante par y ↦ −y − 1, les points vont donc par paires. Le carnet compare ces comptages et lit la symétrie.",
+      "definition_en": "In the window |x| ≤ 10, |y| ≤ 20, 11a1 gives 2 affine points and 37a1 gives 10; the equation y² + y = f(x) is invariant under y ↦ −y − 1, so the points come in pairs. The notebook compares these counts and reads the symmetry.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "0f6d4515"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "98c0f3dd"
+        }
+      ],
+      "prerequisites": [
+        "b4fb104a-e5bf-50e3-a812-07e16be5403f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ff7f554f-5793-565a-a78e-5d2cab0e2a3d",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/produit-partiel-euler-log-x",
+      "decimal_path": "8.4",
+      "depth": 1,
+      "label_fr": "Le produit partiel d'Euler ∏ #E(𝔽_p)/p",
+      "label_en": "The Euler partial product ∏ #E(𝔽_p)/p",
+      "definition_fr": "Le produit partiel d'Euler P(x) = ∏_{p≤x} #E(𝔽_p)/p est calculé en x = 100, 1000, 3000 : pour 11a1, P(x)/log x ≈ 1,4 → 0,83 → 0,84 ; pour 37a1, il reste vers 6,6. Ces valeurs illustrent les rangs cités (0 et 1) ; elles ne les établissent pas.",
+      "definition_en": "The Euler partial product P(x) = ∏_{p≤x} #E(𝔽_p)/p is computed at x = 100, 1000, 3000: for 11a1, P(x)/log x ≈ 1.4 → 0.83 → 0.84; for 37a1 it stays near 6.6. These values illustrate the quoted ranks (0 and 1); they do not establish them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "26a4341f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "9df48559"
+        }
+      ],
+      "prerequisites": [
+        "b4fb104a-e5bf-50e3-a812-07e16be5403f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9974c409-9b34-5f47-b20d-3072f3fe423e",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/enonce-bsd-rang-ordre-annulation",
+      "decimal_path": "8.5",
+      "depth": 1,
+      "label_fr": "Les deux inégalités et « weak BSD »",
+      "label_en": "The two inequalities and « weak BSD »",
+      "definition_fr": "Le théorème 1.1 du manuscrit A énonce rank E(ℚ) = ord_{s=1} L(E,s) ; le comparateur « weak BSD » nomme exactement la part démontrée — l'égalité des ordres, sans le coefficient directeur. Le carnet restitue les deux énoncés et ce qui reste ouvert.",
+      "definition_en": "Theorem 1.1 of manuscript A states rank E(ℚ) = ord_{s=1} L(E,s); the « weak BSD » comparator names exactly the part proved — equality of orders, without the leading coefficient. The notebook restates both and what remains open.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "dadb9ba7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "6962f517"
+        }
+      ],
+      "prerequisites": [
+        "424fea66-497c-54c3-9baf-f5af361ded17"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a594f753-03c9-5505-927f-6c39b1d6fef3",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/perimetre-lean-cinq-items",
+      "decimal_path": "8.6",
+      "depth": 1,
+      "label_fr": "Le périmètre Lean en cinq items et deux exclusions",
+      "label_en": "The Lean scope in five items and two exclusions",
+      "definition_fr": "Le périmètre Lean des manuscrits 386 est décrit en cinq items (rang, Sha, Sha pour variétés abéliennes, …) avec deux exclusions ; le carnet donne l'attribution fichier par fichier et la résonance mesurée dans le dépôt (aucun carnet ne traite BSD avant celui-ci).",
+      "definition_en": "The Lean scope of the family 386 manuscripts is described in five items (rank, Sha, Sha for abelian varieties, …) with two exclusions; the notebook gives the file-by-file attribution and the resonance measured in the repository (no notebook addresses BSD before this one).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "172627b3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "8ce31967"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "5c0dfd2d"
+        }
+      ],
+      "prerequisites": [
+        "9974c409-9b34-5f47-b20d-3072f3fe423e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f881d863-c2ee-5516-9f0e-d55fa7142be1",
+      "path": "sciencescalcul/bsd-rang-coefficient-directeur/a-retenir-ce-que-le-carnet-calcule",
+      "decimal_path": "8.7",
+      "depth": 1,
+      "label_fr": "À retenir : ce que le carnet calcule",
+      "label_en": "Takeaways: what the notebook computes",
+      "definition_fr": "La conclusion retient ce que le carnet calcule (a_p, borne de Hasse sans écart, produit partiel), ce qu'il cite (les manuscrits 386 et le comparateur weak BSD) et renvoie aux carnets voisins (Riemann200/17, 06 Hecke, 02 Moonshine).",
+      "definition_en": "The conclusion keeps what the notebook computes (a_p, Hasse bound without violation, partial product), what it quotes (the 386 manuscripts and the weak BSD comparator) and points to neighbouring notebooks (Riemann200/17, 06 Hecke, 02 Moonshine).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "89cb8690"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "cell_id": "b8a94d0d"
+        }
+      ],
+      "prerequisites": [
+        "8612edff-92b4-5df9-bd56-58644acac0bd",
+        "ff7f554f-5793-565a-a78e-5d2cab0e2a3d",
+        "a594f753-03c9-5505-927f-6c39b1d6fef3"
+      ],
+      "matches": []
+    }
+  ]
+}
