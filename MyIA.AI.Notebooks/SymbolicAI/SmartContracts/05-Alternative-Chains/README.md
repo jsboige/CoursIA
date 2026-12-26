@@ -16,6 +16,14 @@ Si vous connaissez les [bases de Solidity](../01-Solidity-Foundation/README.md),
 - **Vous creusez un palier** en ouvrant [les expériences](#approfondissements--licence-avancée). Les versions de 21 et 22 permettent de garder le même problème en changeant de langage hôte.
 - **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour des différentes façons de garantir la conservation d’un actif.
 
+## Objectifs d’apprentissage
+
+À l’issue de cette partie, vous pourrez :
+
+1. Comparer les modèles de comptes, d’UTXO et de ressources ainsi que leurs modes de consensus.
+2. Suivre l’évaluation de scripts Bitcoin simples avec le mini-interpréteur du carnet.
+3. Expliquer des compromis d’expressivité, de sécurité et de performance entre modèles de chaîne.
+
 ## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |

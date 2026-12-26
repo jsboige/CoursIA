@@ -16,6 +16,15 @@ Le parcours s’adresse à qui sait déjà [compiler un contrat, le déployer et
 - **Vous creusez un palier** en comparant [les écritures, les appels et leurs traces](#approfondissements--licence-avancée).
 - **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), où un exemple de transfert devient une propriété à vérifier.
 
+## Objectifs d’apprentissage
+
+À l’issue de cette partie, vous pourrez :
+
+1. Écrire un contrat simple en choisissant ses types et conversions.
+2. Choisir une localisation des données et une visibilité, puis comparer leurs coûts en gaz.
+3. Composer des comportements par héritage et interfaces.
+4. Expliquer un refus avec les mécanismes d’erreur et retrouver une opération dans les événements.
+
 ## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |

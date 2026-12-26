@@ -18,6 +18,14 @@ Ce parcours suppose de savoir lire un contrat Solidity et une transaction. Le ca
 - **Vous creusez un palier** en revenant sur [les reçus, les hypothèses de coût et les exercices](#approfondissements--licence-avancée).
 - **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour du quorum et de la réversibilité.
 
+## Objectifs d’apprentissage
+
+À l’issue de cette partie, vous pourrez :
+
+1. Distinguer les étapes d’un déploiement sur réseau de test puis sur réseau principal, y compris la vérification du code source.
+2. Décomposer un projet de vote en contrat, confidentialité, preuve et tests, en identifiant ce qui reste à intégrer.
+3. Mesurer les coûts d’une décision et distinguer le retour d’un paramètre de l’annulation de ses effets.
+
 ## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -52,7 +60,7 @@ Supposons un déploiement consommant 300 000 unités de gaz. Au prix relevé sur
 
 Ce calcul combine une quantité supposée, un prix observé à un bloc donné et un taux de conversion choisi. Pour refaire la comparaison avec Polygon et Ethereum, relevez aussi la devise de chaque réseau. Pour actualiser le budget, il faudra relever à nouveau les prix et les taux de conversion. Le carnet compile le contrat et indique que le déploiement est indisponible. Le prix réellement acquitté demanderait un reçu et la prise en compte des frais propres au réseau.
 
-Le carnet propose aussi une liste à parcourir avant un réseau principal : tests verts, essai préalable sur Sepolia, aucune clé privée en clair dans le code, gaz estimé avant de signer, contrat mandataire (*proxy*) s’il doit évoluer, portefeuille à plusieurs signatures pour les montants importants. La vérification du code source sur [BaseScan](https://basescan.org/) reste une étape manuelle.
+Le carnet propose aussi une liste à parcourir avant un réseau principal : tests verts, essai préalable sur Sepolia, aucune clé privée en clair dans le code, gaz estimé avant de signer, contrat mandataire (*proxy*) s’il doit évoluer, portefeuille à plusieurs signatures pour les montants importants. La vérification du code source sur [BaseScan](https://basescan.org/) ou [PolygonScan](https://polygonscan.com/) reste une étape manuelle.
 
 ### Autour de 26 — Préparer un scrutin
 

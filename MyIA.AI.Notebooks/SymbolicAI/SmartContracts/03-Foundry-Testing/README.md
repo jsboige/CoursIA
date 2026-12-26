@@ -16,6 +16,23 @@ Il faut savoir lire une fonction Solidity, un événement et un refus d’exécu
 - **Vous creusez un palier** en revenant sur [le scénario, les essais et les diagnostics](#approfondissements--licence-avancée).
 - **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour de la conservation des soldes.
 
+## Objectifs d’apprentissage
+
+À l’issue de cette partie, vous pourrez :
+
+1. Préparer des tests Foundry avec assertions et commandes de simulation.
+2. Formuler une propriété, la soumettre au fuzzing et lire un contre-exemple.
+3. Lire une règle CVL et distinguer les garanties d’un test, du fuzzing et d’une preuve sous hypothèses.
+
+```mermaid
+flowchart LR
+    U["Tests unitaires · SC-12<br/>scénarios choisis"] --> F["Fuzz · SC-13<br/>entrées générées"]
+    F --> V["Vérification formelle · SC-14<br/>conditions et hypothèses du modèle"]
+    V --> L["Prolongement Lean<br/>énoncés et preuves mathématiques"]
+```
+
+Chaque étape pose une question différente : une preuve ne vaut que pour les propriétés et le modèle effectivement vérifiés. Le carnet 12 illustre les tests sans les lancer ; le carnet 14 présente CVL sans rapport Certora associé.
+
 ## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
