@@ -209,7 +209,7 @@ L'arc tourne autour des **automates symboliques** (SFA) et de la résolution de 
 | 2021 | D'Antoni, Veanes, *Automata Modulo Theories* (CACM) | théorie générale, `Automata/` |
 | 2021 | Stanford, Veanes, Bjørner, *Symbolic Boolean Derivatives for Extended Regex Constraints* (PLDI) | `Lean-14`, `Lean-14b` (dérivées booléennes) |
 | 2024 | Zhuchko, Veanes, Ebner, *Lean Formalization of Extended Regex Matching with Lookarounds* (CPP) | pont direct `Lean-14b` / `Automata/` (formalisation Lean) |
-| 2025 | Veanes et al, *RE-sharp — High-Performance Derivative-Based Regex Matching* (POPL) | `Resharp/` (point d'arrivée 2025) |
+| 2024 | Varatalu, Veanes, Ernits, *RE# — High Performance Derivative-Based Regex Matching with Intersection, Complement and Lookarounds* (arXiv:2407.20479v1) | `Resharp/` (point d'arrivée 2025) |
 | 2025 | Veanes, Ball, Ebner, Zhuchko, *Symbolic Automata: ω-Regularity Modulo Theories* (POPL) | `Automata/`, perspective ω-régularité |
 
 Socle théorique en amont : Mohri 1997 (*Finite-State Transducers in Language and Speech Processing*) et le collectif Tree Automata 2008 (*TATA*, théorie générale).

@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2023:CoursIA-2
+python_sha: b30ef2def03223e9856d055b17111b723c5afbf9
+csharp_sha: 493eaa518342d9d7975b73d2ee3cdc84faebcbe8
+content_python_sha: 43257010e69f653524a85a4dc6ca1acd2bb4cfafd439db2d6bc7ad52b6664828
+content_csharp_sha: 5e359c37eeb7bdad83bf31a545179e3bf1c630eb06484b49f9b91790f29d166c
+reason: 'PR #34890 point 3 (#34866) : cote C# seul, cellule 22 -- duree fige ~10 s
+  remplacee par la mesure reelle (Stopwatch, 381 ms) ; cellule re-executee. Cote Python
+  relu firsthand : 37 cellules, source byte-identique a origin/main.'
+audit_kind: manual
