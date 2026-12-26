@@ -82,16 +82,18 @@ channel_params = {
 | Fichier | Description |
 |---------|-------------|
 | `main.py` | Algorithme complet : helpers, ZigZag, canaux, entrées/sorties, OCO |
-| `fix_ipynb_quotes.py` | Utilitaire de nettoyage pour le notebook research |
-| `research.ipynb` | Notebook de recherche et visualisation (cloud QC) |
+| `fix_ipynb_quotes.py` | Utilitaire de nettoyage pour le notebook de recherche |
+| `QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb` | Notebook de recherche et visualisation (cloud QC) |
 | `QCPartner-01-Research-Archive-Python.ipynb` | Version archivée du notebook research |
 | `QCPartner-01-Research-Archive-Python_en.ipynb` | Jumeau anglais du carnet archivé |
 
 ### État d'archive des carnets `QCPartner-01-Research-Archive-Python`
 
-Les deux carnets `QCPartner-01-Research-Archive-Python*.ipynb` sont des **archives d'expérimentation by-design**, arbitrées par ai-01 le 2026-06-20 (issue #3164) : leurs erreurs d'exécution résiduelles — `NameError`/`KeyError` en cascade sur des variables renommées au fil du prototypage QC Cloud — sont un état commis délibérément, consigné dans `scripts/notebook_tools/regression_allowlist.json`. Le livrable exécutable du dossier est `research.ipynb` (exécuté de bout en bout sans erreur via le cloud QC). Les carnets archivés restent dans le dossier : l'entrée d'allowlist qui porte l'arbitrage est indexée par chemin.
+Les deux carnets `QCPartner-01-Research-Archive-Python*.ipynb` sont des **archives d'expérimentation by-design**, arbitrées par ai-01 le 2026-06-20 (issue #3164) : leurs erreurs d'exécution résiduelles — `NameError`/`KeyError` en cascade sur des variables renommées au fil du prototypage QC Cloud — sont un état commis délibérément, consigné dans `scripts/notebook_tools/regression_allowlist.json`. Le livrable exécutable du dossier est `QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb` (exécuté de bout en bout sans erreur via le cloud QC). Les carnets archivés restent dans le dossier : l'entrée d'allowlist qui porte l'arbitrage est indexée par chemin.
 
 > Mise à jour 2026-12-21 : les deux carnets archivés portent désormais le nom canon `QCPartner-01-Research-Archive-Python*.ipynb` (canon de la série 4/4 des compagnons QCPartner/QCProjet). Leur **contenu est inchangé** (renommage pur) ; l'entrée d'allowlist qui porte l'arbitrage a suivi le chemin et continue d'indexer le carnet archivé par son chemin courant.
+
+> Mise à jour 2026-12-26 : le notebook de recherche `research.ipynb` porte désormais le nom canon `QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb`, avec son jumeau anglais `QCPartner-02-Research-Canaux-Multi-Echelles-Python_en.ipynb`. Leur **contenu est inchangé** (renommage pur).
 
 ## Concepts pédagogiques
 
