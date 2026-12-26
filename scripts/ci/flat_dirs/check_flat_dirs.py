@@ -145,8 +145,11 @@ MEASURED_DIRS: tuple[MeasuredDir, ...] = (
     ),
     MeasuredDir(
         "scripts/notebook_tools/twin_pairs.d",
-        POLICY_FLAT_BY_DESIGN,
-        "Plat par conception : registre append-only (#8542, #9399).",
+        POLICY_STRUCTURE,
+        "Miroir de l'arborescence des carnets (#31742) : chaque fiche et son "
+        "dossier d'audits vivent sous <famille>/, reflet du repertoire du "
+        "carnet. La forme plate n'est plus la forme attendue ; le cliquet "
+        "escorte le deplacement (pas de retour au plat).",
     ),
 )
 

@@ -97,6 +97,7 @@ if _here not in sys.path:
     sys.path.insert(0, _here)
 
 import rename_ledger_io  # noqa: E402  (registre partage, #30717)
+from jumeaux.twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 
 # #31801 / c0337, #31973 : le filtre de serie --prefix et `STEM_RE` lisent le
 # prefixe par le canon partage. Les deux lisent depuis la couche de PLAN
@@ -196,7 +197,7 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # Attestation de parite historique (#25461) : l'entree known_differences
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
-    "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+    "scripts/notebook_tools/twin_pairs.d/Search/Part1-Foundations/search-02b-networkx.yaml",
     # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
     # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit
     # rester l'ancien nom, sinon le test verifie la cible au lieu de la
@@ -268,11 +269,11 @@ def _is_history(rel: str) -> bool:
         n = len(mparts)
         if any(parts[i:i + n] == mparts for i in range(len(parts) - n)):
             return True
-    # twin_pairs.d : le PREMIER niveau (paires) se reecrit, l'historique date
-    # des sous-dossiers ne se reecrit pas.
+    # Les fiches se reecrivent quelle que soit leur profondeur ; seuls les
+    # fichiers d'audit au nom ordinal-date sont de l'historique.
     if "twin_pairs.d" in parts:
-        i = parts.index("twin_pairs.d")
-        if len(parts) > i + 2:
+        tail = parts[parts.index("twin_pairs.d") + 1:]
+        if tail and AUDIT_NAME_RE.match(tail[-1]):
             return True
     return False
 
