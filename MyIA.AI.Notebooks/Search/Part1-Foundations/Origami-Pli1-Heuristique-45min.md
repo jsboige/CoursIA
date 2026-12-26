@@ -51,7 +51,7 @@ Reprends tes trois réponses du diagnostic et tranche :
 
 ## Réduction de moitié (22 minutes)
 
-Si tu n'as que 22 minutes : carnet 2 en diagonale (section heuristique admissible), puis carnet 3 cellules `32a831be` → `aa008f41` → `02135c13` seulement. Ce qui est conservé : la définition de l'admissibilité et le tableau mesuré. Ce qui est perdu : la construction du terrain et la visualisation des chemins — l'assistant peut les régénérer à la demande, mais la mesure du compromis ne se présume pas.
+Si tu n'as que 22 minutes : carnet 2 en diagonale (section heuristique admissible), puis suis dans le carnet 3 les cellules `32a831be` → `aa008f41` → `02135c13` seulement. Ce qui est conservé : la définition de l'admissibilité et le tableau mesuré. Ce qui est perdu : la construction du terrain et la visualisation des chemins — l'assistant peut les régénérer à la demande, mais la mesure du compromis ne se présume pas.
 
 ## Suite
 
