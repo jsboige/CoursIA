@@ -1,0 +1,17 @@
+- name: "ICT-Dissociation-SaillancePregnance C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "ict.salience_valence_dissociation (module local, numpy)", entry: "stimulus_battery, learn_valences, case_verdict"}
+    csharp: {engine: "BCL .NET (classes NumpyRng, Organe, Statistique du carnet)", entry: "Organe, Statistique"}
+  implementation_independence: independent-rewrite
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: 'Pair solver-free by design on both sides: the substrate, the Rescorla-Wagner animat and the partial-correlation verdict are hand-written on each side (local ict.salience_valence_dissociation module in Python, BCL-only C#); no production engine to branch on. The only external numerical dependency of the source is numpy (random streams and vector arithmetic); its generator is ported in the C# notebook and checked against values produced by numpy.'
+  known_differences:
+    - 'Portage C# (myia-po-2025:CoursIA, #30841). Execution reelle sur kernel .net-csharp : 16 cellules code, 0 erreur.'
+    - 'Generateur numpy porte dans la classe NumpyRng (SeedSequence, PCG64, ziggurat des normales). La cellule de controle compare les entiers a l identique, une normale (tolerance 1e-14), un uniforme (1e-15) et trois agregats de 100000 normales (somme, somme des carres, extreme absolu).'
+    - 'Les valeurs affichees par les deux carnets coincident a la precision imprimee : batterie, apprentissage de la valence, decompositions totale et decision, null reactif, verdicts par graine et balayage de puissance.'
+    - 'Une ligne de sortie differe dans sa formulation : pour corr(dec, s) le carnet C# precise que le residu vient de la correlation s/lam, la ou le carnet Python ecrit que s n a plus d effet propre.'
+    - 'Les trois exercices restent des stubs cote C# comme cote Python.'
