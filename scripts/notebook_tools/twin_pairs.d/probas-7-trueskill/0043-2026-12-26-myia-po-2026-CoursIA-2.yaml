@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: e82440a6e57bfcb3f3a472301bf4f727ec39280b
+csharp_sha: 2fa408b54cec8a51546af1dd6a43a551a81ad9ed
+content_python_sha: b296b1ab33ad01d2edbe775ab199237e90d82adf05ab8d7214f8ecd767fd159e
+content_csharp_sha: 261ffbc345039d4483898f86194f98d91679a6c137a1625fc7c698d8fe440233
+reason: 'Fusion main+branche #34567 : renommages canoniques -Python (main, #34571)
+  et -CSharp (branche) ; contenus fusionnes cellule par cellule, contributions des
+  deux cotes conservees ; baseline main mesuree 640/640 OK'
+audit_kind: manual
