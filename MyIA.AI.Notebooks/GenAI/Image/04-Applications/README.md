@@ -10,7 +10,7 @@ Ce module présente des cas d'usage concrets et des workflows de production pour
 
 - Vous voulez **voir un pipeline complet du brief au visuel** : [04-1](Image-04-1-Educational-Content-Generation-Python.ipynb) est le cas d'usage canonique (texte → GPT-5 brief → gpt-image-1 → post-processing), puis [04-2](Image-04-2-Creative-Workflows-Python.ipynb) en variante créative multi-étapes.
 - Vous voulez **passer en production** : [04-3](Image-04-3-Production-Integration-Python.ipynb) ajoute batch, file d'attente, QC et monitoring (~10 GB de VRAM, services mixtes).
-- Vous cherchez **un usage spécialisé** : [04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) (conversion en patrons de point de croix, legacy), [04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) (API cloud Hailuo quand la licence des poids exclut l'auto-hébergement en UE) et [04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) (posters et dashboards HTML/CSS générés par un VLM local, avec vérification mécanique du contenu) se lisent indépendamment.
+- Vous cherchez **un usage spécialisé** : [04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) (conversion en patrons de point de croix, legacy), [04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) (API cloud Hailuo quand la licence des poids exclut l'auto-hébergement en UE), [04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) (posters et dashboards HTML/CSS générés par un VLM local, avec vérification mécanique du contenu) et [04-7](Image-04-7-Description-Ecart-Humain-Python.ipynb) (l'opération inverse : un modèle de vision décrit des images libres et l'écart à la légende humaine est mesuré) se lisent indépendamment.
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -32,6 +32,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 | 4 | [Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) | Point de croix (legacy) | Forge (SDXL, API REST) | Variable | Convertir une image en patron de point de croix (img2img + algorithmes de conversion) |
 | 5 | [Image-04-5-Generation-Image-Cloud-Python](Image-04-5-Generation-Image-Cloud-Python.ipynb) | Images par API cloud | MiniMax Hailuo | 0 | Générer par API cloud (texte vers image, image vers image) quand l'auto-hébergement UE est exclu |
 | 6 | [Image-04-6-AesCode-Visual-Documents-Python](Image-04-6-AesCode-Visual-Documents-Python.ipynb) | Documents visuels générés comme code | vLLM local (AesCode-8B) | ~6 Go (INT4) / ~17 Go (bf16) | Produire des documents visuels HTML/CSS éditables par un VLM local, avec checklist de conformité mécanique |
+| 7 | [Image-04-7-Description-Ecart-Humain-Python](Image-04-7-Description-Ecart-Humain-Python.ipynb) | Description d'images et écart mesuré | Vision auto-hébergée (claudish) | 0 | Mesurer l'écart entre la phrase d'un modèle de vision et la légende humaine, avec deux instruments et un contrôle négatif |
 
 ## Prérequis
 

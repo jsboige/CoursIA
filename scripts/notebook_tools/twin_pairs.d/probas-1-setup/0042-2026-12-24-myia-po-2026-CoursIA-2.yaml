@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 8a8b10af3549be54d426ce89601d52b3638c9b3c
+csharp_sha: 5b7ec67ef365102144b533bb71d54c343b5b85f7
+content_python_sha: c0db1b35ff1a024746acd0dbef51c798d648fb0f733614a0a77045fe229e61d0
+content_csharp_sha: 68fe40b9bb48ab3af117fb476e37b3061c6026bf2def1985ae8d13992f6b3de9
+reason: 'Relecture firsthand des deux cotes (a64b8576dc -> HEAD) : cote PyMC renomme
+  -> -Python par rename_notebooks.py, sources de cellules identiques a la substitution
+  du suffixe -Python sur les references de noms de carnets (liens de navigation et
+  labels markdown), cote C# inchange ; Actuariat-02 / DT-4 / Tweety-11 : une seule
+  ligne de referent reecrite. Aucun contenu pedagogique modifie (#31809).'
+audit_kind: manual

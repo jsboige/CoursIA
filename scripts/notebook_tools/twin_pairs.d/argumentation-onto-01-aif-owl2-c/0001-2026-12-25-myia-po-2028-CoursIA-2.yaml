@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: a4a44dca1ca29fe3afbe22489e67c7d663aa87c6
+csharp_sha: 70f361a1a42b7a3567518da912fde542fd687e9a
+content_python_sha: 75cb3cce17dc91f7f6427bcefa0cbf3bdd77c8167656ffaa6a78be81a01d221e
+content_csharp_sha: f7ce69ec243c8413e8c82102622d4fdae0d5dd124814ed54d8e2092e4296e4e0
+reason: 'Audit firsthand 2026-12-25 : carnet Python lu en entier (58 cellules), jumeau
+  C# execute cellule par cellule sur kernel .net-csharp (20 cellules, 0 erreur), valeurs
+  attestees identiques (1536 owl:Class, 17222 AnnotationAssertion, 2816 prefLabel,
+  735 crossLink, 145 aifAttackedNode RA 87 / I 53 / CA 5), bandeaux de probe retires.'
+audit_kind: manual
