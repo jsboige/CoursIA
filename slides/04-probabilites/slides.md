@@ -2243,7 +2243,7 @@ Grille du cours : 4 × 3 cases, coût 0,04 par pas, $\gamma = 0{,}9$ ; $V^*$ est
 
 <p class="nb-foot"><strong>À observer.</strong> Relancez avec γ = 0,5 : combien d’itérations faut-il, et la politique près du piège change-t-elle ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential-CSharp.ipynb</a>.</p>
 
 ---
 layout: default
@@ -2375,7 +2375,7 @@ $$
 
 - Jouer le bras d’indice maximal est optimal (récompenses escomptées, loi a priori connue). Calcul : MDP à redémarrage (*restart MDP*) dans les cas simples, sinon approximations (MDP tronqué).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b-Gittins-Lean</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling</a> (bandits bayésiens).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b-Gittins-Lean</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling-CSharp</a> (bandits bayésiens).</p>
 
 ---
 layout: default
@@ -2468,7 +2468,7 @@ $$
   - Méthodes à points de croyance (PBVI) : n’optimiser que sur un échantillon de croyances.
   - **Agents en ligne** : recherche dans l’arbre des croyances à partir du réseau de décision dynamique, à la manière d’un expectimax. En grand : filtrage particulaire et simulations Monte-Carlo (POMCP).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP-Python</a> (croyances, diagnostics de convergence de l’échantillonnage MCMC par la bibliothèque ArviZ).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential-CSharp</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP-Python</a> (croyances, diagnostics de convergence de l’échantillonnage MCMC par la bibliothèque ArviZ).</p>
 
 ---
 class: nb-concept nb-center nb-k96
@@ -2502,13 +2502,13 @@ class: nb-map nb-k88
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
+<div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
+<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Gittins en Lean</p><p class="nb-what">L’indice de Gittins formalisé en Lean 4 ; l’énoncé du théorème y est écrit, sa preuve reste ouverte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
 
-<div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
+<div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Newcomb&nbsp;: une boîte opaque, pleine si un prédicteur a prévu que vous la preniez seule. EDT la prend seule, CDT prend les deux&nbsp;; CCDT est une voie médiane, UDT choisit une politique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
 <div class="nb-card"><p class="nb-step">Capstone actuariel</p><p class="nb-what">Toute la chaîne : modèle bayésien, utilité, décision de souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb" target="_blank" rel="noopener">DecPyMC-08</a></p></div>
