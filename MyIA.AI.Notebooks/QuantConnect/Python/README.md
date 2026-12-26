@@ -177,7 +177,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-03b-RiskParity-Composite-CSharp.ipynb) | Risk parity composite |
 | 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-04-MeanReversion-Rust.ipynb) | Mean reversion |
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
-| 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-06-PCA-StatArb-Rust.ipynb) | Statistical arbitrage par composantes principales |
+| 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-06-PCA-StatArb-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-06-PCA-StatArb-CSharp.ipynb) | Statistical arbitrage par composantes principales |
 | 07 | [CNN temporel](QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | Prédiction de direction (livre, ch. 6) |
 | 08 | [Facteur de valeur](QC-Py-Cloud-08-ValueFactor-ZScore-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-08-ValueFactor-ZScore-Rust.ipynb) | Sélection multi-facteurs fondamentaux |
 | 09 | [Option Wheel](QC-Py-Cloud-09-OptionWheel-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-09-OptionWheel-Rust.ipynb) | Le paradoxe du taux de réussite élevé |
