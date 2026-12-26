@@ -2164,8 +2164,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "8aaf5f445efa14c4c527743f7d88f115e39bfa85",
-   "sha1_en": "4e2727d2bc55843ad329784fc67ba1ab6b290bb2"
+   "sha1_fr": "17c04f0986cf9916e4cb8305a9c19ad48e2097e8",
+   "sha1_en": "f0f4fdcc5643c80de3204f0de3a53ec9c7983b73"
   },
   {
    "kind": "lean",
