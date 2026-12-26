@@ -163,7 +163,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
           "title": "2.10 — Optimisation d'hyperparamètres : grille, hasard, bayésien — et quand s'arrêter",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -176,7 +176,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
           "title": "2.12 — Données déséquilibrées : la courbe PR, les stratégies de rééchantillonnage et le seuil qui coûte",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -189,7 +189,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb",
           "title": "2.13 — Analyse d'erreurs : diagnostiquer un modèle entraîné",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -250,7 +250,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb",
           "title": "2.15 — La donnée comme responsabilité : inférence d'appartenance et confidentialité différentielle",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -272,7 +272,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
           "title": "2.14 — Explicabilité (XAI) : SHAP, LIME et contrefactuels",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -285,7 +285,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb",
           "title": "2.14b — SHAP et do-calculus : la jonction attribution causalité",
           "duration_minutes": 30,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -664,7 +664,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb",
           "title": "2.11b — Operateurs proximaux : ISTA et FISTA from scratch",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -677,7 +677,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
           "title": "2.11c — Lasso SOTA : coordinate descent, LassoCV, et quand le SOTA prend le relais",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -690,7 +690,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb",
           "title": "2.11d — ADMM from scratch",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -703,7 +703,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb",
           "title": "2.11e — CVXPY : le problème déclaré, le solveur choisi",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -716,7 +716,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb",
           "title": "2.11f — Comparaison bloc A / bloc B : le tableau croisé de l'optimisation convexe",
           "duration_minutes": 30,
           "kernel": "Python 3",

@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA-2
+python_sha: 2662b2ce45a5a4f16f8d03d222aab8150aebf47d
+csharp_sha: b263b0df928d5db961566cb3928f262123203f31
+content_python_sha: 94e24e5894d085bcb16a4002e9d38475d3c1788900364e8aa389ed10b138234f
+content_csharp_sha: b35244f6baba39b218b21697bab2a004e9fe4d6b62432a2fe6008e36dd330799
+reason: 'Re-attestation apres renommage canonique 2.N -> MLC- (#27170, tranche 2.10-2.16)
+  : referents reecrits par l''organe, contenus identiques hors noms'
+audit_kind: manual

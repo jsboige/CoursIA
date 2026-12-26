@@ -1,7 +1,7 @@
 - name: ML DataScience 2.11e CVXPY
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: CVXPY (CLARABEL, SCS, OSQP) est le solveur reel des deux cotes, appele via Python.NET depuis le noyau .NET ; la descente de coordonnees, ISTA et ADMM sont recalcules en C# avec MathNet, et scikit-learn est appele par le pont.
