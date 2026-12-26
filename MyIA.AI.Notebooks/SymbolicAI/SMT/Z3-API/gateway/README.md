@@ -138,7 +138,7 @@ Lisez aussi la fin de `solve_grid`. Le code extrait une grille uniquement pour `
 
 Le lanceur prend pour point de départ son propre dossier, le communique au noyau par `Z3_GATEWAY_CORE_DIR` et démarre Jupyter Kernel Gateway en mode `notebook-http`. Il peut être appelé depuis un autre répertoire en indiquant le chemin de `run_gateway.py` ; les instructions de démarrage ci-dessus se placent dans son dossier pour simplifier les commandes. Le paquet installé s’appelle `jupyter_kernel_gateway` et le module Python `kernel_gateway`.
 
-La cellule de préparation cherche d’abord le cœur dans le dossier indiqué par la variable, puis dans le répertoire courant et à partir des répertoires parents. Si le premier emplacement est inutilisable, la recherche se poursuit. En cas d’échec de chargement, la cellule peut encore transmettre un diagnostic au client si le noyau fonctionne.
+La cellule de préparation cherche d’abord le cœur dans le dossier indiqué par la variable, puis dans le répertoire courant et à partir des répertoires parents, sur huit niveaux. Si la variable désigne un emplacement inutilisable, la recherche se poursuit ; lorsqu’un autre cœur est retenu, un avertissement le signale. Pour un lancement manuel depuis un dossier sans rapport avec le dépôt, placez-vous dans le dossier de la passerelle ou définissez explicitement `Z3_GATEWAY_CORE_DIR` ; le chemin du carnet fourni à `seed_uri` doit lui aussi être résolu depuis le dossier courant. En cas d’échec de chargement, la cellule peut encore transmettre un diagnostic au client si le noyau fonctionne.
 
 Le descripteur Swagger est disponible sur `/_api/spec/swagger.json`. Il indique que la route est enregistrée. Un noyau qui échoue pendant l’exécution initiale peut laisser ce document accessible sans traiter les grilles. Envoyez le puzzle d’exemple avec un délai maximal, puis consultez le journal du serveur si le client expire.
 
@@ -152,6 +152,12 @@ python -m kernel_gateway \
   --KernelGatewayApp.port=8899 \
   --JupyterWebsocketPersonality.list_kernels=True
 ```
+
+L’option `list_kernels=True` est requise par le mode `notebook-http`. La commande `jupyter kernelgateway` est équivalente si le répertoire des scripts de cet environnement Python est dans le `PATH`. Un échec de `import jupyter_kernel_gateway` ne prouve pas que le paquet manque : le nom du module à importer est `kernel_gateway`.
+
+À titre historique, le 25 octobre 2026, le diagnostic d’un cœur absent a été reçu en 1,61 s ; avant la correction, le client expirait après 90 s tandis que Swagger restait accessible. La cause apparaissait dans la trace Tornado du journal. Le 13 novembre 2026, le démarrage initial du carnet prenait environ trois secondes ; la première requête mesurée prenait 647 ms, les suivantes 21 à 50 ms. Ces mesures décrivent ces exécutions, pas une garantie de performance actuelle. Dans la version alors observée, `/api` répondait 404 : le descripteur est à chercher au chemin indiqué plus haut.
+
+La passerelle accepte plusieurs formes de `REQUEST` et de son champ `body`, dictionnaire ou chaîne JSON ; le décodage du corps évite de transmettre silencieusement une chaîne non décodée comme puzzle invalide. L’ancien carnet de service dédié `z3-sudoku-service.ipynb` a été fusionné dans la section 4 du carnet phare ; les tests de l’endpoint couvrent ce comportement.
 
 ### Contrôles hors réseau
 

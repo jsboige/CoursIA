@@ -72,6 +72,8 @@ print(r.subs(echange, simultaneous=True))
 
 Le premier remplacement donne $3y$. Le second transforme cette expression en $3x$. La substitution simultanée donne au contraire $2x+y$. Pour comprendre ce que `subs` peut retrouver, inspectez `sp.srepr(r)`, puis `r.func` et `r.args`. Un regroupement évident sur le papier peut manquer dans l'arbre. Essayez de remplacer $x+y$ dans $2x+2y$ avant et après factorisation.
 
+Une substitution qui ne trouve pas son motif peut laisser l'expression inchangée sans avertissement. Contrairement à `subs`, `xreplace` remplace les nœuds exacts sans reconnaissance algébrique. Pour une intégrale définie, `free_symbols` exclut la variable muette d'intégration, tandis que `atoms(sp.Symbol)` recense aussi les symboles liés.
+
 Les hypothèses participent à l'identité d'un symbole : deux symboles affichés sous le même nom mais créés avec des hypothèses différentes ne sont pas nécessairement égaux. Une propriété comme `is_positive` peut répondre `True`, `False` ou `None` : ce dernier résultat signifie que SymPy ne sait pas conclure.
 
 ### Une égalité et son domaine
@@ -96,9 +98,13 @@ Le carnet **03** soumet à `solve` une identité vraie pour toute valeur de l'in
 
 Pour $\sin x=a$ sur les réels, cherchez dans le `ConditionSet` la condition $-1\leq a\leq1$. Pour $ax+1=0$, la formule $-1/a$ impose de traiter $a=0$ séparément. Dans les deux cas, revenez à l'équation de départ et testez une valeur frontière. La fonction `checksol` permet aussi de vérifier une solution proposée et une candidate voisine.
 
+Les solveurs ont aussi leurs limites : dans l'exemple du carnet, `solve` refuse l'équation avec valeur absolue, tandis que `solveset` la traite sur les réels mais pas sur les complexes ; `solveset` ne traite pas les systèmes.
+
 ### Un second calcul
 
 **04** retrouve la dérivée de $\sin(x^2)$ par deux voies. La règle de la chaîne donne $2x\cos(x^2)$ et la limite du taux d'accroissement confirme l'expression. Pour une intégrale, on peut parcourir le chemin inverse. La dérivée de $-(x+1)e^{-x}$ donne bien $xe^{-x}$, dont l'intégrale sur $[0,1]$ vaut $1-2/e$.
+
+Pour une intégrale dont la borne dépend de $x$, distinguez la variable d'intégration de cette borne : `integrate(sin(t), (t, 0, x))` permet de dériver le résultat par rapport à $x$ sans ambiguïté.
 
 Le type du résultat renseigne sur ce que le calcul a accompli. Une primitive de $e^{-x^2}$ fait intervenir la fonction d'erreur `erf`. Pour $e^{\sin x}$, le carnet obtient un objet `Integral` encore à évaluer. Avec une série, c'est le terme `O(...)` qui garde la trace de ce que l'on néglige. À $x=1$, l'erreur des polynômes de Taylor du sinus descend d'environ $8{,}14\times10^{-3}$ au degré trois à $2{,}49\times10^{-8}$ au degré neuf. Que vaut ce gain si l'on s'éloigne du point de développement ?
 
@@ -126,7 +132,7 @@ Pourquoi l'écart peut-il dépasser la tolérance ? Le solveur ajuste son pas en
 
 Pour distinguer les deux tolérances, comparez aussi les résultats avec `atol=1e-14` puis `atol=1e-2` : près de zéro, une tolérance absolue grande devant la solution peut dominer le contrôle relatif.
 
-**Exercice.** Sur le cas plus raide du carnet, étudiez le schéma d'Euler explicite. Pour $y'=-\lambda y$ avec $\lambda>0$, chaque pas multiplie la valeur précédente par $1-h\lambda$. Pour quelles valeurs de $h$ ce facteur reste-t-il entre −1 et 1 ? Parmi ces pas, lesquels préservent aussi la positivité ? Revenez enfin au coefficient modulé du cas de base. Sur l'intervalle de 0 à 10, cherchez le plus grand pas testé qui maintient l'écart relatif maximal à la solution exacte sous un pour cent. Vous venez de poser trois exigences différentes.
+**Exercice.** Sur le cas plus raide du carnet, étudiez le schéma d'Euler explicite. Pour $y'=-\lambda y$ avec $\lambda>0$, chaque pas multiplie la valeur précédente par $1-h\lambda$. Pour quelles valeurs de $h$ ce facteur reste-t-il entre −1 et 1 ? Parmi ces pas, lesquels préservent aussi la positivité ? Revenez enfin au coefficient modulé du cas de base. Sur l'intervalle de 0 à 10, cherchez le plus grand pas testé qui maintient l'écart relatif maximal à la solution exacte sous un pour cent. Vous venez de poser trois exigences différentes. Dans le cas raide mesuré par le carnet, la précision se dégrade avant la rupture de stabilité : être stable ne garantit donc pas un résultat précis. Comparez enfin le nombre de pas d'Euler aux évaluations de RK45 pour un écart comparable.
 
 ### Une matrice comme témoin
 
@@ -141,6 +147,8 @@ Pour les systèmes, la question de **03** revient avec le rang. `linsolve` décr
 Déclarez $x$ réel. SymPy réduit `sqrt(x**2)` à $|x|$. Déclarez-le positif et il reste $x$. La fonction numérique obtenue avec `lambdify` en **07** reçoit donc l'expression déjà simplifiée. Appelez-la avec $-2$ et elle rend $-2$. L'hypothèse qui autorisait le calcul est devenue une condition à contrôler à l'entrée de la fonction.
 
 La cible choisie a aussi son importance. Un même nom dans le code généré peut désigner des fonctions différentes. Lisez `f.__globals__`, puis comparez `log(-1)`. La bibliothèque `math` signale une erreur de domaine. Sur une entrée réelle, NumPy renvoie `nan` avec un avertissement. En calcul symbolique complexe, SymPy donne $i\pi$. Une fonction par morceaux peut même déclencher un avertissement pour une branche écartée, car le calcul vectorisé évalue ses arguments avant de sélectionner les valeurs.
+
+Les types d'entrée comptent également : dans l'exemple du carnet avec un rationnel SymPy, la cible NumPy lève une `TypeError`, tandis que `mpmath` fournit un nombre à précision arbitraire et la cible SymPy conserve une expression exacte. NumPy accepte aussi un tableau d'entrées dans cet exemple, contrairement aux cibles `math` et `sympy` : choisir une cible implique donc de vérifier son contrat de types et sa vectorisation.
 
 Une fonction symbolique inconnue peut aussi être acceptée par `lambdify` à la construction puis provoquer un `NameError` à l'appel ; l'argument `modules` permet de fournir son implémentation. Pour une dérivée approchée par différence finie, diminuer indéfiniment le pas n'améliore pas toujours le résultat : l'annulation finit par amplifier l'arrondi. Le carnet compare cette approximation à la dérivée exacte compilée.
 
