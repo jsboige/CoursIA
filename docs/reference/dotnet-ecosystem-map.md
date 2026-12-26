@@ -236,7 +236,7 @@ Conséquence : la ligne `pandas` de la carte est **« qualifiée »** (paquet, v
 | Licence déclarée (nuspec) | MIT (expression) ; dépôt déclaré `https://github.com/mathnet/mathnet-numerics` ; le nuspec ne déclare pas de commit | lue au registre |
 | Licence lue à la source (`LICENSE.md` du dépôt du paquet) | MIT standard, « Copyright (c) 2002-2022 Math.NET », **aucune clause additionnelle** (fichier lu en entier, 1 057 octets, au commit `84e9432b` de `master`) | **faite** |
 | Date de publication | — | **non lue** (hors critère de qualification) |
-| Amorce `#r "nuget: MathNet.Numerics, 5.0.0"` + `using` + appels, exécutée sous `.net-csharp` sur un siège nommé | `myia-ai-01`, 2026-12-25, noyau `.net-csharp`, `dotnet interactive --version` = `1.0.712001` ; restore OK, sorties : `tableau -> vecteur : [1, 2, 3, 4]`, `det(m) = -6`, `inv(m)`, tirages `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` (graine `20260822`), `moyenne = 2,5000`, `variance = 1,6667`, `ecart-type = 1,2910`, `L2Norm = 5,4772` | **faite** |
+| Amorce `#r "nuget: MathNet.Numerics, 5.0.0"` + `using` + appels, exécutée sous `.net-csharp` sur un siège nommé | `myia-ai-01`, 2026-12-25, noyau `.net-csharp`, `dotnet interactive --version` = `1.0.712001` ; restore OK, sorties : `tableau -> vecteur : [1, 2, 3, 4]`, `det(m) = -6`, `inv(m)`, tirages `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` (graine `20260822`), `moyenne = 2,5000`, `variance = 1,6667`, `ecart-type = 1,2910`, `L2Norm = 5,4772` ; **rejouée le 2026-12-26** (3e revue) : runtime `.NET 10.0.16`, `typeof(Random)` = `System.Random`, `typeof(MathNet.Numerics.Random.MersenneTwister)` = `MathNet.Numerics.Random.MersenneTwister` (assemblage `MathNet.Numerics`), `MersenneTwister(20260822)` = `0,9795939610339701, 0,0078792111016810, 0,7587760160677135`, `SystemRandomSource(20260822)` = `0,0253233662924372, 0,1998036304487864, 0,0232266821075355`, `Statistics.Median(w)` = `2,5`, `Statistics.Quantile(w, 0.5)` = `2,5`, `x.Quantile(0.25)` = `1,4166666666666665`, `x.Quantile(0.75)` = `3,5833333333333335` | **faite** |
 
 Amorce exécutée (verbatim, cellules code) :
 
@@ -265,15 +265,76 @@ Console.WriteLine($"ecart-type = {w.StandardDeviation():F4}");
 Console.WriteLine($"L2Norm = {w.L2Norm():F4}");
 ```
 
+Amorce rejouée le 2026-12-26 (3e revue du coordinateur) — cellules verbatim :
+
+```csharp
+#r "nuget:MathNet.Numerics, 5.0.0"
+using System;
+using MathNet.Numerics;
+using System.Runtime.InteropServices;
+Console.WriteLine($"runtime : {RuntimeInformation.FrameworkDescription}");
+Console.WriteLine($"typeof(Random) sous using System + using MathNet.Numerics : {typeof(Random).FullName} (assembly {typeof(Random).Assembly.GetName().Name})");
+Console.WriteLine($"MathNet.Numerics.Random est un espace de noms : {typeof(MathNet.Numerics.Random.MersenneTwister).FullName} (assembly {typeof(MathNet.Numerics.Random.MersenneTwister).Assembly.GetName().Name})");
+```
+
+Sortie : `runtime : .NET 10.0.16` · `typeof(Random) sous using System + using MathNet.Numerics : System.Random (assembly System.Private.CoreLib)` · `MathNet.Numerics.Random est un espace de noms : MathNet.Numerics.Random.MersenneTwister (assembly MathNet.Numerics)`.
+
+```csharp
+using MathNet.Numerics.Random;
+var mt = new MersenneTwister(20260822);
+Console.WriteLine($"MersenneTwister(20260822) : {mt.NextDouble():F16}, {mt.NextDouble():F16}, {mt.NextDouble():F16}");
+var sr = new SystemRandomSource(20260822);
+Console.WriteLine($"SystemRandomSource(20260822) : {sr.NextDouble():F16}, {sr.NextDouble():F16}, {sr.NextDouble():F16}");
+Console.WriteLine($"types : {mt.GetType().FullName} ; {sr.GetType().FullName}");
+```
+
+Sortie : `MersenneTwister(20260822) : 0,9795939610339701, 0,0078792111016810, 0,7587760160677135` · `SystemRandomSource(20260822) : 0,0253233662924372, 0,1998036304487864, 0,0232266821075355` · `types : MathNet.Numerics.Random.MersenneTwister ; MathNet.Numerics.Random.SystemRandomSource`.
+
+```csharp
+using System;
+using MathNet.Numerics.Statistics;
+using MathNet.Numerics.LinearAlgebra;
+var w = Vector<double>.Build.Dense(new double[] { 1.0, 2.0, 3.0, 4.0 });
+Console.WriteLine($"Statistics.Median(w) = {Statistics.Median(w)}");
+Console.WriteLine($"Statistics.Quantile(w, 0.5) = {Statistics.Quantile(w, 0.5)}");
+Console.WriteLine($"type : {typeof(Statistics).FullName}, assembly {typeof(Statistics).Assembly.GetName().Name} {typeof(Statistics).Assembly.GetName().Version}");
+```
+
+Sortie : `Statistics.Median(w) = 2,5` · `Statistics.Quantile(w, 0.5) = 2,5` · `type : MathNet.Numerics.Statistics.Statistics, assembly MathNet.Numerics 5.0.0.0`.
+
+```csharp
+using System;
+using MathNet.Numerics.Statistics;
+double[] x = new double[] { 1.0, 2.0, 3.0, 4.0 };
+Console.WriteLine($"x.Median() = {x.Median()}");
+Console.WriteLine($"x.Quantile(0.25) = {x.Quantile(0.25)} ; x.Quantile(0.5) = {x.Quantile(0.5)} ; x.Quantile(0.75) = {x.Quantile(0.75)}");
+```
+
+Sortie : `x.Median() = 2,5` · `x.Quantile(0.25) = 1,4166666666666665 ; x.Quantile(0.5) = 2,5 ; x.Quantile(0.75) = 3,5833333333333335`.
+
+Témoin de l'API retirée (`OrderedStatistics()`), carnet à part, exécuté avec `--allow-errors` :
+
+```csharp
+#r "nuget:MathNet.Numerics, 5.0.0"
+using System;
+using MathNet.Numerics.Statistics;
+using MathNet.Numerics.LinearAlgebra;
+var w = Vector<double>.Build.Dense(new double[] { 1.0, 2.0, 3.0, 4.0 });
+Console.WriteLine(w.OrderedStatistics().Median);
+```
+
+Erreur du compilateur, verbatim : `(5,21): error CS1061: 'Vector<double>' ne contient pas de définition pour 'OrderedStatistics' et aucune méthode d'extension accessible 'OrderedStatistics' acceptant un premier argument de type 'Vector<double>' n'a été trouvée`.
+
 **Écarts mesurés entre `numpy` et `MathNet.Numerics` — à écrire dans la spec** :
 
-- **Le générateur n'est pas le même.** `MathNet.Numerics.Random` est un xoshiro256** (release notes de 5.0.0) ; `numpy.random.default_rng` est un PCG64. À graine `20260822`, `numpy` tire `0,56509611, 0,19699191, 0,75400685` et MathNet tire `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` : un jumeau qui rejoue une suite pseudo-aléatoire doit reproduire le générateur de la source, pas seulement la graine.
+- **Le générateur n'est pas le même — et la cellule de l'amorce n'instancie pas MathNet.** `MathNet.Numerics.Random` est un **espace de noms**, pas un type : sous `using System;` **et** `using MathNet.Numerics;`, `new Random(20260822)` instancie **`System.Random`** (mesuré : `typeof(Random).FullName` = `System.Random`, assembly `System.Private.CoreLib` ; `rng.GetType().FullName` = `System.Random`). Les tirages `0,0253233662924372, 0,1998036304487864, 0,0232266821075355` de la première amorce sont donc ceux de **`System.Random`**, pas d'un générateur de MathNet. Les générateurs de MathNet sont dans cet espace de noms : `MersenneTwister` (« Random number generator using Mersenne Twister 19937 algorithm », documentation XML du paquet 5.0.0) et `SystemRandomSource` (« A random number generator based on the `System.Random` class in the .NET library », même source). À graine `20260822` : `numpy.random.default_rng` (PCG64, `numpy` 2.4.4) tire `0,5650961134111266, 0,1969919073788509, 0,7540068537939787`, `System.Random` tire `0,0253233662924372, 0,1998036304487864, 0,0232266821075355`, `MersenneTwister` tire `0,9795939610339701, 0,0078792111016810, 0,7587760160677135`, `SystemRandomSource` tire les mêmes valeurs que `System.Random` (il délègue). Un jumeau qui rejoue une suite pseudo-aléatoire doit reproduire le générateur de la source, pas seulement la graine. L'algorithme de `System.Random` dépend du runtime (ici .NET 10.0.16) et du mode de compatibilité : il n'est pas attribué ici, faute de mesure.
 - **`Variance()` est la variance d'échantillon** (divisée par n-1) : sur `[1, 2, 3, 4]`, MathNet donne `1,6667` quand `numpy.var` donne `1,25` (population par défaut). Une assertion de parité sur une variance fixe la convention des deux côtés.
 - **`Mean`, `Variance` et `StandardDeviation` exigent `using MathNet.Numerics.Statistics;`** : sans ce `using`, la compilation échoue sur `CS1061` (« `Vector<double>` ne contient pas de définition pour `Mean` »), message mesuré. `L2Norm`, `Min`, `Max` et `Sum` sont des membres de `Vector<double>`.
-- **Les statistiques ordonnées (médiane, quantiles) sont dans un autre paquet** : `OrderedStatistics()` n'appartient pas à `MathNet.Numerics` 5.0.0 (mesuré : `CS1061`) ; il faut `MathNet.Numerics.Statistics`.
+- **Les statistiques ordonnées (médiane, quantiles) sont dans le même assemblage, pas dans un autre paquet** : `Statistics.Median(w)` et `Statistics.Quantile(w, 0.5)` rendent chacun `2,5` sur `[1, 2, 3, 4]` (mesuré) ; le type est `MathNet.Numerics.Statistics.Statistics`, dans l'assemblage `MathNet.Numerics` **5.0.0.0** — c'est un espace de noms, pas un paquet supplémentaire. `OrderedStatistics()` n'existe plus dans la 5.0.0 (mesuré : `CS1061`, « ne contient pas de définition pour 'OrderedStatistics' et aucune méthode d'extension accessible… ») : ce message dit que **cette méthode** a disparu, pas qu'un autre paquet serait nécessaire. Les formes d'extension fonctionnent aussi : `x.Median()` = `2,5`, `x.Quantile(0.25)` = `1,4166666666666665`, `x.Quantile(0.75)` = `3,5833333333333335`.
+- **La convention de quantile par défaut n'est pas celle de `numpy`** : sur `[1, 2, 3, 4]`, MathNet rend `1,4166666666666665 / 2,5 / 3,5833333333333335` aux quantiles `0,25 / 0,5 / 0,75`, là où `numpy.quantile` rend `1,75 / 2,5 / 3,25` (mesuré des deux côtés, `numpy` 2.4.4). La médiane et le quantile à `0,5` coïncident ; les autres quantiles divergent : une assertion de parité fixe la convention des deux côtés, comme pour la variance.
 - **Culture** : comme pour `Microsoft.Data.Analysis`, les nombres sortent en `fr-FR` (virgule décimale).
 
-Conséquence : la ligne `numpy` de la carte est **« qualifiée »** ; la correspondance `scipy` → `MathNet.Numerics` reste candidate, l'amorce qualifiante ne couvrant aucune fonction de `scipy.stats`.
+Conséquence : la ligne `numpy` de la carte est **« qualifiée »** ; la correspondance `scipy` → `MathNet.Numerics` reste candidate, l'amorce qualifiante ne couvrant aucune fonction de `scipy.stats`. Les deux points corrigés le 2026-12-26 (un espace de noms confondu avec un type, un espace de noms confondu avec un paquet) ne changent pas ce statut : ils changent ce que la spec doit écrire.
 
 ## Accrétion « from scratch » — la forme, écrite une seule fois
 
