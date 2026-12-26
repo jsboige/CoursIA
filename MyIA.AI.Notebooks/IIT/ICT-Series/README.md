@@ -432,7 +432,7 @@ Deux notebooks **hors séquence numérotée** instruisent directement des cas de
 
 | Notebook | Case instruite | Issue |
 |----------|----------------|-------|
-| [ICT-Dissociation-SaillancePregnance-Python](ICT-Dissociation-SaillancePregnance-Python.ipynb) | **$s \perp \pi$** — saillance et prégnance-valence peuvent diverger : ce qui attire l'attention n'est pas ce qui porte la valeur. Cf. [`docs/ict/jambe-c4-propagation.md`](../../../docs/ict/jambe-c4-propagation.md) | [#9533](https://github.com/jsboige/CoursIA/issues/9533) |
+| [ICT-Dissociation-SaillancePregnance-Python](ICT-Dissociation-SaillancePregnance-Python.ipynb) · [jumeau C#](ICT-Dissociation-SaillancePregnance-CSharp.ipynb) | **$s \perp \pi$** — saillance et prégnance-valence peuvent diverger : ce qui attire l'attention n'est pas ce qui porte la valeur. Cf. [`docs/ict/jambe-c4-propagation.md`](../../../docs/ict/jambe-c4-propagation.md) | [#9533](https://github.com/jsboige/CoursIA/issues/9533) |
 | [ICT-06b-Dissociation-PhatSelfReference-Python](ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | **`p̂` auto-référentiel** — le représentant interne pris comme son propre objet : second cas produit par le générateur de dissociations | [#9533](https://github.com/jsboige/CoursIA/issues/9533) |
 
 ## Quatrième fil de lecture — généalogie de la représentation interne

@@ -1,0 +1,12 @@
+- name: "ICT-Dissociation-SaillancePregnance C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "numpy (module ict.salience_valence_dissociation)", entry: "ict.salience_valence_dissociation.case_verdict / verdict_robust_across_seeds"}
+    csharp: {engine: "BCL .NET 10 (from-scratch, RNG xorshift64*)", entry: "SalienceValence.ComputeCaseVerdict / SalienceValence.VerdictRobustAcrossSeeds"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Portage C# de ICT-Dissociation-SaillancePregnance-Python.ipynb (issue #30841, case s ⟂ π de la matrice des dissociations ICT). Les deux cotes reimplementent le module ict.salience_valence_dissociation : le cote Python invoque le module (numpy), le cote C# reecrit la semantique a la main en BCL seule (aucun NuGet, aucun reseau). Trois differences declarees : (1) BCL seule -- pas de numpy cote C# ; (2) RNG different -- numpy.random.default_rng (PCG64) d'un cote, xorshift64* de l'autre : les valeurs sont RECALCULEES, donc non comparables chiffre a chiffre, seuls les REGIMES (verdicts, seuils, sens des correlations) sont comparables ; (3) assertions -- le cote C# porte des assertions de regime sur seuils nommes (tolerances declarees avant les calculs), absentes du cote Python. Execution reelle sur kernel .net-csharp : 13 cellules de code, 0 erreur, 0 avertissement, sorties committes."
+    - "Numerotation : les deux cotes partagent le meme numero de base (hors sequence numerotee de la serie ICT, cf README 'hors sequence numerotee') -- pas de derive de numerotation."
