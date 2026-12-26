@@ -205,7 +205,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 22 | [MiniMax H3 (Hailuo) — Génération d'images par le…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb) | BETA | Non |
 | 23 | [AesCode-8B — Documents visuels générés comme code](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb) | BETA | Non |
 | 24 | [Décrire une image par une phrase : le modèle, la…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-7-Description-Ecart-Humain-Python.ipynb) | BETA | Non |
-| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-CSharp.ipynb) | BETA | Oui |
+| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-CSharp.ipynb) | BETA | Oui |
 | 26 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | BETA | Non |
 | 27 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-CSharp.ipynb) | BETA | Oui |
 | 28 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb) | BETA | Non |
