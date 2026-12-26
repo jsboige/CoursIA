@@ -33,6 +33,14 @@ Comment ca marche
    `Demarrage`...).
 4. Pour chaque element retire, recherche dans l'arbre de la tete, hors du
    README source : retrouve -> `DEPLACE <chemin>` ; absent -> `PERDU`.
+   La recherche est **bornee par defaut** au dossier de chaque README
+   (`--scope dossier`) : un seul `git grep` par dossier, et non un par
+   README. Ce perimetre est **majorant** : un element deplace hors du
+   dossier du README est compte perdu alors qu'il existe ailleurs dans le
+   depot. La sortie l'annonce. `--scope depot` rend la recherche complete
+   (tous les dossiers, une seule passe) : c'est la forme lente mesuree
+   (see #34824 : 15 min sans sortie sur une branche de six README, 3,9 s
+   une fois la recherche bornee).
    La recherche est stricte par classe : un titre doit reapparaitre sous forme
    de titre de texte equivalent ; un lien, sous forme de cible normalisee
    equivalente ; un carnet, au token exact (frontiere de mot : le nom long
@@ -55,6 +63,7 @@ Usage
     python readme_content_delta.py --commit 32b5559e3
     python readme_content_delta.py --pr 33336
     python readme_content_delta.py --base f4e622da30 --head 32b5559e3 --json
+    python readme_content_delta.py --pr 33336 --scope depot
 
 Sortie texte (par README) puis verdicts ; `--json` pour la sortie machine.
 
@@ -281,23 +290,16 @@ def removed_items(base: Inventory, head: Inventory) -> list[Item]:
 # Recherche dans l'arbre de tete
 # ---------------------------------------------------------------------------
 
-def search_items(repo: Path, head_ref: str, items: list[Item],
-                 source_path: str) -> list[list[str]]:
-    """Chemins de tete (hors `source_path`) contenant chaque element, en lot.
+SCOPES = ("dossier", "depot")
 
-    Un seul `git grep -F -i` pour tous les elements : sur un depot en clone
-    partiel, un grep par element retelechargeait l'arbre a chaque appel
-    (mesure 21/12 : le temoin 32b5559e3 n'avait pas termine apres 120 s).
-    La prefiltre est insensible a la casse (les aiguilles de titres sont
-    casefold) ; chaque aiguille est aussi cherchee sous sa forme echappee
-    JSON (guillemets, accents `\\uXXXX`) pour atteindre les `.ipynb`.
-    `_line_accepts` re-verifie ensuite strictement, classe par classe.
-    Retourne une liste parallele a `items` (chemins tries, uniques).
-    """
-    results: list[list[str]] = [[] for _ in items]
-    needles = [i.needle for i in items if i.needle]
-    if not needles:
-        return results
+
+def _scope_dir(source_path: str) -> str:
+    """Dossier de recherche d'un README : son propre dossier (recursif)."""
+    return posixpath.dirname(source_path) or "."
+
+
+def _expand_patterns(needles: list[str]) -> list[str]:
+    """Formes cherchees pour chaque aiguille (elle-meme, et ses deux echappements JSON)."""
     patterns: list[str] = []
     for needle in needles:
         for form in (needle,
@@ -305,6 +307,22 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
                      json.dumps(needle, ensure_ascii=True)[1:-1]):
             if form and form not in patterns:
                 patterns.append(form)
+    return patterns
+
+
+def _grep(repo: Path, head_ref: str, patterns: list[str],
+          pathspec: str) -> list[tuple[str, str]]:
+    """(chemin, texte) de chaque ligne de la tete qui porte une des aiguilles.
+
+    Un seul `git grep -F -i` pour toutes les aiguilles, borne au `pathspec` :
+    sur un depot en clone partiel, un grep par element retelechargeait
+    l'arbre a chaque appel (mesure 21/12 : le temoin 32b5559e3 n'avait pas
+    termine apres 120 s) ; la recherche non bornee sur l'arbre entier a
+    depasse 15 min sur une branche de six README (#34824).
+    La prefiltre est insensible a la casse (les aiguilles de titres sont
+    casefold) ; chaque aiguille est aussi cherchee sous sa forme echappee
+    JSON (guillemets, accents `\\uXXXX`) pour atteindre les `.ipynb`.
+    """
     pattern_file: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -314,8 +332,7 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
             handle.write("\n".join(patterns) + "\n")
         args = ["git", "-c", "core.quotePath=false", "-C", str(repo), "grep",
                 "-n", "-F", "-i",
-                "-f", str(pattern_file), head_ref, "--", ".",
-                f":(exclude){source_path}"]
+                "-f", str(pattern_file), head_ref, "--", pathspec]
         try:
             out = subprocess.run(args, capture_output=True, text=True,
                                  encoding="utf-8", errors="replace", check=False)
@@ -331,6 +348,7 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
         raise InputError(
             f"git grep en erreur (code {out.returncode}) : "
             f"{out.stderr.strip()[:200]}")
+    lines: list[tuple[str, str]] = []
     for raw in out.stdout.splitlines():
         parts = raw.split(":", 3)
         if len(parts) == 4:
@@ -339,13 +357,68 @@ def search_items(repo: Path, head_ref: str, items: list[Item],
             path, _lineno, line = parts
         else:
             continue
-        texts = _ipynb_texts(line) if path.endswith(".ipynb") else [line]
-        for idx, item in enumerate(items):
-            if not item.needle or path in results[idx]:
-                continue
-            if any(_accepts_text(item, text, path) for text in texts):
-                results[idx].append(path)
-    return [sorted(h) for h in results]
+        lines.append((path, line))
+    return lines
+
+
+def search_items_multi(repo: Path, head_ref: str,
+                       entries: list[tuple[str, list[Item]]],
+                       scope: str = "dossier") -> list[list[list[str]]]:
+    """Chemins de tete contenant chaque element, par README (dossier, elements).
+
+    `entries` est la liste des (chemin_du_README, elements_retires). Les
+    README qui partagent un perimetre de recherche sont traites par **un
+    seul** `git grep` : la recherche est groupee par dossier (mode
+    `dossier`, le defaut) ou globale (mode `depot`).
+
+    Le README source d'un element est toujours exclu de ses hits : un
+    element retire ne doit pas se retrouver « deplace » dans le fichier
+    dont il vient. Les autres README du meme dossier restent des cibles
+    legitimes, comme dans la forme non bornee.
+
+    Retourne une liste parallele a `entries` : pour chaque README, la liste
+    des chemins (tries, uniques) de chaque element.
+    """
+    slots: list[tuple[int, int, str, Item]] = []
+    for idx, (source_path, items) in enumerate(entries):
+        for i, item in enumerate(items):
+            slots.append((idx, i, source_path, item))
+    slot_hits: list[list[str]] = [[] for _ in slots]
+    groups: dict[str, list[int]] = {}
+    for slot_idx, (idx, _i, source_path, _item) in enumerate(slots):
+        key = "." if scope == "depot" else _scope_dir(source_path)
+        groups.setdefault(key, []).append(slot_idx)
+    for pathspec, group in groups.items():
+        needles = [slots[s][3].needle for s in group if slots[s][3].needle]
+        if not needles:
+            continue
+        lines = _grep(repo, head_ref, _expand_patterns(needles), pathspec)
+        for path, line in lines:
+            texts = _ipynb_texts(line) if path.endswith(".ipynb") else [line]
+            for slot_idx in group:
+                _idx, _i, source_path, item = slots[slot_idx]
+                if not item.needle or path == source_path:
+                    continue
+                if path in slot_hits[slot_idx]:
+                    continue
+                if any(_accepts_text(item, text, path) for text in texts):
+                    slot_hits[slot_idx].append(path)
+    hits: list[list[list[str]]] = []
+    cursor = 0
+    for _source_path, items in entries:
+        row = [sorted(slot_hits[cursor + i]) for i in range(len(items))]
+        cursor += len(items)
+        hits.append(row)
+    return hits
+
+
+def search_items(repo: Path, head_ref: str, items: list[Item],
+                 source_path: str, scope: str = "dossier") -> list[list[str]]:
+    """Chemins de tete (hors `source_path`) contenant chaque element, en lot.
+
+    Enveloppe a un seul README de `search_items_multi`.
+    """
+    return search_items_multi(repo, head_ref, [(source_path, items)], scope)[0]
 
 
 def _ipynb_texts(line: str) -> list[str]:
@@ -524,11 +597,13 @@ def changed_readmes(repo: Path, base: str, head: str) -> list[ReadmeChange]:
     return changes
 
 
-def analyze(repo: Path, base: str, head: str) -> dict:
+def analyze(repo: Path, base: str, head: str, scope: str = "dossier") -> dict:
     """Analyse complete : verdicts par README, comptages, verdict global."""
     readmes: list[dict] = []
     blocking = 0
-    for change in changed_readmes(repo, base, head):
+    changes = changed_readmes(repo, base, head)
+    prepared: list[tuple[ReadmeChange, str, list[Item]]] = []
+    for change in changes:
         source_path = change.new_path or change.old_path or ""
         base_text = (_read_at_ref(repo, base, change.old_path)
                      if change.old_path else None)
@@ -547,8 +622,13 @@ def analyze(repo: Path, base: str, head: str) -> dict:
         removed = [i for i in removed
                    if not (i.cls in ("titre", "titre_exercice")
                            and i.needle in head_headings)]
-        verdicts = classify_removed(
-            removed, search_items(repo, head, removed, source_path))
+        prepared.append((change, source_path, removed))
+    # Une seule passe de recherche par perimetre partage (dossier ou depot).
+    hits_per_readme = search_items_multi(
+        repo, head, [(source_path, removed)
+                     for _change, source_path, removed in prepared], scope)
+    for (change, source_path, removed), hits in zip(prepared, hits_per_readme):
+        verdicts = classify_removed(removed, hits)
         lost = [v for v in verdicts if v["verdict"] == "PERDU"]
         blocking += sum(1 for v in lost if v["classe"] in BLOCKING_CLASSES)
         readmes.append({
@@ -560,8 +640,11 @@ def analyze(repo: Path, base: str, head: str) -> dict:
             "perdus_bloquants": sum(1 for v in lost
                                     if v["classe"] in BLOCKING_CLASSES),
         })
+    dossiers = sorted({_scope_dir(source_path)
+                       for _change, source_path, _removed in prepared})
     return {"base": base, "head": head, "readmes": readmes,
-            "perdus_bloquants": blocking}
+            "perdus_bloquants": blocking,
+            "perimetre": {"mode": scope, "dossiers": dossiers}}
 
 
 def _discover_repo(explicit: str | None) -> Path:
@@ -585,12 +668,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--head", default=None, help="Ref de tete (paire avec --base)")
     parser.add_argument("--json", action="store_true", help="Sortie JSON machine")
     parser.add_argument("--repo", default=None, help="Racine du depot (defaut : toplevel git)")
+    parser.add_argument(
+        "--scope", choices=SCOPES, default="dossier",
+        help="Perimetre de recherche : 'dossier' (defaut, borne au dossier de "
+             "chaque README, compte majorant) ou 'depot' (tous les dossiers, "
+             "complet et lent)")
     args = parser.parse_args(argv)
     try:
         repo = _discover_repo(args.repo)
         base, head = resolve_revisions(
             repo, pr=args.pr, commit=args.commit, base=args.base, head=args.head)
-        result = analyze(repo, base, head)
+        result = analyze(repo, base, head, scope=args.scope)
         # Le SHA mesure est affiche : la ref seule ne dit pas quel commit a
         # ete lu (la ref locale peut dater du passage precedent).
         result["base_sha"] = _sha_of(repo, base)
@@ -603,6 +691,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"[BASE] {result['base']} ({result['base_sha'][:12]})")
         print(f"[HEAD] {result['head']} ({result['head_sha'][:12]})")
+        perimetre = result["perimetre"]
+        if perimetre["mode"] == "depot":
+            print("[PERIMETRE] tout le depot (recherche complete, forme lente)")
+        else:
+            dossiers = ", ".join(perimetre["dossiers"]) or "(racine)"
+            print(f"[PERIMETRE] recherche bornee aux dossiers : {dossiers}")
+            print("[PERIMETRE] compte majorant : un element deplace hors de "
+                  "ces dossiers est compte perdu")
         for readme in result["readmes"]:
             print(f"\n[README] {readme['chemin']} "
                   f"(retires: {len(readme['elements_retires'])}, "
