@@ -831,17 +831,17 @@
       "target": "scripts/lean/extract_decls.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/axis_orthogonality_probe.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/hashlife.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/novelty_probe.py"
     },
