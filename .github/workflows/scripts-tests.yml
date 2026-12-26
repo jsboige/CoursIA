@@ -1582,12 +1582,13 @@ jobs:
           echo "OK: $N tests collected (floor=$ADK_PROVIDERS_FLOOR)."
 
   # #34944 : attribution tests must still run when the shared CPU suite is
-  # delegated to lot/* branches. This narrow job keeps the attribution and
-  # real-lot integration witness visible on ordinary PR heads.
+  # delegated to lot/* branches. The audited hybrid route keeps GitHub-hosted
+  # execution by default and uses the ephemeral Linux pool only when the
+  # same-repository overflow switch is enabled.
   lot-attribution-tests:
     name: Lot attribution tests
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && vars.CI_HEAVY_IN_LOT == 'true'
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base != null) && vars.CI_HEAVY_IN_LOT == 'true'
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
