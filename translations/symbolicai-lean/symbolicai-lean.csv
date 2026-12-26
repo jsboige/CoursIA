@@ -37639,7 +37639,7 @@ La grille de l'Epic #13106 demande a chaque digestion dix documents :
 **Methode.** Chaque case de la matrice pilote x point porte un verdict (`PRESENT`, `PARTIAL`, `ABSENT`) et, sauf `ABSENT`, une **ancre** : une phrase exacte du fichier-pilote qui justifie le verdict. Le verdict est un jugement de lecture ; l'ancre est sa preuve, et elle est **re-verifiee a chaque execution** contre le fichier sur disque. Une ancre qui disparait (le carnet a ete reecrit) degrade la case en `STALE` -- la synthese ne peut pas mentir silencieusement sur un pilote qui a change.
 
 Le point 10 est lu strictement : des « questions pour la revue humaine » valent `PARTIAL` ; seul un relecteur **nomme** ayant relu vaut `PRESENT`.",,,,,,,,6cbfd8bf414c8c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,a79e28f8,code,fr,47de9a68267491ae,"# Code 1.1 -- Les pilotes, leurs fichiers, et l'etat d'execution des carnets
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,a79e28f8,code,fr,e5a57f939f80d468,"# Code 1.1 -- Les pilotes, leurs fichiers, et l'etat d'execution des carnets
 #
 # Le carnet s'execute depuis son dossier (Analyse/) ; la racine du depot est 4 niveaux au-dessus.
 
@@ -38236,7 +38236,7 @@ for f in fichiers:
         print(f""{f:<72} MANQUANT"")
         continue
     t, ex, er = etat_carnet(p)
-    print(f""{f:<72} {t:<9} {ex or '-':>7} {'-' if er is None else er:>4}"")",,,,,,,,47de9a68267491ae,,,,,,,,,,,,,,,
+    print(f""{f:<72} {t:<9} {ex or '-':>7} {'-' if er is None else er:>4}"")",,,,,,,,e5a57f939f80d468,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb,d0dd01f2,markdown,fr,592aeeb3e121eee1,"### Lecture du resultat
 
 La table ci-dessus est l'inventaire physique : chaque fichier-pilote existe sur `main`, et pour les carnets on lit combien de cellules de code portent une execution et combien de sorties sont des erreurs. C'est le niveau « verifie » de Tao -- la condition minimale. Un pilote dont le carnet ne s'executerait pas serait disqualifie avant meme la grille ; la suite ne mesure que ce qui a passe ce premier filtre.",,,,,,,,592aeeb3e121eee1,,,,,,,,,,,,,,,
@@ -47947,12 +47947,12 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Py
 
 Relisons le parcours dans le langage de la section 2 bis : tout ce carnet est l'explicitation d'un unique homomorphisme `π₁(ℂ*, 1) ≅ ℤ → S₂`. La fibre (section 1) est l'ensemble où l'action vit ; le relèvement (section 2) calcule l'image du générateur ; l'involution (section 3) est cette image ; l'ordre 2 (section 4) est sa signification arithmétique. Généraliser à `z ↦ zⁿ` remplace `S₂` par le groupe cyclique engendré par un n-cycle — c'est exactement ce que les exercices font mesurer.
 ",,,,,,,,22d0184ecb7b0698,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,suite,markdown,fr,83154af6a314aa1e,"## 7. Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,suite,markdown,fr,e0b51ba70872da38,"## 7. Pour aller plus loin
 
-- **Le pont trèfle** : la même monodromie tord le tore au-dessus de la cubique cuspidale `y² = x³` et fabrique le nœud trèfle — déroulé côté preuves dans [knot_lean](Noeuds/) via la greffe #19356.
+- **Le pont trèfle** : la même monodromie tord le tore au-dessus de la cubique cuspidale `y² = x³` et fabrique le nœud trèfle — déroulé côté preuves dans [knot_lean](../../SciencesCalcul/Mathematiques/Noeuds/) via la greffe #19356.
 - **La fenêtre 7-bis** de [GROTH-02](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) situe la monodromie dans le paysage Grothendieck (Weil II, polynôme d'Alexander).
 - **SGA 7, XII** : l'énoncé original de la quasi-unipotence, et *Weil II* (Deligne 1980) pour son rôle central.
-",,,,,,,,83154af6a314aa1e,,,,,,,,,,,,,,,
+",,,,,,,,e0b51ba70872da38,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,exercices,markdown,fr,97394c27719ad301,"## 8. Exercices
 
 Trois exercices prolongent le carnet sur la couverture `z ↦ z³` puis sur la lecture générale.
