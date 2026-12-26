@@ -19,8 +19,8 @@ re-runs (synchronize events) update the marker-guarded comment, never spam.
 
 Usage::
 
-    python scripts/base_not_main.py --pr 10770 --dry-run
-    python scripts/base_not_main.py --pr 10770          # apply (CI)
+    python scripts/ci/base_not_main.py --pr 10770 --dry-run
+    python scripts/ci/base_not_main.py --pr 10770          # apply (CI)
 
 Exit code is always 0 (advisory).
 """
@@ -43,7 +43,7 @@ LABEL_DESC = "PR dont la base != main : livraison sur branche, risque d'orphelin
 MARKER_START = "<!-- BASE-NOT-MAIN:START -->"
 MARKER_END = "<!-- BASE-NOT-MAIN:END -->"
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
 
 # Nombre de workflows nommes dans le commentaire avant repli en "... et N autres".

@@ -1576,7 +1576,7 @@
       "target": "scripts/tests/test_extract_titles.py"
     },
     {
-      "source": "scripts/base_not_main.py",
+      "source": "scripts/ci/base_not_main.py",
       "surface": "code-comment",
       "target": "scripts/a/b.py"
     },
