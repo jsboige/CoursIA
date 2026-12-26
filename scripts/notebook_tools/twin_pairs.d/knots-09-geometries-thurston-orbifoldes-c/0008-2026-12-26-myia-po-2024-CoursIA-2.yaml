@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 61fde11eed1cfa2700a9177f776e72ab1a04d124
+csharp_sha: cf75b155208cf62bc7a148624729bf21425fa163
+content_python_sha: 0ad3d7a08955b69a6db184a81224759c101f1df7e7a9f548f9d409a49021e038
+content_csharp_sha: c9ac4635ba275b21b1c2b1a8fe28777f9b895b284362bfa264418da82ecc32fd
+reason: 'Re-audit firsthand apres fusion de main : le cote C# a perdu sur main le
+  chemin de la copie archivee de [A98] (normalisation de fuite de chemin machine par
+  une autre lane) ; le cote Python le conserve. Ecart de forme, pas de contenu pedagogique
+  ; divergence declaree en known_differences. Aucun strip ulterieur sur ces deux carnets.'
+audit_kind: manual
