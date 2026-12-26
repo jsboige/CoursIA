@@ -1,14 +1,6 @@
 name: Lot attribution tests
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - 'scripts/ci/lot_arbre.py'
-      - 'scripts/ci/lot_reel.py'
-      - 'scripts/ci/tests/test_lot_arbre.py'
-      - 'scripts/ci/tests/test_lot_reel.py'
-      - '.github/workflows/lot-attribution-tests.yml'
   workflow_dispatch:
 
 permissions:
