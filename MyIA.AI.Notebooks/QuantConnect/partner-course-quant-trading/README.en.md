@@ -221,7 +221,7 @@ than forecasting (PatchTST). Details: [L4 notebook](../ML-Training-Pipeline/QCPi
 | QC Cloud Project | Cloud ID | Source Model | Description |
 |-----------------|----------|-------------|-------------|
 | **HAR-RV-Kelly** | 31456164 | M12 HAR-RV-J | Vol forecast -> Kelly 1/4 sizing on SPY/EFA/EEM/TLT/GLD/DBC |
-| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 15% annualized (reference for M12) |
+| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 10% annualized (reference for M12) |
 | **Vol-Ensemble-Conservative** | 31456204 | Ensemble M12+M15 | Inverse-vol weighting + leverage cap |
 
 These projects are available in `../projects/`. They reuse models removed since
